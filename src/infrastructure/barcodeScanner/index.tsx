@@ -1,20 +1,15 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
-import { useEffect, useRef } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 
-import {
-  BARCODE_TYPES,
-  BarcodeScannerProps,
-  ScannedCode,
-  ScannerStatus,
-} from "./types";
-import { createWebDetector, isWebScanSupported } from "./webDetector";
+import { BARCODE_TYPES, BarcodeScannerProps, ScannerStatus } from "./types";
+import { isWebScanSupported } from "./webDetector";
+import { startWebScan } from "./webScan";
 
 export type { BarcodeScannerProps, ScannedCode, ScannerStatus } from "./types";
 export { isWebScanSupported } from "./webDetector";
 
-const SCAN_INTERVAL_MS = 300;
 const NATIVE_TYPES = [...BARCODE_TYPES];
 
 // The live camera preview filling its parent; see `useScannerPermission` for the state before it can show.
@@ -97,62 +92,33 @@ function normalizeType(type: string): string {
 function WebScanner({ onError, onScan, paused, testID }: BarcodeScannerProps) {
   const host = useRef<View>(null);
   const latest = useRef({ onError, onScan });
+  const [loading, setLoading] = useState(true);
 
   latest.current = { onError, onScan };
 
   useEffect(() => {
     const element = host.current as unknown as HTMLElement | null;
-    const detector = createWebDetector();
 
-    if (!element || paused || !detector) {
+    if (!element || paused) {
       return undefined;
     }
 
-    let stopped = false;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let stream: MediaStream | undefined;
-    const video = document.createElement("video");
+    setLoading(true);
 
-    video.muted = true;
-    video.setAttribute("playsinline", "true");
-    video.style.cssText =
-      "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
-    element.appendChild(video);
-
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" } })
-      .then(async (opened) => {
-        if (stopped) {
-          opened.getTracks().forEach((track) => track.stop());
-
-          return;
-        }
-
-        stream = opened;
-        video.srcObject = opened;
-        await video.play();
-        timer = setInterval(() => {
-          void detector
-            .detect(video)
-            .then((found: ScannedCode | undefined) => {
-              if (found && !stopped) {
-                latest.current.onScan(found);
-              }
-            })
-            .catch(() => undefined);
-        }, SCAN_INTERVAL_MS);
-      })
-      .catch(() => latest.current.onError?.("denied"));
-
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-      stream?.getTracks().forEach((track) => track.stop());
-      video.remove();
-    };
+    return startWebScan(element, {
+      onError: (reason) => latest.current.onError?.(reason),
+      onReady: () => setLoading(false),
+      onScan: (scanned) => latest.current.onScan(scanned),
+    });
   }, [paused]);
 
-  return <View ref={host} style={styles.web} testID={testID} />;
+  return (
+    <View ref={host} style={styles.web} testID={testID}>
+      {loading && !paused ? (
+        <ActivityIndicator style={StyleSheet.absoluteFill} />
+      ) : null}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

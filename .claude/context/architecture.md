@@ -67,7 +67,7 @@ Most records belong to an **owner**: `owner: OwnerType.USER | OwnerType.FAMILY` 
 
 ## Barcode scanner wrapper (spec 121)
 
-`@infrastructure/barcodeScanner` is the only importer of `expo-camera` and `expo-haptics`: `BarcodeScannerView`, `useScannerPermission`, `vibrateOnScan`, `isWebScanSupported`. Components never import the camera directly (lint rule); tests mock the wrapper.
+`@infrastructure/barcodeScanner` is the only importer of `expo-camera` and `expo-haptics`: `BarcodeScannerView`, `useScannerPermission`, `vibrateOnScan`, `isWebScanSupported` (the web decoder is the native `BarcodeDetector` or the lazy `barcode-detector` ponyfill, spec 128). Components never import the camera directly (lint rule); tests mock the wrapper.
 
 ## Monitoring wrapper (spec 106)
 

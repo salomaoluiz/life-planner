@@ -36,6 +36,8 @@ ENV EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL \
 
 # One build id per build: the bundle (app.config.ts extra.builtAt) and version.json share BUILT_AT.
 # version.json lets an open tab detect a newer deploy (served with Cache-Control: no-store).
+RUN node scripts/web/zxing-wasm.mjs
+
 RUN BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ) && export BUILT_AT \
     && npx expo export -p web --source-maps \
     && node -e "require('fs').writeFileSync('dist/version.json', JSON.stringify({ builtAt: process.env.BUILT_AT, version: require('./package.json').version }))"

@@ -50,3 +50,6 @@ e2e/.durations.json
 # Production build (never committed)
 .env.production
 perf-report/
+
+# Spec 128: copied from node_modules by scripts/web/zxing-wasm.mjs
+public/zxing/

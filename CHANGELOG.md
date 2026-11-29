@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.3.0] - 2026-11-29
+
+### Added
+
+- The barcode camera reader now works on Safari, Firefox and every browser on iPhone, not only Chromium: the decoder loads only when a reader opens on a browser without native support (spec 128).
+
+### Fixed
+
+- Refusing the camera in the code field of the item form now shows "Permita a câmera nas configurações" instead of an empty area (spec 128).
+
 ## [4.2.0] - 2026-11-27
 
 ### Added

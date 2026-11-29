@@ -1,3 +1,4 @@
+import { lazyPonyfill } from "./lazyPonyfill";
 import { BARCODE_TYPES, ScannedCode } from "./types";
 
 type BarcodeDetectorCtor = new (options: {
@@ -27,13 +28,27 @@ const TYPE_BY_FORMAT = Object.fromEntries(
   Object.entries(FORMAT_BY_TYPE).map(([type, format]) => [format, type]),
 );
 
-export function createWebDetector() {
-  const Detector = detectorConstructor();
+export interface WebDetector {
+  detect(video: unknown): Promise<ScannedCode | undefined>;
+}
 
-  if (!Detector) {
-    return undefined;
-  }
+// Spec 128 FR 2: the camera preview needs `getUserMedia` and a decoder: the native `BarcodeDetector` or WebAssembly (ponyfill).
+export function isWebScanSupported(): boolean {
+  return (
+    (nativeConstructor() !== undefined || typeof WebAssembly !== "undefined") &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function"
+  );
+}
 
+// The native detector when the browser has it; otherwise the ZXing ponyfill, requested only now (spec 128 FR 1, 3).
+// A failed load rejects and is not remembered, so reopening the reader tries again.
+export async function loadWebDetector(): Promise<WebDetector> {
+  const Detector: BarcodeDetectorCtor =
+    nativeConstructor() ??
+    ((await (
+      await lazyPonyfill()
+    ).loadPonyfill()) as unknown as BarcodeDetectorCtor);
   const detector = new Detector({
     formats: BARCODE_TYPES.map((type) => FORMAT_BY_TYPE[type]),
   });
@@ -52,16 +67,7 @@ export function createWebDetector() {
   };
 }
 
-// Spec 121 FR 6: the camera preview needs both `getUserMedia` and `BarcodeDetector` (Chromium); the typed field covers the rest.
-export function isWebScanSupported(): boolean {
-  return (
-    detectorConstructor() !== undefined &&
-    typeof navigator !== "undefined" &&
-    typeof navigator.mediaDevices?.getUserMedia === "function"
-  );
-}
-
-function detectorConstructor(): BarcodeDetectorCtor | undefined {
+function nativeConstructor(): BarcodeDetectorCtor | undefined {
   return (globalThis as unknown as { BarcodeDetector?: BarcodeDetectorCtor })
     .BarcodeDetector;
 }
