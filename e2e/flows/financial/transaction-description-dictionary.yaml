@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: financial/transaction-description-dictionary
+tags:
+  - financial
+  - spec-129
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Dict
+      KEY: PAST_NAME
+# Three past uses with the same amount: the dictionary offers a fixed amount
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.KEEP_ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.PAST_NAME}
+      VALUE_CENTS: "5590"
+      MONTHS_AGO: "1"
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.KEEP_ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.PAST_NAME}
+      VALUE_CENTS: "5590"
+      MONTHS_AGO: "2"
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.KEEP_ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.PAST_NAME}
+      VALUE_CENTS: "5590"
+      MONTHS_AGO: "3"
+# The app opens on the Home: Transactions is never visited on this device
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- tapOn:
+    id: "quick-add-button|navigation-rail-add"
+- extendedWaitUntil:
+    visible:
+      id: "quick-add-transaction"
+    timeout: 20000
+- tapOn:
+    id: "quick-add-transaction"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction-form.amount-input"
+    timeout: 20000
+# Empty case: nothing resembles it, so no list opens
+- tapOn:
+    id: "financial.transaction-form.description-input"
+- inputText: "zzzzqq"
+- assertNotVisible:
+    id: "financial.transaction-form.description-menu"
+# The start of the description lists it (the dictionary was downloaded after login); picking fills the form
+- eraseText
+- inputText: "E2E Dic"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction-form.description-suggestion-${output.PAST_NAME}"
+    timeout: 20000
+- tapOn:
+    id: "financial.transaction-form.description-suggestion-${output.PAST_NAME}"
+- assertVisible:
+    id: "financial.transaction-form.description-input"
+    text: ${output.PAST_NAME}
+# The same amount the last 3 times: Amount is filled and says so
+- assertVisible:
+    id: "financial.transactionForm.amountFixedHint"
+- tapOn:
+    id: "financial.transaction-form.save-button"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.transaction-form.amount-input"
+    timeout: 20000

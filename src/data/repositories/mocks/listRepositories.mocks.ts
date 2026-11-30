@@ -67,6 +67,12 @@ const repositoriesMocks: Repositories = {
       getSummary: jest.fn(),
       getTotals: jest.fn(),
     },
+    descriptionDictionary: {
+      clear: jest.fn(),
+      load: jest.fn(),
+      revalidate: jest.fn(),
+      save: jest.fn(),
+    },
     installmentPlan: {
       createInstallmentPlan: jest.fn(),
       deleteInstallmentPlan: jest.fn(),

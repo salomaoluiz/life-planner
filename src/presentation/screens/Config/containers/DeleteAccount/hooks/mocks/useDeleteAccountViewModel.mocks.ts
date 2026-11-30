@@ -2,6 +2,7 @@ import { router } from "expo-router";
 
 import { act, renderHook } from "@tests";
 
+import { clearDescriptionDictionary } from "@application/descriptionDictionary";
 import { useUser } from "@application/providers/user";
 import { useCases } from "@application/useCases";
 import {
@@ -19,6 +20,9 @@ import useDeleteAccountViewModel from "../useDeleteAccountViewModel";
 
 jest.mock("expo-router", () => ({ router: { replace: jest.fn() } }));
 jest.mock("@application/providers/user");
+jest.mock("@application/descriptionDictionary", () => ({
+  clearDescriptionDictionary: jest.fn(),
+}));
 jest.mock("@application/useCases", () => ({
   useCases: {
     deleteAccountUseCase: { execute: jest.fn(), uniqueName: "delete_account" },
@@ -55,6 +59,7 @@ const captured: {
 // region spies
 const spies = {
   captureException: jest.mocked(captureException),
+  clearDescriptionDictionary: jest.mocked(clearDescriptionDictionary),
   clearSessionExpiredNotice: jest.mocked(clearSessionExpiredNotice),
   deleteExecute: jest.mocked(useCases.deleteAccountUseCase.execute),
   familiesExecute: jest.mocked(useCases.getFamiliesUseCase.execute),

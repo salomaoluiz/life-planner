@@ -3,6 +3,7 @@ export * from "./financialCardCreditRepository";
 export * from "./financialCategoryRepository";
 export * from "./financialCreditCardRepository";
 export * from "./financialDashboardRepository";
+export * from "./financialDescriptionDictionaryRepository";
 export * from "./financialInstallmentPlanRepository";
 export * from "./financialRecurrenceRepository";
 export * from "./financialSplitRepository";

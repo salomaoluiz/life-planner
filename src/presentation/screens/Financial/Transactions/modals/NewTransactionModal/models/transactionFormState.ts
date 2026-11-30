@@ -8,6 +8,8 @@ import { CreateInstallmentPlanUseCaseParams } from "@application/useCases/cases/
 import { CreateRecurrenceUseCaseParams } from "@application/useCases/cases/financial/recurrences/createRecurrenceUseCase";
 import { CreateTransactionUseCaseParams } from "@application/useCases/cases/financial/transactions/createTransactionUseCase";
 import { UpdateTransactionUseCaseParams } from "@application/useCases/cases/financial/transactions/updateTransactionUseCase";
+import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
+import { DescriptionDictionaryEntry } from "@domain/entities/financial/DescriptionDictionaryEntity";
 import {
   isRecurrenceFrequency,
   RecurrenceFrequency,
@@ -53,6 +55,8 @@ interface TransactionFormState {
   creditCardId?: string;
   date: Date;
   description: string;
+  // Spec 129 FR 18: the amount a picked suggestion filled; the hint shows while the amount still equals it.
+  fixedAmountHint?: number;
   // Card purchases only (spec 030): the amount is then the TOTAL split in `installmentsCount` parts.
   installmentsCount: number;
   installmentsOn: boolean;
@@ -79,15 +83,17 @@ interface TransactionFormState {
   type: TransactionType;
 }
 
-// Spec 060: picking a description suggestion fills how that transaction was entered before; amount, date,
-// paid, repeat, installments and notes stay as they are.
+// Spec 060 + 129: picking a description suggestion fills how that transaction was entered before; date, paid, repeat,
+// installments and notes stay as they are. The amount is filled only when the entry has a fixed amount (the last 3
+// uses were equal) and the field is still empty (FR 18).
 function applySuggestion(
   state: TransactionFormState,
-  template: TransactionDTO,
+  template: DescriptionDictionaryEntry,
   context: {
     accounts: AccountDTO[];
     cards: CreditCardDTO[];
     categories: CategoryDTO[];
+    tagNames: Record<string, { name: string }>;
   },
 ): TransactionFormState {
   const { accounts, cards, categories } = context;
@@ -102,16 +108,33 @@ function applySuggestion(
   const account = accounts.find((item) => item.id === template.accountId);
   const card = cards.find((item) => item.id === template.creditCardId);
   const category = categories.find((item) => item.id === template.categoryId);
+  const accountId =
+    !isCard &&
+    account &&
+    account.status === "ACTIVE" &&
+    account.ownerId === template.ownerId
+      ? account.id
+      : next.accountId;
+  const creditCardId =
+    isCard &&
+    card &&
+    card.status === "ACTIVE" &&
+    card.ownerId === template.ownerId
+      ? card.id
+      : next.creditCardId;
+  const source = isCard
+    ? cards.find((item) => item.id === creditCardId)
+    : accounts.find((item) => item.id === accountId);
+  // The amount is in the currency of the chosen source: a fallback to a default of another currency leaves it empty.
+  const fills =
+    template.fixedAmount !== undefined &&
+    state.amountCents === 0 &&
+    (source?.currency ?? DEFAULT_CURRENCY) === template.currency;
 
   return {
     ...next,
-    accountId:
-      !isCard &&
-      account &&
-      account.status === "ACTIVE" &&
-      account.ownerId === template.ownerId
-        ? account.id
-        : next.accountId,
+    accountId,
+    amountCents: fills ? template.fixedAmount! : next.amountCents,
     categoryId:
       category &&
       category.status === "ACTIVE" &&
@@ -119,15 +142,12 @@ function applySuggestion(
       categoryInScope(category, template.ownerId)
         ? category.id
         : undefined,
-    creditCardId:
-      isCard &&
-      card &&
-      card.status === "ACTIVE" &&
-      card.ownerId === template.ownerId
-        ? card.id
-        : next.creditCardId,
+    creditCardId,
     description: template.description,
-    tags: template.tags.map((tag) => tag.name),
+    fixedAmountHint: fills ? template.fixedAmount : undefined,
+    tags: template.tagIds
+      .map((id) => context.tagNames[id]?.name)
+      .filter((name): name is string => !!name),
   };
 }
 

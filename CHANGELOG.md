@@ -3,6 +3,17 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.4.0] - 2026-11-30
+
+### Added
+
+- The Description of a new transaction now suggests from a dictionary of your last 12 months stored on the device, so it works right after opening the app, from the Home or a shortcut, and offline (spec 129).
+- A suggestion shows its account or card on a second line and, when the last 3 uses had the same amount, fills Amount for you ("Same amount the last 3 times"); a small typo in the description still finds it, marked "similar".
+
+### Changed
+
+- A transaction you just saved shows up as a suggestion right away, and the dictionary is deleted when you log out or delete your account.
+
 ## [4.3.0] - 2026-11-29
 
 ### Added

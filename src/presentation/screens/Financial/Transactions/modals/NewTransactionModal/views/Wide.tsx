@@ -12,6 +12,7 @@ import {
   DateField,
   ErrorState,
   FormColumns,
+  Icon,
   IconTile,
   InvoiceField,
   RadioGroup,
@@ -205,10 +206,20 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                 inputRef={vm.amountInputRef}
                 label={t(amountLabelKey)}
                 onChange={vm.onAmountChange}
+                selectAll={vm.amountFixedHint}
                 testID={transactionFormTestIds.amountInput}
                 tone={vm.typeTone}
                 value={vm.amountCents}
               />
+              {vm.amountFixedHint ? (
+                <View style={styles.fixedHint}>
+                  <Icon name="refresh" size={14} />
+                  <Text.Caption
+                    testID={transactionFormTestIds.amountFixedHint}
+                    value={t("financial.transactions.form.amountFixedHint")}
+                  />
+                </View>
+              ) : null}
               <AutocompleteField
                 error={err(vm.descriptionError)}
                 label={t("financial.transactions.form.description")}
@@ -227,6 +238,9 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                   })
                 }
                 suggestions={vm.descriptionSuggestions.map((item) => ({
+                  badge: item.badge
+                    ? t("financial.transactions.form.suggestionSimilar")
+                    : undefined,
                   id: item.id,
                   label: item.label,
                   leading: (
@@ -237,6 +251,7 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                     />
                   ),
                   matchRange: item.matchRange,
+                  subtitle: item.subtitle,
                   trailing: (
                     <ToneDot
                       accessibilityLabel={t(

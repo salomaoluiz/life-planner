@@ -555,3 +555,56 @@ it("SHOULD NOT let a GET sent after a write join a GET that started before it", 
   expect(after).toEqual([{ id: "after-write" }]);
   expect(spies.fetch).toHaveBeenCalledTimes(3);
 });
+
+describe("getConditional (spec 129)", () => {
+  it("SHOULD send If-None-Match only WHEN an etag is given", async () => {
+    spies.fetch.mockResolvedValue(mocks.json(200, { ok: true }));
+
+    await mocks.api.getConditional("/v1/x");
+    await mocks.api.getConditional("/v1/x", '"abc"');
+
+    expect(
+      (spies.fetch.mock.calls[0][1] as RequestInit).headers,
+    ).not.toHaveProperty("If-None-Match");
+    expect((spies.fetch.mock.calls[1][1] as RequestInit).headers).toMatchObject(
+      { "If-None-Match": '"abc"' },
+    );
+  });
+
+  it("SHOULD resolve notModified on 304", async () => {
+    spies.fetch.mockResolvedValueOnce(mocks.raw(304, ""));
+
+    expect(await mocks.api.getConditional("/v1/x", '"abc"')).toEqual({
+      notModified: true,
+    });
+  });
+
+  it("SHOULD return the body and the new etag on 200", async () => {
+    spies.fetch.mockResolvedValueOnce({
+      ...mocks.json(200, { ok: true }),
+      headers: { get: (name: string) => (name === "etag" ? '"new"' : null) },
+    } as unknown as Response);
+
+    expect(await mocks.api.getConditional("/v1/x", '"abc"')).toEqual({
+      etag: '"new"',
+      json: { ok: true },
+      notModified: false,
+    });
+  });
+
+  it("SHOULD still treat a 304 as an error WHEN no etag was sent", async () => {
+    spies.fetch.mockResolvedValueOnce(mocks.raw(304, ""));
+
+    await expect(mocks.api.getConditional("/v1/x")).rejects.toBeInstanceOf(
+      GenericError,
+    );
+  });
+
+  it("SHOULD throw ConnectivityError WHEN offline", async () => {
+    spies.fetch.mockRejectedValueOnce(new Error("network"));
+
+    await expect(
+      mocks.api.getConditional("/v1/x", '"abc"'),
+    ).rejects.toBeInstanceOf(ConnectivityError);
+  });
+});

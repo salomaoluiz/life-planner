@@ -15,6 +15,8 @@ export interface AmountInputProps {
   inputRef?: Ref<TextInput>;
   label: string;
   onChange: (cents: number) => void;
+  /** Selects the whole value so typing replaces it (a suggestion filled it, spec 129) */
+  selectAll?: boolean;
   testID?: string;
   tone?: "expense" | "income" | "neutral";
   value: number;
@@ -52,7 +54,10 @@ function AmountInput(props: AmountInputProps) {
           onChangeText={(text) => props.onChange(parseCents(text))}
           onFocus={() => setFocused(true)}
           ref={props.inputRef}
-          selection={{ end: display.length, start: display.length }}
+          selection={{
+            end: display.length,
+            start: props.selectAll ? 0 : display.length,
+          }}
           style={styles.input}
           testID={props.testID}
           value={display}

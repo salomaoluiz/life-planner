@@ -40,7 +40,7 @@ function TextBase(props: TextProps & { mode: TextMode }) {
       }
       testID={props.testID}
     >
-      {props.value}
+      {props.children ?? props.value}
     </RNText>
   );
 }

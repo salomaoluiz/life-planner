@@ -8,6 +8,11 @@ function useStyles() {
   return {
     styles: StyleSheet.create({
       field: { flex: 1 },
+      fixedHint: {
+        alignItems: "center",
+        columnGap: theme.sizes.spacing.xs,
+        flexDirection: "row",
+      },
       form: { gap: theme.sizes.spacing.md },
       hint: { gap: theme.sizes.spacing.xs },
       row: { flexDirection: "row", gap: theme.sizes.spacing.sm },

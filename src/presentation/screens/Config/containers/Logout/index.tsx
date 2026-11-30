@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 
+import { clearDescriptionDictionary } from "@application/descriptionDictionary";
 import { useCases } from "@application/useCases";
 import { Button } from "@components";
 import { clearSessionExpiredNotice } from "@infrastructure/api";
@@ -15,7 +16,9 @@ function Logout() {
       // Spec 124 FR 22: this device stops receiving notices of the account that is leaving.
       await unregisterThisDevice();
 
-      return useCases.logoutUseCase.execute();
+      await useCases.logoutUseCase.execute();
+      // Spec 129 FR 21: the description dictionary is private data of the account that is leaving.
+      await clearDescriptionDictionary();
     },
   });
   const { t } = useTranslation();

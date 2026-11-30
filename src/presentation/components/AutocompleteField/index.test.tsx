@@ -246,7 +246,8 @@ describe("rich rows (spec 060)", () => {
     expect(screen.getByText("LEAD")).toBeTruthy();
     expect(screen.getByText("TRAIL")).toBeTruthy();
     expect(screen.getByText("Café")).toBeTruthy();
-    expect(screen.getByText(" da manhã")).toBeTruthy();
+    // One text with the bold part nested, so the space after the match is kept (it was dropped as a flex item).
+    expect(screen.getByText("Café da manhã")).toBeTruthy();
   });
 
   it("SHOULD list suggestions the caller already filtered, whatever the text", () => {
@@ -315,5 +316,45 @@ describe("scrollIntoView", () => {
   it("SHOULD do nothing for a node that cannot scroll (native) or no node", () => {
     expect(() => scrollIntoView({})).not.toThrow();
     expect(() => scrollIntoView(null)).not.toThrow();
+  });
+});
+
+describe("second line and badge (spec 129)", () => {
+  const rows = [
+    {
+      badge: "similar",
+      id: "r1",
+      label: "Uber",
+      subtitle: "Cartão Nubank · R$ 9,90",
+    },
+    { id: "r2", label: "Ubatuba" },
+  ];
+
+  it("SHOULD show the subtitle and the badge WHEN the suggestion has them", () => {
+    setup({
+      mode: "text",
+      prefiltered: true,
+      suggestions: rows,
+      value: "ub",
+    } as never);
+    open();
+
+    expect(screen.getByText("Cartão Nubank · R$ 9,90")).toBeTruthy();
+    expect(screen.getByTestId("ac-subtitle-r1")).toBeTruthy();
+    expect(screen.getByText("similar")).toBeTruthy();
+    expect(screen.getByTestId("ac-badge-r1")).toBeTruthy();
+  });
+
+  it("SHOULD NOT draw a subtitle or a badge WHEN the suggestion has none", () => {
+    setup({
+      mode: "text",
+      prefiltered: true,
+      suggestions: rows,
+      value: "ub",
+    } as never);
+    open();
+
+    expect(screen.queryByTestId("ac-subtitle-r2")).toBeNull();
+    expect(screen.queryByTestId("ac-badge-r2")).toBeNull();
   });
 });

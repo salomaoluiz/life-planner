@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
+import { clearDescriptionDictionary } from "@application/descriptionDictionary";
 import FamilyDTO from "@application/dto/family/FamilyDTO";
 import { useUser } from "@application/providers/user";
 import { useCases } from "@application/useCases";
@@ -85,6 +86,8 @@ function useDeleteAccountViewModel() {
       // Same cleanup as Logout, plus a one-time notice on the login screen.
       clearSessionExpiredNotice();
       setAccountDeletedNotice();
+      // Spec 129 FR 21: the stored description dictionary goes with the account.
+      void clearDescriptionDictionary();
       router.replace("/login");
       void resetFetcherData();
     } else {
