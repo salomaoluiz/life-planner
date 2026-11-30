@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 
+import Badge from "@components/Badge";
 import FieldShell from "@components/FieldShell";
 import FocusRing from "@components/FocusRing";
 import Icon from "@components/Icon";
@@ -17,6 +18,8 @@ import useStyles from "./styles";
 export type AutocompleteFieldProps = ChipsProps | TextProps;
 
 export interface AutocompleteSuggestion {
+  /** A small tag after the label, e.g. "similar" for a typo match (spec 129) */
+  badge?: string;
   id: string;
   label: string;
   /** Before the label, e.g. a category tile */
@@ -25,6 +28,8 @@ export interface AutocompleteSuggestion {
   matchRange?: [number, number];
   /** Shown at the end of the row, e.g. a usage count */
   meta?: string;
+  /** A second line under the label, one line with ellipsis (spec 129) */
+  subtitle?: string;
   /** After everything else, e.g. a type bullet */
   trailing?: ReactNode;
 }
@@ -63,6 +68,7 @@ interface ChipsProps extends BaseProps {
 }
 
 interface Option {
+  badge?: string;
   create: boolean;
   id: string;
   // What the row shows
@@ -70,6 +76,7 @@ interface Option {
   leading?: ReactNode;
   matchRange?: [number, number];
   meta?: string;
+  subtitle?: string;
   trailing?: ReactNode;
   // What picking it adds or fills in
   value: string;
@@ -326,8 +333,24 @@ function AutocompleteField(props: AutocompleteFieldProps) {
                   value={option.label}
                 />
               ) : (
-                <OptionLabel option={option} />
+                <View style={styles.optionText}>
+                  <OptionLabel option={option} />
+                  {option.subtitle ? (
+                    <Text.Caption
+                      numberOfLines={1}
+                      testID={testID && `${testID}-subtitle-${option.id}`}
+                      value={option.subtitle}
+                    />
+                  ) : null}
+                </View>
               )}
+              {option.badge ? (
+                <Badge
+                  label={option.badge}
+                  testID={testID && `${testID}-badge-${option.id}`}
+                  tone="accent"
+                />
+              ) : null}
               {option.meta ? <Text.Caption value={option.meta} /> : null}
               {option.trailing}
             </Touchable>

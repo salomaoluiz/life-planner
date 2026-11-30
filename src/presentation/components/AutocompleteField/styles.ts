@@ -73,6 +73,7 @@ function useStyles() {
       },
       optionActive: { backgroundColor: colors.surfaceRaised },
       optionLabel: { flexDirection: "row", flexShrink: 1, marginRight: "auto" },
+      optionText: { flexGrow: 1, flexShrink: 1, minWidth: 0, rowGap: 2 },
       srOnly: { height: 1, overflow: "hidden", position: "absolute", width: 1 },
     }),
     theme,

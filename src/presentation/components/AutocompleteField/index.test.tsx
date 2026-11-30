@@ -317,3 +317,43 @@ describe("scrollIntoView", () => {
     expect(() => scrollIntoView(null)).not.toThrow();
   });
 });
+
+describe("second line and badge (spec 129)", () => {
+  const rows = [
+    {
+      badge: "similar",
+      id: "r1",
+      label: "Uber",
+      subtitle: "Cartão Nubank · R$ 9,90",
+    },
+    { id: "r2", label: "Ubatuba" },
+  ];
+
+  it("SHOULD show the subtitle and the badge WHEN the suggestion has them", () => {
+    setup({
+      mode: "text",
+      prefiltered: true,
+      suggestions: rows,
+      value: "ub",
+    } as never);
+    open();
+
+    expect(screen.getByText("Cartão Nubank · R$ 9,90")).toBeTruthy();
+    expect(screen.getByTestId("ac-subtitle-r1")).toBeTruthy();
+    expect(screen.getByText("similar")).toBeTruthy();
+    expect(screen.getByTestId("ac-badge-r1")).toBeTruthy();
+  });
+
+  it("SHOULD NOT draw a subtitle or a badge WHEN the suggestion has none", () => {
+    setup({
+      mode: "text",
+      prefiltered: true,
+      suggestions: rows,
+      value: "ub",
+    } as never);
+    open();
+
+    expect(screen.queryByTestId("ac-subtitle-r2")).toBeNull();
+    expect(screen.queryByTestId("ac-badge-r2")).toBeNull();
+  });
+});
