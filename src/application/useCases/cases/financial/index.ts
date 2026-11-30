@@ -48,6 +48,12 @@ export {
 } from "./dashboard";
 
 export {
+  clearDescriptionDictionaryUseCase as clearFinancialDescriptionDictionaryUseCase,
+  getDescriptionDictionaryUseCase as getFinancialDescriptionDictionaryUseCase,
+  saveDescriptionDictionaryUseCase as saveFinancialDescriptionDictionaryUseCase,
+} from "./descriptionDictionary";
+
+export {
   createInstallmentPlanUseCase as createFinancialInstallmentPlanUseCase,
   deleteInstallmentPlanUseCase as deleteFinancialInstallmentPlanUseCase,
   getInstallmentPlanUseCase as getFinancialInstallmentPlanUseCase,

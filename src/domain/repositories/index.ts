@@ -11,6 +11,7 @@ import {
   FinancialCategoryRepository,
   FinancialCreditCardRepository,
   FinancialDashboardRepository,
+  FinancialDescriptionDictionaryRepository,
   FinancialInstallmentPlanRepository,
   FinancialRecurrenceRepository,
   FinancialSplitRepository,
@@ -37,6 +38,7 @@ interface Repositories {
     category: FinancialCategoryRepository;
     creditCard: FinancialCreditCardRepository;
     dashboard: FinancialDashboardRepository;
+    descriptionDictionary: FinancialDescriptionDictionaryRepository;
     installmentPlan: FinancialInstallmentPlanRepository;
     recurrence: FinancialRecurrenceRepository;
     split: FinancialSplitRepository;
