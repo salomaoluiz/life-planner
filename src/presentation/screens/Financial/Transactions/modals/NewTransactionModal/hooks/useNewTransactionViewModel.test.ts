@@ -1,6 +1,5 @@
 import { act } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
-import queryName from "@tests/queryName";
 
 import CreditCardOverviewDTO, {
   CreditCardSummaryDTO,
@@ -16,7 +15,11 @@ import {
   FinancialNotFound,
   RecurrenceHasPaidOccurrences,
 } from "@domain/entities/errors";
-import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import {
+  DescriptionDictionaryEntity,
+  DescriptionDictionaryEntry,
+  normalizeDescription,
+} from "@domain/entities/financial/DescriptionDictionaryEntity";
 import TransactionUIModel from "@screens/Financial/Transactions/models/TransactionUIModel";
 import { consumeRetryDraft } from "@screens/Financial/Transactions/pending/pendingChanges";
 
@@ -24,6 +27,7 @@ import {
   acc,
   card,
   cat,
+  descriptionDictionaryStore,
   givenLoaded,
   mutations,
   queries,
@@ -1907,16 +1911,58 @@ describe("tags (spec 043)", () => {
   });
 });
 
-describe("description suggestions (spec 060)", () => {
-  function givenCached(rows: ReturnType<typeof tx>[]) {
-    queries.transactions_list.withData({
-      items: rows.map((row) => new TransactionUIModel(row)),
-    });
+describe("description suggestions (specs 060 and 129)", () => {
+  function entry(
+    description: string,
+    over: Partial<DescriptionDictionaryEntry> = {},
+  ): DescriptionDictionaryEntry {
+    return {
+      accountId: "a1",
+      amounts: [],
+      categoryId: "food",
+      count: 1,
+      currency: "BRL",
+      description,
+      key: normalizeDescription(description),
+      lastUsedAt: "2026-10-01",
+      ownerId: "user-id",
+      score: 1,
+      tagIds: [],
+      type: "EXPENSE",
+      ...over,
+    };
   }
 
-  it("SHOULD suggest past transactions of the cache while typing a new one", () => {
+  function givenDictionary(
+    entries: DescriptionDictionaryEntry[],
+    lookups: Partial<DescriptionDictionaryEntity["lookups"]> = {},
+  ) {
+    descriptionDictionaryStore.set(
+      {
+        entries,
+        lookups: {
+          accounts: {
+            a1: {
+              currency: "BRL",
+              name: "Nubank",
+              ownerId: "user-id",
+              status: "ACTIVE",
+            },
+          },
+          cards: {},
+          categories: {},
+          tags: {},
+          ...lookups,
+        },
+        version: 1,
+      },
+      "user-id",
+    );
+  }
+
+  it("SHOULD suggest from the stored dictionary while typing a new one", () => {
     givenLoaded();
-    givenCached([tx("t1", { description: "Uber" })]);
+    givenDictionary([entry("Uber")]);
     const { result } = setup();
 
     expect(result.current.descriptionSuggestions).toEqual([]);
@@ -1926,62 +1972,84 @@ describe("description suggestions (spec 060)", () => {
     ).toEqual(["Uber"]);
   });
 
-  it("SHOULD only read the cached months, never fetch them", () => {
+  it("SHOULD NOT read the months the Transactions screen cached", () => {
     givenLoaded();
-    givenCached([tx("t1", { description: "Uber" })]);
-    const { result } = setup();
-
-    act(() => result.current.onDescriptionChange("ub"));
-
-    expect(spies.getCachedFetcherData).toHaveBeenCalledWith(
-      financeKeys.transactions.list(),
-    );
-    expect(
-      spies.useQuery.mock.calls.some(
-        ([options]) => options.cacheKey[2] === "list",
-      ),
-    ).toBe(false);
-  });
-
-  it("SHOULD merge the suggestions of every cached month", () => {
-    givenLoaded();
-    givenCached([tx("t1", { description: "Uber" })]);
-    queries.transactions_list_other = new UseQueryFixture<unknown>().withData({
-      items: [new TransactionUIModel(tx("t2", { description: "Ubatuba" }))],
+    givenDictionary([entry("Uber")]);
+    queries.transactions_list.withData({
+      items: [new TransactionUIModel(tx("t1", { description: "Ubatuba" }))],
     });
     const { result } = setup();
 
     act(() => result.current.onDescriptionChange("ub"));
 
     expect(
-      result.current.descriptionSuggestions.map((row) => row.label).sort(),
-    ).toEqual(["Ubatuba", "Uber"]);
+      result.current.descriptionSuggestions.map((row) => row.label),
+    ).toEqual(["Uber"]);
   });
 
-  it("SHOULD suggest nothing with an empty cache AND in edit mode", () => {
+  it("SHOULD revalidate the dictionary in the background WHEN the modal opens to create", () => {
     givenLoaded();
-    const empty = setup();
+    setup();
 
-    act(() => empty.result.current.onDescriptionChange("ub"));
-    expect(empty.result.current.descriptionSuggestions).toEqual([]);
-
-    givenLoaded({ params: { id: "t1" }, transactions: [tx("t1")] });
-    givenCached([tx("t1", { description: "Shop" })]);
-    const edit = setup();
-
-    act(() => edit.result.current.onDescriptionChange("sh"));
-    expect(edit.result.current.descriptionSuggestions).toEqual([]);
+    expect(spies.revalidateDescriptionDictionary).toHaveBeenCalledTimes(1);
   });
 
-  it("SHOULD fill the form from the picked suggestion, keep the amount AND focus Amount", () => {
-    givenLoaded({ categories: [cat("food")] });
-    givenCached([
-      tx("t1", {
-        description: "Uber",
-        notes: "x",
-        tags: [{ id: "g", name: "trip" }],
-      }),
+  it("SHOULD NOT revalidate AND suggest nothing in edit mode", () => {
+    givenLoaded({ params: { id: "t1" }, transactions: [tx("t1")] });
+    givenDictionary([entry("Shop")]);
+    const { result } = setup();
+
+    act(() => result.current.onDescriptionChange("sh"));
+
+    expect(result.current.descriptionSuggestions).toEqual([]);
+    expect(spies.revalidateDescriptionDictionary).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD suggest nothing WHEN no dictionary is stored yet (first use)", () => {
+    givenLoaded();
+    const { result } = setup();
+
+    act(() => result.current.onDescriptionChange("ub"));
+
+    expect(result.current.descriptionSuggestions).toEqual([]);
+  });
+
+  it("SHOULD compose the second line: source, owner when not personal, amount when it will be filled", () => {
+    givenLoaded();
+    givenDictionary([
+      entry("Netflix", { fixedAmount: 5590 }),
+      entry("Condominio", { ownerId: "family-1" }),
     ]);
+    const { result } = setup();
+
+    act(() => result.current.onDescriptionChange("n"));
+    act(() => result.current.onDescriptionChange("ne"));
+    expect(result.current.descriptionSuggestions[0].subtitle).toMatch(
+      /^Nubank · .*55[.,]90$/,
+    );
+
+    act(() => result.current.onDescriptionChange("cond"));
+    expect(result.current.descriptionSuggestions[0].subtitle).toBe(
+      "Nubank · Family",
+    );
+  });
+
+  it("SHOULD leave the amount out of the second line WHEN Amount is already typed", () => {
+    givenLoaded();
+    givenDictionary([entry("Netflix", { fixedAmount: 5590 })]);
+    const { result } = setup();
+
+    act(() => result.current.onAmountChange(1000));
+    act(() => result.current.onDescriptionChange("ne"));
+
+    expect(result.current.descriptionSuggestions[0].subtitle).toBe("Nubank");
+  });
+
+  it("SHOULD fill the form from the picked suggestion, keep a typed amount AND focus Amount", () => {
+    givenLoaded({ categories: [cat("food")] });
+    givenDictionary([entry("Uber", { tagIds: ["g"] })], {
+      tags: { g: { name: "trip" } },
+    });
     const { result } = setup();
     const focus = jest.fn();
 
@@ -1998,66 +2066,98 @@ describe("description suggestions (spec 060)", () => {
     expect(result.current.selectedCategoryId).toBe("food");
     expect(result.current.tags).toEqual(["trip"]);
     expect(result.current.amountCents).toBe(1500);
+    expect(result.current.amountFixedHint).toBe(false);
     expect(result.current.notes).toBe("");
     expect(focus).toHaveBeenCalled();
   });
+
+  it("SHOULD fill Amount with the fixed amount WHEN it is empty, show the hint until it changes", () => {
+    givenLoaded({ categories: [cat("food")] });
+    givenDictionary([entry("Netflix", { fixedAmount: 5590 })]);
+    const { result } = setup();
+
+    act(() => result.current.onDescriptionChange("net"));
+    act(() =>
+      result.current.onDescriptionSelect(
+        result.current.descriptionSuggestions[0].id,
+      ),
+    );
+
+    expect(result.current.amountCents).toBe(5590);
+    expect(result.current.amountFixedHint).toBe(true);
+
+    act(() => result.current.onAmountChange(6000));
+    expect(result.current.amountFixedHint).toBe(false);
+  });
 });
 
-describe("row lookup of an edit (spec 075, 077)", () => {
-  function byIdCall() {
-    return spies.useQuery.mock.calls
-      .map(([options]) => options)
-      .filter(
-        (options) =>
-          options.cacheKey[2] === "raw" &&
-          queryName(options.cacheKey) === "transactions",
-      )
-      .pop()!;
+describe("dictionary update after a save (spec 129 FR 11)", () => {
+  function fill(result: ReturnType<typeof setup>["result"]) {
+    act(() => result.current.onAmountChange(5590));
+    act(() => result.current.onDescriptionChange("Netflix"));
+    act(() => result.current.onCategorySelect("food"));
   }
 
-  it("SHOULD take the row from the month the screen holds AND not read it by id", () => {
-    givenLoaded({ params: { id: "t1" }, transactions: [] });
-    queries.transactions_list.withData({
-      items: [new TransactionUIModel(tx("t1", { description: "Cached" }))],
-    });
-
+  it("SHOULD record a single create once it succeeded", async () => {
+    givenLoaded();
     const { result } = setup();
 
-    expect(result.current.description).toBe("Cached");
-    expect(byIdCall().enabled).toBe(false);
+    fill(result);
+    await act(async () => result.current.onSave());
+
+    expect(spies.recordSavedTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accountId: "a1",
+        amount: 5590,
+        categoryId: "food",
+        currency: "BRL",
+        description: "Netflix",
+        ownerId: "user-id",
+        type: "EXPENSE",
+      }),
+    );
   });
 
-  it("SHOULD read the row by id WHEN it is in no cached month (opened from elsewhere)", async () => {
-    givenLoaded({
-      params: { id: "t1" },
-      transactions: [tx("t1", { description: "By id" })],
+  it("SHOULD NOT record WHEN the create failed", async () => {
+    givenLoaded();
+    jest
+      .mocked(useCases.createFinancialTransactionUseCase.execute)
+      .mockRejectedValueOnce(new Error("boom"));
+    // The runner reports a failed request itself (spec 061).
+    spies.runPendingChange.mockImplementation(async (_change, execute) => {
+      try {
+        await execute();
+      } catch {
+        // reported by the pending-changes runner
+      }
     });
-
     const { result } = setup();
 
-    expect(byIdCall().enabled).toBe(true);
-    expect(byIdCall().cacheKey).toEqual([
-      "finance",
-      "transactions",
-      "raw",
-      "byId",
-      "t1",
-    ]);
-    expect(result.current.description).toBe("By id");
+    fill(result);
+    await act(async () => result.current.onSave());
 
-    await byIdCall().fetch();
-
-    expect(
-      useCases.getFinancialTransactionByIdUseCase.execute,
-    ).toHaveBeenCalledWith({
-      id: "t1",
-      ownerIds: ["user-id", "family-1"],
-    });
+    expect(spies.recordSavedTransaction).not.toHaveBeenCalled();
   });
 
-  it("SHOULD report notFound WHEN the API does not have the row", () => {
-    givenLoaded({ params: { id: "gone" }, transactions: [] });
+  it("SHOULD record a recurring series once it was created", () => {
+    givenLoaded();
+    const { rerender, result } = setup();
 
-    expect(setup().result.current.isNotFound).toBe(true);
+    fill(result);
+    mutations.create_recurrence.withStatus("success");
+    rerender({});
+
+    expect(spies.recordSavedTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 5590, description: "Netflix" }),
+    );
+  });
+
+  it("SHOULD NOT record an edit", () => {
+    givenLoaded({ params: { id: "t1" }, transactions: [tx("t1")] });
+    const { result } = setup();
+
+    act(() => result.current.onSave());
+
+    expect(spies.recordSavedTransaction).not.toHaveBeenCalled();
   });
 });

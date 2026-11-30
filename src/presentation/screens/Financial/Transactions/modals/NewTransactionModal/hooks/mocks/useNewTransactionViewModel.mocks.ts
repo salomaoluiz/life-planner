@@ -4,6 +4,11 @@ import { router, useLocalSearchParams } from "expo-router";
 import { renderHook } from "@tests";
 import queryName from "@tests/queryName";
 
+import {
+  recordSavedTransaction,
+  revalidateDescriptionDictionary,
+} from "@application/descriptionDictionary";
+import descriptionDictionaryStore from "@application/descriptionDictionary/store";
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import CategoryDTO from "@application/dto/financial/CategoryDTO";
 import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
@@ -30,6 +35,12 @@ import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/wr
 import useNewTransactionViewModel from "../useNewTransactionViewModel";
 
 jest.mock("@screens/Financial/Transactions/pending/writeCache");
+// Spec 129: the real in-memory store, but no storage or network behind it.
+jest.mock("@application/descriptionDictionary", () => ({
+  ...jest.requireActual("@application/descriptionDictionary"),
+  recordSavedTransaction: jest.fn(),
+  revalidateDescriptionDictionary: jest.fn(),
+}));
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: jest.fn(),
@@ -206,8 +217,10 @@ const spies = {
   openTransactionModal: jest.mocked(openTransactionModal),
   params: jest.mocked(useLocalSearchParams),
   push: jest.mocked(router.push),
+  recordSavedTransaction: jest.mocked(recordSavedTransaction),
   refetchStale: jest.mocked(refetchStaleFetcherData),
   replace: jest.mocked(router.replace),
+  revalidateDescriptionDictionary: jest.mocked(revalidateDescriptionDictionary),
   runPendingChange: jest.mocked(runPendingChange),
   useMutation: jest.mocked(useMutation),
   useQuery: jest.mocked(useQuery),
@@ -216,6 +229,7 @@ const spies = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  descriptionDictionaryStore.clear();
   jest.useFakeTimers().setSystemTime(new Date(2026, 9, 5, 12));
   // Fixtures a test added (e.g. another cached month) never leak into the next one.
   Object.keys(queries).forEach((key) => delete queries[key]);
@@ -315,6 +329,7 @@ export {
   acc,
   card,
   cat,
+  descriptionDictionaryStore,
   givenLoaded,
   mutations,
   queries,

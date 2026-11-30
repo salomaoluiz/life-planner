@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { useCases } from "@application/useCases";
 import { DescriptionDictionaryEntity } from "@domain/entities/financial/DescriptionDictionaryEntity";
 
+import { buildSavedLookups } from "./lookups";
 import descriptionDictionaryStore from "./store";
 import { SavedTransactionInput, upsertSavedTransaction } from "./upsert";
 
@@ -72,6 +73,15 @@ async function recordSavedTransaction(input: SavedTransactionInput) {
   }
 }
 
+// FR 10: opening the new-transaction modal revalidates again (a cheap 304); the UI never waits for it.
+async function revalidateDescriptionDictionary() {
+  const userId = descriptionDictionaryStore.getUserId();
+
+  if (userId) {
+    await loadDescriptionDictionary(userId, { revalidate: true });
+  }
+}
+
 // The device calendar date, as YYYY-MM-DD.
 function today(now: Date = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -88,9 +98,11 @@ function useDescriptionDictionary(): DescriptionDictionaryEntity | undefined {
 }
 
 export {
+  buildSavedLookups,
   clearDescriptionDictionary,
   loadDescriptionDictionary,
   recordSavedTransaction,
+  revalidateDescriptionDictionary,
   useDescriptionDictionary,
 };
 export type { SavedTransactionInput };

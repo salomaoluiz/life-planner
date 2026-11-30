@@ -4,6 +4,7 @@ import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
 import RecurrenceDTO from "@application/dto/financial/RecurrenceDTO";
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
+import { DescriptionDictionaryEntry } from "@domain/entities/financial/DescriptionDictionaryEntity";
 import { TransactionType } from "@domain/entities/financial/TransactionEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
@@ -1027,7 +1028,7 @@ describe("notes (spec 059)", () => {
   });
 });
 
-describe("applySuggestion (spec 060)", () => {
+describe("applySuggestion (specs 060 and 129)", () => {
   const cards = [
     new CreditCardDTO({
       brand: "VISA",
@@ -1054,26 +1055,31 @@ describe("applySuggestion (spec 060)", () => {
       title: "Old",
     }),
   ];
-  const context = { accounts, cards, categories };
+  const context = {
+    accounts,
+    cards,
+    categories,
+    tagNames: { t1: { name: "trip" } },
+  };
 
   function template(
-    overrides: Partial<ConstructorParameters<typeof TransactionDTO>[0]> = {},
-  ) {
-    return new TransactionDTO({
+    overrides: Partial<DescriptionDictionaryEntry> = {},
+  ): DescriptionDictionaryEntry {
+    return {
       accountId: "active",
-      category: "Food",
+      amounts: [],
       categoryId: "food",
-      date: new Date(2026, 8, 1).toISOString(),
+      count: 3,
+      currency: "BRL",
       description: "Uber",
-      id: "tx-1",
-      notes: "old note",
-      owner: "USER",
+      key: "uber",
+      lastUsedAt: "2026-09-01",
       ownerId: "user-id",
-      tags: [{ id: "t1", name: "trip" }],
+      score: 1,
+      tagIds: ["t1"],
       type: "EXPENSE",
-      value: "99.00",
       ...overrides,
-    });
+    };
   }
 
   it("SHOULD fill description, type, source, category and tags AND keep the rest", () => {
@@ -1155,6 +1161,59 @@ describe("applySuggestion (spec 060)", () => {
     );
 
     expect(result.categoryId).toBeUndefined();
+  });
+
+  it("SHOULD fill the amount WHEN the entry has a fixed amount AND the field is empty", () => {
+    const result = applySuggestion(
+      state({ amountCents: 0 }),
+      template({ fixedAmount: 5590 }),
+      context,
+    );
+
+    expect(result.amountCents).toBe(5590);
+    expect(result.fixedAmountHint).toBe(5590);
+  });
+
+  it("SHOULD NOT touch the amount WHEN it was already typed", () => {
+    const result = applySuggestion(
+      state({ amountCents: 700 }),
+      template({ fixedAmount: 5590 }),
+      context,
+    );
+
+    expect(result.amountCents).toBe(700);
+    expect(result.fixedAmountHint).toBeUndefined();
+  });
+
+  it("SHOULD NOT fill the amount WHEN the entry has no fixed amount", () => {
+    const result = applySuggestion(
+      state({ amountCents: 0 }),
+      template(),
+      context,
+    );
+
+    expect(result.amountCents).toBe(0);
+    expect(result.fixedAmountHint).toBeUndefined();
+  });
+
+  it("SHOULD NOT fill the amount WHEN the chosen source has another currency", () => {
+    const result = applySuggestion(
+      state({ amountCents: 0 }),
+      template({ currency: "USD", fixedAmount: 5590 }),
+      context,
+    );
+
+    expect(result.amountCents).toBe(0);
+  });
+
+  it("SHOULD drop tags that are not in the lookups", () => {
+    const result = applySuggestion(
+      state(),
+      template({ tagIds: ["t1", "gone"] }),
+      context,
+    );
+
+    expect(result.tags).toEqual(["trip"]);
   });
 });
 

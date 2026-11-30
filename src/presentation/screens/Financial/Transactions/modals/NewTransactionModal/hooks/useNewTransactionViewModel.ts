@@ -3,14 +3,29 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TextInput } from "react-native";
 
+import {
+  buildSavedLookups,
+  recordSavedTransaction,
+  revalidateDescriptionDictionary,
+  SavedTransactionInput,
+  useDescriptionDictionary,
+} from "@application/descriptionDictionary";
 import CreditCardOverviewDTO from "@application/dto/financial/CreditCardOverviewDTO";
 import TagDTO from "@application/dto/financial/TagDTO";
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
+import { formatAmount } from "@components/AmountText/formatAmount";
 import { RecurrenceHasPaidOccurrences } from "@domain/entities/errors";
-import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
+import {
+  CurrencyCode,
+  DEFAULT_CURRENCY,
+} from "@domain/entities/financial/Currency";
+import {
+  DescriptionDictionaryEntity,
+  DescriptionDictionaryEntry,
+} from "@domain/entities/financial/DescriptionDictionaryEntity";
 import {
   RecurrenceFrequency,
   RecurrenceScope,
@@ -23,6 +38,7 @@ import {
   useQuery,
 } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
+import { useLocaleTag } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
@@ -97,7 +113,6 @@ export type NewTransactionVM = ReturnType<typeof useNewTransactionViewModel> & {
   onTransferType: () => void;
 };
 
-// The months the Transactions screen holds in memory (one entry per month and owner set). Never fetches.
 function cachedMonthLists() {
   return getCachedFetcherData<TransactionsData>(
     financeKeys.transactions.list(),
@@ -223,6 +238,21 @@ function installmentsOf(
         : undefined,
     visible,
   };
+}
+
+// The months the Transactions screen holds in memory (one entry per month and owner set). Never fetches.
+// Spec 129: the account or card of a dictionary entry, as the lookups name it.
+function sourceOf(
+  dictionary: DescriptionDictionaryEntity | undefined,
+  entry: DescriptionDictionaryEntry,
+) {
+  if (entry.creditCardId) {
+    return dictionary?.lookups.cards[entry.creditCardId];
+  }
+
+  return entry.accountId
+    ? dictionary?.lookups.accounts[entry.accountId]
+    : undefined;
 }
 
 // Tags of the chosen owner by usage, then name (spec 043 FR 14/15).
@@ -479,27 +509,30 @@ function useNewTransactionViewModel() {
       }),
   });
 
-  // Spec 060: past transactions come from the months the Transactions screen already cached; this never fetches.
-  // The screen loads one month at a time (spec 075), so the suggestions cover the months seen in this session.
+  // Spec 129: the suggestions come from the dictionary stored on the device (never fetched while typing); create mode
+  // only. Opening the modal revalidates it in the background (a cheap 304), so the UI never waits for the network.
   const allOwners = useOwners().data;
+  const dictionary = useDescriptionDictionary();
+  const localeTag = useLocaleTag();
   const typedDescription = state?.description ?? "";
-  const descriptionSuggestions = useMemo(() => {
-    const lists = isEditing ? [] : cachedMonthLists();
 
-    if (lists.length === 0) {
-      return [];
+  useEffect(() => {
+    if (!isEditing) {
+      void revalidateDescriptionDictionary();
     }
+  }, []);
 
-    const byId = new Map(
-      lists.flatMap((data) => data.items).map((item) => [item.id, item]),
-    );
-
-    return buildDescriptionSuggestions({
-      archivedOwnerIds: archivedOwnerIds(allOwners ?? []),
-      items: [...byId.values()],
-      query: typedDescription,
-    });
-  }, [allOwners, isEditing, typedDescription]);
+  const descriptionSuggestions = useMemo(
+    () =>
+      isEditing
+        ? []
+        : buildDescriptionSuggestions({
+            archivedOwnerIds: archivedOwnerIds(allOwners ?? []),
+            dictionary,
+            query: typedDescription,
+          }),
+    [allOwners, dictionary, isEditing, typedDescription],
+  );
 
   const createMutation = useMutation({
     cacheKey: [useCases.createFinancialTransactionUseCase.uniqueName],
@@ -561,6 +594,27 @@ function useNewTransactionViewModel() {
     // These writes do not go through runPendingChange: mark what they touched stale (data stays fresh 30 s). They can
     // reach rows in any month, so every month; an installment plan alone leaves the projections as they are.
     // The Transactions screen refetches it on regaining focus, right after this modal closes.
+    // Spec 129 FR 11: installment plans and recurring series teach the dictionary too (one installment / one row).
+    if (!isEditing && state) {
+      let seriesAmount: number | undefined;
+
+      if (createPlanMutation.status === "success") {
+        seriesAmount = Math.round(
+          state.amountCents / Math.max(1, state.installmentsCount),
+        );
+      } else if (createRecurrenceMutation.status === "success") {
+        seriesAmount = state.amountCents;
+      }
+      const learned =
+        seriesAmount === undefined
+          ? undefined
+          : savedInputOf(state, seriesAmount);
+
+      if (learned) {
+        void recordSavedTransaction(learned);
+      }
+    }
+
     const onlyInstallmentPlan = mutations
       .filter((mutation) => mutation.status === "success")
       .every((mutation) => mutation === createPlanMutation);
@@ -668,6 +722,46 @@ function useNewTransactionViewModel() {
           storedMonth: existing.invoiceMonth,
         }
       : { closingDay: card.closingDay };
+  }
+
+  // Spec 129 FR 11: what the dictionary learns from a created transaction (`amount` in cents of ONE row).
+  function savedInputOf(
+    form: TransactionFormState,
+    amount: number,
+  ): SavedTransactionInput | undefined {
+    const category = categories.data?.find(
+      (item) => item.id === form.categoryId,
+    );
+
+    if (!category) {
+      return undefined;
+    }
+
+    const isCard = form.payWith === "CARD";
+    const account = isCard
+      ? undefined
+      : accounts.data?.find((item) => item.id === form.accountId);
+    const card = isCard
+      ? cards.data?.find((item) => item.id === form.creditCardId)
+      : undefined;
+    const used = (tags.data ?? []).filter(
+      (tag) =>
+        tag.scopeOwnerIds.includes(form.ownerId) &&
+        form.tags.some((name) => name.toLowerCase() === tag.name.toLowerCase()),
+    );
+
+    return {
+      accountId: account?.id,
+      amount,
+      categoryId: category.id,
+      creditCardId: card?.id,
+      currency: account?.currency ?? card?.currency ?? DEFAULT_CURRENCY,
+      description: form.description,
+      lookups: buildSavedLookups({ account, card, category, tags: used }),
+      ownerId: form.ownerId,
+      tagIds: used.map((tag) => tag.id),
+      type: form.type as "EXPENSE" | "INCOME",
+    };
   }
 
   function onSave() {
@@ -780,8 +874,19 @@ function useNewTransactionViewModel() {
           kind: "create",
           row: pendingRowOf(id, form, owner, categoryName),
         },
-        async () =>
-          useCases.createFinancialTransactionUseCase.execute(createParams),
+        async () => {
+          const created =
+            await useCases.createFinancialTransactionUseCase.execute(
+              createParams,
+            );
+          const learned = savedInputOf(form, form.amountCents);
+
+          if (learned) {
+            void recordSavedTransaction(learned);
+          }
+
+          return created;
+        },
         // Save and create another: the form in front is a new entry, so "Try again" resends (open question 1).
         resend
           ? run
@@ -1018,6 +1123,38 @@ function useNewTransactionViewModel() {
       : accounts.data?.find((account) => account.id === state?.accountId)
           ?.currency) ?? DEFAULT_CURRENCY;
 
+  // Spec 129 FR 16: the second line is the account or card, the owner when it is not the personal one, and the amount
+  // when picking will fill it.
+  const personalId = personalOwnerId(allOwners ?? []);
+  const descriptionRows = descriptionSuggestions.map((item) => {
+    const { entry } = item;
+    const source = sourceOf(dictionary, entry);
+    const ownerName =
+      entry.ownerId === personalId
+        ? undefined
+        : allOwners?.find((owner) => owner.id === entry.ownerId)?.name;
+    const filledAmount =
+      entry.fixedAmount !== undefined && (state?.amountCents ?? 0) === 0
+        ? formatAmount(
+            entry.fixedAmount,
+            localeTag,
+            entry.currency as CurrencyCode,
+          )
+        : undefined;
+
+    return {
+      ...item,
+      subtitle:
+        [source?.name, ownerName, filledAmount]
+          .filter((part): part is string => !!part)
+          .join(" · ") || undefined,
+    };
+  });
+  // Spec 129 FR 18: the amount filled by a suggestion, while it is unchanged.
+  const amountFixedHint =
+    state?.fixedAmountHint !== undefined &&
+    state.amountCents === state.fixedAmountHint;
+
   // Tags usable in the chosen owner, most used first (the order the API gives for one owner).
   const tagSuggestions = suggestTags(tags.data ?? [], state?.ownerId);
 
@@ -1026,6 +1163,7 @@ function useNewTransactionViewModel() {
     accountOptions: uiModel?.accountOptions(ownerId, state?.accountId) ?? [],
     amountCents: state?.amountCents ?? 0,
     amountError: errors.amount,
+    amountFixedHint,
     amountInputRef,
     canRefund,
     canSaveAndNew: !isEditing && !isProjected,
@@ -1041,7 +1179,7 @@ function useNewTransactionViewModel() {
       : "financial.transactions.form.date") as TranslationKeys,
     description: state?.description ?? "",
     descriptionError: errors.description,
-    descriptionSuggestions,
+    descriptionSuggestions: descriptionRows,
     formErrorKey,
     hasCards:
       (cards.data ?? []).some((card) => card.status === "ACTIVE") ||
@@ -1112,10 +1250,11 @@ function useNewTransactionViewModel() {
 
       if (state && picked) {
         update(
-          applySuggestion(state, picked.template.dto, {
+          applySuggestion(state, picked.entry, {
             accounts: accounts.data ?? [],
             cards: cards.data ?? [],
             categories: categories.data ?? [],
+            tagNames: dictionary?.lookups.tags ?? {},
           }),
         );
         amountInputRef.current?.focus();

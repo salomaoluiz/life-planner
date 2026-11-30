@@ -1356,6 +1356,7 @@ const financial = {
     form: {
       account: "Account",
       amount: "Amount",
+      amountFixedHint: "Same amount the last 3 times",
       card: "Card",
       category: "Category",
       chooseCategory: "Choose category",
@@ -1427,6 +1428,7 @@ const financial = {
       saved: "Transaction saved",
       saveExpense: "Save expense",
       saveIncome: "Save income",
+      suggestionSimilar: "similar",
       tags: "Tags",
       tagsCreate: 'Create tag "{{name}}"',
       tagsEmptyHint: "Type to create a tag",

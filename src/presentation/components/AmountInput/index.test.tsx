@@ -75,3 +75,14 @@ it("SHOULD forward inputRef to the text input", () => {
   setup({ inputRef: ref });
   expect(ref.current).toBeTruthy();
 });
+
+it("SHOULD select the whole value WHEN selectAll is set (spec 129) and put the cursor at the end otherwise", () => {
+  setup({ selectAll: true, value: 5590 });
+  expect(input().props.selection).toEqual({ end: 8, start: 0 });
+
+  setup({ value: 5590 });
+  expect(screen.getAllByTestId("amount").at(-1)?.props.selection).toEqual({
+    end: 8,
+    start: 8,
+  });
+});

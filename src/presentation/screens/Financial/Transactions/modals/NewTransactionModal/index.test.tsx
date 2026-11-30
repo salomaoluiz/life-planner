@@ -956,14 +956,15 @@ describe("notes (spec 059)", () => {
   });
 });
 
-describe("description suggestions (spec 060)", () => {
+describe("description suggestions (specs 060 and 129)", () => {
   const suggestion = {
     categoryColor: "#3B82F6",
     categoryIcon: "car",
+    entry: {} as never,
     id: "uber-key",
     label: "Uber",
     matchRange: [0, 2] as [number, number],
-    template: {} as never,
+    subtitle: "Cartão Nubank · R$ 9,90",
     type: "EXPENSE" as const,
   };
 
@@ -984,6 +985,54 @@ describe("description suggestions (spec 060)", () => {
     );
 
     expect(vm.onDescriptionSelect).toHaveBeenCalledWith("uber-key");
+  });
+
+  it("SHOULD show the second line of the row", () => {
+    setup({ description: "ub", descriptionSuggestions: [suggestion] });
+
+    fireEvent(
+      screen.getByTestId(transactionFormTestIds.descriptionInput),
+      "focus",
+    );
+
+    expect(screen.getByText("Cartão Nubank · R$ 9,90")).toBeOnTheScreen();
+  });
+
+  it("SHOULD mark a typo match with the similar badge", () => {
+    setup({
+      description: "ubr",
+      descriptionSuggestions: [
+        { ...suggestion, badge: "similar" as const, matchRange: undefined },
+      ],
+    });
+
+    fireEvent(
+      screen.getByTestId(transactionFormTestIds.descriptionInput),
+      "focus",
+    );
+
+    expect(
+      screen.getByText("financial.transactions.form.suggestionSimilar"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the fixed-amount hint under Amount only WHEN the amount was filled", () => {
+    setup({ amountFixedHint: true });
+
+    expect(
+      screen.getByTestId(transactionFormTestIds.amountFixedHint),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("financial.transactions.form.amountFixedHint"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD NOT show the hint WHEN the amount was not filled", () => {
+    setup({ amountFixedHint: false });
+
+    expect(
+      screen.queryByTestId(transactionFormTestIds.amountFixedHint),
+    ).toBeNull();
   });
 
   it("SHOULD show no list WHEN there are no suggestions", () => {

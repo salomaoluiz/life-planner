@@ -17,6 +17,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   accountOptions: [{ label: "Checking", value: "a1" }],
   amountCents: 0,
   amountError: undefined,
+  amountFixedHint: false,
   amountInputRef: { current: null },
   canRefund: false,
   canSaveAndNew: true,
