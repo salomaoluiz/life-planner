@@ -4,6 +4,7 @@ import { normalizeCategoryColor } from "@presentation/constants/categoryColors";
 import { InstallmentLabel } from "@screens/Financial/models/installments";
 import { addMonthsTo } from "@screens/Financial/models/invoiceMonth";
 
+import { buildInvoiceEntries, InvoiceEntry } from "./invoiceEntries";
 import TransactionUIModel, { PendingState } from "./TransactionUIModel";
 
 const FALLBACK_ICON = "help-circle-outline";
@@ -38,6 +39,8 @@ export interface InvoicePurchaseUIModel {
   date: Date;
   description: string;
   id: string;
+  // Spec 130: a part of a split with no description of its own shows the split description.
+  inherited?: boolean;
   // Set for an installment: "k of n" (spec 030 FR 8).
   installment?: InstallmentLabel;
   // Moved into this invoice by a prepayment.
@@ -48,6 +51,9 @@ export interface InvoicePurchaseUIModel {
   // Spec 096: not charged yet (the "Previstas" section) AND the series it belongs to.
   projected?: boolean;
   recurrenceId?: string;
+  // Spec 130: set on the parts of a split (order inside the split).
+  splitId?: string;
+  splitPosition?: number;
 }
 
 // One card invoice as a line of the transactions list (spec 029 FR 24).
@@ -138,6 +144,11 @@ class CardInvoiceUIModel {
     return this.dto.filtered?.filteredTotal ?? this.dto.invoice.amount;
   }
 
+  // Spec 130: the effective purchases in invoice order, a split as ONE entry with its parts.
+  get entries(): InvoiceEntry[] {
+    return buildInvoiceEntries(this.purchases, this.dto.splits);
+  }
+
   get hasPayment() {
     return !!this.dto.invoice.payment;
   }
@@ -180,10 +191,7 @@ class CardInvoiceUIModel {
 
   // Rows of the invoice that match the filters (spec 045); all of them when the list is not filtered.
   get matchedCount() {
-    return (
-      this.dto.filtered?.matchedCount ??
-      this.dto.purchases.length + this.dto.credits.length
-    );
+    return this.dto.filtered?.matchedCount ?? this.purchaseCount;
   }
 
   get ownerId() {
@@ -250,10 +258,12 @@ class CardInvoiceUIModel {
   }
 
   // Every row of the invoice, matching or not (spec 045).
+  // Spec 130: from the backend, a split counts once.
   get purchaseCount() {
     return (
       this.dto.filtered?.purchaseCount ??
-      this.dto.purchases.length + this.dto.credits.length
+      this.dto.purchaseCount ??
+      this.dto.purchases.length
     );
   }
 
@@ -298,6 +308,7 @@ class CardInvoiceUIModel {
       date: parseCalendarDate(purchase.date),
       description: purchase.description,
       id: purchase.id,
+      inherited: purchase.descriptionInherited,
       installment:
         purchase.installmentNumber && purchase.installmentCount
           ? {
@@ -309,6 +320,8 @@ class CardInvoiceUIModel {
       prepaid: !!purchase.prepaid,
       projected: !!purchase.projected,
       recurrenceId: purchase.recurrenceId,
+      splitId: purchase.splitId,
+      splitPosition: purchase.splitPosition,
     }));
     const { added, replaced, states } = this.overlay;
 

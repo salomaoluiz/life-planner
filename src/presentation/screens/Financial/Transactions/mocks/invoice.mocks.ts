@@ -107,4 +107,58 @@ function makeInvoiceWithProjected(
   );
 }
 
-export { makeInvoice, makeInvoiceDTO, makeInvoiceWithProjected };
+// Spec 130: 2 plain purchases around a split of 5 parts (28000 in all, adjustment of -440 last). `matched` parts of the
+// split are returned (a filtered invoice returns fewer than 5).
+function makeInvoiceWithSplit(matched = 5, splits = true) {
+  const dto = makeInvoiceDTO({}, 2);
+  function part(position: number, value: number) {
+    return {
+      category: position === 4 ? "Adjustment" : `Cat ${position}`,
+      categoryIcon: "cart",
+      categoryIconColor: "#2E7D32",
+      categoryId: `cat-s${position}`,
+      date: "2026-10-24",
+      description: "Market",
+      descriptionInherited: true,
+      id: `part-${position}`,
+      ownerId: "user-id",
+      splitId: "split-1",
+      splitPosition: position,
+      value,
+    };
+  }
+  const parts = [
+    part(0, 12000),
+    part(1, 5000),
+    part(2, 7000),
+    part(3, 4440),
+    part(4, -440),
+  ].slice(0, matched);
+
+  return new CardInvoiceUIModel(
+    new CardInvoiceDTO({
+      ...dto,
+      purchaseCount: 3,
+      purchases: [dto.purchases[0], ...[...parts].reverse(), dto.purchases[1]],
+      splits: splits
+        ? {
+            "split-1": {
+              date: "2026-10-24",
+              description: "Market",
+              matchedCount: matched,
+              matchedTotal: parts.reduce((sum, p) => sum + p.value, 0),
+              partCount: 5,
+              total: 28000,
+            },
+          }
+        : undefined,
+    }),
+  );
+}
+
+export {
+  makeInvoice,
+  makeInvoiceDTO,
+  makeInvoiceWithProjected,
+  makeInvoiceWithSplit,
+};
