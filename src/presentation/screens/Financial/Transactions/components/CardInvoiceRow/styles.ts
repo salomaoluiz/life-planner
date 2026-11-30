@@ -17,6 +17,7 @@ function useStyles() {
         flexDirection: "row",
         gap: theme.sizes.spacing.sm,
         minHeight: 56,
+        paddingHorizontal: theme.sizes.spacing.sm,
         paddingVertical: theme.sizes.spacing.sm,
       },
       headerText: { flex: 1, gap: theme.sizes.spacing.xxs, minWidth: 0 },

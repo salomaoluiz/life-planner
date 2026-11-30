@@ -44,6 +44,7 @@ function useStyles() {
         flexDirection: "row",
         gap: spacing.sm,
         minHeight: 44,
+        paddingHorizontal: spacing.sm,
         paddingVertical: spacing.xs,
       },
       partAmount: { alignItems: "flex-end" },

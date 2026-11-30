@@ -165,6 +165,7 @@ function CardInvoiceRow(props: Props) {
             onSplitEdit={props.onSplitEdit}
             renderPurchase={(purchase) => (
               <ListItem
+                inset
                 key={purchase.id}
                 leading={
                   <IconTile
@@ -204,6 +205,7 @@ function CardInvoiceRow(props: Props) {
           />
           {invoice.projectedPurchases.map((purchase) => (
             <ListItem
+              inset
               key={purchase.id}
               leading={
                 <IconTile
@@ -256,6 +258,7 @@ function CardInvoiceRow(props: Props) {
           ))}
           {invoice.projectedItems.map((item) => (
             <ListItem
+              inset
               key={item.id}
               leading={
                 <IconTile color={item.categoryColor} name={item.categoryIcon} />
