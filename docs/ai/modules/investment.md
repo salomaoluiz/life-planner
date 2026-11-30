@@ -214,4 +214,4 @@ Design deviations (spec 115): the modal keeps the app's two-column `form` sheet 
 
 ## Activity history (spec 127)
 
-The Investments menu has a "Histórico" section (`/investments/history`, between Assets and Settings) that mounts the same screen as Finance with the Investments module preselected; see `docs/ai/modules/financial.md`. Investment entries open the asset (`/investments/asset/<id>`) or the operation/income modal using `summary.extra.assetId`.
+The Investments menu has a "Histórico" section (`/investments/history`, between Assets and Settings) that mounts the same screen as Finance with the Investments module preselected, wrapped by `Investment/History` (a padded `Screen` + `SectionHeader section="history"`, since the investments layout is a bare Stack and the Finance layout supplies those); see `docs/ai/modules/financial.md`. Investment entries open the asset (`/investments/asset/<id>`) or the operation/income modal using `summary.extra.assetId`.

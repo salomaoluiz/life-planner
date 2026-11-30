@@ -1,1 +1,1 @@
-export { default } from "@screens/Activity";
+export { default } from "@screens/Investment/History";

@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com).
 
 ### Fixed
 
+- The Investments history screen no longer sits flush against the screen edge: it has the same margins and section header as the Finance history.
 - Refusing the camera in the code field of the item form now shows "Permita a câmera nas configurações" instead of an empty area (spec 128).
 
 ## [4.2.0] - 2026-11-27
