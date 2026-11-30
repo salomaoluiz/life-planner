@@ -100,3 +100,26 @@ it("SHOULD NOT flex WHEN fill is not set", () => {
     StyleSheet.flatten(screen.getByTestId("card").props.style).flex,
   ).toBeUndefined();
 });
+
+it("SHOULD hand the padding to its children WHEN padding is none (spec 130)", () => {
+  render(
+    <Card padding="none" testID="card">
+      <Text>x</Text>
+    </Card>,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("card").props.style).padding,
+  ).toBe(0);
+});
+
+it("SHOULD paint a lighter surface with no visible border WHEN variant is raised (spec 130)", () => {
+  render(
+    <Card testID="card" variant="raised">
+      <Text>x</Text>
+    </Card>,
+  );
+  const style = StyleSheet.flatten(screen.getByTestId("card").props.style);
+
+  expect(style.backgroundColor).toBe(lightTheme.colors.surfaceRaised);
+  expect(style.borderColor).toBe("transparent");
+});
