@@ -3335,6 +3335,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/emscripten@npm:^1.41.6":
+  version: 1.41.6
+  resolution: "@types/emscripten@npm:1.41.6"
+  checksum: 10c0/b51a730b6cb2848ac5e3f0536707bf656b6887be21f20e96b01e74a59ed52319dd0942f49b1072b1ca6d38df19e2d633f540df54d6ba1f7216be14af7373a41f
+  languageName: node
+  linkType: hard
+
 "@types/estree@npm:^1.0.6":
   version: 1.0.8
   resolution: "@types/estree@npm:1.0.8"
@@ -4492,6 +4499,15 @@ __metadata:
   version: 4.0.4
   resolution: "balanced-match@npm:4.0.4"
   checksum: 10c0/07e86102a3eb2ee2a6a1a89164f29d0dbaebd28f2ca3f5ca786f36b8b23d9e417eb3be45a4acf754f837be5ac0a2317de90d3fcb7f4f4dc95720a1f36b26a17b
+  languageName: node
+  linkType: hard
+
+"barcode-detector@npm:3.2.5":
+  version: 3.2.5
+  resolution: "barcode-detector@npm:3.2.5"
+  dependencies:
+    zxing-wasm: "npm:3.1.8"
+  checksum: 10c0/33c195f1ae686c66adfaf08d62ada5ef39e1db5d975796acc5bfff6ecabe3f49334baf8632637add1b22fbdbc83c2c0aeeb35a90f6bf75a821315eb6fda91b6c
   languageName: node
   linkType: hard
 
@@ -9365,6 +9381,7 @@ __metadata:
     "@types/qrcode": "npm:^1.5.6"
     "@types/react": "npm:~18.3.12"
     "@types/react-test-renderer": "npm:^18.3.0"
+    barcode-detector: "npm:3.2.5"
     date-fns: "npm:^4.1.0"
     eslint: "npm:^9.20.1"
     eslint-config-expo: "npm:~8.0.1"
@@ -14355,5 +14372,16 @@ __metadata:
   version: 0.1.0
   resolution: "yocto-queue@npm:0.1.0"
   checksum: 10c0/dceb44c28578b31641e13695d200d34ec4ab3966a5729814d5445b194933c096b7ced71494ce53a0e8820685d1d010df8b2422e5bf2cdea7e469d97ffbea306f
+  languageName: node
+  linkType: hard
+
+"zxing-wasm@npm:3.1.8":
+  version: 3.1.8
+  resolution: "zxing-wasm@npm:3.1.8"
+  dependencies:
+    "@types/emscripten": "npm:^1.41.6"
+  peerDependencies:
+    "@types/emscripten": ">=1.39.6"
+  checksum: 10c0/762e5a264d36c7678b49a8980d71e8492ec597f22ea301fd78e66d4bc15269cfbbc89db718d751aed4505212783d8e97beb7870448ea2f84ec59d00822892f0c
   languageName: node
   linkType: hard

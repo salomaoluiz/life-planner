@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View } from "react-native";
 
 import { Button, CameraViewport, Text } from "@components";
@@ -21,12 +22,16 @@ interface Props {
 function InlineScanner({ onClose, onScanned }: Props) {
   const { t } = useTranslation();
   const scanner = useScannerPermission();
+  // The web asks for the camera when the stream opens, so a refusal arrives here (spec 128 FR 7).
+  const [failure, setFailure] = useState<"denied" | "unavailable">();
+  const status = failure ?? scanner.status;
 
   return (
     <View testID={stockItemFormTestIds.inlineScanner}>
-      <CameraViewport height={HEIGHT} showGuide={scanner.status === "granted"}>
-        {scanner.status === "granted" ? (
+      <CameraViewport height={HEIGHT} showGuide={status === "granted"}>
+        {status === "granted" ? (
           <BarcodeScannerView
+            onError={setFailure}
             onScan={(scanned) => {
               vibrateOnScan();
               onScanned(scanned.code);
@@ -35,7 +40,7 @@ function InlineScanner({ onClose, onScanned }: Props) {
         ) : (
           <Text.Body
             value={t(
-              scanner.status === "denied"
+              status === "denied"
                 ? "stock.barcode.permissionDenied"
                 : "stock.barcode.cameraUnavailable",
             )}
