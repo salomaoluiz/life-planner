@@ -246,7 +246,8 @@ describe("rich rows (spec 060)", () => {
     expect(screen.getByText("LEAD")).toBeTruthy();
     expect(screen.getByText("TRAIL")).toBeTruthy();
     expect(screen.getByText("Café")).toBeTruthy();
-    expect(screen.getByText(" da manhã")).toBeTruthy();
+    // One text with the bold part nested, so the space after the match is kept (it was dropped as a flex item).
+    expect(screen.getByText("Café da manhã")).toBeTruthy();
   });
 
   it("SHOULD list suggestions the caller already filtered, whatever the text", () => {

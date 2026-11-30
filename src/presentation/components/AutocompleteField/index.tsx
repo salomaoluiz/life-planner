@@ -425,9 +425,12 @@ function OptionLabel({ option }: { option: Option }) {
 
   return (
     <View style={styles.optionLabel}>
-      <Text.Body value={option.label.slice(0, start)} />
-      <Text.BodyStrong value={option.label.slice(start, end)} />
-      <Text.Body numberOfLines={1} value={option.label.slice(end)} />
+      {/* One Text with the bold part nested: separate flex items would drop the spaces at their edges. */}
+      <Text.Body numberOfLines={1}>
+        {option.label.slice(0, start)}
+        <Text.BodyStrong value={option.label.slice(start, end)} />
+        {option.label.slice(end)}
+      </Text.Body>
     </View>
   );
 }

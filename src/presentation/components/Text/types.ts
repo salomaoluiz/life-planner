@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 export enum TextMode {
   Body = "body",
   BodyStrong = "bodyStrong",
@@ -15,6 +17,8 @@ export interface TextProps {
   align?: "center" | "left" | "right";
   /** Legacy, kept until spec 014: use Text.BodyStrong */
   bold?: boolean;
+  /** Nested texts (a bold part inside a sentence) so the spaces between them are kept; replaces `value` */
+  children?: ReactNode;
   /** Legacy for screens, kept until spec 014: use `tone`. Kit internals may pass token colors. */
   color?: string;
   numberOfLines?: number;
@@ -25,7 +29,7 @@ export interface TextProps {
   /** Legacy, kept until spec 014: use `align` */
   textAlign?: "center" | "left" | "right";
   tone?: TextTone;
-  value: string;
+  value?: string;
 }
 
 export type TextTone =
