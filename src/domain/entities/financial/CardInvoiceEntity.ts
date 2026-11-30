@@ -44,6 +44,8 @@ export interface InvoicePurchaseEntity {
   categoryId: string;
   date: string;
   description: string;
+  // Spec 130: the part uses the description of its split.
+  descriptionInherited?: boolean;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -54,8 +56,24 @@ export interface InvoicePurchaseEntity {
   // Spec 096: not charged yet.
   projected?: boolean;
   recurrenceId?: string;
+  // Spec 130: set on the parts of a split.
+  splitId?: string;
+  splitPosition?: number;
   // Integer cents.
   value: number;
+}
+
+// Spec 130: the summary of a split inside an invoice; `matched*` count the parts returned under the request filters.
+export interface InvoiceSplitEntity {
+  date: string;
+  description: string;
+  matchedCount: number;
+  // Integer cents.
+  matchedTotal: number;
+  partCount: number;
+  stockPurchaseId?: string;
+  // Whole split, integer cents, positive.
+  total: number;
 }
 
 // One card invoice with its purchases: a line of the transactions list and the invoice detail.
@@ -65,20 +83,28 @@ class CardInvoiceEntity {
   // Spec 045: set when the list was filtered; `purchases`/`credits` then hold only the matching rows.
   filtered?: InvoiceFilteredEntity;
   invoice: InvoiceEntity;
+  // Spec 130: a split counts once.
+  purchaseCount?: number;
   purchases: InvoicePurchaseEntity[];
+  // Spec 130: only when the invoice has split parts.
+  splits?: Record<string, InvoiceSplitEntity>;
 
   constructor(params: {
     card: CardInvoiceCardEntity;
     credits?: InvoiceCreditEntity[];
     filtered?: InvoiceFilteredEntity;
     invoice: InvoiceEntity;
+    purchaseCount?: number;
     purchases: InvoicePurchaseEntity[];
+    splits?: Record<string, InvoiceSplitEntity>;
   }) {
     this.card = params.card;
     this.credits = params.credits ?? [];
     this.filtered = params.filtered;
     this.invoice = params.invoice;
+    this.purchaseCount = params.purchaseCount;
     this.purchases = params.purchases;
+    this.splits = params.splits;
   }
 }
 

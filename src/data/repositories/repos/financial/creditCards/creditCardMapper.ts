@@ -15,7 +15,9 @@ function toCardInvoiceEntity(model: CardInvoiceModel): CardInvoiceEntity {
     credits: model.credits.map((credit) => ({ ...credit })),
     filtered: model.filtered && { ...model.filtered },
     invoice: new InvoiceEntity({ ...model.invoice }),
+    purchaseCount: model.purchaseCount,
     purchases: model.purchases.map((purchase) => ({ ...purchase })),
+    splits: model.splits && { ...model.splits },
   });
 }
 

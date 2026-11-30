@@ -8,6 +8,7 @@ const ADJUSTMENT_KEY = "SPLIT_ADJUSTMENT";
 export interface SplitPartView {
   amountCents: number;
   categoryColor?: string;
+  categoryIcon?: string;
   categoryName: string;
   // Grey line: the own description, or the one of the split when the part has none.
   description: string;
@@ -94,6 +95,7 @@ class SplitUIModel {
           // As stored: negative only for a discount.
           amountCents: part.amountCents,
           categoryColor: part.categoryColor,
+          categoryIcon: part.categoryIcon,
           categoryName: part.categoryName,
           description: part.description,
           id: part.id,

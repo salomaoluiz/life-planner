@@ -7,6 +7,7 @@ import {
   makeInvoice,
   makeInvoiceDTO,
   makeInvoiceWithProjected,
+  makeInvoiceWithSplit,
 } from "../../mocks/invoice.mocks";
 import CardInvoiceUIModel from "../../models/CardInvoiceUIModel";
 import TransactionUIModel from "../../models/TransactionUIModel";
@@ -21,6 +22,7 @@ function setup(
     invoice: makeInvoice(overrides),
     onOpen: jest.fn(),
     onPurchasePress: jest.fn(),
+    onSplitEdit: jest.fn(),
     onToggle: jest.fn(),
   };
   render(<CardInvoiceRow {...props} />);
@@ -151,6 +153,7 @@ describe("projected purchases (spec 034 FR 14)", () => {
       invoice: makeInvoice().withProjected([projected("p-1", "10.00")]),
       onOpen: jest.fn(),
       onPurchasePress: jest.fn(),
+      onSplitEdit: jest.fn(),
       onToggle: jest.fn(),
     };
 
@@ -171,6 +174,7 @@ describe("projected purchases (spec 034 FR 14)", () => {
         invoice={makeInvoiceWithProjected()}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -192,6 +196,7 @@ describe("projected purchases (spec 034 FR 14)", () => {
         onOpen={onOpen}
         onProjectedPress={onProjectedPress}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -218,6 +223,7 @@ describe("projected purchases (spec 034 FR 14)", () => {
         invoice={only}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -234,6 +240,7 @@ describe("projected purchases (spec 034 FR 14)", () => {
         invoice={makeInvoice().withProjected([projected("p-1", "10.00")])}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -253,6 +260,7 @@ describe("stored projected purchases of the invoice line (fix-2)", () => {
       invoice,
       onOpen: jest.fn(),
       onPurchasePress: jest.fn(),
+      onSplitEdit: jest.fn(),
       onStoredProjectedConfirm: jest.fn(),
       onToggle: jest.fn(),
       ...overrides,
@@ -354,6 +362,7 @@ describe("filtered invoice (spec 045)", () => {
         invoice={filteredInvoice(1, 2, 12000)}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -373,6 +382,7 @@ describe("filtered invoice (spec 045)", () => {
         invoice={filteredInvoice(2, 2, 45000)}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -394,6 +404,7 @@ describe("notes (spec 059 FR 13)", () => {
         invoice={new CardInvoiceUIModel(dto)}
         onOpen={jest.fn()}
         onPurchasePress={jest.fn()}
+        onSplitEdit={jest.fn()}
         onToggle={jest.fn()}
       />,
     );
@@ -401,5 +412,63 @@ describe("notes (spec 059 FR 13)", () => {
     expect(screen.getAllByTestId(transactionsTestIds.rowNoteIcon)).toHaveLength(
       1,
     );
+  });
+});
+
+describe("split purchases (spec 130)", () => {
+  function setupSplit(matched = 5) {
+    const props = {
+      expanded: true,
+      invoice: makeInvoiceWithSplit(matched),
+      onOpen: jest.fn(),
+      onPurchasePress: jest.fn(),
+      onSplitEdit: jest.fn(),
+      onToggle: jest.fn(),
+    };
+
+    render(<CardInvoiceRow {...props} />);
+
+    return props;
+  }
+
+  it("SHOULD show a split as ONE collapsed line between the plain purchases", () => {
+    setupSplit();
+
+    expect(
+      screen.getAllByTestId(transactionsTestIds.cardInvoicePurchase),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByTestId(transactionsTestIds.invoiceSplitRow),
+    ).toHaveLength(1);
+    expect(
+      screen.queryByTestId(transactionsTestIds.invoiceSplitPart),
+    ).not.toBeOnTheScreen();
+  });
+
+  it("SHOULD expand the split on tap AND open its form with the tapped part", () => {
+    const props = setupSplit();
+
+    fireEvent.press(screen.getByTestId(transactionsTestIds.invoiceSplitToggle));
+
+    expect(
+      screen.getAllByTestId(transactionsTestIds.invoiceSplitPart),
+    ).toHaveLength(5);
+
+    fireEvent.press(
+      screen.getAllByTestId(transactionsTestIds.invoiceSplitPart)[0],
+    );
+
+    expect(props.onSplitEdit).toHaveBeenCalledWith("split-1", "part-0");
+  });
+
+  it("SHOULD list only the matching parts of a filtered split", () => {
+    setupSplit(1);
+
+    fireEvent.press(screen.getByTestId(transactionsTestIds.invoiceSplitToggle));
+
+    expect(
+      screen.getAllByTestId(transactionsTestIds.invoiceSplitPart),
+    ).toHaveLength(1);
+    expect(screen.getByText(/financial.split.others/)).toBeOnTheScreen();
   });
 });

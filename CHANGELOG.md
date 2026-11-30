@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.5.0] - 2026-11-30
+
+### Changed
+
+- A split on a card invoice now reads as one purchase with its total (like the bank statement), collapsed, and expands to its parts with their categories; the invoice counts it once in "N compras" (spec 130).
+- A filtered invoice shows the matching amount of a split "of the total" and the parts of other categories as one grey line.
+- The focus and hover border of a split line is now the outline of its card, and "Edit" on a split reads "Edit split".
+
 ## [4.4.0] - 2026-11-30
 
 ### Added

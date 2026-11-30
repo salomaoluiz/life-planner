@@ -43,6 +43,7 @@ const defaultViewModel: ReturnType<typeof useInvoiceViewModel> = {
   onPurchasePress: jest.fn(),
   onRefundPress: jest.fn(),
   onRetry: jest.fn(),
+  onSplitEdit: jest.fn(),
   onUndoCancel: jest.fn(),
   onUndoConfirm: jest.fn(),
   onUndoPress: jest.fn(),

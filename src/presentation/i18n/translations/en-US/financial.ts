@@ -1130,7 +1130,7 @@ const financial = {
       title: "Delete this split?",
     },
     deleteGroup: "Delete group",
-    edit: "Edit",
+    edit: "Edit split",
     errors: {
       category: "Choose a category.",
       description: "Enter a description.",
@@ -1164,6 +1164,7 @@ const financial = {
     others: "+ {{count}} parts in other categories",
     over: "The parts exceed the total by {{amount}}",
     parts: "Parts · {{count}}",
+    purchaseTotal: "Purchase total {{total}}",
     remaining: "{{amount}} left to distribute",
     sumTotal: "Total (sum of the parts)",
     toAdjustment: "Post {{amount}} to Discount/adjustment",

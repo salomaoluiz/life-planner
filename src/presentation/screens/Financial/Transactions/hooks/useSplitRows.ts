@@ -19,8 +19,9 @@ function useSplitRows() {
   const onToggle = useStableCallback((id: string) =>
     setExpandedId((current) => (current === id ? undefined : id)),
   );
-  const onEdit = useStableCallback((id: string) =>
-    openModal("add_new_transaction", { splitId: id }),
+  // Spec 130 FR 10: a tapped part opens the same form with that part named.
+  const onEdit = useStableCallback((id: string, partId?: string) =>
+    openModal("add_new_transaction", { partId, splitId: id }),
   );
   const onDelete = useStableCallback((id: string) => {
     setErrorKey(undefined);

@@ -16,6 +16,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { installmentTitle } from "@screens/Financial/models/installments";
+import InvoiceEntries from "@screens/Financial/Transactions/components/InvoiceEntries";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
 import PendingChip from "@screens/Financial/Transactions/components/PendingChip";
 import UpdatingTotal from "@screens/Financial/Transactions/components/UpdatingTotal";
@@ -34,6 +35,8 @@ interface Props {
   onOpen: (invoice: CardInvoiceUIModel) => void;
   onProjectedPress?: (item: TransactionUIModel) => void;
   onPurchasePress: (id: string) => void;
+  // Spec 130 FR 10: the split form, with the tapped part named.
+  onSplitEdit: (splitId: string, partId?: string) => void;
   // Spec 096 FR 5 / fix-2: Efetivar a stored projected purchase right from the list.
   onStoredProjectedConfirm?: (
     invoice: CardInvoiceUIModel,
@@ -45,6 +48,13 @@ interface Props {
 }
 
 // One card invoice as a grouped line of the day list: tap to expand its purchases (spec 029 FR 24).
+const INVOICE_SPLIT_IDS = {
+  edit: transactionsTestIds.invoiceSplitEdit,
+  part: transactionsTestIds.invoiceSplitPart,
+  row: transactionsTestIds.invoiceSplitRow,
+  toggle: transactionsTestIds.invoiceSplitToggle,
+};
+
 function CardInvoiceRow(props: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
@@ -147,46 +157,55 @@ function CardInvoiceRow(props: Props) {
       </Touchable>
       {expanded ? (
         <View style={styles.purchases}>
-          {invoice.purchases.map((purchase) => (
-            <ListItem
-              key={purchase.id}
-              leading={
-                <IconTile
-                  color={purchase.categoryColor}
-                  name={purchase.categoryIcon}
-                />
-              }
-              onPress={() => {
-                if (!purchase.pendingState) {
-                  props.onPurchasePress(purchase.id);
-                }
-              }}
-              strikethrough={purchase.pendingState === "deleting"}
-              subtitle={`${purchase.categoryName} · ${formatShortDate(purchase.date, localeTag)}`}
-              testID={transactionsTestIds.cardInvoicePurchase}
-              title={installmentTitle(
-                purchase.description,
-                purchase.installment,
-                (params) => t("financial.installment.label", params),
-              )}
-              trailing={
-                <View style={styles.purchaseTrailing}>
-                  {purchase.pendingState ? (
-                    <PendingChip state={purchase.pendingState} />
-                  ) : null}
-                  {purchase.notes ? <NoteIcon note={purchase.notes} /> : null}
-                  <AmountText
-                    currency={invoice.currency}
-                    strikethrough={purchase.pendingState === "deleting"}
-                    type="EXPENSE"
-                    value={purchase.amountCents}
+          <InvoiceEntries
+            currency={invoice.currency}
+            entries={invoice.entries}
+            formatDate={(date) => formatShortDate(date, localeTag)}
+            ids={INVOICE_SPLIT_IDS}
+            onSplitEdit={props.onSplitEdit}
+            renderPurchase={(purchase) => (
+              <ListItem
+                inset
+                key={purchase.id}
+                leading={
+                  <IconTile
+                    color={purchase.categoryColor}
+                    name={purchase.categoryIcon}
                   />
-                </View>
-              }
-            />
-          ))}
+                }
+                onPress={() => {
+                  if (!purchase.pendingState) {
+                    props.onPurchasePress(purchase.id);
+                  }
+                }}
+                strikethrough={purchase.pendingState === "deleting"}
+                subtitle={`${purchase.categoryName} · ${formatShortDate(purchase.date, localeTag)}`}
+                testID={transactionsTestIds.cardInvoicePurchase}
+                title={installmentTitle(
+                  purchase.description,
+                  purchase.installment,
+                  (params) => t("financial.installment.label", params),
+                )}
+                trailing={
+                  <View style={styles.purchaseTrailing}>
+                    {purchase.pendingState ? (
+                      <PendingChip state={purchase.pendingState} />
+                    ) : null}
+                    {purchase.notes ? <NoteIcon note={purchase.notes} /> : null}
+                    <AmountText
+                      currency={invoice.currency}
+                      strikethrough={purchase.pendingState === "deleting"}
+                      type="EXPENSE"
+                      value={purchase.amountCents}
+                    />
+                  </View>
+                }
+              />
+            )}
+          />
           {invoice.projectedPurchases.map((purchase) => (
             <ListItem
+              inset
               key={purchase.id}
               leading={
                 <IconTile
@@ -239,6 +258,7 @@ function CardInvoiceRow(props: Props) {
           ))}
           {invoice.projectedItems.map((item) => (
             <ListItem
+              inset
               key={item.id}
               leading={
                 <IconTile color={item.categoryColor} name={item.categoryIcon} />

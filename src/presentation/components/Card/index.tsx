@@ -11,22 +11,25 @@ export interface CardProps {
   /** Stretches the card to its parent's height (equal-height columns) */
   fill?: boolean;
   onPress?: () => void;
-  padding?: "lg" | "md" | "sm";
+  /** `none` hands the padding to the children, so a Touchable inside reaches the card edge (spec 130) */
+  padding?: "lg" | "md" | "none" | "sm";
   testID?: string;
-  variant?: "dashed" | "default";
+  /** `raised`: a lighter surface with no border, for a block nested in a card (spec 130) */
+  variant?: "dashed" | "default" | "raised";
 }
 
 function Card(props: CardProps) {
   const { colors, radius, spacing } = useKitTheme();
   const styles = StyleSheet.create({
     root: {
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
+      backgroundColor:
+        props.variant === "raised" ? colors.surfaceRaised : colors.surface,
+      borderColor: props.variant === "raised" ? "transparent" : colors.border,
       borderRadius: radius.lg,
       borderStyle: props.variant === "dashed" ? "dashed" : "solid",
       borderWidth: 1,
       ...(props.fill ? { flex: 1 } : {}),
-      padding: spacing[props.padding ?? "md"],
+      padding: props.padding === "none" ? 0 : spacing[props.padding ?? "md"],
     },
   });
 

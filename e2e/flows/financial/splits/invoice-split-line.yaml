@@ -1,0 +1,93 @@
+url: ${E2E_WEB_URL}
+name: financial/splits/invoice-split-line
+tags:
+  - financial
+  - spec-130
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 130: inside a card invoice a split is ONE collapsed line with its total; expanding it lists the parts, the
+# purchase total and the edit button. An invoice without splits shows no split line.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Card
+      KEY: CARD_TITLE
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Bakery
+      KEY: PURCHASE_NAME
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Market
+      KEY: SPLIT_NAME
+- runScript:
+    file: ../../../scripts/setup/create-card-split.js
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      TITLE: ${output.CARD_TITLE}
+      PURCHASE_NAME: ${output.PURCHASE_NAME}
+      SPLIT_NAME: ${output.SPLIT_NAME}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.cardInvoice.row"
+    timeout: 20000
+# Expand the invoice: the split is one collapsed line (the parts are not listed yet), next to the plain purchase
+- tapOn:
+    id: "financial.transactions.cardInvoice.toggle"
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.invoice-split.row"
+    timeout: 20000
+- assertVisible:
+    id: "financial.transactions.cardInvoice.purchase"
+- assertNotVisible:
+    id: "financial.transactions.invoice-split.part"
+# The line carries the whole purchase: 120,00 + 50,00 - 4,40 = 165,60
+- assertVisible:
+    text: ".*165[.,]60.*"
+# Tapping it lists the parts, the purchase total and the edit button
+- tapOn:
+    id: "financial.transactions.invoice-split.toggle"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.invoice-split.part"
+    timeout: 20000
+- assertVisible:
+    text: "Detergente"
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "financial.transactions.invoice-split.edit"
+# Edit opens the split form with its parts
+- tapOn:
+    id: "financial.transactions.invoice-split.edit"
+- extendedWaitUntil:
+    visible:
+      id: "financial.split-form.sheet"
+    timeout: 20000
+- assertVisible:
+    id: "financial.split-form.part-row"

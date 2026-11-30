@@ -5,6 +5,7 @@ import {
   makeInvoice,
   makeInvoiceDTO,
   makeInvoiceWithProjected,
+  makeInvoiceWithSplit,
 } from "../mocks/invoice.mocks";
 import CardInvoiceUIModel from "./CardInvoiceUIModel";
 import TransactionUIModel from "./TransactionUIModel";
@@ -276,4 +277,12 @@ describe("projected purchases (spec 096)", () => {
     expect(invoice.projectedAmountCents).toBe(0);
     expect(invoice.projectedTotalCents).toBe(45000);
   });
+});
+
+it("SHOULD use the backend purchaseCount, a split counting once, and stop adding credits (spec 130)", () => {
+  const invoice = makeInvoiceWithSplit();
+
+  expect(invoice.purchaseCount).toBe(3);
+  expect(invoice.matchedCount).toBe(3);
+  expect(invoice.isPartlyMatched).toBe(false);
 });

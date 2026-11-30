@@ -8,6 +8,7 @@ import TransactionUIModel from "@screens/Financial/Transactions/models/Transacti
 import {
   makeInvoice,
   makeInvoiceWithProjected,
+  makeInvoiceWithSplit,
 } from "../Transactions/mocks/invoice.mocks";
 import { setup } from "./mocks/index.mocks";
 import invoiceTestIds from "./testIds";
@@ -455,5 +456,25 @@ describe("paying with projected purchases (spec 096)", () => {
     );
 
     expect(vm.onDiscardConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("split purchases (spec 130)", () => {
+  it("SHOULD count the split once in the header AND show it as one collapsed line", () => {
+    setup({ invoice: makeInvoiceWithSplit() });
+
+    expect(screen.getAllByTestId(invoiceTestIds.purchase)).toHaveLength(2);
+    expect(screen.getAllByTestId(invoiceTestIds.splitRow)).toHaveLength(1);
+    expect(screen.getByText(/financial.invoice.purchases/)).toBeOnTheScreen();
+  });
+
+  it("SHOULD expand the split AND open its form with the tapped part", () => {
+    const vm = setup({ invoice: makeInvoiceWithSplit() });
+
+    fireEvent.press(screen.getByTestId(invoiceTestIds.splitToggle));
+    fireEvent.press(screen.getAllByTestId(invoiceTestIds.splitPart)[1]);
+
+    expect(screen.getAllByTestId(invoiceTestIds.splitPart)).toHaveLength(5);
+    expect(vm.onSplitEdit).toHaveBeenCalledWith("split-1", "part-1");
   });
 });

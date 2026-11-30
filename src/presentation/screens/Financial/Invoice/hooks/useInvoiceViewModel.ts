@@ -305,6 +305,9 @@ function useInvoiceViewModel() {
         invoiceMonth: params.month,
       }),
     onRetry: async () => invoice.refetch(),
+    // Spec 130 FR 10: the split form, with the tapped part named.
+    onSplitEdit: (splitId: string, partId?: string) =>
+      replaceModal("add_new_transaction", { partId, splitId }),
     onUndoCancel: () => setUndoOpen(false),
     onUndoConfirm: () =>
       undoMutation.mutate({

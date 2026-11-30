@@ -1154,7 +1154,7 @@ const financial = {
       title: "Excluir esta transação dividida?",
     },
     deleteGroup: "Excluir grupo",
-    edit: "Editar",
+    edit: "Editar dividida",
     errors: {
       category: "Escolha uma categoria.",
       description: "Informe uma descrição.",
@@ -1188,6 +1188,7 @@ const financial = {
     others: "+ {{count}} partes de outras categorias",
     over: "As partes passam do total em {{amount}}",
     parts: "Partes · {{count}}",
+    purchaseTotal: "Total da compra {{total}}",
     remaining: "Falta distribuir {{amount}}",
     sumTotal: "Total (soma das partes)",
     toAdjustment: "Lançar {{amount}} em Desconto/ajuste",
