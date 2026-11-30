@@ -115,9 +115,7 @@ function SplitLine(props: Props) {
       onPress={() => props.onToggle(split.id)}
       testID={ids.toggle}
     >
-      <View
-        style={[styles.header, variant === "invoice" && styles.headerInvoice]}
-      >
+      <View style={styles.header}>
         <IconTile name="call-split" />
         <View style={styles.headerText}>
           <Text.BodyStrong

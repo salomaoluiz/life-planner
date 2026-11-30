@@ -38,7 +38,6 @@ function useStyles() {
         minHeight: 56,
         padding: spacing.sm,
       },
-      headerInvoice: { paddingHorizontal: 0 },
       headerText: { flex: 1, gap: spacing.xxs, minWidth: 0 },
       part: {
         alignItems: "center",
