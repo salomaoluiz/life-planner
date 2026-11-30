@@ -4,6 +4,7 @@ import CardInvoiceEntity, {
   InvoiceCreditEntity,
   InvoiceFilteredEntity,
   InvoicePurchaseEntity,
+  InvoiceSplitEntity,
 } from "@domain/entities/financial/CardInvoiceEntity";
 
 class CardInvoiceDTO {
@@ -11,20 +12,26 @@ class CardInvoiceDTO {
   credits: InvoiceCreditEntity[];
   filtered?: InvoiceFilteredEntity;
   invoice: InvoiceDTO;
+  purchaseCount?: number;
   purchases: InvoicePurchaseEntity[];
+  splits?: Record<string, InvoiceSplitEntity>;
 
   constructor(params: {
     card: CardInvoiceCardEntity;
     credits?: InvoiceCreditEntity[];
     filtered?: InvoiceFilteredEntity;
     invoice: InvoiceDTO;
+    purchaseCount?: number;
     purchases: InvoicePurchaseEntity[];
+    splits?: Record<string, InvoiceSplitEntity>;
   }) {
     this.card = params.card;
     this.credits = params.credits ?? [];
     this.filtered = params.filtered;
     this.invoice = params.invoice;
+    this.purchaseCount = params.purchaseCount;
     this.purchases = params.purchases;
+    this.splits = params.splits;
   }
 
   static fromEntity(entity: CardInvoiceEntity) {
@@ -33,7 +40,9 @@ class CardInvoiceDTO {
       credits: entity.credits.map((credit) => ({ ...credit })),
       filtered: entity.filtered && { ...entity.filtered },
       invoice: InvoiceDTO.fromEntity(entity.invoice),
+      purchaseCount: entity.purchaseCount,
       purchases: entity.purchases.map((purchase) => ({ ...purchase })),
+      splits: entity.splits && { ...entity.splits },
     });
   }
 }

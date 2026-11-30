@@ -200,3 +200,50 @@ it("SHOULD read the notes of a purchase, null meaning none (spec 059)", () => {
   expect(model.purchases[0].notes).toBe("Presente");
   expect(model.purchases[1].notes).toBeUndefined();
 });
+
+it("SHOULD read the split fields of the parts, the splits map and purchaseCount (spec 130)", () => {
+  const model = CardInvoiceModel.fromJSON({
+    ...apiCardInvoice,
+    purchaseCount: 4,
+    purchases: [
+      {
+        ...apiCardInvoice.purchases[0],
+        descriptionInherited: true,
+        splitId: "split-1",
+        splitPosition: 2,
+      },
+    ],
+    splits: {
+      "split-1": {
+        date: "2026-11-24",
+        description: "Market",
+        matchedCount: 1,
+        matchedTotal: 5000,
+        partCount: 5,
+        total: 28000,
+      },
+    },
+  });
+
+  expect(model.purchaseCount).toBe(4);
+  expect(model.purchases[0]).toMatchObject({
+    descriptionInherited: true,
+    splitId: "split-1",
+    splitPosition: 2,
+  });
+  expect(model.splits?.["split-1"]).toMatchObject({
+    matchedCount: 1,
+    partCount: 5,
+    stockPurchaseId: undefined,
+    total: 28000,
+  });
+});
+
+it("SHOULD leave the split fields undefined for a payload without them (spec 130)", () => {
+  const model = CardInvoiceModel.fromJSON(apiCardInvoice);
+
+  expect(model.splits).toBeUndefined();
+  expect(model.purchaseCount).toBeUndefined();
+  expect(model.purchases[0].splitId).toBeUndefined();
+  expect(model.purchases[0].splitPosition).toBeUndefined();
+});

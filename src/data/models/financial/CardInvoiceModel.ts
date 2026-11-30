@@ -29,6 +29,7 @@ export interface InvoicePurchaseModel {
   categoryId: string;
   date: string;
   description: string;
+  descriptionInherited?: boolean;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -39,7 +40,19 @@ export interface InvoicePurchaseModel {
   projected: boolean;
   // Spec 096: the series of a recurring purchase.
   recurrenceId?: string;
+  splitId?: string;
+  splitPosition?: number;
   value: number;
+}
+
+export interface InvoiceSplitModel {
+  date: string;
+  description: string;
+  matchedCount: number;
+  matchedTotal: number;
+  partCount: number;
+  stockPurchaseId?: string;
+  total: number;
 }
 
 // One invoice with its purchases: the API shape of `GET /credit-cards/invoices` and `…/:id/invoices/:month`.
@@ -55,20 +68,26 @@ class CardInvoiceModel {
   credits: InvoiceCreditModel[];
   filtered?: InvoiceFilteredModel;
   invoice: InvoiceModel;
+  purchaseCount?: number;
   purchases: InvoicePurchaseModel[];
+  splits?: Record<string, InvoiceSplitModel>;
 
   constructor(params: {
     card: CardInvoiceModel["card"];
     credits?: InvoiceCreditModel[];
     filtered?: InvoiceFilteredModel;
     invoice: InvoiceModel;
+    purchaseCount?: number;
     purchases: InvoicePurchaseModel[];
+    splits?: Record<string, InvoiceSplitModel>;
   }) {
     this.card = params.card;
     this.credits = params.credits ?? [];
     this.filtered = params.filtered;
     this.invoice = params.invoice;
+    this.purchaseCount = params.purchaseCount;
     this.purchases = params.purchases;
+    this.splits = params.splits;
   }
 
   static fromJSON(data: Record<string, unknown>): CardInvoiceModel {
@@ -108,6 +127,10 @@ class CardInvoiceModel {
               purchaseCount: Number(data.purchaseCount),
             },
       invoice: InvoiceModel.fromJSON(data.invoice as Record<string, unknown>),
+      purchaseCount:
+        data.purchaseCount === undefined || data.purchaseCount === null
+          ? undefined
+          : Number(data.purchaseCount),
       purchases: purchases.map((purchase) => ({
         category: purchase.category as string,
         categoryIcon: purchase.categoryIcon as string | undefined,
@@ -115,6 +138,7 @@ class CardInvoiceModel {
         categoryId: purchase.categoryId as string,
         date: purchase.date as string,
         description: purchase.description as string,
+        descriptionInherited: purchase.descriptionInherited ? true : undefined,
         id: purchase.id as string,
         installmentCount:
           (purchase.installmentCount as null | number) ?? undefined,
@@ -125,10 +149,40 @@ class CardInvoiceModel {
         prepaid: Boolean(purchase.prepaid),
         projected: Boolean(purchase.projected),
         recurrenceId: (purchase.recurrenceId as null | string) ?? undefined,
+        splitId: (purchase.splitId as null | string) ?? undefined,
+        splitPosition:
+          purchase.splitPosition === undefined ||
+          purchase.splitPosition === null
+            ? undefined
+            : Number(purchase.splitPosition),
         value: Number(purchase.value),
       })),
+      splits: toSplits(
+        data.splits as Record<string, Record<string, unknown>> | undefined,
+      ),
     });
   }
+}
+
+function toSplits(raw?: Record<string, Record<string, unknown>>) {
+  if (!raw) {
+    return undefined;
+  }
+
+  return Object.fromEntries(
+    Object.entries(raw).map(([id, split]) => [
+      id,
+      {
+        date: split.date as string,
+        description: split.description as string,
+        matchedCount: Number(split.matchedCount),
+        matchedTotal: Number(split.matchedTotal),
+        partCount: Number(split.partCount),
+        stockPurchaseId: (split.stockPurchaseId as null | string) ?? undefined,
+        total: Number(split.total),
+      },
+    ]),
+  );
 }
 
 export default CardInvoiceModel;
