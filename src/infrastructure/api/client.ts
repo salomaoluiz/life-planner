@@ -32,6 +32,11 @@ async function execute(
     return result;
   }
 
+  // Spec 129: a conditional GET (`If-None-Match` sent by the caller) answers 304 when nothing changed.
+  if (status === 304 && headers?.["If-None-Match"]) {
+    return result;
+  }
+
   if (status === 401 && token) {
     // May throw ConnectivityError/GenericError: the original request then fails with that error
     // and the tokens are kept (being offline must not log the user out).
@@ -131,6 +136,24 @@ const api = {
   ) => request<T>("DELETE", path, body, headers),
   get: async <T>(path: string) => sharedGet<T>(path),
   // A text response (the CSV export, spec 047) with the attachment filename the API chose.
+  // Spec 129: revalidates a stored copy. 304 → `notModified`; 2xx → the body and its new etag.
+  getConditional: async <T>(path: string, etag?: string) => {
+    const {
+      etag: nextEtag,
+      json,
+      status,
+    } = await execute(
+      "GET",
+      path,
+      undefined,
+      false,
+      etag ? { "If-None-Match": etag } : undefined,
+    );
+
+    return status === 304
+      ? { notModified: true as const }
+      : { etag: nextEtag, json: json as T, notModified: false as const };
+  },
   getText: async (path: string) => {
     const { filename, text } = await execute("GET", path);
 

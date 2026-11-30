@@ -7,6 +7,8 @@ const REQUEST_TIMEOUT_MS = 15_000;
 type Method = "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
 
 interface SendResult {
+  // The `ETag` of the response (spec 129: conditional GET of the description dictionary).
+  etag?: string;
   // The `filename` of a `Content-Disposition` attachment (the CSV export, spec 047).
   filename?: string;
   json?: Record<string, unknown>;
@@ -72,6 +74,7 @@ async function send(
     const text = await response.text();
 
     return {
+      etag: response.headers?.get("etag") ?? undefined,
       filename: filenameOf(
         response.headers?.get("content-disposition") ?? null,
       ),
