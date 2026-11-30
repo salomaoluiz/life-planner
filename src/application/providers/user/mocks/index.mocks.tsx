@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { render } from "@tests";
 
+import { loadDescriptionDictionary } from "@application/descriptionDictionary";
 import { UserProvider, useUser } from "@application/providers/user";
 import UserProfileEntity from "@domain/entities/user/UserProfileEntity";
 import * as api from "@infrastructure/api";
@@ -12,6 +13,9 @@ import * as loader from "@providers/loader";
 
 jest.mock("@infrastructure/fetcher");
 jest.mock("@infrastructure/api");
+jest.mock("@application/descriptionDictionary", () => ({
+  loadDescriptionDictionary: jest.fn(),
+}));
 
 // #region Mocks
 const useQuerySuccessResponse = {
@@ -85,6 +89,7 @@ function throwableSetupWithoutProvider() {
 }
 
 const spies = {
+  loadDescriptionDictionary: jest.mocked(loadDescriptionDictionary),
   loaderSetIsLoading: useProviderLoaderResponse.setIsLoading,
   onSessionExpired: onSessionExpiredSpy,
   resetFetcherData: jest.mocked(fetcher.resetFetcherData),

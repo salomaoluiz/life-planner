@@ -210,6 +210,8 @@ it("SHOULD clean the session, set the notice AND go to login WHEN the deletion s
 
   expect(spies.replace).toHaveBeenCalledWith("/login");
   expect(order).toEqual(["clearExpired", "setDeleted", "replace", "reset"]);
+  // Spec 129 FR 21
+  expect(spies.clearDescriptionDictionary).toHaveBeenCalledTimes(1);
 });
 
 it("SHOULD NOT clean up or navigate WHEN the mutation resolved with deleted false, and close the sheets", () => {
@@ -219,6 +221,7 @@ it("SHOULD NOT clean up or navigate WHEN the mutation resolved with deleted fals
 
   expect(spies.replace).not.toHaveBeenCalled();
   expect(spies.setAccountDeletedNotice).not.toHaveBeenCalled();
+  expect(spies.clearDescriptionDictionary).not.toHaveBeenCalled();
   expect(result.current.step).toBe("closed");
 });
 

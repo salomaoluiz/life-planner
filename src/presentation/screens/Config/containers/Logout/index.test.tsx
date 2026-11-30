@@ -2,6 +2,7 @@ import { router } from "expo-router";
 
 import { fireEvent, render, screen } from "@tests";
 
+import { clearDescriptionDictionary } from "@application/descriptionDictionary";
 import { useCases } from "@application/useCases";
 import { clearSessionExpiredNotice } from "@infrastructure/api";
 import { resetFetcherData, useMutation } from "@infrastructure/fetcher";
@@ -17,6 +18,9 @@ jest.mock("@screens/Notifications/hooks/unregisterThisDevice", () => ({
   default: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("@infrastructure/api");
+jest.mock("@application/descriptionDictionary", () => ({
+  clearDescriptionDictionary: jest.fn(),
+}));
 jest.mock("@application/useCases", () => ({
   useCases: { logoutUseCase: { execute: jest.fn() } },
 }));
@@ -68,6 +72,20 @@ it("SHOULD remove this device from the notifications BEFORE logging out (spec 12
     jest.mocked(unregisterThisDevice).mock.invocationCallOrder[0],
   ).toBeLessThan(
     jest.mocked(useCases.logoutUseCase.execute).mock.invocationCallOrder[0],
+  );
+});
+
+it("SHOULD delete the description dictionary AFTER logging out (spec 129)", async () => {
+  setup();
+  const { fetch } = jest.mocked(useMutation).mock.calls[0][0];
+
+  await fetch(undefined as never);
+
+  expect(clearDescriptionDictionary).toHaveBeenCalledTimes(1);
+  expect(
+    jest.mocked(useCases.logoutUseCase.execute).mock.invocationCallOrder[0],
+  ).toBeLessThan(
+    jest.mocked(clearDescriptionDictionary).mock.invocationCallOrder[0],
   );
 });
 

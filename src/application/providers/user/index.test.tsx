@@ -109,3 +109,22 @@ it("SHOULD NOT turn the loader on WHEN a profile on screen refetches in the back
 
   expect(spies.loaderSetIsLoading).toHaveBeenLastCalledWith(false, "user");
 });
+
+it("SHOULD load and revalidate the description dictionary once the profile is known (spec 129)", () => {
+  spies.useQuery.mockReturnValue(mocks.useQuery.successResponse as never);
+
+  setup();
+
+  expect(spies.loadDescriptionDictionary).toHaveBeenCalledWith(
+    mocks.useQuery.successResponse.data.id,
+    { revalidate: true },
+  );
+});
+
+it("SHOULD NOT load the description dictionary WHEN there is no profile", () => {
+  spies.useQuery.mockReturnValue(mocks.useQuery.pendingResponse as never);
+
+  setup();
+
+  expect(spies.loadDescriptionDictionary).not.toHaveBeenCalled();
+});
