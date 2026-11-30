@@ -25,8 +25,12 @@ import {
   formatReferenceMonth,
 } from "@screens/Financial/Cards/models/cardList";
 import { installmentTitle } from "@screens/Financial/models/installments";
+import InvoiceEntries from "@screens/Financial/Transactions/components/InvoiceEntries";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
-import { InvoiceCreditUIModel } from "@screens/Financial/Transactions/models/CardInvoiceUIModel";
+import CardInvoiceUIModel, {
+  InvoiceCreditUIModel,
+  InvoicePurchaseUIModel,
+} from "@screens/Financial/Transactions/models/CardInvoiceUIModel";
 
 import PayInvoiceSheet from "../components/PayInvoiceSheet";
 import { InvoiceVM } from "../hooks";
@@ -41,6 +45,12 @@ const CREDIT_ICONS = {
 // The API stores the English description of the discount row; the screen translates it.
 // Fixed width of the summary column on a wide sheet (spec 037 FR 11).
 const INVOICE_SUMMARY_WIDTH = 320;
+const SPLIT_IDS = {
+  edit: invoiceTestIds.splitEdit,
+  part: invoiceTestIds.splitPart,
+  row: invoiceTestIds.splitRow,
+  toggle: invoiceTestIds.splitToggle,
+};
 const DISCOUNT_PREFIX = "Prepayment discount · ";
 
 // Reads the sheet layout, so it must render inside the BottomSheet: on a wide
@@ -53,6 +63,29 @@ function InvoiceActions({ children }: { children: React.ReactNode }) {
     <View style={styles.actions} testID={invoiceTestIds.actions}>
       {children}
     </View>
+  );
+}
+
+// Reads the sheet layout, so it must render inside the BottomSheet: on a wide sheet the parts of a split are in 2
+// columns (spec 130 FR 13).
+function InvoicePurchases(props: {
+  formatDate: (date: Date) => string;
+  invoice: CardInvoiceUIModel;
+  onSplitEdit: InvoiceVM["onSplitEdit"];
+  renderPurchase: (purchase: InvoicePurchaseUIModel) => React.ReactNode;
+}) {
+  const { columns } = useSheetLayout();
+
+  return (
+    <InvoiceEntries
+      columns={columns}
+      currency={props.invoice.currency}
+      entries={props.invoice.entries}
+      formatDate={props.formatDate}
+      ids={SPLIT_IDS}
+      onSplitEdit={props.onSplitEdit}
+      renderPurchase={props.renderPurchase}
+    />
   );
 }
 
@@ -218,48 +251,53 @@ function Wide({ vm }: AdaptiveViewProps<InvoiceVM>) {
               <View>
                 <GroupHeader
                   title={t("financial.invoice.purchases", {
-                    count: invoice.purchases.length,
+                    count: invoice.purchaseCount,
                   })}
                 />
-                {invoice.purchases.map((purchase) => (
-                  <ListItem
-                    inset
-                    key={purchase.id}
-                    leading={
-                      <IconTile
-                        color={purchase.categoryColor}
-                        name={purchase.categoryIcon}
-                      />
-                    }
-                    onPress={() => vm.onPurchasePress(purchase.id)}
-                    subtitle={`${purchase.categoryName} · ${formatDayMonth(toIsoDate(purchase.date))}`}
-                    testID={invoiceTestIds.purchase}
-                    title={installmentTitle(
-                      purchase.description,
-                      purchase.installment,
-                      (params) => t("financial.installment.label", params),
-                    )}
-                    trailing={
-                      <View style={styles.trailing}>
-                        {purchase.notes ? (
-                          <NoteIcon note={purchase.notes} />
-                        ) : null}
-                        <AmountText
-                          currency={invoice.currency}
-                          type="EXPENSE"
-                          value={purchase.amountCents}
+                <InvoicePurchases
+                  formatDate={(date) => formatDayMonth(toIsoDate(date))}
+                  invoice={invoice}
+                  onSplitEdit={vm.onSplitEdit}
+                  renderPurchase={(purchase) => (
+                    <ListItem
+                      inset
+                      key={purchase.id}
+                      leading={
+                        <IconTile
+                          color={purchase.categoryColor}
+                          name={purchase.categoryIcon}
                         />
-                        {purchase.prepaid ? (
-                          <Badge
-                            label={t("financial.prepayment.prepaidBadge")}
-                            testID={invoiceTestIds.prepaid}
-                            tone="accent"
+                      }
+                      onPress={() => vm.onPurchasePress(purchase.id)}
+                      subtitle={`${purchase.categoryName} · ${formatDayMonth(toIsoDate(purchase.date))}`}
+                      testID={invoiceTestIds.purchase}
+                      title={installmentTitle(
+                        purchase.description,
+                        purchase.installment,
+                        (params) => t("financial.installment.label", params),
+                      )}
+                      trailing={
+                        <View style={styles.trailing}>
+                          {purchase.notes ? (
+                            <NoteIcon note={purchase.notes} />
+                          ) : null}
+                          <AmountText
+                            currency={invoice.currency}
+                            type="EXPENSE"
+                            value={purchase.amountCents}
                           />
-                        ) : null}
-                      </View>
-                    }
-                  />
-                ))}
+                          {purchase.prepaid ? (
+                            <Badge
+                              label={t("financial.prepayment.prepaidBadge")}
+                              testID={invoiceTestIds.prepaid}
+                              tone="accent"
+                            />
+                          ) : null}
+                        </View>
+                      }
+                    />
+                  )}
+                />
               </View>
               {hasProjected ? (
                 <View>

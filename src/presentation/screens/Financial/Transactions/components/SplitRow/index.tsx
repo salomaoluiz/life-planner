@@ -1,7 +1,7 @@
-import { router } from "expo-router";
 import { memo } from "react";
 
 import SplitLine from "@screens/Financial/Transactions/components/SplitLine";
+import openStockPurchase from "@screens/Financial/Transactions/components/SplitLine/openStockPurchase";
 import { fromAccountSplit } from "@screens/Financial/Transactions/models/splitLine";
 import SplitUIModel from "@screens/Financial/Transactions/models/SplitUIModel";
 import transactionsTestIds from "@screens/Financial/Transactions/testIds";
@@ -29,10 +29,6 @@ const IDS = {
   viewPurchase: transactionsTestIds.splitViewPurchase,
 };
 
-function openPurchase(id: string) {
-  router.push(`/stock/purchases/${id}` as never);
-}
-
 // Spec 119 FR 39-40: one split as ONE line of the day list. Spec 130 FR 7: the same component as the invoice.
 function SplitRow(props: Props) {
   return (
@@ -41,7 +37,7 @@ function SplitRow(props: Props) {
       ids={IDS}
       onDelete={props.onDelete}
       onEdit={props.onEdit}
-      onOpenPurchase={openPurchase}
+      onOpenPurchase={openStockPurchase}
       onToggle={props.onToggle}
       split={fromAccountSplit(props.split)}
       variant="list"
