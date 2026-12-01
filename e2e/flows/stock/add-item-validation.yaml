@@ -54,6 +54,13 @@ onFlowComplete:
 - tapOn:
     id: "stock.item-form.ideal-input"
 - inputText: "3"
+# Both typed values reached their fields before saving (a re-render after the first tap must not drop them)
+- assertVisible:
+    id: "stock.item-form.min-input"
+    text: "5"
+- assertVisible:
+    id: "stock.item-form.ideal-input"
+    text: "3"
 - tapOn:
     id: "stock.item-form.save-button"
 - extendedWaitUntil:
