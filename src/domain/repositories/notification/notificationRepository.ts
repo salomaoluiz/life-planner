@@ -5,10 +5,13 @@ import {
   NotificationPreferencesEntity,
   NotificationPreferencesPatch,
   NotificationSummaryPreview,
+  PendingDeliveryAck,
   RegisterNotificationDeviceInput,
 } from "@domain/entities/notification/NotificationEntity";
 
 export type NotificationRepository = {
+  // Spec 131: public route, 1-50 confirmations.
+  confirmDeliveries(params: { acks: PendingDeliveryAck[] }): Promise<void>;
   deleteDevice(params: { id: string }): Promise<void>;
   getDevices(): Promise<NotificationDeviceEntity[]>;
   getNotifications(

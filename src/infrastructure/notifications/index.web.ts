@@ -1,6 +1,8 @@
 import { NotificationLocale } from "@domain/entities/notification/NotificationEntity";
+import { getBaseUrl } from "@infrastructure/api/transport";
 import { asyncStorage } from "@infrastructure/storage";
 
+import { readPendingAcks, removePendingAcks, writeApiUrl } from "./swDatabase";
 import {
   NotificationsClient,
   PushPermission,
@@ -77,6 +79,14 @@ function isSupported(): boolean {
   );
 }
 
+async function saveApiUrl(): Promise<void> {
+  try {
+    await writeApiUrl(getBaseUrl());
+  } catch {
+    // No IndexedDB or no API address: the worker keeps its confirmations until the next start.
+  }
+}
+
 function toPermission(value: NotificationPermission): PushPermission {
   if (value === "granted") {
     return "granted";
@@ -89,6 +99,13 @@ const notificationsClient: NotificationsClient = {
   async clearDeviceId() {
     asyncStorage.deleteItem(DEVICE_ID_KEY);
   },
+  async clearPendingAcks(ids) {
+    try {
+      await removePendingAcks(ids);
+    } catch {
+      // The worker drops them after 7 days anyway.
+    }
+  },
   async getDeviceId() {
     return asyncStorage.getString(DEVICE_ID_KEY);
   },
@@ -96,6 +113,13 @@ const notificationsClient: NotificationsClient = {
     return navigator.language.toLowerCase().startsWith("en")
       ? "en-US"
       : "pt-BR";
+  },
+  async getPendingAcks() {
+    try {
+      return await readPendingAcks();
+    } catch {
+      return [];
+    }
   },
   async getPermission() {
     return isSupported()
@@ -109,6 +133,8 @@ const notificationsClient: NotificationsClient = {
 
     try {
       const worker = await navigator.serviceWorker.register(WORKER_PATH);
+
+      await saveApiUrl();
       const ready = await navigator.serviceWorker.ready;
       const subscription = await (ready ?? worker).pushManager.subscribe({
         applicationServerKey: applicationKey(vapidKey),
@@ -176,6 +202,7 @@ const notificationsClient: NotificationsClient = {
 
     return toPermission(await Notification.requestPermission());
   },
+  saveApiUrl,
   async setDeviceId(id) {
     asyncStorage.setString(DEVICE_ID_KEY, id);
   },

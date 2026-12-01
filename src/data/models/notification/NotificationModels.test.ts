@@ -107,6 +107,33 @@ describe("deviceFromJSON", () => {
       platform: "IOS",
       provider: "EXPO",
     });
+    expect(
+      NotificationModels.deviceFromJSON({
+        hasDeliveries: true,
+        id: "d-2",
+        lastDeliveredAt: "2026-11-30T11:02:00.000Z",
+        provider: "WEB_PUSH",
+        unconfirmedSince: null,
+      }),
+    ).toMatchObject({
+      hasDeliveries: true,
+      lastDeliveredAt: "2026-11-30T11:02:00.000Z",
+      unconfirmedSince: null,
+    });
+    expect(
+      NotificationModels.deviceFromJSON({
+        hasDeliveries: false,
+        lastDeliveredAt: 5,
+        unconfirmedSince: "2026-11-29T08:00:00.000Z",
+      }),
+    ).toMatchObject({
+      hasDeliveries: false,
+      lastDeliveredAt: null,
+      unconfirmedSince: "2026-11-29T08:00:00.000Z",
+    });
+    expect(NotificationModels.deviceFromJSON({})).not.toHaveProperty(
+      "hasDeliveries",
+    );
     expect(NotificationModels.deviceFromJSON({})).toEqual(
       expect.objectContaining({
         enabled: true,

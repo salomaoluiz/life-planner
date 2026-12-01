@@ -141,3 +141,11 @@ it("SHOULD open the app settings, report the locale and the time zone AND never 
   expect(notificationsClient.getTimeZone()).toEqual(expect.any(String));
   expect(notificationsClient.needsHomeScreenInstall()).toBe(false);
 });
+
+it("SHOULD have no confirmations to keep on native (spec 131)", async () => {
+  expect(await notificationsClient.getPendingAcks()).toEqual([]);
+  await expect(
+    notificationsClient.clearPendingAcks(["d"]),
+  ).resolves.toBeUndefined();
+  await expect(notificationsClient.saveApiUrl()).resolves.toBeUndefined();
+});

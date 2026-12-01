@@ -11,5 +11,7 @@ export const notificationKeys = {
   // The same data for the bell, the card and the center, which must never break a screen when it fails.
   preferencesQuiet: (): Key => [ROOT, "preferences-quiet"],
   preview: (): Key => [ROOT, "preview"],
+  // Spec 131: the unread notices the Home card reads (first page).
+  todaySummary: (): Key => [ROOT, "today-summary"],
   unread: (): Key => [ROOT, "unread"],
 };

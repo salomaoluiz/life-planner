@@ -122,3 +122,5 @@ Flows `financial/home/finance-section` (overdue + upcoming rows, projected balan
 - Without a favorite everything is as in spec 062.
 
 Spec 120: `PendingPurchaseBanner` (own `useQuery` of `getPendingPurchasesUseCase`) shows one card per forgotten (open 12 h) or ended purchase with "Fechar" (opens `/stock/purchases/:id`) and "Descartar" (confirm when rows are checked).
+
+Spec 131: `TodaySummaryCard` (`@screens/Notifications/containers/TodaySummaryCard`, own `useQuery` of the first page of the unread notices) is the first block of the Home (above `NotificationPermissionCard`) while today's SUMMARY notice is unread: label "Resumo de hoje · HH:mm", title, up to 2 item lines, "e mais N itens", "Ver resumo" (opens the notice in the center, which marks it read) and a dismiss (X on mobile, "Dispensar" in two columns on web/tablet) kept per notice id on the device. It adds no request to `useHomeViewModel` (budget `notification.todaySummary.mount.cold`, 1 request). testIDs `home.todaySummary.card|open|dismiss`.

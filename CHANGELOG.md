@@ -3,6 +3,18 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.6.0] - 2026-11-30
+
+### Added
+
+- The web app now confirms every push it receives (offline confirmations are kept and sent on the next push or when the app opens), so an unconfirmed notice can be sent again later the same day (spec 131).
+- Home shows a "Resumo de hoje" card while today's summary is unread, with "Ver resumo" and a dismiss that lasts until tomorrow (spec 131).
+- Notification settings show, for each web device, the last confirmed notice or since when notices go unconfirmed, and explain how the delivery works (spec 131).
+
+### Changed
+
+- Opening the app now reports the device every 5 minutes instead of every hour, which also stops that day's resends (spec 131).
+
 ## [4.5.0] - 2026-11-30
 
 ### Changed

@@ -193,6 +193,7 @@ const repositoriesMocks: Repositories = {
     signUpWithEmail: jest.fn(),
   },
   notificationRepository: {
+    confirmDeliveries: jest.fn(),
     deleteDevice: jest.fn(),
     getDevices: jest.fn(),
     getNotifications: jest.fn(),

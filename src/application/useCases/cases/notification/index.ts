@@ -1,3 +1,4 @@
+export { default as confirmNotificationDeliveriesUseCase } from "./confirmNotificationDeliveriesUseCase";
 export { default as deleteNotificationDeviceUseCase } from "./deleteNotificationDeviceUseCase";
 export { default as getNotificationDevicesUseCase } from "./getNotificationDevicesUseCase";
 export { default as getNotificationPreferencesUseCase } from "./getNotificationPreferencesUseCase";

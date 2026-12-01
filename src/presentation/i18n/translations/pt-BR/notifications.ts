@@ -6,6 +6,24 @@ const notifications = {
     label_other: "Avisos, {{count}} não lidos",
     none: "Avisos",
   },
+  delivery: {
+    legendConfirmed: "Confirmado: o aviso apareceu neste aparelho",
+    legendUnconfirmed:
+      "Sem confirmação: pode não ter chegado, ou o aparelho não conseguiu avisar",
+    rule1:
+      "Quando um aviso chega, o aparelho confirma. Sem confirmação, o mesmo aviso é enviado de novo depois de 30 minutos, 2 horas e 4 horas, substituindo o anterior, nunca no horário silencioso.",
+    rule2:
+      "Os reenvios param quando qualquer aparelho seu confirma, quando você lê o aviso ou quando abre o app.",
+    title: "Como a entrega funciona",
+  },
+  devices: {
+    confirmed: "Último aviso confirmado: {{day}}, {{time}}",
+    confirmedShort: "Confirmado {{day}}, {{time}}",
+    noDeliveries: "Nenhum aviso enviado ainda",
+    unconfirmed: "Avisos sem confirmação desde {{day}}, {{time}}",
+    unconfirmedHint: "Abra o Life Planner neste aparelho para conferir.",
+    unconfirmedShort: "Sem confirmação desde {{day}}",
+  },
   empty: "Nenhum aviso nos últimos 30 dias",
   error: "Não foi possível carregar os avisos.",
   filter: {

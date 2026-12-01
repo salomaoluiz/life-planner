@@ -123,3 +123,23 @@ it("SHOULD paint a lighter surface with no visible border WHEN variant is raised
   expect(style.backgroundColor).toBe(lightTheme.colors.surfaceRaised);
   expect(style.borderColor).toBe("transparent");
 });
+
+it("SHOULD paint the accent border WHEN accent (spec 131) AND keep it transparent for a raised card", () => {
+  render(
+    <>
+      <Card accent testID="accent">
+        <Text>x</Text>
+      </Card>
+      <Card accent testID="raised" variant="raised">
+        <Text>x</Text>
+      </Card>
+    </>,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("accent").props.style).borderColor,
+  ).toBe(lightTheme.colors.accent);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("raised").props.style).borderColor,
+  ).toBe("transparent");
+});

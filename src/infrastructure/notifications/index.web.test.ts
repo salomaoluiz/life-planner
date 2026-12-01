@@ -1,8 +1,18 @@
+import { getBaseUrl } from "@infrastructure/api/transport";
 import { asyncStorage } from "@infrastructure/storage";
 
 import { notificationsClient } from "./index.web";
+import { readPendingAcks, removePendingAcks, writeApiUrl } from "./swDatabase";
 
 jest.unmock("@infrastructure/notifications");
+jest.mock("@infrastructure/api/transport", () => ({
+  getBaseUrl: jest.fn(() => "https://api.example.com/api"),
+}));
+jest.mock("./swDatabase", () => ({
+  readPendingAcks: jest.fn(),
+  removePendingAcks: jest.fn(),
+  writeApiUrl: jest.fn(),
+}));
 jest.mock("@infrastructure/storage", () => ({
   asyncStorage: {
     deleteItem: jest.fn(),
@@ -203,4 +213,45 @@ it("SHOULD keep the device id in the local storage AND read the language", async
   await expect(
     notificationsClient.openSystemSettings(),
   ).resolves.toBeUndefined();
+});
+
+describe("service worker confirmations (spec 131)", () => {
+  it("SHOULD write the API address for the worker WHEN registering AND on demand", async () => {
+    setBrowser();
+
+    await notificationsClient.saveApiUrl();
+    await notificationsClient.getRegistration("AQAB");
+
+    expect(writeApiUrl).toHaveBeenCalledTimes(2);
+    expect(writeApiUrl).toHaveBeenCalledWith("https://api.example.com/api");
+  });
+
+  it("SHOULD keep going WHEN the address cannot be written or is missing", async () => {
+    setBrowser();
+    jest.mocked(writeApiUrl).mockRejectedValueOnce(new Error("no idb"));
+    jest.mocked(getBaseUrl).mockImplementationOnce(() => {
+      throw new Error("Missing EXPO_PUBLIC_API_URL");
+    });
+
+    await expect(notificationsClient.saveApiUrl()).resolves.toBeUndefined();
+    await expect(notificationsClient.saveApiUrl()).resolves.toBeUndefined();
+  });
+
+  it("SHOULD read and clear the pending confirmations AND tolerate a database that fails", async () => {
+    const acks = [{ ackToken: "t", deliveryId: "d-1", receivedAt: "x" }];
+
+    jest.mocked(readPendingAcks).mockResolvedValueOnce(acks);
+    expect(await notificationsClient.getPendingAcks()).toEqual(acks);
+
+    jest.mocked(readPendingAcks).mockRejectedValueOnce(new Error("no idb"));
+    expect(await notificationsClient.getPendingAcks()).toEqual([]);
+
+    await notificationsClient.clearPendingAcks(["d-1"]);
+    expect(removePendingAcks).toHaveBeenCalledWith(["d-1"]);
+
+    jest.mocked(removePendingAcks).mockRejectedValueOnce(new Error("no idb"));
+    await expect(
+      notificationsClient.clearPendingAcks(["d-2"]),
+    ).resolves.toBeUndefined();
+  });
 });

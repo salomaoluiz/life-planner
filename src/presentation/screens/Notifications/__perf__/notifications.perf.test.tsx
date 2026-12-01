@@ -7,6 +7,7 @@ import {
   setupPerf,
 } from "@tests/perf/screen";
 
+import useTodaySummaryViewModel from "../containers/TodaySummaryCard/hooks/useTodaySummaryViewModel";
 import useNotificationsViewModel from "../hooks/useNotificationsViewModel";
 import useNotificationSettingsViewModel from "../Settings/hooks/useNotificationSettingsViewModel";
 
@@ -36,6 +37,17 @@ it("SHOULD open the settings within the request budget", async () => {
   expectWithinBudget(
     report("notification-settings"),
     "notification.settings.mount.cold",
+  );
+  view.unmount();
+});
+
+// Spec 131: the "Resumo de hoje" card of the Home reads the first page of the unread notices, nothing else.
+it("SHOULD read only the unread notices for the Home card", async () => {
+  const view = await openScreen(useTodaySummaryViewModel);
+
+  expectWithinBudget(
+    report("today-summary"),
+    "notification.todaySummary.mount.cold",
   );
   view.unmount();
 });

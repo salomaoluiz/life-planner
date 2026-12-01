@@ -6,6 +6,24 @@ const notifications = {
     label_other: "Notices, {{count}} unread",
     none: "Notices",
   },
+  delivery: {
+    legendConfirmed: "Confirmed: the notice appeared on this device",
+    legendUnconfirmed:
+      "Unconfirmed: it may not have arrived, or the device could not report it",
+    rule1:
+      "When a notice arrives, the device confirms it. Without a confirmation, the same notice is sent again after 30 minutes, 2 hours and 4 hours, replacing the earlier one, never during quiet hours.",
+    rule2:
+      "Resends stop when any of your devices confirms, when you read the notice or when you open the app.",
+    title: "How delivery works",
+  },
+  devices: {
+    confirmed: "Last notice confirmed: {{day}}, {{time}}",
+    confirmedShort: "Confirmed {{day}}, {{time}}",
+    noDeliveries: "No notice sent yet",
+    unconfirmed: "Notices unconfirmed since {{day}}, {{time}}",
+    unconfirmedHint: "Open Life Planner on this device to check.",
+    unconfirmedShort: "Unconfirmed since {{day}}",
+  },
   empty: "No notices in the last 30 days",
   error: "Could not load the notices.",
   filter: {

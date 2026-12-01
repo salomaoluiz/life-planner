@@ -215,8 +215,10 @@ jest.mock("react-native-reanimated", () => {
 jest.mock("@infrastructure/notifications", () => ({
   notificationsClient: {
     clearDeviceId: jest.fn().mockResolvedValue(undefined),
+    clearPendingAcks: jest.fn().mockResolvedValue(undefined),
     getDeviceId: jest.fn().mockResolvedValue(null),
     getLocale: jest.fn(() => "pt-BR"),
+    getPendingAcks: jest.fn().mockResolvedValue([]),
     getPermission: jest.fn().mockResolvedValue("undetermined"),
     getRegistration: jest.fn().mockResolvedValue(null),
     getTimeZone: jest.fn(() => "America/Sao_Paulo"),
@@ -225,8 +227,13 @@ jest.mock("@infrastructure/notifications", () => ({
     onTap: jest.fn(() => jest.fn()),
     openSystemSettings: jest.fn().mockResolvedValue(undefined),
     requestPermission: jest.fn().mockResolvedValue("granted"),
+    saveApiUrl: jest.fn().mockResolvedValue(undefined),
     setDeviceId: jest.fn().mockResolvedValue(undefined),
   },
+}));
+jest.mock("@screens/Notifications/containers/TodaySummaryCard", () => ({
+  __esModule: true,
+  default: () => null,
 }));
 jest.mock("@screens/Notifications/containers/NotificationBell", () => ({
   __esModule: true,

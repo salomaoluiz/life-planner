@@ -37,6 +37,38 @@ export interface NoticeRow {
 
 const STATES: NotificationItemState[] = ["DUE_TODAY", "OVERDUE", "UPCOMING"];
 
+export function dueLabelOf(
+  item: NotificationItemEntity,
+  today: string,
+  languageTag: string,
+) {
+  if (item.state === "DUE_TODAY") {
+    return "";
+  }
+
+  const [year, month, day] = item.dueDate.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const days = Math.round(
+    (Date.UTC(year, month - 1, day) - Date.UTC(ty, tm - 1, td)) / 86_400_000,
+  );
+
+  return new Intl.RelativeTimeFormat(languageTag, { numeric: "auto" }).format(
+    days,
+    "day",
+  );
+}
+
+export function formatMoney(
+  cents: number,
+  currency: string,
+  languageTag: string,
+) {
+  return new Intl.NumberFormat(languageTag, {
+    currency,
+    style: "currency",
+  }).format(cents / 100);
+}
+
 // Spec 124 FR 18-19 and section 8: newest first, grouped by the user's local day of the notice.
 export function toNoticeDays(
   notices: NotificationEntity[],
@@ -103,34 +135,6 @@ function detailOf(item: NotificationItemEntity, languageTag: string): string {
   }
 
   return parts.join(" · ");
-}
-
-function dueLabelOf(
-  item: NotificationItemEntity,
-  today: string,
-  languageTag: string,
-) {
-  if (item.state === "DUE_TODAY") {
-    return "";
-  }
-
-  const [year, month, day] = item.dueDate.split("-").map(Number);
-  const [ty, tm, td] = today.split("-").map(Number);
-  const days = Math.round(
-    (Date.UTC(year, month - 1, day) - Date.UTC(ty, tm - 1, td)) / 86_400_000,
-  );
-
-  return new Intl.RelativeTimeFormat(languageTag, { numeric: "auto" }).format(
-    days,
-    "day",
-  );
-}
-
-function formatMoney(cents: number, currency: string, languageTag: string) {
-  return new Intl.NumberFormat(languageTag, {
-    currency,
-    style: "currency",
-  }).format(cents / 100);
 }
 
 function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {

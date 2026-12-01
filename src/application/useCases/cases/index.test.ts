@@ -11,6 +11,7 @@ const useCases = {
   closePurchaseUseCase: expect.any(Function),
   closingLockUseCase: expect.any(Function),
   confirmFinancialTransactionUseCase: expect.any(Function),
+  confirmNotificationDeliveriesUseCase: expect.any(Function),
   createFamilyUseCase: expect.any(Function),
   createFinancialAccountUseCase: expect.any(Function),
   createFinancialCategoryUseCase: expect.any(Function),

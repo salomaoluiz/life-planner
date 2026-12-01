@@ -8,6 +8,7 @@ function notificationRepositoryImpl(
   const datasource = datasources.notificationDatasource;
 
   return {
+    confirmDeliveries: async (params) => datasource.confirmDeliveries(params),
     deleteDevice: async (params) => datasource.deleteDevice(params),
     getDevices: async () => datasource.getDevices(),
     getNotifications: async (params) => datasource.getNotifications(params),

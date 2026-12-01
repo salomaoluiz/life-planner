@@ -28,7 +28,7 @@ const PROVIDERS: PushProvider[] = ["EXPO", "WEB_PUSH"];
 // API shapes of `/v1/notifications/*` (spec 124). Tolerant: a missing list is empty, an unknown enum falls back.
 class NotificationModels {
   static deviceFromJSON(data: Json): NotificationDeviceEntity {
-    return {
+    const device: NotificationDeviceEntity = {
       enabled: data.enabled !== false,
       id: String(data.id ?? ""),
       lastSeenAt: String(data.lastSeenAt ?? ""),
@@ -36,6 +36,15 @@ class NotificationModels {
       platform: pick(PLATFORMS, data.platform, "WEB"),
       provider: pick(PROVIDERS, data.provider, "WEB_PUSH"),
     };
+
+    // Spec 131 FR 8: only Web Push devices carry the delivery status.
+    if (typeof data.hasDeliveries === "boolean") {
+      device.hasDeliveries = data.hasDeliveries;
+      device.lastDeliveredAt = nullableString(data.lastDeliveredAt);
+      device.unconfirmedSince = nullableString(data.unconfirmedSince);
+    }
+
+    return device;
   }
 
   static pageFromJSON(data: Json): NotificationPageEntity {
@@ -97,6 +106,10 @@ function noticeFromJSON(data: Json): NotificationEntity {
     readAt: typeof data.readAt === "string" ? data.readAt : null,
     title: String(data.title ?? ""),
   };
+}
+
+function nullableString(value: unknown): null | string {
+  return typeof value === "string" ? value : null;
 }
 
 function pick<T extends string>(allowed: T[], value: unknown, fallback: T): T {
