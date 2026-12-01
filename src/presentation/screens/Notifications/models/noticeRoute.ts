@@ -9,6 +9,7 @@ const STOCK_ITEM = /^\/stock\/items\/([^/?]+)(?:\?(.*))?$/;
 const TRANSACTION = /^\/finance\/transactions\/([^/?]+)$/;
 const INVOICE = /^\/credit-cards\/([^/]+)\/invoices\/(\d{4}-\d{2})$/;
 const OCCURRENCE = /^\/finance\/recurrences\//;
+const DATA_SOURCES = "/investments/data-sources";
 
 // Spec 124 FR 20: the `route` of a notice item is a stable backend path; the app opens its own screen for it.
 // The stock item and the transaction open their modal over their section, an invoice its detail, and a projected
@@ -42,6 +43,11 @@ export function resolveNoticeTarget(route: string): NoticeTarget {
       params: { cardId: invoice[1], month: invoice[2] },
       pathname: buildModalPath("/financial/cards", "invoice_detail"),
     };
+  }
+
+  // Spec 132: a data source warning opens the Data sources section.
+  if (route === DATA_SOURCES) {
+    return { pathname: DATA_SOURCES };
   }
 
   return {

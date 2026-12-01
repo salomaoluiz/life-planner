@@ -86,6 +86,7 @@ const defaultViewModel: InvestmentDetailVM = {
   onMenuClose: jest.fn(),
   onMenuOpen: jest.fn(),
   onOpenAsset: jest.fn(),
+  onOpenDataSources: jest.fn(),
   onOperationPress: jest.fn(),
   onQuotesRefresh: jest.fn(),
   onRangeChange: jest.fn(),

@@ -61,6 +61,7 @@ function investmentRepositoryImpl(
     getAssets: async (params) => investmentDatasource.getAssets(params),
     getConversion: async (id) => investmentDatasource.getConversion(id),
     getDashboard: async (params) => investmentDatasource.getDashboard(params),
+    getDataSources: async () => investmentDatasource.getDataSources(),
     getEventSuggestions: async (params) =>
       investmentDatasource.getEventSuggestions(params),
     getHomeSummary: async (params) =>
@@ -102,6 +103,8 @@ function investmentRepositoryImpl(
     searchTickers: async (params) => investmentDatasource.searchTickers(params),
     simulateFixedIncome: async (params) =>
       investmentDatasource.simulateFixedIncome(params),
+    testDataSource: async (provider) =>
+      investmentDatasource.testDataSource(provider),
     updateAsset: async (params) => investmentDatasource.updateAsset(params),
     updateConversion: async (params) =>
       withFinanceCaches(investmentDatasource.updateConversion(params)),

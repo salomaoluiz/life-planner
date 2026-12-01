@@ -50,3 +50,23 @@ it("SHOULD paint the fill with the expense color WHEN tone is expense", () => {
       .backgroundColor,
   ).toBe(lightTheme.colors.expense);
 });
+
+it("SHOULD draw no mark by default AND a mark at the given share on request (spec 132)", () => {
+  setup();
+  expect(screen.queryByTestId("progress-mark")).toBeNull();
+
+  screen.unmount();
+  setup({ markAt: 0.85 });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-mark").props.style).left,
+  ).toBe("85%");
+});
+
+it("SHOULD clamp the mark into the track", () => {
+  setup({ markAt: 3 });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-mark").props.style).left,
+  ).toBe("100%");
+});

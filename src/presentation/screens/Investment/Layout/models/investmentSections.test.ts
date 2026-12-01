@@ -15,6 +15,8 @@ it.each([
   ["/investments/history/", "history"],
   ["/investments/settings", "settings"],
   ["/investments/settings/", "settings"],
+  ["/investments/data-sources", "dataSources"],
+  ["/investments/data-sources/", "dataSources"],
   ["/", "overview"],
   ["/financial/overview", "overview"],
 ])("SHOULD map %s to the %s section", (pathname, expected) => {
@@ -26,20 +28,25 @@ it("SHOULD give each section its route path", () => {
   expect(getInvestmentSectionPath("assets")).toBe("/investments");
   expect(getInvestmentSectionPath("history")).toBe("/investments/history");
   expect(getInvestmentSectionPath("settings")).toBe("/investments/settings");
+  expect(getInvestmentSectionPath("dataSources")).toBe(
+    "/investments/data-sources",
+  );
 });
 
-it("SHOULD list Overview, Assets, History, then Settings, with icons AND rail testIDs", () => {
+it("SHOULD list Overview, Assets, History, Settings, then Data sources, with icons AND rail testIDs", () => {
   expect(INVESTMENT_SECTIONS.map((item) => item.section)).toEqual([
     "overview",
     "assets",
     "history",
     "settings",
+    "dataSources",
   ]);
   expect(INVESTMENT_SECTIONS.map((item) => item.icon)).toEqual([
     "chart-box-outline",
     "format-list-bulleted",
     "history",
     "cog-outline",
+    "database-sync-outline",
   ]);
   INVESTMENT_SECTIONS.forEach((item) => {
     expect(item.testID).toBe(`navigation-rail-investment-${item.section}`);

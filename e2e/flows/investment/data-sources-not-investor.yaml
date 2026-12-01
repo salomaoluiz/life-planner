@@ -1,0 +1,28 @@
+url: ${E2E_WEB_URL}
+name: investment/data-sources-not-investor
+tags:
+  - investment
+  - spec-132
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 132 section 4: without an active asset the status is not available (403): the screen shows the retry state.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/investment/open-investments.yaml
+- extendedWaitUntil:
+    visible:
+      id: "navigation-rail-investment-dataSources"
+    timeout: 20000
+- tapOn:
+    id: "navigation-rail-investment-dataSources"
+- extendedWaitUntil:
+    visible:
+      id: "investment.dataSources.error-retry"
+    timeout: 30000

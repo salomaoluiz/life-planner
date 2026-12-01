@@ -8,6 +8,7 @@ export const investmentKeys = {
   asset: (id: string): Key => [ROOT, "asset", id],
   assets: (status: string): Key => [ROOT, "assets", status],
   dashboard: (key: string): Key => [ROOT, "dashboard", key],
+  dataSources: (): Key => [ROOT, "data-sources"],
   fixedIncomePreview: (id: string, key: string): Key => [
     ROOT,
     "fixed-income-preview",

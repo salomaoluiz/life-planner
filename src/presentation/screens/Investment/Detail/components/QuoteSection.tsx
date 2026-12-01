@@ -12,6 +12,7 @@ import {
 import { InvestmentPriceRange } from "@domain/entities/investment/enums";
 import { InvestmentAssetDetail } from "@domain/entities/investment/InvestmentEntities";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
 import {
   formatMoney,
   formatPercent,
@@ -204,14 +205,27 @@ function PriceBlock({
             t("investment.quote.updatedAt", {
               time: formatTime(quote.quotedAt, localeTag),
             }),
-            quote.source,
-            t("investment.quote.everyHour"),
+            // Spec 132 FR 20: "Source: Yahoo · 13:05".
+            t("investment.dataSources.quoteSource", {
+              provider: t(
+                `investment.dataSources.provider.${quote.source}` as TranslationKeys,
+              ),
+              time: formatTime(quote.fetchedAt, localeTag),
+            }),
             asset.fx
               ? `US$ 1 = ${formatUnitPrice(asset.fx.rate, "BRL", localeTag, 4)}`
               : undefined,
           ]
             .filter(Boolean)
             .join(" · ")}
+        />
+      ) : null}
+      {quote ? (
+        <Button.Ghost
+          inline
+          label={t("investment.dataSources.title")}
+          onPress={vm.onOpenDataSources}
+          testID={ids.dataSourcesLink}
         />
       ) : null}
       {quote?.unavailable ? (

@@ -34,3 +34,9 @@ it("SHOULD send a projected occurrence to the transactions AND anything else to 
   expect(resolveNoticeTarget("/notifications").pathname).toBe("/notifications");
   expect(resolveNoticeTarget("").pathname).toBe("/notifications");
 });
+
+it("SHOULD open the Data sources section for a data source warning (spec 132)", () => {
+  expect(resolveNoticeTarget("/investments/data-sources")).toEqual({
+    pathname: "/investments/data-sources",
+  });
+});

@@ -2,11 +2,12 @@ type DevicePlatform = "ANDROID" | "IOS" | "WEB";
 type NotificationItemState = "DUE_TODAY" | "OVERDUE" | "UPCOMING";
 type NotificationKind = "SUMMARY" | "URGENT";
 type NotificationLocale = "en-US" | "pt-BR";
-type NotificationModule = "FINANCE" | "STOCK";
+type NotificationModule = "FINANCE" | "INVESTMENT" | "STOCK";
 // Spec 124: the notice center, the preferences and the devices. Same enum values as the API.
 type NotificationType =
   | "FINANCE_BILL_DUE"
   | "FINANCE_INVOICE_DUE"
+  | "MARKET_DATA_SOURCE"
   | "STOCK_EXPIRING"
   | "STOCK_OPENED_EXPIRING";
 type PushProvider = "EXPO" | "WEB_PUSH";
@@ -16,6 +17,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "STOCK_OPENED_EXPIRING",
   "FINANCE_BILL_DUE",
   "FINANCE_INVOICE_DUE",
+  "MARKET_DATA_SOURCE",
 ];
 
 interface NotificationDeviceEntity {
@@ -86,11 +88,16 @@ interface NotificationPreferencesPatch {
 interface NotificationSnapshot {
   accountName?: string;
   cardName?: string;
+  // Spec 132: `MARKET_DATA_SOURCE` notices carry the reason and its numbers.
+  count?: number;
   currency?: string;
   description: string;
   location?: string;
   ownerName?: string;
+  percent?: number;
   quantity?: number;
+  reason?: "BRAPI_EXHAUSTED" | "BRAPI_RESERVED" | "CLOSE_MISSING";
+  resetsOn?: string;
   unit?: string;
   valueCents?: number;
 }

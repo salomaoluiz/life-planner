@@ -27,6 +27,7 @@ const investmentTestIds = {
     chartMode: "investment.detail.chart-mode",
     cost: "investment.detail.cost",
     currentValue: "investment.detail.current-value",
+    dataSourcesLink: "investment.detail.data-sources-link",
     deleteConfirm: "investment.detail.delete-confirm",
     deleteDialog: "investment.detail.delete-dialog",
     deleteKeepHistory: "investment.detail.delete-keep-history",

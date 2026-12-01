@@ -138,3 +138,40 @@ it("SHOULD show the loading, error, empty AND all-off states", () => {
   setup({ allTypesOff: true });
   expect(screen.getByTestId(notificationsTestIds.allOff)).toBeOnTheScreen();
 });
+
+it("SHOULD tell a data source warning from its reason, not from a name (spec 132)", () => {
+  const warning = {
+    ...row,
+    groups: [
+      {
+        items: [
+          {
+            count: undefined,
+            detail: "",
+            dueLabel: "",
+            key: "m1",
+            label: "BRAPI_RESERVED",
+            percent: 87,
+            reason: "BRAPI_RESERVED",
+            route: "/investments/data-sources",
+            state: "DUE_TODAY",
+            type: "MARKET_DATA_SOURCE",
+          },
+        ],
+        state: "DUE_TODAY",
+      },
+    ],
+    id: "n-2",
+    itemCount: 1,
+  };
+
+  setup({
+    days: [{ key: "2026-11-23", label: "Hoje", rows: [warning] }],
+    selectedId: "n-2",
+  });
+
+  expect(
+    screen.getByText(/notifications\.marketData\.BRAPI_RESERVED/),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText("BRAPI_RESERVED")).toBeNull();
+});
