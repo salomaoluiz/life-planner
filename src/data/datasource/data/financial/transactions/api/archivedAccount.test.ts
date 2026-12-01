@@ -32,7 +32,7 @@ async function failure(run: () => Promise<unknown>) {
 it("SHOULD map a 422 on create to AccountArchived", async () => {
   jest
     .mocked(api.post)
-    .mockRejectedValueOnce(new ApiBusinessError("Unprocessable", 422));
+    .mockRejectedValueOnce(new ApiBusinessError("Account is archived", 422));
 
   expect(await failure(async () => createTransaction(create))).toBeInstanceOf(
     AccountArchived,
@@ -42,7 +42,7 @@ it("SHOULD map a 422 on create to AccountArchived", async () => {
 it("SHOULD map a 422 on update to AccountArchived", async () => {
   jest
     .mocked(api.patch)
-    .mockRejectedValueOnce(new ApiBusinessError("Unprocessable", 422));
+    .mockRejectedValueOnce(new ApiBusinessError("Account is archived", 422));
 
   expect(
     await failure(async () =>

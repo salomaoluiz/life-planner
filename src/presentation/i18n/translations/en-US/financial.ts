@@ -340,6 +340,8 @@ const financial = {
     categoryParentArchived: "The parent category is archived.",
     close: "OK",
     deleteRefundsFirst: "Delete its refunds first.",
+    financeRowExternallyLocked:
+      "This entry is managed by another area of the app. Edit it there.",
     installmentPaid: "An installment is in a paid invoice.",
     invoiceNotAvailable:
       "This invoice is not available for this date. Pick another one.",
@@ -355,6 +357,7 @@ const financial = {
     recurrencePaidAfterEnd: "Occurrences after the new end date are paid.",
     recurringFollowsDate:
       "Recurring transactions follow the date, so they have no invoice choice.",
+    recurringOwnerLocked: "This occurrence's owner can't be changed.",
     refundOverPurchase: "Refunds can't exceed the purchase value.",
     splitAdjustmentDuplicate: "Only one Discount/adjustment part per split.",
     splitCardExpenseOnly: "On a card, parts are expenses only.",
@@ -366,6 +369,8 @@ const financial = {
     splitTooManyParts: "A split has at most 50 parts.",
     splitTotalMismatch: "The parts do not match the total paid.",
     splitTotalZero: "The total of the split can't be zero.",
+    stockPurchaseRowLocked:
+      "This entry was posted by a stock purchase. Edit it through the purchase.",
     title: "We couldn't complete this action",
     transferAccountArchived: "An account of this transfer is archived.",
     transferAmountInRequired:

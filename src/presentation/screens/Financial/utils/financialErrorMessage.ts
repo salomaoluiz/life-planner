@@ -8,6 +8,7 @@ import {
   CreditCardArchived,
   CreditCardHasTransactions,
   FamilyArchived,
+  FinanceRowExternallyLocked,
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   HasRefunds,
@@ -21,6 +22,7 @@ import {
   RecurrenceFrequencyBlocked,
   RecurrencePaidAfterEnd,
   RecurringFollowsDate,
+  RecurringOwnerLocked,
   RefundOverPurchase,
   SplitAdjustmentDuplicate,
   SplitCardExpenseOnly,
@@ -31,6 +33,7 @@ import {
   SplitTooManyParts,
   SplitTotalMismatch,
   SplitTotalZero,
+  StockPurchaseRowLocked,
   TagNameInUse,
   TransactionNotProjected,
   TransferAccountArchived,
@@ -106,6 +109,18 @@ function getFinancialErrorMessageKey(
 
   if (error instanceof TransferDateInBeforeOut) {
     return "financial.errors.transferDateInBeforeOut";
+  }
+
+  if (error instanceof RecurringOwnerLocked) {
+    return "financial.errors.recurringOwnerLocked";
+  }
+
+  if (error instanceof StockPurchaseRowLocked) {
+    return "financial.errors.stockPurchaseRowLocked";
+  }
+
+  if (error instanceof FinanceRowExternallyLocked) {
+    return "financial.errors.financeRowExternallyLocked";
   }
 
   if (error instanceof TransferRowUseTransfer) {

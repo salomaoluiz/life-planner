@@ -64,7 +64,6 @@ it("SHOULD queue an edit of the paid row WITH the pay action for an expense", as
   ).toHaveBeenCalledWith({
     date: dateIso,
     id: "tx-1",
-    ownerId: "owner-id",
     paid: true,
     scope: undefined,
     value: "191.75",

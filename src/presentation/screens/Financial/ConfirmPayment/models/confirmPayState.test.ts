@@ -111,7 +111,6 @@ describe("buildPayParams", () => {
     ).toEqual({
       date: dateIso,
       id: "transaction-id",
-      ownerId: "owner-id",
       paid: true,
     });
   });
@@ -125,7 +124,6 @@ describe("buildPayParams", () => {
     ).toEqual({
       date: dateIso,
       id: "transaction-id",
-      ownerId: "owner-id",
       paid: true,
       scope: "ONLY_THIS",
       value: "191.75",

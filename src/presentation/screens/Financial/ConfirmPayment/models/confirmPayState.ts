@@ -36,7 +36,6 @@ function buildPayParams(
   return {
     date: input.dateIso,
     id: item.id,
-    ownerId: item.ownerId,
     paid: true,
     ...(valueChanged
       ? {

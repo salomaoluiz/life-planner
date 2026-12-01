@@ -1,6 +1,8 @@
 import {
   AccountArchived,
+  CategoryArchived,
   CreditCardArchived,
+  FinanceRowExternallyLocked,
   HasRefunds,
   InstallmentPaid,
   InvoiceIsPaid,
@@ -10,7 +12,10 @@ import {
   RecurrenceFrequencyBlocked,
   RecurrencePaidAfterEnd,
   RecurringFollowsDate,
+  RecurringOwnerLocked,
   RefundOverPurchase,
+  SplitRowUseSplit,
+  StockPurchaseRowLocked,
   TransferAccountArchived,
   TransferAmountInRequired,
   TransferAmountMismatch,
@@ -41,7 +46,15 @@ it.each([
   ["TRANSFER_AMOUNT_IN_REQUIRED", TransferAmountInRequired],
   ["TRANSFER_DATE_IN_BEFORE_OUT", TransferDateInBeforeOut],
   ["TRANSFER_ROW_USE_TRANSFER", TransferRowUseTransfer],
-  ["anything else", AccountArchived],
+  ["Category is archived", CategoryArchived],
+  ["Owner cannot change on a recurring transaction", RecurringOwnerLocked],
+  ["TRANSACTION_FROM_STOCK_PURCHASE", StockPurchaseRowLocked],
+  ["SPLIT_ROW_USE_SPLIT", SplitRowUseSplit],
+  ["EXTERNALLY_LOCKED", FinanceRowExternallyLocked],
 ])("SHOULD map the 422 message %s", (message, expected) => {
   expect(unprocessableError(message)).toBeInstanceOf(expected);
+});
+
+it("SHOULD return undefined for a message it does not know", () => {
+  expect(unprocessableError("anything else")).toBeUndefined();
 });
