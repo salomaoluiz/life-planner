@@ -43,8 +43,12 @@ onFlowComplete:
     id: "investment.dataSources.card-YAHOO"
 - assertVisible:
     id: "investment.dataSources.status-BRAPI"
-- scrollUntilVisible:
-    element:
-      id: "investment.dataSources.where-from"
+# The table is below the six cards on a short window.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "investment.dataSources.where-from"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "investment.dataSources.chain-QUOTE_INTRADAY_B3"
