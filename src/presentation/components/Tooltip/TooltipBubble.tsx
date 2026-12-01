@@ -3,10 +3,9 @@ import { StyleSheet, View } from "react-native";
 
 import { useKitTheme } from "@components/utils/useKitTheme";
 
-export interface TooltipAnchor {
-  bottom: number;
-  right: number;
-}
+import { Rect } from "./placement";
+
+export type TooltipAnchor = Rect;
 
 export interface TooltipBubbleProps {
   // Where the children are on the page; only the web bubble uses it.

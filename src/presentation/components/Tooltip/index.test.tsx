@@ -52,3 +52,27 @@ it("SHOULD show the content while a child has the keyboard focus (spec 059)", ()
   act(() => anchor.props.onBlur());
   expect(screen.queryByTestId("bubble")).toBeNull();
 });
+
+it("SHOULD hide the bubble when the page scrolls or the window resizes (fix-4)", () => {
+  const listeners: Record<string, () => void> = {};
+  const win = window as unknown as Record<string, unknown>;
+  win.addEventListener = (name: string, fn: () => void) => {
+    listeners[name] = fn;
+  };
+  win.removeEventListener = jest.fn();
+  jest.mocked(isWeb).mockReturnValue(true);
+  setup(<Text>lines</Text>);
+  const anchor = screen.UNSAFE_getByType(Pressable);
+
+  act(() => anchor.props.onHoverIn());
+  expect(screen.getByTestId("bubble")).toBeTruthy();
+  act(() => listeners.scroll());
+  expect(screen.queryByTestId("bubble")).toBeNull();
+
+  act(() => anchor.props.onHoverIn());
+  act(() => listeners.resize());
+  expect(screen.queryByTestId("bubble")).toBeNull();
+
+  delete win.addEventListener;
+  delete win.removeEventListener;
+});
