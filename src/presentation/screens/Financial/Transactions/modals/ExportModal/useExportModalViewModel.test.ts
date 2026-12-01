@@ -11,7 +11,12 @@ import {
 const year = new Date().getFullYear();
 
 describe("period", () => {
+  // In December the last 12 months are the calendar year, so the date is pinned to any other month.
+  afterEach(() => jest.useRealTimers());
+
   it("SHOULD default to this year, with the This year preset chosen", () => {
+    jest.useFakeTimers({ now: new Date(year, 5, 15) });
+
     const { result } = setupHook(5);
 
     expect(result.current.preset).toBe("THIS_YEAR");
