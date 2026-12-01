@@ -52,7 +52,9 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "stock.group.merge"
+# One group: the modal closes and the stock list shows the single merged item.
 - extendedWaitUntil:
     visible:
-      id: "stock.group.empty"
+      id: "stock.list.row-title"
+      text: "Leite"
     timeout: 20000

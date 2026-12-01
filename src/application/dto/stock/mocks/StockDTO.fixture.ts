@@ -149,6 +149,11 @@ class StockDTOFixture {
     return this;
   }
 
+  withNextLot(nextLot: StockDTO["nextLot"]) {
+    this.value.nextLot = nextLot;
+    return this;
+  }
+
   withNotes(notes: string) {
     this.value.notes = notes;
     return this;
