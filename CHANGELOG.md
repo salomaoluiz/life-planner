@@ -3,6 +3,12 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.7.1] - 2026-12-01
+
+### Fixed
+
+- Web tooltips (transaction notes, balances, truncated texts) open next to their icon, flip above near the bottom of the window, stay inside it, point to the icon with an arrow and hide on scroll or resize (fix-4).
+
 ## [4.7.0] - 2026-12-01
 
 ### Added

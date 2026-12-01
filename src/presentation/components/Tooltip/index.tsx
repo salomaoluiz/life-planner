@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { isWeb } from "@utils/platform";
@@ -18,14 +18,39 @@ function Tooltip(props: TooltipProps) {
   const [anchor, setAnchor] = useState<TooltipAnchor>();
   const ref = useRef<View>(null);
 
-  function show() {
+  // A scroll of any ancestor or a resize moves the anchor: hide like a hover out.
+  useEffect(() => {
+    if (!visible || typeof window.addEventListener !== "function") return;
+
+    function hide() {
+      setVisible(false);
+    }
+
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+
+    return () => {
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+    };
+  }, [visible]);
+
+  function show(event?: { currentTarget?: unknown }) {
     // On the web the host node is a DOM element: where it is on the page places the bubble.
-    const node = ref.current as unknown as null | {
+    // The element that received the event is measured; the ref is the fallback.
+    const target = (event?.currentTarget ?? ref.current) as unknown as null | {
       getBoundingClientRect?: () => TooltipAnchor;
     };
-    const rect = node?.getBoundingClientRect?.();
+    const rect = target?.getBoundingClientRect?.();
 
-    setAnchor(rect && { bottom: rect.bottom, right: rect.right });
+    setAnchor(
+      rect && {
+        bottom: rect.bottom,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+      },
+    );
     setVisible(true);
   }
 
