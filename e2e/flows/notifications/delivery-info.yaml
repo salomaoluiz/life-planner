@@ -33,8 +33,11 @@ onFlowComplete:
     visible:
       id: "notifications.settings.screen"
     timeout: 20000
-- scrollUntilVisible:
-    element:
+# The card is below the devices: swipe with explicit coordinates (scrollUntilVisible does not scroll this screen).
+- swipe:
+    start: 80%, 85%
+    end: 80%, 20%
+- extendedWaitUntil:
+    visible:
       id: "notifications.settings.delivery"
-- assertVisible:
-    id: "notifications.settings.delivery"
+    timeout: 20000
