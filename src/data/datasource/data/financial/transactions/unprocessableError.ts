@@ -1,7 +1,9 @@
 import {
   AccountArchived,
   BusinessError,
+  CategoryArchived,
   CreditCardArchived,
+  FinanceRowExternallyLocked,
   HasRefunds,
   InstallmentPaid,
   InvoiceIsPaid,
@@ -11,7 +13,10 @@ import {
   RecurrenceFrequencyBlocked,
   RecurrencePaidAfterEnd,
   RecurringFollowsDate,
+  RecurringOwnerLocked,
   RefundOverPurchase,
+  SplitRowUseSplit,
+  StockPurchaseRowLocked,
   TransferAccountArchived,
   TransferAmountInRequired,
   TransferAmountMismatch,
@@ -21,7 +26,7 @@ import {
 } from "@domain/entities/errors";
 
 // The API answers 422 for several reasons on a transaction or card-credit write; the message tells them apart.
-function unprocessableError(message: string): BusinessError {
+function unprocessableError(message: string): BusinessError | undefined {
   if (message.includes("An installment is in a paid invoice")) {
     return new InstallmentPaid();
   }
@@ -50,6 +55,31 @@ function unprocessableError(message: string): BusinessError {
 
   if (message.includes("Recurring transactions follow the date")) {
     return new RecurringFollowsDate();
+  }
+
+  if (message.includes("Account is archived")) {
+    return new AccountArchived();
+  }
+
+  if (message.includes("Category is archived")) {
+    return new CategoryArchived();
+  }
+
+  // Fix 5: the reasons a write on an existing row is refused, instead of "account archived".
+  if (message.includes("Owner cannot change on a recurring transaction")) {
+    return new RecurringOwnerLocked();
+  }
+
+  if (message.includes("TRANSACTION_FROM_STOCK_PURCHASE")) {
+    return new StockPurchaseRowLocked();
+  }
+
+  if (message.includes("SPLIT_ROW_USE_SPLIT")) {
+    return new SplitRowUseSplit();
+  }
+
+  if (message.includes("EXTERNALLY_LOCKED")) {
+    return new FinanceRowExternallyLocked();
   }
 
   if (message.includes("Credit card is archived")) {
@@ -97,7 +127,7 @@ function unprocessableError(message: string): BusinessError {
     return new OverAmountDue();
   }
 
-  return new AccountArchived();
+  return undefined;
 }
 
 export default unprocessableError;

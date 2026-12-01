@@ -14,7 +14,7 @@ import {
 import unprocessableError from "./transactions/unprocessableError";
 
 // Spec 119 section 7: the API answers the code of the rule in the message; the rest are the usual transaction 422s.
-function splitUnprocessableError(message: string): BusinessError {
+function splitUnprocessableError(message: string): BusinessError | undefined {
   if (message.includes("SPLIT_TOO_FEW_PARTS")) {
     return new SplitTooFewParts();
   }

@@ -359,6 +359,8 @@ const financial = {
     categoryParentArchived: "A categoria mãe está arquivada.",
     close: "OK",
     deleteRefundsFirst: "Exclua os estornos dela antes.",
+    financeRowExternallyLocked:
+      "Este lançamento é gerenciado por outra área do app. Altere por lá.",
     installmentPaid: "Uma parcela está numa fatura paga.",
     invoiceNotAvailable:
       "Esta fatura não está disponível para esta data. Escolha outra.",
@@ -375,6 +377,8 @@ const financial = {
     recurrencePaidAfterEnd: "Há ocorrências pagas depois da nova data final.",
     recurringFollowsDate:
       "Transações recorrentes seguem a data, então não têm escolha de fatura.",
+    recurringOwnerLocked:
+      "O responsável por uma ocorrência recorrente não pode ser alterado.",
     refundOverPurchase: "Os estornos não podem passar do valor da compra.",
     splitAdjustmentDuplicate: "Só uma parte de Desconto/ajuste por divisão.",
     splitCardExpenseOnly: "No cartão, as partes são só despesas.",
@@ -386,6 +390,8 @@ const financial = {
     splitTooManyParts: "A divisão tem no máximo 50 partes.",
     splitTotalMismatch: "As partes não batem com o total pago.",
     splitTotalZero: "O total da divisão não pode ser zero.",
+    stockPurchaseRowLocked:
+      "Este lançamento veio de uma compra do estoque. Altere pela compra.",
     title: "Não foi possível concluir a ação",
     transferAccountArchived: "Uma conta desta transferência está arquivada.",
     transferAmountInRequired:

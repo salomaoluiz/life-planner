@@ -1,0 +1,67 @@
+url: ${E2E_WEB_URL}
+name: financial/transactions/pay-recurring-with-modal
+tags:
+  - financial
+  - fix-5
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Rent
+      KEY: RENT_NAME
+# A monthly series that started last month: its first occurrence is real and unpaid
+- runFlow:
+    file: ../../../subflows/setup/create-recurrence.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.RENT_NAME}
+      VALUE_CENTS: "5000"
+      MONTHS_AGO: "1"
+      PAID: "false"
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../../subflows/financial/scroll-list-up.yaml
+- tapOn:
+    id: "financial.transactions.month-previous"
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.row-recurring-title"
+      text: ${output.RENT_NAME}
+    timeout: 20000
+# Quick pay of the recurring occurrence with the same value (fix 5: no owner in the body)
+- tapOn:
+    id: "financial.transactions.row.pay"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.confirm-pay.modal"
+    timeout: 20000
+- tapOn:
+    id: "financial.transactions.confirm-pay.submit"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.transactions.row.pay"
+    timeout: 20000
+- assertNotVisible: ".*arquivada.*"
+- assertNotVisible: ".*archived.*"
+- assertVisible:
+    id: "financial.transactions.row-recurring-title"
+    text: ${output.RENT_NAME}

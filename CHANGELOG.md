@@ -3,6 +3,12 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.7.2] - 2026-12-01
+
+### Fixed
+
+- Paying a recurring bill or a stock purchase posting with the ✓ works again, and a refused write no longer says "account archived" when the real reason is another one (fix-5).
+
 ## [4.7.1] - 2026-12-01
 
 ### Fixed
