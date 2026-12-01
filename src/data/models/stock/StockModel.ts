@@ -1,4 +1,8 @@
 import StockLotModel from "@data/models/stock/StockLotModel";
+import {
+  StockBrandEntity,
+  StockNextLot,
+} from "@domain/entities/stock/StockBrandEntity";
 import { formatDay, optionalDay } from "@domain/entities/stock/stockDay";
 import {
   StockForecast,
@@ -15,14 +19,12 @@ interface CategoryRef {
 }
 
 interface IStockModel {
-  barcode?: string;
-  brand?: string;
+  brands?: StockBrandEntity[];
   category?: CategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: string;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -38,6 +40,7 @@ interface IStockModel {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: string;
@@ -60,14 +63,12 @@ interface LocationRef {
 }
 
 class StockModel implements IStockModel {
-  barcode?: string;
-  brand?: string;
+  brands?: StockBrandEntity[];
   category?: CategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: string;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -83,6 +84,7 @@ class StockModel implements IStockModel {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: string;
@@ -98,14 +100,12 @@ class StockModel implements IStockModel {
   waste90d?: StockWaste90d;
 
   constructor(params: IStockModel) {
-    this.barcode = params.barcode;
-    this.brand = params.brand;
+    this.brands = params.brands;
     this.category = params.category;
     this.categoryId = params.categoryId;
     this.createdAt = params.createdAt;
     this.description = params.description;
     this.effectiveShoppingListId = params.effectiveShoppingListId;
-    this.estimatedUnitPriceCents = params.estimatedUnitPriceCents;
     this.expirationStatus = params.expirationStatus;
     this.forecast = params.forecast;
     this.forecastRow = params.forecastRow;
@@ -121,6 +121,7 @@ class StockModel implements IStockModel {
     this.minQuantity = params.minQuantity;
     this.nearestExpiration = params.nearestExpiration;
     this.needsRestock = params.needsRestock;
+    this.nextLot = params.nextLot;
     this.notes = params.notes;
     this.openedShelfLifeDays = params.openedShelfLifeDays;
     this.owner = params.owner;
@@ -141,14 +142,12 @@ class StockModel implements IStockModel {
     const lots = data.lots as Record<string, unknown>[] | undefined;
 
     return new StockModel({
-      barcode: optionalString(data.barcode),
-      brand: optionalString(data.brand),
+      brands: parseBrands(data.brands),
       category: (data.category as CategoryRef | null) ?? undefined,
       categoryId: optionalString(data.categoryId),
       createdAt: optionalTimestamp(data.createdAt),
       description: data.description as string,
       effectiveShoppingListId: optionalString(data.effectiveShoppingListId),
-      estimatedUnitPriceCents: optionalNumber(data.estimatedUnitPriceCents),
       expirationStatus: data.expirationStatus as string,
       forecast: parseForecast(data.forecast),
       forecastRow: parseForecastRow(data.forecastRow),
@@ -164,6 +163,7 @@ class StockModel implements IStockModel {
       minQuantity: optionalNumber(data.minQuantity),
       nearestExpiration: optionalDay(data.nearestExpiration),
       needsRestock: data.needsRestock as boolean,
+      nextLot: parseNextLot(data.nextLot),
       notes: optionalString(data.notes),
       openedShelfLifeDays: optionalNumber(data.openedShelfLifeDays),
       owner: data.owner as string,
@@ -183,14 +183,22 @@ class StockModel implements IStockModel {
   // The list carries no lots: only the list is cached.
   toJSON() {
     return {
-      barcode: this.barcode ?? null,
-      brand: this.brand ?? null,
+      brands: (this.brands ?? []).map((brand) => ({
+        archived: brand.archived,
+        barcodes: brand.barcodes,
+        description: brand.description ?? null,
+        estimatedUnitPriceCents: brand.estimatedUnitPriceCents ?? null,
+        id: brand.id,
+        isDefault: brand.isDefault,
+        name: brand.name,
+        notes: brand.notes ?? null,
+        quantity: brand.quantity ?? 0,
+      })),
       category: this.category ?? null,
       categoryId: this.categoryId ?? null,
       createdAt: this.createdAt?.toISOString() ?? null,
       description: this.description,
       effectiveShoppingListId: this.effectiveShoppingListId ?? null,
-      estimatedUnitPriceCents: this.estimatedUnitPriceCents ?? null,
       expirationStatus: this.expirationStatus,
       forecast: this.forecast
         ? {
@@ -228,6 +236,18 @@ class StockModel implements IStockModel {
         ? formatDay(this.nearestExpiration)
         : null,
       needsRestock: this.needsRestock,
+      nextLot: this.nextLot
+        ? {
+            brandId: this.nextLot.brandId,
+            expirationDate: this.nextLot.expirationDate
+              ? formatDay(this.nextLot.expirationDate)
+              : null,
+            lotId: this.nextLot.lotId,
+            openedAt: this.nextLot.openedAt
+              ? formatDay(this.nextLot.openedAt)
+              : null,
+          }
+        : null,
       notes: this.notes ?? null,
       openedShelfLifeDays: this.openedShelfLifeDays ?? null,
       owner: this.owner,
@@ -242,6 +262,24 @@ class StockModel implements IStockModel {
       warnDaysOpened: this.warnDaysOpened,
     };
   }
+}
+
+export function parseBrands(value: unknown): StockBrandEntity[] {
+  return ((value as null | Record<string, unknown>[] | undefined) ?? []).map(
+    (brand) => ({
+      archived: brand.archived === true,
+      barcodes: Array.isArray(brand.barcodes)
+        ? (brand.barcodes as string[])
+        : [],
+      description: optionalString(brand.description),
+      estimatedUnitPriceCents: optionalNumber(brand.estimatedUnitPriceCents),
+      id: brand.id as string,
+      isDefault: brand.isDefault === true,
+      name: brand.name as string,
+      notes: optionalString(brand.notes),
+      quantity: optionalNumber(brand.quantity),
+    }),
+  );
 }
 
 function optionalNumber(value: unknown): number | undefined {
@@ -291,6 +329,19 @@ function parseLeftover(value: unknown): StockLeftover | undefined {
 
   return data && date
     ? { date, lotId: data.lotId as string, quantity: data.quantity as number }
+    : undefined;
+}
+
+function parseNextLot(value: unknown): StockNextLot | undefined {
+  const data = value as null | Record<string, unknown> | undefined;
+
+  return data
+    ? {
+        brandId: data.brandId as string,
+        expirationDate: optionalDay(data.expirationDate),
+        lotId: data.lotId as string,
+        openedAt: optionalDay(data.openedAt),
+      }
     : undefined;
 }
 

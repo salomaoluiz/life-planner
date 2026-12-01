@@ -1,3 +1,4 @@
+import { StockBrandPriceHint } from "@domain/entities/stock/StockBrandEntity";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 
 // Spec 118 FR 9-14: AUTO follows the stock, AUTO_EDITED stopped following it after the user changed it.
@@ -73,6 +74,8 @@ export type ShoppingListPriceSource =
   | "NONE";
 
 export interface ShoppingListRowEntity {
+  // Spec 133 FR 16: the latest price of each brand of an item row, the cheapest flagged.
+  brandPrices?: StockBrandPriceHint[];
   description: string;
   estimateCents?: number;
   // Spec 123 FR 17: only on FORECAST rows.

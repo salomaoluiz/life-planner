@@ -102,6 +102,8 @@ export type PurchasePriceInputs = "LINE" | "UNIT";
 
 export interface PurchaseRowByCodeEntity {
   row: PurchaseRowEntity;
+  // Spec 133 FR 22: for an unknown code, up to 3 items of the owner that could be its generic item.
+  similarItems?: { description: string; id: string; unit: string }[];
   source: PurchaseRowCodeSource;
 }
 
@@ -109,6 +111,8 @@ export interface PurchaseRowByCodeEntity {
 export type PurchaseRowCodeSource = "ITEM" | "NONE" | "OPEN_FOOD_FACTS";
 
 export interface PurchaseRowEntity {
+  // Spec 133 FR 18: the brand of the lot this row will create.
+  brandId?: string;
   checkedAt: string;
   checkedBy?: { id: string; name: string };
   description: string;

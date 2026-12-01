@@ -39,6 +39,7 @@ const item = new StockItemUIModel(detail, owners, "en-US");
 function setup(vmOverrides: Record<string, unknown> = {}) {
   const model = new StockItemDetailsUIModel(detail, owners, "en-US");
   const vm = {
+    brandCards: [],
     errorKey: undefined,
     hasMore: true,
     history: model.history([
@@ -59,6 +60,7 @@ function setup(vmOverrides: Record<string, unknown> = {}) {
         type: "ENTRY",
       } as never,
     ]),
+    isBrandBusy: false,
     isConfirmOpen: false,
     isDeleting: false,
     isFocused: true,
@@ -68,16 +70,24 @@ function setup(vmOverrides: Record<string, unknown> = {}) {
     loadErrorKey: undefined,
     model,
     onAdjust: jest.fn(),
+    onArchiveBrand: jest.fn(),
     onCancelDelete: jest.fn(),
+    onCancelSplit: jest.fn(),
     onConfirmDelete: jest.fn(),
+    onConfirmSplit: jest.fn(),
     onConsume: jest.fn(),
     onDeletePress: jest.fn(),
     onDiscard: jest.fn(),
     onEdit: jest.fn(),
+    onEditBrand: jest.fn(),
     onEntry: jest.fn(),
     onLoadMore: jest.fn(),
+    onMerge: jest.fn(),
+    onNewBrand: jest.fn(),
     onOpen: jest.fn(),
     onRetry: jest.fn(),
+    onSplitPress: jest.fn(),
+    splitBrand: undefined,
     ...vmOverrides,
   };
 

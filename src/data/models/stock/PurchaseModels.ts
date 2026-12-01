@@ -121,6 +121,7 @@ export function parsePurchaseRow(data: Json): PurchaseRowEntity {
   const lastPrice = data.lastPrice as Json | null | undefined;
 
   return {
+    brandId: optional(data.brandId),
     checkedAt: data.checkedAt as string,
     checkedBy: optional(data.checkedBy),
     description: data.description as string,
@@ -148,6 +149,13 @@ export function parsePurchaseRow(data: Json): PurchaseRowEntity {
 export function parsePurchaseRowByCode(data: Json): PurchaseRowByCodeEntity {
   return {
     row: parsePurchaseRow(data.row as Json),
+    similarItems: Array.isArray(data.similarItems)
+      ? (data.similarItems as Json[]).map((item) => ({
+          description: item.description as string,
+          id: item.id as string,
+          unit: item.unit as string,
+        }))
+      : undefined,
     source: data.source as PurchaseRowByCodeEntity["source"],
   };
 }

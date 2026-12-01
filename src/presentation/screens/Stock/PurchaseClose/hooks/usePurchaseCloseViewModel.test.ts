@@ -33,6 +33,7 @@ jest.mock("@application/useCases", () => ({
     getFinancialCreditCardsUseCase: { execute: jest.fn(), uniqueName: "cards" },
     getPurchaseUseCase: { execute: jest.fn(), uniqueName: "purchase" },
     getShoppingListUseCase: { execute: jest.fn(), uniqueName: "detail" },
+    getStockItemUseCase: { execute: jest.fn(), uniqueName: "get_item" },
   },
 }));
 

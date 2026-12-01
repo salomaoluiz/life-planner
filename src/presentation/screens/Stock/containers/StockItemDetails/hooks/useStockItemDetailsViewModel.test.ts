@@ -32,11 +32,18 @@ jest.mock("@application/useCases", () => ({
       uniqueName: "dismiss_leftover",
     },
     getConsumptionWeeksUseCase: { execute: jest.fn(), uniqueName: "get_weeks" },
+    getStockBrandPricesUseCase: {
+      execute: jest.fn(),
+      uniqueName: "brand_prices",
+    },
+    getStockItemsUseCase: { execute: jest.fn(), uniqueName: "get_stock_items" },
     getStockItemUseCase: { execute: jest.fn(), uniqueName: "get_stock_item" },
     getStockMovementsUseCase: {
       execute: jest.fn(),
       uniqueName: "get_movements",
     },
+    splitStockBrandUseCase: { execute: jest.fn(), uniqueName: "split_brand" },
+    updateStockBrandUseCase: { execute: jest.fn(), uniqueName: "update_brand" },
   },
 }));
 
@@ -88,6 +95,10 @@ function setup(
 
   jest.mocked(useMutation).mockImplementation(() => built as never);
   jest.mocked(useQuery).mockImplementation(((props: { cacheKey: string[] }) => {
+    if (props.cacheKey[0] === "brand_prices") {
+      return { data: [], isFetching: false, refetch: jest.fn() } as never;
+    }
+
     if (props.cacheKey[0] === "get_weeks") {
       return { data: weeksData, isFetching: false } as never;
     }

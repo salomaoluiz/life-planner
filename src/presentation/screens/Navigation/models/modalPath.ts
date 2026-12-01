@@ -21,6 +21,8 @@ export const MODAL_NAMES = [
   "stock_movement",
   "stock_add_to_list",
   "stock_barcode",
+  "stock_brand",
+  "stock_group",
   "stock_shopping_list",
   "stock_start_purchase",
   "investment_asset",

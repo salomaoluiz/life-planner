@@ -14,11 +14,13 @@ import {
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 
 import { useStockItemDetailsViewModel } from "./hooks";
 import { Props } from "./hooks/useStockItemDetailsViewModel";
 import {
+  BrandName,
   DaysText,
   DetailsTile,
   QuantityText,
@@ -223,6 +225,141 @@ function StockItemDetails(props: Props) {
     );
   }
 
+  function brandText(brand: BrandName) {
+    return brand.defaultName ? t("stock.brands.defaultName") : brand.text;
+  }
+
+  // Spec 133 FR 26: one card per brand (label, cheapest badge, stock, last purchase, price per market, codes, chart).
+  function renderBrands() {
+    if (!model?.showsBrands) {
+      return null;
+    }
+
+    return (
+      <View style={styles.row} testID={stockItemDetailsTestIds.brands}>
+        <View style={styles.inline}>
+          <Text.Heading value={t("stock.brands.title")} />
+          <Button.Secondary
+            label={t("stock.brands.newBrand")}
+            onPress={vm.onNewBrand}
+            testID={stockItemDetailsTestIds.brandNew}
+          />
+        </View>
+        <Text.Caption value={t("stock.brands.hint")} />
+        {vm.brandCards.map((card) => (
+          <Card
+            key={card.id}
+            testID={`${stockItemDetailsTestIds.brandCard}-${card.id}`}
+          >
+            <View style={styles.inline}>
+              <Text.BodyStrong value={brandText(card.name)} />
+              {card.cheapest ? (
+                <Badge label={t("stock.brands.cheapest")} tone="income" />
+              ) : null}
+              {card.archived ? (
+                <Badge label={t("stock.brands.archived")} tone="neutral" />
+              ) : null}
+            </View>
+            <Text.Caption
+              value={[
+                t("stock.brands.inStock", {
+                  quantity: quantityText(card.quantity),
+                }),
+                card.lastPurchase
+                  ? t("stock.brands.lastPurchase", { date: card.lastPurchase })
+                  : undefined,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <Text.Body
+              value={
+                card.prices.length
+                  ? card.prices
+                      .map((entry) =>
+                        t("stock.brands.priceAt", {
+                          market: entry.market,
+                          price: entry.price,
+                        }),
+                      )
+                      .join(" · ")
+                  : t("stock.brands.noPrice")
+              }
+            />
+            {card.barcodes.length ? (
+              <Text.Caption
+                value={t("stock.brands.barcodes", {
+                  codes: card.barcodes.join(", "),
+                })}
+              />
+            ) : null}
+            {card.chart ? (
+              <WeekBars
+                accessibilityLabel={t("stock.brands.chartLabel", {
+                  brand: brandText(card.name),
+                  first: card.chart.first,
+                  last: card.chart.last,
+                  lowest: card.chart.lowest,
+                })}
+                bars={card.chart.bars}
+              />
+            ) : null}
+            <View style={styles.actions}>
+              <Button.Secondary
+                label={t("stock.brands.edit")}
+                onPress={() => vm.onEditBrand(card.id)}
+                testID={stockItemDetailsTestIds.brandEdit}
+              />
+              <Button.Secondary
+                disabled={vm.isBrandBusy}
+                label={t(
+                  card.archived
+                    ? "stock.brands.reactivate"
+                    : "stock.brands.archive",
+                )}
+                onPress={() => vm.onArchiveBrand(card.id, !card.archived)}
+                testID={stockItemDetailsTestIds.brandArchive}
+              />
+              <Button.Secondary
+                disabled={vm.isBrandBusy}
+                label={t("stock.brands.split")}
+                onPress={() => vm.onSplitPress(card.id)}
+                testID={stockItemDetailsTestIds.brandSplit}
+              />
+            </View>
+          </Card>
+        ))}
+        <Button.Secondary
+          label={t("stock.brands.merge")}
+          onPress={vm.onMerge}
+          testID={stockItemDetailsTestIds.brandMerge}
+        />
+      </View>
+    );
+  }
+
+  function nextLotLine() {
+    const next = model?.nextLotText;
+
+    if (!next) {
+      return null;
+    }
+
+    const brand = brandText(next.brand);
+    const keys = {
+      expires: "stock.brands.useFirstExpires",
+      open: "stock.brands.useFirstOpen",
+      plain: "stock.brands.useFirst",
+    } as const;
+
+    return (
+      <Text.Caption
+        testID={stockItemDetailsTestIds.nextLot}
+        value={t(keys[next.kind], { brand, date: next.date })}
+      />
+    );
+  }
+
   function renderLots() {
     if (!model) {
       return null;
@@ -246,6 +383,9 @@ function StockItemDetails(props: Props) {
             <View style={styles.lotInfo}>
               <View style={styles.inline}>
                 <Text.BodyStrong value={quantityText(lot.quantity)} />
+                {lot.brand ? (
+                  <Badge label={brandText(lot.brand)} tone="accent" />
+                ) : null}
                 {lot.badges.map((badge) => (
                   <Badge
                     key={badge.labelKey}
@@ -308,6 +448,7 @@ function StockItemDetails(props: Props) {
           <Text.BodyStrong value={t(row.titleKey)} />
           <Text.Caption
             value={[
+              row.brand ? brandText(row.brand) : undefined,
               row.reasonKey ? t(row.reasonKey) : undefined,
               row.user ?? t("stock.history.formerMember"),
             ]
@@ -337,7 +478,18 @@ function StockItemDetails(props: Props) {
       }
       onClose={props.onClose}
       size="form"
-      subtitle={model?.headerLine}
+      subtitle={
+        model?.showsBrands
+          ? [
+              t(pluralKey("stock.brands.count", model.brandCount), {
+                count: model.brandCount,
+              }),
+              model.headerLine,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : model?.headerLine
+      }
       testID={stockItemDetailsTestIds.sheet}
       title={props.item.description}
       visible={vm.isFocused}
@@ -358,6 +510,13 @@ function StockItemDetails(props: Props) {
               onPress={vm.onEdit}
               testID={stockItemDetailsTestIds.editButton}
             />
+            {model.showsBrands ? null : (
+              <Button.Secondary
+                label={t("stock.brands.newBrand")}
+                onPress={vm.onNewBrand}
+                testID={stockItemDetailsTestIds.brandNew}
+              />
+            )}
             {vm.canAddToList ? (
               <Button.Secondary
                 label={t("stock.lists.addToList")}
@@ -381,6 +540,7 @@ function StockItemDetails(props: Props) {
               testID={stockItemDetailsTestIds.entryButton}
             />
           </View>
+          {nextLotLine()}
           <View style={styles.tiles}>
             {model.tiles.map((tile) => (
               <Card
@@ -413,6 +573,7 @@ function StockItemDetails(props: Props) {
             }
             right={
               <>
+                {renderBrands()}
                 <Text.Heading value={t("stock.history.title")} />
                 <Text.Caption value={t("stock.history.hint")} />
                 {renderHistory()}
@@ -437,6 +598,22 @@ function StockItemDetails(props: Props) {
           retryLabel={t("common.actions.tryAgain")}
         />
       ) : null}
+      <ConfirmDialog
+        cancelLabel={t("common.actions.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("stock.splitBrand.confirm")}
+        loading={vm.isBrandBusy}
+        message={t("stock.splitBrand.message", {
+          brand: vm.splitBrand ? brandText(vm.splitBrand.name) : "",
+        })}
+        onCancel={vm.onCancelSplit}
+        onConfirm={vm.onConfirmSplit}
+        testID={stockItemDetailsTestIds.brandSplitDialog}
+        title={t("stock.splitBrand.title", {
+          brand: vm.splitBrand ? brandText(vm.splitBrand.name) : "",
+        })}
+        visible={!!vm.splitBrand}
+      />
       <ConfirmDialog
         cancelLabel={t("common.actions.cancel")}
         closeLabel={t("common.actions.close")}

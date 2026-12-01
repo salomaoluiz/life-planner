@@ -10,11 +10,8 @@ async function updateStockItem(params: Params): Response {
   try {
     // `undefined` leaves the field alone, `null` clears it. Quantity and lot dates are not editable here.
     const body = {
-      barcode: params.barcode,
-      brand: params.brand,
       categoryId: params.categoryId,
       description: params.description,
-      estimatedUnitPriceCents: params.estimatedUnitPriceCents,
       idealQuantity: params.idealQuantity,
       locationId: params.locationId,
       minQuantity: params.minQuantity,

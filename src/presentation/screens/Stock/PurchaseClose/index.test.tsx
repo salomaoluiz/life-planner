@@ -14,6 +14,9 @@ function setup(overrides: Record<string, unknown> = {}) {
   const vm = {
     accepted: { r1: true },
     accountOptions: [{ id: "a1", name: "Checking" }],
+    brandChoices: {},
+    brandOptions: () => [],
+    brandRows: [],
     breakdown: {
       differenceCents: -100,
       mode: "ALL_PRICED",
@@ -44,6 +47,7 @@ function setup(overrides: Record<string, unknown> = {}) {
       },
     ],
     onBackStep: jest.fn(),
+    onBrandChoice: jest.fn(),
     onContinue: jest.fn(),
     onDateChange: jest.fn(),
     onDefaultCategoryChange: jest.fn(),

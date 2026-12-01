@@ -13,8 +13,19 @@ export const apiLotMock = {
 };
 
 export const apiItemMock = {
-  barcode: "1234567890123",
-  brand: "BrandName",
+  brands: [
+    {
+      archived: false,
+      barcodes: ["1234567890123"],
+      description: null,
+      estimatedUnitPriceCents: null,
+      id: "b1",
+      isDefault: false,
+      name: "BrandName",
+      notes: null,
+      quantity: 1.5,
+    },
+  ],
   category: {
     archived: false,
     id: "2a2a3a7c-6b0f-4f6e-9d0b-0d6f7a1b2c3d",

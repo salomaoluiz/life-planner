@@ -21,6 +21,10 @@ import {
   ShoppingListRowResultEntity,
 } from "@domain/entities/stock/ShoppingListEntity";
 import {
+  StockBrandPrices,
+  StockGroupSuggestion,
+} from "@domain/entities/stock/StockBrandEntity";
+import {
   ConsumptionWeekEntity,
   WasteEntity,
 } from "@domain/entities/stock/StockWasteEntity";
@@ -33,6 +37,9 @@ export interface StockDatasource extends PurchaseRepository {
   createShoppingList(
     params: CreateShoppingListParams,
   ): Promise<ShoppingListEntity>;
+  createStockBrand(
+    params: CreateStockBrandDatasourceParams,
+  ): Promise<StockModel>;
   createStockCategory(
     params: CreateStockCategoryDatasourceParams,
   ): Promise<void>;
@@ -50,10 +57,12 @@ export interface StockDatasource extends PurchaseRepository {
     params: CreateStockMovementDatasourceParams,
   ): Promise<{ item: StockModel; movements: StockMovementModel[] }>;
   deleteShoppingListRow(rowId: string): Promise<void>;
+  deleteStockBrand(params: StockBrandRefDatasourceParams): Promise<StockModel>;
   deleteStockCategory(id: string, moveTo?: string): Promise<void>;
   deleteStockItem(id: string): Promise<void>;
   deleteStockLocation(id: string, moveTo?: string): Promise<void>;
   dismissLeftover(params: DismissLeftoverDatasourceParams): Promise<void>;
+  dismissStockGroup(params: DismissStockGroupDatasourceParams): Promise<void>;
   getAiUsage(): Promise<AiUsageModel>;
   getConsumptionWeeks(
     params: GetConsumptionWeeksDatasourceParams,
@@ -67,9 +76,11 @@ export interface StockDatasource extends PurchaseRepository {
   getShoppingLists(
     params: GetShoppingListsParams,
   ): Promise<ShoppingListCardEntity[]>;
+  getStockBrandPrices(itemId: string): Promise<StockBrandPrices[]>;
   getStockCategories(
     params: GetStockCatalogDatasourceParams,
   ): Promise<StockCategoryModel[]>;
+  getStockGroupSuggestions(ownerId: string): Promise<StockGroupSuggestion[]>;
   getStockItem(id: string): Promise<StockModel>;
   getStockItems(userId: string): Promise<StockModel[]>;
   getStockLocation(id: string): Promise<StockLocationDetailModel>;
@@ -81,9 +92,13 @@ export interface StockDatasource extends PurchaseRepository {
   ): Promise<{ items: StockMovementModel[]; nextCursor?: string }>;
   getWaste(params: GetWasteDatasourceParams): Promise<WasteEntity>;
   lookupStockBarcode(code: string): Promise<StockBarcodeLookupModel>;
+  mergeStockItems(params: MergeStockItemsDatasourceParams): Promise<StockModel>;
   setStockGestureExpiration(
     params: StockGestureExpirationDatasourceParams,
   ): Promise<StockModel>;
+  splitStockBrand(
+    params: SplitStockBrandDatasourceParams,
+  ): Promise<{ created: StockModel; source: StockModel }>;
   suggestStockItem(
     params: SuggestStockItemDatasourceParams,
   ): Promise<ItemSuggestionModel>;
@@ -97,6 +112,9 @@ export interface StockDatasource extends PurchaseRepository {
   updateShoppingListRow(
     params: UpdateShoppingListRowParams,
   ): Promise<ShoppingListRowEntity>;
+  updateStockBrand(
+    params: UpdateStockBrandDatasourceParams,
+  ): Promise<StockModel>;
   updateStockCategory(
     params: UpdateStockCategoryDatasourceParams,
   ): Promise<void>;
@@ -124,6 +142,11 @@ interface CreateShoppingListParams extends StockOwnerDatasourceParams {
   name: string;
 }
 
+// Spec 123.
+interface CreateStockBrandDatasourceParams extends NewStockBrandDatasourceParams {
+  itemId: string;
+}
+
 interface CreateStockCategoryDatasourceParams extends StockOwnerDatasourceParams {
   color: string;
   financeCategoryId?: string;
@@ -133,11 +156,9 @@ interface CreateStockCategoryDatasourceParams extends StockOwnerDatasourceParams
 }
 
 interface CreateStockDatasourceParams extends StockOwnerDatasourceParams {
-  barcode?: string;
-  brand?: string;
+  brand?: NewStockBrandDatasourceParams;
   categoryId?: string;
   description: string;
-  estimatedUnitPriceCents?: number;
   expirationDate?: Date;
   idealQuantity?: number;
   locationId?: string;
@@ -163,19 +184,24 @@ interface CreateStockLocationDatasourceParams extends StockOwnerDatasourceParams
 
 interface CreateStockMovementDatasourceParams {
   // Spec 117: the gesture groups the movements of one quick action; the key makes a retry safe.
+  // Spec 133 FR 13: an existing brand, or a new one created in the same request.
+  brandId?: string;
   clientId?: string;
   countedQuantity?: number;
+  currency?: string;
   expirationDate?: Date;
   expiredLots?: string;
   gestureId?: string;
   itemId: string;
   lotId?: string;
+  newBrand?: NewStockBrandDatasourceParams;
   note?: string;
   purchaseDate?: Date;
   quantity?: number;
   reason?: string;
   target?: string;
   type: string;
+  unitPriceCents?: number;
 }
 
 // Spec 125 FR 24: the chosen suggestion keys (omitted = all).
@@ -183,10 +209,14 @@ interface CreateStockSuggestionsDatasourceParams extends StockOwnerDatasourcePar
   keys?: string[];
 }
 
-// Spec 123.
 interface DismissLeftoverDatasourceParams {
   dismissed: boolean;
   lotId: string;
+}
+
+interface DismissStockGroupDatasourceParams {
+  key: string;
+  ownerId: string;
 }
 
 interface GetConsumptionWeeksDatasourceParams {
@@ -218,7 +248,32 @@ interface GetWasteDatasourceParams {
   ownerId?: string;
 }
 
+interface MergeStockItemsDatasourceParams {
+  idealQuantity?: null | number;
+  minQuantity?: null | number;
+  name?: string;
+  sourceItemIds: string[];
+  targetItemId: string;
+}
+
+// Spec 133 FR 3: the first brand of the item (the "Sem marca" brand when absent).
+interface NewStockBrandDatasourceParams {
+  barcode?: string;
+  description?: string;
+  estimatedUnitPriceCents?: number;
+  name: string;
+}
+
 interface OwnerChangePreviewDatasourceParams extends StockOwnerDatasourceParams {
+  itemId: string;
+}
+
+interface SplitStockBrandDatasourceParams extends StockBrandRefDatasourceParams {
+  name?: string;
+}
+
+interface StockBrandRefDatasourceParams {
+  brandId: string;
   itemId: string;
 }
 
@@ -265,6 +320,17 @@ interface UpdateShoppingListRowParams {
   unit?: string;
 }
 
+// `undefined` = unchanged, `null` clears.
+interface UpdateStockBrandDatasourceParams extends StockBrandRefDatasourceParams {
+  addBarcodes?: string[];
+  archived?: boolean;
+  description?: null | string;
+  estimatedUnitPriceCents?: null | number;
+  name?: string;
+  notes?: null | string;
+  removeBarcodes?: string[];
+}
+
 interface UpdateStockCategoryDatasourceParams {
   applyToChildren?: boolean;
   childColors?: Record<string, string>;
@@ -278,11 +344,8 @@ interface UpdateStockCategoryDatasourceParams {
 }
 
 interface UpdateStockDatasourceParams {
-  barcode?: null | string;
-  brand?: null | string;
   categoryId?: null | string;
   description?: string;
-  estimatedUnitPriceCents?: null | number;
   id: string;
   idealQuantity?: null | number;
   locationId?: null | string;
@@ -313,23 +376,30 @@ interface UpdateStockLocationDatasourceParams {
 export {
   AddShoppingListRowParams,
   CreateShoppingListParams,
+  CreateStockBrandDatasourceParams,
   CreateStockCategoryDatasourceParams,
   CreateStockDatasourceParams,
   CreateStockLocationDatasourceParams,
   CreateStockMovementDatasourceParams,
   CreateStockSuggestionsDatasourceParams,
   DismissLeftoverDatasourceParams,
+  DismissStockGroupDatasourceParams,
   GetConsumptionWeeksDatasourceParams,
   GetShoppingListsParams,
   GetStockCatalogDatasourceParams,
   GetStockMovementsDatasourceParams,
   GetWasteDatasourceParams,
+  MergeStockItemsDatasourceParams,
+  NewStockBrandDatasourceParams,
   OwnerChangePreviewDatasourceParams,
+  SplitStockBrandDatasourceParams,
+  StockBrandRefDatasourceParams,
   StockOwnerDatasourceParams,
   SuggestStockItemDatasourceParams,
   SuggestStockItemsDatasourceParams,
   UpdateShoppingListParams,
   UpdateShoppingListRowParams,
+  UpdateStockBrandDatasourceParams,
   UpdateStockCategoryDatasourceParams,
   UpdateStockDatasourceParams,
   UpdateStockLocationDatasourceParams,

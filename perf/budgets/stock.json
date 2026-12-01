@@ -14,6 +14,15 @@
   "stock.barcode.render.mount": {
     "maxCommits": 3
   },
+  "stock.brand.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "stock_brand"
+  },
+  "stock.brand.render.mount": {
+    "maxCommits": 3
+  },
   "stock.catalogScreen.mount.cold": {
     "maxDepth": 3,
     "maxDuplicates": 0,
@@ -21,6 +30,15 @@
     "route": "app/(app)/(tabs)/stock/catalog.tsx"
   },
   "stock.catalogScreen.render.mount": {
+    "maxCommits": 3
+  },
+  "stock.group.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "stock_group"
+  },
+  "stock.group.render.mount": {
     "maxCommits": 3
   },
   "stock.list.mount.cold": {

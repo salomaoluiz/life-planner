@@ -5,8 +5,13 @@ it("SHOULD read every field of the API shape, days as local calendar days AND th
   const result = setup();
 
   expect(result).toMatchObject({
-    barcode: mocks.json.barcode,
-    brand: mocks.json.brand,
+    brands: [
+      expect.objectContaining({
+        barcodes: ["1234567890123"],
+        id: "b1",
+        name: "BrandName",
+      }),
+    ],
     category: mocks.json.category,
     categoryId: mocks.json.categoryId,
     description: mocks.json.description,
@@ -38,7 +43,7 @@ it("SHOULD read every field of the API shape, days as local calendar days AND th
 it("SHOULD leave every null of the API undefined", () => {
   const result = StockModel.fromJSON(mocks.jsonMinimal);
 
-  expect(result.barcode).toBeUndefined();
+  expect(result.brands).toEqual([]);
   expect(result.category).toBeUndefined();
   expect(result.createdAt).toBeUndefined();
   expect(result.idealQuantity).toBeUndefined();
@@ -60,7 +65,7 @@ it("SHOULD toJSON the list shape (no lots, calendar days) AND round-trip through
 
 it("SHOULD write nulls for the absent optionals", () => {
   expect(StockModel.fromJSON(mocks.jsonMinimal).toJSON()).toMatchObject({
-    barcode: null,
+    brands: [],
     category: null,
     createdAt: null,
     nearestExpiration: null,

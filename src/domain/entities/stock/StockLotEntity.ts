@@ -6,6 +6,7 @@ export enum StockLotStatus {
 }
 
 interface IStockLotEntity {
+  brandId?: string;
   currency?: string;
   effectiveExpiration?: Date;
   expirationDate?: Date;
@@ -20,6 +21,7 @@ interface IStockLotEntity {
 }
 
 class StockLotEntity {
+  brandId?: string;
   currency?: string;
   effectiveExpiration?: Date;
   expirationDate?: Date;
@@ -33,6 +35,7 @@ class StockLotEntity {
   unitPriceCents?: number;
 
   constructor(params: IStockLotEntity) {
+    this.brandId = params.brandId;
     this.currency = params.currency;
     this.effectiveExpiration = params.effectiveExpiration;
     this.expirationDate = params.expirationDate;

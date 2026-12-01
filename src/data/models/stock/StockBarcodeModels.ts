@@ -26,6 +26,7 @@ export class ItemSuggestionModel {
     readonly sources: Record<string, string>,
     readonly usage: AiUsageModel,
     readonly notice?: string,
+    readonly similarItems?: { description: string; id: string; unit: string }[],
   ) {}
 
   static fromJSON(data: Json): ItemSuggestionModel {
@@ -34,6 +35,13 @@ export class ItemSuggestionModel {
       (data.sources as Record<string, string> | undefined) ?? {},
       AiUsageModel.fromJSON((data.usage as Json | undefined) ?? {}),
       (data.notice as null | string | undefined) ?? undefined,
+      Array.isArray(data.similarItems)
+        ? (data.similarItems as Json[]).map((item) => ({
+            description: item.description as string,
+            id: item.id as string,
+            unit: item.unit as string,
+          }))
+        : undefined,
     );
   }
 }
@@ -57,6 +65,7 @@ export class StockBarcodeLookupModel {
 
 export class StockBarcodeMatchModel {
   constructor(
+    readonly brandId: string,
     readonly item: StockModel,
     readonly owner: string,
     readonly ownerId: string,
@@ -66,6 +75,7 @@ export class StockBarcodeMatchModel {
 
   static fromJSON(data: Json): StockBarcodeMatchModel {
     return new StockBarcodeMatchModel(
+      data.brandId as string,
       StockModel.fromJSON(data.item as Json),
       data.owner as string,
       data.ownerId as string,

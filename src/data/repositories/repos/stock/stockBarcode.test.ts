@@ -15,6 +15,7 @@ it("SHOULD map the matches to entities WITH the owner name and the read-only fla
   spies.datasource.lookupStockBarcode.mockResolvedValue(
     new StockBarcodeLookupModel("123", [
       {
+        brandId: "brand-1",
         item: mocks.listModel,
         owner: "FAMILY",
         ownerId: "f",

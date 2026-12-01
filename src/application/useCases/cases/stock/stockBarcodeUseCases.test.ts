@@ -24,6 +24,7 @@ describe("lookupStockBarcodeUseCase", () => {
       code: "123",
       matches: [
         {
+          brandId: "brand-1",
           item,
           owner: "USER",
           ownerId: "u",

@@ -1,6 +1,7 @@
 const stockPurchaseTestIds = {
   addOutside: "stock.purchase.add-outside",
   back: "stock.purchase.back",
+  brandSheet: "stock.purchase.brandSheet.list",
   cartRow: "stock.purchase.cart-row",
   cartTotal: "stock.purchase.cart-total",
   close: "stock.purchase.close",

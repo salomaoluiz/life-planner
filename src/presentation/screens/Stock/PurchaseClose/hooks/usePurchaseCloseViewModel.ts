@@ -1,13 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
+import StockDTO from "@application/dto/stock/StockDTO";
 import { useCases } from "@application/useCases";
-import { ApiBusinessError, GenericError } from "@domain/entities/errors";
+import {
+  ApiBusinessError,
+  GenericError,
+  StockBrandRule,
+} from "@domain/entities/errors";
 import { toCurrencyCode } from "@domain/entities/financial/Currency";
 import {
   PurchaseRowEntity,
   PurchaseRowStates,
 } from "@domain/entities/stock/PurchaseEntity";
+import { activeBrands, brandLabel } from "@domain/entities/stock/stockBrand";
 import { invalidateFetcherData, useQuery } from "@infrastructure/fetcher";
 import { uuidv4 } from "@infrastructure/uuid";
 import useOwners from "@presentation/hooks/useOwners";
@@ -30,6 +36,7 @@ type ErrorKey =
   | "stock.close.errorDefault"
   | "stock.close.errorPrice"
   | "stock.close.errorWeight"
+  | "stock.purchase.brandRequired"
   | "stock.purchase.errorSave";
 
 function codeOf(error: unknown): string | undefined {
@@ -75,6 +82,9 @@ function usePurchaseCloseViewModel() {
   const [errorKey, setErrorKey] = useState<ErrorKey | undefined>();
   const [lockedBy, setLockedBy] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Spec 133 FR 18: the item rows the API refused for lack of a brand, and the brand picked for each.
+  const [brandRows, setBrandRows] = useState<string[]>([]);
+  const [brandChoices, setBrandChoices] = useState<Record<string, string>>({});
 
   const view = useQuery({
     cacheKey: [useCases.getPurchaseUseCase.uniqueName, id ?? ""],
@@ -97,6 +107,33 @@ function usePurchaseCloseViewModel() {
       useCases.getShoppingListUseCase.execute({
         id: purchase?.listId as string,
       }),
+  });
+  const brandItems = useQuery<Record<string, StockDTO>>({
+    cacheKey: [
+      useCases.getStockItemUseCase.uniqueName,
+      "close-brands",
+      brandRows.join(","),
+    ],
+    enabled: brandRows.length > 0,
+    fetch: async () => {
+      const entries = await Promise.all(
+        brandRows.map(async (rowId) => {
+          const row = (view.data?.rows ?? []).find(
+            (entry) => entry.id === rowId,
+          );
+          const itemId = row?.itemId ?? matches[rowId];
+
+          return itemId
+            ? ([
+                rowId,
+                await useCases.getStockItemUseCase.execute({ id: itemId }),
+              ] as const)
+            : undefined;
+        }),
+      );
+
+      return Object.fromEntries(entries.filter((entry) => !!entry));
+    },
   });
   const ownerIds = useMemo(
     () => (owners.data ?? []).map((owner) => owner.id),
@@ -251,6 +288,7 @@ function usePurchaseCloseViewModel() {
           const expiration = expirations.find((item) => item.rowId === row.id);
 
           return {
+            brandId: brandChoices[row.id],
             expirationDate:
               expiration && accepted[row.id]
                 ? expiration.suggestedDate
@@ -270,6 +308,16 @@ function usePurchaseCloseViewModel() {
       router.replace(`/stock/list/${purchase.listId}` as never);
     } catch (failure) {
       const code = codeOf(failure);
+
+      if (
+        failure instanceof StockBrandRule &&
+        failure.reason === "ROW_BRAND_REQUIRED"
+      ) {
+        setBrandRows(failure.rowIds);
+        setErrorKey("stock.purchase.brandRequired");
+
+        return;
+      }
 
       if (code === "PURCHASE_CLOSING") {
         setLockedBy(true);
@@ -292,6 +340,19 @@ function usePurchaseCloseViewModel() {
   return {
     accepted,
     accountOptions,
+    brandChoices,
+    brandOptions: (rowId: string) => {
+      const item = brandItems.data?.[rowId];
+
+      return item
+        ? activeBrands(item.brands).map((brand) => ({
+            defaultName: brand.isDefault,
+            label: brandLabel(brand),
+            value: brand.id,
+          }))
+        : [];
+    },
+    brandRows,
     breakdown,
     cardOptions,
     currency,
@@ -311,6 +372,8 @@ function usePurchaseCloseViewModel() {
     needsDefault,
     newItems,
     onBackStep,
+    onBrandChoice: (rowId: string, brandId: string) =>
+      setBrandChoices((current) => ({ ...current, [rowId]: brandId })),
     onContinue,
     onDateChange: setDateText,
     onDefaultCategoryChange: setDefaultCategoryId,

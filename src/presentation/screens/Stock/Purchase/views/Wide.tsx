@@ -10,6 +10,7 @@ import {
   Card,
   ConfirmDialog,
   ErrorState,
+  RadioGroup,
   Screen,
   SegmentedControl,
   StatusBanner,
@@ -17,6 +18,7 @@ import {
   TextField,
   Toast,
 } from "@components";
+import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { PurchaseStatuses } from "@domain/entities/stock/PurchaseEntity";
 import { useTranslation } from "@presentation/i18n";
@@ -351,12 +353,57 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
         footerStart={sheetFooterStart()}
         onClose={vm.onSheetClose}
         size="dialog"
+        subtitle={
+          vm.brands.options.length
+            ? t("stock.purchase.brandSheet.subtitle")
+            : undefined
+        }
         testID={purchaseTestIds.sheet}
-        title={vm.sheet?.description ?? ""}
+        title={
+          vm.brands.options.length
+            ? t("stock.purchase.brandSheet.title", {
+                name: vm.sheet?.description ?? "",
+              })
+            : (vm.sheet?.description ?? "")
+        }
         visible={!!vm.sheet}
       >
         {vm.sheet ? (
           <View style={styles.sheetBody}>
+            {vm.brands.options.length ? (
+              <RadioGroup
+                accessibilityLabel={t("stock.purchase.brandSheet.title", {
+                  name: vm.sheet.description,
+                })}
+                onChange={(brandId) => vm.onSheetChange({ brandId })}
+                options={vm.brands.options.map((option) => ({
+                  label: [
+                    option.defaultName
+                      ? t("stock.brands.defaultName")
+                      : option.label,
+                    option.hint
+                      ? [
+                          t("stock.purchase.brandSheet.lastHere", {
+                            price: formatAmount(
+                              option.hint.unitPriceCents,
+                              vm.languageTag,
+                              vm.currency,
+                            ),
+                          }),
+                          option.hint.cheapest
+                            ? t("stock.brands.cheapest")
+                            : undefined,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : t("stock.purchase.brandSheet.noPriceHere"),
+                  ].join(" · "),
+                  value: option.value,
+                }))}
+                testID={purchaseTestIds.brandSheet}
+                value={vm.brands.chosen ?? ""}
+              />
+            ) : null}
             <TextField
               keyboardType="decimal-pad"
               label={t("stock.purchase.quantity")}

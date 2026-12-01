@@ -149,6 +149,26 @@ function Wide({ vm }: AdaptiveViewProps<StockListDetailVM>) {
               value={forecastLine(row) ?? ""}
             />
           ) : null}
+          {entity.brandPrices?.map((hint) => (
+            <Text.Caption
+              key={hint.brandId}
+              testID={stockListDetailTestIds.brandPrice}
+              value={t(
+                hint.cheapest
+                  ? "stock.brands.priceHintCheapest"
+                  : "stock.brands.priceHint",
+                {
+                  brand: hint.label,
+                  market: hint.marketName,
+                  price: formatAmount(
+                    hint.unitPriceCents,
+                    vm.languageTag,
+                    vm.currency,
+                  ),
+                },
+              )}
+            />
+          ))}
           {!row.forecast && (subtitle || note) ? (
             <Text.Caption value={subtitle ?? note ?? ""} />
           ) : null}

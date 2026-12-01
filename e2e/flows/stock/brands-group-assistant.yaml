@@ -1,0 +1,58 @@
+url: ${E2E_WEB_URL}
+name: stock/brands-group-assistant
+tags:
+  - stock
+  - spec-133
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 133 FR 31-33: two items with similar names are proposed as a group and merged into one item with brands.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: Leite Marca A
+      KEY: FIRST_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.FIRST_NAME}
+      QUANTITY: "2"
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: Leite Marca B
+      KEY: SECOND_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.SECOND_NAME}
+      QUANTITY: "1"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stock.group.open"
+    timeout: 20000
+- tapOn:
+    id: "stock.group.open"
+- extendedWaitUntil:
+    visible:
+      id: "stock.group.card"
+    timeout: 20000
+- tapOn:
+    id: "stock.group.merge"
+- extendedWaitUntil:
+    visible:
+      id: "stock.group.empty"
+    timeout: 20000

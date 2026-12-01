@@ -23,10 +23,9 @@ function model(item = dto()) {
 }
 
 describe("header and tiles", () => {
-  it("SHOULD join brand, category path, location and owner", () => {
+  it("SHOULD join category path, location and owner", () => {
     const item = dto((f) =>
       f
-        .withBrand("Brand")
         .withCategory({
           archived: false,
           id: "c",
@@ -36,9 +35,7 @@ describe("header and tiles", () => {
         .withLocation({ archived: false, id: "l", name: "Fridge" }),
     );
 
-    expect(model(item).headerLine).toBe(
-      "Brand · Dairy › Cheese · Fridge · Ana",
-    );
+    expect(model(item).headerLine).toBe("Dairy › Cheese · Fridge · Ana");
     expect(model(item).description).toBe(item.description);
     expect(model(item).ownerName).toBe("Ana");
   });

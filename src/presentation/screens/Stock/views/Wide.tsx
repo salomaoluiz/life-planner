@@ -191,6 +191,13 @@ function Wide({ vm }: AdaptiveViewProps<StockVM>) {
                 onPress={vm.onScanPress}
                 testID={stockTestIds.scanButton}
               />
+              {hasContent ? (
+                <Button.Secondary
+                  label={t("stock.group.bannerAction")}
+                  onPress={vm.onGroupPress}
+                  testID={stockTestIds.groupButton}
+                />
+              ) : null}
               <Button.Secondary
                 label={t("stock.catalog.open")}
                 onPress={vm.onCatalogPress}

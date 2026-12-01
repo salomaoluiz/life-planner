@@ -12,6 +12,7 @@ class StockMovementModel {
     readonly valueCents?: number,
     readonly currency?: string,
     readonly valueSource?: string,
+    readonly brandId?: string,
   ) {}
 
   static fromJSON(data: Record<string, unknown>): StockMovementModel {
@@ -30,6 +31,7 @@ class StockMovementModel {
       optionalNumber(data.valueCents),
       optionalString(data.currency),
       optionalString(data.valueSource),
+      optionalString(data.brandId),
     );
   }
 }

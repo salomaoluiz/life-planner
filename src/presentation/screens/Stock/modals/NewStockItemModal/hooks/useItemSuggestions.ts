@@ -8,6 +8,7 @@ import {
   ItemSuggestionNotice,
   ItemSuggestionSource,
 } from "@domain/entities/stock/StockBarcodeEntity";
+import { StockSimilarItem } from "@domain/entities/stock/StockBrandEntity";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { initialInput } from "@domain/entities/stock/stockQuantity";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
@@ -59,6 +60,12 @@ function useItemSuggestions(options: Options) {
   >({});
   const [notice, setNotice] = useState<ItemSuggestionNotice>();
   const [usage, setUsage] = useState<AiUsageEntity>();
+  // Spec 133 FR 21: items of the owner that could be the generic item of the scanned code, and the brand it suggests.
+  const [similarItems, setSimilarItems] = useState<StockSimilarItem[]>([]);
+  const [suggestedBrand, setSuggestedBrand] = useState<{
+    description?: string;
+    name?: string;
+  }>();
   const [packageHint, setPackageHint] = useState<{
     text: string;
     unitKey: string;
@@ -219,6 +226,11 @@ function useItemSuggestions(options: Options) {
     }
 
     setSources((current) => ({ ...current, ...applied }));
+    setSimilarItems(suggestion.similarItems ?? []);
+    setSuggestedBrand({
+      description: fields.description,
+      name: fields.brand,
+    });
     setNotice(suggestion.notice);
     setUsage(suggestion.usage);
   }
@@ -267,7 +279,9 @@ function useItemSuggestions(options: Options) {
     },
     packageHint,
     searching,
+    similarItems,
     sources,
+    suggestedBrand,
     usage: currentUsage,
   };
 }

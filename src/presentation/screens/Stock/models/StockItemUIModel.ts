@@ -1,5 +1,6 @@
 import StockDTO from "@application/dto/stock/StockDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
+import { activeBrands } from "@domain/entities/stock/stockBrand";
 import { StockExpirationStatus } from "@domain/entities/stock/StockEntity";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -38,8 +39,12 @@ class StockItemUIModel {
     return badges;
   }
 
-  get brand() {
-    return this.dto.brand;
+  // Spec 133: the named brands of the item ("Italac · Piracanjuba"), hidden for the default brand alone.
+  get brandNames() {
+    return activeBrands(this.dto.brands)
+      .filter((brand) => !brand.isDefault)
+      .map((brand) => brand.name)
+      .join(" · ");
   }
 
   // Spec 117 FR 12: "Abri" shows only with a shelf life, no open lot and something in stock.
@@ -177,7 +182,12 @@ class StockItemUIModel {
 
   get searchText() {
     return normalizeSearchText(
-      `${this.dto.description} ${this.dto.brand ?? ""} ${this.dto.barcode ?? ""}`,
+      `${this.dto.description} ${this.dto.brands
+        .map(
+          (brand) =>
+            `${brand.name} ${brand.description ?? ""} ${brand.barcodes.join(" ")}`,
+        )
+        .join(" ")}`,
     );
   }
 

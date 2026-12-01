@@ -12,6 +12,10 @@ import {
   StockBarcodeLookupEntity,
 } from "@domain/entities/stock/StockBarcodeEntity";
 import {
+  StockBrandPrices,
+  StockGroupSuggestion,
+} from "@domain/entities/stock/StockBrandEntity";
+import {
   StockCategoryEntity,
   StockLocationDetailEntity,
   StockLocationEntity,
@@ -38,6 +42,9 @@ export type StockRepository = PurchaseRepository & {
   createShoppingList(
     params: CreateShoppingListRepositoryParams,
   ): Promise<ShoppingListEntity>;
+  createStockBrand(
+    params: CreateStockBrandRepositoryParams,
+  ): Promise<StockEntity>;
   createStockCategory(
     params: CreateStockCategoryRepositoryParams,
   ): Promise<void>;
@@ -57,6 +64,7 @@ export type StockRepository = PurchaseRepository & {
     params: CreateStockMovementRepositoryParams,
   ): Promise<{ item: StockEntity; movements: StockMovementEntity[] }>;
   deleteShoppingListRow(rowId: string): Promise<void>;
+  deleteStockBrand(params: StockBrandRefRepositoryParams): Promise<StockEntity>;
   deleteStockCategory(
     params: DeleteStockCatalogRepositoryParams,
   ): Promise<void>;
@@ -65,6 +73,7 @@ export type StockRepository = PurchaseRepository & {
     params: DeleteStockCatalogRepositoryParams,
   ): Promise<void>;
   dismissLeftover(params: DismissLeftoverRepositoryParams): Promise<void>;
+  dismissStockGroup(params: DismissStockGroupRepositoryParams): Promise<void>;
   getAiUsage(): Promise<AiUsageEntity>;
   getConsumptionWeeks(
     params: GetConsumptionWeeksRepositoryParams,
@@ -78,9 +87,11 @@ export type StockRepository = PurchaseRepository & {
   getShoppingLists(
     params: GetShoppingListsRepositoryParams,
   ): Promise<ShoppingListCardEntity[]>;
+  getStockBrandPrices(itemId: string): Promise<StockBrandPrices[]>;
   getStockCategories(
     params: GetStockCatalogRepositoryParams,
   ): Promise<StockCategoryEntity[]>;
+  getStockGroupSuggestions(ownerId: string): Promise<StockGroupSuggestion[]>;
   getStockItem(id: string): Promise<StockEntity>;
   getStockItems(ownerId: string): Promise<StockEntity[]>;
   getStockLocation(id: string): Promise<StockLocationDetailEntity>;
@@ -92,9 +103,15 @@ export type StockRepository = PurchaseRepository & {
   ): Promise<{ items: StockMovementEntity[]; nextCursor?: string }>;
   getWaste(params: GetWasteRepositoryParams): Promise<WasteEntity>;
   lookupStockBarcode(code: string): Promise<StockBarcodeLookupEntity>;
+  mergeStockItems(
+    params: MergeStockItemsRepositoryParams,
+  ): Promise<StockEntity>;
   setStockGestureExpiration(
     params: StockGestureExpirationRepositoryParams,
   ): Promise<StockEntity>;
+  splitStockBrand(
+    params: SplitStockBrandRepositoryParams,
+  ): Promise<{ created: StockEntity; source: StockEntity }>;
   suggestStockItem(
     params: SuggestStockItemRepositoryParams,
   ): Promise<ItemSuggestionEntity>;
@@ -108,6 +125,9 @@ export type StockRepository = PurchaseRepository & {
   updateShoppingListRow(
     params: UpdateShoppingListRowRepositoryParams,
   ): Promise<ShoppingListRowEntity>;
+  updateStockBrand(
+    params: UpdateStockBrandRepositoryParams,
+  ): Promise<StockEntity>;
   updateStockCategory(
     params: UpdateStockCategoryRepositoryParams,
   ): Promise<void>;
@@ -135,6 +155,11 @@ interface CreateShoppingListRepositoryParams extends StockOwnerParams {
   name: string;
 }
 
+interface CreateStockBrandRepositoryParams extends NewStockBrandRepositoryParams {
+  itemId: string;
+  ownerId: string;
+}
+
 interface CreateStockCategoryRepositoryParams extends StockOwnerParams {
   color: string;
   financeCategoryId?: string;
@@ -143,13 +168,10 @@ interface CreateStockCategoryRepositoryParams extends StockOwnerParams {
   parentId?: string;
 }
 
-// Days are `Date`s (local calendar days); `null` clears an optional on update.
 interface CreateStockItemRepositoryParams extends StockOwnerParams {
-  barcode?: string;
-  brand?: string;
+  brand?: NewStockBrandRepositoryParams;
   categoryId?: string;
   description: string;
-  estimatedUnitPriceCents?: number;
   expirationDate?: Date;
   idealQuantity?: number;
   locationId?: string;
@@ -174,13 +196,17 @@ interface CreateStockLocationRepositoryParams extends StockOwnerParams {
 }
 
 interface CreateStockMovementRepositoryParams {
+  // Spec 133 FR 13: an existing brand, or a new one created in the same request.
+  brandId?: string;
   clientId?: string;
   countedQuantity?: number;
+  currency?: string;
   expirationDate?: Date;
   expiredLots?: string;
   gestureId?: string;
   itemId: string;
   lotId?: string;
+  newBrand?: NewStockBrandRepositoryParams;
   note?: string;
   ownerId: string;
   purchaseDate?: Date;
@@ -188,6 +214,7 @@ interface CreateStockMovementRepositoryParams {
   reason?: string;
   target?: string;
   type: string;
+  unitPriceCents?: number;
 }
 
 // Spec 125 FR 24: the chosen suggestion keys (omitted = all).
@@ -210,6 +237,11 @@ interface DismissLeftoverRepositoryParams {
   // false undoes the dismissal.
   dismissed: boolean;
   lotId: string;
+}
+
+interface DismissStockGroupRepositoryParams {
+  key: string;
+  ownerId: string;
 }
 
 interface GetConsumptionWeeksRepositoryParams {
@@ -239,8 +271,36 @@ interface GetWasteRepositoryParams {
   ownerId?: string;
 }
 
+interface MergeStockItemsRepositoryParams {
+  idealQuantity?: null | number;
+  minQuantity?: null | number;
+  name?: string;
+  ownerId: string;
+  sourceItemIds: string[];
+  targetItemId: string;
+}
+
+// Days are `Date`s (local calendar days); `null` clears an optional on update.
+// Spec 133 FR 3: the first brand of the item (the "Sem marca" brand when absent).
+interface NewStockBrandRepositoryParams {
+  barcode?: string;
+  description?: string;
+  estimatedUnitPriceCents?: number;
+  name: string;
+}
+
 interface OwnerChangePreviewRepositoryParams extends StockOwnerParams {
   itemId: string;
+}
+
+interface SplitStockBrandRepositoryParams extends StockBrandRefRepositoryParams {
+  name?: string;
+}
+
+interface StockBrandRefRepositoryParams {
+  brandId: string;
+  itemId: string;
+  ownerId: string;
 }
 
 interface StockGestureExpirationRepositoryParams extends StockGestureRepositoryParams {
@@ -286,6 +346,17 @@ interface UpdateShoppingListRowRepositoryParams {
   unit?: string;
 }
 
+// `undefined` = unchanged, `null` clears.
+interface UpdateStockBrandRepositoryParams extends StockBrandRefRepositoryParams {
+  addBarcodes?: string[];
+  archived?: boolean;
+  description?: null | string;
+  estimatedUnitPriceCents?: null | number;
+  name?: string;
+  notes?: null | string;
+  removeBarcodes?: string[];
+}
+
 interface UpdateStockCategoryRepositoryParams {
   applyToChildren?: boolean;
   childColors?: Record<string, string>;
@@ -299,11 +370,8 @@ interface UpdateStockCategoryRepositoryParams {
 }
 
 interface UpdateStockItemRepositoryParams {
-  barcode?: null | string;
-  brand?: null | string;
   categoryId?: null | string;
   description?: string;
-  estimatedUnitPriceCents?: null | number;
   id: string;
   idealQuantity?: null | number;
   locationId?: null | string;
@@ -336,6 +404,7 @@ interface UpdateStockLocationRepositoryParams {
 export {
   AddShoppingListRowRepositoryParams,
   CreateShoppingListRepositoryParams,
+  CreateStockBrandRepositoryParams,
   CreateStockCategoryRepositoryParams,
   CreateStockItemRepositoryParams,
   CreateStockLocationRepositoryParams,
@@ -344,18 +413,24 @@ export {
   DeleteStockCatalogRepositoryParams,
   DeleteStockItemRepositoryParams,
   DismissLeftoverRepositoryParams,
+  DismissStockGroupRepositoryParams,
   GetConsumptionWeeksRepositoryParams,
   GetShoppingListsRepositoryParams,
   GetStockCatalogRepositoryParams,
   GetStockMovementsRepositoryParams,
   GetWasteRepositoryParams,
+  MergeStockItemsRepositoryParams,
+  NewStockBrandRepositoryParams,
   OwnerChangePreviewRepositoryParams,
+  SplitStockBrandRepositoryParams,
+  StockBrandRefRepositoryParams,
   StockGestureExpirationRepositoryParams,
   StockGestureRepositoryParams,
   SuggestStockItemRepositoryParams,
   SuggestStockItemsRepositoryParams,
   UpdateShoppingListRepositoryParams,
   UpdateShoppingListRowRepositoryParams,
+  UpdateStockBrandRepositoryParams,
   UpdateStockCategoryRepositoryParams,
   UpdateStockItemRepositoryParams,
   UpdateStockLocationRepositoryParams,

@@ -14,8 +14,7 @@ it("SHOULD POST /v1/stock/items with calendar days AND return the created StockM
   const result = await setup();
 
   expect(spies.post).toHaveBeenCalledWith("/v1/stock/items", {
-    barcode: "7890000000001",
-    brand: undefined,
+    brand: { barcode: "7890000000001", name: "Italac" },
     categoryId: "category-id",
     description: "Rice",
     expirationDate: "2027-03-01",

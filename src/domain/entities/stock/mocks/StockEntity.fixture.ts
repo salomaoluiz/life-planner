@@ -1,3 +1,4 @@
+import { StockBrandEntity } from "@domain/entities/stock/StockBrandEntity";
 import StockEntity, {
   StockExpirationStatus,
   StockOwners,
@@ -17,20 +18,35 @@ class StockEntityFixture {
     return this;
   }
 
+  // Spec 133: brands live on the brand level; these builders keep the readable shape of the old fixtures.
   withBarcode(barcode: string) {
-    this.value.barcode = barcode;
+    const [first, ...rest] = this.value.brands ?? [];
+
+    this.value.brands = [
+      { ...(first ?? defaultBrand()), barcodes: [barcode] },
+      ...rest,
+    ];
     return this;
   }
 
   withBrand(brand: string) {
-    this.value.brand = brand;
+    const [first, ...rest] = this.value.brands ?? [];
+
+    this.value.brands = [
+      { ...(first ?? defaultBrand()), isDefault: false, name: brand },
+      ...rest,
+    ];
+    return this;
+  }
+
+  withBrands(brands: StockBrandEntity[]) {
+    this.value.brands = brands;
     return this;
   }
 
   withDefault() {
     this.value = {
-      barcode: undefined,
-      brand: undefined,
+      brands: [defaultBrand()],
       category: undefined,
       categoryId: undefined,
       description: "Product Description",
@@ -130,6 +146,16 @@ class StockEntityFixture {
     this.value.unit = unit;
     return this;
   }
+}
+
+function defaultBrand(): StockBrandEntity {
+  return {
+    archived: false,
+    barcodes: [],
+    id: "brand-default",
+    isDefault: true,
+    name: "Sem marca",
+  };
 }
 
 export default StockEntityFixture;

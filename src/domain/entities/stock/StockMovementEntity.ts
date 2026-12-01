@@ -23,6 +23,7 @@ export enum StockMovementTypes {
 }
 
 interface IStockMovementEntity {
+  brandId?: string;
   createdAt: Date;
   currency?: string;
   id: string;
@@ -39,6 +40,7 @@ interface IStockMovementEntity {
 }
 
 class StockMovementEntity {
+  brandId?: string;
   createdAt: Date;
   currency?: string;
   id: string;
@@ -53,6 +55,7 @@ class StockMovementEntity {
   valueSource?: DiscardValueSources;
 
   constructor(params: IStockMovementEntity) {
+    this.brandId = params.brandId;
     this.createdAt = params.createdAt;
     this.currency = params.currency;
     this.id = params.id;

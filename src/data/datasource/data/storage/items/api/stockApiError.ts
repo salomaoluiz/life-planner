@@ -4,6 +4,7 @@ import {
   GenericError,
   StockBarcodeInUse,
   StockBarcodeInvalid,
+  StockBrandRule,
   StockCatalogNameTaken,
   StockCatalogRule,
   StockCategoryInUse,
@@ -26,7 +27,8 @@ function handleStockApiError(
       throw barcode;
     }
 
-    const conflict = mapConflict(error) ?? mapCatalogRule(error);
+    const conflict =
+      mapBrandRule(error) ?? mapConflict(error) ?? mapCatalogRule(error);
 
     if (conflict) {
       throw conflict;
@@ -59,6 +61,32 @@ function mapBarcode(error: ApiBusinessError): BusinessError | undefined {
   }
 
   return undefined;
+}
+
+// Spec 133: the brand rules the screens explain (duplicate name, last brand, lots on delete, brand required, merge).
+const BRAND_CODES = new Set([
+  "BRAND_DUPLICATE",
+  "BRAND_HAS_LOTS",
+  "BRAND_NOT_FOUND",
+  "BRAND_REQUIRED",
+  "LAST_BRAND",
+  "MERGE_OWNER_MISMATCH",
+  "MERGE_UNIT_MISMATCH",
+  "ROW_BRAND_REQUIRED",
+]);
+
+function mapBrandRule(error: ApiBusinessError): BusinessError | undefined {
+  const code =
+    typeof error.body.code === "string" ? error.body.code : undefined;
+
+  if (!code || !BRAND_CODES.has(code)) {
+    return undefined;
+  }
+
+  return new StockBrandRule(
+    code,
+    Array.isArray(error.body.rowIds) ? (error.body.rowIds as string[]) : [],
+  );
 }
 
 // Spec 125: the 422 of the catalog writes the form explains (depth, archived parent, unknown icon, move target).

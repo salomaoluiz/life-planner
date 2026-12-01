@@ -10,6 +10,7 @@ import {
 } from "react";
 import { AppState } from "react-native";
 
+import StockDTO from "@application/dto/stock/StockDTO";
 import { useCases } from "@application/useCases";
 import { toCurrencyCode } from "@domain/entities/financial/Currency";
 import {
@@ -18,6 +19,12 @@ import {
   PurchaseStatuses,
 } from "@domain/entities/stock/PurchaseEntity";
 import { ShoppingListDetailEntity } from "@domain/entities/stock/ShoppingListEntity";
+import {
+  activeBrands,
+  brandLabel,
+  hideBrands,
+  preselectBrand,
+} from "@domain/entities/stock/stockBrand";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { useQuery } from "@infrastructure/fetcher";
 import { purchaseQueue, QueueEntry } from "@infrastructure/offlineQueue";
@@ -37,9 +44,13 @@ import {
 export type PurchaseVM = ReturnType<typeof usePurchaseViewModel>;
 
 export interface SheetState {
+  // Spec 133 FR 18: the item of the row and the brand chosen for its lot.
+  brandId?: string;
+  brandPrices?: ToBuyRow["brandPrices"];
   description: string;
   expiration: string;
   isNew: boolean;
+  itemId?: string;
   listRowId?: string;
   priceCents: number;
   priceInput: "LINE" | "UNIT";
@@ -194,6 +205,38 @@ function usePurchaseViewModel() {
     [view.data, detail.data, overlay, pending],
   );
 
+  // Spec 133 FR 18: marking an item row asks for the brand (preselected = the last bought) unless the item shows none.
+  const sheetItem = useQuery<StockDTO>({
+    cacheKey: [useCases.getStockItemUseCase.uniqueName, sheet?.itemId ?? ""],
+    enabled: !!sheet?.itemId,
+    fetch: async () =>
+      useCases.getStockItemUseCase.execute({ id: sheet?.itemId as string }),
+  });
+  const brands = useMemo(() => {
+    const item = sheetItem.data;
+
+    if (!sheet?.itemId || !item || hideBrands(item.brands)) {
+      return { chosen: undefined, options: [] };
+    }
+
+    const latest = [...item.lots]
+      .filter((lot) => lot.brandId && lot.purchaseDate)
+      .sort(
+        (a, b) =>
+          (b.purchaseDate?.getTime() ?? 0) - (a.purchaseDate?.getTime() ?? 0),
+      )[0];
+
+    return {
+      chosen: sheet.brandId ?? preselectBrand(item.brands, latest?.brandId)?.id,
+      options: activeBrands(item.brands).map((brand) => ({
+        defaultName: brand.isDefault,
+        hint: sheet.brandPrices?.find((hint) => hint.brandId === brand.id),
+        label: brandLabel(brand),
+        value: brand.id,
+      })),
+    };
+  }, [sheet, sheetItem.data]);
+
   const refetchSoon = useCallback(() => {
     clearTimeout(refetchTimer.current);
     refetchTimer.current = setTimeout(() => {
@@ -335,8 +378,10 @@ function usePurchaseViewModel() {
   }
 
   async function saveRow(params: {
+    brandId?: string;
     description: string;
     expirationDate?: null | string;
+    itemId?: string;
     lineTotalCents?: number;
     listRowId?: string;
     priceInput?: "LINE" | "UNIT";
@@ -383,9 +428,11 @@ function usePurchaseViewModel() {
     }
 
     setSheet({
+      brandPrices: row.brandPrices,
       description: row.description,
       expiration: "",
       isNew: true,
+      itemId: row.itemId,
       listRowId: row.listRowId,
       priceCents: row.lastUnitPriceCents ?? 0,
       priceInput: "UNIT",
@@ -398,9 +445,11 @@ function usePurchaseViewModel() {
 
   function onCartRowPress(row: CartRow) {
     setSheet({
+      brandId: row.brandId,
       description: row.description,
       expiration: row.expirationDate ?? "",
       isNew: false,
+      itemId: row.itemId,
       listRowId: row.listRowId,
       priceCents: row.unitPriceCents ?? 0,
       priceInput: "UNIT",
@@ -445,6 +494,7 @@ function usePurchaseViewModel() {
 
     setSheet(undefined);
     await saveRow({
+      brandId: brands.chosen,
       description: current.description,
       expirationDate: expirationDate === undefined ? undefined : expirationDate,
       listRowId: current.listRowId,
@@ -543,6 +593,7 @@ function usePurchaseViewModel() {
   const closingBy = view.data?.purchase.closing?.by;
 
   return {
+    brands,
     cartCount: model?.cart.length ?? 0,
     closingBy,
     confirmDiscard,

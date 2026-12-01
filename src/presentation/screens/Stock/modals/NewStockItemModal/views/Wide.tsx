@@ -143,6 +143,45 @@ function Wide({ vm }: AdaptiveViewProps<NewStockItemVM>) {
                     />
                   </Card>
                 ) : null}
+                {vm.newBrandCard ? (
+                  <Card testID={stockItemFormTestIds.newBrandCard}>
+                    <Text.Heading
+                      value={t("stock.newBrandCard.question", {
+                        name: vm.newBrandCard.itemName,
+                      })}
+                    />
+                    <TextField
+                      label={t("stock.brandForm.name")}
+                      onChangeText={vm.newBrandCard.onBrandChange}
+                      value={vm.newBrandCard.brand}
+                    />
+                    <TextField
+                      label={t("stock.brandForm.description")}
+                      onChangeText={vm.newBrandCard.onDescriptionChange}
+                      value={vm.newBrandCard.description}
+                    />
+                    <Button.Primary
+                      label={t("stock.newBrandCard.yes", {
+                        name: vm.newBrandCard.itemName,
+                      })}
+                      onPress={vm.newBrandCard.onYes}
+                      testID={stockItemFormTestIds.newBrandYes}
+                    />
+                    <Button.Secondary
+                      label={t("stock.newBrandCard.no")}
+                      onPress={vm.newBrandCard.onNo}
+                      testID={stockItemFormTestIds.newBrandNo}
+                    />
+                    {vm.newBrandCard.canChoose ? (
+                      <Button.Ghost
+                        inline
+                        label={t("stock.newBrandCard.choose")}
+                        onPress={vm.newBrandCard.onChoose}
+                        testID={stockItemFormTestIds.newBrandChoose}
+                      />
+                    ) : null}
+                  </Card>
+                ) : null}
                 {vm.linkName ? (
                   <Card testID={stockItemFormTestIds.linkCode}>
                     <Text.Body
@@ -316,15 +355,19 @@ function Wide({ vm }: AdaptiveViewProps<NewStockItemVM>) {
                 {vm.isMoreOpen ? (
                   <>
                     <View style={styles.moreRow}>
-                      <View style={styles.pairItem}>
-                        <SourceBadge field="brand" vm={vm} />
-                        <TextField
-                          label={t("stock.form.brand")}
-                          onChangeText={(value) => vm.setField("brand", value)}
-                          testID={stockItemFormTestIds.brandInput}
-                          value={values.brand}
-                        />
-                      </View>
+                      {vm.isEdit ? null : (
+                        <View style={styles.pairItem}>
+                          <SourceBadge field="brand" vm={vm} />
+                          <TextField
+                            label={t("stock.form.brand")}
+                            onChangeText={(value) =>
+                              vm.setField("brand", value)
+                            }
+                            testID={stockItemFormTestIds.brandInput}
+                            value={values.brand}
+                          />
+                        </View>
+                      )}
                       <View style={styles.pairItem}>
                         <SourceBadge field="openedShelfLifeDays" vm={vm} />
                         <TextField
@@ -389,40 +432,46 @@ function Wide({ vm }: AdaptiveViewProps<NewStockItemVM>) {
                       testID={stockItemFormTestIds.stepInput}
                       unit={values.unit}
                     />
-                    <TextField
-                      label={t("stock.form.barcode")}
-                      onChangeText={(value) => vm.setField("barcode", value)}
-                      testID={stockItemFormTestIds.barcodeInput}
-                      value={values.barcode}
-                    />
-                    {vm.barcodeField.isScanning ? (
-                      <InlineScanner
-                        onClose={vm.barcodeField.onClose}
-                        onScanned={vm.barcodeField.onScanned}
-                      />
-                    ) : (
-                      <Button.Ghost
-                        icon="barcode-scan"
-                        inline
-                        label={t("stock.barcode.scanField")}
-                        onPress={vm.barcodeField.onOpen}
-                        testID={stockItemFormTestIds.scanBarcode}
-                      />
+                    {vm.isEdit ? null : (
+                      <>
+                        <TextField
+                          label={t("stock.form.barcode")}
+                          onChangeText={(value) =>
+                            vm.setField("barcode", value)
+                          }
+                          testID={stockItemFormTestIds.barcodeInput}
+                          value={values.barcode}
+                        />
+                        {vm.barcodeField.isScanning ? (
+                          <InlineScanner
+                            onClose={vm.barcodeField.onClose}
+                            onScanned={vm.barcodeField.onScanned}
+                          />
+                        ) : (
+                          <Button.Ghost
+                            icon="barcode-scan"
+                            inline
+                            label={t("stock.barcode.scanField")}
+                            onPress={vm.barcodeField.onOpen}
+                            testID={stockItemFormTestIds.scanBarcode}
+                          />
+                        )}
+                        {vm.barcodeField.inUse ? (
+                          <Card testID={stockItemFormTestIds.barcodeInUse}>
+                            <Text.Body
+                              value={t("stock.barcode.inUse", {
+                                name: vm.barcodeField.inUse.description,
+                              })}
+                            />
+                            <Button.Secondary
+                              label={t("stock.barcode.openItem")}
+                              onPress={vm.onOpenExistingItem}
+                              testID={stockItemFormTestIds.barcodeInUseAction}
+                            />
+                          </Card>
+                        ) : null}
+                      </>
                     )}
-                    {vm.barcodeField.inUse ? (
-                      <Card testID={stockItemFormTestIds.barcodeInUse}>
-                        <Text.Body
-                          value={t("stock.barcode.inUse", {
-                            name: vm.barcodeField.inUse.description,
-                          })}
-                        />
-                        <Button.Secondary
-                          label={t("stock.barcode.openItem")}
-                          onPress={vm.onOpenExistingItem}
-                          testID={stockItemFormTestIds.barcodeInUseAction}
-                        />
-                      </Card>
-                    ) : null}
                     <ChipGroup
                       label={t("stock.form.owner")}
                       mode="single"

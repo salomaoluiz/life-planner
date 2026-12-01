@@ -45,6 +45,11 @@ interface OwnerCatalog {
   shoppingLists: Array<{ label: string; value: string }>;
 }
 
+// The first typed value that is not blank (trimmed), else nothing.
+function firstFilled(...values: (string | undefined)[]): string | undefined {
+  return values.map((value) => value?.trim()).find((value) => !!value);
+}
+
 export default useNewStockItemViewModel;
 
 function useNewStockItemViewModel() {
@@ -200,13 +205,24 @@ function useNewStockItemViewModel() {
     fetch: async () =>
       useCases.getStockItemUseCase.execute({ id: suggestion?.id as string }),
   });
+  // Spec 133 FR 21: the code becomes a NEW BRAND of the item the name matches ("É uma nova marca de Leite?").
   const linkMutation = useMutation({
-    cacheKey: [useCases.updateStockItemUseCase.uniqueName, "link-code"],
-    fetch: useCases.updateStockItemUseCase.execute,
+    cacheKey: [useCases.createStockBrandUseCase.uniqueName, "link-code"],
+    fetch: useCases.createStockBrandUseCase.execute,
   });
   const [isLinking, setIsLinking] = useState(false);
+  // Spec 133 FR 21: the scanned code probably is a new brand of an item the owner already has.
+  const [similarIndex, setSimilarIndex] = useState(0);
+  const [similarDismissed, setSimilarDismissed] = useState(false);
+  const [cardBrand, setCardBrand] = useState<string>();
+  const [cardDescription, setCardDescription] = useState<string>();
   const linkable =
-    linkItem.data && !linkItem.data.barcode ? linkItem.data : undefined;
+    linkItem.data &&
+    !linkItem.data.brands.some((brand) =>
+      brand.barcodes.includes(form.values.barcode.trim()),
+    )
+      ? linkItem.data
+      : undefined;
 
   useEffect(() => {
     if (isLinking && linkMutation.status === "success") {
@@ -218,6 +234,33 @@ function useNewStockItemViewModel() {
     }
   }, [isLinking, linkMutation.status]);
 
+  const similar = aiSuggestions.similarItems[similarIndex];
+  const showNewBrandCard =
+    !isEdit && !!form.values.barcode && !!similar && !similarDismissed;
+
+  function onNewBrandYes() {
+    if (!similar || !ownerId) {
+      return;
+    }
+
+    setIsLinking(true);
+    linkMutation.mutate({
+      barcode: form.values.barcode.trim(),
+      description: firstFilled(
+        cardDescription,
+        aiSuggestions.suggestedBrand?.description,
+      ),
+      itemId: similar.id,
+      name:
+        firstFilled(
+          cardBrand,
+          aiSuggestions.suggestedBrand?.name,
+          form.values.brand,
+        ) ?? similar.description,
+      ownerId,
+    });
+  }
+
   function onLinkCode() {
     if (!linkable || !ownerId) {
       return;
@@ -225,9 +268,13 @@ function useNewStockItemViewModel() {
 
     setIsLinking(true);
     linkMutation.mutate({
-      barcode: form.values.barcode,
-      id: linkable.id,
-      previousOwnerId: ownerId,
+      barcode: form.values.barcode.trim(),
+      itemId: linkable.id,
+      name:
+        form.values.brand.trim() ||
+        form.values.description.trim().slice(0, 60) ||
+        linkable.description,
+      ownerId,
     });
   }
 
@@ -338,8 +385,28 @@ function useNewStockItemViewModel() {
       (isEdit && item.isFetching && !item.data),
     isMoreOpen,
     isSaving: save.isFetching,
-    linkName: linkable?.description,
+    linkName: showNewBrandCard ? undefined : linkable?.description,
     model,
+    newBrandCard: showNewBrandCard
+      ? {
+          brand:
+            cardBrand ??
+            aiSuggestions.suggestedBrand?.name ??
+            form.values.brand,
+          canChoose: aiSuggestions.similarItems.length > 1,
+          description:
+            cardDescription ?? aiSuggestions.suggestedBrand?.description ?? "",
+          itemName: similar.description,
+          onBrandChange: setCardBrand,
+          onChoose: () =>
+            setSimilarIndex(
+              (current) => (current + 1) % aiSuggestions.similarItems.length,
+            ),
+          onDescriptionChange: setCardDescription,
+          onNo: () => setSimilarDismissed(true),
+          onYes: onNewBrandYes,
+        }
+      : undefined,
     onAddToSuggestion,
     onClose,
     onDiscard: () => closeModal(),

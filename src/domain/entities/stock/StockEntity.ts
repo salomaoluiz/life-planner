@@ -1,3 +1,7 @@
+import {
+  StockBrandEntity,
+  StockNextLot,
+} from "@domain/entities/stock/StockBrandEntity";
 import StockLotEntity from "@domain/entities/stock/StockLotEntity";
 
 export enum StockExpirationStatus {
@@ -67,14 +71,12 @@ export interface StockWaste90d {
 }
 
 interface IStockEntity {
-  barcode?: string;
-  brand?: string;
+  brands?: StockBrandEntity[];
   category?: StockCategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: StockExpirationStatus;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -91,6 +93,7 @@ interface IStockEntity {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: StockOwners;
@@ -107,14 +110,12 @@ interface IStockEntity {
 }
 
 class StockEntity {
-  barcode?: string;
-  brand?: string;
+  brands: StockBrandEntity[];
   category?: StockCategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: StockExpirationStatus;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -130,6 +131,7 @@ class StockEntity {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: StockOwners;
@@ -145,14 +147,12 @@ class StockEntity {
   waste90d?: StockWaste90d;
 
   constructor(params: IStockEntity) {
-    this.barcode = params.barcode;
-    this.brand = params.brand;
+    this.brands = params.brands ?? [];
     this.category = params.category;
     this.categoryId = params.categoryId;
     this.createdAt = params.createdAt;
     this.description = params.description;
     this.effectiveShoppingListId = params.effectiveShoppingListId;
-    this.estimatedUnitPriceCents = params.estimatedUnitPriceCents;
     this.expirationStatus = params.expirationStatus;
     this.forecast = params.forecast;
     this.forecastRow = params.forecastRow;
@@ -168,6 +168,7 @@ class StockEntity {
     this.minQuantity = params.minQuantity;
     this.nearestExpiration = params.nearestExpiration;
     this.needsRestock = params.needsRestock;
+    this.nextLot = params.nextLot;
     this.notes = params.notes;
     this.openedShelfLifeDays = params.openedShelfLifeDays;
     this.owner = params.owner;

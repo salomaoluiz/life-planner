@@ -2,8 +2,20 @@ import { USER_ID } from "./user";
 
 // Spec 116: the detail of one stock item (with one lot) the movement modal reads.
 const stockDetail = {
-  barcode: null,
-  brand: null,
+  // Spec 133: one default brand, every lot belongs to it.
+  brands: [
+    {
+      archived: false,
+      barcodes: [],
+      description: null,
+      estimatedUnitPriceCents: null,
+      id: "brand-1",
+      isDefault: true,
+      name: "Sem marca",
+      notes: null,
+      quantity: 2,
+    },
+  ],
   category: null,
   categoryId: null,
   createdAt: "2026-11-01T12:00:00.000Z",
@@ -16,6 +28,7 @@ const stockDetail = {
   locationId: null,
   lots: [
     {
+      brandId: "brand-1",
       effectiveExpiration: "2027-03-01",
       expirationDate: "2027-03-01",
       expirationStatus: "OK",
@@ -28,6 +41,7 @@ const stockDetail = {
   minQuantity: null,
   nearestExpiration: "2027-03-01",
   needsRestock: false,
+  nextLot: null,
   notes: null,
   openedShelfLifeDays: null,
   owner: "USER",

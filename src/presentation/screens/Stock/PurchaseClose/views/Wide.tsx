@@ -8,6 +8,7 @@ import {
   Card,
   CategoryTreeField,
   ChipGroup,
+  RadioGroup,
   Screen,
   StatusBanner,
   Stepper,
@@ -30,7 +31,10 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
 
   function priceRows() {
     const asked = vm.rows.filter(
-      (row) => vm.missingPrices.has(row.id) || vm.unknownWeight.has(row.id),
+      (row) =>
+        vm.missingPrices.has(row.id) ||
+        vm.unknownWeight.has(row.id) ||
+        vm.brandRows.includes(row.id),
     );
 
     return asked.map((row: PurchaseRowEntity) => (
@@ -40,6 +44,20 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
         testID={`${testIds.priceRow}-${row.id}`}
       >
         <Text.BodyStrong value={row.description} />
+        {vm.brandRows.includes(row.id) ? (
+          <RadioGroup
+            accessibilityLabel={t("stock.purchase.brandRequiredRow")}
+            onChange={(brandId) => vm.onBrandChoice(row.id, brandId)}
+            options={vm.brandOptions(row.id).map((option) => ({
+              label: option.defaultName
+                ? t("stock.brands.defaultName")
+                : option.label,
+              value: option.value,
+            }))}
+            testID={`${testIds.brand}-${row.id}`}
+            value={vm.brandChoices[row.id] ?? ""}
+          />
+        ) : null}
         {vm.unknownWeight.has(row.id) ? (
           <TextField
             keyboardType="decimal-pad"
@@ -77,7 +95,9 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
           value={vm.receiptTotalCents}
         />
         <Text.Caption value={t("stock.close.receiptHint")} />
-        {vm.missingPrices.size > 0 || vm.unknownWeight.size > 0 ? (
+        {vm.missingPrices.size > 0 ||
+        vm.unknownWeight.size > 0 ||
+        vm.brandRows.length > 0 ? (
           <Card>{priceRows()}</Card>
         ) : null}
         <Card>
