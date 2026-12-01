@@ -3,6 +3,8 @@ import {
   InvestmentAssetDetail,
   InvestmentConversion,
   InvestmentConversionResult,
+  InvestmentDataSources,
+  InvestmentDataSourceTest,
   InvestmentEventSuggestion,
   InvestmentFixedIncomeAdjustmentResult,
   InvestmentFixedIncomeRedemptionPreview,
@@ -119,6 +121,7 @@ export interface InvestmentDatasource {
   getDashboard(
     params: GetInvestmentsDashboardParams,
   ): Promise<InvestmentsDashboard>;
+  getDataSources(): Promise<InvestmentDataSources>;
   getEventSuggestions(
     params: GetInvestmentEventSuggestionsParams,
   ): Promise<InvestmentEventSuggestion[]>;
@@ -172,6 +175,7 @@ export interface InvestmentDatasource {
   simulateFixedIncome(
     params: SimulateFixedIncomeParams,
   ): Promise<InvestmentFixedIncomeSimulation>;
+  testDataSource(provider: string): Promise<InvestmentDataSourceTest>;
   updateAsset(params: UpdateInvestmentAssetParams): Promise<InvestmentAsset>;
   updateConversion(
     params: UpdateInvestmentConversionParams,

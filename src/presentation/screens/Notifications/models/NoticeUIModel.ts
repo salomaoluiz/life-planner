@@ -16,10 +16,14 @@ export interface NoticeGroup {
 }
 
 export interface NoticeItemRow {
+  count?: number;
   detail: string;
   dueLabel: string;
   key: string;
   label: string;
+  percent?: number;
+  // Spec 132: a data source warning is told from its reason, not from a name.
+  reason?: NotificationItemEntity["snapshot"]["reason"];
   route: string;
   state: NotificationItemState;
   type: NotificationItemEntity["type"];
@@ -143,10 +147,13 @@ function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
     items: notice.items
       .filter((item) => item.state === state)
       .map((item, index) => ({
+        count: item.snapshot.count,
         detail: detailOf(item, languageTag),
         dueLabel: dueLabelOf(item, today, languageTag),
         key: `${notice.id}-${state}-${index}`,
         label: item.snapshot.description,
+        percent: item.snapshot.percent,
+        reason: item.snapshot.reason,
         route: item.route,
         state,
         type: item.type,

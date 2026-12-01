@@ -4,6 +4,8 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface ProgressBarProps {
   accessibilityLabel: string;
+  /** 0..1, clamped: a thin mark on the track (spec 132: the job share of a quota) */
+  markAt?: number;
   /** 0..1, clamped */
   progress: number;
   testID?: string;
@@ -11,6 +13,8 @@ export interface ProgressBarProps {
 }
 
 const HEIGHT = 8;
+const MARK_WIDTH = 2;
+const MARK_OVERFLOW = 4;
 
 function ProgressBar(props: ProgressBarProps) {
   const { colors, radius } = useKitTheme();
@@ -18,6 +22,7 @@ function ProgressBar(props: ProgressBarProps) {
     ? Math.min(1, Math.max(0, props.progress))
     : 0;
   const percent = Math.round(clamped * 100);
+  const clampedMark = Math.min(1, Math.max(0, props.markAt ?? 0));
   const styles = StyleSheet.create({
     fill: {
       backgroundColor:
@@ -26,6 +31,15 @@ function ProgressBar(props: ProgressBarProps) {
       height: HEIGHT,
       width: `${percent}%`,
     },
+    mark: {
+      backgroundColor: colors.textPrimary,
+      height: HEIGHT + MARK_OVERFLOW * 2,
+      left: `${Math.round(clampedMark * 100)}%`,
+      position: "absolute",
+      top: -MARK_OVERFLOW,
+      width: MARK_WIDTH,
+    },
+    root: { position: "relative" },
     track: {
       backgroundColor: colors.surfaceRaised,
       borderRadius: radius.full,
@@ -39,13 +53,21 @@ function ProgressBar(props: ProgressBarProps) {
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="progressbar"
       accessibilityValue={{ max: 100, min: 0, now: percent }}
-      style={styles.track}
+      style={styles.root}
       testID={props.testID}
     >
-      <View
-        style={styles.fill}
-        testID={props.testID && `${props.testID}-fill`}
-      />
+      <View style={styles.track}>
+        <View
+          style={styles.fill}
+          testID={props.testID && `${props.testID}-fill`}
+        />
+      </View>
+      {props.markAt === undefined ? null : (
+        <View
+          style={styles.mark}
+          testID={props.testID && `${props.testID}-mark`}
+        />
+      )}
     </View>
   );
 }

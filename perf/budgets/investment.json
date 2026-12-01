@@ -17,6 +17,15 @@
   "investment.conversion.render.mount": {
     "maxCommits": 3
   },
+  "investment.dataSources.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/investments/data-sources.tsx"
+  },
+  "investment.dataSources.render.mount": {
+    "maxCommits": 4
+  },
   "investment.detail.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,

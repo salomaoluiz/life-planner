@@ -26,6 +26,13 @@ import {
   InvestmentConversionResult,
   InvestmentDashboardBucket,
   InvestmentDashboardValueKind,
+  InvestmentDataKind,
+  InvestmentDataKindId,
+  InvestmentDataProvider,
+  InvestmentDataProviderId,
+  InvestmentDataProviderStatus,
+  InvestmentDataSources,
+  InvestmentDataSourceTest,
   InvestmentEventSuggestion,
   InvestmentFixedIncome,
   InvestmentFixedIncomeAdjustmentResult,
@@ -255,6 +262,52 @@ class InvestmentModel {
         salesCount: Number(summary.salesCount),
         staleQuotes: Number(summary.staleQuotes),
       },
+    };
+  }
+
+  // Spec 132 section 7.
+  static toDataSources(data: Json): InvestmentDataSources {
+    return {
+      kinds: ((data.kinds as Json[]) ?? []).map(
+        (row): InvestmentDataKind => ({
+          chain: ((row.chain as string[]) ?? []) as InvestmentDataProviderId[],
+          kind: row.kind as InvestmentDataKindId,
+          lastAnsweredAt: (row.lastAnsweredAt as null | string) ?? null,
+          lastProvider:
+            (row.lastProvider as InvestmentDataProviderId | null) ?? null,
+          market: row.market as string,
+        }),
+      ),
+      month: (data.month as string) ?? "",
+      providers: ((data.providers as Json[]) ?? []).map(
+        (row): InvestmentDataProvider => ({
+          calls: Number(row.calls ?? 0),
+          jobSharePercent:
+            row.jobSharePercent === null || row.jobSharePercent === undefined
+              ? null
+              : Number(row.jobSharePercent),
+          lastError: (row.lastError as null | string) ?? null,
+          lastErrorAt: (row.lastErrorAt as null | string) ?? null,
+          lastSuccessAt: (row.lastSuccessAt as null | string) ?? null,
+          limit:
+            row.limit === null || row.limit === undefined
+              ? null
+              : Number(row.limit),
+          official: row.official === true,
+          provider: row.provider as InvestmentDataProviderId,
+          serves: ((row.serves as string[]) ?? []) as InvestmentDataKindId[],
+          status: row.status as InvestmentDataProviderStatus,
+        }),
+      ),
+      resetsOn: (data.resetsOn as string) ?? "",
+    };
+  }
+
+  static toDataSourceTest(data: Json): InvestmentDataSourceTest {
+    return {
+      error: (data.error as null | string) ?? null,
+      latencyMs: Number(data.latencyMs ?? 0),
+      ok: data.ok === true,
     };
   }
 
@@ -787,6 +840,7 @@ class InvestmentModel {
       changePercent: (data.changePercent as null | string) ?? null,
       dayHigh: (data.dayHigh as null | string) ?? null,
       dayLow: (data.dayLow as null | string) ?? null,
+      fetchedAt: (data.fetchedAt as string) ?? (data.quotedAt as string),
       market: data.market as InvestmentQuoteMarket,
       previousClose: (data.previousClose as null | string) ?? null,
       price: data.price as string,

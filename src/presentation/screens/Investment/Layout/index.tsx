@@ -10,6 +10,7 @@ function InvestmentLayout() {
       <Stack.Screen name={"suggestions"} />
       <Stack.Screen name={"history"} />
       <Stack.Screen name={"settings"} />
+      <Stack.Screen name={"data-sources"} />
     </Stack>
   );
 }

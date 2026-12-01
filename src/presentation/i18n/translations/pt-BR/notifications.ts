@@ -42,6 +42,11 @@ const notifications = {
   itemCount_other: "{{count}} itens",
   loadMore: "Carregar mais",
   markAllRead: "Marcar todos como lidos",
+  marketData: {
+    BRAPI_EXHAUSTED: "Cota da Brapi esgotada",
+    BRAPI_RESERVED: "Brapi em {{percent}}% da cota",
+    CLOSE_MISSING: "Cotações de fechamento não atualizadas ({{count}} ativos)",
+  },
   openSettings: "Preferências de avisos",
   permission: {
     blocked: "Notificações bloqueadas. Abrir ajustes do aparelho",
@@ -95,6 +100,7 @@ const notifications = {
   type: {
     FINANCE_BILL_DUE: "Conta a pagar",
     FINANCE_INVOICE_DUE: "Fatura vencendo",
+    MARKET_DATA_SOURCE: "Fontes de dados de mercado",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",
   },

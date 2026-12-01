@@ -42,6 +42,11 @@ const notifications = {
   itemCount_other: "{{count}} items",
   loadMore: "Load more",
   markAllRead: "Mark all as read",
+  marketData: {
+    BRAPI_EXHAUSTED: "brapi quota used up",
+    BRAPI_RESERVED: "brapi at {{percent}}% of its quota",
+    CLOSE_MISSING: "Closing quotes not updated ({{count}} assets)",
+  },
   openSettings: "Notice preferences",
   permission: {
     blocked: "Notifications are blocked. Open device settings",
@@ -94,6 +99,7 @@ const notifications = {
   type: {
     FINANCE_BILL_DUE: "Bill to pay",
     FINANCE_INVOICE_DUE: "Invoice due",
+    MARKET_DATA_SOURCE: "Market data sources",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",
   },

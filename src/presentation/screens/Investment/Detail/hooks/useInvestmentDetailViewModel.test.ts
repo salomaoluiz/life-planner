@@ -705,5 +705,8 @@ describe("conversions (spec 112)", () => {
 
     act(() => result.current.onOpenAsset("asset-to"));
     expect(router.push).toHaveBeenCalledWith("/investments/asset/asset-to");
+
+    act(() => result.current.onOpenDataSources());
+    expect(router.push).toHaveBeenCalledWith("/investments/data-sources");
   });
 });

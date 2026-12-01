@@ -180,6 +180,20 @@ describe("quotes (spec 104)", () => {
     expect(screen.getByTestId(ids.chart)).toBeOnTheScreen();
   });
 
+  it("SHOULD show where the quote came from AND link to the Data sources (spec 132 FR 20)", () => {
+    const { vm } = setup({ asset: usd() });
+
+    expect(
+      screen.getByText(
+        /investment\.dataSources\.quoteSource.*"provider":"investment\.dataSources\.provider\.FINNHUB"/,
+      ),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(ids.dataSourcesLink));
+
+    expect(vm.onOpenDataSources).toHaveBeenCalledTimes(1);
+  });
+
   it("SHOULD refresh quotes WHEN the button is pressed AND show the countdown", () => {
     const { vm } = setup({
       asset: usd(),

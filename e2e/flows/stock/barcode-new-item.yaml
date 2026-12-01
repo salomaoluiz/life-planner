@@ -6,7 +6,7 @@ tags:
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
-# Spec 121: a code nobody has opens the new item form with the code filled and the suggestion step (the API runs
+# Spec 121: a code nobody has (an in-store EAN-13 prefix, never listed by product databases; spec 132 run) opens the new item form with the code filled and the suggestion step (the API runs
 # without a provider key in E2E, so the form just arrives with the code and can be saved).
 - launchApp:
     clearState: true
@@ -25,7 +25,7 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "stock.barcode.code-input"
-- inputText: "4006381333931"
+- inputText: "2999999900119"
 - pressKey: Enter
 - extendedWaitUntil:
     visible:

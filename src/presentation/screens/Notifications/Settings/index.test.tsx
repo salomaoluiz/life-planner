@@ -21,6 +21,7 @@ const base = {
     types: {
       FINANCE_BILL_DUE: true,
       FINANCE_INVOICE_DUE: false,
+      MARKET_DATA_SOURCE: true,
       STOCK_EXPIRING: true,
       STOCK_OPENED_EXPIRING: true,
     },
@@ -71,6 +72,7 @@ it("SHOULD render the four types AND the screen", () => {
     "STOCK_OPENED_EXPIRING",
     "FINANCE_BILL_DUE",
     "FINANCE_INVOICE_DUE",
+    "MARKET_DATA_SOURCE",
   ].forEach((type) =>
     expect(screen.getByTestId(`${ids.typeSwitch}-${type}`)).toBeOnTheScreen(),
   );

@@ -17,6 +17,7 @@ import { formatDecimal, parseDecimal, ZERO } from "@utils/decimal";
 
 import conversionApi from "./conversionApi";
 import dashboardApi from "./dashboardApi";
+import dataSourceApi from "./dataSourceApi";
 import eventApi, { eventFieldsBody } from "./eventApi";
 import fixedIncomeApi from "./fixedIncomeApi";
 import incomeApi from "./incomeApi";
@@ -317,6 +318,7 @@ const investmentApi: InvestmentDatasource = {
   ...incomeApi,
   ...incomeSeriesApi,
   ...dashboardApi,
+  ...dataSourceApi,
   ...marketIndexApi,
   ...summaryApi,
   createAsset,

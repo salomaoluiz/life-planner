@@ -519,6 +519,7 @@ function useInvestmentDetailViewModel() {
     onMenuOpen: () => setMenuOpen(true),
     onOpenAsset: (assetId: string) =>
       router.push(`/investments/asset/${assetId}` as never),
+    onOpenDataSources: () => router.push("/investments/data-sources" as never),
     onOperationPress: openOperation,
     onQuotesRefresh: quoteRefresh.onRefresh,
     onRangeChange: setRange,

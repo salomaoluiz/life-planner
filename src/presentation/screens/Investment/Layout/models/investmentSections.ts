@@ -1,6 +1,11 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 
-export type InvestmentSection = "assets" | "history" | "overview" | "settings";
+export type InvestmentSection =
+  | "assets"
+  | "dataSources"
+  | "history"
+  | "overview"
+  | "settings";
 
 export interface InvestmentSectionItem {
   icon: string;
@@ -41,9 +46,16 @@ export const INVESTMENT_SECTIONS: readonly InvestmentSectionItem[] = [
     section: "settings",
     testID: "navigation-rail-investment-settings",
   },
+  {
+    icon: "database-sync-outline",
+    labelKey: "investment.sections.dataSources",
+    path: "/investments/data-sources",
+    section: "dataSources",
+    testID: "navigation-rail-investment-dataSources",
+  },
 ];
 
-// Spec 113: Settings is a section of its own; the asset detail and the suggestions inbox belong to Assets.
+// Spec 113: Settings is a section of its own; spec 132: so is Data sources; the asset detail and the suggestions inbox belong to Assets.
 export function getInvestmentSection(pathname: string): InvestmentSection {
   const normalized = pathname.replace(/\/+$/, "");
 
@@ -55,6 +67,9 @@ export function getInvestmentSection(pathname: string): InvestmentSection {
   }
   if (normalized.endsWith("/investments/settings")) {
     return "settings";
+  }
+  if (normalized.endsWith("/investments/data-sources")) {
+    return "dataSources";
   }
 
   return normalized === "/investments" || normalized.startsWith("/investments/")

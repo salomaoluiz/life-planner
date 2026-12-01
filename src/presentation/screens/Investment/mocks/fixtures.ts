@@ -393,6 +393,7 @@ function makeQuote(overrides: Partial<InvestmentQuote> = {}): InvestmentQuote {
     changePercent: "1.24",
     dayHigh: "232.1",
     dayLow: "228.9",
+    fetchedAt: "2026-11-04T16:05:00.000Z",
     market: InvestmentQuoteMarket.US,
     previousClose: "228.57",
     price: "231.4",

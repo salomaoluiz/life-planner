@@ -20,7 +20,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 
 import NotificationPermissionCard from "../containers/NotificationPermissionCard";
 import { NotificationsVM } from "../hooks";
-import { NoticeRow } from "../models/NoticeUIModel";
+import { NoticeItemRow, NoticeRow } from "../models/NoticeUIModel";
 import useStyles from "../styles";
 import notificationsTestIds from "../testIds";
 
@@ -33,6 +33,16 @@ const GROUP_KEYS = {
 function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
   const { styles, theme } = useStyles();
   const { t } = useTranslation();
+
+  // Spec 132: a data source warning reads from its reason; every other item keeps its stored name.
+  function itemLabel(item: NoticeItemRow): string {
+    return item.reason
+      ? t(`notifications.marketData.${item.reason}`, {
+          count: item.count,
+          percent: item.percent,
+        })
+      : item.label;
+  }
 
   function renderRow(row: NoticeRow) {
     const open = vm.selectedId === row.id;
@@ -71,7 +81,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
                   <Button.Ghost
                     inline
                     key={item.key}
-                    label={`${item.label}${item.detail ? ` · ${item.detail}` : ""}${item.dueLabel ? ` · ${item.dueLabel}` : ""}`}
+                    label={`${itemLabel(item)}${item.detail ? ` · ${item.detail}` : ""}${item.dueLabel ? ` · ${item.dueLabel}` : ""}`}
                     onPress={() => vm.onItemPress(item.route)}
                   />
                 ))}

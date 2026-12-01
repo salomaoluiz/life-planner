@@ -173,6 +173,66 @@ export type InvestmentDashboardValueKind =
   | "MANUAL"
   | "QUOTE";
 
+export interface InvestmentDataKind {
+  chain: InvestmentDataProviderId[];
+  kind: InvestmentDataKindId;
+  lastAnsweredAt: null | string;
+  lastProvider: InvestmentDataProviderId | null;
+  market: string;
+}
+
+export type InvestmentDataKindId =
+  | "CORPORATE"
+  | "FX"
+  | "INCOME"
+  | "QUOTE_CLOSE"
+  | "QUOTE_INTRADAY"
+  | "SEARCH"
+  | "VALIDATION";
+
+export interface InvestmentDataProvider {
+  calls: number;
+  jobSharePercent: null | number;
+  lastError: null | string;
+  lastErrorAt: null | string;
+  lastSuccessAt: null | string;
+  limit: null | number;
+  official: boolean;
+  provider: InvestmentDataProviderId;
+  serves: InvestmentDataKindId[];
+  status: InvestmentDataProviderStatus;
+}
+
+// Spec 132 section 7: where the market data comes from. No tokens, URLs, owners or asset ids.
+export type InvestmentDataProviderId =
+  | "AWESOMEAPI"
+  | "B3"
+  | "BRAPI"
+  | "FINNHUB"
+  | "PTAX"
+  | "YAHOO";
+
+export type InvestmentDataProviderStatus =
+  | "ACTIVE"
+  | "DISABLED"
+  | "EXHAUSTED"
+  | "FAILING"
+  | "RESERVED"
+  | "STANDBY";
+
+export interface InvestmentDataSources {
+  kinds: InvestmentDataKind[];
+  month: string;
+  providers: InvestmentDataProvider[];
+  resetsOn: string;
+}
+
+export interface InvestmentDataSourceTest {
+  error: null | string;
+  latencyMs: number;
+  ok: boolean;
+}
+
 // Money is integer cents in the asset currency; quantities and unit prices are decimal strings (up to 8 places).
 // Spec 108: an announced event suggested for an asset. Ratios and percent are decimal strings, `date` is the data-com.
 export interface InvestmentEventSuggestion {
@@ -345,7 +405,6 @@ export interface InvestmentIncomeLink {
   assetId: string;
   incomeId: string;
 }
-
 export interface InvestmentIncomePage {
   items: InvestmentIncome[];
   nextCursor: null | string;
@@ -412,6 +471,7 @@ export interface InvestmentIncomeSummary {
 }
 
 export type InvestmentMarketIndex = "CDI" | "IPCA" | "SELIC";
+
 export interface InvestmentMarketIndexCdi {
   annual: null | string;
   daily: null | string;
@@ -609,6 +669,8 @@ export interface InvestmentQuote {
   changePercent: null | string;
   dayHigh: null | string;
   dayLow: null | string;
+  // Spec 132 FR 20: when the stored quote was fetched (with `source`: where it came from).
+  fetchedAt: string;
   market: InvestmentQuoteMarket;
   previousClose: null | string;
   price: string;

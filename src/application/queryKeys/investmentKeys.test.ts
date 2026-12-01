@@ -24,4 +24,5 @@ it("SHOULD key the market indexes and the history of one index by period", () =>
     "2025-11-12",
     "2026-11-12",
   ]);
+  expect(investmentKeys.dataSources()).toEqual(["investment", "data-sources"]);
 });

@@ -3,6 +3,18 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [4.7.0] - 2026-12-01
+
+### Added
+
+- Investments has a "Fontes de dados" section: one card per market data source with its status, monthly quota (brapi) and last success or error, a "Testar agora" button and the order of the sources for each kind of data (spec 132).
+- The asset detail shows where the price came from ("Fonte: Yahoo · 13:05") with a link to the new section (spec 132).
+- Notification settings have a switch for data source warnings (brapi quota almost used up or used up, closing quotes not updated) (spec 132).
+
+### Changed
+
+- The asset detail no longer says quotes update every hour: B3 quotes refresh at 11:05, 13:05, 15:05 and 18:30 (spec 132).
+
 ## [4.6.0] - 2026-11-30
 
 ### Added
