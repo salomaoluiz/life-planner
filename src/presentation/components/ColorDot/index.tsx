@@ -6,6 +6,8 @@ export interface ColorDotProps {
   accessibilityLabel?: string;
   /** A data colour (the class of an asset in the investments charts), not a theme token */
   color: string;
+  /** `circle` for a state that must differ from a square in shape, not only in colour (spec 131) */
+  shape?: "circle" | "square";
   size?: number;
   testID?: string;
 }
@@ -19,7 +21,7 @@ function ColorDot(props: ColorDotProps) {
   const styles = StyleSheet.create({
     root: {
       backgroundColor: props.color,
-      borderRadius: radius.sm / 2.5,
+      borderRadius: props.shape === "circle" ? size / 2 : radius.sm / 2.5,
       flexShrink: 0,
       height: size,
       width: size,

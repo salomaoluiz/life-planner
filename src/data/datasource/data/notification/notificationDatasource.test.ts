@@ -123,3 +123,19 @@ it("SHOULD mark notices read, all of them AND send the test push", async () => {
     deviceId: "d-1",
   });
 });
+
+it("SHOULD post the confirmations of the service worker to the public ack route (spec 131)", async () => {
+  const acks = [
+    {
+      ackToken: "t",
+      deliveryId: "d-1",
+      receivedAt: "2026-11-30T11:00:00.000Z",
+    },
+  ];
+
+  await datasource.confirmDeliveries({ acks });
+
+  expect(api.post).toHaveBeenCalledWith("/v1/notifications/deliveries/ack", {
+    acks,
+  });
+});

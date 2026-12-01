@@ -20,11 +20,15 @@ const NOTIFICATION_TYPES: NotificationType[] = [
 
 interface NotificationDeviceEntity {
   enabled: boolean;
+  // Spec 131: what the confirmations say about a Web Push device (absent for native devices).
+  hasDeliveries?: boolean;
   id: string;
+  lastDeliveredAt?: null | string;
   lastSeenAt: string;
   name: string;
   platform: DevicePlatform;
   provider: PushProvider;
+  unconfirmedSince?: null | string;
 }
 
 interface NotificationEntity {
@@ -96,6 +100,13 @@ interface NotificationSummaryPreview {
   hasItems: boolean;
 }
 
+// Spec 131: a delivery the service worker could not confirm in time; the app sends it.
+interface PendingDeliveryAck {
+  ackToken: string;
+  deliveryId: string;
+  receivedAt: string;
+}
+
 interface RegisterNotificationDeviceInput {
   locale: NotificationLocale;
   name: string;
@@ -123,6 +134,7 @@ export type {
   NotificationSnapshot,
   NotificationSummaryPreview,
   NotificationType,
+  PendingDeliveryAck,
   PushProvider,
   RegisterNotificationDeviceInput,
 };

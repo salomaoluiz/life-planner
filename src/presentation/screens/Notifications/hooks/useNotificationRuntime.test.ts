@@ -15,6 +15,9 @@ jest.mock("@infrastructure/fetcher", () => ({
 }));
 jest.mock("@application/useCases", () => ({
   useCases: {
+    confirmNotificationDeliveriesUseCase: {
+      execute: jest.fn().mockResolvedValue(undefined),
+    },
     markNotificationDeviceSeenUseCase: {
       execute: jest.fn().mockResolvedValue(undefined),
     },
@@ -46,7 +49,7 @@ it("SHOULD report the device time zone and locale on start", async () => {
   );
 });
 
-it("SHOULD report at most once an hour AND skip a device that was never registered", async () => {
+it("SHOULD report at most every 5 minutes AND skip a device that was never registered", async () => {
   const { rerender } = renderHook(() => useNotificationRuntime());
   await waitFor(() =>
     expect(
@@ -134,4 +137,61 @@ it("SHOULD refresh on a foreground push AND on returning to the app, AND stop li
   expect(remove).toHaveBeenCalledTimes(1);
   expect(offTap).toHaveBeenCalledTimes(1);
   expect(offReceive).toHaveBeenCalledTimes(1);
+});
+
+describe("pending confirmations (spec 131)", () => {
+  const acks = [
+    { ackToken: "t1", deliveryId: "d-1", receivedAt: "2026-11-30T11:00:00Z" },
+    { ackToken: "t2", deliveryId: "d-2", receivedAt: "2026-11-30T11:01:00Z" },
+  ];
+
+  it("SHOULD tell the worker the API address, send the stored confirmations AND clear the ones sent", async () => {
+    client.getPendingAcks.mockResolvedValue(acks);
+
+    renderHook(() => useNotificationRuntime());
+
+    await waitFor(() =>
+      expect(client.clearPendingAcks).toHaveBeenCalledWith(["d-1", "d-2"]),
+    );
+    expect(client.saveApiUrl).toHaveBeenCalled();
+    expect(
+      useCases.confirmNotificationDeliveriesUseCase.execute,
+    ).toHaveBeenCalledWith({ acks });
+  });
+
+  it("SHOULD not call the API WHEN there is nothing stored", async () => {
+    client.getPendingAcks.mockResolvedValue([]);
+
+    renderHook(() => useNotificationRuntime());
+
+    await waitFor(() => expect(client.getPendingAcks).toHaveBeenCalled());
+    expect(
+      useCases.confirmNotificationDeliveriesUseCase.execute,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD keep them stored WHEN the API cannot be reached AND try again on the next foreground", async () => {
+    client.getPendingAcks.mockResolvedValue(acks);
+    jest
+      .mocked(useCases.confirmNotificationDeliveriesUseCase.execute)
+      .mockRejectedValueOnce(new Error("offline"));
+    const add = jest
+      .spyOn(AppState, "addEventListener")
+      .mockReturnValue({ remove: jest.fn() } as never);
+
+    renderHook(() => useNotificationRuntime());
+
+    await waitFor(() =>
+      expect(
+        useCases.confirmNotificationDeliveriesUseCase.execute,
+      ).toHaveBeenCalledTimes(1),
+    );
+    expect(client.clearPendingAcks).not.toHaveBeenCalled();
+
+    (add.mock.calls[0][1] as (state: string) => void)("active");
+
+    await waitFor(() =>
+      expect(client.clearPendingAcks).toHaveBeenCalledWith(["d-1", "d-2"]),
+    );
+  });
 });

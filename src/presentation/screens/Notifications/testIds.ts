@@ -17,9 +17,18 @@ const notificationsTestIds = {
   settingsButton: "notifications.settings-button",
 };
 
+// Spec 131: the "Resumo de hoje" card of the Home.
+export const todaySummaryTestIds = {
+  card: "home.todaySummary.card",
+  dismiss: "home.todaySummary.dismiss",
+  open: "home.todaySummary.open",
+};
+
 export const notificationSettingsTestIds = {
+  delivery: "notifications.settings.delivery",
   device: "notifications.settings.device",
   deviceRemove: "notifications.settings.device-remove",
+  deviceStatus: "notifications.devices",
   deviceSwitch: "notifications.settings.device-switch",
   enableHere: "notifications.settings.enable-here",
   family: "notifications.settings.family",

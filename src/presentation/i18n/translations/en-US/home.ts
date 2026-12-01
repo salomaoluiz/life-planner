@@ -95,6 +95,16 @@ const home = {
     subtitle: "{{quantity}} {{unit}} · {{ownerName}}",
     title: "Stock",
   },
+  todaySummary: {
+    dismiss: "Dismiss",
+    dismissA11y: "Dismiss today's summary",
+    label: "Today's summary · {{time}}",
+    more_one: "and {{count}} more item",
+    more_other: "and {{count}} more items",
+    open: "See summary",
+    unread:
+      "You haven't opened this notice yet. It stays here until you read it.",
+  },
   upcoming: {
     emptyMessage: "Nothing overdue or due in the next 7 days.",
     emptyTitle: "All set",

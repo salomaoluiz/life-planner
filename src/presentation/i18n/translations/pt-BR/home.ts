@@ -95,6 +95,15 @@ const home = {
     subtitle: "{{quantity}} {{unit}} · {{ownerName}}",
     title: "Estoque",
   },
+  todaySummary: {
+    dismiss: "Dispensar",
+    dismissA11y: "Dispensar o resumo de hoje",
+    label: "Resumo de hoje · {{time}}",
+    more_one: "e mais {{count}} item",
+    more_other: "e mais {{count}} itens",
+    open: "Ver resumo",
+    unread: "Você ainda não abriu este aviso. Ele fica aqui até ser lido.",
+  },
   upcoming: {
     emptyMessage: "Nada vencido nem a pagar ou receber nos próximos 7 dias.",
     emptyTitle: "Tudo em dia",

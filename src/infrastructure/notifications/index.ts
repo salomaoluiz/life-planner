@@ -42,10 +42,16 @@ const notificationsClient: NotificationsClient = {
   async clearDeviceId() {
     await SecureStore.deleteItemAsync(DEVICE_ID_KEY);
   },
+  async clearPendingAcks() {
+    // Native pushes are not confirmed (spec 131).
+  },
   async getDeviceId() {
     return SecureStore.getItemAsync(DEVICE_ID_KEY);
   },
   getLocale: resolveLocale,
+  async getPendingAcks() {
+    return [];
+  },
   async getPermission() {
     const { status } = await Notifications.getPermissionsAsync();
 
@@ -103,6 +109,9 @@ const notificationsClient: NotificationsClient = {
     const { status } = await Notifications.requestPermissionsAsync();
 
     return toPermission(status);
+  },
+  async saveApiUrl() {
+    // Only the web service worker needs the address (spec 131).
   },
   async setDeviceId(id) {
     await SecureStore.setItemAsync(DEVICE_ID_KEY, id);

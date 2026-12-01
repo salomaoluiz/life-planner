@@ -18,6 +18,9 @@ function query(params: Record<string, string | undefined>): string {
 
 // Spec 124 section 7. Tokens and keys only travel in the register call and are never logged or returned.
 export const notificationApi: NotificationDatasource = {
+  async confirmDeliveries({ acks }) {
+    await api.post(`${BASE}/deliveries/ack`, { acks });
+  },
   async deleteDevice({ id }) {
     await api.delete(`${BASE}/devices/${id}`);
   },

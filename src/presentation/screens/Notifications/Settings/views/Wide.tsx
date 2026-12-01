@@ -19,6 +19,7 @@ import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { notificationSettingsTestIds } from "@screens/Notifications/testIds";
 
+import DeviceDeliveryStatus from "../components/DeviceDeliveryStatus";
 import { NotificationSettingsVM } from "../hooks";
 import useStyles from "../styles";
 
@@ -180,6 +181,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
                   tone="secondary"
                   value={t(`notifications.settings.platform.${item.platform}`)}
                 />
+                <DeviceDeliveryStatus device={item} />
                 {item.id === vm.device.deviceId ? (
                   <Badge
                     label={t("notifications.settings.thisDevice")}
@@ -233,6 +235,27 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
     );
   }
 
+  // Spec 131 FR 15: the rules of the resends and what the two states mean (a compact note on mobile).
+  function renderDelivery() {
+    return (
+      <Card padding="lg" testID={notificationSettingsTestIds.delivery}>
+        <View style={styles.section}>
+          <Text.BodyStrong value={t("notifications.delivery.title")} />
+          <Text.Body value={t("notifications.delivery.rule1")} />
+          <Text.Body value={t("notifications.delivery.rule2")} />
+          <Text.Caption
+            tone="income"
+            value={t("notifications.delivery.legendConfirmed")}
+          />
+          <Text.Caption
+            tone="warning"
+            value={t("notifications.delivery.legendUnconfirmed")}
+          />
+        </View>
+      </Card>
+    );
+  }
+
   return (
     <Screen maxWidth={1100} scroll testID={notificationSettingsTestIds.screen}>
       <ScreenHeader title={t("notifications.settings.title")} />
@@ -249,6 +272,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
         <View style={styles.column}>
           {renderWhen()}
           {renderDevices()}
+          {renderDelivery()}
         </View>
       </View>
     </Screen>

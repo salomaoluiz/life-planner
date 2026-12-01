@@ -184,6 +184,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     signUpWithEmail: jest.fn(),
   },
   notificationDatasource: {
+    confirmDeliveries: jest.fn(),
     deleteDevice: jest.fn(),
     getDevices: jest.fn(),
     getNotifications: jest.fn(),

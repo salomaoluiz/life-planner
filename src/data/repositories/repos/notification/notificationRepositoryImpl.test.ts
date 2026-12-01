@@ -3,6 +3,7 @@ import { Datasources } from "@data/datasource";
 import notificationRepositoryImpl from "./notificationRepositoryImpl";
 
 const methods = [
+  "confirmDeliveries",
   "deleteDevice",
   "getDevices",
   "getNotifications",

@@ -37,3 +37,23 @@ it("SHOULD be taller than the default WHEN a size is given", () => {
     ),
   ).toMatchObject({ height: 14, width: 14 });
 });
+
+it("SHOULD be a circle WHEN shape is circle (spec 131) AND stay a rounded square otherwise", () => {
+  render(
+    <>
+      <ColorDot color="#1F8A4C" shape="circle" size={12} testID="circle" />
+      <ColorDot color="#C2570C" size={12} testID="square" />
+    </>,
+  );
+
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("circle", { includeHiddenElements: true }).props.style,
+    ).borderRadius,
+  ).toBe(6);
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("square", { includeHiddenElements: true }).props.style,
+    ).borderRadius,
+  ).toBeLessThan(6);
+});

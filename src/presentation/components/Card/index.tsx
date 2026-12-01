@@ -4,6 +4,8 @@ import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface CardProps {
+  /** Accent border, for a card that asks for attention without being an alert (spec 131) */
+  accent?: boolean;
   accessibilityLabel?: string;
   children: React.ReactNode;
   /** Legacy, kept until spec 014: compose with Section/ListItem instead */
@@ -18,13 +20,24 @@ export interface CardProps {
   variant?: "dashed" | "default" | "raised";
 }
 
+function borderColorOf(
+  props: CardProps,
+  colors: { accent: string; border: string },
+) {
+  if (props.variant === "raised") {
+    return "transparent";
+  }
+
+  return props.accent ? colors.accent : colors.border;
+}
+
 function Card(props: CardProps) {
   const { colors, radius, spacing } = useKitTheme();
   const styles = StyleSheet.create({
     root: {
       backgroundColor:
         props.variant === "raised" ? colors.surfaceRaised : colors.surface,
-      borderColor: props.variant === "raised" ? "transparent" : colors.border,
+      borderColor: borderColorOf(props, colors),
       borderRadius: radius.lg,
       borderStyle: props.variant === "dashed" ? "dashed" : "solid",
       borderWidth: 1,

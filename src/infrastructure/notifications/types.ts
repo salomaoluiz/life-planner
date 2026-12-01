@@ -1,6 +1,7 @@
 import {
   DevicePlatform,
   NotificationLocale,
+  PendingDeliveryAck,
   PushProvider,
 } from "@domain/entities/notification/NotificationEntity";
 
@@ -8,8 +9,12 @@ import {
 // (golden rule 2). The permission is never asked for here on its own: the card in the app calls `requestPermission`.
 export interface NotificationsClient {
   clearDeviceId(): Promise<void>;
+  // Spec 131: drops the confirmations that were sent (web only).
+  clearPendingAcks(ids: string[]): Promise<void>;
   getDeviceId(): Promise<null | string>;
   getLocale(): NotificationLocale;
+  // Spec 131: confirmations the service worker could not send (web only; native has none).
+  getPendingAcks(): Promise<PendingDeliveryAck[]>;
   getPermission(): Promise<PushPermission>;
   // A token or subscription for this device; `null` when it cannot be created. `vapidKey` is only read on the web.
   getRegistration(vapidKey?: string): Promise<null | PushRegistration>;
@@ -20,6 +25,8 @@ export interface NotificationsClient {
   onTap(handler: (data: PushTapData) => void): () => void;
   openSystemSettings(): Promise<void>;
   requestPermission(): Promise<PushPermission>;
+  // Spec 131: tells the service worker which API to confirm to (web only).
+  saveApiUrl(): Promise<void>;
   setDeviceId(id: string): Promise<void>;
 }
 
