@@ -8,7 +8,11 @@ import { useCases } from "@application/useCases";
 import { StockBarcodeInvalid } from "@domain/entities/errors";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { vibrateOnScan } from "@infrastructure/barcodeScanner";
-import { invalidateFetcherData, useMutation } from "@infrastructure/fetcher";
+import {
+  invalidateFetcherData,
+  useMutation,
+  useQuery,
+} from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import { dto } from "@screens/Stock/models/stockUi.fixtures";
 
@@ -21,6 +25,16 @@ const mockQuick = {
   settled: undefined as (() => Promise<unknown> | void) | undefined,
 };
 
+const mockWriter = {
+  removeRow: jest.fn(),
+  saveRow: jest.fn(),
+  write: jest.fn(),
+};
+
+jest.mock("@screens/Stock/hooks/usePurchaseRowWriter", () => ({
+  __esModule: true,
+  default: () => mockWriter,
+}));
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
   useLocalSearchParams: jest.fn(),
@@ -122,7 +136,10 @@ function withResult(
   return hook;
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(useQuery).mockReturnValue({ data: undefined } as never);
+});
 
 describe("search", () => {
   it("SHOULD look up the cleaned typed code", () => {
@@ -342,28 +359,110 @@ describe("shopping mode (spec 121 FR 25)", () => {
     expect(mutation.mutate).not.toHaveBeenCalled();
   });
 
-  it("SHOULD show the row that was added, marked as suggested WHEN it did not come from an item", () => {
-    const byCode = byCodeFixture.reset().build();
-    const { rerender, result } = setup(
-      { purchaseId: "purchase-1" },
-      undefined,
-      byCode,
-    );
+  describe("the sheet (spec 136)", () => {
+    function rowOf(extra = {}) {
+      return {
+        checkedAt: "2026-12-02T10:00:00.000Z",
+        description: "Café",
+        id: "row-1",
+        quantity: 1,
+        state: "IN_CART",
+        unit: "unit",
+        unknownPrice: false,
+        ...extra,
+      };
+    }
 
-    jest.mocked(useMutation).mockImplementation(((props: {
-      cacheKey: string[];
-    }) =>
-      props.cacheKey[0] === "by_code"
-        ? {
-            ...byCode,
-            data: { row: { description: "Café" }, source: "OPEN_FOOD_FACTS" },
-            status: "success",
-          }
-        : mutationFixture.reset().build()) as never);
-    rerender({});
+    function answered(data: object) {
+      const byCode = byCodeFixture.reset().build();
+      const hook = setup({ purchaseId: "purchase-1" }, undefined, byCode);
 
-    expect(result.current.added).toEqual({ name: "Café", suggested: true });
-    expect(invalidateFetcherData).toHaveBeenCalledWith(["purchase"]);
+      jest
+        .mocked(useMutation)
+        .mockImplementation(((props: { cacheKey: string[] }) =>
+          props.cacheKey[0] === "by_code"
+            ? { ...byCode, data, status: "success" }
+            : mutationFixture.reset().build()) as never);
+      hook.rerender({});
+
+      return hook;
+    }
+
+    it("SHOULD open the sheet of the row AND pause the camera WHEN a scan answers", () => {
+      const { result } = answered({
+        rescanned: false,
+        row: rowOf(),
+        source: "OPEN_FOOD_FACTS",
+      });
+
+      expect(result.current.shoppingSheet?.sheet.rowId).toBe("row-1");
+      expect(result.current.paused).toBe(true);
+      expect(invalidateFetcherData).toHaveBeenCalledWith(["purchase"]);
+    });
+
+    it("SHOULD save the typed fields AND resume the camera", async () => {
+      const { result } = answered({
+        rescanned: false,
+        row: rowOf(),
+        source: "OPEN_FOOD_FACTS",
+      });
+
+      act(() => result.current.onShoppingSheetChange({ priceCents: 489 }));
+      await act(async () => result.current.onShoppingSheetSave());
+
+      expect(mockWriter.saveRow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Café",
+          rowId: "row-1",
+          state: "IN_CART",
+          unitPriceCents: 489,
+        }),
+      );
+      expect(result.current.shoppingSheet).toBeUndefined();
+      expect(result.current.paused).toBe(false);
+    });
+
+    it("SHOULD keep the original name WHEN the typed name is blank", async () => {
+      const { result } = answered({
+        rescanned: false,
+        row: rowOf({ description: "Produto 789" }),
+        source: "NONE",
+      });
+
+      act(() => result.current.onShoppingSheetChange({ description: "  " }));
+      await act(async () => result.current.onShoppingSheetSave());
+
+      expect(mockWriter.saveRow).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "Produto 789" }),
+      );
+    });
+
+    it("SHOULD write nothing WHEN the sheet is closed AND resume the camera", () => {
+      const { result } = answered({
+        rescanned: false,
+        row: rowOf(),
+        source: "ITEM",
+      });
+
+      act(() => result.current.onShoppingSheetClose());
+
+      expect(mockWriter.saveRow).not.toHaveBeenCalled();
+      expect(mockWriter.removeRow).not.toHaveBeenCalled();
+      expect(result.current.paused).toBe(false);
+    });
+
+    it("SHOULD remove the whole row WHEN removing after a re-scan", async () => {
+      const { result } = answered({
+        rescanned: true,
+        row: rowOf({ quantity: 3 }),
+        source: "ITEM",
+      });
+
+      await act(async () => result.current.onShoppingSheetRemove());
+
+      expect(mockWriter.removeRow).toHaveBeenCalledWith("row-1", "Café");
+      expect(result.current.shoppingSheet).toBeUndefined();
+    });
   });
 
   it("SHOULD say it failed WHEN the API refuses", () => {

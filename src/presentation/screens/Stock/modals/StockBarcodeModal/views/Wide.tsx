@@ -1,10 +1,17 @@
-import { AdaptiveViewProps, BottomSheet, FormColumns } from "@components";
+import {
+  AdaptiveViewProps,
+  BottomSheet,
+  Button,
+  FormColumns,
+} from "@components";
 import { useTranslation } from "@presentation/i18n";
 import StockQuickOverlays from "@screens/Stock/components/StockQuickOverlays";
 
 import BarcodeResult from "../components/BarcodeResult";
 import ScannerArea from "../components/ScannerArea";
+import { ShoppingSheetColumn } from "../components/ShoppingSheet";
 import { StockBarcodeVM } from "../hooks";
+import stockBarcodeTestIds from "../testIds";
 
 const CAMERA_HEIGHT = 340;
 
@@ -23,8 +30,25 @@ function Wide({ vm }: AdaptiveViewProps<StockBarcodeVM>) {
       visible
     >
       <FormColumns
-        left={<ScannerArea height={CAMERA_HEIGHT} vm={vm} />}
-        right={<BarcodeResult vm={vm} />}
+        left={
+          <>
+            <ScannerArea height={CAMERA_HEIGHT} vm={vm} />
+            {vm.shoppingSheet ? (
+              <Button.Secondary
+                label={t("stock.barcode.closeReader")}
+                onPress={vm.onClose}
+                testID={stockBarcodeTestIds.close}
+              />
+            ) : null}
+          </>
+        }
+        right={
+          vm.shoppingSheet ? (
+            <ShoppingSheetColumn vm={vm} />
+          ) : (
+            <BarcodeResult vm={vm} />
+          )
+        }
       />
       <StockQuickOverlays quick={vm.quick} />
     </BottomSheet>

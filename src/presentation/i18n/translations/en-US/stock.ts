@@ -7,7 +7,6 @@ const stock = {
     restock: "Restock",
   },
   barcode: {
-    added: "Added to the cart: {{name}}",
     cameraUnavailable: "Camera unavailable in this browser",
     close: "Close scanner",
     closeReader: "Close the reader and return to the purchase",
@@ -42,8 +41,8 @@ const stock = {
       sourceItem: "Stock item",
       sourceNone: "Code not registered",
       sourceSuggested: "Name suggested by the code",
+      total: "Total {{total}}",
     },
-    suggested: "Suggested",
     title: "Scan barcode",
     torch: "Flashlight",
     typeCode: "Or type the code",

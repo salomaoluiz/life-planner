@@ -49,25 +49,6 @@ function BarcodeResult({ vm }: Props) {
     );
   }
 
-  function renderAdded() {
-    if (!vm.added) {
-      return null;
-    }
-
-    return (
-      <View
-        accessibilityLiveRegion="polite"
-        style={styles.row}
-        testID={stockBarcodeTestIds.added}
-      >
-        <Text.Body value={t("stock.barcode.added", { name: vm.added.name })} />
-        {vm.added.suggested ? (
-          <Badge label={t("stock.barcode.suggested")} tone="neutral" />
-        ) : null}
-      </View>
-    );
-  }
-
   function renderOwnerPicker() {
     return (
       <View testID={stockBarcodeTestIds.ownerPicker}>
@@ -211,7 +192,6 @@ function BarcodeResult({ vm }: Props) {
         value={vm.typed}
       />
       {renderMessage()}
-      {renderAdded()}
       {renderBody()}
     </View>
   );

@@ -1,6 +1,12 @@
 import { StyleSheet, View } from "react-native";
 
-import { AdaptiveViewProps, Card, Screen, Text } from "@components";
+import {
+  AdaptiveViewProps,
+  BottomSheet,
+  Card,
+  Screen,
+  Text,
+} from "@components";
 import { IconButton } from "@components/Icon";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { useTranslation } from "@presentation/i18n";
@@ -8,6 +14,11 @@ import StockQuickOverlays from "@screens/Stock/components/StockQuickOverlays";
 
 import BarcodeResult from "../components/BarcodeResult";
 import ScannerArea from "../components/ScannerArea";
+import {
+  ShoppingSheetActions,
+  ShoppingSheetForm,
+  useShoppingSheetSubtitle,
+} from "../components/ShoppingSheet";
 import { StockBarcodeVM } from "../hooks";
 import stockBarcodeTestIds from "../testIds";
 
@@ -17,6 +28,7 @@ const CAMERA_HEIGHT = 280;
 function Compact({ vm }: AdaptiveViewProps<StockBarcodeVM>) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
+  const subtitle = useShoppingSheetSubtitle(vm);
   const styles = StyleSheet.create({
     body: { gap: spacing.md },
     header: {
@@ -45,6 +57,18 @@ function Compact({ vm }: AdaptiveViewProps<StockBarcodeVM>) {
         </Card>
       </View>
       <StockQuickOverlays quick={vm.quick} />
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        footer={<ShoppingSheetActions vm={vm} />}
+        onClose={vm.onShoppingSheetClose}
+        size="dialog"
+        subtitle={subtitle}
+        testID={stockBarcodeTestIds.shoppingSheet}
+        title={vm.shoppingSheet?.sheet.description ?? ""}
+        visible={!!vm.shoppingSheet}
+      >
+        <ShoppingSheetForm vm={vm} />
+      </BottomSheet>
     </Screen>
   );
 }
