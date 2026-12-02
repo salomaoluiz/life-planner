@@ -151,3 +151,9 @@ it("SHOULD start at minLines WHEN given and show the counter (spec 059)", () => 
   expect(style.minHeight).toBe(lineHeight * 4 + md);
   expect(screen.getByTestId("field-counter").props.children).toBe("0/1000");
 });
+
+it("SHOULD pass the focus options to the input (spec 136)", () => {
+  setup({ autoFocus: true, selectTextOnFocus: true });
+  expect(input().props.autoFocus).toBe(true);
+  expect(input().props.selectTextOnFocus).toBe(true);
+});

@@ -1,5 +1,4 @@
 const stockBarcodeTestIds = {
-  added: "stock.barcode.added",
   camera: "stock.barcode.camera",
   cameraUnavailable: "stock.barcode.camera-unavailable",
   close: "stock.barcode.close",
@@ -16,6 +15,15 @@ const stockBarcodeTestIds = {
   quantity: "stock.barcode.quantity",
   scanAnother: "stock.barcode.scan-another",
   sheet: "stock.barcode.sheet",
+  sheetExpiration: "stock.barcode.sheet-expiration",
+  sheetName: "stock.barcode.sheet-name",
+  sheetPrice: "stock.barcode.sheet-price",
+  sheetPriceType: "stock.barcode.sheet-price-type",
+  sheetQuantity: "stock.barcode.sheet-quantity",
+  sheetRemove: "stock.barcode.sheet-remove",
+  sheetRescanNotice: "stock.barcode.sheet-rescan-notice",
+  sheetSave: "stock.barcode.sheet-save",
+  shoppingSheet: "stock.barcode.shopping-sheet",
   torch: "stock.barcode.torch",
 } as const;
 

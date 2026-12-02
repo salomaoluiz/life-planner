@@ -11,6 +11,8 @@ export type TextFieldProps = SecureProps & {
   autoCapitalize?: "characters" | "none" | "sentences" | "words";
   autoComplete?: React.ComponentProps<typeof TextInput>["autoComplete"];
   autoCorrect?: boolean;
+  // Spec 136: the field takes focus when it appears (with its text selected when `selectTextOnFocus`).
+  autoFocus?: boolean;
   // Right side of the helper line, e.g. `12/1000` (spec 059).
   counter?: string;
   disabled?: boolean;
@@ -28,6 +30,7 @@ export type TextFieldProps = SecureProps & {
   onSubmitEditing?: () => void;
   placeholder?: string;
   returnKeyType?: "done" | "next";
+  selectTextOnFocus?: boolean;
   testID?: string;
   textContentType?: React.ComponentProps<typeof TextInput>["textContentType"];
   value: string;
@@ -90,6 +93,7 @@ function TextField(props: TextFieldProps) {
           autoCapitalize={props.autoCapitalize}
           autoComplete={props.autoComplete}
           autoCorrect={props.autoCorrect}
+          autoFocus={props.autoFocus}
           editable={!props.disabled}
           keyboardType={props.keyboardType}
           maxLength={props.maxLength}
@@ -104,6 +108,7 @@ function TextField(props: TextFieldProps) {
           ref={props.inputRef}
           returnKeyType={props.returnKeyType}
           secureTextEntry={props.secureTextEntry && hidden}
+          selectTextOnFocus={props.selectTextOnFocus}
           style={styles.input}
           testID={testID}
           textContentType={props.textContentType}

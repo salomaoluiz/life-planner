@@ -101,6 +101,8 @@ export interface PurchaseOtherCartEntity {
 export type PurchasePriceInputs = "LINE" | "UNIT";
 
 export interface PurchaseRowByCodeEntity {
+  // Spec 136: the code was already in the cart and its row took +1.
+  rescanned: boolean;
   row: PurchaseRowEntity;
   // Spec 133 FR 22: for an unknown code, up to 3 items of the owner that could be its generic item.
   similarItems?: { description: string; id: string; unit: string }[];

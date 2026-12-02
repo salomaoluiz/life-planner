@@ -7,6 +7,7 @@ import {
 } from "@application/dto/stock/StockBarcodeDTO";
 import { useCases } from "@application/useCases";
 import { BusinessError, StockBarcodeInvalid } from "@domain/entities/errors";
+import { toCurrencyCode } from "@domain/entities/financial/Currency";
 import {
   cleanBarcode,
   expandUpcE,
@@ -24,13 +25,26 @@ import {
   useScannerPermission,
   vibrateOnScan,
 } from "@infrastructure/barcodeScanner";
-import { invalidateFetcherData, useMutation } from "@infrastructure/fetcher";
+import {
+  invalidateFetcherData,
+  useMutation,
+  useQuery,
+} from "@infrastructure/fetcher";
 import { uuidv4 } from "@infrastructure/uuid";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import usePurchaseRowWriter from "@screens/Stock/hooks/usePurchaseRowWriter";
 import useStockQuickMovement from "@screens/Stock/hooks/useStockQuickMovement";
+import {
+  SheetState,
+  sheetToRowParams,
+} from "@screens/Stock/models/purchaseSheet";
 
 import BarcodeMatchUIModel from "../models/BarcodeMatchUIModel";
+import {
+  scanSheetFromResult,
+  ScanSheetModel,
+} from "../models/ScanSheetUIModel";
 
 export type BarcodeMessage = "failed" | "notRecognized";
 
@@ -48,7 +62,7 @@ function useStockBarcodeViewModel() {
     // A code to look up on open (the form's "Abrir item" and the link of a code to an item).
     code?: string;
     ownerId?: string;
-    // Shopping mode (spec 121 FR 25): the code adds a row to this purchase instead of opening the sheet.
+    // Shopping mode (spec 121 FR 25, 136): the code adds a row to this purchase and opens its "Marcar item" sheet.
     purchaseId?: string;
   }>();
   const scanner = useScannerPermission();
@@ -98,7 +112,21 @@ function useStockBarcodeViewModel() {
       }
     },
   });
-  const [added, setAdded] = useState<{ name: string; suggested: boolean }>();
+  // Spec 136: the sheet of the row a scan created or updated (the camera stays paused while it is open).
+  const [shoppingSheet, setShoppingSheet] = useState<ScanSheetModel>();
+  // The purchase screen under the reader holds the same query: its currency formats the sheet.
+  const purchase = useQuery({
+    cacheKey: [useCases.getPurchaseUseCase.uniqueName, params.purchaseId ?? ""],
+    enabled: !!params.purchaseId,
+    fetch: async () =>
+      useCases.getPurchaseUseCase.execute({ id: params.purchaseId as string }),
+  });
+  const writer = usePurchaseRowWriter({
+    onFailed: (failed) => failed && setMessage("failed"),
+    onWritten: async () =>
+      invalidateFetcherData([useCases.getPurchaseUseCase.uniqueName]),
+    purchaseId: params.purchaseId ?? "",
+  });
   const quick = useStockQuickMovement({
     onSettled: async () =>
       invalidateFetcherData([
@@ -124,10 +152,7 @@ function useStockBarcodeViewModel() {
       addByCode.reset();
       setMessage("failed");
     } else if (addByCode.status === "success" && addByCode.data) {
-      setAdded({
-        name: addByCode.data.row.description,
-        suggested: addByCode.data.source !== "ITEM",
-      });
+      setShoppingSheet(scanSheetFromResult(addByCode.data));
       void invalidateFetcherData([useCases.getPurchaseUseCase.uniqueName]);
       addByCode.reset();
       setTyped("");
@@ -194,7 +219,6 @@ function useStockBarcodeViewModel() {
     }
 
     setMessage(undefined);
-    setAdded(undefined);
 
     if (params.purchaseId) {
       addByCode.mutate({
@@ -273,8 +297,49 @@ function useStockBarcodeViewModel() {
     router.push(`/stock?item=${selected.item.id}` as never);
   }
 
+  function onShoppingSheetChange(patch: Partial<SheetState>) {
+    setShoppingSheet((current) =>
+      current ? { ...current, sheet: { ...current.sheet, ...patch } } : current,
+    );
+  }
+
+  // FR 4: the write goes on in the background (queue when offline) and the reader is ready for the next code.
+  async function onShoppingSheetSave() {
+    const current = shoppingSheet;
+
+    if (!current) {
+      return;
+    }
+
+    setShoppingSheet(undefined);
+    await writer.saveRow({
+      ...sheetToRowParams(current.sheet, current.sheet.brandId),
+      description: current.sheet.description.trim() || current.originalName,
+    });
+  }
+
+  // FR 5: closing without saving keeps the row as the scan left it.
+  function onShoppingSheetClose() {
+    setShoppingSheet(undefined);
+  }
+
+  // FR 6: removes the whole row (also after a re-scan).
+  async function onShoppingSheetRemove() {
+    const current = shoppingSheet;
+
+    setShoppingSheet(undefined);
+
+    if (current) {
+      await writer.removeRow(current.sheet.rowId, current.originalName);
+    }
+  }
+
   const busy =
-    lookup.isFetching || addByCode.isFetching || !!selected || !!result;
+    lookup.isFetching ||
+    addByCode.isFetching ||
+    !!selected ||
+    !!result ||
+    !!shoppingSheet;
   const matches = useMemo(
     () =>
       (result?.matches ?? []).map(
@@ -287,10 +352,11 @@ function useStockBarcodeViewModel() {
     : undefined;
 
   return {
-    added,
     cameraStatus: cameraError ?? scanner.status,
     code: lookupCode,
+    currency: toCurrencyCode(purchase.data?.purchase.currency),
     isLooking: lookup.isFetching || addByCode.isFetching,
+    languageTag: locale,
     matches,
     message,
     onAction,
@@ -302,6 +368,10 @@ function useStockBarcodeViewModel() {
     onQuantityChange: setQuantity,
     onScan,
     onScanAnother: reset,
+    onShoppingSheetChange,
+    onShoppingSheetClose,
+    onShoppingSheetRemove,
+    onShoppingSheetSave,
     onSubmitTyped: () => search(typed),
     onToggleTorch: () => setTorch((on) => !on),
     onTypedChange: (text: string) => {
@@ -312,6 +382,7 @@ function useStockBarcodeViewModel() {
     quantity,
     quick,
     sheet,
+    shoppingSheet,
     showsOwnerPicker: !!result && result.matches.length > 1 && !selected,
     torch,
     typed,

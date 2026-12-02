@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { PurchaseRowStates } from "@domain/entities/stock/PurchaseEntity";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { initialInput } from "@domain/entities/stock/stockQuantity";
 import * as theme from "@presentation/theme";
@@ -8,6 +9,7 @@ import { dto } from "@screens/Stock/models/stockUi.fixtures";
 import StockBarcodeModal from "./";
 import { useStockBarcodeViewModel } from "./hooks";
 import BarcodeMatchUIModel from "./models/BarcodeMatchUIModel";
+import { scanSheetFromResult } from "./models/ScanSheetUIModel";
 import stockBarcodeTestIds from "./testIds";
 
 jest.mock("./hooks");
@@ -38,7 +40,9 @@ function setup(overrides: Record<string, unknown> = {}) {
   const vm = {
     cameraStatus: "granted",
     code: undefined,
+    currency: "BRL",
     isLooking: false,
+    languageTag: "en-US",
     matches: [],
     message: undefined,
     onAction: jest.fn(),
@@ -50,6 +54,10 @@ function setup(overrides: Record<string, unknown> = {}) {
     onQuantityChange: jest.fn(),
     onScan: jest.fn(),
     onScanAnother: jest.fn(),
+    onShoppingSheetChange: jest.fn(),
+    onShoppingSheetClose: jest.fn(),
+    onShoppingSheetRemove: jest.fn(),
+    onShoppingSheetSave: jest.fn(),
     onSubmitTyped: jest.fn(),
     onToggleTorch: jest.fn(),
     onTypedChange: jest.fn(),
@@ -57,6 +65,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     quantity: initialInput(1, StockUnits.UNIT),
     quick: {},
     sheet: undefined,
+    shoppingSheet: undefined,
     showsOwnerPicker: false,
     torch: false,
     typed: "",
@@ -146,5 +155,87 @@ describe.each([["compact"], ["expanded"]])("%s layout", (breakpoint) => {
 
     expect(screen.getByTestId(stockBarcodeTestIds.looking)).toBeOnTheScreen();
     expect(screen.getByText("stock.barcode.notRecognized")).toBeOnTheScreen();
+  });
+
+  describe("the shopping sheet (spec 136)", () => {
+    function shopping(extra = {}, rescanned = false) {
+      return scanSheetFromResult({
+        rescanned,
+        row: {
+          checkedAt: "2026-12-02T10:00:00.000Z",
+          description: "Leite integral 1 L",
+          id: "row-1",
+          itemId: "item-1",
+          lastPrice: { date: "2026-11-12", unitPriceCents: 489 },
+          quantity: rescanned ? 3 : 1,
+          state: PurchaseRowStates.IN_CART,
+          unit: StockUnits.UNIT,
+          unknownPrice: false,
+          ...extra,
+        },
+        source: "ITEM",
+      });
+    }
+
+    it("SHOULD show the row, its fields AND save or remove it", () => {
+      const vm = setup({ shoppingSheet: shopping() });
+
+      expect(
+        screen.getByTestId(stockBarcodeTestIds.shoppingSheet),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("Leite integral 1 L")).toBeOnTheScreen();
+      expect(
+        screen.getByTestId(stockBarcodeTestIds.sheetQuantity),
+      ).toBeOnTheScreen();
+      expect(screen.queryByTestId(stockBarcodeTestIds.sheetName)).toBeNull();
+
+      fireEvent.press(screen.getByTestId(stockBarcodeTestIds.sheetSave));
+      fireEvent.press(screen.getByTestId(stockBarcodeTestIds.sheetRemove));
+
+      expect(vm.onShoppingSheetSave).toHaveBeenCalled();
+      expect(vm.onShoppingSheetRemove).toHaveBeenCalled();
+    });
+
+    it("SHOULD tell the +1 of a re-scan", () => {
+      setup({ shoppingSheet: shopping({ unitPriceCents: 479 }, true) });
+
+      expect(
+        screen.getByTestId(stockBarcodeTestIds.sheetRescanNotice),
+      ).toBeOnTheScreen();
+    });
+
+    it("SHOULD ask for the name of a code nobody knows", () => {
+      setup({
+        shoppingSheet: scanSheetFromResult({
+          rescanned: false,
+          row: {
+            checkedAt: "2026-12-02T10:00:00.000Z",
+            description: "Produto 7891234567895",
+            id: "row-2",
+            state: PurchaseRowStates.IN_CART,
+            unknownPrice: false,
+          },
+          source: "NONE",
+        }),
+      });
+
+      expect(
+        screen.getByTestId(stockBarcodeTestIds.sheetName),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText("stock.barcode.sheet.nameHint"),
+      ).toBeOnTheScreen();
+    });
+
+    it("SHOULD show nothing of the sheet WHEN there is none", () => {
+      setup();
+
+      expect(screen.queryByTestId(stockBarcodeTestIds.sheetSave)).toBeNull();
+    });
+  });
+
+  it("SHOULD NOT offer to close the reader WHEN there is no sheet", () => {
+    setup({ shoppingSheet: undefined });
+    expect(screen.queryByText("stock.barcode.closeReader")).toBeNull();
   });
 });
