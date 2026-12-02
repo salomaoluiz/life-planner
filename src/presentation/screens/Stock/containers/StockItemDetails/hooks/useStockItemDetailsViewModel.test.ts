@@ -371,4 +371,42 @@ describe("spec 123", () => {
     expect(mockPush).toHaveBeenCalledWith("/stock/lists");
     expect(mockPush).toHaveBeenCalledWith("/stock/waste");
   });
+
+  it("SHOULD open the brand modals, archive a brand and split one after a confirmation (spec 133)", () => {
+    const { result } = setup();
+    const brandId = detail.brands[0].id;
+
+    act(() => result.current.onNewBrand());
+    act(() => result.current.onEditBrand(brandId));
+    act(() => result.current.onMerge());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("stock_brand", {
+      itemId: "stock-1",
+      ownerId: detail.ownerId,
+    });
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "stock_brand",
+      expect.objectContaining({ brandId }),
+    );
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "stock_group",
+      expect.objectContaining({ itemId: "stock-1" }),
+    );
+
+    act(() => result.current.onArchiveBrand(brandId, true));
+    expect(built.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ archived: true, brandId, itemId: "stock-1" }),
+    );
+
+    expect(result.current.splitBrand).toBeUndefined();
+    act(() => result.current.onSplitPress(brandId));
+    expect(result.current.splitBrand?.id).toBe(brandId);
+    act(() => result.current.onConfirmSplit());
+    expect(built.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ brandId, itemId: "stock-1" }),
+    );
+    act(() => result.current.onCancelSplit());
+    expect(result.current.splitBrand).toBeUndefined();
+    act(() => result.current.onConfirmSplit());
+  });
 });
