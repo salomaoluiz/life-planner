@@ -6,7 +6,7 @@ const labels = { today: "HOJE", yesterday: "ONTEM" };
 function notice(
   overrides: Partial<NotificationEntity> = {},
 ): NotificationEntity {
-  return {
+  const base: Omit<NotificationEntity, "itemCount"> & { itemCount?: number } = {
     createdAt: "2026-11-23T11:00:04.000Z",
     id: "n-1",
     items: [
@@ -40,6 +40,8 @@ function notice(
     title: "Hoje: 1 vencem, 1 nos próximos dias",
     ...overrides,
   };
+
+  return { ...base, itemCount: base.itemCount ?? base.items.length };
 }
 
 it("SHOULD group the items by state in the order due today, overdue, upcoming", () => {
@@ -87,4 +89,15 @@ it("SHOULD name today, yesterday AND other days, keeping newest first within a d
   expect(days[2].rows.map((row) => row.id)).toEqual(["c", "d"]);
   expect(days[1].rows[0].isUnread).toBe(false);
   expect(days[2].rows[0].isUrgent).toBe(true);
+});
+
+it("SHOULD show the real item count WHEN the API cut the items of a notice", () => {
+  const [day] = toNoticeDays(
+    [notice({ itemCount: 698 })],
+    "pt-BR",
+    "2026-11-23",
+    labels,
+  );
+
+  expect(day.rows[0].itemCount).toBe(698);
 });

@@ -8,7 +8,7 @@ const TODAY = "2026-11-30";
 function notice(
   overrides: Partial<NotificationEntity> = {},
 ): NotificationEntity {
-  return {
+  const base: Omit<NotificationEntity, "itemCount"> & { itemCount?: number } = {
     createdAt: "2026-11-30T11:00:00.000Z",
     id: "n-1",
     items: [
@@ -44,6 +44,8 @@ function notice(
     title: "Hoje: 2 itens vencem",
     ...overrides,
   };
+
+  return { ...base, itemCount: base.itemCount ?? base.items.length };
 }
 function summary(
   notices: NotificationEntity[],
@@ -82,6 +84,12 @@ it("SHOULD show the relative day of an item that is not due today AND no extra c
 
   expect(result?.more).toBe(0);
   expect(result?.lines[0].value).toMatch(/amanhã/);
+});
+
+it("SHOULD count the lines hidden by the API cap in `more` (itemCount, not items)", () => {
+  const result = summary([notice({ itemCount: 698 })]);
+
+  expect(result?.more).toBe(698 - result!.lines.length);
 });
 
 it("SHOULD show nothing WHEN there is no summary, it is read, urgent, from another day or dismissed", () => {

@@ -166,7 +166,7 @@ function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
     id: notice.id,
     isUnread: notice.readAt === null,
     isUrgent: notice.kind === "URGENT",
-    itemCount: notice.items.length,
+    itemCount: notice.itemCount,
     time: new Intl.DateTimeFormat(languageTag, {
       hour: "2-digit",
       minute: "2-digit",
