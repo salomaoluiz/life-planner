@@ -1,0 +1,92 @@
+url: ${E2E_WEB_URL}
+name: financial/home/investments-planned-income
+tags:
+  - financial
+  - home
+  - investment
+  - spec-134
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# A planned income of the month shows on the home card as "to receive" (spec 134), is confirmed from the
+# "Income of the month" modal and moves to "received".
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runFlow:
+    file: ../../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: ITSA4
+      NAME: Itausa PN
+      ASSET_CLASS: BR_STOCK
+- runFlow:
+    file: ../../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+- runFlow:
+    file: ../../../subflows/setup/create-investment-income.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.INCOME_CATEGORY_ID}
+      NET_CENTS: "7140"
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "home.investments.incomeToReceive"
+    timeout: 20000
+- assertVisible:
+    text: ".*71[.,]40.*"
+- assertVisible:
+    id: "home.investments.incomeProgress"
+# The card opens the month's income list: the planned income is under "To receive".
+- tapOn:
+    id: "home.investments.income"
+- extendedWaitUntil:
+    visible:
+      id: "investment.monthIncome.modal"
+    timeout: 20000
+- assertVisible:
+    id: "investment.monthIncome.toReceive"
+- tapOn:
+    id: "investment.monthIncome.confirm.${output.INCOME_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "investment.income-receive-modal.save"
+    timeout: 20000
+- tapOn:
+    id: "investment.income-receive-modal.save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.income-receive-modal.save"
+    timeout: 20000
+# The income moved from "to receive" to "received" in the modal.
+- extendedWaitUntil:
+    visible:
+      id: "investment.monthIncome.received"
+    timeout: 20000
+- assertNotVisible:
+    id: "investment.monthIncome.toReceive"
+- assertNotVisible:
+    id: "investment.monthIncome.confirm.${output.INCOME_ID}"
