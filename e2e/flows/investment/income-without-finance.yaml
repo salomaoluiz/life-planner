@@ -54,6 +54,9 @@ onFlowComplete:
     id: "investment.income-modal.net-amount"
 - eraseText
 - inputText: "7140"
+# Spec 134: a payment dated today starts as Received; this flow needs it planned.
+- tapOn:
+    id: "investment.income-modal.status-PLANNED"
 - tapOn:
     id: "investment.income-modal.save"
 - extendedWaitUntil:
