@@ -98,7 +98,12 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
         {vm.missingPrices.size > 0 ||
         vm.unknownWeight.size > 0 ||
         vm.brandRows.length > 0 ? (
-          <Card>{priceRows()}</Card>
+          <>
+            <View style={styles.sectionHeader}>
+              <Text.Caption value={t("stock.purchase.cartNewestFirst")} />
+            </View>
+            <Card>{priceRows()}</Card>
+          </>
         ) : null}
         <Card>
           <View style={styles.totals}>

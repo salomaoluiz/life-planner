@@ -693,6 +693,7 @@ const stock = {
       title: "Marcar {{name}}",
     },
     cart: "No carrinho · {{count}}",
+    cartNewestFirst: "mais recente primeiro",
     cartTotal: "Total do carrinho",
     changeDown: "{{percent}}% mais barato que a última aqui",
     changeUp: "subiu {{percent}}% desde a última compra aqui",

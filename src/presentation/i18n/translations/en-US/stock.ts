@@ -689,6 +689,7 @@ const stock = {
       title: "Mark {{name}}",
     },
     cart: "In the cart · {{count}}",
+    cartNewestFirst: "newest first",
     cartTotal: "Cart total",
     changeDown: "{{percent}}% cheaper than the last one here",
     changeUp: "up {{percent}}% since the last purchase here",

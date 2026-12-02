@@ -73,7 +73,10 @@ beforeEach(() => {
     data: {
       purchase: { currency: "BRL", id: "p1", listId: "l1", marketId: "m1" },
       rows: [
-        row("r1", { lineTotalCents: 600 }),
+        row("r1", {
+          checkedAt: "2026-11-18T10:05:00.000Z",
+          lineTotalCents: 600,
+        }),
         row("r2"),
         row("gone", { state: PurchaseRowStates.NOT_FOUND }),
       ],
@@ -165,6 +168,46 @@ describe("steps", () => {
     expect(
       result.current.expenseCategories.map((category) => category.id),
     ).toEqual(["cat"]);
+  });
+
+  it("SHOULD list the cart rows, the new items AND the expirations newest first (spec 135)", () => {
+    queries.purchase = {
+      data: {
+        purchase: { currency: "BRL", id: "p1", listId: "l1", marketId: "m1" },
+        rows: [
+          row("r1", { checkedAt: "2026-11-18T10:00:00.000Z" }),
+          row("r2", { checkedAt: "2026-11-18T10:05:00.000Z" }),
+        ],
+      },
+    };
+    queries.preview = {
+      data: {
+        expirations: [
+          { rowId: "r1", suggestedDate: "2026-12-10" },
+          { rowId: "r2", suggestedDate: "2026-12-11" },
+        ],
+        financeParts: [],
+        missingPrices: [],
+        needsDefaultFinanceCategory: false,
+        newItems: [
+          { description: "A", rowId: "r1" },
+          { description: "B", rowId: "r2" },
+        ],
+        unknownWeight: [],
+      },
+    };
+
+    const { result } = setup();
+
+    expect(result.current.rows.map((entry) => entry.id)).toEqual(["r2", "r1"]);
+    expect(result.current.newItems.map((entry) => entry.rowId)).toEqual([
+      "r2",
+      "r1",
+    ]);
+    expect(result.current.expirations.map((entry) => entry.rowId)).toEqual([
+      "r2",
+      "r1",
+    ]);
   });
 
   it("SHOULD hold the lock while open AND release it on leave", async () => {

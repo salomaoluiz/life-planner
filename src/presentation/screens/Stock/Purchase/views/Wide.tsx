@@ -238,9 +238,12 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
         ) : (
           <Card>{vm.visibleToBuy.map(renderToBuy)}</Card>
         )}
-        <Text.BodyStrong
-          value={t("stock.purchase.cart", { count: vm.model.cart.length })}
-        />
+        <View style={styles.sectionHeader}>
+          <Text.BodyStrong
+            value={t("stock.purchase.cart", { count: vm.model.cart.length })}
+          />
+          <Text.Caption value={t("stock.purchase.cartNewestFirst")} />
+        </View>
         <Card>{vm.model.cart.map(renderCart)}</Card>
       </>
     );

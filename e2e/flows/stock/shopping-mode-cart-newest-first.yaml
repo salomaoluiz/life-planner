@@ -1,0 +1,104 @@
+url: ${E2E_WEB_URL}
+name: stock/shopping-mode-cart-newest-first
+tags:
+  - stock
+  - spec-135
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 135: the cart lists the row that entered last first; the "newest first" caption is shown.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Primeiro
+      KEY: FIRST_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.FIRST_NAME}
+      QUANTITY: "2"
+      MIN_QUANTITY: "3"
+      IDEAL_QUANTITY: "8"
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Segundo
+      KEY: SECOND_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.SECOND_NAME}
+      QUANTITY: "2"
+      MIN_QUANTITY: "3"
+      IDEAL_QUANTITY: "8"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- tapOn:
+    id: "navigation-rail-stock-lists"
+- extendedWaitUntil:
+    visible:
+      id: "stock.lists.card-default"
+    timeout: 20000
+- tapOn:
+    id: "stock.lists.card-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.list-detail.go-shopping"
+    timeout: 20000
+- tapOn:
+    id: "stock.list-detail.go-shopping"
+- extendedWaitUntil:
+    visible:
+      id: "stock.start-purchase.new-market-name"
+    timeout: 20000
+- tapOn:
+    id: "stock.start-purchase.new-market-name"
+- inputText: "Mercado E2E"
+- tapOn:
+    id: "stock.start-purchase.submit"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.screen"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase.tick-[0-9a-f-]{36}"
+    leftOf:
+      text: ${output.FIRST_NAME}
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.sheet-save"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase.sheet-save"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.cart-row-[0-9a-f-]{36}"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase.tick-[0-9a-f-]{36}"
+    leftOf:
+      text: ${output.SECOND_NAME}
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.sheet-save"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase.sheet-save"
+- extendedWaitUntil:
+    visible:
+      text: ${output.SECOND_NAME}
+      above: ${output.FIRST_NAME}
+    timeout: 20000
+- assertVisible:
+    text: "mais recente primeiro"

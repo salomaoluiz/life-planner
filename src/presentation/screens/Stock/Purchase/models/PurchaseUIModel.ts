@@ -12,6 +12,7 @@ export const PRICE_CHANGE_NOTICE_PERCENT = 5;
 
 export interface CartRow {
   brandId?: string;
+  checkedAt: string;
   checkedByName?: string;
   description: string;
   expirationDate?: string;
@@ -67,7 +68,16 @@ export function buildPurchaseModel(input: {
 
   for (const [id, row] of input.overlay ?? []) {
     if (row) {
-      rowsById.set(id, row);
+      const server = rowsById.get(id);
+      // Spec 135 FR 6: a queued edit of a row already in the cart keeps its server position.
+      const keepsPosition =
+        server?.state === PurchaseRowStates.IN_CART &&
+        row.state === PurchaseRowStates.IN_CART;
+
+      rowsById.set(
+        id,
+        keepsPosition ? { ...row, checkedAt: server.checkedAt } : row,
+      );
     } else {
       rowsById.delete(id);
     }
@@ -114,12 +124,27 @@ export function buildPurchaseModel(input: {
   }
 
   return {
-    cart: inCart.map((row) => toCartRow(row, pending)),
+    cart: inCart.sort(compareCartRows).map((row) => toCartRow(row, pending)),
     toBuy: toBuy.sort(
       (left, right) =>
         Number(left.notFound ?? false) - Number(right.notFound ?? false),
     ),
   };
+}
+
+// Spec 135 FR 6/8: cart rows newest first (last entry into the cart), ties by id descending.
+export function compareCartRows(
+  left: { checkedAt: string; id: string },
+  right: { checkedAt: string; id: string },
+): number {
+  if (left.checkedAt !== right.checkedAt) {
+    return left.checkedAt < right.checkedAt ? 1 : -1;
+  }
+  if (left.id === right.id) {
+    return 0;
+  }
+
+  return left.id < right.id ? 1 : -1;
 }
 
 export function priceChangeOf(percent?: number): PriceChange {
@@ -139,6 +164,7 @@ function toCartRow(row: PurchaseRowEntity, pending: Set<string>): CartRow {
 
   return {
     brandId: row.brandId,
+    checkedAt: row.checkedAt,
     checkedByName: row.checkedBy?.name,
     description: row.description,
     expirationDate: row.expirationDate,
