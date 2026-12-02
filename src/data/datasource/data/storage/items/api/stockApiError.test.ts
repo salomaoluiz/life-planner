@@ -2,6 +2,7 @@ import {
   ApiBusinessError,
   ConnectivityError,
   GenericError,
+  StockBrandRule,
   StockCatalogNameTaken,
   StockCatalogRule,
   UserNotLoggedError,
@@ -90,4 +91,37 @@ it("SHOULD keep other 422 as GenericError", () => {
 
 it("SHOULD wrap unknown errors in GenericError", () => {
   expect(run(new Error("boom"))).toBeInstanceOf(GenericError);
+});
+
+describe("brand rules (spec 133)", () => {
+  it.each([
+    [422, "BRAND_DUPLICATE"],
+    [422, "LAST_BRAND"],
+    [409, "BRAND_HAS_LOTS"],
+    [422, "MERGE_UNIT_MISMATCH"],
+  ])("SHOULD map %i %s to StockBrandRule", (status, code) => {
+    const thrown = run(new ApiBusinessError("x", status, {}, { code }));
+
+    expect(thrown).toBeInstanceOf(StockBrandRule);
+    expect((thrown as StockBrandRule).reason).toBe(code);
+  });
+
+  it("SHOULD carry the row ids of ROW_BRAND_REQUIRED", () => {
+    const thrown = run(
+      new ApiBusinessError(
+        "x",
+        422,
+        {},
+        { code: "ROW_BRAND_REQUIRED", rowIds: ["r1"] },
+      ),
+    ) as StockBrandRule;
+
+    expect(thrown.rowIds).toEqual(["r1"]);
+  });
+
+  it("SHOULD keep an unknown code a generic error", () => {
+    expect(
+      run(new ApiBusinessError("x", 422, {}, { code: "OTHER" })),
+    ).toBeInstanceOf(GenericError);
+  });
 });

@@ -27,10 +27,18 @@ export interface ClosePurchaseParams {
 }
 
 export interface ClosePurchaseRowParams {
+  // Spec 133 FR 18/19: the brand of the lot (implied when the item has one active brand).
+  brandId?: string;
   expirationDate?: string;
   itemId?: string;
   lineTotalCents?: number;
-  newItem?: { categoryId?: string; description: string; locationId?: string };
+  newItem?: {
+    brandDescription?: string;
+    brandName?: string;
+    categoryId?: string;
+    description: string;
+    locationId?: string;
+  };
   quantity?: number;
   rowId: string;
   unitPriceCents?: number;
@@ -113,6 +121,7 @@ export interface PurchaseRepository {
 }
 
 export interface UpsertPurchaseRowParams {
+  brandId?: null | string;
   clientId?: string;
   description?: string;
   expirationDate?: null | string;

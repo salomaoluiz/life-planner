@@ -1,0 +1,66 @@
+url: ${E2E_WEB_URL}
+name: stock/brands-new-brand-and-entry
+tags:
+  - stock
+  - spec-133
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 133: an item with only the default brand shows no brand parts; a new brand turns on the "Marcas" section
+# and the brand picker of the entry.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Milk
+      KEY: ITEM_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.ITEM_NAME}
+      QUANTITY: "2"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stock.list.row-title"
+      text: ${output.ITEM_NAME}
+    timeout: 20000
+- tapOn:
+    id: "stock.list.row-title"
+    text: ${output.ITEM_NAME}
+- extendedWaitUntil:
+    visible:
+      id: "stock.item-details.lot"
+    timeout: 20000
+- assertNotVisible:
+    id: "stock.itemDetail.brands"
+- tapOn:
+    id: "stock.itemDetail.brands.new"
+- extendedWaitUntil:
+    visible:
+      id: "stock.barcode.newBrand.name"
+    timeout: 20000
+- tapOn:
+    id: "stock.barcode.newBrand.name"
+- inputText: "Italac"
+- tapOn:
+    id: "stock.barcode.newBrand.save"
+- extendedWaitUntil:
+    visible:
+      id: "stock.itemDetail.brands"
+    timeout: 20000
+- tapOn:
+    id: "stock.item-details.entry-button"
+- extendedWaitUntil:
+    visible:
+      id: "stock.entry.brand"
+    timeout: 20000

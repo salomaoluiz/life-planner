@@ -148,6 +148,13 @@ function respond(method: Method, path: string): unknown {
   ) {
     return { items: [] };
   }
+  // Spec 133: the group assistant and the prices per brand.
+  if (path.startsWith("/v1/stock/items/group-suggestions")) {
+    return { groups: [] };
+  }
+  if (/^\/v1\/stock\/items\/[^/?]+\/brand-prices/.test(path)) {
+    return { brands: [] };
+  }
   if (/^\/v1\/stock\/items\/[^/?]+\/movements/.test(path)) {
     return { items: [], nextCursor: null };
   }

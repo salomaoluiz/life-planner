@@ -19,12 +19,15 @@ export async function createStockMovement(
     const data = await api.post<{ item: Record_; movements: Record_[] }>(
       `/v1/stock/items/${encodeURIComponent(params.itemId)}/movements`,
       {
+        brandId: params.brandId,
         countedQuantity: params.countedQuantity,
+        currency: params.currency,
         expirationDate:
           params.expirationDate && formatDay(params.expirationDate),
         expiredLots: params.expiredLots,
         gestureId: params.gestureId,
         lotId: params.lotId,
+        newBrand: params.newBrand,
         note: params.note,
         purchaseDate: params.purchaseDate && formatDay(params.purchaseDate),
         quantity: params.quantity,
@@ -32,6 +35,7 @@ export async function createStockMovement(
         target: params.target,
         today: formatDay(new Date()),
         type: params.type,
+        unitPriceCents: params.unitPriceCents,
       },
       params.clientId ? { "Idempotency-Key": params.clientId } : undefined,
     );

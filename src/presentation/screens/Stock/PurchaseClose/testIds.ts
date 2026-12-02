@@ -1,6 +1,7 @@
 const purchaseCloseTestIds = {
   accountOption: "stock.purchase-close.account",
   back: "stock.purchase-close.back",
+  brand: "stock.purchase.brandSheet.close",
   cardOption: "stock.purchase-close.card",
   continue: "stock.purchase-close.continue",
   date: "stock.purchase-close.date",

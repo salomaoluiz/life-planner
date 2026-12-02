@@ -1,6 +1,12 @@
 import StockDTO, { StockLotDTO } from "@application/dto/stock/StockDTO";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
+import {
+  activeBrands,
+  brandLabel,
+  hideBrands,
+  preselectBrand,
+} from "@domain/entities/stock/stockBrand";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { StockMovementTypes } from "@domain/entities/stock/StockMovementEntity";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -17,6 +23,27 @@ export interface LotOption {
 
 // What a movement form shows and asks for, per type (spec 116 FR 12-17); the rules run on the server.
 class StockMovementUIModel {
+  // The brands to choose from; the label of the default brand is translated by the view.
+  get brandOptions() {
+    return activeBrands(this.item.brands).map((brand) => ({
+      defaultName: brand.isDefault,
+      label: brandLabel(brand),
+      value: brand.id,
+    }));
+  }
+
+  // FR 13: the brand of the most recent ENTRY, read from the lot bought last; else the first active brand.
+  get defaultBrandId(): string | undefined {
+    const latest = [...this.item.lots]
+      .filter((lot) => lot.brandId && lot.purchaseDate)
+      .sort(
+        (a, b) =>
+          (b.purchaseDate?.getTime() ?? 0) - (a.purchaseDate?.getTime() ?? 0),
+      )[0];
+
+    return preselectBrand(this.item.brands, latest?.brandId)?.id;
+  }
+
   get description() {
     return this.item.description;
   }
@@ -52,6 +79,13 @@ class StockMovementUIModel {
     }));
   }
 
+  // Spec 133 FR 13: an ENTRY asks for the brand, unless the item has only the default one (FR 4).
+  get showsBrand() {
+    return (
+      this.type === StockMovementTypes.ENTRY && !hideBrands(this.item.brands)
+    );
+  }
+
   // The Descartar form picks the lot (spec 123 FR 28); the others keep the optional automatic choice.
   get showsDiscardLot() {
     return this.type === StockMovementTypes.DISCARD;
@@ -85,6 +119,13 @@ class StockMovementUIModel {
     readonly type: StockMovementTypes,
     private readonly locale?: string,
   ) {}
+
+  // FR 13: a code read picks the brand that owns it.
+  brandByCode(code: string): string | undefined {
+    return activeBrands(this.item.brands).find((brand) =>
+      brand.barcodes.includes(code),
+    )?.id;
+  }
 
   // The lot a discard starts on: the first expired one, else the first (the API sends the lots by use order).
   defaultDiscardLotId(): string | undefined {

@@ -86,8 +86,7 @@ export function buildCreateParams(
   const ownerId = values.ownerId ?? defaultOwnerId;
 
   return {
-    barcode: optional(values.barcode),
-    brand: optional(values.brand),
+    brand: firstBrandOf(values),
     categoryId: values.categoryId,
     description: values.description.trim(),
     expirationDate: values.expirationDate,
@@ -125,8 +124,6 @@ export function buildUpdateParams(
   const ideal = toQuantity(values.ideal, values.unit);
 
   return {
-    barcode: optional(values.barcode) ?? null,
-    brand: optional(values.brand) ?? null,
     // After an owner change the API replaces them by the same-name ones (or clears), unless the form picked one.
     categoryId:
       moved && values.categoryId === item.categoryId
@@ -207,8 +204,9 @@ export function validateStockForm(
 // The editable values of a stored item (edit mode): the quantity stays with the lots.
 export function valuesFromItem(item: StockDTO): StockFormValues {
   return {
-    barcode: item.barcode ?? "",
-    brand: item.brand ?? "",
+    // Spec 133: brands and codes are edited on the item detail ("Marcas"), not here.
+    barcode: "",
+    brand: "",
     categoryId: item.categoryId,
     description: item.description,
     ideal: initialInput(item.idealQuantity, item.unit),
@@ -228,6 +226,19 @@ export function valuesFromItem(item: StockDTO): StockFormValues {
     warnDaysClosed: String(item.warnDaysClosed),
     warnDaysOpened: String(item.warnDaysOpened),
   };
+}
+
+// Spec 133 FR 3: the brand and code typed in the create form are the FIRST brand of the item. A code without a
+// brand name takes the item name (the API needs a name); neither = the "Sem marca" brand.
+function firstBrandOf(
+  values: StockFormValues,
+): CreateStockItemUseCaseParams["brand"] {
+  const barcode = optional(values.barcode);
+  const name =
+    optional(values.brand) ??
+    (barcode ? values.description.trim().slice(0, 60) : undefined);
+
+  return name ? { barcode, name } : undefined;
 }
 
 function inRange(value: string, min: number, max: number) {

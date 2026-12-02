@@ -32,6 +32,7 @@ jest.mock("@presentation/i18n/useTranslationLocale", () => ({
 }));
 jest.mock("@application/useCases", () => ({
   useCases: {
+    createStockBrandUseCase: { execute: jest.fn(), uniqueName: "create_brand" },
     createStockItemUseCase: { execute: jest.fn(), uniqueName: "create_stock" },
     getAiUsageUseCase: { execute: jest.fn(), uniqueName: "ai_usage" },
     getOwnerChangePreviewUseCase: { execute: jest.fn(), uniqueName: "preview" },

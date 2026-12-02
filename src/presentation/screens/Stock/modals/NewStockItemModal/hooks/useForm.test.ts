@@ -103,7 +103,7 @@ describe("buildCreateParams", () => {
     );
 
     expect(params).toMatchObject({
-      brand: "Brand",
+      brand: { barcode: undefined, name: "Brand" },
       categoryId: "c",
       description: "Cheese",
       idealQuantity: 1,
@@ -176,8 +176,6 @@ describe("edit", () => {
     );
 
     expect(params).toMatchObject({
-      barcode: null,
-      brand: null,
       categoryId: "c",
       id: "item",
       idealQuantity: null,

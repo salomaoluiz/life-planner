@@ -25,7 +25,7 @@ it("SHOULD GET /v1/stock/items filtered by the owner AND return StockModels", as
     `/v1/stock/items?ownerId=${mocks.ownerId}&today=${TODAY}`,
   );
   expect(result).toEqual([StockModel.fromJSON(mocks.apiItems[0])]);
-  expect(result[0].brand).toBeUndefined();
+  expect(result[0].brands).toEqual([]);
   expect(result[0].nearestExpiration).toEqual(new Date(2026, 9, 20));
 });
 

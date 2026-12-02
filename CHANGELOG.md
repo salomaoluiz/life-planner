@@ -3,6 +3,18 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.0.0] - 2026-12-01
+
+### Changed
+
+- Stock items now group brands: one item ("Leite") holds the stock rules and the total, each brand ("Italac · Integral 1 L") holds its own barcodes, prices and lots (spec 133, needs API 8.0.0).
+- The item detail shows lots with their brand, "use primeiro" for the lot to consume first and a "Marcas" section with prices per market, the cheapest brand and a price chart (spec 133).
+- Entries ask for the brand and the price; shopping mode and the purchase closing choose the brand of each item, and the shopping list shows the price of each brand (spec 133).
+
+### Added
+
+- "Agrupar itens" suggests grouping items with similar names, and "Juntar com outro item" and "Separar esta marca" merge and split by hand; a scanned code of an unknown product offers "É uma nova marca de …?" (spec 133).
+
 ## [4.7.2] - 2026-12-01
 
 ### Fixed

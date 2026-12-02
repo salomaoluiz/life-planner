@@ -22,6 +22,16 @@ import {
   suggestStockItem,
 } from "./stockBarcode";
 import {
+  createStockBrand,
+  deleteStockBrand,
+  dismissStockGroup,
+  getStockBrandPrices,
+  getStockGroupSuggestions,
+  mergeStockItems,
+  splitStockBrand,
+  updateStockBrand,
+} from "./stockBrands";
+import {
   createStockCategory,
   createStockCategorySuggestions,
   createStockLocation,
@@ -59,6 +69,7 @@ function stockRepositoryImpl(datasources: Datasources): StockRepository {
       addShoppingListRow(params, datasources),
     createShoppingList: async (params) =>
       createShoppingList(params, datasources),
+    createStockBrand: async (params) => createStockBrand(params, datasources),
     createStockCategory: async (params) =>
       createStockCategory(params, datasources),
     createStockCategorySuggestions: async (params) =>
@@ -72,12 +83,14 @@ function stockRepositoryImpl(datasources: Datasources): StockRepository {
       createStockMovement(params, datasources),
     deleteShoppingListRow: async (rowId) =>
       deleteShoppingListRow(rowId, datasources),
+    deleteStockBrand: async (params) => deleteStockBrand(params, datasources),
     deleteStockCategory: async (params) =>
       deleteStockCategory(params, datasources),
     deleteStockItem: async (params) => deleteStockItem(params, datasources),
     deleteStockLocation: async (params) =>
       deleteStockLocation(params, datasources),
     dismissLeftover: async (params) => dismissLeftover(params, datasources),
+    dismissStockGroup: async (params) => dismissStockGroup(params, datasources),
     getAiUsage: async () => getAiUsage(datasources),
     getConsumptionWeeks: async (params) =>
       getConsumptionWeeks(params, datasources),
@@ -88,8 +101,12 @@ function stockRepositoryImpl(datasources: Datasources): StockRepository {
     getRestockSummary: async () => getRestockSummary(datasources),
     getShoppingList: async (id) => getShoppingList(id, datasources),
     getShoppingLists: async (params) => getShoppingLists(params, datasources),
+    getStockBrandPrices: async (itemId) =>
+      getStockBrandPrices(itemId, datasources),
     getStockCategories: async (params) =>
       getStockCategories(params, datasources),
+    getStockGroupSuggestions: async (ownerId) =>
+      getStockGroupSuggestions(ownerId, datasources),
     getStockItem: async (id) => getStockItem(id, datasources),
     getStockItems: async (ownerId) => getStockItems(ownerId, datasources),
     getStockLocation: async (id) => getStockLocation(id, datasources),
@@ -97,8 +114,10 @@ function stockRepositoryImpl(datasources: Datasources): StockRepository {
     getStockMovements: async (params) => getStockMovements(params, datasources),
     getWaste: async (params) => getWaste(params, datasources),
     lookupStockBarcode: async (code) => lookupStockBarcode(code, datasources),
+    mergeStockItems: async (params) => mergeStockItems(params, datasources),
     setStockGestureExpiration: async (params) =>
       setStockGestureExpiration(params, datasources),
+    splitStockBrand: async (params) => splitStockBrand(params, datasources),
     suggestStockItem: async (params) => suggestStockItem(params, datasources),
     suggestStockItems: async (params) => suggestStockItems(params, datasources),
     undoStockGesture: async (params) => undoStockGesture(params, datasources),
@@ -106,6 +125,7 @@ function stockRepositoryImpl(datasources: Datasources): StockRepository {
       updateShoppingList(params, datasources),
     updateShoppingListRow: async (params) =>
       updateShoppingListRow(params, datasources),
+    updateStockBrand: async (params) => updateStockBrand(params, datasources),
     updateStockCategory: async (params) =>
       updateStockCategory(params, datasources),
     updateStockItem: async (params) => updateStockItem(params, datasources),

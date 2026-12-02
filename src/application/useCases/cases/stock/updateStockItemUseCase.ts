@@ -3,11 +3,8 @@ import { DefaultError, FieldRequired } from "@domain/entities/errors";
 import Repositories from "@domain/repositories";
 
 export interface UpdateStockItemUseCaseParams {
-  barcode?: null | string;
-  brand?: null | string;
   categoryId?: null | string;
   description?: string;
-  estimatedUnitPriceCents?: null | number;
   id: string;
   idealQuantity?: null | number;
   locationId?: null | string;

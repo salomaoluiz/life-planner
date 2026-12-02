@@ -157,6 +157,7 @@ describe("saving", () => {
     act(() => result.current.onSave());
 
     expect(mutation.mutate).toHaveBeenCalledWith({
+      brandId: "brand-default",
       countedQuantity: undefined,
       expirationDate: new Date(2026, 11, 1),
       itemId: "item-1",

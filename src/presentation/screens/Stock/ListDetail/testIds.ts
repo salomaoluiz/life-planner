@@ -6,6 +6,7 @@ const stockListDetailTestIds = {
   badgeEdited: "stock.list-detail.badge-edited",
   badgeForecast: "stock.list-detail.badge-forecast",
   badgeText: "stock.list-detail.badge-text",
+  brandPrice: "stock.list-detail.brand-price",
   editButton: "stock.list-detail.edit-button",
   empty: "stock.list-detail.empty",
   error: "stock.list-detail.error",

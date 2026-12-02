@@ -1,3 +1,7 @@
+import {
+  StockBrandEntity,
+  StockNextLot,
+} from "@domain/entities/stock/StockBrandEntity";
 import StockEntity, {
   StockCategoryRef,
   StockExpirationStatus,
@@ -14,14 +18,12 @@ import StockLotEntity, {
 } from "@domain/entities/stock/StockLotEntity";
 
 export interface IStockDTO {
-  barcode?: string;
-  brand?: string;
+  brands: StockBrandEntity[];
   category?: StockCategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: StockExpirationStatus;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -37,6 +39,7 @@ export interface IStockDTO {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: StockOwners;
@@ -53,14 +56,12 @@ export interface IStockDTO {
 }
 
 class StockDTO implements IStockDTO {
-  barcode?: string;
-  brand?: string;
+  brands: StockBrandEntity[];
   category?: StockCategoryRef;
   categoryId?: string;
   createdAt?: Date;
   description: string;
   effectiveShoppingListId?: string;
-  estimatedUnitPriceCents?: number;
   expirationStatus: StockExpirationStatus;
   forecast?: StockForecast;
   forecastRow?: StockForecastRow;
@@ -76,6 +77,7 @@ class StockDTO implements IStockDTO {
   minQuantity?: number;
   nearestExpiration?: Date;
   needsRestock: boolean;
+  nextLot?: StockNextLot;
   notes?: string;
   openedShelfLifeDays?: number;
   owner: StockOwners;
@@ -91,14 +93,12 @@ class StockDTO implements IStockDTO {
   waste90d?: StockWaste90d;
 
   constructor(params: IStockDTO) {
-    this.barcode = params.barcode;
-    this.brand = params.brand;
+    this.brands = params.brands;
     this.category = params.category;
     this.categoryId = params.categoryId;
     this.createdAt = params.createdAt;
     this.description = params.description;
     this.effectiveShoppingListId = params.effectiveShoppingListId;
-    this.estimatedUnitPriceCents = params.estimatedUnitPriceCents;
     this.expirationStatus = params.expirationStatus;
     this.forecast = params.forecast;
     this.forecastRow = params.forecastRow;
@@ -114,6 +114,7 @@ class StockDTO implements IStockDTO {
     this.minQuantity = params.minQuantity;
     this.nearestExpiration = params.nearestExpiration;
     this.needsRestock = params.needsRestock;
+    this.nextLot = params.nextLot;
     this.notes = params.notes;
     this.openedShelfLifeDays = params.openedShelfLifeDays;
     this.owner = params.owner;
@@ -131,14 +132,12 @@ class StockDTO implements IStockDTO {
 
   static fromEntity(entity: StockEntity) {
     return new StockDTO({
-      barcode: entity.barcode,
-      brand: entity.brand,
+      brands: entity.brands,
       category: entity.category,
       categoryId: entity.categoryId,
       createdAt: entity.createdAt,
       description: entity.description,
       effectiveShoppingListId: entity.effectiveShoppingListId,
-      estimatedUnitPriceCents: entity.estimatedUnitPriceCents,
       expirationStatus: entity.expirationStatus,
       forecast: entity.forecast,
       forecastRow: entity.forecastRow,
@@ -154,6 +153,7 @@ class StockDTO implements IStockDTO {
       minQuantity: entity.minQuantity,
       nearestExpiration: entity.nearestExpiration,
       needsRestock: entity.needsRestock,
+      nextLot: entity.nextLot,
       notes: entity.notes,
       openedShelfLifeDays: entity.openedShelfLifeDays,
       owner: entity.owner,
@@ -184,6 +184,7 @@ export class StockLotDTO {
     readonly currency?: string,
     readonly leftoverQuantity?: number,
     readonly leftoverDismissed: boolean = false,
+    readonly brandId?: string,
   ) {}
 
   static fromEntity(entity: StockLotEntity) {
@@ -199,6 +200,7 @@ export class StockLotDTO {
       entity.currency,
       entity.leftoverQuantity,
       entity.leftoverDismissed,
+      entity.brandId,
     );
   }
 }

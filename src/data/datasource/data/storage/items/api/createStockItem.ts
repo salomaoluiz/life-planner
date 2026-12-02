@@ -11,11 +11,9 @@ export type Response = ReturnType<StockDatasource["createStockItem"]>;
 async function createStockItem(params: Params): Response {
   try {
     const data = await api.post<Record<string, unknown>>("/v1/stock/items", {
-      barcode: params.barcode,
       brand: params.brand,
       categoryId: params.categoryId,
       description: params.description,
-      estimatedUnitPriceCents: params.estimatedUnitPriceCents,
       expirationDate: params.expirationDate && formatDay(params.expirationDate),
       idealQuantity: params.idealQuantity,
       locationId: params.locationId,

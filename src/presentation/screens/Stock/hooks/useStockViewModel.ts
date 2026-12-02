@@ -279,6 +279,18 @@ function useStockViewModel() {
     );
   }
 
+  // Spec 133 FR 31: the "Agrupar itens" assistant, over the owner of the filter (else the first owner).
+  function onGroupPress() {
+    const isOwnerFilter = !(Object.values(StockFilters) as string[]).includes(
+      activeFilter,
+    );
+    const ownerId = isOwnerFilter ? activeFilter : data?.owners[0]?.id;
+
+    if (ownerId) {
+      openModal("stock_group", { ownerId });
+    }
+  }
+
   function onClearFilters() {
     setSearch("");
     setDebouncedSearch("");
@@ -331,6 +343,7 @@ function useStockViewModel() {
     onCloseFilterSheet: () => setOpenFilter(undefined),
     onCloseSort: () => setIsSortOpen(false),
     onFilterChange: setFilter,
+    onGroupPress,
     onItemDeleted,
     onItemPress: scope.guard(setSelectedId),
     onLocationsChange: setLocationIds,

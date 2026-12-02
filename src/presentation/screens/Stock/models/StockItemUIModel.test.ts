@@ -131,7 +131,7 @@ describe("presentation", () => {
     const ui = model(item);
 
     expect(ui.id).toBe(item.id);
-    expect(ui.brand).toBe("Açaí Brand");
+    expect(ui.brandNames).toBe("Açaí Brand");
     expect(ui.description).toBe(item.description);
     expect(ui.createdTime).toBe(new Date(2026, 0, 1).getTime());
     expect(ui.expirationTime).toBe(new Date(2026, 10, 5).getTime());

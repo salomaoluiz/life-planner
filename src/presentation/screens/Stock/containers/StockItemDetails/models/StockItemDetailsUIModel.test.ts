@@ -23,10 +23,9 @@ function model(item = dto()) {
 }
 
 describe("header and tiles", () => {
-  it("SHOULD join brand, category path, location and owner", () => {
+  it("SHOULD join category path, location and owner", () => {
     const item = dto((f) =>
       f
-        .withBrand("Brand")
         .withCategory({
           archived: false,
           id: "c",
@@ -36,9 +35,7 @@ describe("header and tiles", () => {
         .withLocation({ archived: false, id: "l", name: "Fridge" }),
     );
 
-    expect(model(item).headerLine).toBe(
-      "Brand · Dairy › Cheese · Fridge · Ana",
-    );
+    expect(model(item).headerLine).toBe("Dairy › Cheese · Fridge · Ana");
     expect(model(item).description).toBe(item.description);
     expect(model(item).ownerName).toBe("Ana");
   });
@@ -327,5 +324,108 @@ describe("spec 123 forecast", () => {
     expect(chart.bars[1].excluded).toBe(true);
     expect(chart.bars[2].weight).toBe(1);
     expect(chart.values).toBe("4, 0, 2");
+  });
+});
+
+describe("brands (spec 133)", () => {
+  const brands = [
+    {
+      archived: false,
+      barcodes: [],
+      id: "a",
+      isDefault: false,
+      name: "Italac",
+      quantity: 2,
+    },
+    {
+      archived: false,
+      barcodes: ["789"],
+      description: "1 L",
+      id: "b",
+      isDefault: false,
+      name: "Piracanjuba",
+      quantity: 1,
+    },
+  ];
+
+  it("SHOULD show brands, count them and chip the lots", () => {
+    const item = dto((f) =>
+      f.withBrands(brands).withLots([lot("l1", { brandId: "a" })]),
+    );
+    const ui = model(item);
+
+    expect(ui.showsBrands).toBe(true);
+    expect(ui.brandCount).toBe(2);
+    expect(ui.lots[0].brand).toMatchObject({
+      defaultName: false,
+      text: "Italac",
+    });
+  });
+
+  it("SHOULD hide brand parts for the default brand alone", () => {
+    const item = dto((f) =>
+      f
+        .withBrands([{ ...brands[0], isDefault: true }])
+        .withLots([lot("l1", { brandId: "a" })]),
+    );
+
+    expect(model(item).showsBrands).toBe(false);
+    expect(model(item).lots[0].brand).toBeUndefined();
+    expect(model(item).nextLotText).toBeUndefined();
+  });
+
+  it("SHOULD build the cards with prices, the cheapest flag and a chart", () => {
+    const ui = model(dto((f) => f.withBrands(brands)));
+    function point(day: number, cents: number) {
+      return { date: new Date(2026, 10, day), unitPriceCents: cents };
+    }
+    const cards = ui.brandCards([
+      {
+        brandId: "a",
+        cheapest: true,
+        lastPurchaseDate: new Date(2026, 10, 20),
+        markets: [
+          {
+            latest: point(20, 429),
+            marketId: "m",
+            marketName: "Mercado A",
+            series: [point(20, 429)],
+          },
+        ],
+        series: [point(1, 489), point(20, 429)],
+      },
+    ]);
+
+    expect(cards[0]).toMatchObject({
+      cheapest: true,
+      prices: [{ market: "Mercado A" }],
+    });
+    expect(cards[0].chart?.bars).toHaveLength(2);
+    expect(cards[1]).toMatchObject({
+      chart: undefined,
+      cheapest: false,
+      prices: [],
+    });
+    expect(ui.brandCards()).toHaveLength(2);
+  });
+
+  it("SHOULD describe the next lot: open, expiring and plain", () => {
+    function next(extra: object) {
+      return model(
+        dto((f) =>
+          f
+            .withBrands(brands)
+            .withNextLot({ brandId: "a", lotId: "l", ...extra } as never),
+        ),
+      ).nextLotText;
+    }
+
+    expect(next({ openedAt: new Date(2026, 10, 1) })).toMatchObject({
+      kind: "open",
+    });
+    expect(next({ expirationDate: new Date(2026, 11, 5) })).toMatchObject({
+      kind: "expires",
+    });
+    expect(next({})).toMatchObject({ kind: "plain" });
   });
 });

@@ -44,6 +44,7 @@ jest.mock("@application/useCases", () => ({
     deletePurchaseRowUseCase: { execute: jest.fn(), uniqueName: "delete" },
     getPurchaseUseCase: { execute: jest.fn(), uniqueName: "purchase" },
     getShoppingListUseCase: { execute: jest.fn(), uniqueName: "detail" },
+    getStockItemUseCase: { execute: jest.fn(), uniqueName: "get_item" },
     upsertPurchaseRowUseCase: { execute: jest.fn(), uniqueName: "upsert" },
   },
 }));

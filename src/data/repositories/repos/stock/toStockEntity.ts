@@ -17,14 +17,12 @@ import StockMovementEntity, {
 
 export function toStockEntity(stock: StockModel): StockEntity {
   return new StockEntity({
-    barcode: stock.barcode,
-    brand: stock.brand,
+    brands: stock.brands,
     category: stock.category,
     categoryId: stock.categoryId,
     createdAt: stock.createdAt,
     description: stock.description,
     effectiveShoppingListId: stock.effectiveShoppingListId,
-    estimatedUnitPriceCents: stock.estimatedUnitPriceCents,
     expirationStatus: stock.expirationStatus as StockExpirationStatus,
     forecast: stock.forecast,
     forecastRow: stock.forecastRow,
@@ -40,6 +38,7 @@ export function toStockEntity(stock: StockModel): StockEntity {
     minQuantity: stock.minQuantity,
     nearestExpiration: stock.nearestExpiration,
     needsRestock: stock.needsRestock,
+    nextLot: stock.nextLot,
     notes: stock.notes,
     openedShelfLifeDays: stock.openedShelfLifeDays,
     owner: stock.owner as StockOwners,
@@ -58,6 +57,7 @@ export function toStockEntity(stock: StockModel): StockEntity {
 
 export function toStockLotEntity(lot: StockLotModel): StockLotEntity {
   return new StockLotEntity({
+    brandId: lot.brandId,
     currency: lot.currency,
     effectiveExpiration: lot.effectiveExpiration,
     expirationDate: lot.expirationDate,
@@ -76,6 +76,7 @@ export function toStockMovementEntity(
   movement: StockMovementModel,
 ): StockMovementEntity {
   return new StockMovementEntity({
+    brandId: movement.brandId,
     createdAt: movement.createdAt,
     currency: movement.currency,
     id: movement.id,

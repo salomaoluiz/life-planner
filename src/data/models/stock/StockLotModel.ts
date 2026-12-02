@@ -13,6 +13,7 @@ class StockLotModel {
     readonly currency?: string,
     readonly leftoverQuantity?: number,
     readonly leftoverDismissed: boolean = false,
+    readonly brandId?: string,
   ) {}
 
   static fromJSON(data: Record<string, unknown>): StockLotModel {
@@ -30,6 +31,7 @@ class StockLotModel {
         ? data.leftoverQuantity
         : undefined,
       data.leftoverDismissed === true,
+      typeof data.brandId === "string" ? data.brandId : undefined,
     );
   }
 }

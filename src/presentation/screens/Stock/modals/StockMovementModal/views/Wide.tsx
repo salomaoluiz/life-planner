@@ -9,6 +9,7 @@ import {
   DateField,
   ErrorState,
   FormColumns,
+  RadioGroup,
   SelectField,
   Text,
   TextField,
@@ -17,6 +18,7 @@ import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import QuantityField from "@screens/Stock/components/QuantityField";
+import InlineScanner from "@screens/Stock/modals/NewStockItemModal/components/InlineScanner";
 
 import { StockMovementVM } from "../hooks";
 import stockMovementTestIds from "../testIds";
@@ -96,6 +98,62 @@ function Wide({ vm }: AdaptiveViewProps<StockMovementVM>) {
           <Text.Caption value={t("stock.movement.discardValue.noLotPrice")} />
         )}
       </Card>
+    );
+  }
+
+  // Spec 133 FR 13 (artboard "Entrada com marca"): the brand list, "Nova marca" inline and "Ler código".
+  function renderBrandPicker() {
+    if (!model?.showsBrand) {
+      return null;
+    }
+
+    return (
+      <View testID={stockMovementTestIds.brand}>
+        <RadioGroup
+          accessibilityLabel={t("stock.entryBrand.title")}
+          onChange={vm.onBrandChange}
+          options={vm.brandOptions.map((option) => ({
+            label: option.defaultName
+              ? t("stock.brands.defaultName")
+              : option.label,
+            value: option.value,
+          }))}
+          testID={stockMovementTestIds.brandList}
+          value={vm.isNewBrand ? "" : (vm.chosenBrand ?? "")}
+        />
+        <Button.Secondary
+          label={t("stock.entryBrand.newBrand")}
+          onPress={vm.onNewBrand}
+          testID={stockMovementTestIds.newBrand}
+        />
+        {vm.isNewBrand ? (
+          <>
+            <TextField
+              label={t("stock.entryBrand.newBrandName")}
+              onChangeText={vm.onNewBrandNameChange}
+              testID={stockMovementTestIds.newBrandName}
+              value={vm.newBrandName}
+            />
+            <TextField
+              label={t("stock.entryBrand.newBrandDescription")}
+              onChangeText={vm.onNewBrandDescriptionChange}
+              value={vm.newBrandDescription}
+            />
+          </>
+        ) : null}
+        {vm.isScanning ? (
+          <InlineScanner onClose={vm.onScanClose} onScanned={vm.onScanned} />
+        ) : (
+          <Button.Ghost
+            icon="barcode-scan"
+            inline
+            label={t("stock.entryBrand.readCode")}
+            onPress={vm.onScanOpen}
+            testID={stockMovementTestIds.readCode}
+          />
+        )}
+        <Text.Caption value={t("stock.entryBrand.hint")} />
+      </View>
     );
   }
 
@@ -200,6 +258,7 @@ function Wide({ vm }: AdaptiveViewProps<StockMovementVM>) {
           <FormColumns
             left={
               <>
+                {renderBrandPicker()}
                 <QuantityField
                   error={vm.quantityError ? t(vm.quantityError) : undefined}
                   helper={
@@ -229,6 +288,15 @@ function Wide({ vm }: AdaptiveViewProps<StockMovementVM>) {
                   />
                 ) : null}
                 {renderDiscardValue()}
+                {model.showsBrand || vm.type === "ENTRY" ? (
+                  <TextField
+                    keyboardType="decimal-pad"
+                    label={t("stock.entryBrand.price")}
+                    onChangeText={vm.onPriceChange}
+                    testID={stockMovementTestIds.price}
+                    value={vm.price}
+                  />
+                ) : null}
                 {model.showsExpiration ? (
                   <View>
                     <DateField

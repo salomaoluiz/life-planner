@@ -26,7 +26,11 @@ var barcode = param(
   undefined,
 );
 if (typeof barcode !== "undefined") {
-  body.barcode = barcode;
+  // Spec 133: the code belongs to a brand; the first brand of the item carries it.
+  body.brand = {
+    barcode: barcode,
+    name: String(body.description).slice(0, 60),
+  };
 }
 var minQuantity = param(
   typeof MIN_QUANTITY === "undefined" ? undefined : MIN_QUANTITY,

@@ -2,11 +2,17 @@ import { IUseCaseFactoryWithParamResponse } from "@application/useCases/types";
 import { DefaultError, FieldRequired } from "@domain/entities/errors";
 import Repositories from "@domain/repositories";
 
-export interface CreateStockItemUseCaseParams extends RequiredFields {
+// Spec 133 FR 3: the first brand (name, description, code, estimate); without one the item gets "Sem marca".
+export interface CreateStockItemBrandParams {
   barcode?: string;
-  brand?: string;
-  categoryId?: string;
+  description?: string;
   estimatedUnitPriceCents?: number;
+  name: string;
+}
+
+export interface CreateStockItemUseCaseParams extends RequiredFields {
+  brand?: CreateStockItemBrandParams;
+  categoryId?: string;
   expirationDate?: Date;
   idealQuantity?: number;
   locationId?: string;
@@ -41,11 +47,9 @@ function createStockItemUseCase(
       try {
         validateRequiredFields(params);
         await repositories.stockRepository.createStockItem({
-          barcode: params.barcode,
           brand: params.brand,
           categoryId: params.categoryId,
           description: params.description,
-          estimatedUnitPriceCents: params.estimatedUnitPriceCents,
           expirationDate: params.expirationDate,
           idealQuantity: params.idealQuantity,
           locationId: params.locationId,

@@ -3,12 +3,40 @@ import StockMovementDTO from "@application/dto/stock/StockMovementDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
+import {
+  activeBrands,
+  brandChipIndex,
+  brandLabel,
+  hideBrands,
+} from "@domain/entities/stock/stockBrand";
+import { StockBrandPrices } from "@domain/entities/stock/StockBrandEntity";
 import { StockLotStatus } from "@domain/entities/stock/StockLotEntity";
 import { StockMovementTypes } from "@domain/entities/stock/StockMovementEntity";
 import { ConsumptionWeekEntity } from "@domain/entities/stock/StockWasteEntity";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
+
+// Spec 133 FR 26: one card of the "Marcas" section.
+export interface BrandCard {
+  archived: boolean;
+  barcodes: string[];
+  chart?: { bars: WeekBar[]; first: string; last: string; lowest: string };
+  cheapest: boolean;
+  id: string;
+  isDefault: boolean;
+  lastPurchase?: string;
+  name: BrandName;
+  prices: { market: string; price: string }[];
+  quantity: QuantityText;
+}
+
+// Spec 133: a brand as the screens show it; the default brand has a translated name.
+export interface BrandName {
+  defaultName: boolean;
+  index: number;
+  text: string;
+}
 
 // Spec 123 FR 19: how far a date is, as a translated phrase ("~5 days" or "now").
 export interface DaysText {
@@ -37,6 +65,7 @@ export type ForecastSection =
   | { kind: "noConsumption" };
 
 export interface HistoryRow {
+  brand?: BrandName;
   createdAt: string;
   id: string;
   isPositive: boolean;
@@ -52,6 +81,7 @@ export interface LotRow {
     params?: Record<string, string>;
     tone: "expense" | "neutral" | "warning";
   }>;
+  brand?: BrandName;
   canDiscard: boolean;
   id: string;
   // Spec 123 FR 24: the tinted lot that will expire before it is used ("sobra ~1 un").
@@ -60,6 +90,13 @@ export interface LotRow {
   price?: { text: string; unitKey: TranslationKeys };
   quantity: QuantityText;
   subtitle: { key: TranslationKeys; params: Record<string, string> };
+}
+
+// Spec 133 FR 10: "use primeiro: Italac 1 L (aberto)".
+export interface NextLotText {
+  brand: BrandName;
+  date?: string;
+  kind: "expires" | "open" | "plain";
 }
 
 export interface QuantityText {
@@ -85,6 +122,10 @@ export interface WeekBar {
 
 // The detail of one item (spec 116 FR 35): tiles, lots and history, derived from the API DTOs.
 class StockItemDetailsUIModel {
+  get brandCount() {
+    return activeBrands(this.dto.brands).length;
+  }
+
   get description() {
     return this.dto.description;
   }
@@ -146,7 +187,6 @@ class StockItemDetailsUIModel {
     const { category, location } = this.dto;
 
     return [
-      this.dto.brand,
       category?.path.split(" / ").join(" › "),
       location?.name,
       this.ownerName,
@@ -178,6 +218,26 @@ class StockItemDetailsUIModel {
     return this.dto.lots.map((lot) => this.toLotRow(lot));
   }
 
+  get nextLotText(): NextLotText | undefined {
+    const next = this.dto.nextLot;
+
+    if (!next || !this.showsBrands) {
+      return undefined;
+    }
+
+    if (next.openedAt) {
+      return { brand: this.brandName(next.brandId), kind: "open" };
+    }
+
+    return next.expirationDate
+      ? {
+          brand: this.brandName(next.brandId),
+          date: this.shortDate(next.expirationDate),
+          kind: "expires",
+        }
+      : { brand: this.brandName(next.brandId), kind: "plain" };
+  }
+
   get ownerName() {
     return (
       this.owners.find((owner) => owner.id === this.dto.ownerId)?.name ?? ""
@@ -190,6 +250,11 @@ class StockItemDetailsUIModel {
     }
 
     return formatQuantity(this.dto.restockQuantity, this.dto.unit, this.locale);
+  }
+
+  // Spec 133 FR 4: one default brand without a code = no brand parts anywhere.
+  get showsBrands() {
+    return !hideBrands(this.dto.brands);
   }
 
   get tiles(): DetailsTile[] {
@@ -265,6 +330,62 @@ class StockItemDetailsUIModel {
     private readonly locale?: string,
     private readonly now: Date = new Date(),
   ) {}
+
+  // Spec 133 FR 26: the cards of the active brands (archived ones keep their lots in the list, no card).
+  brandCards(prices: StockBrandPrices[] = []): BrandCard[] {
+    return this.dto.brands.map((brand) => {
+      const own = prices.find((entry) => entry.brandId === brand.id);
+      const series = own?.series ?? [];
+      const values = series.map((point) => point.unitPriceCents);
+      const top = Math.max(1, ...values);
+      const currency = "BRL";
+
+      return {
+        archived: brand.archived,
+        barcodes: brand.barcodes,
+        chart:
+          series.length > 1
+            ? {
+                bars: series.map((point, index) => ({
+                  excluded: false,
+                  key: `${brand.id}-${index}`,
+                  ratio: point.unitPriceCents / top,
+                  weight: (index + 1) / series.length,
+                })),
+                first: this.money(values[0], currency),
+                last: this.money(values[values.length - 1], currency),
+                lowest: this.money(Math.min(...values), currency),
+              }
+            : undefined,
+        cheapest: own?.cheapest ?? false,
+        id: brand.id,
+        isDefault: brand.isDefault,
+        lastPurchase: own?.lastPurchaseDate
+          ? this.shortDate(own.lastPurchaseDate)
+          : undefined,
+        name: this.brandName(brand.id),
+        prices: (own?.markets ?? []).map((market) => ({
+          market: market.marketName,
+          price: this.money(market.latest.unitPriceCents, currency),
+        })),
+        quantity: formatQuantity(
+          brand.quantity ?? 0,
+          this.dto.unit,
+          this.locale,
+        ),
+      };
+    });
+  }
+
+  brandName(brandId?: string): BrandName {
+    const brand = this.dto.brands.find((entry) => entry.id === brandId);
+
+    return {
+      defaultName: brand?.isDefault ?? false,
+      index: brandChipIndex(this.dto.brands, brandId ?? ""),
+      text: brand ? brandLabel(brand) : "",
+    };
+  }
 
   // Spec 123 FR 19: the bars and the text that gives the same figures to a screen reader.
   chart(weeks: ConsumptionWeekEntity[]): {
@@ -375,6 +496,10 @@ class StockItemDetailsUIModel {
     const sign = movement.quantity < 0 ? "−" : positive;
 
     return {
+      brand:
+        this.showsBrands && movement.brandId
+          ? this.brandName(movement.brandId)
+          : undefined,
       createdAt: movement.createdAt.toLocaleString(this.locale, {
         day: "2-digit",
         hour: "2-digit",
@@ -418,6 +543,7 @@ class StockItemDetailsUIModel {
 
     return {
       badges,
+      brand: this.showsBrands ? this.brandName(lot.brandId) : undefined,
       canDiscard: lot.expirationStatus === StockLotStatus.EXPIRED,
       id: lot.id,
       leftover,

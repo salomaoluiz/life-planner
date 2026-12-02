@@ -23,6 +23,7 @@ const toBuy = {
 
 function setup(overrides: Record<string, unknown> = {}) {
   const vm = {
+    brands: { chosen: undefined, options: [] },
     cartCount: 1,
     closingBy: undefined,
     confirmDiscard: false,

@@ -5,9 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import StockDTO from "@application/dto/stock/StockDTO";
 import StockMovementDTO from "@application/dto/stock/StockMovementDTO";
 import { useCases } from "@application/useCases";
+import { StockBrandPrices } from "@domain/entities/stock/StockBrandEntity";
 import { StockMovementTypes } from "@domain/entities/stock/StockMovementEntity";
 import { ConsumptionWeekEntity } from "@domain/entities/stock/StockWasteEntity";
-import { useMutation, useQuery } from "@infrastructure/fetcher";
+import {
+  invalidateFetcherData,
+  useMutation,
+  useQuery,
+} from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -55,6 +60,22 @@ function useStockItemDetailsViewModel(props: Props) {
     fetch: async () =>
       useCases.getConsumptionWeeksUseCase.execute({ itemId: id }),
   });
+  // Spec 133 FR 26: the prices of the brands (market, last purchase, 6-month series), once the item shows brands.
+  const brandPrices = useQuery<StockBrandPrices[]>({
+    cacheKey: [useCases.getStockBrandPricesUseCase.uniqueName, id],
+    enabled: detail.data ? detail.data.brands.length > 0 : false,
+    fetch: async () =>
+      useCases.getStockBrandPricesUseCase.execute({ itemId: id }),
+  });
+  const brandUpdate = useMutation({
+    cacheKey: [useCases.updateStockBrandUseCase.uniqueName],
+    fetch: useCases.updateStockBrandUseCase.execute,
+  });
+  const brandSplit = useMutation({
+    cacheKey: [useCases.splitStockBrandUseCase.uniqueName],
+    fetch: useCases.splitStockBrandUseCase.execute,
+  });
+  const [splitBrandId, setSplitBrandId] = useState<string>();
   const dismiss = useMutation({
     cacheKey: [useCases.dismissLeftoverUseCase.uniqueName],
     fetch: useCases.dismissLeftoverUseCase.execute,
@@ -75,6 +96,16 @@ function useStockItemDetailsViewModel(props: Props) {
       void detail.refetch();
     }
   }, [dismiss.status]);
+
+  // A brand edit, archive or split changes the item, its prices and (split) the list.
+  useEffect(() => {
+    if (brandUpdate.status === "success" || brandSplit.status === "success") {
+      setSplitBrandId(undefined);
+      void detail.refetch();
+      void brandPrices.refetch();
+      void invalidateFetcherData([useCases.getStockItemsUseCase.uniqueName]);
+    }
+  }, [brandUpdate.status, brandSplit.status]);
 
   useEffect(() => {
     if (deleteItem.status === "success") {
@@ -134,7 +165,12 @@ function useStockItemDetailsViewModel(props: Props) {
     openModal("stock_movement", { ...params, lotId, type });
   }
 
+  const splitBrand = splitBrandId
+    ? model?.brandCards().find((brand) => brand.id === splitBrandId)
+    : undefined;
+
   return {
+    brandCards: model?.brandCards(brandPrices.data) ?? [],
     canAddToList: detail.data ? !detail.data.stockOnly : false,
     chart,
     errorKey:
@@ -144,6 +180,7 @@ function useStockItemDetailsViewModel(props: Props) {
     hasMore: !!nextCursor,
     highlightedLotId,
     history,
+    isBrandBusy: brandUpdate.isFetching || brandSplit.isFetching,
     isConfirmOpen,
     isDeleting: deleteItem.isFetching,
     isDismissing: dismiss.isFetching,
@@ -158,8 +195,24 @@ function useStockItemDetailsViewModel(props: Props) {
     model,
     onAddToList: () => openModal("stock_add_to_list", { itemId: id }),
     onAdjust: () => openMovement(StockMovementTypes.ADJUST),
+    onArchiveBrand: (brandId: string, archived: boolean) =>
+      brandUpdate.mutate({
+        archived,
+        brandId,
+        itemId: id,
+        ownerId: props.item.ownerId,
+      }),
     onCancelDelete: () => setIsConfirmOpen(false),
+    onCancelSplit: () => setSplitBrandId(undefined),
     onConfirmDelete,
+    onConfirmSplit: () =>
+      splitBrandId
+        ? brandSplit.mutate({
+            brandId: splitBrandId,
+            itemId: id,
+            ownerId: props.item.ownerId,
+          })
+        : undefined,
     onConsume: () => openMovement(StockMovementTypes.CONSUME),
     onDeletePress: () => setIsConfirmOpen(true),
     onDiscard: (lotId: string) =>
@@ -167,14 +220,20 @@ function useStockItemDetailsViewModel(props: Props) {
     onDismissLeftover: (lotId: string) =>
       dismiss.mutate({ dismissed: true, lotId }),
     onEdit: () => openModal("add_new_stock_item", params),
+    onEditBrand: (brandId: string) =>
+      openModal("stock_brand", { ...params, brandId }),
     onEntry: () => openMovement(StockMovementTypes.ENTRY),
     onLoadMore,
+    onMerge: () => openModal("stock_group", params),
+    onNewBrand: () => openModal("stock_brand", params),
     onOpen: () => openMovement(StockMovementTypes.OPEN),
     onOpenWaste: () => router.push("/stock/waste" as never),
     onRetry: async () => detail.refetch(),
+    onSplitPress: (brandId: string) => setSplitBrandId(brandId),
     onViewList: () => router.push("/stock/lists" as never),
     onViewLot: (lotId: string) =>
       setHighlightedLotId((current) => (current === lotId ? undefined : lotId)),
+    splitBrand,
   };
 }
 

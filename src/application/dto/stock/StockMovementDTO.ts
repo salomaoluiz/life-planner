@@ -20,6 +20,7 @@ class StockMovementDTO {
     readonly valueCents?: number,
     readonly currency?: string,
     readonly valueSource?: DiscardValueSources,
+    readonly brandId?: string,
   ) {}
 
   static fromEntity(entity: StockMovementEntity) {
@@ -36,6 +37,7 @@ class StockMovementDTO {
       entity.valueCents,
       entity.currency,
       entity.valueSource,
+      entity.brandId,
     );
   }
 }

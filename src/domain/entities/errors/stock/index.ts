@@ -1,5 +1,6 @@
 export { default as StockBarcodeInUse } from "./StockBarcodeInUse";
 export { default as StockBarcodeInvalid } from "./StockBarcodeInvalid";
+export { default as StockBrandRule } from "./StockBrandRule";
 export { default as StockCatalogNameTaken } from "./StockCatalogNameTaken";
 export { default as StockCatalogRule } from "./StockCatalogRule";
 export { default as StockCategoryInUse } from "./StockCategoryInUse";

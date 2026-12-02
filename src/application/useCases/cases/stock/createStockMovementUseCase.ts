@@ -5,13 +5,22 @@ import { DefaultError } from "@domain/entities/errors";
 import Repositories from "@domain/repositories";
 
 export type CreateStockMovementUseCaseParams = {
+  // Spec 133 FR 13: an existing brand, or a new one created in the same request.
+  brandId?: string;
   clientId?: string;
   countedQuantity?: number;
+  currency?: string;
   expirationDate?: Date;
   expiredLots?: string;
   gestureId?: string;
   itemId: string;
   lotId?: string;
+  newBrand?: {
+    barcode?: string;
+    description?: string;
+    estimatedUnitPriceCents?: number;
+    name: string;
+  };
   note?: string;
   ownerId: string;
   purchaseDate?: Date;
@@ -19,6 +28,7 @@ export type CreateStockMovementUseCaseParams = {
   reason?: string;
   target?: string;
   type: string;
+  unitPriceCents?: number;
 };
 
 function createStockMovementUseCase(

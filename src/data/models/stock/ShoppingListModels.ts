@@ -10,6 +10,7 @@ import {
   ShoppingListRowResultEntity,
   ShoppingListStatuses,
 } from "@domain/entities/stock/ShoppingListEntity";
+import { StockBrandPriceHint } from "@domain/entities/stock/StockBrandEntity";
 import { optionalDay } from "@domain/entities/stock/stockDay";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 
@@ -114,6 +115,7 @@ export function parseShoppingListRow(data: Json): ShoppingListRowEntity {
   const stock = data.stock as Json | null | undefined;
 
   return {
+    brandPrices: parseBrandPrices(data.brandPrices),
     description: data.description as string,
     estimateCents: optionalNumber(data.estimateCents),
     forecast: parseRowForecast(data.forecast),
@@ -152,6 +154,22 @@ function optionalNumber(value: unknown): number | undefined {
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+function parseBrandPrices(value: unknown): StockBrandPriceHint[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+
+  return (value as Json[]).map((hint) => ({
+    brandId: hint.brandId as string,
+    cheapest: hint.cheapest === true,
+    date: optionalDay(hint.date) as Date,
+    label: hint.label as string,
+    marketId: hint.marketId as string,
+    marketName: hint.marketName as string,
+    unitPriceCents: hint.unitPriceCents as number,
+  }));
 }
 
 function parseOrigin(value: unknown): ShoppingListRowOrigins {

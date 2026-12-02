@@ -26,6 +26,7 @@ export async function lookupStockBarcode(
   return {
     code: lookup.code,
     matches: lookup.matches.map((match) => ({
+      brandId: match.brandId,
       item: toStockEntity(match.item),
       owner: match.owner,
       ownerId: match.ownerId,
@@ -44,6 +45,7 @@ export async function suggestStockItem(
   return {
     fields: suggestion.fields as ItemSuggestionFields,
     notice: suggestion.notice as ItemSuggestionNotice | undefined,
+    similarItems: suggestion.similarItems,
     sources: suggestion.sources as ItemSuggestionEntity["sources"],
     usage: { light: suggestion.usage.light, search: suggestion.usage.search },
   };

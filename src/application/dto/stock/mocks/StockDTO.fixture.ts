@@ -1,4 +1,5 @@
 import StockDTO, { StockLotDTO } from "@application/dto/stock/StockDTO";
+import { StockBrandEntity } from "@domain/entities/stock/StockBrandEntity";
 import {
   StockCategoryRef,
   StockExpirationStatus,
@@ -18,13 +19,29 @@ class StockDTOFixture {
     this.value = {} as StockDTO;
   }
 
+  // Spec 133: brands live on the brand level; these builders keep the readable shape of the old fixtures.
   withBarcode(barcode: string) {
-    this.value.barcode = barcode;
+    const [first, ...rest] = this.value.brands ?? [];
+
+    this.value.brands = [
+      { ...(first ?? defaultBrand()), barcodes: [barcode] },
+      ...rest,
+    ];
     return this;
   }
 
   withBrand(brand: string) {
-    this.value.brand = brand;
+    const [first, ...rest] = this.value.brands ?? [];
+
+    this.value.brands = [
+      { ...(first ?? defaultBrand()), isDefault: false, name: brand },
+      ...rest,
+    ];
+    return this;
+  }
+
+  withBrands(brands: StockBrandEntity[]) {
+    this.value.brands = brands;
     return this;
   }
 
@@ -41,8 +58,14 @@ class StockDTOFixture {
 
   withDefault() {
     this.value = {
-      barcode: "123456789",
-      brand: "Brand Name",
+      brands: [
+        {
+          ...defaultBrand(),
+          barcodes: ["123456789"],
+          isDefault: false,
+          name: "Brand Name",
+        },
+      ],
       category: undefined,
       categoryId: undefined,
       createdAt: undefined,
@@ -126,6 +149,11 @@ class StockDTOFixture {
     return this;
   }
 
+  withNextLot(nextLot: StockDTO["nextLot"]) {
+    this.value.nextLot = nextLot;
+    return this;
+  }
+
   withNotes(notes: string) {
     this.value.notes = notes;
     return this;
@@ -160,6 +188,16 @@ class StockDTOFixture {
     this.value.unit = unit;
     return this;
   }
+}
+
+function defaultBrand(): StockBrandEntity {
+  return {
+    archived: false,
+    barcodes: [],
+    id: "brand-default",
+    isDefault: true,
+    name: "Sem marca",
+  };
 }
 
 export default StockDTOFixture;

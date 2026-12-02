@@ -4,16 +4,19 @@ import {
   PurchaseViewEntity,
 } from "@domain/entities/stock/PurchaseEntity";
 import { ShoppingListDetailEntity } from "@domain/entities/stock/ShoppingListEntity";
+import { StockBrandPriceHint } from "@domain/entities/stock/StockBrandEntity";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 
 // Spec 120 FR 20: the badge shows from this percent, either way.
 export const PRICE_CHANGE_NOTICE_PERCENT = 5;
 
 export interface CartRow {
+  brandId?: string;
   checkedByName?: string;
   description: string;
   expirationDate?: string;
   id: string;
+  itemId?: string;
   lineTotalCents?: number;
   listRowId?: string;
   outsideList: boolean;
@@ -34,9 +37,12 @@ export interface PurchaseModel {
 }
 
 export interface ToBuyRow {
+  // Spec 133 FR 16: the latest price of each brand, the cheapest flagged.
+  brandPrices?: StockBrandPriceHint[];
   categoryPath?: string;
   description: string;
   id: string;
+  itemId?: string;
   lastUnitPriceCents?: number;
   listRowId: string;
   notFound?: boolean;
@@ -89,9 +95,11 @@ export function buildPurchaseModel(input: {
       const other = others.get(row.id);
 
       toBuy.push({
+        brandPrices: row.brandPrices,
         categoryPath: group.category?.path,
         description: row.description,
         id: row.id,
+        itemId: row.itemId,
         lastUnitPriceCents: row.unitPriceCents,
         listRowId: row.id,
         notFound: notFound.has(row.id),
@@ -130,10 +138,12 @@ function toCartRow(row: PurchaseRowEntity, pending: Set<string>): CartRow {
   const hasQuantity = row.quantity !== undefined;
 
   return {
+    brandId: row.brandId,
     checkedByName: row.checkedBy?.name,
     description: row.description,
     expirationDate: row.expirationDate,
     id: row.id,
+    itemId: row.itemId,
     lineTotalCents: row.lineTotalCents,
     listRowId: row.listRowId,
     outsideList: row.listRowId === undefined,

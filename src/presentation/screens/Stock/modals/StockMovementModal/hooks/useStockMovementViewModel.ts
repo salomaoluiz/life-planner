@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import StockDTO from "@application/dto/stock/StockDTO";
 import { useCases } from "@application/useCases";
 import {
+  StockBrandRule,
   StockLotAlreadyOpen,
   StockNotEnoughQuantity,
 } from "@domain/entities/errors";
@@ -21,6 +22,7 @@ import {
 import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import { parsePriceCents } from "@screens/Stock/modals/BrandFormModal/hooks/useBrandFormViewModel";
 
 import StockMovementUIModel from "../models/StockMovementUIModel";
 
@@ -64,6 +66,14 @@ function useStockMovementViewModel() {
   const [expirationDate, setExpirationDate] = useState<Date | undefined>();
   const [purchaseDate, setPurchaseDate] = useState<Date | undefined>();
   const [note, setNote] = useState("");
+  // Spec 133 FR 13: the brand of an ENTRY (preselected), a new one typed inline, the price paid per unit.
+  const [brandId, setBrandId] = useState<string | undefined>();
+  const [isNewBrand, setIsNewBrand] = useState(false);
+  const [newBrandName, setNewBrandName] = useState("");
+  const [newBrandDescription, setNewBrandDescription] = useState("");
+  const [newBrandCode, setNewBrandCode] = useState<string | undefined>();
+  const [isScanning, setIsScanning] = useState(false);
+  const [price, setPrice] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   // The defaults come with the item: 1 to open, the whole lot to discard, the lot of the shortcut.
@@ -99,6 +109,7 @@ function useStockMovementViewModel() {
     };
   }, [model, params.lotId, type]);
 
+  const chosenBrand = brandId ?? model?.defaultBrandId;
   const input = quantity ?? defaults?.quantity;
   const chosenLot = lotId ?? defaults?.lotId;
   const chosenReason = reason ?? defaults?.reason;
@@ -132,7 +143,19 @@ function useStockMovementViewModel() {
       return;
     }
 
+    const brandChoice =
+      model.showsBrand && isNewBrand && newBrandName.trim()
+        ? {
+            newBrand: {
+              barcode: newBrandCode,
+              description: newBrandDescription.trim() || undefined,
+              name: newBrandName.trim(),
+            },
+          }
+        : { brandId: model.showsBrand ? chosenBrand : undefined };
+
     movement.mutate({
+      ...brandChoice,
       countedQuantity: isAdjust ? value : undefined,
       expirationDate,
       itemId: params.itemId,
@@ -143,6 +166,10 @@ function useStockMovementViewModel() {
       quantity: isAdjust ? undefined : value,
       reason: model.showsReason ? chosenReason : undefined,
       type,
+      unitPriceCents:
+        model.showsBrand || type === StockMovementTypes.ENTRY
+          ? parsePriceCents(price)
+          : undefined,
     });
   }
 
@@ -159,10 +186,36 @@ function useStockMovementViewModel() {
       return "stock.movement.errors.alreadyOpen";
     }
 
+    if (
+      movement.error instanceof StockBrandRule &&
+      movement.error.reason === "BRAND_REQUIRED"
+    ) {
+      return "stock.entryBrand.title";
+    }
+
     return "common.errors.generic";
   }
 
+  // The code read: the brand that owns it, else a new brand carrying the code.
+  function onScanned(code: string) {
+    const owner = model?.brandByCode(code);
+
+    setIsScanning(false);
+
+    if (owner) {
+      setBrandId(owner);
+      setIsNewBrand(false);
+
+      return;
+    }
+
+    setIsNewBrand(true);
+    setNewBrandCode(code);
+  }
+
   return {
+    brandOptions: model?.brandOptions ?? [],
+    chosenBrand,
     chosenLot: chosenLot ?? AUTO_LOT,
     chosenReason,
     discardValue:
@@ -173,21 +226,37 @@ function useStockMovementViewModel() {
     expirationDate,
     input,
     isLoading: item.isFetching && !item.data,
+    isNewBrand,
     isSaving: movement.isFetching,
+    isScanning,
     loadErrorKey:
       item.error && !item.data
         ? ("stock.movement.loadError" as const)
         : undefined,
     model,
+    newBrandDescription,
+    newBrandName,
     note,
+    onBrandChange: (value: string) => {
+      setBrandId(value);
+      setIsNewBrand(false);
+    },
     onClose: () => closeModal(),
     onLotChange: setLotId,
+    onNewBrand: () => setIsNewBrand((current) => !current),
+    onNewBrandDescriptionChange: setNewBrandDescription,
+    onNewBrandNameChange: setNewBrandName,
     onNoteChange: setNote,
+    onPriceChange: setPrice,
     onQuantityChange: setQuantity,
     onReasonChange: setReason,
     onRetry: async () => item.refetch(),
     onSave,
+    onScanClose: () => setIsScanning(false),
+    onScanned,
+    onScanOpen: () => setIsScanning(true),
     openPreview: model?.openPreview(lotParam, value),
+    price,
     purchaseDate,
     quantityError,
     setExpirationDate,
