@@ -44,8 +44,6 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     text: "No income this month|Nenhum provento neste mês"
-- assertNotVisible:
-    id: "home.investments.incomeProgress"
 - tapOn:
     id: "home.investments.income"
 - extendedWaitUntil:

@@ -56,10 +56,9 @@ onFlowComplete:
     visible:
       id: "home.investments.incomeToReceive"
     timeout: 20000
+# Nothing received yet: the whole month is "to receive" (the bar is an empty track, not matchable by id on web).
 - assertVisible:
-    text: ".*71[.,]40.*"
-- assertVisible:
-    id: "home.investments.incomeProgress"
+    text: ".*71[.,]40.*(to receive|a receber)"
 # The card opens the month's income list: the planned income is under "To receive".
 - tapOn:
     id: "home.investments.income"
