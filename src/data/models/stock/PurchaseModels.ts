@@ -148,6 +148,8 @@ export function parsePurchaseRow(data: Json): PurchaseRowEntity {
 
 export function parsePurchaseRowByCode(data: Json): PurchaseRowByCodeEntity {
   return {
+    // Spec 136: an API without the flag (older) is read as a new row.
+    rescanned: data.rescanned === true,
     row: parsePurchaseRow(data.row as Json),
     similarItems: Array.isArray(data.similarItems)
       ? (data.similarItems as Json[]).map((item) => ({

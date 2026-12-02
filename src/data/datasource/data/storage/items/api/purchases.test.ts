@@ -255,6 +255,18 @@ describe("addPurchaseRowByCode (spec 121)", () => {
     );
     expect(result.source).toBe("OPEN_FOOD_FACTS");
     expect(result.row.id).toBe(row.id);
+    expect(result.rescanned).toBe(false);
+  });
+
+  it("SHOULD read rescanned WHEN the API says the code was already in the cart (spec 136)", async () => {
+    spies.post.mockResolvedValue({ rescanned: true, row, source: "ITEM" });
+
+    const result = await datasource.addPurchaseRowByCode({
+      code: "7891000100103",
+      purchaseId: "p1",
+    });
+
+    expect(result.rescanned).toBe(true);
   });
 
   it("SHOULD wrap a failure in a GenericError", async () => {
