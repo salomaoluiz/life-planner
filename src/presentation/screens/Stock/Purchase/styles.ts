@@ -30,6 +30,11 @@ function useStyles() {
       rowAmounts: { alignItems: "flex-end", gap: theme.sizes.spacing.xxs },
       rowMain: { flex: 1, gap: theme.sizes.spacing.xxs },
       screen: { gap: theme.sizes.spacing.lg },
+      sectionHeader: {
+        alignItems: "baseline",
+        flexDirection: "row",
+        justifyContent: "space-between",
+      },
       sheetBody: { gap: theme.sizes.spacing.md },
       totals: {
         flexDirection: "row",

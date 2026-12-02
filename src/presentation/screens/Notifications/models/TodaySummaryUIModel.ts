@@ -66,7 +66,7 @@ export function toTodaySummary(
         .filter(Boolean)
         .join(" · "),
     })),
-    more: Math.max(notice.items.length - MAX_LINES, 0),
+    more: Math.max(notice.itemCount - MAX_LINES, 0),
     time: new Intl.DateTimeFormat(languageTag, {
       hour: "2-digit",
       hourCycle: "h23",

@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.1.2] - 2026-12-02
+
+### Fixed
+
+- In shopping mode the cart lists the newest item first, in the purchase screen and in the closing steps; editing a row keeps its position (spec 135).
+- The notice center shows the real item count of a notice even when the API sends only its first 50 items.
+
 ## [5.1.1] - 2026-12-02
 
 ### Fixed

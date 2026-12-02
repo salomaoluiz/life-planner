@@ -7,6 +7,7 @@ describe("pageFromJSON", () => {
         {
           createdAt: "2026-11-23T11:00:04.000Z",
           id: "n-1",
+          itemCount: 698,
           items: [
             {
               dueDate: "2026-11-23",
@@ -30,6 +31,7 @@ describe("pageFromJSON", () => {
       expect.objectContaining({ id: "n-1", kind: "SUMMARY", readAt: null }),
     );
     expect(page.items[0].items[0].snapshot.description).toBe("Iogurte");
+    expect(page.items[0].itemCount).toBe(698);
   });
 
   it("SHOULD tolerate a missing list AND unknown enums", () => {

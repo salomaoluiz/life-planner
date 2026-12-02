@@ -10,7 +10,11 @@ import {
 } from "@domain/entities/stock/ShoppingListEntity";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 
-import { buildPurchaseModel, priceChangeOf } from "./PurchaseUIModel";
+import {
+  buildPurchaseModel,
+  compareCartRows,
+  priceChangeOf,
+} from "./PurchaseUIModel";
 
 function listRow(id: string) {
   return {
@@ -126,7 +130,7 @@ describe("buildPurchaseModel", () => {
     const model = buildPurchaseModel({
       pending: new Set(["r1"]),
       view: view([
-        row("r1"),
+        row("r1", { checkedAt: "2026-11-18T10:05:00.000Z" }),
         row("r2", {
           lineTotalCents: 100,
           listRowId: "l1",
@@ -154,5 +158,46 @@ describe("buildPurchaseModel", () => {
     });
 
     expect(model.cart.map((entry) => entry.id)).toEqual(["new"]);
+  });
+
+  it("SHOULD list the cart newest first, ties by id descending", () => {
+    const model = buildPurchaseModel({
+      view: view([
+        row("a", { checkedAt: "2026-11-18T10:00:00.000Z" }),
+        row("c", { checkedAt: "2026-11-18T10:05:00.000Z" }),
+        row("b", { checkedAt: "2026-11-18T10:00:00.000Z" }),
+      ]),
+    });
+
+    expect(model.cart.map((entry) => entry.id)).toEqual(["c", "b", "a"]);
+  });
+
+  it("SHOULD keep the server position for a queued edit AND use the queue time for a row back from not-found", () => {
+    const model = buildPurchaseModel({
+      overlay: new Map([
+        ["a", row("a", { checkedAt: "2026-11-18T11:00:00.000Z", quantity: 5 })],
+        ["n", row("n", { checkedAt: "2026-11-18T11:00:00.000Z" })],
+        ["q", row("q", { checkedAt: "2026-11-18T11:00:00.000Z" })],
+      ]),
+      view: view([
+        row("a", { checkedAt: "2026-11-18T10:00:00.000Z" }),
+        row("b", { checkedAt: "2026-11-18T10:30:00.000Z" }),
+        row("n", {
+          checkedAt: "2026-11-18T09:00:00.000Z",
+          state: PurchaseRowStates.NOT_FOUND,
+        }),
+      ]),
+    });
+
+    expect(model.cart.map((entry) => entry.id)).toEqual(["q", "n", "b", "a"]);
+    expect(model.cart.find((entry) => entry.id === "a")?.quantity).toBe(5);
+  });
+});
+
+describe("compareCartRows", () => {
+  it("SHOULD be zero for the same row", () => {
+    const entry = { checkedAt: "t", id: "x" };
+
+    expect(compareCartRows(entry, entry)).toBe(0);
   });
 });

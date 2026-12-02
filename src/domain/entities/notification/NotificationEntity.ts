@@ -36,6 +36,8 @@ interface NotificationDeviceEntity {
 interface NotificationEntity {
   createdAt: string;
   id: string;
+  // Spec 135 follow-up: the API sends at most 50 items per notice; this is the real total.
+  itemCount: number;
   items: NotificationItemEntity[];
   kind: NotificationKind;
   localDate: string;

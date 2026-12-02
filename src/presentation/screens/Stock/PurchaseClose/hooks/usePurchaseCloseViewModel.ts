@@ -21,6 +21,7 @@ import { useTranslationLocale } from "@presentation/i18n";
 import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
 import { todayIso } from "@screens/Stock/modals/StartPurchaseModal/hooks/useStartPurchaseViewModel";
 import { parseExpiration } from "@screens/Stock/Purchase/hooks/usePurchaseViewModel";
+import { compareCartRows } from "@screens/Stock/Purchase/models/PurchaseUIModel";
 
 import {
   breakdownOf,
@@ -180,13 +181,17 @@ function usePurchaseCloseViewModel() {
     };
   }, [id]);
 
-  const cartRows: PurchaseRowEntity[] = (view.data?.rows ?? []).filter(
-    (row) => row.state === PurchaseRowStates.IN_CART,
-  );
+  const cartRows: PurchaseRowEntity[] = (view.data?.rows ?? [])
+    .filter((row) => row.state === PurchaseRowStates.IN_CART)
+    .sort(compareCartRows);
+  const cartOrder = new Map(cartRows.map((row, index) => [row.id, index]));
+  function byCartOrder(left: { rowId: string }, right: { rowId: string }) {
+    return (cartOrder.get(left.rowId) ?? 0) - (cartOrder.get(right.rowId) ?? 0);
+  }
   const missing = new Set(preview.data?.missingPrices ?? []);
   const weightRows = new Set(preview.data?.unknownWeight ?? []);
-  const newItems = preview.data?.newItems ?? [];
-  const expirations = preview.data?.expirations ?? [];
+  const newItems = [...(preview.data?.newItems ?? [])].sort(byCartOrder);
+  const expirations = [...(preview.data?.expirations ?? [])].sort(byCartOrder);
   const steps = visibleSteps({
     hasExpirations: expirations.length > 0,
     hasNewItems: newItems.length > 0,

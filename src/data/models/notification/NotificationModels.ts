@@ -97,10 +97,14 @@ function list(value: unknown): Json[] {
 }
 
 function noticeFromJSON(data: Json): NotificationEntity {
+  const items = list(data.items).map((item) => itemFromJSON(item));
+
   return {
     createdAt: String(data.createdAt ?? ""),
     id: String(data.id ?? ""),
-    items: list(data.items).map((item) => itemFromJSON(item)),
+    itemCount:
+      typeof data.itemCount === "number" ? data.itemCount : items.length,
+    items,
     kind: pick(KINDS, data.kind, "SUMMARY"),
     localDate: String(data.localDate ?? ""),
     readAt: typeof data.readAt === "string" ? data.readAt : null,
