@@ -70,6 +70,7 @@ export function scanSheetFromResult(
       expiration: toDisplayDay(row.expirationDate),
       isNew: false,
       itemId: row.itemId,
+      itemUnit: row.itemUnit,
       listRowId: row.listRowId,
       priceCents: price.cents,
       priceInput: price.input,
@@ -78,7 +79,8 @@ export function scanSheetFromResult(
           ? ""
           : String(row.quantity).replace(".", ","),
       rowId: row.id,
-      unit: row.unit ?? StockUnits.UNIT,
+      unit: row.unit ?? row.itemUnit ?? StockUnits.UNIT,
+      unitLocked: row.unitLocked,
     },
     showName,
     sourceKey: SOURCE_KEYS[result.source],

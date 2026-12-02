@@ -87,6 +87,30 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
 
     return (
       <View style={styles.column}>
+        {vm.unitConflicts.map((conflict) => {
+          const unit = t(
+            `stock.purchase.unitName.${conflict.itemUnit}`,
+          ).toLowerCase();
+
+          return (
+            <StatusBanner
+              actionLabel={t("stock.close.useUnit", { unit })}
+              icon="alert"
+              key={conflict.rowId}
+              message={t("stock.close.unitConflict", {
+                item: conflict.description,
+                qty: `${String(conflict.itemQuantity).replace(".", ",")} ${t(
+                  `stock.purchase.unitSuffix.${conflict.itemUnit}`,
+                )}`,
+                unit,
+              })}
+              onAction={() =>
+                void vm.onUseUnit(conflict.rowId, conflict.itemUnit)
+              }
+              testID={`${testIds.closeUnitConflict}-${conflict.rowId}`}
+            />
+          );
+        })}
         <AmountInput
           currency={vm.currency}
           label={t("stock.close.receiptTotal")}
@@ -330,6 +354,7 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
             />
           ) : (
             <Button.Primary
+              disabled={vm.step === "prices" && vm.unitConflicts.length > 0}
               label={t("stock.close.continue")}
               onPress={vm.onContinue}
               testID={testIds.continue}

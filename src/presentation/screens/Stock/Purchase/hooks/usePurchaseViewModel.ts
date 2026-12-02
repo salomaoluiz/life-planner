@@ -192,6 +192,21 @@ function usePurchaseViewModel() {
     };
   }, [sheet, sheetItem.data]);
 
+  // Spec 137 FR 6: a cart row doesn't carry the stock of its item; the item read for the brands has it.
+  const sheetWithStock = useMemo(() => {
+    if (!sheet || sheet.itemStock !== undefined || !sheetItem.data) {
+      return sheet;
+    }
+
+    return {
+      ...sheet,
+      itemStock: sheetItem.data.lots.reduce(
+        (sum, lot) => sum + lot.quantity,
+        0,
+      ),
+    };
+  }, [sheet, sheetItem.data]);
+
   const refetchSoon = useCallback(() => {
     clearTimeout(refetchTimer.current);
     refetchTimer.current = setTimeout(() => {
@@ -310,6 +325,8 @@ function usePurchaseViewModel() {
       expiration: "",
       isNew: true,
       itemId: row.itemId,
+      itemStock: row.itemStock,
+      itemUnit: row.itemId ? row.unit : undefined,
       listRowId: row.listRowId,
       priceCents: row.lastUnitPriceCents ?? 0,
       priceInput: "UNIT",
@@ -317,6 +334,7 @@ function usePurchaseViewModel() {
       quantity: String(row.quantity).replace(".", ","),
       rowId: row.purchaseRowId ?? uuidv4(),
       unit: row.unit,
+      unitLocked: (row.itemStock ?? 0) > 0,
     });
   }
 
@@ -327,6 +345,7 @@ function usePurchaseViewModel() {
       expiration: row.expirationDate ?? "",
       isNew: false,
       itemId: row.itemId,
+      itemUnit: row.itemUnit,
       listRowId: row.listRowId,
       priceCents: row.unitPriceCents ?? 0,
       priceInput: "UNIT",
@@ -335,7 +354,8 @@ function usePurchaseViewModel() {
           ? ""
           : String(row.quantity).replace(".", ","),
       rowId: row.id,
-      unit: row.unit ?? StockUnits.UNIT,
+      unit: row.unit ?? row.itemUnit ?? StockUnits.UNIT,
+      unitLocked: row.unitLocked,
     });
   }
 
@@ -499,7 +519,7 @@ function usePurchaseViewModel() {
     onUndoNotFound,
     purchase: view.data,
     search,
-    sheet,
+    sheet: sheetWithStock,
     visibleToBuy: model
       ? model.toBuy.filter(
           (row) =>

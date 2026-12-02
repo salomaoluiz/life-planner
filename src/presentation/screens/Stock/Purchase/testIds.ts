@@ -30,6 +30,8 @@ const stockPurchaseTestIds = {
   sheetPriceType: "stock.purchase.sheet-price-type",
   sheetQuantity: "stock.purchase.sheet-quantity",
   sheetSave: "stock.purchase.sheet-save",
+  sheetUnit: "stock.purchase.sheet-unit",
+  sheetUnitHelper: "stock.purchase.sheet-unit-helper",
   tick: "stock.purchase.tick",
   toBuyRow: "stock.purchase.to-buy-row",
 } as const;

@@ -36,6 +36,8 @@ export interface ClosePreviewEntity {
     suggestion?: { description: string; itemId: string };
     unit?: string;
   }>;
+  // Spec 137 FR 10: rows in another unit than their item while the item got stock.
+  unitConflicts: PurchaseUnitConflictEntity[];
   unknownWeight: string[];
 }
 
@@ -121,6 +123,8 @@ export interface PurchaseRowEntity {
   expirationDate?: string;
   id: string;
   itemId?: string;
+  // Spec 137: the unit of the item of the row and whether the item has stock (the unit can't change then).
+  itemUnit?: StockUnits;
   lastPrice?: { date: string; unitPriceCents: number };
   lineTotalCents?: number;
   listRowId?: string;
@@ -129,6 +133,7 @@ export interface PurchaseRowEntity {
   quantity?: number;
   state: PurchaseRowStates;
   unit?: StockUnits;
+  unitLocked?: boolean;
   unitPriceCents?: number;
   unknownPrice: boolean;
 }
@@ -137,6 +142,15 @@ export interface PurchaseRowResultEntity {
   conflict?: { purchaseId: string; userName: string };
   convertedToOutside: boolean;
   row: PurchaseRowEntity;
+}
+
+export interface PurchaseUnitConflictEntity {
+  description: string;
+  itemId: string;
+  itemQuantity: number;
+  itemUnit: StockUnits;
+  rowId: string;
+  rowUnit: StockUnits;
 }
 
 // The purchase with its rows, the cart, what is left on the list and the forecast (FR 19-20).

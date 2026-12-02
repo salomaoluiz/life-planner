@@ -18,6 +18,7 @@ export interface CartRow {
   expirationDate?: string;
   id: string;
   itemId?: string;
+  itemUnit?: StockUnits;
   lineTotalCents?: number;
   listRowId?: string;
   outsideList: boolean;
@@ -26,6 +27,7 @@ export interface CartRow {
   priceChangePercent?: number;
   quantity?: number;
   unit?: StockUnits;
+  unitLocked?: boolean;
   unitPriceCents?: number;
   unknownWeightOrPrice: boolean;
 }
@@ -44,6 +46,8 @@ export interface ToBuyRow {
   description: string;
   id: string;
   itemId?: string;
+  // Spec 137 FR 6: the stock of the item (the unit is locked above zero).
+  itemStock?: number;
   lastUnitPriceCents?: number;
   listRowId: string;
   notFound?: boolean;
@@ -110,6 +114,7 @@ export function buildPurchaseModel(input: {
         description: row.description,
         id: row.id,
         itemId: row.itemId,
+        itemStock: row.stock?.quantity,
         lastUnitPriceCents: row.unitPriceCents,
         listRowId: row.id,
         notFound: notFound.has(row.id),
@@ -170,6 +175,7 @@ function toCartRow(row: PurchaseRowEntity, pending: Set<string>): CartRow {
     expirationDate: row.expirationDate,
     id: row.id,
     itemId: row.itemId,
+    itemUnit: row.itemUnit,
     lineTotalCents: row.lineTotalCents,
     listRowId: row.listRowId,
     outsideList: row.listRowId === undefined,
@@ -178,6 +184,7 @@ function toCartRow(row: PurchaseRowEntity, pending: Set<string>): CartRow {
     priceChangePercent: row.priceChangePercent,
     quantity: row.quantity,
     unit: row.unit,
+    unitLocked: row.unitLocked,
     unitPriceCents: row.unitPriceCents,
     unknownWeightOrPrice:
       !hasPrice && (!hasQuantity || row.unitPriceCents === undefined),

@@ -68,7 +68,6 @@ function usePurchaseRowWriter({
     const payload = {
       ...rest,
       description: rest.listRowId ? undefined : description,
-      unit: rest.listRowId ? undefined : rest.unit,
     };
 
     await write(

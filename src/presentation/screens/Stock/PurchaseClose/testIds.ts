@@ -3,6 +3,8 @@ const purchaseCloseTestIds = {
   back: "stock.purchase-close.back",
   brand: "stock.purchase.brandSheet.close",
   cardOption: "stock.purchase-close.card",
+  closeUnitConflict: "stock.purchase-close.unit-conflict",
+  closeUnitConflictUse: "stock.purchase-close.unit-conflict-use",
   continue: "stock.purchase-close.continue",
   date: "stock.purchase-close.date",
   defaultCategory: "stock.purchase-close.default-category",

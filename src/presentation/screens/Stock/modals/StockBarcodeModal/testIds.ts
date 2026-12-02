@@ -23,6 +23,8 @@ const stockBarcodeTestIds = {
   sheetRemove: "stock.barcode.sheet-remove",
   sheetRescanNotice: "stock.barcode.sheet-rescan-notice",
   sheetSave: "stock.barcode.sheet-save",
+  sheetUnit: "stock.barcode.sheet-unit",
+  sheetUnitHelper: "stock.barcode.sheet-unit-helper",
   shoppingSheet: "stock.barcode.shopping-sheet",
   torch: "stock.barcode.torch",
 } as const;

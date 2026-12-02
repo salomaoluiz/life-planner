@@ -34,6 +34,7 @@ jest.mock("@application/useCases", () => ({
     getPurchaseUseCase: { execute: jest.fn(), uniqueName: "purchase" },
     getShoppingListUseCase: { execute: jest.fn(), uniqueName: "detail" },
     getStockItemUseCase: { execute: jest.fn(), uniqueName: "get_item" },
+    upsertPurchaseRowUseCase: { execute: jest.fn(), uniqueName: "upsert_row" },
   },
 }));
 
@@ -95,6 +96,7 @@ beforeEach(() => {
           suggestion: { description: "Vela", itemId: "vela" },
         },
       ],
+      unitConflicts: [],
       unknownWeight: [],
     },
   };
@@ -390,5 +392,77 @@ describe("closing", () => {
       .mockRejectedValueOnce(new Error("boom"));
     await act(async () => result.current.onFinish());
     expect(result.current.errorKey).toBe("stock.purchase.errorSave");
+  });
+});
+
+describe("unit conflicts (spec 137)", () => {
+  const conflict = {
+    description: "Cheese",
+    itemId: "i1",
+    itemQuantity: 2,
+    itemUnit: StockUnits.UNIT,
+    rowId: "r1",
+    rowUnit: StockUnits.KILOGRAM,
+  };
+
+  it("SHOULD expose the conflicts of the preview", () => {
+    queries.preview = {
+      data: { ...(queries.preview.data as object), unitConflicts: [conflict] },
+    };
+    const { result } = setup();
+
+    expect(result.current.unitConflicts).toEqual([conflict]);
+  });
+
+  it("SHOULD put the row back to the item unit AND read the preview again", async () => {
+    const refetch = jest.fn().mockResolvedValue(undefined);
+
+    queries.preview = {
+      data: { ...(queries.preview.data as object), unitConflicts: [conflict] },
+      refetch,
+    };
+    queries.purchase = { ...queries.purchase, refetch };
+    jest
+      .mocked(useCases.upsertPurchaseRowUseCase.execute)
+      .mockResolvedValue({} as never);
+    const { result } = setup();
+
+    await act(async () => result.current.onUseUnit("r1", StockUnits.UNIT));
+
+    expect(useCases.upsertPurchaseRowUseCase.execute).toHaveBeenCalledWith({
+      clientId: "close-key",
+      purchaseId: "p1",
+      rowId: "r1",
+      state: PurchaseRowStates.IN_CART,
+      unit: StockUnits.UNIT,
+    });
+    expect(refetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("SHOULD show an error WHEN the row can't go back AND go to step 1 on 409 UNIT_CONFLICT", async () => {
+    const refetch = jest.fn().mockResolvedValue(undefined);
+
+    queries.preview = { ...queries.preview, refetch };
+    queries.purchase = { ...queries.purchase, refetch };
+    jest
+      .mocked(useCases.upsertPurchaseRowUseCase.execute)
+      .mockRejectedValue(new Error("422"));
+    const { result } = setup();
+
+    await act(async () => result.current.onUseUnit("r1", StockUnits.UNIT));
+    expect(result.current.errorKey).toBe("stock.purchase.errorSave");
+
+    jest.mocked(useCases.closePurchaseUseCase.execute).mockRejectedValueOnce(
+      Object.assign(new GenericError(), {
+        context: {
+          error: new ApiBusinessError("x", 409, {}, { code: "UNIT_CONFLICT" }),
+        },
+      }),
+    );
+    act(() => result.current.onSourceChange({ id: "a1", type: "ACCOUNT" }));
+    await act(async () => result.current.onFinish());
+
+    expect(result.current.stepIndex).toBe(0);
+    expect(refetch).toHaveBeenCalled();
   });
 });

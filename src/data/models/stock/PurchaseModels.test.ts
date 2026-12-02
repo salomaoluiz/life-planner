@@ -216,3 +216,32 @@ it("SHOULD parse the price history page", () => {
   });
   expect(parseItemPrices({})).toEqual({ items: [], nextCursor: undefined });
 });
+
+it("SHOULD parse the unit fields of a row AND the unit conflicts of the preview (spec 137)", () => {
+  expect(
+    parsePurchaseRow({
+      ...row,
+      itemUnit: "unit",
+      unit: "kilogram",
+      unitLocked: true,
+    }),
+  ).toMatchObject({ itemUnit: "unit", unit: "kilogram", unitLocked: true });
+  expect(parsePurchaseRow({ ...row, itemUnit: null })).toMatchObject({
+    itemUnit: undefined,
+    unitLocked: false,
+  });
+
+  const conflict = {
+    description: "Cheese",
+    itemId: "i1",
+    itemQuantity: 2,
+    itemUnit: "unit",
+    rowId: "r1",
+    rowUnit: "kilogram",
+  };
+
+  expect(
+    parseClosePreview({ unitConflicts: [conflict] }).unitConflicts,
+  ).toEqual([conflict]);
+  expect(parseClosePreview({}).unitConflicts).toEqual([]);
+});

@@ -26,6 +26,9 @@ export interface SheetState {
   expiration: string;
   isNew: boolean;
   itemId?: string;
+  // Spec 137: what the stock says about the item of the row (the unit can't change while it has stock).
+  itemStock?: number;
+  itemUnit?: StockUnits;
   listRowId?: string;
   priceCents: number;
   priceInput: "LINE" | "UNIT";
@@ -34,6 +37,7 @@ export interface SheetState {
   // The purchase row being edited (a cart row), or the one a list row will become.
   rowId: string;
   unit: StockUnits;
+  unitLocked?: boolean;
 }
 
 // dd/mm/yyyy (or mm/yyyy: the last day of the month is not guessed, the first is) → an ISO day, or undefined.
@@ -73,6 +77,20 @@ export function priceFields(sheet: SheetState) {
     : { lineTotalCents: sheet.priceCents };
 }
 
+// Spec 137 FR 4/5: `unit` takes whole numbers; the typed quantity is kept when the unit changes, never rounded.
+export function sheetQuantityError(
+  sheet: SheetState,
+): "wholeNumbersOnly" | undefined {
+  const quantity = Number(sheet.quantity.replace(",", "."));
+
+  return sheet.unit === StockUnits.UNIT &&
+    sheet.quantity.trim() !== "" &&
+    Number.isFinite(quantity) &&
+    !Number.isInteger(quantity)
+    ? "wholeNumbersOnly"
+    : undefined;
+}
+
 // What "Adicionar ao carrinho" / "Salvar e ler o próximo" writes: the typed fields of the sheet as an IN_CART row.
 export function sheetToRowParams(
   sheet: SheetState,
@@ -93,4 +111,17 @@ export function sheetToRowParams(
     unit: sheet.unit,
     ...priceFields(sheet),
   };
+}
+
+// Spec 137 FR 6/7: the helper under the unit selector, from what the sheet knows about the item.
+export function unitHelperOf(
+  sheet: SheetState,
+): "locked" | "willChange" | undefined {
+  if (sheet.unitLocked) {
+    return "locked";
+  }
+
+  return sheet.itemUnit && sheet.unit !== sheet.itemUnit
+    ? "willChange"
+    : undefined;
 }

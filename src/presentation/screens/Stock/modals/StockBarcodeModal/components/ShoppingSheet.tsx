@@ -5,6 +5,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { useTranslation } from "@presentation/i18n";
 import PurchaseRowSheetForm from "@screens/Stock/components/PurchaseRowSheetForm";
+import { sheetQuantityError } from "@screens/Stock/models/purchaseSheet";
 
 import { StockBarcodeVM } from "../hooks";
 import { lineTotalOf } from "../models/ScanSheetUIModel";
@@ -27,6 +28,11 @@ export function ShoppingSheetActions({ vm }: Pick<Props, "vm">) {
         testID={stockBarcodeTestIds.sheetRemove}
       />
       <Button.Primary
+        disabled={
+          vm.shoppingSheet
+            ? !!sheetQuantityError(vm.shoppingSheet.sheet)
+            : false
+        }
         label={t("stock.barcode.sheet.saveNext")}
         onPress={vm.onShoppingSheetSave}
         testID={stockBarcodeTestIds.sheetSave}
@@ -89,6 +95,7 @@ export function ShoppingSheetForm({ columns, vm }: Props) {
     <PurchaseRowSheetForm
       columns={columns}
       currency={vm.currency}
+      focusPrice={!model.nameHint}
       lastPriceLine={
         [lastPrice, totalText].filter(Boolean).join(" · ") || undefined
       }
@@ -108,6 +115,8 @@ export function ShoppingSheetForm({ columns, vm }: Props) {
         price: stockBarcodeTestIds.sheetPrice,
         priceType: stockBarcodeTestIds.sheetPriceType,
         quantity: stockBarcodeTestIds.sheetQuantity,
+        unit: stockBarcodeTestIds.sheetUnit,
+        unitHelper: stockBarcodeTestIds.sheetUnitHelper,
       }}
     />
   );

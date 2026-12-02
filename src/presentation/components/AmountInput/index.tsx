@@ -1,4 +1,4 @@
-import { Ref, useState } from "react";
+import { Ref, useEffect, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { formatAmount, parseCents } from "@components/AmountText/formatAmount";
@@ -26,6 +26,14 @@ function AmountInput(props: AmountInputProps) {
   const { colors, radius, spacing, typography } = useKitTheme();
   const localeTag = useLocaleTag();
   const [focused, setFocused] = useState(false);
+  // `selectAll` replaces the value on the first keystroke only; later digits append (cents entry).
+  const [typed, setTyped] = useState(false);
+
+  useEffect(() => {
+    if (props.selectAll) {
+      setTyped(false);
+    }
+  }, [props.selectAll]);
   const display = formatAmount(props.value, localeTag, props.currency);
   const color = {
     expense: colors.expense,
@@ -51,12 +59,15 @@ function AmountInput(props: AmountInputProps) {
           keyboardType="number-pad"
           nativeID={props.testID}
           onBlur={() => setFocused(false)}
-          onChangeText={(text) => props.onChange(parseCents(text))}
+          onChangeText={(text) => {
+            setTyped(true);
+            props.onChange(parseCents(text));
+          }}
           onFocus={() => setFocused(true)}
           ref={props.inputRef}
           selection={{
             end: display.length,
-            start: props.selectAll ? 0 : display.length,
+            start: props.selectAll && !typed ? 0 : display.length,
           }}
           style={styles.input}
           testID={props.testID}

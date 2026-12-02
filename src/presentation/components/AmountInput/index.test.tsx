@@ -86,3 +86,12 @@ it("SHOULD select the whole value WHEN selectAll is set (spec 129) and put the c
     start: 8,
   });
 });
+
+it("SHOULD select the value only until the first keystroke, so the next digits append", () => {
+  setup({ selectAll: true, value: 5590 });
+  expect(input().props.selection).toEqual({ end: 8, start: 0 });
+
+  fireEvent.changeText(input(), "4");
+
+  expect(input().props.selection).toEqual({ end: 8, start: 8 });
+});

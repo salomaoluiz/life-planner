@@ -201,3 +201,54 @@ describe("compareCartRows", () => {
     expect(compareCartRows(entry, entry)).toBe(0);
   });
 });
+
+describe("unit fields (spec 137)", () => {
+  it("SHOULD carry the item stock of a list row AND the unit fields of a cart row", () => {
+    const model = buildPurchaseModel({
+      detail: {
+        groups: [
+          {
+            rows: [
+              {
+                description: "Milk",
+                id: "l1",
+                itemId: "i1",
+                origin: "AUTO",
+                priceSource: "NONE",
+                quantity: 2,
+                stock: { quantity: 3 },
+                unit: "unit",
+              },
+            ],
+          },
+        ],
+      } as never,
+      view: {
+        cart: { count: 1, totalCents: 0, unpricedCount: 1 },
+        forecastCents: 0,
+        otherCarts: [],
+        purchase: {} as never,
+        remaining: { count: 1, estimatedCents: 0, pricedCount: 0 },
+        rows: [
+          {
+            checkedAt: "2026-11-18T10:00:00.000Z",
+            description: "Cheese",
+            id: "r1",
+            itemUnit: "unit",
+            state: "IN_CART",
+            unit: "kilogram",
+            unitLocked: true,
+            unknownPrice: false,
+          },
+        ],
+      } as never,
+    });
+
+    expect(model.toBuy[0].itemStock).toBe(3);
+    expect(model.cart[0]).toMatchObject({
+      itemUnit: "unit",
+      unit: "kilogram",
+      unitLocked: true,
+    });
+  });
+});

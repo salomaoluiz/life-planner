@@ -21,6 +21,7 @@ import Skeleton from "@components/Skeleton";
 import { PurchaseStatuses } from "@domain/entities/stock/PurchaseEntity";
 import { useTranslation } from "@presentation/i18n";
 import PurchaseRowSheetForm from "@screens/Stock/components/PurchaseRowSheetForm";
+import { sheetQuantityError } from "@screens/Stock/models/purchaseSheet";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
 
 import { PurchaseVM } from "../hooks";
@@ -347,6 +348,7 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
         closeLabel={t("common.actions.close")}
         footer={
           <Button.Primary
+            disabled={vm.sheet ? !!sheetQuantityError(vm.sheet) : false}
             label={t("stock.purchase.addToCart")}
             onPress={vm.onSheetSave}
             testID={purchaseTestIds.sheetSave}
@@ -354,7 +356,7 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
         }
         footerStart={sheetFooterStart()}
         onClose={vm.onSheetClose}
-        size="dialog"
+        size="form"
         subtitle={
           vm.brands.options.length
             ? t("stock.purchase.brandSheet.subtitle")
@@ -416,6 +418,8 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
               price: purchaseTestIds.sheetPrice,
               priceType: purchaseTestIds.sheetPriceType,
               quantity: purchaseTestIds.sheetQuantity,
+              unit: purchaseTestIds.sheetUnit,
+              unitHelper: purchaseTestIds.sheetUnitHelper,
             }}
           />
         ) : null}

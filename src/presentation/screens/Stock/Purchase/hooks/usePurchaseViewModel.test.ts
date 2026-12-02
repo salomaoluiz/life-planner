@@ -662,3 +662,55 @@ describe("barcode reader (spec 121)", () => {
     });
   });
 });
+
+describe("unit of the sheet (spec 137)", () => {
+  it("SHOULD open a cart row with its unit, the item unit AND the lock", () => {
+    const { result } = setup();
+
+    act(() =>
+      result.current.onCartRowPress({
+        checkedAt: "2026-11-18T10:00:00.000Z",
+        description: "Cheese",
+        id: "r1",
+        itemId: "i1",
+        itemUnit: StockUnits.UNIT,
+        outsideList: true,
+        pending: false,
+        priceChange: "NONE",
+        unit: StockUnits.KILOGRAM,
+        unitLocked: true,
+        unknownWeightOrPrice: false,
+      }),
+    );
+
+    expect(result.current.sheet).toMatchObject({
+      itemUnit: StockUnits.UNIT,
+      unit: StockUnits.KILOGRAM,
+      unitLocked: true,
+    });
+  });
+
+  it("SHOULD lock a list row WHEN its item has stock AND start an outside row in unit", () => {
+    const { result } = setup();
+
+    act(() =>
+      result.current.onTick({
+        ...result.current.visibleToBuy[0],
+        itemId: "i1",
+        itemStock: 3,
+      }),
+    );
+    expect(result.current.sheet).toMatchObject({
+      itemUnit: StockUnits.UNIT,
+      unitLocked: true,
+    });
+
+    act(() => result.current.onSearchChange("Banana"));
+    act(() => result.current.onAddOutside());
+    expect(result.current.sheet).toMatchObject({
+      description: "Banana",
+      unit: StockUnits.UNIT,
+    });
+    expect(result.current.sheet?.unitLocked).toBeUndefined();
+  });
+});
