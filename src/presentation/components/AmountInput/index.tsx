@@ -1,4 +1,4 @@
-import { Ref, useState } from "react";
+import { Ref, useEffect, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { formatAmount, parseCents } from "@components/AmountText/formatAmount";
@@ -9,8 +9,6 @@ import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useLocaleTag } from "@presentation/i18n";
 
 export interface AmountInputProps {
-  /** The field takes focus when it appears (spec 136: the reader sheet opens ready for the price) */
-  autoFocus?: boolean;
   currency: CurrencyCode;
   error?: string;
   /** Lets the screen focus the field */
@@ -28,6 +26,14 @@ function AmountInput(props: AmountInputProps) {
   const { colors, radius, spacing, typography } = useKitTheme();
   const localeTag = useLocaleTag();
   const [focused, setFocused] = useState(false);
+  // `selectAll` replaces the value on the first keystroke only; later digits append (cents entry).
+  const [typed, setTyped] = useState(false);
+
+  useEffect(() => {
+    if (props.selectAll) {
+      setTyped(false);
+    }
+  }, [props.selectAll]);
   const display = formatAmount(props.value, localeTag, props.currency);
   const color = {
     expense: colors.expense,
@@ -50,16 +56,18 @@ function AmountInput(props: AmountInputProps) {
         <TextInput
           accessibilityHint={props.error}
           accessibilityLabel={props.label}
-          autoFocus={props.autoFocus}
           keyboardType="number-pad"
           nativeID={props.testID}
           onBlur={() => setFocused(false)}
-          onChangeText={(text) => props.onChange(parseCents(text))}
+          onChangeText={(text) => {
+            setTyped(true);
+            props.onChange(parseCents(text));
+          }}
           onFocus={() => setFocused(true)}
           ref={props.inputRef}
           selection={{
             end: display.length,
-            start: props.selectAll ? 0 : display.length,
+            start: props.selectAll && !typed ? 0 : display.length,
           }}
           style={styles.input}
           testID={props.testID}

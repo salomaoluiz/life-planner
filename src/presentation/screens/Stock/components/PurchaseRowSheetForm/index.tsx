@@ -1,5 +1,5 @@
-import { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
 
 import {
   AmountInput,
@@ -18,6 +18,8 @@ import {
   SheetState,
   unitHelperOf,
 } from "@screens/Stock/models/purchaseSheet";
+
+const FOCUS_DELAY_MS = 300;
 
 export interface PurchaseRowSheetFormProps {
   // 2 = web/tablet: quantity and (spec 137) unit side by side, price and expiration side by side.
@@ -55,6 +57,11 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
   const { sheet, testIds } = props;
+  const priceRef = useRef<TextInput>(null);
+  // Only a price the sheet opened with is selected; it must not turn on again while the user types.
+  const [selectPrice] = useState(
+    !!props.focusPrice && props.sheet.priceCents > 0,
+  );
   const layout = useSheetLayout();
   const columns = props.columns ?? layout.columns;
   const styles = StyleSheet.create({
@@ -76,6 +83,17 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
           )}`,
         });
   }
+
+  // The sheet slides in first: focusing at once would lose the first keystroke.
+  useEffect(() => {
+    if (!props.focusPrice) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => priceRef.current?.focus(), FOCUS_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, [props.focusPrice]);
 
   function perUnitLabel() {
     const keys = {
@@ -161,11 +179,11 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
   );
   const price = (
     <AmountInput
-      autoFocus={props.focusPrice}
       currency={props.currency}
+      inputRef={priceRef}
       label={t(`stock.purchase.pricePer.${sheet.unit}`)}
       onChange={(priceCents) => props.onChange({ priceCents })}
-      selectAll={props.focusPrice && sheet.priceCents > 0}
+      selectAll={selectPrice}
       testID={testIds.price}
       value={sheet.priceCents}
     />

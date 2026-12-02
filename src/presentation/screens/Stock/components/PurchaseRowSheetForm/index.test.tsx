@@ -1,3 +1,5 @@
+import { TextInput } from "react-native";
+
 import { fireEvent, render, screen } from "@tests";
 
 import { StockUnits } from "@domain/entities/stock/StockEntity";
@@ -141,12 +143,25 @@ describe("unit (spec 137)", () => {
   });
 });
 
-it("SHOULD focus the price WHEN focusPrice is set (spec 136)", () => {
+it("SHOULD focus the price after the sheet settled WHEN focusPrice is set (spec 136)", () => {
+  jest.useFakeTimers();
   setup({ focusPrice: true });
-  expect(screen.getByTestId("t.price").props.autoFocus).toBe(true);
+  const focus = jest.spyOn(TextInput.prototype as never, "focus" as never);
+
+  jest.advanceTimersByTime(400);
+
+  expect(focus).toHaveBeenCalled();
+  jest.useRealTimers();
 });
 
-it("SHOULD NOT focus the price by default", () => {
-  setup();
-  expect(screen.getByTestId("t.price").props.autoFocus).toBeFalsy();
+it("SHOULD select only a price the sheet opened with, not the one being typed", () => {
+  setup({ focusPrice: true, sheet: { ...sheet, priceCents: 0 } });
+  expect(screen.getByTestId("t.price").props.selection.start).toBe(
+    screen.getByTestId("t.price").props.selection.end,
+  );
+
+  setup({ focusPrice: true, sheet: { ...sheet, priceCents: 489 } });
+  expect(screen.getAllByTestId("t.price").at(-1)?.props.selection.start).toBe(
+    0,
+  );
 });

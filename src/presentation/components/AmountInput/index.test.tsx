@@ -87,8 +87,11 @@ it("SHOULD select the whole value WHEN selectAll is set (spec 129) and put the c
   });
 });
 
-it("SHOULD pass autoFocus to the input", () => {
-  setup({ autoFocus: true });
+it("SHOULD select the value only until the first keystroke, so the next digits append", () => {
+  setup({ selectAll: true, value: 5590 });
+  expect(input().props.selection).toEqual({ end: 8, start: 0 });
 
-  expect(input().props.autoFocus).toBe(true);
+  fireEvent.changeText(input(), "4");
+
+  expect(input().props.selection).toEqual({ end: 8, start: 8 });
 });
