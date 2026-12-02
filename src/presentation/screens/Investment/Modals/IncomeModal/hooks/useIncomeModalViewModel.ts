@@ -425,13 +425,15 @@ function useIncomeModalViewModel() {
         kind: "series",
       });
     } else if (isApproving) {
-      const { assetId: ignored, ...fields } = toCreateParams(
-        asset.data.id,
-        state,
-        net,
-      );
+      // Fix-6: the toggle is hidden when approving, so `withFinance` is not part of the approve contract.
+      const {
+        assetId: ignored,
+        withFinance: ignoredFinance,
+        ...fields
+      } = toCreateParams(asset.data.id, state, net);
 
       void ignored;
+      void ignoredFinance;
       save.mutate({
         body: { ...fields, id: params.suggestionId } as never,
         kind: "approve",

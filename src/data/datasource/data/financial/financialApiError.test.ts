@@ -19,6 +19,30 @@ it("SHOULD map 400 to FieldInvalid naming the sent fields", () => {
   expect(error).toHaveProperty("message", "The field name are invalid");
 });
 
+it("SHOULD map 400 to FieldInvalid naming the fields of `details` instead of the sent ones (fix-6)", () => {
+  const error = setupThrowable(
+    new ApiBusinessError(
+      "Validation Failed",
+      400,
+      {},
+      {
+        details: [
+          { code: "invalid_type", field: "accountId", message: "x" },
+          {
+            code: "unrecognized_keys",
+            field: "frequency.interval",
+            message: "y",
+          },
+        ],
+      },
+    ),
+    { fields: { name: "x" } },
+  );
+
+  expect(error).toBeInstanceOf(FieldInvalid);
+  expect((error as FieldInvalid).fields).toEqual(["accountId", "frequency"]);
+});
+
 it("SHOULD map 400 to FieldInvalid even without fields", () => {
   expect(
     setupThrowable(new ApiBusinessError("Validation Failed", 400)),

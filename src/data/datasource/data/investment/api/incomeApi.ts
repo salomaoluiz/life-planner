@@ -29,11 +29,29 @@ export function queryString(
 
 // Spec 107 section 7: incomes and the suggestions inbox. Quantity and per-unit value are normalized ("0,47" -> "0.47")
 // and must be above zero BEFORE any call; `undefined` leaves a field alone, `null` clears it.
+// Fix-6: the keys the approve route accepts; anything else (e.g. a form field added later) is dropped, never sent.
+export const APPROVE_BODY_KEYS = [
+  "accountId",
+  "amountPerUnit",
+  "categoryId",
+  "exDate",
+  "netAmount",
+  "notes",
+  "paymentDate",
+  "quantity",
+  "status",
+  "type",
+] as const;
+
 async function approveIncomeSuggestion(
   params: ApproveInvestmentIncomeSuggestionParams,
 ) {
   const { id, ...fields } = params;
-  const body = fieldsBody(fields);
+  const body = Object.fromEntries(
+    Object.entries(fieldsBody(fields)).filter(([key]) =>
+      (APPROVE_BODY_KEYS as readonly string[]).includes(key),
+    ),
+  );
 
   try {
     return InvestmentModel.toIncome(

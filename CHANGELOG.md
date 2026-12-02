@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.1.1] - 2026-12-02
+
+### Fixed
+
+- Approving an income suggestion with an edited account or category works again instead of "Something went wrong" (fix-6, needs API 8.1.1).
+- A refused request names the field to check ("Check the field: Account"), or asks to update the app when the app sent data the server does not accept (fix-6).
+
 ## [5.1.0] - 2026-12-02
 
 ### Added
