@@ -86,3 +86,9 @@ it("SHOULD select the whole value WHEN selectAll is set (spec 129) and put the c
     start: 8,
   });
 });
+
+it("SHOULD pass autoFocus to the input", () => {
+  setup({ autoFocus: true });
+
+  expect(input().props.autoFocus).toBe(true);
+});

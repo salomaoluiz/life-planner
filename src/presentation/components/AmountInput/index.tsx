@@ -9,6 +9,8 @@ import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useLocaleTag } from "@presentation/i18n";
 
 export interface AmountInputProps {
+  /** The field takes focus when it appears (spec 136: the reader sheet opens ready for the price) */
+  autoFocus?: boolean;
   currency: CurrencyCode;
   error?: string;
   /** Lets the screen focus the field */
@@ -48,6 +50,7 @@ function AmountInput(props: AmountInputProps) {
         <TextInput
           accessibilityHint={props.error}
           accessibilityLabel={props.label}
+          autoFocus={props.autoFocus}
           keyboardType="number-pad"
           nativeID={props.testID}
           onBlur={() => setFocused(false)}

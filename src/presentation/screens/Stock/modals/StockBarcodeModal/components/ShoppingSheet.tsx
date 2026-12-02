@@ -95,6 +95,7 @@ export function ShoppingSheetForm({ columns, vm }: Props) {
     <PurchaseRowSheetForm
       columns={columns}
       currency={vm.currency}
+      focusPrice={!model.nameHint}
       lastPriceLine={
         [lastPrice, totalText].filter(Boolean).join(" · ") || undefined
       }

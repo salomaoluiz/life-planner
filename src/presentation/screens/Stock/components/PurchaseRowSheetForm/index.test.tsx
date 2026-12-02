@@ -140,3 +140,13 @@ describe("unit (spec 137)", () => {
     );
   });
 });
+
+it("SHOULD focus the price WHEN focusPrice is set (spec 136)", () => {
+  setup({ focusPrice: true });
+  expect(screen.getByTestId("t.price").props.autoFocus).toBe(true);
+});
+
+it("SHOULD NOT focus the price by default", () => {
+  setup();
+  expect(screen.getByTestId("t.price").props.autoFocus).toBeFalsy();
+});

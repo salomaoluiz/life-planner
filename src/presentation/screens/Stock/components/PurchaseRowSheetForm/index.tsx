@@ -24,6 +24,8 @@ export interface PurchaseRowSheetFormProps {
   // Without it the form follows the layout of the sheet it sits in (spec 137).
   columns?: 1 | 2;
   currency: CurrencyCode;
+  // Spec 136: the sheet opened by a scan puts the focus on the price (its text selected when already filled).
+  focusPrice?: boolean;
   // The brands of the purchase screen sheet, above the fields.
   header?: ReactNode;
   // Spec 136 FR 3: "Último preço: R$ X em dd/mm" and the line total.
@@ -159,9 +161,11 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
   );
   const price = (
     <AmountInput
+      autoFocus={props.focusPrice}
       currency={props.currency}
       label={t(`stock.purchase.pricePer.${sheet.unit}`)}
       onChange={(priceCents) => props.onChange({ priceCents })}
+      selectAll={props.focusPrice && sheet.priceCents > 0}
       testID={testIds.price}
       value={sheet.priceCents}
     />
