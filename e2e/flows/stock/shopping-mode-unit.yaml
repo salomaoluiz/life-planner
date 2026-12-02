@@ -71,6 +71,9 @@ onFlowComplete:
       id: "stock.purchase.sheet-unit-helper"
     timeout: 10000
 - tapOn:
+    id: "stock.purchase.sheet-price"
+- inputText: "100"
+- tapOn:
     id: "stock.purchase.sheet-save"
 - extendedWaitUntil:
     visible:
@@ -93,6 +96,9 @@ onFlowComplete:
 - eraseText: 5
 - inputText: "1.25"
 - tapOn:
+    id: "stock.purchase.sheet-price"
+- inputText: "100"
+- tapOn:
     id: "stock.purchase.sheet-save"
 - extendedWaitUntil:
     visible: ".*kg.*"
@@ -106,12 +112,18 @@ onFlowComplete:
 - tapOn:
     id: "stock.purchase-close.receipt-total"
 - inputText: "1000"
+- scrollUntilVisible:
+    element:
+      id: "stock.purchase-close.continue"
 - tapOn:
     id: "stock.purchase-close.continue"
 - extendedWaitUntil:
     visible:
       text: "Skip"
     timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "stock.purchase-close.continue"
 - tapOn:
     id: "stock.purchase-close.continue"
 - extendedWaitUntil:
@@ -124,6 +136,9 @@ onFlowComplete:
     id: "stock.purchase-close.default-category-field"
 - tapOn:
     text: ${output.EXPENSE_CATEGORY_NAME}
+- scrollUntilVisible:
+    element:
+      id: "stock.purchase-close.finish"
 - tapOn:
     id: "stock.purchase-close.finish"
 - extendedWaitUntil:
