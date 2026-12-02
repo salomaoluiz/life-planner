@@ -187,22 +187,22 @@ it("SHOULD take the header totals from the home summary AND stay without them un
   });
 });
 
-it("SHOULD open the receive modal, the income modal AND the investments list", () => {
+it("SHOULD replace itself by the receive modal or the income modal (coming back here) AND open the investments list", () => {
   const { result } = setup();
 
   result.current.onConfirm("income-1");
   result.current.onRowPress("asset-1", "income-1");
   result.current.onOpenInvestments();
 
-  expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+  expect(modalNavigation.replaceModal).toHaveBeenNthCalledWith(
     1,
     "investment_income_receive",
-    { id: "income-1" },
+    { from: "month_income", id: "income-1" },
   );
-  expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+  expect(modalNavigation.replaceModal).toHaveBeenNthCalledWith(
     2,
     "investment_income",
-    { assetId: "asset-1", id: "income-1" },
+    { assetId: "asset-1", from: "month_income", id: "income-1" },
   );
   expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
   expect(router.push).toHaveBeenCalledWith("/investments");

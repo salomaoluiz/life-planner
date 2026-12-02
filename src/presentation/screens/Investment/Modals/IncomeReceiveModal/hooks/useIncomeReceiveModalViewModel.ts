@@ -15,10 +15,10 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { useLocaleTag } from "@presentation/i18n";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
+import useLeaveModal from "@screens/Investment/hooks/useLeaveModal";
 import { estimateOf } from "@screens/Investment/Modals/IncomeModal/models/incomeFormState";
 import { formatDay, formatMoney } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
-import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 export type IncomeReceiveModalVM = ReturnType<
   typeof useIncomeReceiveModalViewModel
@@ -33,9 +33,9 @@ export default useIncomeReceiveModalViewModel;
 
 // Spec 107 FR 12: confirms a planned income with the amount that really landed (096's "Efetivar" pattern).
 function useIncomeReceiveModalViewModel() {
-  const { closeModal } = useModalNavigation();
   const localeTag = useLocaleTag();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ from?: string; id: string }>();
+  const closeModal = useLeaveModal(params.from);
   const income = useQuery({
     cacheKey: [...investmentKeys.all(), "income", params.id],
     fetch: async () => useCases.getInvestmentIncomeUseCase.execute(params.id),

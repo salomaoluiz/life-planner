@@ -24,9 +24,9 @@ import { useLocaleTag } from "@presentation/i18n";
 import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
 import useDebouncedValue from "@screens/Investment/FixedIncome/hooks/useDebouncedValue";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
+import useLeaveModal from "@screens/Investment/hooks/useLeaveModal";
 import { formatDay, formatMoney } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
-import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 import {
   dayToDate,
@@ -101,14 +101,15 @@ function statusHintOf(paymentDate: Date): "future" | "past" | "today" {
 
 // Spec 107: one modal for create (`assetId`), edit (`id`) and approve-with-edit (`suggestionId`).
 function useIncomeModalViewModel() {
-  const { closeModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const params = useLocalSearchParams<{
     assetId?: string;
+    from?: string;
     id?: string;
     seriesId?: string;
     suggestionId?: string;
   }>();
+  const closeModal = useLeaveModal(params.from);
   const isEditing = !!params.id;
   // Spec 115: "Edit series" opens the same modal on the series header (the `ALL` scope without an income).
   const isSeriesEdit = !!params.seriesId && !isEditing;

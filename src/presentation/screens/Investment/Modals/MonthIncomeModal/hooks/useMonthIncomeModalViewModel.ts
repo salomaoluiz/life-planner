@@ -17,6 +17,7 @@ import {
   normalizeSelection,
   resolveOwnerIds,
 } from "@screens/Home/models/ownerFilter";
+import { FROM_MONTH_INCOME } from "@screens/Investment/hooks/useLeaveModal";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 import MonthIncomeUIModel from "../models/MonthIncomeUIModel";
@@ -74,7 +75,7 @@ async function fetchMonthIncomes(
 // Spec 134 FR 9-13: the month's incomes (the home owner filter) in Late / To receive / Received, with the card's numbers
 // on top. The totals come from the home summary (same cache key as the card), which already converts USD at the rate.
 function useMonthIncomeModalViewModel() {
-  const { closeModal, openModal } = useModalNavigation();
+  const { closeModal, replaceModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const [storedSelection] = useHomeOwnerFilter();
   const owners = useOwners();
@@ -123,7 +124,11 @@ function useMonthIncomeModalViewModel() {
       new Date(year, month - 1, 1),
     ),
     onClose: closeModal,
-    onConfirm: (id: string) => openModal("investment_income_receive", { id }),
+    onConfirm: (id: string) =>
+      replaceModal("investment_income_receive", {
+        from: FROM_MONTH_INCOME,
+        id,
+      }),
     onOpenInvestments: () => {
       closeModal();
       router.push("/investments");
@@ -132,7 +137,11 @@ function useMonthIncomeModalViewModel() {
       void incomes.refetch();
     },
     onRowPress: (assetId: string, id: string) =>
-      openModal("investment_income", { assetId, id }),
+      replaceModal("investment_income", {
+        assetId,
+        from: FROM_MONTH_INCOME,
+        id,
+      }),
     totals: summary.data
       ? {
           plannedCents: planned,
