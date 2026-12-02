@@ -79,3 +79,36 @@ describe("parseGroupSuggestions", () => {
     expect(parseGroupSuggestions({})).toEqual([]);
   });
 });
+
+describe("missing collections", () => {
+  it("SHOULD read an empty answer as no brands, no groups AND empty series", () => {
+    expect(parseBrandPrices({})).toEqual([]);
+    expect(parseGroupSuggestions({})).toEqual([]);
+
+    const [brand] = parseBrandPrices({
+      brands: [
+        {
+          brandId: "b1",
+          markets: [
+            {
+              latest: { date: "2026-11-20", unitPriceCents: 1 },
+              marketId: "m1",
+              marketName: "A",
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(brand.cheapest).toBe(false);
+    expect(brand.series).toEqual([]);
+    expect(brand.markets[0].series).toEqual([]);
+
+    const [group] = parseGroupSuggestions({
+      groups: [{ key: "k", suggestedName: "Leite" }],
+    });
+
+    expect(group.items).toEqual([]);
+    expect(group.minQuantity).toBeUndefined();
+  });
+});

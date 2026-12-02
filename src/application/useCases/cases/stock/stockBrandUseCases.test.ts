@@ -158,3 +158,31 @@ describe.each([
     ).rejects.toBe(error);
   });
 });
+
+describe.each([
+  [
+    "splitStockBrand",
+    splitStockBrandUseCase,
+    { brandId: "b", itemId: "i", ownerId: "o" },
+  ],
+  ["getStockBrandPrices", getStockBrandPricesUseCase, { itemId: "i" }],
+  [
+    "getStockGroupSuggestions",
+    getStockGroupSuggestionsUseCase,
+    { ownerId: "o" },
+  ],
+  ["dismissStockGroup", dismissStockGroupUseCase, { key: "k", ownerId: "o" }],
+] as const)("%s domain failure", (method, factory, params) => {
+  it("SHOULD add the use case to the context of a domain error AND re-throw it", async () => {
+    const error = new GenericError();
+
+    (repository[method] as jest.Mock).mockRejectedValue(error);
+
+    await expect(
+      (
+        factory(repositories) as { execute: (p: never) => Promise<unknown> }
+      ).execute(params as never),
+    ).rejects.toBe(error);
+    expect(error.context).toMatchObject({ useCase: expect.any(String) });
+  });
+});
