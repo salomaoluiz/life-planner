@@ -20,11 +20,6 @@ function useStyles() {
         paddingVertical: theme.sizes.spacing.sm,
       },
       screen: { gap: theme.sizes.spacing.lg },
-      sectionHeader: {
-        alignItems: "baseline",
-        flexDirection: "row",
-        justifyContent: "space-between",
-      },
       totals: { gap: theme.sizes.spacing.xs },
     }),
     theme,

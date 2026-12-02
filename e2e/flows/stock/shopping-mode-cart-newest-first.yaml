@@ -101,4 +101,4 @@ onFlowComplete:
       above: ${output.FIRST_NAME}
     timeout: 20000
 - assertVisible:
-    text: "mais recente primeiro"
+    text: "newest first"
