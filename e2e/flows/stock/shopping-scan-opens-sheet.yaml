@@ -1,0 +1,109 @@
+url: ${E2E_WEB_URL}
+name: stock/shopping-scan-opens-sheet
+tags:
+  - stock
+  - spec-136
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 136: in shopping mode, typing the code of a stock item opens the "Marcar item" sheet over the reader;
+# the price typed there is saved with "Salvar e ler o próximo" and shows on the cart row.
+# A code with a wrong check digit shows "Código não reconhecido" and no sheet opens.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Leite
+      KEY: ITEM_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.ITEM_NAME}
+      BARCODE: "7891000100103"
+      QUANTITY: "2"
+      MIN_QUANTITY: "3"
+      IDEAL_QUANTITY: "8"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- tapOn:
+    id: "navigation-rail-stock-lists"
+- extendedWaitUntil:
+    visible:
+      id: "stock.lists.card-default"
+    timeout: 20000
+- tapOn:
+    id: "stock.lists.card-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.list-detail.go-shopping"
+    timeout: 20000
+- tapOn:
+    id: "stock.list-detail.go-shopping"
+- extendedWaitUntil:
+    visible:
+      id: "stock.start-purchase.new-market-name"
+    timeout: 20000
+- tapOn:
+    id: "stock.start-purchase.new-market-name"
+- inputText: "Mercado E2E"
+- tapOn:
+    id: "stock.start-purchase.submit"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.screen"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase.scan"
+- extendedWaitUntil:
+    visible:
+      id: "stock.barcode.code-input"
+    timeout: 20000
+- tapOn:
+    id: "stock.barcode.code-input"
+- inputText: "7891000100104"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "stock.barcode.message"
+    timeout: 10000
+- assertNotVisible:
+    id: "stock.barcode.sheet-save"
+- tapOn:
+    id: "stock.barcode.code-input"
+- eraseText: 20
+- inputText: "7891000100103"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "stock.barcode.sheet-save"
+    timeout: 20000
+- assertVisible:
+    text: ${output.ITEM_NAME}
+- tapOn:
+    id: "stock.barcode.sheet-price"
+- eraseText
+- inputText: "489"
+- tapOn:
+    id: "stock.barcode.sheet-save"
+- extendedWaitUntil:
+    visible:
+      id: "stock.barcode.code-input"
+    timeout: 20000
+- assertNotVisible:
+    id: "stock.barcode.sheet-save"
+- tapOn:
+    id: "stock.barcode.sheet-frame-close"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.cart-row-[0-9a-f-]{36}"
+    timeout: 20000
+- assertVisible:
+    text: ".*4[.,]89.*"

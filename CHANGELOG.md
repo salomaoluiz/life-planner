@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.2.0] - 2026-12-02
+
+### Added
+
+- In shopping mode, scanning a code opens the "Marcar item" sheet over the reader (quantity, price, expiration and, for an unknown code, the product name); "Salvar e ler o próximo" saves and keeps scanning (spec 136).
+- Scanning the same code again adds +1 to the same cart row and says so in the sheet (spec 136).
+- On web and tablet the reader and the sheet share the modal in two columns (spec 136).
+
 ## [5.1.2] - 2026-12-02
 
 ### Fixed
