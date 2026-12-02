@@ -1,0 +1,51 @@
+url: ${E2E_WEB_URL}
+name: financial/month-summary-compact
+tags:
+  - financial
+  - fix-7
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Series
+      KEY: SERIES_NAME
+- runFlow:
+    file: ../../subflows/setup/create-recurrence.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.SERIES_NAME}
+      VALUE_CENTS: "20000"
+      MONTHS_AGO: "0"
+      END_MONTHS_AFTER_START: "3"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/financial/open-transactions.yaml
+# The card is on screen and names its scope
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.summary-scope"
+    timeout: 20000
+# A future month shows the projected line and the result with the projected caption
+- tapOn:
+    id: "financial.transactions.month-next"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.summary-projected"
+    timeout: 20000
+- assertVisible: "with projected"

@@ -5,10 +5,18 @@ import { TextMode } from "@components/Text/types";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useLocaleTag } from "@presentation/i18n";
 
-import { AmountType, formatAmount } from "./formatAmount";
+import { AmountType, formatAmount, formatPlainAmount } from "./formatAmount";
 
 export interface AmountTextProps {
   currency: CurrencyCode;
+  /** Shrinks the text up to 15% before it would be cut (never ellipsizes). */
+  fit?: boolean;
+  /** Overrides the font size of `size` (px). */
+  fontSize?: number;
+  /** Drops the currency symbol; the caller names the currency once. */
+  hideSymbol?: boolean;
+  /** Printed before the figure ("+" / "−"), for tables that do not tell income from expense by color only. */
+  sign?: string;
   size?: "body" | "caption" | "display" | "heading";
   /** Spec 061: a row that is being deleted. */
   strikethrough?: boolean;
@@ -36,17 +44,32 @@ function AmountText(props: AmountTextProps) {
     value: "",
   });
 
+  const text = props.hideSymbol
+    ? formatPlainAmount(
+        props.type ? Math.abs(props.value) : props.value,
+        localeTag,
+        props.currency,
+      )
+    : formatAmount(props.value, localeTag, props.currency, props.type);
+  const sized = props.fontSize
+    ? [style, { fontSize: props.fontSize, lineHeight: undefined }]
+    : style;
+
   return (
     <RNText
+      adjustsFontSizeToFit={props.fit}
+      minimumFontScale={props.fit ? 0.85 : undefined}
       numberOfLines={1}
       style={
         props.strikethrough
-          ? [style, { textDecorationLine: "line-through" }]
-          : style
+          ? [sized, { textDecorationLine: "line-through" }]
+          : sized
       }
       testID={props.testID}
     >
-      {formatAmount(props.value, localeTag, props.currency, props.type)}
+      {props.hideSymbol && props.type === "EXPENSE" && props.value !== 0
+        ? `−${text}`
+        : `${props.sign ?? ""}${text}`}
     </RNText>
   );
 }

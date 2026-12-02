@@ -1,0 +1,55 @@
+url: ${E2E_WEB_URL}
+name: financial/month-summary-projected-future
+tags:
+  - financial
+  - fix-7
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Series
+      KEY: SERIES_NAME
+# A monthly series of 200.00 that never ends in the months looked at: every future month holds ONE occurrence
+- runFlow:
+    file: ../../subflows/setup/create-recurrence.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: ${output.SERIES_NAME}
+      VALUE_CENTS: "20000"
+      MONTHS_AGO: "0"
+      END_MONTHS_AFTER_START: "8"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/financial/open-transactions.yaml
+# Four months ahead the endpoint also sends the two months before it, but the card counts only the month on screen
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: "financial.transactions.month-next"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.summary-projected"
+    timeout: 20000
+- assertVisible: ".*200[.,]00.*"
+# The result counts the projected (nothing real this month), the real figures stay at zero
+- assertVisible: "with projected"
+- assertVisible:
+    id: "financial.transactions.summary-expense"
+    text: ".*0[.,]00.*"

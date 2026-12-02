@@ -103,6 +103,11 @@ class TransactionUIModel {
     return this.dto.description;
   }
 
+  // Transfer legs (and other system categories) never count as income or expense.
+  get excludeFromTotals() {
+    return this.dto.excludeFromTotals;
+  }
+
   // The rule of the series the row belongs to (spec 114: the list shows it next to the counter).
   get frequency() {
     return this.dto.recurrenceId ? this.dto.recurrenceFrequency : undefined;

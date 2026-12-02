@@ -1,4 +1,5 @@
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import { makeInvoice } from "../mocks/invoice.mocks";
 import { favoriteMonthSummary } from "./favoriteMonthSummary";
@@ -36,6 +37,7 @@ function summary(
     favoriteId: "fav",
     invoices: [],
     items: [],
+    monthKey: "2026-11",
     paymentAccountByCardId: NO_CARDS,
     projections: NO_PROJECTIONS,
     ...parts,
@@ -137,4 +139,145 @@ it("SHOULD put the projected occurrences of the favorite on the projected pair o
   expect(result.projectedIncomeCents).toBe(5000);
   expect(result.projectedExpenseCents).toBe(2000);
   expect(result.incomeCents).toBe(0);
+});
+
+describe("projections of the month (fix-7)", () => {
+  function projected(
+    date: Date,
+    overrides: Partial<ConstructorParameters<typeof TransactionDTO>[0]> = {},
+  ) {
+    return row({
+      date: date.toISOString(),
+      isProjected: true,
+      type: "INCOME",
+      value: "100.00",
+      ...overrides,
+    });
+  }
+
+  it("SHOULD count only the occurrences of the month, not the 2 months the endpoint sends before it", () => {
+    const result = summary({
+      monthKey: "2027-06",
+      projections: {
+        accountItems: [
+          projected(new Date(2027, 3, 5)),
+          projected(new Date(2027, 4, 5)),
+          projected(new Date(2027, 5, 5)),
+          projected(new Date(2027, 3, 5), { type: "EXPENSE", value: "80.00" }),
+          projected(new Date(2027, 5, 5), { type: "EXPENSE", value: "80.00" }),
+        ],
+        cardGroups: [],
+      },
+    });
+
+    expect(result.projectedIncomeCents).toBe(10000);
+    expect(result.projectedExpenseCents).toBe(8000);
+  });
+
+  it("SHOULD skip the legs of a projected transfer", () => {
+    const result = summary({
+      monthKey: "2027-06",
+      projections: {
+        accountItems: [
+          projected(new Date(2027, 5, 5), {
+            excludeFromTotals: true,
+            type: "EXPENSE",
+          }),
+          projected(new Date(2027, 5, 5), { excludeFromTotals: true }),
+        ],
+        cardGroups: [],
+      },
+    });
+
+    expect(result.projectedExpenseCents).toBe(0);
+    expect(result.projectedIncomeCents).toBe(0);
+  });
+
+  describe("projected card purchases", () => {
+    function group(listDate: string, cardId = "card-1") {
+      return {
+        card: {
+          color: "#000",
+          id: cardId,
+          owner: OwnerType.USER,
+          ownerId: "user-id",
+          title: "Card",
+        },
+        items: [
+          projected(new Date(2027, 5, 5), {
+            creditCardId: cardId,
+            type: "EXPENSE",
+            value: "60.00",
+          }),
+        ],
+        listDate,
+        referenceMonth: listDate.slice(0, 7),
+      };
+    }
+    const payers = new Map([["card-1", "fav"]]);
+
+    it("SHOULD count them WHEN the invoice is listed in the month and the favorite pays the card", () => {
+      const result = summary({
+        monthKey: "2027-06",
+        paymentAccountByCardId: payers,
+        projections: { accountItems: [], cardGroups: [group("2027-06-10")] },
+      });
+
+      expect(result.projectedExpenseCents).toBe(6000);
+    });
+
+    it("SHOULD NOT count them WHEN another account pays the card, the card has no payer or the invoice is in another month", () => {
+      const cardGroups = [group("2027-06-10")];
+
+      expect(
+        summary({
+          monthKey: "2027-06",
+          paymentAccountByCardId: new Map([["card-1", "other"]]),
+          projections: { accountItems: [], cardGroups },
+        }).projectedExpenseCents,
+      ).toBe(0);
+      expect(
+        summary({
+          monthKey: "2027-06",
+          projections: { accountItems: [], cardGroups },
+        }).projectedExpenseCents,
+      ).toBe(0);
+      expect(
+        summary({
+          monthKey: "2027-07",
+          paymentAccountByCardId: payers,
+          projections: { accountItems: [], cardGroups },
+        }).projectedExpenseCents,
+      ).toBe(0);
+    });
+  });
+
+  it("SHOULD put the projected in the result and keep the real figures (mixed month)", () => {
+    const result = summary({
+      items: [
+        row({
+          date: new Date(2027, 0, 5).toISOString(),
+          id: "salary",
+          paid: false,
+          type: "INCOME",
+          value: "10500.00",
+        }),
+      ],
+      monthKey: "2027-01",
+      projections: {
+        accountItems: [
+          projected(new Date(2027, 0, 6), {
+            type: "EXPENSE",
+            value: "3000.00",
+          }),
+        ],
+        cardGroups: [],
+      },
+    });
+
+    expect(result.incomeCents).toBe(1050000);
+    expect(result.toReceiveCents).toBe(1050000);
+    expect(result.projectedExpenseCents).toBe(300000);
+    expect(result.balanceCents).toBe(1050000 - 300000);
+  });
 });

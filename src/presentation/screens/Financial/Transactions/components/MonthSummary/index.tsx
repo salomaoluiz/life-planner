@@ -1,60 +1,25 @@
 import { StyleSheet, View } from "react-native";
 
-import { AmountText, Button, Card, Divider, Text } from "@components";
+import {
+  AmountText,
+  Button,
+  Card,
+  Divider,
+  Text,
+  useDensity,
+} from "@components";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
-import {
-  CurrencyCode,
-  DEFAULT_CURRENCY,
-} from "@domain/entities/financial/Currency";
+import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import UpdatingTotal from "@screens/Financial/Transactions/components/UpdatingTotal";
 
-import FavoriteTable, {
-  SummaryTableColumn,
-  SummaryTableLabels,
-} from "./FavoriteTable";
+import MonthSummaryCompact from "./Compact";
+import FavoriteTable from "./FavoriteTable";
+import { MonthSummaryProps } from "./types";
 
-interface Props {
-  balanceCents: number;
-  balanceLabel: string;
-  // Spec 094.2: the favorite | total table; without it (or empty) the card is the single-figure one.
-  columns?: SummaryTableColumn[];
-  // Spec 103: the currency of every figure (BRL when omitted).
-  currency?: CurrencyCode;
-  errorMessage: string;
-  expenseCents: number;
-  expensesLabel: string;
-  expenseTestID?: string;
-  incomeCents: number;
-  incomesLabel: string;
-  incomeTestID?: string;
-  isError: boolean;
-  isLoading: boolean;
-  onRetry: () => void;
-  // Spec 034 FR 15: what series will add to a future month; the line is hidden when both are zero.
-  projectedExpenseCents?: number;
-  projectedIncomeCents?: number;
-  projectedLabel?: string;
-  projectedTestID?: string;
-  retryLabel: string;
-  rowA11yLabel?: (label: string, values: string[]) => string;
-  scopeLabel: string;
-  scopeTestID?: string;
-  tableLabels?: SummaryTableLabels;
-  tableTestID?: string;
-  testID?: string;
-  toPayCents?: number;
-  toPayLabel?: string;
-  toPayTestID?: string;
-  toReceiveCents?: number;
-  toReceiveLabel?: string;
-  toReceiveTestID?: string;
-  // Spec 061: a change is still being saved; the figures are the old ones.
-  updating?: boolean;
-}
-
-function MonthSummary(props: Props) {
+function MonthSummary(props: MonthSummaryProps) {
   const { spacing } = useKitTheme();
+  const { density } = useDensity();
   const styles = StyleSheet.create({
     column: {
       flex: 1,
@@ -86,6 +51,10 @@ function MonthSummary(props: Props) {
         <Button.Ghost inline label={props.retryLabel} onPress={props.onRetry} />
       </Card>
     );
+  }
+
+  if (density === "compact") {
+    return <MonthSummaryCompact {...props} />;
   }
 
   if (props.columns?.length && props.tableLabels && props.rowA11yLabel) {
@@ -125,6 +94,10 @@ function MonthSummary(props: Props) {
             value={Math.abs(props.balanceCents)}
           />
         </UpdatingTotal>
+        {props.withProjectedLabel &&
+        (props.projectedExpenseCents || props.projectedIncomeCents) ? (
+          <Text.Caption tone={"secondary"} value={props.withProjectedLabel} />
+        ) : null}
         <Text.Caption
           testID={props.scopeTestID}
           tone={"secondary"}

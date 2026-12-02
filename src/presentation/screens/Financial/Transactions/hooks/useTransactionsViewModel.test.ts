@@ -33,6 +33,28 @@ import {
 } from "./useTransactionsViewModel";
 
 describe("fetchMonth (spec 080)", () => {
+  it("SHOULD put the projected figures in the result of the month (fix-7 C)", async () => {
+    spies.getMonth.mockResolvedValue({
+      dailyBalances: { accounts: [], days: [], month: "2026-12" },
+      invoices: [],
+      items: [],
+      projections: [],
+      summary: {
+        expense: 198000,
+        income: 0,
+        projectedExpense: 1342410,
+        projectedIncome: 1611058,
+        toPay: 0,
+        toReceive: 0,
+      },
+    } as never);
+    spies.getCategories.mockResolvedValue([]);
+
+    const result = await fetchMonth(["user-id"], "2026-12", ["user-id"]);
+
+    expect(result.summary.balance).toBe(70648);
+  });
+
   it("SHOULD load the month of the scope owners in one request, the categories of every owner, AND join them", async () => {
     spies.getMonth.mockResolvedValue({
       dailyBalances: { accounts: [], days: [], month: "2026-10" },
@@ -752,6 +774,20 @@ describe("projected occurrences (spec 034)", () => {
         referenceMonth: "2026-11",
       });
       expect(result.cardGroups[0].items).toHaveLength(2);
+    });
+
+    it("SHOULD mark the legs of a projected transfer as outside the totals (fix-7)", async () => {
+      spies.getCategories.mockResolvedValue([]);
+      spies.getProjections.mockResolvedValue([
+        projectedDto({ transferSide: "OUT" }),
+        projectedDto(),
+      ]);
+
+      const result = await fetchProjections("2026-11", "2026-11", ["user-id"]);
+
+      expect(result.accountItems.map((item) => item.excludeFromTotals)).toEqual(
+        [true, false],
+      );
     });
 
     it("SHOULD give a card without data neutral defaults", async () => {

@@ -35,6 +35,8 @@ interface IProjectedOccurrenceEntity {
   ownerId: string;
   recurrenceId: string;
   tags?: TagRefEntity[];
+  // Spec 098: a series of transfers projects its two legs; they never count as income or expense.
+  transferSide?: "IN" | "OUT";
   type: TransactionType;
   value: string;
 }
@@ -64,6 +66,7 @@ class ProjectedOccurrenceEntity {
   ownerId: string;
   recurrenceId: string;
   tags: TagRefEntity[];
+  transferSide?: "IN" | "OUT";
   type: TransactionType;
   value: string;
 
@@ -91,6 +94,7 @@ class ProjectedOccurrenceEntity {
     this.ownerId = params.ownerId;
     this.recurrenceId = params.recurrenceId;
     this.tags = params.tags ?? [];
+    this.transferSide = params.transferSide;
     this.type = params.type;
     this.value = params.value;
   }

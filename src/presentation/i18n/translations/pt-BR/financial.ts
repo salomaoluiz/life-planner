@@ -1471,10 +1471,13 @@ const financial = {
     summary: {
       projected: "Previsto",
       result: "Resultado",
+      resultWithProjectedA11y: "Resultado com projetado",
       rowA11y: "{{label}}: {{name}} {{value}}, total {{total}}",
       toPay: "A pagar",
       toReceive: "A receber",
       total: "Total",
+      valuesIn: "{{scope}} · valores em {{currency}}",
+      withProjected: "com projetado",
     },
     today: "Hoje",
     totals: {
