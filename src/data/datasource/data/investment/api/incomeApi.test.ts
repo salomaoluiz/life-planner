@@ -12,6 +12,7 @@ import {
 } from "@domain/entities/investment/enums";
 import { api } from "@infrastructure/api";
 
+import { APPROVE_BODY_KEYS } from "./incomeApi";
 import investmentApi from "./index";
 
 jest.mock("@infrastructure/api", () => ({
@@ -326,6 +327,30 @@ describe("errors", () => {
       constructor: InvestmentIncomeIncomplete,
       missing: ["paymentDate"],
     });
+  });
+
+  it("SHOULD send ONLY the keys of the approve contract (fix-6)", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: apiIncome });
+
+    await investmentApi.approveIncomeSuggestion({
+      id: "sug-1",
+      ...fields,
+      notes: "n",
+      withFinance: true,
+    });
+
+    const body = jest.mocked(api.post).mock.calls[0][1] as Record<
+      string,
+      unknown
+    >;
+
+    expect(
+      Object.keys(body).every((key) =>
+        APPROVE_BODY_KEYS.includes(key as never),
+      ),
+    ).toBe(true);
+    expect(body).not.toHaveProperty("withFinance");
+    expect(body).toMatchObject({ accountId: "acc-1", netAmount: 7140 });
   });
 
   it("SHOULD map an INCOME_INCOMPLETE without the list to no missing fields", async () => {

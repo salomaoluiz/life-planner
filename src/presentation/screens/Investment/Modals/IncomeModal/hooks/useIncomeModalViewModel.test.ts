@@ -412,6 +412,13 @@ it("SHOULD approve a suggestion with the values of the announcement AND the owne
       }
     ).body,
   ).not.toHaveProperty("assetId");
+  expect(
+    (
+      jest.mocked(saveMutation.value.mutate).mock.calls[0][0] as {
+        body: object;
+      }
+    ).body,
+  ).not.toHaveProperty("withFinance");
 });
 
 it("SHOULD be loading until everything arrives AND not found WHEN the asset fails", () => {

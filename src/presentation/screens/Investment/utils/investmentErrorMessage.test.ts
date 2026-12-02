@@ -1,6 +1,7 @@
 import {
   AccountArchived,
   FamilyArchived,
+  FieldInvalid,
   GenericError,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
@@ -22,6 +23,11 @@ import {
 import { InvestmentAssetClass } from "@domain/entities/investment/enums";
 
 import getInvestmentErrorMessage from "./investmentErrorMessage";
+
+jest.mock("@presentation/i18n/translate", () => ({
+  __esModule: true,
+  default: (key: string) => `t:${key}`,
+}));
 
 it("SHOULD return undefined WHEN there is no error", () => {
   expect(getInvestmentErrorMessage(null)).toBeUndefined();
@@ -157,5 +163,36 @@ it("SHOULD name the count AND the limit WHEN a series creates too many occurrenc
   ).toEqual({
     key: "investment.income.seriesTooMany",
     params: { count: "729", max: "600" },
+  });
+});
+
+it("SHOULD name the translated labels WHEN every refused field has one (fix-6)", () => {
+  expect(
+    getInvestmentErrorMessage(
+      new FieldInvalid({ accountId: true, netAmount: true }),
+    ),
+  ).toEqual({
+    key: "common.errors.fieldInvalid",
+    params: {
+      fields:
+        "t:common.errors.fieldLabels.accountId, t:common.errors.fieldLabels.netAmount",
+    },
+  });
+});
+
+it("SHOULD ask to update the app with the raw names WHEN a refused field is unknown to the form (fix-6)", () => {
+  expect(
+    getInvestmentErrorMessage(
+      new FieldInvalid({ accountId: true, withFinance: true }),
+    ),
+  ).toEqual({
+    key: "common.errors.fieldUnknown",
+    params: { fields: "accountId, withFinance" },
+  });
+});
+
+it("SHOULD fall back to the generic text WHEN no field is named (fix-6)", () => {
+  expect(getInvestmentErrorMessage(new FieldInvalid({}))).toEqual({
+    key: "investment.errors.generic",
   });
 });

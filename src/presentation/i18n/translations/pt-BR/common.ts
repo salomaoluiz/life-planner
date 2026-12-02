@@ -18,6 +18,24 @@ const common = {
     yesterday: "Ontem",
   },
   errors: {
+    fieldInvalid: "Confira o campo: {{fields}}",
+    fieldLabels: {
+      accountId: "Conta",
+      amountPerUnit: "Valor por unidade",
+      categoryId: "Categoria",
+      date: "Data",
+      description: "Descrição",
+      exDate: "Data com",
+      netAmount: "Valor líquido",
+      notes: "Observações",
+      paymentDate: "Data de pagamento",
+      quantity: "Quantidade",
+      status: "Status",
+      type: "Tipo",
+      value: "Valor",
+    },
+    fieldUnknown:
+      "O app enviou dados que o servidor não aceitou ({{fields}}). Atualize o app e tente de novo.",
     generic: "Algo deu errado.",
   },
   form: {

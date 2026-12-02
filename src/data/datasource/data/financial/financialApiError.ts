@@ -54,7 +54,8 @@ function mapStatus(
 ): BusinessError | undefined {
   switch (statusCode) {
     case 400:
-      return new FieldInvalid(options.fields ?? {});
+      // Fix-6: the API names the refused fields in `details`; without them the sent fields are the best guess.
+      return new FieldInvalid(refusedFields(body) ?? options.fields ?? {});
     case 403:
       return new FinancialOwnerNotAllowed();
     case 404:
@@ -70,6 +71,27 @@ function mapStatus(
     default:
       return undefined;
   }
+}
+
+// `details: [{ field }]` of a 400 → the top-level names of the refused fields (an empty path is a whole-body rule).
+function refusedFields(
+  body: Record<string, unknown>,
+): Record<string, true> | undefined {
+  if (!Array.isArray(body.details)) {
+    return undefined;
+  }
+
+  const names = body.details
+    .map((detail: unknown) =>
+      typeof detail === "object" && detail !== null && "field" in detail
+        ? String((detail as { field: unknown }).field).split(".")[0]
+        : "",
+    )
+    .filter((name) => name !== "");
+
+  return names.length > 0
+    ? Object.fromEntries(names.map((name) => [name, true as const]))
+    : undefined;
 }
 
 export default handleFinancialApiError;

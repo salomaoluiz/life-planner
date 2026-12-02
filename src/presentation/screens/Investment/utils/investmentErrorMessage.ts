@@ -1,5 +1,6 @@
 import {
   FamilyArchived,
+  FieldInvalid,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
   InvestmentArchivedDestination,
@@ -27,12 +28,57 @@ import {
   TickerExists,
   TickerNotFound,
 } from "@domain/entities/errors";
+import translate from "@presentation/i18n/translate";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 
 export interface InvestmentErrorMessage {
   key: TranslationKeys;
   params?: Record<string, string>;
+}
+
+const FIELD_LABELS = [
+  "accountId",
+  "amountPerUnit",
+  "categoryId",
+  "date",
+  "description",
+  "exDate",
+  "netAmount",
+  "notes",
+  "paymentDate",
+  "quantity",
+  "status",
+  "type",
+  "value",
+] as const;
+
+// Fix-6: a refused field with a form label reads "Check the field: Account"; a field the form does not have is a
+// client/contract bug, so the user is told to update the app and the raw names are shown for the report.
+function fieldInvalidMessage(error: FieldInvalid): InvestmentErrorMessage {
+  const known = error.fields.every((field) =>
+    (FIELD_LABELS as readonly string[]).includes(field),
+  );
+
+  if (error.fields.length > 0 && known) {
+    return {
+      key: "common.errors.fieldInvalid",
+      params: {
+        fields: error.fields
+          .map((field) =>
+            translate(`common.errors.fieldLabels.${field}` as TranslationKeys),
+          )
+          .join(", "),
+      },
+    };
+  }
+
+  return error.fields.length > 0
+    ? {
+        key: "common.errors.fieldUnknown",
+        params: { fields: error.fields.join(", ") },
+      }
+    : { key: "investment.errors.generic" };
 }
 
 // The copy of an investment write failure (spec 102); a financial error falls back to its own message,
@@ -43,6 +89,10 @@ function getInvestmentErrorMessage(
 ): InvestmentErrorMessage | undefined {
   if (!error) {
     return undefined;
+  }
+
+  if (error instanceof FieldInvalid) {
+    return fieldInvalidMessage(error);
   }
 
   if (error instanceof InvestmentNegativePosition) {

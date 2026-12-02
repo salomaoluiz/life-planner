@@ -51,6 +51,7 @@ repository: src/data/repositories/repos/investment/investmentRepositoryImpl.ts (
 datasource (NestJS API): src/data/datasource/data/investment/api/index.ts
   errors: investmentApiError.ts (409 ticker, 422 messages -> domain errors, negative-position date parsed from the message, 403 "account you can't change")
   endpoints: GET/POST /v1/investments/assets, GET/PATCH/DELETE /v1/investments/assets/:id, POST /v1/investments/assets/:id/operations, PATCH/DELETE /v1/investments/operations/:id, PUT /v1/investments/assets/:id/valuations/:date, DELETE /v1/investments/valuations/:id, GET /v1/finance/transactions/:id (getOperationLink reads `investment`)
+  fix-6: the approve body holds only `APPROVE_BODY_KEYS` (incomeApi.ts; no `withFinance`); a 400 with `details` becomes `FieldInvalid.fields` (financialApiError `refusedFields`) and `getInvestmentErrorMessage` shows `common.errors.fieldInvalid` (labels `common.errors.fieldLabels.*`) or `common.errors.fieldUnknown` (field unknown to the form)
   validation: quantities/prices are normalized ("10,5" -> "10.5") and must be > 0 BEFORE the call (FieldInvalid)
 model: src/data/models/investment/InvestmentModel.ts (API shape, no toJSON)
 ```

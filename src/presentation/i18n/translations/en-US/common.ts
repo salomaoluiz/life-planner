@@ -18,6 +18,24 @@ const common = {
     yesterday: "Yesterday",
   },
   errors: {
+    fieldInvalid: "Check the field: {{fields}}",
+    fieldLabels: {
+      accountId: "Account",
+      amountPerUnit: "Amount per unit",
+      categoryId: "Category",
+      date: "Date",
+      description: "Description",
+      exDate: "Ex-date",
+      netAmount: "Net amount",
+      notes: "Notes",
+      paymentDate: "Payment date",
+      quantity: "Quantity",
+      status: "Status",
+      type: "Type",
+      value: "Value",
+    },
+    fieldUnknown:
+      "The app sent data the server did not accept ({{fields}}). Update the app and try again.",
     generic: "Something went wrong.",
   },
   form: {
