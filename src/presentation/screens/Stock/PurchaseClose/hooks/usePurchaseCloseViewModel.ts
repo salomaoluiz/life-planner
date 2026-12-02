@@ -14,6 +14,7 @@ import {
   PurchaseRowStates,
 } from "@domain/entities/stock/PurchaseEntity";
 import { activeBrands, brandLabel } from "@domain/entities/stock/stockBrand";
+import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { invalidateFetcherData, useQuery } from "@infrastructure/fetcher";
 import { uuidv4 } from "@infrastructure/uuid";
 import useOwners from "@presentation/hooks/useOwners";
@@ -188,6 +189,8 @@ function usePurchaseCloseViewModel() {
   function byCartOrder(left: { rowId: string }, right: { rowId: string }) {
     return (cartOrder.get(left.rowId) ?? 0) - (cartOrder.get(right.rowId) ?? 0);
   }
+  // Spec 137 FR 10/11: rows in another unit than their item once the item got stock; closing waits for them.
+  const unitConflicts = preview.data?.unitConflicts ?? [];
   const missing = new Set(preview.data?.missingPrices ?? []);
   const weightRows = new Set(preview.data?.unknownWeight ?? []);
   const newItems = [...(preview.data?.newItems ?? [])].sort(byCartOrder);
@@ -256,6 +259,24 @@ function usePurchaseCloseViewModel() {
     if (!error) {
       setStepIndex((current) => Math.min(current + 1, steps.length - 1));
     }
+  }
+
+  // FR 11: the row goes back to the unit of its item (the API checks the quantity against it).
+  async function onUseUnit(rowId: string, unit: StockUnits) {
+    try {
+      await useCases.upsertPurchaseRowUseCase.execute({
+        clientId: uuidv4(),
+        purchaseId: id,
+        rowId,
+        state: PurchaseRowStates.IN_CART,
+        unit,
+      });
+      setErrorKey(undefined);
+    } catch {
+      setErrorKey("stock.purchase.errorSave");
+    }
+
+    await Promise.all([view.refetch(), preview.refetch()]);
   }
 
   function onBackStep() {
@@ -328,6 +349,12 @@ function usePurchaseCloseViewModel() {
         setLockedBy(true);
       }
 
+      // Spec 137 FR 12: stock entered while the closing was open; step 1 lists the rows to bring back.
+      if (code === "UNIT_CONFLICT") {
+        setStepIndex(0);
+        await preview.refetch();
+      }
+
       setErrorKey(
         ({
           PURCHASE_DEFAULT_FINANCE_CATEGORY_REQUIRED:
@@ -393,6 +420,7 @@ function usePurchaseCloseViewModel() {
     onSourceChange: setSource,
     onUnknownToggle: (rowId: string) =>
       patchEdit(rowId, { unknown: !edits[rowId]?.unknown }),
+    onUseUnit,
     onWeightChange: (rowId: string, weight: string) =>
       patchEdit(rowId, { weight }),
     previewParts: preview.data?.financeParts,
@@ -403,6 +431,7 @@ function usePurchaseCloseViewModel() {
     step,
     stepIndex: Math.min(stepIndex, steps.length - 1),
     steps,
+    unitConflicts,
     unknownWeight: weightRows,
   };
 }

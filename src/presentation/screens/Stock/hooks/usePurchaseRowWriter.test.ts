@@ -76,13 +76,13 @@ it("SHOULD send the row WITH a new client id AND refetch WHEN online", async () 
   expect(purchaseQueue.enqueue).not.toHaveBeenCalled();
 });
 
-it("SHOULD NOT send the description and unit of a row of the list", async () => {
+it("SHOULD NOT send the description BUT send the unit of a row of the list (spec 137)", async () => {
   await setup().saveRow({ ...row, listRowId: "list-row-1" });
 
   expect(upsert.mock.calls[0][0]).toMatchObject({
     description: undefined,
     listRowId: "list-row-1",
-    unit: undefined,
+    unit: StockUnits.UNIT,
   });
 });
 

@@ -226,7 +226,10 @@ const stock = {
     summary: "{{lots}} lotes entram no estoque · {{rows}} linhas saem da lista",
     title: "Fechar compra no {{market}}",
     total: "Total",
+    unitConflict:
+      "{{item}} já tem {{qty}} em estoque em {{unit}}. Volte a linha para {{unit}} para fechar.",
     unknownPrice: "Não sei",
+    useUnit: "Usar {{unit}}",
     weight: "Peso ({{unit}})",
   },
   details: {
@@ -748,9 +751,17 @@ const stock = {
     other: "Iniciar outra compra",
     outsideList: "fora da lista",
     pending: "pendente",
+    perKilogram: "Por kg",
+    perLiter: "Por litro",
     perUnit: "Por unidade",
     price: "Preço",
+    pricePer: {
+      kilogram: "Preço por kg",
+      liter: "Preço por litro",
+      unit: "Preço por unidade",
+    },
     quantity: "Quantidade que veio",
+    quantityIn: "Quantidade ({{unit}})",
     readOnly: "só leitura",
     remaining: "Falta · {{count}} itens (estimado)",
     search: "Buscar na lista ou adicionar item fora da lista…",
@@ -760,7 +771,24 @@ const stock = {
     startTitle: "Ir às compras · {{list}}",
     title: "Compra no {{market}}",
     toBuy: "A comprar · {{count}}",
+    unit: "Unidade",
+    unitLocked:
+      "O item tem {{qty}} em estoque; a unidade só muda com ele vazio.",
+    unitLockedShort: "A unidade só muda com o item vazio.",
+    unitName: {
+      kilogram: "Kg",
+      liter: "Litro",
+      unit: "Unidade",
+    },
+    unitSuffix: {
+      kilogram: "kg",
+      liter: "L",
+      unit: "un",
+    },
+    unitWillChange:
+      "Ao fechar a compra, {{item}} passa a ser medido em {{unit}}.",
     unmark: "Tirar do carrinho",
+    wholeNumbersOnly: "Unidade aceita só números inteiros",
   },
   quick: {
     all: "Tudo ({{quantity}})",

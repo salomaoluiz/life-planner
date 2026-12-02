@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.3.0] - 2026-12-02
+
+### Added
+
+- Shopping mode: the "Marcar item" sheet has a Unit, Kg or Liter selector; a new item starts in unit, an existing one with its own unit (spec 137).
+- An item with stock shows the selector locked with the reason; an empty item can change unit and the change is applied when the purchase closes (spec 137).
+- Closing step 1 warns when stock entered meanwhile and offers "Use unit" to bring the row back (spec 137).
+- Price per kg or per liter is labeled as such and never compared with a price per unit (spec 137).
+
 ## [5.2.1] - 2026-12-02
 
 ### Fixed

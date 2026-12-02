@@ -58,6 +58,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     onReceiptChange: jest.fn(),
     onSourceChange: jest.fn(),
     onUnknownToggle: jest.fn(),
+    onUseUnit: jest.fn(),
     onWeightChange: jest.fn(),
     previewParts: [
       { categoryId: "cat", kind: "CATEGORY", valueCents: 1100 },
@@ -74,6 +75,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     step: "prices",
     stepIndex: 0,
     steps: ["prices", "newItems", "expirations", "payment"],
+    unitConflicts: [],
     unknownWeight: new Set(["r2"]),
     ...overrides,
   };
@@ -155,4 +157,27 @@ it("SHOULD show the loading skeleton", () => {
   render(<StockPurchaseClose />);
 
   expect(screen.getByTestId(testIds.loading)).toBeTruthy();
+});
+
+it("SHOULD list a unit conflict with its action AND block continuing (spec 137)", () => {
+  const vm = setup({
+    unitConflicts: [
+      {
+        description: "Cheese",
+        itemId: "i1",
+        itemQuantity: 2,
+        itemUnit: "unit",
+        rowId: "r1",
+        rowUnit: "kilogram",
+      },
+    ],
+  });
+
+  render(<StockPurchaseClose />);
+  fireEvent.press(screen.getByText(/stock.close.useUnit/));
+
+  expect(vm.onUseUnit).toHaveBeenCalledWith("r1", "unit");
+  expect(
+    screen.getByTestId(testIds.continue).props.accessibilityState,
+  ).toMatchObject({ disabled: true });
 });

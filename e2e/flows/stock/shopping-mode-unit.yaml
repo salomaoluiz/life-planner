@@ -1,0 +1,132 @@
+url: ${E2E_WEB_URL}
+name: stock/shopping-mode-unit
+tags:
+  - stock
+  - spec-137
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 137: the marking sheet has a unit selector. An item with stock shows it locked with the helper; a row typed
+# outside the list can be marked in kg, shows it in the cart and the closing creates the item.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Leite
+      KEY: ITEM_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.ITEM_NAME}
+      QUANTITY: "2"
+      MIN_QUANTITY: "3"
+      IDEAL_QUANTITY: "8"
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- tapOn:
+    id: "navigation-rail-stock-lists"
+- extendedWaitUntil:
+    visible:
+      id: "stock.lists.card-default"
+    timeout: 20000
+- tapOn:
+    id: "stock.lists.card-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.list-detail.go-shopping"
+    timeout: 20000
+- tapOn:
+    id: "stock.list-detail.go-shopping"
+- extendedWaitUntil:
+    visible:
+      id: "stock.start-purchase.new-market-name"
+    timeout: 20000
+- tapOn:
+    id: "stock.start-purchase.new-market-name"
+- inputText: "Mercado E2E"
+- tapOn:
+    id: "stock.start-purchase.submit"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.screen"
+    timeout: 20000
+# The item has stock: the unit is locked and the helper says why.
+- tapOn:
+    id: "stock.purchase.tick-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.sheet-unit-helper"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase.sheet-save"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.cart-row-[0-9a-f-]{36}"
+    timeout: 20000
+# A row outside the list in kg.
+- tapOn:
+    id: "stock.purchase.search"
+- inputText: "Banana"
+- tapOn:
+    id: "stock.purchase.add-outside"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.sheet-unit"
+    timeout: 10000
+- tapOn:
+    text: "Kg"
+- tapOn:
+    id: "stock.purchase.sheet-quantity"
+- eraseText: 5
+- inputText: "1.25"
+- tapOn:
+    id: "stock.purchase.sheet-save"
+- extendedWaitUntil:
+    visible: ".*kg.*"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase.close"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase-close.receipt-total"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase-close.receipt-total"
+- inputText: "1000"
+- tapOn:
+    id: "stock.purchase-close.continue"
+- extendedWaitUntil:
+    visible:
+      text: "Skip"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase-close.continue"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase-close.date"
+    timeout: 10000
+- tapOn:
+    text: ${output.ACCOUNT_NAME}
+- tapOn:
+    id: "stock.purchase-close.default-category-field"
+- tapOn:
+    text: ${output.EXPENSE_CATEGORY_NAME}
+- tapOn:
+    id: "stock.purchase-close.finish"
+- extendedWaitUntil:
+    visible:
+      id: "stock.list-detail.screen"
+    timeout: 30000

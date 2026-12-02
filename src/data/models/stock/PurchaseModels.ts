@@ -46,6 +46,8 @@ export function parseClosePreview(data: Json): ClosePreviewEntity {
       suggestion: optional(item.suggestion),
       unit: optional(item.unit),
     })),
+    unitConflicts:
+      (data.unitConflicts as ClosePreviewEntity["unitConflicts"]) ?? [],
     unknownWeight: (data.unknownWeight as string[]) ?? [],
   };
 }
@@ -128,6 +130,7 @@ export function parsePurchaseRow(data: Json): PurchaseRowEntity {
     expirationDate: optional(data.expirationDate),
     id: data.id as string,
     itemId: optional(data.itemId),
+    itemUnit: optional<StockUnits>(data.itemUnit),
     lastPrice: lastPrice
       ? {
           date: lastPrice.date as string,
@@ -141,6 +144,7 @@ export function parsePurchaseRow(data: Json): PurchaseRowEntity {
     quantity: optional(data.quantity),
     state: data.state as PurchaseRowStates,
     unit: optional<StockUnits>(data.unit),
+    unitLocked: data.unitLocked === true,
     unitPriceCents: optional(data.unitPriceCents),
     unknownPrice: data.unknownPrice === true,
   };

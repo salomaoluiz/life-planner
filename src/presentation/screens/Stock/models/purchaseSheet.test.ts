@@ -4,8 +4,10 @@ import { StockUnits } from "@domain/entities/stock/StockEntity";
 import {
   parseExpiration,
   priceFields,
+  sheetQuantityError,
   SheetState,
   sheetToRowParams,
+  unitHelperOf,
 } from "./purchaseSheet";
 
 const sheet: SheetState = {
@@ -68,5 +70,45 @@ describe("sheetToRowParams", () => {
     expect(params.quantity).toBeUndefined();
     expect(params.priceInput).toBeUndefined();
     expect(params.expirationDate).toBeUndefined();
+  });
+});
+
+describe("sheetQuantityError (spec 137 FR 5)", () => {
+  it("SHOULD refuse a decimal quantity WHEN the unit is unit AND accept it for kg and liter", () => {
+    expect(sheetQuantityError({ ...sheet, quantity: "1,5" })).toBe(
+      "wholeNumbersOnly",
+    );
+    expect(
+      sheetQuantityError({
+        ...sheet,
+        quantity: "1,5",
+        unit: StockUnits.KILOGRAM,
+      }),
+    ).toBeUndefined();
+    expect(sheetQuantityError({ ...sheet, quantity: "" })).toBeUndefined();
+    expect(sheetQuantityError({ ...sheet, quantity: "3" })).toBeUndefined();
+  });
+});
+
+describe("unitHelperOf (spec 137 FR 6/7)", () => {
+  it("SHOULD say locked, will-change OR nothing", () => {
+    expect(unitHelperOf({ ...sheet, unitLocked: true })).toBe("locked");
+    expect(
+      unitHelperOf({
+        ...sheet,
+        itemUnit: StockUnits.UNIT,
+        unit: StockUnits.KILOGRAM,
+      }),
+    ).toBe("willChange");
+    expect(
+      unitHelperOf({ ...sheet, itemUnit: StockUnits.UNIT }),
+    ).toBeUndefined();
+    expect(unitHelperOf(sheet)).toBeUndefined();
+  });
+
+  it("SHOULD send the chosen unit in the row params", () => {
+    expect(sheetToRowParams({ ...sheet, unit: StockUnits.KILOGRAM }).unit).toBe(
+      StockUnits.KILOGRAM,
+    );
   });
 });

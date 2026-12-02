@@ -225,7 +225,10 @@ const stock = {
     summary: "{{lots}} lots go to stock · {{rows}} rows leave the list",
     title: "Close purchase at {{market}}",
     total: "Total",
+    unitConflict:
+      "{{item}} already has {{qty}} in stock in {{unit}}. Put the row back to {{unit}} to close.",
     unknownPrice: "Don't know",
+    useUnit: "Use {{unit}}",
     weight: "Weight ({{unit}})",
   },
   details: {
@@ -744,9 +747,17 @@ const stock = {
     other: "Start another purchase",
     outsideList: "outside the list",
     pending: "pending",
+    perKilogram: "Per kg",
+    perLiter: "Per liter",
     perUnit: "Per unit",
     price: "Price",
+    pricePer: {
+      kilogram: "Price per kg",
+      liter: "Price per liter",
+      unit: "Price per unit",
+    },
     quantity: "Quantity that came",
+    quantityIn: "Quantity ({{unit}})",
     readOnly: "read only",
     remaining: "Remaining · {{count}} items (estimated)",
     search: "Search the list or add an item outside the list…",
@@ -756,7 +767,24 @@ const stock = {
     startTitle: "Go shopping · {{list}}",
     title: "Purchase at {{market}}",
     toBuy: "To buy · {{count}}",
+    unit: "Unit",
+    unitLocked:
+      "The item has {{qty}} in stock; the unit only changes when it is empty.",
+    unitLockedShort: "The unit only changes when the item is empty.",
+    unitName: {
+      kilogram: "Kg",
+      liter: "Liter",
+      unit: "Unit",
+    },
+    unitSuffix: {
+      kilogram: "kg",
+      liter: "L",
+      unit: "un",
+    },
+    unitWillChange:
+      "When the purchase closes, {{item}} is measured in {{unit}}.",
     unmark: "Remove from the cart",
+    wholeNumbersOnly: "Unit accepts whole numbers only",
   },
   quick: {
     all: "All ({{quantity}})",

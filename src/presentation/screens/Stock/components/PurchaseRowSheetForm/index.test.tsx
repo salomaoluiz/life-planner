@@ -86,3 +86,57 @@ it("SHOULD render the same fields WITH two columns", () => {
   expect(screen.getByTestId("t.price")).toBeTruthy();
   expect(screen.getByTestId("t.expiration")).toBeTruthy();
 });
+
+describe("unit (spec 137)", () => {
+  const unitIds = { ...testIds, unit: "t.unit", unitHelper: "t.unitHelper" };
+
+  it("SHOULD report the chosen unit AND label the price by it", () => {
+    setup({
+      sheet: { ...sheet, unit: StockUnits.KILOGRAM },
+      testIds: unitIds,
+    });
+
+    expect(screen.getByText("stock.purchase.perKilogram")).toBeTruthy();
+    fireEvent.press(screen.getByText("stock.purchase.unitName.liter"));
+
+    expect(onChange).toHaveBeenCalledWith({ unit: StockUnits.LITER });
+  });
+
+  it("SHOULD show the whole-number error WHEN unit has a decimal quantity", () => {
+    setup({ sheet: { ...sheet, quantity: "1,5" }, testIds: unitIds });
+
+    expect(screen.getByText("stock.purchase.wholeNumbersOnly")).toBeTruthy();
+  });
+
+  it("SHOULD show the locked helper", () => {
+    setup({
+      sheet: {
+        ...sheet,
+        itemStock: 3,
+        itemUnit: StockUnits.UNIT,
+        unitLocked: true,
+      },
+      testIds: unitIds,
+    });
+
+    expect(screen.getByTestId("t.unitHelper").props.children).toContain(
+      "stock.purchase.unitLocked",
+    );
+  });
+
+  it("SHOULD explain the change WHEN the chosen unit differs from the item", () => {
+    setup({
+      sheet: {
+        ...sheet,
+        description: "Queijo",
+        itemUnit: StockUnits.UNIT,
+        unit: StockUnits.KILOGRAM,
+      },
+      testIds: unitIds,
+    });
+
+    expect(screen.getByTestId("t.unitHelper").props.children).toContain(
+      "stock.purchase.unitWillChange",
+    );
+  });
+});

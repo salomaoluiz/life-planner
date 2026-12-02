@@ -8,13 +8,20 @@ import {
   Text,
   TextField,
 } from "@components";
+import { useSheetLayout } from "@components/BottomSheet/SheetLayoutContext";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
+import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { useTranslation } from "@presentation/i18n";
-import { SheetState } from "@screens/Stock/models/purchaseSheet";
+import {
+  sheetQuantityError,
+  SheetState,
+  unitHelperOf,
+} from "@screens/Stock/models/purchaseSheet";
 
 export interface PurchaseRowSheetFormProps {
   // 2 = web/tablet: quantity and (spec 137) unit side by side, price and expiration side by side.
+  // Without it the form follows the layout of the sheet it sits in (spec 137).
   columns?: 1 | 2;
   currency: CurrencyCode;
   // The brands of the purchase screen sheet, above the fields.
@@ -36,6 +43,8 @@ export interface PurchaseRowSheetFormProps {
     price: string;
     priceType: string;
     quantity: string;
+    unit?: string;
+    unitHelper?: string;
   };
 }
 
@@ -44,14 +53,50 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
   const { sheet, testIds } = props;
+  const layout = useSheetLayout();
+  const columns = props.columns ?? layout.columns;
   const styles = StyleSheet.create({
     body: { gap: spacing.md },
+    bottom: { alignItems: "flex-end" },
     cell: { flex: 1 },
+    quantityCell: { flex: 2 },
     row: { flexDirection: "row", gap: spacing.md },
+    unit: { gap: spacing.xs },
+    unitCell: { flex: 3 },
   });
 
+  function lockedText() {
+    return sheet.itemStock === undefined
+      ? t("stock.purchase.unitLockedShort")
+      : t("stock.purchase.unitLocked", {
+          qty: `${String(sheet.itemStock).replace(".", ",")} ${t(
+            `stock.purchase.unitSuffix.${sheet.itemUnit ?? sheet.unit}`,
+          )}`,
+        });
+  }
+
+  function perUnitLabel() {
+    const keys = {
+      [StockUnits.KILOGRAM]: "stock.purchase.perKilogram",
+      [StockUnits.LITER]: "stock.purchase.perLiter",
+      [StockUnits.UNIT]: "stock.purchase.perUnit",
+    } as const;
+
+    return t(keys[sheet.unit]);
+  }
+
+  // Compact (mobile): quantity ~40% and the unit selector ~60% on one row; two columns on web/tablet.
+  function quantityRow(first: ReactNode, second: ReactNode) {
+    return (
+      <View style={[styles.row, styles.bottom]}>
+        <View style={styles.quantityCell}>{first}</View>
+        <View style={styles.unitCell}>{second}</View>
+      </View>
+    );
+  }
+
   function pair(first: ReactNode, second?: ReactNode) {
-    if (props.columns !== 2) {
+    if (columns !== 2) {
       return (
         <>
           {first}
@@ -68,19 +113,54 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
     );
   }
 
+  const quantityError = sheetQuantityError(sheet);
+  const helperKind = unitHelperOf(sheet);
+  const unitLabel = t(`stock.purchase.unitSuffix.${sheet.unit}`);
   const quantity = (
     <TextField
+      error={quantityError ? t(`stock.purchase.${quantityError}`) : undefined}
       keyboardType="decimal-pad"
-      label={t("stock.purchase.quantity")}
+      label={t("stock.purchase.quantityIn", { unit: unitLabel })}
       onChangeText={(value) => props.onChange({ quantity: value })}
       testID={testIds.quantity}
       value={sheet.quantity}
     />
   );
+  const unit = (
+    <View style={styles.unit}>
+      {columns === 2 ? <Text.Caption value={t("stock.purchase.unit")} /> : null}
+      <SegmentedControl
+        accessibilityLabel={t("stock.purchase.unit")}
+        disabled={sheet.unitLocked}
+        onChange={(value) => props.onChange({ unit: value as StockUnits })}
+        options={Object.values(StockUnits).map((value) => ({
+          label: t(`stock.purchase.unitName.${value}`),
+          value,
+        }))}
+        testID={testIds.unit}
+        value={sheet.unit}
+      />
+      {helperKind ? (
+        <Text.Caption
+          testID={testIds.unitHelper}
+          value={
+            helperKind === "locked"
+              ? lockedText()
+              : t("stock.purchase.unitWillChange", {
+                  item: sheet.description,
+                  unit: t(
+                    `stock.purchase.unitName.${sheet.unit}`,
+                  ).toLowerCase(),
+                })
+          }
+        />
+      ) : null}
+    </View>
+  );
   const price = (
     <AmountInput
       currency={props.currency}
-      label={t("stock.purchase.price")}
+      label={t(`stock.purchase.pricePer.${sheet.unit}`)}
       onChange={(priceCents) => props.onChange({ priceCents })}
       testID={testIds.price}
       value={sheet.priceCents}
@@ -119,14 +199,14 @@ function PurchaseRowSheetForm(props: PurchaseRowSheetFormProps) {
           value={sheet.description}
         />
       ) : null}
-      {pair(quantity)}
+      {columns === 2 ? pair(quantity, unit) : quantityRow(quantity, unit)}
       <SegmentedControl
         accessibilityLabel={t("stock.purchase.price")}
         onChange={(value) =>
           props.onChange({ priceInput: value as "LINE" | "UNIT" })
         }
         options={[
-          { label: t("stock.purchase.perUnit"), value: "UNIT" },
+          { label: perUnitLabel(), value: "UNIT" },
           { label: t("stock.purchase.lineTotal"), value: "LINE" },
         ]}
         testID={testIds.priceType}
