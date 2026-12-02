@@ -16,7 +16,10 @@ function summary(
     income: {
       count: 6,
       month: "2026-11",
+      overdueCount: 0,
       pendingSuggestions: 2,
+      plannedCents: 0,
+      plannedCount: 0,
       totalCents: 128430,
     },
     investedCents: 16290000,
@@ -111,28 +114,72 @@ describe("footer", () => {
   });
 });
 
+function incomeOf(overrides: Partial<InvestmentsHomeSummary["income"]>) {
+  return model({
+    income: {
+      count: 0,
+      month: "2026-11",
+      overdueCount: 0,
+      pendingSuggestions: 0,
+      plannedCents: 0,
+      plannedCount: 0,
+      totalCents: 0,
+      ...overrides,
+    },
+  }).income;
+}
+
 describe("income", () => {
-  it("SHOULD carry the month name, total, count and pending suggestions", () => {
-    expect(model().income).toEqual({
-      count: 6,
+  it("SHOULD carry the month name, received, planned, total, overdue and pending suggestions", () => {
+    expect(
+      incomeOf({
+        count: 2,
+        overdueCount: 1,
+        pendingSuggestions: 2,
+        plannedCents: 98400,
+        plannedCount: 7,
+        totalCents: 32150,
+      }),
+    ).toEqual({
+      count: 2,
+      grandTotalCents: 130550,
       isEmpty: false,
       monthName: "novembro",
+      overdueCount: 1,
       pendingSuggestions: 2,
-      totalCents: 128430,
+      plannedCents: 98400,
+      plannedCount: 7,
+      progress: 32150 / 130550,
+      receivedCents: 32150,
+      variant: "split",
     });
   });
 
-  it("SHOULD be empty WHEN nothing was received", () => {
-    const empty = model({
-      income: {
-        count: 0,
-        month: "2026-11",
-        pendingSuggestions: 0,
-        totalCents: 0,
-      },
-    }).income;
+  it("SHOULD be received-only with a full bar", () => {
+    const income = incomeOf({ count: 1, totalCents: 500 });
+
+    expect(income.variant).toBe("receivedOnly");
+    expect(income.progress).toBe(1);
+  });
+
+  it("SHOULD be planned-only with an empty bar", () => {
+    const income = incomeOf({ plannedCents: 500, plannedCount: 1 });
+
+    expect(income.variant).toBe("plannedOnly");
+    expect(income.progress).toBe(0);
+    expect(income.isEmpty).toBe(false);
+  });
+
+  it("SHOULD be empty ONLY WHEN there is no received and no planned income", () => {
+    const empty = incomeOf({});
 
     expect(empty.isEmpty).toBe(true);
+    expect(empty.variant).toBe("empty");
+    expect(empty.progress).toBe(0);
+  });
+
+  it("SHOULD count rows with zero cents (USD without a rate) as income", () => {
+    expect(incomeOf({ plannedCount: 2 }).isEmpty).toBe(false);
   });
 });
 

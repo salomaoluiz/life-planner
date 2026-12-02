@@ -12,7 +12,10 @@ const entity: InvestmentsHomeSummary = {
   income: {
     count: 6,
     month: "2026-11",
+    overdueCount: 0,
     pendingSuggestions: 2,
+    plannedCents: 0,
+    plannedCount: 0,
     totalCents: 128430,
   },
   investedCents: 16290000,

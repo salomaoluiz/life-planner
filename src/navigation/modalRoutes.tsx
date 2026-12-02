@@ -112,6 +112,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   investment_index_history: lazyModal(
     async () => import("@screens/Investment/Modals/IndexHistoryModal"),
   ),
+  investment_month_income: lazyModal(
+    async () => import("@screens/Investment/Modals/MonthIncomeModal"),
+  ),
   investment_operation: lazyModal(
     async () => import("@screens/Investment/Modals/OperationModal"),
   ),

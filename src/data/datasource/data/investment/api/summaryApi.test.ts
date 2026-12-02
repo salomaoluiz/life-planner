@@ -20,7 +20,10 @@ const apiSummary = {
   income: {
     count: 6,
     month: "2026-11",
+    overdueCount: 1,
     pendingSuggestions: 2,
+    plannedCents: 98400,
+    plannedCount: 7,
     totalCents: 128430,
   },
   investedCents: 16290000,
@@ -61,7 +64,10 @@ describe("getHomeSummary (spec 109)", () => {
       income: {
         count: 6,
         month: "2026-11",
+        overdueCount: 1,
         pendingSuggestions: 2,
+        plannedCents: 98400,
+        plannedCount: 7,
         totalCents: 128430,
       },
       investedCents: 16290000,

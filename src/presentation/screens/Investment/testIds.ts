@@ -249,6 +249,7 @@ const investmentTestIds = {
       seriesPreview: "investment.income.seriesPreview",
       seriesSummary: "investment.income.seriesSummary",
       status: "investment.income-modal.status",
+      statusHint: "investment.income-modal.status-hint",
       type: "investment.income-modal.type",
       withFinance: "investment.income.withFinance",
     },
@@ -313,6 +314,14 @@ const investmentTestIds = {
       save: "investment.valuation-modal.save",
       unitPrice: "investment.valuation-modal.unit-price",
     },
+  },
+  monthIncome: {
+    confirm: (id: string) => `investment.monthIncome.confirm.${id}`,
+    empty: "investment.monthIncome.empty",
+    late: "investment.monthIncome.late",
+    modal: "investment.monthIncome.modal",
+    received: "investment.monthIncome.received",
+    toReceive: "investment.monthIncome.toReceive",
   },
   suggestions: {
     approve: "investment.suggestions.approve",

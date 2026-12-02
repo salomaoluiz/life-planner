@@ -24,9 +24,9 @@ import { useLocaleTag } from "@presentation/i18n";
 import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
 import useDebouncedValue from "@screens/Investment/FixedIncome/hooks/useDebouncedValue";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
+import useLeaveModal from "@screens/Investment/hooks/useLeaveModal";
 import { formatDay, formatMoney } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
-import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 import {
   dayToDate,
@@ -38,6 +38,7 @@ import {
   isSameState,
   stateFromIncome,
   stateFromSuggestion,
+  statusForDate,
   toCreateParams,
   toSeriesParams,
   toUpdateParams,
@@ -86,16 +87,29 @@ function modeKeys(
       } as const);
 }
 
+// Spec 134: why the status shows what it shows, while it still follows the date.
+function statusHintOf(paymentDate: Date): "future" | "past" | "today" {
+  const day = todayCalendarDate(paymentDate);
+  const today = todayCalendarDate(new Date());
+
+  if (day === today) {
+    return "today";
+  }
+
+  return day < today ? "past" : "future";
+}
+
 // Spec 107: one modal for create (`assetId`), edit (`id`) and approve-with-edit (`suggestionId`).
 function useIncomeModalViewModel() {
-  const { closeModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const params = useLocalSearchParams<{
     assetId?: string;
+    from?: string;
     id?: string;
     seriesId?: string;
     suggestionId?: string;
   }>();
+  const closeModal = useLeaveModal(params.from);
   const isEditing = !!params.id;
   // Spec 115: "Edit series" opens the same modal on the series header (the `ALL` scope without an income).
   const isSeriesEdit = !!params.seriesId && !isEditing;
@@ -271,6 +285,8 @@ function useIncomeModalViewModel() {
           : undefined,
         frequency: series.data.frequency,
         notes: series.data.notes ?? "",
+        status: InvestmentIncomeStatus.PLANNED,
+        statusTouched: true,
       };
     }
     if (income.data) {
@@ -326,6 +342,14 @@ function useIncomeModalViewModel() {
   const assetClass = asset.data?.assetClass;
   const bps =
     state && assetClass ? incomeWithholdingBps(state.type, assetClass) : 0;
+  // Spec 134 FR 14: only a new single income lets its date pick the status, until the owner picks it by hand.
+  const followsDate =
+    !!state &&
+    !state.statusTouched &&
+    !state.repeat &&
+    !isEditing &&
+    !isApproving &&
+    !isSeriesEdit;
   const net = state ? effectiveNet(state, bps) : 0;
   const estimate = estimateOf(net, bps);
   // Spec 115: a new income can repeat; an income of a series edits with a scope.
@@ -500,7 +524,11 @@ function useIncomeModalViewModel() {
       patch({ netAmount: cents, netTouched: true }),
     onNotesChange: (notes: string) => patch({ notes }),
     onPaymentDateChange: (value?: Date) =>
-      value && patch({ paymentDate: value }),
+      value &&
+      patch({
+        paymentDate: value,
+        ...(followsDate ? { status: statusForDate(value) } : {}),
+      }),
     onPerUnitChange: (perUnit: string) => patch({ perUnit }),
     onQuantityChange: (quantity: string) => patch({ quantity }),
     onRepeatChange: (repeat: boolean) =>
@@ -508,7 +536,8 @@ function useIncomeModalViewModel() {
     onSave,
     onScopeCancel: closeModal,
     onScopeSelect: (value: InvestmentIncomeScope) => setScope(value),
-    onStatusChange: (status: InvestmentIncomeStatus) => patch({ status }),
+    onStatusChange: (status: InvestmentIncomeStatus) =>
+      patch({ status, statusTouched: true }),
     onTypeChange: (type: InvestmentIncomeType) => patch({ type }),
     onWithFinanceChange: (withFinance: boolean) => patch({ withFinance }),
     preview: {
@@ -543,6 +572,8 @@ function useIncomeModalViewModel() {
       : undefined,
     showSeriesBlock,
     state,
+    statusHint:
+      followsDate && state ? statusHintOf(state.paymentDate) : undefined,
     titleKey: keys.title,
     tooMany,
     typeOptions: INVESTMENT_INCOME_TYPES,

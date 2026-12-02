@@ -132,7 +132,9 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
           canAddAsset={vm.canAddInvestmentAsset}
           isSplitLayout={vm.isSplitLayout}
           onAddAssetPress={vm.onInvestmentsAddAssetPress}
+          onIncomePress={vm.onInvestmentsIncomePress}
           onMaturityPress={vm.onInvestmentsMaturityPress}
+          onOverduePress={vm.onInvestmentsOverduePress}
           onPortfolioPress={vm.onInvestmentsPress}
           onSuggestionsPress={vm.onInvestmentsSuggestionsPress}
           state={vm.investments}

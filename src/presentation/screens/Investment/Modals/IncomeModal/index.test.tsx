@@ -27,6 +27,20 @@ it("SHOULD render the two columns of fields AND save", () => {
   expect(vm.onSave).toHaveBeenCalledTimes(1);
 });
 
+it("SHOULD say why the status is what it is WHILE it follows the date (spec 134)", () => {
+  setup({ statusHint: "today" });
+
+  expect(screen.getByTestId(ids.statusHint)).toHaveTextContent(
+    "investment.income.statusHint.today",
+  );
+});
+
+it("SHOULD show no status hint once the owner picked the status (spec 134)", () => {
+  setup();
+
+  expect(screen.queryByTestId(ids.statusHint)).toBeNull();
+});
+
 it("SHOULD show the withholding estimate only WHEN there is one", () => {
   setup();
   expect(screen.getByTestId(ids.estimate)).toBeOnTheScreen();

@@ -54,6 +54,8 @@ export interface IncomeFormState {
   // Spec 115: the income repeats (create only).
   repeat: boolean;
   status: InvestmentIncomeStatus;
+  // Spec 134 FR 14: false = the status still follows the payment date; true once the owner picked it (or it is not ours to guess).
+  statusTouched: boolean;
   type: InvestmentIncomeType;
   // Spec 115: false = no account, no category, no finance row.
   withFinance: boolean;
@@ -98,6 +100,10 @@ function initialState(params: {
   type: InvestmentIncomeType;
   withFinance?: boolean;
 }): IncomeFormState {
+  const paymentDate = params.paymentDate
+    ? dayToDate(params.paymentDate)
+    : new Date();
+
   return {
     accountId: params.accountId ?? "",
     categoryId: params.categoryId ?? "",
@@ -109,13 +115,12 @@ function initialState(params: {
     netAmount: 0,
     netTouched: false,
     notes: "",
-    paymentDate: params.paymentDate
-      ? dayToDate(params.paymentDate)
-      : new Date(),
+    paymentDate,
     perUnit: params.perUnit ?? "",
     quantity: params.quantity ?? "",
     repeat: false,
-    status: InvestmentIncomeStatus.PLANNED,
+    status: statusForDate(paymentDate),
+    statusTouched: false,
     type: params.type,
     withFinance: params.withFinance ?? true,
   };
@@ -171,6 +176,7 @@ function stateFromIncome(income: InvestmentIncome): IncomeFormState {
     netTouched: true,
     notes: income.notes ?? "",
     status: income.status,
+    statusTouched: true,
   };
 }
 
@@ -190,7 +196,19 @@ function stateFromSuggestion(
     }),
     netAmount: suggestion.estimatedNet,
     netTouched: false,
+    status: InvestmentIncomeStatus.PLANNED,
+    statusTouched: true,
   };
+}
+
+// Spec 134 FR 14: a payment today or earlier starts as received, a future one as planned (calendar days, local).
+function statusForDate(
+  date: Date,
+  now: Date = new Date(),
+): InvestmentIncomeStatus {
+  return todayCalendarDate(date) <= todayCalendarDate(now)
+    ? InvestmentIncomeStatus.RECEIVED
+    : InvestmentIncomeStatus.PLANNED;
 }
 
 function suggestedNet(
@@ -328,6 +346,7 @@ export {
   isSameState,
   stateFromIncome,
   stateFromSuggestion,
+  statusForDate,
   suggestedNet,
   toCreateParams,
   toSeriesParams,

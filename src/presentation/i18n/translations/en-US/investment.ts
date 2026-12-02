@@ -758,6 +758,11 @@ const investment = {
       PROJECTED: "Projected",
       RECEIVED: "Received",
     },
+    statusHint: {
+      future: "Planned because the date is in the future",
+      past: "Received because the date has passed",
+      today: "Received because the date is today",
+    },
     statusLabel: "Status",
     title: {
       approve: "Approve income",
@@ -812,6 +817,17 @@ const investment = {
     },
     title: "Investments",
     todayShort: "{{change}} today",
+  },
+  monthIncome: {
+    confirm: "Confirm",
+    empty: "No income this month",
+    late: "Late",
+    openInvestments: "Open investments",
+    received: "Received",
+    recurring: "Recurring",
+    suggestionsHint: "Suggestions do not count in the total",
+    title: "Income of {{month}}",
+    toReceive: "To receive",
   },
   operation: {
     account: "Account",

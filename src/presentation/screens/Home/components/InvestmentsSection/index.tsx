@@ -15,7 +15,9 @@ interface Props {
   canAddAsset: boolean;
   isSplitLayout: boolean;
   onAddAssetPress: () => void;
+  onIncomePress: () => void;
   onMaturityPress: (assetId: string) => void;
+  onOverduePress: () => void;
   onPortfolioPress: () => void;
   onSuggestionsPress: () => void;
   state: BlockState<InvestmentsSummaryUIModel>;
@@ -63,7 +65,9 @@ function InvestmentsSection(props: Props) {
   const income = (
     <IncomeBlock
       data={data}
+      onIncomePress={props.onIncomePress}
       onMaturityPress={props.onMaturityPress}
+      onOverduePress={props.onOverduePress}
       onSuggestionsPress={props.onSuggestionsPress}
     />
   );

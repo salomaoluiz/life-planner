@@ -405,8 +405,17 @@ export interface InvestmentIncomeLink {
   assetId: string;
   incomeId: string;
 }
+export interface InvestmentIncomeLookupAsset {
+  assetClass: InvestmentAssetClass;
+  id: string;
+  name: string;
+  ticker?: string;
+}
+
 export interface InvestmentIncomePage {
   items: InvestmentIncome[];
+  // Spec 134: the assets the page refers to, to label the rows of a cross-asset list.
+  lookups: InvestmentIncomeLookupAsset[];
   nextCursor: null | string;
   summary?: InvestmentIncomeSummary;
 }
@@ -703,7 +712,12 @@ export interface InvestmentsHomeSummary {
   income: {
     count: number;
     month: string;
+    // Planned (not received) incomes dated before today (spec 134).
+    overdueCount: number;
     pendingSuggestions: number;
+    // Planned income of the month: the "to receive" part of the card (spec 134).
+    plannedCents: number;
+    plannedCount: number;
     totalCents: number;
   };
   investedCents: number;

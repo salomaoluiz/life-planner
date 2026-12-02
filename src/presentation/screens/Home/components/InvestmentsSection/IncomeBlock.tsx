@@ -5,6 +5,7 @@ import {
   Divider,
   IconTile,
   ListItem,
+  ProgressBar,
   Text,
   Touchable,
 } from "@components";
@@ -19,12 +20,20 @@ import useStyles from "./styles";
 
 interface Props {
   data: InvestmentsSummaryUIModel;
+  onIncomePress: () => void;
   onMaturityPress: (assetId: string) => void;
+  onOverduePress: () => void;
   onSuggestionsPress: () => void;
 }
 
-// Income received in the month, the suggestions to confirm and the next fixed income maturity (FR 8-10).
-function IncomeBlock({ data, onMaturityPress, onSuggestionsPress }: Props) {
+// The income of the month (received + to receive, spec 134), the suggestions to confirm and the next fixed income maturity (109 FR 8-10).
+function IncomeBlock({
+  data,
+  onIncomePress,
+  onMaturityPress,
+  onOverduePress,
+  onSuggestionsPress,
+}: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const localeTag = useLocaleTag();
@@ -33,27 +42,54 @@ function IncomeBlock({ data, onMaturityPress, onSuggestionsPress }: Props) {
   return (
     <View style={styles.block}>
       <View style={styles.stack}>
-        <Text.Overline
-          value={t("home.investments.income", { month: income.monthName })}
-        />
-        <AmountText
-          currency={DEFAULT_CURRENCY}
-          size="heading"
-          testID={homeTestIds.investmentsIncome}
-          tone={income.isEmpty ? "primary" : "income"}
-          type={income.isEmpty ? undefined : "INCOME"}
-          value={income.totalCents}
-        />
-        <Text.Caption
-          tone="secondary"
-          value={
-            income.isEmpty
-              ? t("home.investments.noIncome")
-              : t(pluralKey("home.investments.incomeCount", income.count), {
-                  count: income.count,
-                })
-          }
-        />
+        <Touchable
+          accessibilityRole="button"
+          onPress={onIncomePress}
+          style={styles.stack}
+        >
+          <Text.Overline
+            value={t("home.investments.income", { month: income.monthName })}
+          />
+          <AmountText
+            currency={DEFAULT_CURRENCY}
+            size="heading"
+            testID={homeTestIds.investmentsIncome}
+            tone={income.isEmpty ? "primary" : "income"}
+            type={income.isEmpty ? undefined : "INCOME"}
+            value={income.grandTotalCents}
+          />
+          {income.isEmpty ? null : (
+            <ProgressBar
+              accessibilityLabel={splitLine(income, t, localeTag)}
+              progress={income.progress}
+              testID={homeTestIds.investmentsIncomeProgress}
+            />
+          )}
+          <Text.Caption
+            testID={homeTestIds.investmentsIncomeToReceive}
+            tone="secondary"
+            value={splitLine(income, t, localeTag)}
+          />
+        </Touchable>
+        {income.overdueCount > 0 ? (
+          <Touchable
+            accessibilityRole="button"
+            onPress={onOverduePress}
+            testID={homeTestIds.investmentsIncomeOverdue}
+          >
+            <Text.Caption
+              bold
+              tone="warning"
+              value={t(
+                pluralKey(
+                  "home.investments.incomeOverdue",
+                  income.overdueCount,
+                ),
+                { count: income.overdueCount },
+              )}
+            />
+          </Touchable>
+        ) : null}
         {income.pendingSuggestions > 0 ? (
           <Touchable
             accessibilityRole="button"
@@ -114,6 +150,34 @@ function IncomeBlock({ data, onMaturityPress, onSuggestionsPress }: Props) {
       )}
     </View>
   );
+}
+
+function splitLine(
+  income: InvestmentsSummaryUIModel["income"],
+  t: ReturnType<typeof useTranslation>["t"],
+  localeTag: string,
+) {
+  const received = formatAmount(
+    income.receivedCents,
+    localeTag,
+    DEFAULT_CURRENCY,
+  );
+  const planned = formatAmount(
+    income.plannedCents,
+    localeTag,
+    DEFAULT_CURRENCY,
+  );
+
+  switch (income.variant) {
+    case "empty":
+      return t("home.investments.noIncome");
+    case "plannedOnly":
+      return t("home.investments.incomePlannedOnly", { planned });
+    case "receivedOnly":
+      return t("home.investments.incomeReceivedOnly", { received });
+    default:
+      return t("home.investments.incomeSplit", { planned, received });
+  }
 }
 
 export default IncomeBlock;

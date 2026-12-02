@@ -1,0 +1,52 @@
+url: ${E2E_WEB_URL}
+name: financial/home/investments-planned-income-empty
+tags:
+  - financial
+  - home
+  - investment
+  - spec-134
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# A month without any income: the card keeps "No income this month" and the modal shows its empty state (spec 134).
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: ITSA4
+      NAME: Itausa PN
+      ASSET_CLASS: BR_STOCK
+- runFlow:
+    file: ../../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "home.investments.incomeToReceive"
+    timeout: 20000
+- assertVisible:
+    text: "No income this month|Nenhum provento neste mês"
+- tapOn:
+    id: "home.investments.income"
+- extendedWaitUntil:
+    visible:
+      id: "investment.monthIncome.empty"
+    timeout: 20000

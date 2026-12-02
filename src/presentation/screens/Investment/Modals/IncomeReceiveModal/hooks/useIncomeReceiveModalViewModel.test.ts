@@ -160,6 +160,22 @@ it("SHOULD delete the income", () => {
   expect(deleteMutation.value.mutate).toHaveBeenCalledWith({ id: "income-1" });
 });
 
+it("SHOULD go back to the month income WHEN it was opened from there and it succeeds or is closed (spec 134)", () => {
+  jest
+    .mocked(useLocalSearchParams)
+    .mockReturnValue({ from: "month_income", id: "income-1" });
+  receiveMutation.value.status = "success";
+  const { result } = setup();
+
+  expect(modalNavigation.replaceModal).toHaveBeenCalledWith(
+    "investment_month_income",
+  );
+  expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+
+  result.current.onClose();
+  expect(modalNavigation.replaceModal).toHaveBeenCalledTimes(2);
+});
+
 it("SHOULD invalidate AND close WHEN it succeeds, showing the failure otherwise", () => {
   receiveMutation.value.status = "success";
   setup();
