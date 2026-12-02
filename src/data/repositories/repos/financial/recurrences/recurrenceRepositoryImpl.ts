@@ -105,6 +105,7 @@ function toProjectedEntity(
     ownerId: model.ownerId,
     recurrenceId: model.recurrenceId,
     tags: model.tags,
+    transferSide: model.transferSide,
     type: TransactionType[model.type],
     value: model.value,
   });

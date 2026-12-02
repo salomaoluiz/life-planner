@@ -34,6 +34,7 @@ class ProjectedOccurrenceDTO {
   ownerId: string;
   recurrenceId: string;
   tags: TagRefEntity[];
+  transferSide?: "IN" | "OUT";
   type: string;
   value: string;
 
@@ -61,6 +62,7 @@ class ProjectedOccurrenceDTO {
     ownerId: string;
     recurrenceId: string;
     tags?: TagRefEntity[];
+    transferSide?: "IN" | "OUT";
     type: string;
     value: string;
   }) {
@@ -87,6 +89,7 @@ class ProjectedOccurrenceDTO {
     this.ownerId = params.ownerId;
     this.recurrenceId = params.recurrenceId;
     this.tags = params.tags ?? [];
+    this.transferSide = params.transferSide;
     this.type = params.type;
     this.value = params.value;
   }
@@ -120,6 +123,7 @@ class ProjectedOccurrenceDTO {
       creditCardId: this.creditCardId,
       date: this.date,
       description: this.description,
+      excludeFromTotals: !!this.transferSide,
       externalLock: this.investmentIncomeSeriesId ? "INVESTMENT" : undefined,
       id: `projected-${this.recurrenceId}-${this.occurrenceNumber}`,
       investmentAssetId: this.assetId,

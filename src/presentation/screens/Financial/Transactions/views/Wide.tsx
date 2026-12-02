@@ -18,7 +18,10 @@ import {
   Text,
   Toast,
 } from "@components";
-import { formatAmount } from "@components/AmountText/formatAmount";
+import {
+  currencySymbol,
+  formatAmount,
+} from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import useStableCallback from "@presentation/hooks/useStableCallback";
@@ -523,8 +526,12 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
             income: t("financial.common.incomes"),
             projected: t("financial.transactions.summary.projected"),
             result: t("financial.transactions.summary.result"),
+            resultWithProjectedA11y: t(
+              "financial.transactions.summary.resultWithProjectedA11y",
+            ),
             toPay: t("financial.transactions.summary.toPay"),
             toReceive: t("financial.transactions.summary.toReceive"),
+            withProjected: t("financial.transactions.summary.withProjected"),
           }}
           tableTestID={transactionsTestIds.summaryTable}
           testID={transactionsTestIds.monthSummary}
@@ -535,6 +542,11 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
           toReceiveLabel={t("financial.transactions.summary.toReceive")}
           toReceiveTestID={transactionsTestIds.summaryToReceive}
           updating={vm.isTotalsUpdating}
+          valuesInLabel={t("financial.transactions.summary.valuesIn", {
+            currency: currencySymbol(localeTag, vm.currency),
+            scope: scopeLabel,
+          })}
+          withProjectedLabel={t("financial.transactions.summary.withProjected")}
         />
       )}
       {vm.invoicesError ? (

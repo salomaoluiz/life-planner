@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@tests";
 
 import { AmountText, MetricBlock } from "@components";
 
-import { setup } from "./mocks/index.mocks";
+import { setup, setupCompact } from "./mocks/index.mocks";
 
 it("SHOULD render balance, income and expense amounts", () => {
   setup();
@@ -144,8 +144,10 @@ describe("favorite | total table (spec 094.2)", () => {
     income: "Incomes",
     projected: "Projected",
     result: "Result",
+    resultWithProjectedA11y: "Result with projected",
     toPay: "To pay",
     toReceive: "To receive",
+    withProjected: "with projected",
   };
   const favorite = {
     emphasis: "primary" as const,
@@ -234,5 +236,78 @@ describe("favorite | total table (spec 094.2)", () => {
     table({ isLoading: true });
 
     expect(screen.queryByText("Main")).not.toBeOnTheScreen();
+  });
+});
+
+describe("result with projected (fix-7 C)", () => {
+  function projectedValues() {
+    return {
+      balanceCents: 70648,
+      expenseCents: 198000,
+      incomeCents: 0,
+      projectedExpenseCents: 1342410,
+      projectedIncomeCents: 1611058,
+      toPayCents: 0,
+      toReceiveCents: 0,
+    };
+  }
+
+  it("SHOULD show the caption and the a11y label WHEN a column has projected items", () => {
+    setup({
+      columns: [
+        {
+          emphasis: "primary",
+          key: "favorite",
+          label: "Main",
+          values: projectedValues(),
+        },
+      ],
+      rowA11yLabel: (label) => label,
+      tableLabels: {
+        expenses: "Expenses",
+        income: "Incomes",
+        projected: "Projected",
+        result: "Result",
+        resultWithProjectedA11y: "Result with projected",
+        toPay: "To pay",
+        toReceive: "To receive",
+        withProjected: "with projected",
+      },
+      tableTestID: "table",
+    });
+
+    expect(screen.getByText("with projected")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Result with projected")).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the caption on the single-figure card only WHEN something is projected", () => {
+    setup({
+      projectedExpenseCents: 500,
+      withProjectedLabel: "with projected",
+    });
+    expect(screen.getByText("with projected")).toBeOnTheScreen();
+  });
+
+  it("SHOULD NOT show the caption WHEN nothing is projected", () => {
+    setup({ withProjectedLabel: "with projected" });
+    expect(screen.queryByText("with projected")).toBeNull();
+  });
+});
+
+describe("compact layout (fix-7 B)", () => {
+  it("SHOULD render the compact card WHEN compact", () => {
+    setupCompact();
+
+    expect(
+      screen.UNSAFE_getAllByType(AmountText).every((node) => node.props.fit),
+    ).toBe(true);
+  });
+
+  it("SHOULD keep the regular card otherwise", () => {
+    setup();
+
+    expect(
+      screen.UNSAFE_getAllByType(AmountText).some((node) => node.props.fit),
+    ).toBe(false);
   });
 });

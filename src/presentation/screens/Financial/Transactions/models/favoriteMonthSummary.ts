@@ -1,4 +1,5 @@
 import CardInvoiceUIModel from "./CardInvoiceUIModel";
+import { monthResultCents } from "./monthResult";
 import { ProjectedData } from "./transactionsData";
 import TransactionUIModel from "./TransactionUIModel";
 
@@ -6,6 +7,8 @@ interface FavoriteMonthInput {
   favoriteId: string;
   invoices: CardInvoiceUIModel[];
   items: TransactionUIModel[];
+  // `YYYY-MM` on screen: the month endpoint also sends the projections of the two months before it (fix-7).
+  monthKey: string;
   // Card id → the account that pays its invoice (spec 035); decides who pays an invoice that is still open.
   paymentAccountByCardId: ReadonlyMap<string, string>;
   projections: ProjectedData;
@@ -27,6 +30,14 @@ interface MonthSummaryValues {
   projectedIncomeCents: number;
   toPayCents: number;
   toReceiveCents: number;
+}
+
+function addProjected(values: MonthSummaryValues, item: TransactionUIModel) {
+  if (item.isExpense) {
+    values.projectedExpenseCents += item.amountCents;
+  } else {
+    values.projectedIncomeCents += item.amountCents;
+  }
 }
 
 // Spec 094.2 FR 8 (the 094 Home rule): the favorite's own account rows plus the invoices it pays or paid, each invoice
@@ -66,17 +77,28 @@ function favoriteMonthSummary(input: FavoriteMonthInput): MonthSummaryValues {
       values.toPayCents += invoice.hasPayment ? 0 : invoice.amountCents;
     });
 
+  // Fix-7 A: only the occurrences listed in the month, never transfer legs (the backend total skips them too).
   input.projections.accountItems
-    .filter((item) => item.accountId === input.favoriteId)
-    .forEach((item) => {
-      if (item.isExpense) {
-        values.projectedExpenseCents += item.amountCents;
-      } else {
-        values.projectedIncomeCents += item.amountCents;
-      }
-    });
+    .filter(
+      (item) =>
+        item.accountId === input.favoriteId &&
+        !item.excludeFromTotals &&
+        item.monthKey === input.monthKey,
+    )
+    .forEach((item) => addProjected(values, item));
 
-  values.balanceCents = values.incomeCents - values.expenseCents;
+  // Projected card purchases land on the invoice the favorite pays, listed in the month (094.2 FR 8 for projections).
+  input.projections.cardGroups
+    .filter(
+      (group) =>
+        group.listDate.slice(0, 7) === input.monthKey &&
+        input.paymentAccountByCardId.get(group.card.id) === input.favoriteId,
+    )
+    .forEach((group) =>
+      group.items.forEach((item) => addProjected(values, item)),
+    );
+
+  values.balanceCents = monthResultCents(values);
 
   return values;
 }

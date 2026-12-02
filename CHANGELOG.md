@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.2.1] - 2026-12-02
+
+### Fixed
+
+- Transactions, "Balance of {{month}}": the favorite's Projected in a future month no longer adds the two months before it, skips the legs of projected transfers and counts projected card purchases of the cards it pays (fix-7).
+- On the phone the balance card no longer cuts amounts: a compact table with the currency named once and signs on Projected (fix-7).
+- The result of a month now includes the projected items, with a "with projected" caption (fix-7).
+
 ## [5.2.0] - 2026-12-02
 
 ### Added

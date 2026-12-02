@@ -39,6 +39,7 @@ import {
   favoriteMonthSummary,
   MonthSummaryColumnData,
 } from "../models/favoriteMonthSummary";
+import { monthResultCents } from "../models/monthResult";
 import {
   applyPendingToInvoices,
   applyPendingToItems,
@@ -145,7 +146,13 @@ async function fetchMonth(
     projections: toProjectedData(month.projections, categories),
     summary: {
       ...month.summary,
-      balance: month.summary.income - month.summary.expense,
+      // Fix-7 C: the result counts the month's projected items too.
+      balance: monthResultCents({
+        expenseCents: month.summary.expense,
+        incomeCents: month.summary.income,
+        projectedExpenseCents: month.summary.projectedExpense ?? 0,
+        projectedIncomeCents: month.summary.projectedIncome ?? 0,
+      }),
     },
   };
 }
@@ -367,6 +374,7 @@ function useTransactionsViewModel() {
         favoriteId: favoriteAccount.id,
         invoices: monthData.invoices,
         items: monthData.items,
+        monthKey,
         paymentAccountByCardId: new Map(
           (cards.data ?? []).flatMap((card) =>
             card.paymentAccountId
@@ -401,6 +409,7 @@ function useTransactionsViewModel() {
     ];
   }, [
     favoriteAccount?.id,
+    monthKey,
     monthData,
     cards.data,
     cardsReady,

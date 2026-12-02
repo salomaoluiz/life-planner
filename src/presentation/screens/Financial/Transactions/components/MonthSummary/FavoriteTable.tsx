@@ -10,6 +10,7 @@ import {
 import { useLocaleTag } from "@presentation/i18n";
 import UpdatingTotal from "@screens/Financial/Transactions/components/UpdatingTotal";
 import { MonthSummaryValues } from "@screens/Financial/Transactions/models/favoriteMonthSummary";
+import { hasProjected } from "@screens/Financial/Transactions/models/monthResult";
 
 interface Props {
   columns: SummaryTableColumn[];
@@ -43,8 +44,11 @@ interface SummaryTableLabels {
   income: string;
   projected: string;
   result: string;
+  // Fix-7 C: shown under "Result" (and read by screen readers) when a column has projected items.
+  resultWithProjectedA11y: string;
   toPay: string;
   toReceive: string;
+  withProjected: string;
 }
 
 // Spec 094.2 FR 7: the month summary as a table, one column per figure source (the favorite, the total of the filter).
@@ -111,6 +115,9 @@ function FavoriteTable(props: Props) {
     (column) =>
       column.values.projectedIncomeCents > 0 ||
       column.values.projectedExpenseCents > 0,
+  );
+  const resultWithProjected = props.columns.some((column) =>
+    hasProjected(column.values),
   );
 
   function amount(spec: RowSpec, column: SummaryTableColumn) {
@@ -187,7 +194,9 @@ function FavoriteTable(props: Props) {
           <Divider />
           <View
             accessibilityLabel={props.rowA11yLabel(
-              spec.label,
+              spec.kind === "result" && resultWithProjected
+                ? labels.resultWithProjectedA11y
+                : spec.label,
               props.columns.map((column) => a11yValue(spec, column)),
             )}
             accessible
@@ -201,6 +210,9 @@ function FavoriteTable(props: Props) {
               ) : (
                 <Text.Body value={spec.label} />
               )}
+              {spec.kind === "result" && resultWithProjected ? (
+                <Text.Caption tone={"secondary"} value={labels.withProjected} />
+              ) : null}
             </View>
             {props.columns.map((column) => (
               <Highlight
@@ -236,6 +248,7 @@ function FavoriteTable(props: Props) {
                     <AmountText
                       currency={props.currency ?? DEFAULT_CURRENCY}
                       size={"caption"}
+                      testID={`${props.testID}-${column.key}-projectedIncomeCents`}
                       tone={"income"}
                       value={column.values.projectedIncomeCents}
                     />
@@ -244,6 +257,7 @@ function FavoriteTable(props: Props) {
                     <AmountText
                       currency={props.currency ?? DEFAULT_CURRENCY}
                       size={"caption"}
+                      testID={`${props.testID}-${column.key}-projectedExpenseCents`}
                       tone={"expense"}
                       value={column.values.projectedExpenseCents}
                     />

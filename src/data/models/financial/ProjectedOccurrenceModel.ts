@@ -37,6 +37,7 @@ interface IProjectedOccurrenceModel {
   ownerId: string;
   recurrenceId: string;
   tags?: TagRefModel[];
+  transferSide?: "IN" | "OUT";
   type: TransactionType;
   value: string;
 }
@@ -66,6 +67,7 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
   ownerId: string;
   recurrenceId: string;
   tags: TagRefModel[];
+  transferSide?: "IN" | "OUT";
   type: TransactionType;
   value: string;
 
@@ -93,6 +95,7 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
     this.ownerId = params.ownerId;
     this.recurrenceId = params.recurrenceId;
     this.tags = params.tags ?? [];
+    this.transferSide = params.transferSide;
     this.type = params.type;
     this.value = params.value;
   }
@@ -135,6 +138,7 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
       ownerId: data.ownerId as string,
       recurrenceId: data.recurrenceId as string,
       tags: tagRefsFromJSON(data.tags),
+      transferSide: (data.transferSide as "IN" | "OUT" | null) ?? undefined,
       type: data.type as TransactionType,
       value: centsToDecimalString(Number(data.value)),
     });
