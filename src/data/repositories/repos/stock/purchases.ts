@@ -11,6 +11,7 @@ export function purchaseRepositoryImpl(
   return {
     addPurchaseRowByCode: async (params) => stock.addPurchaseRowByCode(params),
     changePurchaseStatus: async (params) => stock.changePurchaseStatus(params),
+    clearClosingDraft: async (id) => stock.clearClosingDraft(id),
     closePurchase: async (params) => stock.closePurchase(params),
     closingLock: async (params) => stock.closingLock(params),
     createMarket: async (params) => stock.createMarket(params),
@@ -23,6 +24,7 @@ export function purchaseRepositoryImpl(
     getPendingPurchases: async () => stock.getPendingPurchases(),
     getPurchase: async (id) => stock.getPurchase(id),
     mergePurchase: async (params) => stock.mergePurchase(params),
+    saveClosingDraft: async (params) => stock.saveClosingDraft(params),
     startPurchase: async (params) => stock.startPurchase(params),
     updateClosedPurchase: async (params) => stock.updateClosedPurchase(params),
     upsertPurchaseRow: async (params) => stock.upsertPurchaseRow(params),

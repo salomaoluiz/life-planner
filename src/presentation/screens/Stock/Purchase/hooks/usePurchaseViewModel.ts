@@ -32,7 +32,9 @@ import { subscribeToEvents } from "@infrastructure/sse";
 import { uuidv4 } from "@infrastructure/uuid";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import useCurrentUserId from "@screens/Stock/hooks/useCurrentUserId";
 import usePurchaseRowWriter from "@screens/Stock/hooks/usePurchaseRowWriter";
+import { closingNoticeOf } from "@screens/Stock/models/closingNotice";
 import {
   parseExpiration,
   SheetState,
@@ -82,6 +84,7 @@ function toOverlayRow(entry: QueueEntry): PurchaseRowEntity {
 
 function usePurchaseViewModel() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const currentUserId = useCurrentUserId();
   const { openModal } = useModalNavigation();
   const isFocused = useIsFocused();
   const { getLocale } = useTranslationLocale();
@@ -450,12 +453,21 @@ function usePurchaseViewModel() {
   }
 
   const status = queuedStatus ?? view.data?.purchase.status;
-  const closingBy = view.data?.purchase.closing?.by;
+  // Spec 138 FR 17: the lock and the saved draft (the notice and the label of "Fechar compra").
+  const closing = view.data?.purchase.closing;
+  const closingDraft = view.data?.purchase.closingDraft;
+  const closingKind = closingNoticeOf({
+    closing,
+    closingDraft,
+    userId: currentUserId,
+  })?.kind;
 
   return {
     brands,
     cartCount: model?.cart.length ?? 0,
-    closingBy,
+    closing,
+    closingDraft,
+    closingKind,
     confirmDiscard,
     currency: toCurrencyCode(view.data?.purchase.currency),
     errorMessageKey:

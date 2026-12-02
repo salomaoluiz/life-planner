@@ -23,6 +23,11 @@ import { subscribeToEvents } from "@infrastructure/sse";
 
 import usePurchaseViewModel, { parseExpiration } from "./usePurchaseViewModel";
 
+jest.mock("@screens/Stock/hooks/useCurrentUserId", () => ({
+  __esModule: true,
+  default: () => "u1",
+}));
+
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: jest.fn(),

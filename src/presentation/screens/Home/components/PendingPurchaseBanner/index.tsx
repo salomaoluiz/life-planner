@@ -11,6 +11,7 @@ import {
 import { invalidateFetcherData, useQuery } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import homeTestIds from "@screens/Home/testIds";
+import ClosingNotice from "@screens/Stock/components/ClosingNotice";
 
 // Spec 120 FR 45: a purchase left open for 12 h, or waiting to be closed, reminds the user on the Home.
 function PendingPurchaseBanner() {
@@ -54,11 +55,23 @@ function PendingPurchaseBanner() {
                   })
             }
           />
-          <Button.Primary
-            label={t("stock.purchase.close")}
-            onPress={() => router.push(`/stock/purchases/${entry.id}` as never)}
-            testID={`${homeTestIds.pendingPurchaseClose}-${entry.id}`}
-          />
+          {entry.closing || entry.closingDraft ? (
+            <ClosingNotice
+              closing={entry.closing}
+              closingDraft={entry.closingDraft}
+              purchaseId={entry.id}
+              rowCount={entry.checkedCount}
+              testID={`${homeTestIds.pendingPurchaseClosing}-${entry.id}`}
+            />
+          ) : (
+            <Button.Primary
+              label={t("stock.purchase.close")}
+              onPress={() =>
+                router.push(`/stock/purchases/${entry.id}` as never)
+              }
+              testID={`${homeTestIds.pendingPurchaseClose}-${entry.id}`}
+            />
+          )}
           <Button.Ghost
             label={t("stock.purchase.discard")}
             onPress={async () =>

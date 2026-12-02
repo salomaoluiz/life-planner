@@ -38,6 +38,7 @@ const homeTestIds = {
   investmentsSuggestions: "home.investments.suggestions",
   pendingPurchase: "home.stock.pendingPurchase",
   pendingPurchaseClose: "home.stock.pendingPurchaseClose",
+  pendingPurchaseClosing: "home.stock.pendingPurchaseClosing",
   pendingPurchaseConfirm: "home.stock.pendingPurchaseConfirm",
   pendingPurchaseDiscard: "home.stock.pendingPurchaseDiscard",
   pendingPurchases: "home.stock.pendingPurchases",

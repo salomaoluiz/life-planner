@@ -20,8 +20,13 @@ jest.mock("@presentation/i18n", () => ({
   useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
 }));
 jest.mock("@infrastructure/uuid", () => ({ uuidv4: () => "close-key" }));
+jest.mock("@infrastructure/sse", () => ({ subscribeToEvents: jest.fn() }));
+jest.mock("@infrastructure/deviceId", () => ({
+  getDeviceId: () => "device-a",
+}));
 jest.mock("@application/useCases", () => ({
   useCases: {
+    clearClosingDraftUseCase: { execute: jest.fn(), uniqueName: "clear_draft" },
     closePurchaseUseCase: { execute: jest.fn(), uniqueName: "close" },
     closingLockUseCase: { execute: jest.fn(), uniqueName: "lock" },
     getClosePreviewUseCase: { execute: jest.fn(), uniqueName: "preview" },
@@ -34,6 +39,7 @@ jest.mock("@application/useCases", () => ({
     getPurchaseUseCase: { execute: jest.fn(), uniqueName: "purchase" },
     getShoppingListUseCase: { execute: jest.fn(), uniqueName: "detail" },
     getStockItemUseCase: { execute: jest.fn(), uniqueName: "get_item" },
+    saveClosingDraftUseCase: { execute: jest.fn(), uniqueName: "save_draft" },
     upsertPurchaseRowUseCase: { execute: jest.fn(), uniqueName: "upsert_row" },
   },
 }));
@@ -61,6 +67,7 @@ function setup() {
   }) => ({
     data: undefined,
     isFetching: false,
+    refetch: jest.fn().mockResolvedValue(undefined),
     ...queries[props.cacheKey[0]],
   })) as never);
 
@@ -218,25 +225,37 @@ describe("steps", () => {
     await act(async () => undefined);
     expect(useCases.closingLockUseCase.execute).toHaveBeenCalledWith({
       id: "p1",
+      takeOver: false,
     });
 
     unmount();
+    await act(async () => undefined);
     expect(useCases.closingLockUseCase.execute).toHaveBeenCalledWith({
       id: "p1",
       release: true,
     });
   });
 
-  it("SHOULD mark the wizard as taken WHEN another member holds the lock", async () => {
-    jest
-      .mocked(useCases.closingLockUseCase.execute)
-      .mockRejectedValueOnce(new Error("409"));
+  it("SHOULD turn read-only WHEN another member holds the lock", async () => {
+    jest.mocked(useCases.closingLockUseCase.execute).mockRejectedValueOnce(
+      Object.assign(new GenericError(), {
+        context: {
+          error: new ApiBusinessError(
+            "x",
+            409,
+            {},
+            { by: { id: "other", name: "Ana" }, code: "PURCHASE_CLOSING" },
+          ),
+        },
+      }),
+    );
 
     const { result } = setup();
 
     await act(async () => undefined);
 
-    expect(result.current.lockedBy).toBe(true);
+    expect(result.current.readOnly).toBe(true);
+    expect(result.current.lost).toEqual({ kind: "OTHER_USER", name: "Ana" });
   });
 
   it("SHOULD refuse to continue WHEN the receipt leaves a row unpriced AND go on once priced", () => {
@@ -384,7 +403,7 @@ describe("closing", () => {
 
     failWith("PURCHASE_CLOSING");
     await act(async () => result.current.onFinish());
-    expect(result.current.lockedBy).toBe(true);
+    expect(result.current.readOnly).toBe(true);
     expect(result.current.errorKey).toBe("stock.purchase.errorSave");
 
     jest
@@ -464,5 +483,203 @@ describe("unit conflicts (spec 137)", () => {
 
     expect(result.current.stepIndex).toBe(0);
     expect(refetch).toHaveBeenCalled();
+  });
+});
+
+describe("resume (spec 138)", () => {
+  const draft = {
+    payment: { accountId: "a1", date: "2026-12-01" },
+    receiptTotalCents: 5000,
+    rows: { r1: { unitPriceCents: 250 } },
+    step: "PAYMENT" as const,
+    version: 1 as const,
+  };
+
+  it("SHOULD restore the typed state AND the step from the saved draft", async () => {
+    queries.preview.data = {
+      ...(queries.preview.data as Record<string, unknown>),
+      draft,
+    };
+
+    const { result } = setup();
+
+    await act(async () => undefined);
+
+    expect(result.current.receiptTotalCents).toBe(5000);
+    expect(result.current.edits.r1?.priceCents).toBe(250);
+    expect(result.current.source).toEqual({ id: "a1", type: "ACCOUNT" });
+    expect(result.current.step).toBe("payment");
+  });
+
+  it("SHOULD save the draft after typing (debounced) AND at once on a step change", async () => {
+    jest.useFakeTimers();
+
+    try {
+      const { result } = setup();
+
+      await act(async () => undefined);
+      expect(useCases.saveClosingDraftUseCase.execute).not.toHaveBeenCalled();
+
+      act(() => result.current.onReceiptChange(1234));
+      await act(async () => {
+        jest.advanceTimersByTime(999);
+      });
+      expect(useCases.saveClosingDraftUseCase.execute).not.toHaveBeenCalled();
+      await act(async () => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(useCases.saveClosingDraftUseCase.execute).toHaveBeenCalledWith({
+        draft: expect.objectContaining({
+          receiptTotalCents: 1234,
+          step: "PRICES",
+        }),
+        id: "p1",
+      });
+      expect(result.current.draftStatus).toBe("SAVED");
+
+      act(() => result.current.onContinue());
+      await act(async () => {
+        jest.advanceTimersByTime(0);
+      });
+      expect(useCases.saveClosingDraftUseCase.execute).toHaveBeenLastCalledWith(
+        {
+          draft: expect.objectContaining({ step: "NEW_ITEMS" }),
+          id: "p1",
+        },
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("SHOULD show 'not saved' WHEN the save fails AND turn read-only on a 409", async () => {
+    jest.useFakeTimers();
+
+    try {
+      const { result } = setup();
+
+      await act(async () => undefined);
+      jest
+        .mocked(useCases.saveClosingDraftUseCase.execute)
+        .mockRejectedValueOnce(new Error("offline"));
+      act(() => result.current.onReceiptChange(10));
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(result.current.draftStatus).toBe("ERROR");
+
+      jest
+        .mocked(useCases.saveClosingDraftUseCase.execute)
+        .mockRejectedValueOnce(
+          Object.assign(new GenericError(), {
+            context: {
+              error: new ApiBusinessError(
+                "x",
+                409,
+                {},
+                { by: { id: "o", name: "Bia" }, code: "PURCHASE_CLOSING" },
+              ),
+            },
+          }),
+        );
+      await act(async () => result.current.onRetrySave());
+      expect(result.current.lost).toEqual({ kind: "OTHER_USER", name: "Bia" });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("SHOULD renew the lock every minute (heartbeat)", async () => {
+    jest.useFakeTimers();
+
+    try {
+      setup();
+      await act(async () => undefined);
+      jest.mocked(useCases.closingLockUseCase.execute).mockClear();
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(useCases.closingLockUseCase.execute).toHaveBeenCalledWith({
+        id: "p1",
+        takeOver: false,
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("SHOULD take the lock back WITH takeOver AND restart by deleting the draft", async () => {
+    const { result } = setup();
+
+    await act(async () => undefined);
+    await act(async () => result.current.onRetake(true));
+    expect(useCases.closingLockUseCase.execute).toHaveBeenLastCalledWith({
+      id: "p1",
+      takeOver: true,
+    });
+
+    act(() => result.current.onReceiptChange(900));
+    await act(async () => result.current.onRestart());
+    expect(useCases.clearClosingDraftUseCase.execute).toHaveBeenCalledWith(
+      "p1",
+    );
+    expect(result.current.receiptTotalCents).toBe(0);
+    expect(result.current.stepIndex).toBe(0);
+
+    jest
+      .mocked(useCases.clearClosingDraftUseCase.execute)
+      .mockRejectedValueOnce(new Error("x"));
+    await act(async () => result.current.onRestart());
+    expect(result.current.errorKey).toBe("stock.purchase.errorSave");
+  });
+
+  it("SHOULD open the dialogs AND go back to the purchase", async () => {
+    const { result } = setup();
+
+    await act(async () => undefined);
+    act(() => result.current.onRestartAsk());
+    expect(result.current.confirmRestart).toBe(true);
+    act(() => result.current.onRestartCancel());
+    expect(result.current.confirmRestart).toBe(false);
+    act(() => result.current.onTakeBackAsk());
+    expect(result.current.confirmTakeBack).toBe(true);
+    act(() => result.current.onTakeBackCancel());
+    act(() => result.current.onToPurchase());
+    expect(router.replace).toHaveBeenCalledWith("/stock/purchases/p1");
+  });
+});
+
+describe("leaving the wizard (spec 138)", () => {
+  it("SHOULD flush an unsaved edit BEFORE releasing the lock", async () => {
+    jest.useFakeTimers();
+
+    try {
+      const { result, unmount } = setup();
+
+      await act(async () => undefined);
+      act(() => result.current.onReceiptChange(777));
+      // Inside the debounce window: nothing saved yet.
+      expect(useCases.saveClosingDraftUseCase.execute).not.toHaveBeenCalled();
+
+      unmount();
+      await act(async () => undefined);
+
+      expect(useCases.saveClosingDraftUseCase.execute).toHaveBeenCalledWith({
+        draft: expect.objectContaining({ receiptTotalCents: 777 }),
+        id: "p1",
+      });
+      const lock = jest.mocked(useCases.closingLockUseCase.execute).mock;
+      const releaseAt = lock.calls.findIndex(
+        (call) => (call[0] as { release?: boolean }).release,
+      );
+
+      expect(releaseAt).toBeGreaterThanOrEqual(0);
+      expect(
+        jest.mocked(useCases.saveClosingDraftUseCase.execute).mock
+          .invocationCallOrder[0],
+      ).toBeLessThan(lock.invocationCallOrder[releaseAt]);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

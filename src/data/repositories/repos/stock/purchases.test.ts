@@ -5,6 +5,7 @@ import { purchaseRepositoryImpl } from "./purchases";
 const methods = [
   "addPurchaseRowByCode",
   "changePurchaseStatus",
+  "clearClosingDraft",
   "closePurchase",
   "closingLock",
   "createMarket",
@@ -16,6 +17,7 @@ const methods = [
   "getMarkets",
   "getPurchase",
   "mergePurchase",
+  "saveClosingDraft",
   "startPurchase",
   "updateClosedPurchase",
   "upsertPurchaseRow",

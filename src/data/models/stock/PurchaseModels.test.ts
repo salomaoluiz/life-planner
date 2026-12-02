@@ -18,7 +18,17 @@ import {
 
 const purchase = {
   accountId: null,
-  closing: { at: "2026-11-18T10:00:00.000Z", by: "u" },
+  closing: {
+    at: "2026-11-18T10:00:00.000Z",
+    by: { id: "u", name: "Ana" },
+    expiresAt: "2026-11-18T10:03:00.000Z",
+  },
+  closingDraft: {
+    step: "PRICES",
+    stepCount: 4,
+    stepIndex: 1,
+    updatedAt: "2026-11-18T10:01:00.000Z",
+  },
   creditCardId: "card",
   currency: "BRL",
   id: "p1",
@@ -75,13 +85,21 @@ it("SHOULD parse a market with a null neighborhood as absent", () => {
 it("SHOULD parse a purchase (nulls become absent, the closing keeps its fields)", () => {
   expect(parsePurchase(purchase)).toMatchObject({
     accountId: undefined,
-    closing: { at: "2026-11-18T10:00:00.000Z", by: "u" },
+    closing: {
+      at: "2026-11-18T10:00:00.000Z",
+      by: { id: "u", name: "Ana" },
+      expiresAt: "2026-11-18T10:03:00.000Z",
+    },
+    closingDraft: { step: "PRICES", stepIndex: 1 },
     creditCardId: "card",
     receiptTotalCents: 1000,
     status: PurchaseStatuses.OPEN,
     transactionId: "t1",
   });
   expect(parsePurchase({ ...purchase, closing: null }).closing).toBeUndefined();
+  expect(
+    parsePurchase({ ...purchase, closingDraft: null }).closingDraft,
+  ).toBeUndefined();
 });
 
 it("SHOULD parse a row with its last price AND without one", () => {
@@ -244,4 +262,50 @@ it("SHOULD parse the unit fields of a row AND the unit conflicts of the preview 
     parseClosePreview({ unitConflicts: [conflict] }).unitConflicts,
   ).toEqual([conflict]);
   expect(parseClosePreview({}).unitConflicts).toEqual([]);
+});
+
+it("SHOULD parse the saved draft AND what changed in the close preview (spec 138)", () => {
+  const preview = parseClosePreview({
+    draft: { step: "PAYMENT", version: 1 },
+    draftChanges: { added: 1, removed: 2 },
+    draftUpdatedAt: "2026-12-02T10:00:00.000Z",
+    draftUpdatedBy: { id: "u", name: "Ana" },
+  });
+
+  expect(preview).toMatchObject({
+    draft: { step: "PAYMENT" },
+    draftChanges: { added: 1, removed: 2 },
+    draftUpdatedBy: { name: "Ana" },
+  });
+  expect(parseClosePreview({})).toMatchObject({
+    draft: undefined,
+    draftChanges: { added: 0, removed: 0 },
+  });
+});
+
+it("SHOULD parse the closing state of a pending purchase (spec 138)", () => {
+  const [item] = parsePendingPurchases({
+    items: [
+      {
+        cartTotalCents: 1,
+        checkedCount: 1,
+        closing: null,
+        closingDraft: {
+          step: "NEW_ITEMS",
+          stepCount: 4,
+          stepIndex: 2,
+          updatedAt: "t",
+        },
+        id: "p",
+        lastActivityAt: "t",
+        listId: "l",
+        listName: "L",
+        marketName: "M",
+        status: "ENDED",
+      },
+    ],
+  });
+
+  expect(item.closing).toBeUndefined();
+  expect(item.closingDraft?.stepIndex).toBe(2);
 });

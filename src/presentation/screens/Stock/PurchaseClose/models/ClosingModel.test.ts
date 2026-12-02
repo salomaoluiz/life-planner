@@ -4,9 +4,12 @@ import {
 } from "@domain/entities/stock/PurchaseEntity";
 
 import {
+  applyDraft,
   breakdownOf,
+  ClosingState,
   lineTotalOf,
   parseWeight,
+  toDraft,
   visibleSteps,
 } from "./ClosingModel";
 
@@ -113,5 +116,82 @@ describe("visibleSteps", () => {
       "expirations",
       "payment",
     ]);
+  });
+});
+
+describe("toDraft / applyDraft (spec 138)", () => {
+  const state: ClosingState = {
+    accepted: { a: true },
+    brandChoices: { b: "brand-1" },
+    dateText: "2026-12-01",
+    defaultCategoryId: "cat",
+    edits: { a: { priceCents: 899, unknown: false, weight: "1.250" } },
+    matches: { b: "item-1" },
+    receiptTotalCents: 15890,
+    source: { id: "card-1", type: "CARD" },
+    step: "expirations",
+  };
+
+  it("SHOULD round-trip the typed state through the draft", () => {
+    const draft = toDraft(state);
+
+    expect(draft).toMatchObject({
+      defaultFinanceCategoryId: "cat",
+      payment: { creditCardId: "card-1", date: "2026-12-01" },
+      receiptTotalCents: 15890,
+      step: "EXPIRATIONS",
+      version: 1,
+    });
+    expect(draft.rows?.a).toMatchObject({
+      acceptedSuggestion: true,
+      unitPriceCents: 899,
+      weight: "1.250",
+    });
+
+    const restored = applyDraft(draft, [
+      "prices",
+      "newItems",
+      "expirations",
+      "payment",
+    ]);
+
+    expect(restored).toMatchObject({
+      accepted: { a: true },
+      brandChoices: { b: "brand-1" },
+      matches: { b: "item-1" },
+      receiptTotalCents: 15890,
+      source: { id: "card-1", type: "CARD" },
+      step: "expirations",
+      stepIndex: 2,
+    });
+    expect(restored.edits.a).toEqual({
+      priceCents: 899,
+      unknown: false,
+      weight: "1.250",
+    });
+  });
+
+  it("SHOULD open at the next visible step WHEN the saved step is gone", () => {
+    const restored = applyDraft({ step: "NEW_ITEMS", version: 1 }, [
+      "prices",
+      "payment",
+    ]);
+
+    expect(restored.step).toBe("payment");
+    expect(restored.stepIndex).toBe(1);
+  });
+
+  it("SHOULD restore an account source AND defaults for a bare draft", () => {
+    const restored = applyDraft(
+      { payment: { accountId: "acc" }, step: "PRICES", version: 1 },
+      ["prices", "payment"],
+    );
+
+    expect(restored.source).toEqual({ id: "acc", type: "ACCOUNT" });
+    expect(restored).toMatchObject({
+      dateText: "",
+      receiptTotalCents: 0,
+      stepIndex: 0,
+    });
   });
 });

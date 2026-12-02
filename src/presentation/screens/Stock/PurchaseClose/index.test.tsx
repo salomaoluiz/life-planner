@@ -24,9 +24,13 @@ function setup(overrides: Record<string, unknown> = {}) {
       pricedSumCents: 1000,
     },
     cardOptions: [{ id: "c1", title: "Visa" }],
+    confirmRestart: false,
+    confirmTakeBack: false,
     currency: "BRL",
     dateText: "2026-11-18",
     defaultCategoryId: undefined,
+    draftNotice: undefined,
+    draftStatus: "IDLE",
     edits: {},
     errorKey: undefined,
     expenseCategories: [{ id: "cat", name: "Food" }],
@@ -35,7 +39,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     ],
     expirations: [{ rowId: "r1", suggestedDate: "2026-12-10" }],
     isLoading: false,
-    lockedBy: false,
+    lost: undefined,
     matches: {},
     missingPrices: new Set(["r2"]),
     needsDefault: true,
@@ -56,7 +60,15 @@ function setup(overrides: Record<string, unknown> = {}) {
     onMatch: jest.fn(),
     onPriceChange: jest.fn(),
     onReceiptChange: jest.fn(),
+    onRestart: jest.fn(),
+    onRestartAsk: jest.fn(),
+    onRestartCancel: jest.fn(),
+    onRetake: jest.fn(),
+    onRetrySave: jest.fn(),
     onSourceChange: jest.fn(),
+    onTakeBackAsk: jest.fn(),
+    onTakeBackCancel: jest.fn(),
+    onToPurchase: jest.fn(),
     onUnknownToggle: jest.fn(),
     onUseUnit: jest.fn(),
     onWeightChange: jest.fn(),
@@ -65,6 +77,7 @@ function setup(overrides: Record<string, unknown> = {}) {
       { kind: "ADJUSTMENT", valueCents: -100 },
       { categoryId: "cat", kind: "NO_PRICE", valueCents: 50 },
     ],
+    readOnly: false,
     receiptTotalCents: 1000,
     rows: [
       { description: "Rice", id: "r1", unit: "unit" },
@@ -140,8 +153,9 @@ it("SHOULD finish on the payment step with the finance parts AND the default cat
 it("SHOULD show the error AND the lock banners AND disable finish while locked", () => {
   setup({
     errorKey: "stock.close.errorPrice",
-    lockedBy: true,
+    lost: { kind: "OTHER_USER", name: "Ana" },
     needsDefault: false,
+    readOnly: true,
     source: { id: "a1", type: "ACCOUNT" },
     step: "payment",
     stepIndex: 3,
@@ -150,6 +164,64 @@ it("SHOULD show the error AND the lock banners AND disable finish while locked",
 
   expect(screen.getByTestId(testIds.error)).toBeTruthy();
   expect(screen.getByTestId(testIds.locked)).toBeTruthy();
+});
+
+it("SHOULD show the read-only banner of another member AND of the same user's other device (spec 138)", () => {
+  const vm = setup({
+    lost: { kind: "OTHER_USER", name: "Ana" },
+    readOnly: true,
+  });
+
+  const { unmount } = render(<StockPurchaseClose />);
+
+  fireEvent.press(screen.getByText("stock.close.takeBack"));
+  expect(vm.onTakeBackAsk).toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId(testIds.toPurchase));
+  expect(vm.onToPurchase).toHaveBeenCalled();
+  unmount();
+
+  const same = setup({
+    lost: { kind: "SAME_USER_OTHER_DEVICE" },
+    readOnly: true,
+  });
+
+  render(<StockPurchaseClose />);
+  fireEvent.press(screen.getByText("stock.close.continueHere"));
+  expect(same.onRetake).toHaveBeenCalledWith(false);
+});
+
+it("SHOULD show the draft status, the retry, the changes notice AND restart on step 1 (spec 138)", () => {
+  const vm = setup({
+    draftNotice: { added: 1, removed: 1 },
+    draftStatus: "ERROR",
+  });
+
+  render(<StockPurchaseClose />);
+  fireEvent.press(screen.getByTestId(testIds.retrySave));
+  fireEvent.press(screen.getByTestId(testIds.restart));
+
+  expect(screen.getByTestId(testIds.draftNotice)).toBeTruthy();
+  expect(vm.onRetrySave).toHaveBeenCalled();
+  expect(vm.onRestartAsk).toHaveBeenCalled();
+});
+
+it("SHOULD show 'saved' WHEN the draft was saved AND hide restart on later steps", () => {
+  setup({ draftStatus: "SAVED", step: "newItems", stepIndex: 1 });
+
+  render(<StockPurchaseClose />);
+
+  expect(screen.getByTestId(testIds.draftStatus)).toBeTruthy();
+  expect(screen.queryByTestId(testIds.restart)).toBeNull();
+});
+
+it("SHOULD confirm a take back AND a restart through their dialogs", () => {
+  const vm = setup({ confirmRestart: true, confirmTakeBack: true });
+
+  render(<StockPurchaseClose />);
+
+  expect(screen.getByTestId(testIds.restartConfirm)).toBeTruthy();
+  expect(screen.getByTestId(testIds.takeBackConfirm)).toBeTruthy();
+  expect(vm.onRestart).not.toHaveBeenCalled();
 });
 
 it("SHOULD show the loading skeleton", () => {

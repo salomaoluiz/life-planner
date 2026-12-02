@@ -12,6 +12,11 @@ import { useStockListDetailViewModel } from "./hooks";
 import ShoppingListDetailUIModel from "./models/ShoppingListDetailUIModel";
 import stockListDetailTestIds from "./testIds";
 
+jest.mock("@screens/Stock/hooks/useCurrentUserId", () => ({
+  __esModule: true,
+  default: () => "u1",
+}));
+
 jest.mock("./hooks");
 jest.mock(
   "react-native-safe-area-context",

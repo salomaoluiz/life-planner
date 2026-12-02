@@ -7,6 +7,15 @@ import StockPurchase from "./";
 import { usePurchaseViewModel } from "./hooks";
 import testIds from "./testIds";
 
+jest.mock("@screens/Stock/components/ClosingNotice", () => {
+  const { View } = jest.requireActual("react-native");
+
+  return {
+    __esModule: true,
+    default: (props: { testID?: string }) => <View testID={props.testID} />,
+  };
+});
+
 jest.mock("./hooks");
 jest.mock(
   "react-native-safe-area-context",
@@ -25,7 +34,9 @@ function setup(overrides: Record<string, unknown> = {}) {
   const vm = {
     brands: { chosen: undefined, options: [] },
     cartCount: 1,
-    closingBy: undefined,
+    closing: undefined,
+    closingDraft: undefined,
+    closingKind: undefined,
     confirmDiscard: false,
     currency: "BRL",
     errorMessageKey: undefined,
@@ -153,7 +164,18 @@ it("SHOULD open the barcode reader from the scan button (spec 121)", () => {
 
 it("SHOULD lock a row in another cart AND show the ended and closing banners", () => {
   setup({
-    closingBy: "someone",
+    closing: {
+      at: "2026-12-02T10:00:00.000Z",
+      by: { id: "u2", name: "Ana" },
+      expiresAt: "2026-12-02T10:03:00.000Z",
+    },
+    closingDraft: {
+      step: "PRICES",
+      stepCount: 4,
+      stepIndex: 1,
+      updatedAt: "2026-12-02T10:00:00.000Z",
+    },
+    closingKind: "OTHER",
     isEnded: true,
     isOpen: false,
     model: {
@@ -247,4 +269,19 @@ it("SHOULD show the conflict notice AND the discard confirmation", () => {
   fireEvent.press(screen.getByTestId(`${testIds.discardConfirm}-confirm`));
 
   expect(vm.onDiscard).toHaveBeenCalled();
+});
+
+it("SHOULD label the button 'continue closing' WHEN a draft exists AND disable it for another member's lock (spec 138)", () => {
+  setup({ closingKind: "DRAFT" });
+  const { unmount } = render(<StockPurchase />);
+
+  expect(screen.getByText("stock.purchase.continueClosing")).toBeTruthy();
+  unmount();
+
+  setup({ closingKind: "OTHER" });
+  render(<StockPurchase />);
+
+  expect(
+    screen.getByTestId(testIds.close).props.accessibilityState?.disabled,
+  ).toBe(true);
 });

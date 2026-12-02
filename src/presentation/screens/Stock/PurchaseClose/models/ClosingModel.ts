@@ -1,4 +1,8 @@
-import { PurchaseRowEntity } from "@domain/entities/stock/PurchaseEntity";
+import {
+  ClosingDraftEntity,
+  ClosingDraftStep,
+  PurchaseRowEntity,
+} from "@domain/entities/stock/PurchaseEntity";
 
 export interface Breakdown {
   // receipt − priced items: the adjustment (all priced), what the single row receives, or the "Sem preço" part.
@@ -104,6 +108,19 @@ export const CLOSE_STEPS = [
 ] as const;
 export type CloseStep = (typeof CLOSE_STEPS)[number];
 
+// Spec 138 FR 10: the wizard state the server keeps so any device resumes the closing.
+export interface ClosingState {
+  accepted: Record<string, boolean | undefined>;
+  brandChoices: Record<string, string>;
+  dateText: string;
+  defaultCategoryId?: string;
+  edits: Record<string, RowEdit | undefined>;
+  matches: Record<string, string | undefined>;
+  receiptTotalCents: number;
+  source?: { id: string; type: "ACCOUNT" | "CARD" };
+  step: CloseStep;
+}
+
 // The steps without anything to ask are skipped (FR 29, 31).
 export function visibleSteps(input: {
   hasExpirations: boolean;
@@ -116,4 +133,126 @@ export function visibleSteps(input: {
 
     return step === "expirations" ? input.hasExpirations : true;
   });
+}
+
+const DRAFT_STEPS: Record<CloseStep, ClosingDraftStep> = {
+  expirations: "EXPIRATIONS",
+  newItems: "NEW_ITEMS",
+  payment: "PAYMENT",
+  prices: "PRICES",
+};
+
+// The state a draft restores. A step that is no longer visible (no new items left) opens at the next visible one
+// (FR 16); a rest of the draft without a field keeps the default.
+export function applyDraft(
+  draft: ClosingDraftEntity,
+  steps: CloseStep[],
+): ClosingState & { stepIndex: number } {
+  const edits: ClosingState["edits"] = {};
+  const matches: ClosingState["matches"] = {};
+  const accepted: ClosingState["accepted"] = {};
+  const brandChoices: ClosingState["brandChoices"] = {};
+
+  for (const [rowId, row] of Object.entries(draft.rows ?? {})) {
+    if (
+      row.unitPriceCents !== undefined ||
+      row.unknownPrice !== undefined ||
+      row.weight !== undefined
+    ) {
+      edits[rowId] = {
+        priceCents: row.unitPriceCents,
+        unknown: row.unknownPrice,
+        weight: row.weight,
+      };
+    }
+
+    if (row.itemId) {
+      matches[rowId] = row.itemId;
+    }
+
+    if (row.acceptedSuggestion) {
+      accepted[rowId] = true;
+    }
+
+    if (row.brandId) {
+      brandChoices[rowId] = row.brandId;
+    }
+  }
+
+  const payment = draft.payment;
+  const wanted = CLOSE_STEPS.indexOf(stepOf(draft.step));
+  const stepIndex = Math.max(
+    0,
+    steps.findIndex((step) => CLOSE_STEPS.indexOf(step) >= wanted),
+  );
+
+  return {
+    accepted,
+    brandChoices,
+    dateText: payment?.date ?? "",
+    defaultCategoryId: draft.defaultFinanceCategoryId,
+    edits,
+    matches,
+    receiptTotalCents: draft.receiptTotalCents ?? 0,
+    source: sourceOf(payment),
+    step: steps[stepIndex] ?? "prices",
+    stepIndex,
+  };
+}
+
+// FR 10: the draft the wizard saves for the current state; only what was typed goes in.
+export function toDraft(state: ClosingState): ClosingDraftEntity {
+  const rows: NonNullable<ClosingDraftEntity["rows"]> = {};
+  const rowIds = new Set([
+    ...Object.keys(state.accepted),
+    ...Object.keys(state.brandChoices),
+    ...Object.keys(state.edits),
+    ...Object.keys(state.matches),
+  ]);
+
+  for (const rowId of rowIds) {
+    const edit = state.edits[rowId];
+
+    rows[rowId] = {
+      acceptedSuggestion: state.accepted[rowId] ? true : undefined,
+      brandId: state.brandChoices[rowId],
+      itemId: state.matches[rowId],
+      unitPriceCents: edit?.priceCents,
+      unknownPrice: edit?.unknown,
+      weight: edit?.weight,
+    };
+  }
+
+  return {
+    defaultFinanceCategoryId: state.defaultCategoryId,
+    payment: {
+      accountId: state.source?.type === "ACCOUNT" ? state.source.id : undefined,
+      creditCardId: state.source?.type === "CARD" ? state.source.id : undefined,
+      date: state.dateText || undefined,
+    },
+    receiptTotalCents: state.receiptTotalCents || undefined,
+    rows,
+    step: DRAFT_STEPS[state.step],
+    version: 1,
+  };
+}
+
+function sourceOf(
+  payment: ClosingDraftEntity["payment"],
+): ClosingState["source"] {
+  if (payment?.accountId) {
+    return { id: payment.accountId, type: "ACCOUNT" };
+  }
+
+  return payment?.creditCardId
+    ? { id: payment.creditCardId, type: "CARD" }
+    : undefined;
+}
+
+function stepOf(step: ClosingDraftStep): CloseStep {
+  return (
+    (Object.keys(DRAFT_STEPS) as CloseStep[]).find(
+      (key) => DRAFT_STEPS[key] === step,
+    ) ?? "prices"
+  );
 }
