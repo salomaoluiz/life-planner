@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com).
 ### Added
 
 - The home investments card shows the month's income as received + to receive, with a progress bar and "N late to confirm" (spec 134, needs API 8.1.0).
-- Tapping the card opens "Income of the month": the late, to-receive and received incomes (two columns on web/tablet), each planned one with a Confirm action (spec 134).
+- Tapping the card opens "Income of the month": the late, to-receive and received incomes in one column, the asset ticker in full, each planned one with a Confirm action (spec 134).
 - A new single income dated today or earlier starts as Received, a future one as Planned, until you pick the status by hand (spec 134).
 
 ## [5.0.0] - 2026-12-01

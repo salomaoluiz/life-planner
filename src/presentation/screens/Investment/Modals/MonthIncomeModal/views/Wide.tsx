@@ -6,7 +6,6 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  FormColumns,
   Text,
 } from "@components";
 import Skeleton from "@components/Skeleton";
@@ -20,13 +19,12 @@ import { MonthIncomeModalVM } from "../hooks";
 
 const ids = investmentTestIds.monthIncome;
 
-// Web/tablet: the totals on top, Late + To receive on the left and Received on the right (spec 134 FR 11).
+// Web/tablet: the same single column as mobile, so the asset of each row keeps its width (owner ruling after spec 134 FR 11).
 function Wide({ vm }: AdaptiveViewProps<MonthIncomeModalVM>) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
   const styles = StyleSheet.create({
     body: { gap: spacing.lg },
-    column: { gap: spacing.lg },
   });
   const { model } = vm;
 
@@ -56,38 +54,32 @@ function Wide({ vm }: AdaptiveViewProps<MonthIncomeModalVM>) {
             title={t("investment.monthIncome.empty")}
           />
         ) : (
-          <FormColumns
-            left={
-              <View style={styles.column}>
-                <IncomeGroup
-                  onConfirm={vm.onConfirm}
-                  onRowPress={vm.onRowPress}
-                  rows={model.late}
-                  testID={ids.late}
-                  title={t("investment.monthIncome.late")}
-                  tone="late"
-                />
-                <IncomeGroup
-                  onConfirm={vm.onConfirm}
-                  onRowPress={vm.onRowPress}
-                  rows={model.toReceive}
-                  testID={ids.toReceive}
-                  title={t("investment.monthIncome.toReceive")}
-                  tone="toReceive"
-                />
-              </View>
-            }
-            right={
-              <IncomeGroup
-                onConfirm={vm.onConfirm}
-                onRowPress={vm.onRowPress}
-                rows={model.received}
-                testID={ids.received}
-                title={t("investment.monthIncome.received")}
-                tone="received"
-              />
-            }
-          />
+          <>
+            <IncomeGroup
+              onConfirm={vm.onConfirm}
+              onRowPress={vm.onRowPress}
+              rows={model.late}
+              testID={ids.late}
+              title={t("investment.monthIncome.late")}
+              tone="late"
+            />
+            <IncomeGroup
+              onConfirm={vm.onConfirm}
+              onRowPress={vm.onRowPress}
+              rows={model.toReceive}
+              testID={ids.toReceive}
+              title={t("investment.monthIncome.toReceive")}
+              tone="toReceive"
+            />
+            <IncomeGroup
+              onConfirm={vm.onConfirm}
+              onRowPress={vm.onRowPress}
+              rows={model.received}
+              testID={ids.received}
+              title={t("investment.monthIncome.received")}
+              tone="received"
+            />
+          </>
         )}
         <Text.Caption
           tone="secondary"
@@ -108,7 +100,7 @@ function Wide({ vm }: AdaptiveViewProps<MonthIncomeModalVM>) {
       }
       onClose={vm.onClose}
       presentation="inline"
-      size="form"
+      size="dialog"
       testID={ids.modal}
       title={t("investment.monthIncome.title", { month: vm.monthName })}
       visible

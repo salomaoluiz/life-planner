@@ -21,6 +21,7 @@ function IncomeRow({ onConfirm, onPress, row, tone }: Props) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
   const styles = StyleSheet.create({
+    badge: { alignItems: "flex-start" },
     trailing: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   });
 
@@ -34,14 +35,19 @@ function IncomeRow({ onConfirm, onPress, row, tone }: Props) {
           tone={tone === "late" ? "warning" : "income"}
         />
       }
+      meta={
+        row.recurring ? (
+          <View style={styles.badge}>
+            <Badge
+              label={t("investment.monthIncome.recurring")}
+              tone="accent"
+            />
+          </View>
+        ) : undefined
+      }
       onPress={() => onPress(row.assetId, row.id)}
       subtitle={`${t(row.typeKey)} · ${row.dateLabel}`}
       title={row.label}
-      titleTrailing={
-        row.recurring ? (
-          <Badge label={t("investment.monthIncome.recurring")} tone="accent" />
-        ) : undefined
-      }
       trailing={
         <View style={styles.trailing}>
           <AmountText
