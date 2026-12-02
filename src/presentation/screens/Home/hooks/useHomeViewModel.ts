@@ -428,8 +428,11 @@ function useHomeViewModel() {
     onAddTransactionPress: () => openModal("add_new_transaction"),
     onCreateAccountPress: () => openModal("add_new_account"),
     onInvestmentsAddAssetPress: () => openModal("investment_asset"),
+    onInvestmentsIncomePress: () => openModal("investment_month_income"),
     onInvestmentsMaturityPress: (assetId: string) =>
       push(`/investments/asset/${assetId}`),
+    // The late group is the first one of the modal, so it opens already in focus (spec 134 FR 6).
+    onInvestmentsOverduePress: () => openModal("investment_month_income"),
     onInvestmentsPress: () => push("/investments"),
     onInvestmentsSuggestionsPress: () => push("/investments/suggestions"),
     onInvoicePress,

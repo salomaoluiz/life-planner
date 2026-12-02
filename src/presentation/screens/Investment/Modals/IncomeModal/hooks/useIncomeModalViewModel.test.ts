@@ -190,7 +190,7 @@ it("SHOULD open a new income with the defaults of the asset (account, category, 
     accountId: "acc-1",
     categoryId: "cat-1",
     quantity: "300",
-    status: InvestmentIncomeStatus.PLANNED,
+    status: InvestmentIncomeStatus.RECEIVED,
     type: InvestmentIncomeType.DIVIDEND,
   });
   expect(result.current.accountHint).toBe(
@@ -294,6 +294,60 @@ it("SHOULD create the income with the local day of the dates", () => {
       status: "RECEIVED",
     }),
     kind: "create",
+  });
+});
+
+describe("status follows the payment date (spec 134)", () => {
+  const FUTURE = new Date(Date.now() + 5 * 86_400_000);
+
+  it("SHOULD start received for today, switch to planned for a future date AND back for today", () => {
+    const { result } = setup();
+
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.RECEIVED);
+    expect(result.current.statusHint).toBe("today");
+
+    act(() => result.current.onPaymentDateChange(FUTURE));
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.PLANNED);
+    expect(result.current.statusHint).toBe("future");
+
+    act(() => result.current.onPaymentDateChange(new Date()));
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.RECEIVED);
+  });
+
+  it("SHOULD hint a past date AND stop following once the owner picks the status", () => {
+    const { result } = setup();
+
+    act(() => result.current.onPaymentDateChange(new Date(2020, 0, 2)));
+    expect(result.current.statusHint).toBe("past");
+
+    act(() => result.current.onStatusChange(InvestmentIncomeStatus.PLANNED));
+    act(() => result.current.onPaymentDateChange(new Date()));
+
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.PLANNED);
+    expect(result.current.statusHint).toBeUndefined();
+  });
+
+  it("SHOULD keep a series planned whatever the date", () => {
+    const { result } = setup();
+
+    act(() => result.current.onRepeatChange(true));
+    act(() => result.current.onPaymentDateChange(new Date(2020, 0, 2)));
+
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.PLANNED);
+    expect(result.current.statusHint).toBeUndefined();
+  });
+
+  it("SHOULD leave the status of an income being edited alone", () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "income-1" });
+    queries.income.withData(
+      makeIncome({ status: InvestmentIncomeStatus.PLANNED }),
+    );
+    const { result } = setup();
+
+    act(() => result.current.onPaymentDateChange(new Date(2020, 0, 2)));
+
+    expect(result.current.state?.status).toBe(InvestmentIncomeStatus.PLANNED);
+    expect(result.current.statusHint).toBeUndefined();
   });
 });
 

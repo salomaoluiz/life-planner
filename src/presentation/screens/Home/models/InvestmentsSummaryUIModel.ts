@@ -3,6 +3,7 @@ import { InvestmentsHomeSummary } from "@domain/entities/investment/InvestmentEn
 const DAY_MS = 86_400_000;
 const MINUS = "−";
 
+export type IncomeVariant = "empty" | "plannedOnly" | "receivedOnly" | "split";
 export type QuotesWhenKind = "date" | "today" | "yesterday";
 
 // The portfolio, income and next maturity of the home (spec 109). Money stays in cents: the cards format it.
@@ -18,17 +19,32 @@ class InvestmentsSummaryUIModel {
   }
 
   get income() {
-    const { count, month, pendingSuggestions, totalCents } = this.dto.income;
+    const {
+      count,
+      month,
+      overdueCount,
+      pendingSuggestions,
+      plannedCents,
+      plannedCount,
+      totalCents,
+    } = this.dto.income;
     const [year, number] = month.split("-").map(Number);
+    const grandTotalCents = totalCents + plannedCents;
 
     return {
       count,
-      isEmpty: count === 0,
+      grandTotalCents,
+      isEmpty: count === 0 && plannedCount === 0,
       monthName: new Intl.DateTimeFormat(this.languageTag, {
         month: "long",
       }).format(new Date(year, number - 1, 1)),
+      overdueCount,
       pendingSuggestions,
-      totalCents,
+      plannedCents,
+      plannedCount,
+      progress: grandTotalCents > 0 ? totalCents / grandTotalCents : 0,
+      receivedCents: totalCents,
+      variant: incomeVariant(count, plannedCount),
     };
   }
 
@@ -131,6 +147,13 @@ class InvestmentsSummaryUIModel {
   }
 }
 
+function incomeVariant(received: number, planned: number): IncomeVariant {
+  if (received === 0 && planned === 0) return "empty";
+  if (planned === 0) return "receivedOnly";
+  if (received === 0) return "plannedOnly";
+
+  return "split";
+}
 function whenKind(daysAgo: number): QuotesWhenKind {
   if (daysAgo === 0) return "today";
   if (daysAgo === 1) return "yesterday";

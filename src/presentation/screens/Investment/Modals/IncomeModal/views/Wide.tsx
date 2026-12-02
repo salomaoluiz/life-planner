@@ -165,6 +165,13 @@ function Wide({ vm }: AdaptiveViewProps<IncomeModalVM>) {
                   value={state.status}
                 />
               )}
+              {vm.statusHint ? (
+                <Text.Caption
+                  testID={ids.statusHint}
+                  tone="secondary"
+                  value={t(`investment.income.statusHint.${vm.statusHint}`)}
+                />
+              ) : null}
             </View>
           }
           right={

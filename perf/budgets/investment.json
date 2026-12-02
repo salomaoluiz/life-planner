@@ -125,6 +125,15 @@
   "investment.list.render.mount": {
     "maxCommits": 3
   },
+  "investment.monthIncome.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "investment_month_income"
+  },
+  "investment.monthIncome.render.mount": {
+    "maxCommits": 4
+  },
   "investment.operation.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,

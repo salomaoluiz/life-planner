@@ -169,6 +169,7 @@ async function getIncomes(params: GetInvestmentIncomesParams) {
     cursor: params.cursor,
     from: params.from,
     limit: params.limit === undefined ? undefined : String(params.limit),
+    ownerId: params.ownerId,
     status: params.status,
     to: params.to,
     type: params.type,

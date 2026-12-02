@@ -758,6 +758,11 @@ const investment = {
       PROJECTED: "Projetado",
       RECEIVED: "Recebido",
     },
+    statusHint: {
+      future: "Previsto porque a data é futura",
+      past: "Recebido porque a data já passou",
+      today: "Recebido porque a data é hoje",
+    },
     statusLabel: "Situação",
     title: {
       approve: "Aprovar provento",
@@ -812,6 +817,17 @@ const investment = {
     },
     title: "Investimentos",
     todayShort: "{{change}} hoje",
+  },
+  monthIncome: {
+    confirm: "Confirmar",
+    empty: "Nenhum provento neste mês",
+    late: "Atrasados",
+    openInvestments: "Abrir investimentos",
+    received: "Recebidos",
+    recurring: "Recorrente",
+    suggestionsHint: "Sugestões não entram no total",
+    title: "Proventos de {{month}}",
+    toReceive: "A receber",
   },
   operation: {
     account: "Conta",

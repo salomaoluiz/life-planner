@@ -519,6 +519,22 @@ describe("investments section (spec 109)", () => {
     expect(modalNavigation.openModal).toHaveBeenCalledWith("investment_asset");
   });
 
+  it("SHOULD open the month income modal from the income block and from the overdue line (spec 134)", () => {
+    const { result } = setup(loaded);
+
+    result.current.onInvestmentsIncomePress();
+    result.current.onInvestmentsOverduePress();
+
+    expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+      1,
+      "investment_month_income",
+    );
+    expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+      2,
+      "investment_month_income",
+    );
+  });
+
   it("SHOULD offer Add asset except for an archived family", () => {
     const archived = new OwnerDTO({
       archived: true,

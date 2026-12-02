@@ -209,6 +209,40 @@ describe("reads", () => {
     });
   });
 
+  it("SHOULD send the period and the owner of the cross-asset list AND map the asset lookups (spec 134)", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      items: [],
+      lookups: {
+        assets: [
+          { assetClass: "BR_REIT", id: "a-1", name: "Fund", ticker: "XPML11" },
+          { assetClass: "FIXED_INCOME", id: "a-2", name: "CDB" },
+        ],
+      },
+      nextCursor: null,
+    });
+
+    const page = await investmentApi.getIncomes({
+      from: "2026-12-01",
+      limit: 100,
+      ownerId: "owner-1",
+      to: "2026-12-31",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/investments/incomes?from=2026-12-01&limit=100&ownerId=owner-1&to=2026-12-31",
+    );
+    expect(page.lookups).toEqual([
+      { assetClass: "BR_REIT", id: "a-1", name: "Fund", ticker: "XPML11" },
+      { assetClass: "FIXED_INCOME", id: "a-2", name: "CDB", ticker: undefined },
+    ]);
+  });
+
+  it("SHOULD answer no lookups WHEN the API sends none", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [], nextCursor: null });
+
+    expect((await investmentApi.getIncomes({})).lookups).toEqual([]);
+  });
+
   it("SHOULD map the suggestions AND call without a query WHEN there is no filter", async () => {
     jest.mocked(api.get).mockResolvedValue({
       count: 1,

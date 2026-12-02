@@ -232,6 +232,8 @@ export interface GetInvestmentIncomesParams {
   // Period of the cross-asset list (`YYYY-MM-DD`, up to 2 years).
   from?: string;
   limit?: number;
+  // One owner of the cross-asset list (spec 134); none = every readable owner.
+  ownerId?: string;
   status?: InvestmentIncomeStatus;
   to?: string;
   type?: InvestmentIncomeType;

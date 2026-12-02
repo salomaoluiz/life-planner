@@ -1,3 +1,4 @@
+import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import {
   InvestmentIncomeStatus,
   InvestmentIncomeType,
@@ -12,6 +13,7 @@ import {
   isSameState,
   stateFromIncome,
   stateFromSuggestion,
+  statusForDate,
   suggestedNet,
   toCreateParams,
   toSeriesParams,
@@ -58,15 +60,59 @@ describe("net amount", () => {
 });
 
 describe("states", () => {
-  it("SHOULD start a planned income dated today WHEN no date is given", () => {
+  it("SHOULD start a received income dated today WHEN no date is given (spec 134)", () => {
     const state = initialState({ type: InvestmentIncomeType.DIVIDEND });
 
     expect(state).toMatchObject({
       accountId: "",
       netTouched: false,
-      status: InvestmentIncomeStatus.PLANNED,
+      status: InvestmentIncomeStatus.RECEIVED,
+      statusTouched: false,
     });
     expect(state.exDate).toBeUndefined();
+  });
+
+  it("SHOULD start planned WHEN the given date is in the future AND received WHEN it is past (spec 134)", () => {
+    const future = todayCalendarDate(new Date(Date.now() + 3 * 86_400_000));
+
+    expect(
+      initialState({ paymentDate: future, type: InvestmentIncomeType.JCP })
+        .status,
+    ).toBe(InvestmentIncomeStatus.PLANNED);
+    expect(
+      initialState({
+        paymentDate: "2020-01-02",
+        type: InvestmentIncomeType.JCP,
+      }).status,
+    ).toBe(InvestmentIncomeStatus.RECEIVED);
+  });
+
+  it("SHOULD follow the calendar day, today included, WHEN picking the status of a date (spec 134)", () => {
+    const now = new Date(2026, 11, 10, 23, 59);
+
+    expect(statusForDate(new Date(2026, 11, 10, 0, 0), now)).toBe(
+      InvestmentIncomeStatus.RECEIVED,
+    );
+    expect(statusForDate(new Date(2026, 11, 9), now)).toBe(
+      InvestmentIncomeStatus.RECEIVED,
+    );
+    expect(statusForDate(new Date(2026, 11, 11), now)).toBe(
+      InvestmentIncomeStatus.PLANNED,
+    );
+  });
+
+  it("SHOULD NOT let the date drive the status of an income being edited or a suggestion being approved (spec 134)", () => {
+    expect(stateFromIncome(makeIncome()).statusTouched).toBe(true);
+
+    const approved = stateFromSuggestion(
+      makeSuggestion({ paymentDate: "2020-01-02" }),
+      {},
+    );
+
+    expect(approved).toMatchObject({
+      status: InvestmentIncomeStatus.PLANNED,
+      statusTouched: true,
+    });
   });
 
   it("SHOULD read an income AND its edit params round-trip", () => {

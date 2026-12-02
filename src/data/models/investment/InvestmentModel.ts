@@ -468,7 +468,10 @@ class InvestmentModel {
       income: {
         count: Number(income.count),
         month: income.month as string,
+        overdueCount: Number(income.overdueCount ?? 0),
         pendingSuggestions: Number(income.pendingSuggestions),
+        plannedCents: Number(income.plannedCents ?? 0),
+        plannedCount: Number(income.plannedCount ?? 0),
         totalCents: Number(income.totalCents),
       },
       investedCents: Number(data.investedCents),
@@ -538,6 +541,14 @@ class InvestmentModel {
       items: ((data.items as Json[]) ?? []).map((item) =>
         InvestmentModel.toIncome(item),
       ),
+      lookups: (
+        ((data.lookups as Json | undefined)?.assets as Json[] | undefined) ?? []
+      ).map((asset) => ({
+        assetClass: asset.assetClass as InvestmentAssetClass,
+        id: asset.id as string,
+        name: asset.name as string,
+        ticker: (asset.ticker as string | undefined) ?? undefined,
+      })),
       nextCursor: (data.nextCursor as null | string) ?? null,
       summary: data.summary
         ? InvestmentModel.toIncomeSummary(data.summary as Json)
