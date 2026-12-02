@@ -2,7 +2,6 @@ import { View } from "react-native";
 
 import {
   AdaptiveViewProps,
-  AmountInput,
   AmountText,
   Badge,
   BottomSheet,
@@ -12,7 +11,6 @@ import {
   ErrorState,
   RadioGroup,
   Screen,
-  SegmentedControl,
   StatusBanner,
   Text,
   TextField,
@@ -22,6 +20,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { PurchaseStatuses } from "@domain/entities/stock/PurchaseEntity";
 import { useTranslation } from "@presentation/i18n";
+import PurchaseRowSheetForm from "@screens/Stock/components/PurchaseRowSheetForm";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
 
 import { PurchaseVM } from "../hooks";
@@ -372,75 +371,53 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
         visible={!!vm.sheet}
       >
         {vm.sheet ? (
-          <View style={styles.sheetBody}>
-            {vm.brands.options.length ? (
-              <RadioGroup
-                accessibilityLabel={t("stock.purchase.brandSheet.title", {
-                  name: vm.sheet.description,
-                })}
-                onChange={(brandId) => vm.onSheetChange({ brandId })}
-                options={vm.brands.options.map((option) => ({
-                  label: [
-                    option.defaultName
-                      ? t("stock.brands.defaultName")
-                      : option.label,
-                    option.hint
-                      ? [
-                          t("stock.purchase.brandSheet.lastHere", {
-                            price: formatAmount(
-                              option.hint.unitPriceCents,
-                              vm.languageTag,
-                              vm.currency,
-                            ),
-                          }),
-                          option.hint.cheapest
-                            ? t("stock.brands.cheapest")
-                            : undefined,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")
-                      : t("stock.purchase.brandSheet.noPriceHere"),
-                  ].join(" · "),
-                  value: option.value,
-                }))}
-                testID={purchaseTestIds.brandSheet}
-                value={vm.brands.chosen ?? ""}
-              />
-            ) : null}
-            <TextField
-              keyboardType="decimal-pad"
-              label={t("stock.purchase.quantity")}
-              onChangeText={(quantity) => vm.onSheetChange({ quantity })}
-              testID={purchaseTestIds.sheetQuantity}
-              value={vm.sheet.quantity}
-            />
-            <SegmentedControl
-              accessibilityLabel={t("stock.purchase.price")}
-              onChange={(value) =>
-                vm.onSheetChange({ priceInput: value as "LINE" | "UNIT" })
-              }
-              options={[
-                { label: t("stock.purchase.perUnit"), value: "UNIT" },
-                { label: t("stock.purchase.lineTotal"), value: "LINE" },
-              ]}
-              testID={purchaseTestIds.sheetPriceType}
-              value={vm.sheet.priceInput}
-            />
-            <AmountInput
-              currency={vm.currency}
-              label={t("stock.purchase.price")}
-              onChange={(priceCents) => vm.onSheetChange({ priceCents })}
-              testID={purchaseTestIds.sheetPrice}
-              value={vm.sheet.priceCents}
-            />
-            <TextField
-              label={t("stock.purchase.expiration")}
-              onChangeText={(expiration) => vm.onSheetChange({ expiration })}
-              placeholder="dd/mm/aaaa"
-              testID={purchaseTestIds.sheetExpiration}
-              value={vm.sheet.expiration}
-            />
-          </View>
+          <PurchaseRowSheetForm
+            currency={vm.currency}
+            header={
+              vm.brands.options.length ? (
+                <RadioGroup
+                  accessibilityLabel={t("stock.purchase.brandSheet.title", {
+                    name: vm.sheet.description,
+                  })}
+                  onChange={(brandId) => vm.onSheetChange({ brandId })}
+                  options={vm.brands.options.map((option) => ({
+                    label: [
+                      option.defaultName
+                        ? t("stock.brands.defaultName")
+                        : option.label,
+                      option.hint
+                        ? [
+                            t("stock.purchase.brandSheet.lastHere", {
+                              price: formatAmount(
+                                option.hint.unitPriceCents,
+                                vm.languageTag,
+                                vm.currency,
+                              ),
+                            }),
+                            option.hint.cheapest
+                              ? t("stock.brands.cheapest")
+                              : undefined,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : t("stock.purchase.brandSheet.noPriceHere"),
+                    ].join(" · "),
+                    value: option.value,
+                  }))}
+                  testID={purchaseTestIds.brandSheet}
+                  value={vm.brands.chosen ?? ""}
+                />
+              ) : null
+            }
+            onChange={vm.onSheetChange}
+            sheet={vm.sheet}
+            testIds={{
+              expiration: purchaseTestIds.sheetExpiration,
+              price: purchaseTestIds.sheetPrice,
+              priceType: purchaseTestIds.sheetPriceType,
+              quantity: purchaseTestIds.sheetQuantity,
+            }}
+          />
         ) : null}
       </BottomSheet>
       <ConfirmDialog

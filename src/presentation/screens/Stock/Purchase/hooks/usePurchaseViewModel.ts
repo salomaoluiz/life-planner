@@ -32,6 +32,12 @@ import { subscribeToEvents } from "@infrastructure/sse";
 import { uuidv4 } from "@infrastructure/uuid";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import usePurchaseRowWriter from "@screens/Stock/hooks/usePurchaseRowWriter";
+import {
+  parseExpiration,
+  SheetState,
+  sheetToRowParams,
+} from "@screens/Stock/models/purchaseSheet";
 import { classifyFailure } from "@screens/Stock/models/quickMovementErrors";
 
 import {
@@ -43,23 +49,9 @@ import {
 
 export type PurchaseVM = ReturnType<typeof usePurchaseViewModel>;
 
-export interface SheetState {
-  // Spec 133 FR 18: the item of the row and the brand chosen for its lot.
-  brandId?: string;
-  brandPrices?: ToBuyRow["brandPrices"];
-  description: string;
-  expiration: string;
-  isNew: boolean;
-  itemId?: string;
-  listRowId?: string;
-  priceCents: number;
-  priceInput: "LINE" | "UNIT";
-  purchaseRowId?: string;
-  quantity: string;
-  // The purchase row being edited (a cart row), or the one a list row will become.
-  rowId: string;
-  unit: StockUnits;
-}
+// Kept here for the importers of the sheet types and of the date parser (moved to models/purchaseSheet, spec 136).
+export { parseExpiration };
+export type { SheetState };
 
 const REFETCH_DEBOUNCE_MS = 400;
 const QUEUE_KINDS = [
@@ -68,43 +60,6 @@ const QUEUE_KINDS = [
   "PURCHASE_ROW",
   "PURCHASE_ROW_DELETE",
 ];
-
-// dd/mm/yyyy (or mm/yyyy: the last day of the month is not guessed, the first is) → an ISO day, or undefined.
-export function parseExpiration(text: string): null | string | undefined {
-  const value = text.trim();
-
-  if (value === "") {
-    return null;
-  }
-
-  const full = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
-  const month = /^(\d{1,2})\/(\d{4})$/.exec(value);
-  let parts = [0, 0, 0];
-
-  if (full) {
-    parts = [Number(full[1]), Number(full[2]), Number(full[3])];
-  } else if (month) {
-    parts = [1, Number(month[1]), Number(month[2])];
-  }
-
-  const [day, monthNumber, year] = parts;
-
-  if (!year || monthNumber < 1 || monthNumber > 12 || day < 1 || day > 31) {
-    return undefined;
-  }
-
-  return `${year}-${String(monthNumber).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-function priceFields(sheet: SheetState) {
-  if (sheet.priceCents <= 0) {
-    return {};
-  }
-
-  return sheet.priceInput === "UNIT"
-    ? { unitPriceCents: sheet.priceCents }
-    : { lineTotalCents: sheet.priceCents };
-}
 
 function toOverlayRow(entry: QueueEntry): PurchaseRowEntity {
   const payload = entry.payload as Record<string, unknown>;
@@ -336,91 +291,13 @@ function usePurchaseViewModel() {
     };
   }, [isFocused, listId]);
 
-  // A write goes straight to the API; no connection (or an earlier write still queued) keeps it in the queue.
-  async function write(
-    kind: QueueEntry["kind"],
-    rowId: string,
-    name: string,
-    payload: Record<string, unknown>,
-    send: (clientId: string) => Promise<void>,
-  ) {
-    const clientId = uuidv4();
-    const entry: QueueEntry = {
-      clientId,
-      createdAt: Date.now(),
-      itemId: rowId,
-      itemName: name,
-      kind,
-      ownerId: id,
-      payload,
-    };
-
-    setFailed(false);
-
-    if (purchaseQueue.list().some((queued) => queued.ownerId === id)) {
-      purchaseQueue.enqueue(entry);
-      void flush();
-
-      return;
-    }
-
-    try {
-      await send(clientId);
-      await view.refetch();
-    } catch (error) {
-      if (classifyFailure(error).kind === "OFFLINE") {
-        purchaseQueue.enqueue(entry);
-      } else {
-        setFailed(true);
-        await view.refetch();
-      }
-    }
-  }
-
-  async function saveRow(params: {
-    brandId?: string;
-    description: string;
-    expirationDate?: null | string;
-    itemId?: string;
-    lineTotalCents?: number;
-    listRowId?: string;
-    priceInput?: "LINE" | "UNIT";
-    quantity?: number;
-    rowId: string;
-    state?: PurchaseRowStates;
-    unit: StockUnits;
-    unitPriceCents?: number;
-  }) {
-    const { description, rowId, ...rest } = params;
-    const payload = {
-      ...rest,
-      description: rest.listRowId ? undefined : description,
-      unit: rest.listRowId ? undefined : rest.unit,
-    };
-
-    await write(
-      "PURCHASE_ROW",
-      rowId,
-      description,
-      payload,
-      async (clientId) => {
-        const result = await useCases.upsertPurchaseRowUseCase.execute({
-          ...payload,
-          clientId,
-          purchaseId: id,
-          rowId,
-        } as never);
-
-        if (result.conflict) {
-          setNotice(
-            result.conflict.userName
-              ? `${result.row.description}|${result.conflict.userName}`
-              : result.row.description,
-          );
-        }
-      },
-    );
-  }
+  const { removeRow, saveRow, write } = usePurchaseRowWriter({
+    flush,
+    onConflict: setNotice,
+    onFailed: setFailed,
+    onWritten: async () => view.refetch(),
+    purchaseId: id,
+  });
 
   function onTick(row: ToBuyRow) {
     if (row.otherCart || !view.data) {
@@ -489,23 +366,8 @@ function usePurchaseViewModel() {
       return;
     }
 
-    const quantity = Number(current.quantity.replace(",", "."));
-    const expirationDate = parseExpiration(current.expiration);
-
     setSheet(undefined);
-    await saveRow({
-      brandId: brands.chosen,
-      description: current.description,
-      expirationDate: expirationDate === undefined ? undefined : expirationDate,
-      listRowId: current.listRowId,
-      priceInput: current.priceCents > 0 ? current.priceInput : undefined,
-      quantity:
-        Number.isFinite(quantity) && quantity > 0 ? quantity : undefined,
-      rowId: current.rowId,
-      state: PurchaseRowStates.IN_CART,
-      unit: current.unit,
-      ...priceFields(current),
-    });
+    await saveRow(sheetToRowParams(current, brands.chosen));
   }
 
   async function onSheetNotFound() {
@@ -540,18 +402,7 @@ function usePurchaseViewModel() {
       return;
     }
 
-    await write(
-      "PURCHASE_ROW_DELETE",
-      row.purchaseRowId,
-      row.description,
-      {},
-      async (clientId) =>
-        useCases.deletePurchaseRowUseCase.execute({
-          clientId,
-          purchaseId: id,
-          rowId: row.purchaseRowId as string,
-        }),
-    );
+    await removeRow(row.purchaseRowId, row.description);
   }
 
   async function onSheetRemove() {
@@ -563,18 +414,7 @@ function usePurchaseViewModel() {
       return;
     }
 
-    await write(
-      "PURCHASE_ROW_DELETE",
-      current.rowId,
-      current.description,
-      {},
-      async (clientId) =>
-        useCases.deletePurchaseRowUseCase.execute({
-          clientId,
-          purchaseId: id,
-          rowId: current.rowId,
-        }),
-    );
+    await removeRow(current.rowId, current.description);
   }
 
   async function changeStatus(action: "DISCARD" | "END") {
