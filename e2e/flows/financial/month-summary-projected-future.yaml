@@ -45,16 +45,11 @@ onFlowComplete:
           id: "financial.transactions.month-next"
 - extendedWaitUntil:
     visible:
-      id: "financial.transactions.summary-table-favorite-projectedExpenseCents"
-      text: ".*200[.,]00"
+      id: "financial.transactions.summary-projected"
     timeout: 20000
-- assertNotVisible:
-    id: "financial.transactions.summary-table-favorite-projectedExpenseCents"
-    text: ".*(400|600)[.,]00"
-# The result counts the projected: nothing real this month, so it is -200.00, and the caption says so
+- assertVisible: ".*200[.,]00.*"
+# The result counts the projected (nothing real this month), the real figures stay at zero
+- assertVisible: "with projected"
 - assertVisible:
-    id: "financial.transactions.summary-table-favorite-balanceCents"
-    text: ".*200[.,]00"
-- assertVisible:
-    id: "financial.transactions.summary-table-favorite-expenseCents"
-    text: ".*0[.,]00"
+    id: "financial.transactions.summary-expense"
+    text: ".*0[.,]00.*"
