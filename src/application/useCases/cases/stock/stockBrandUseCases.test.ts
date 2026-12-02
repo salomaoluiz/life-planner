@@ -111,3 +111,50 @@ describe("prices and groups", () => {
     });
   });
 });
+
+describe.each([
+  [
+    "createStockBrand",
+    createStockBrandUseCase,
+    { itemId: "i", name: "Italac", ownerId: "o" },
+  ],
+  [
+    "updateStockBrand",
+    updateStockBrandUseCase,
+    { archived: true, brandId: "b", itemId: "i", ownerId: "o" },
+  ],
+  [
+    "deleteStockBrand",
+    deleteStockBrandUseCase,
+    { brandId: "b", itemId: "i", ownerId: "o" },
+  ],
+  [
+    "mergeStockItems",
+    mergeStockItemsUseCase,
+    { ownerId: "o", sourceItemIds: ["s"], targetItemId: "t" },
+  ],
+  [
+    "splitStockBrand",
+    splitStockBrandUseCase,
+    { brandId: "b", itemId: "i", ownerId: "o" },
+  ],
+  ["getStockBrandPrices", getStockBrandPricesUseCase, { itemId: "i" }],
+  [
+    "getStockGroupSuggestions",
+    getStockGroupSuggestionsUseCase,
+    { ownerId: "o" },
+  ],
+  ["dismissStockGroup", dismissStockGroupUseCase, { key: "k", ownerId: "o" }],
+] as const)("%s failure", (method, factory, params) => {
+  it("SHOULD re-throw an error that is not a domain error untouched", async () => {
+    const error = new Error("boom");
+
+    (repository[method] as jest.Mock).mockRejectedValue(error);
+
+    await expect(
+      (
+        factory(repositories) as { execute: (p: never) => Promise<unknown> }
+      ).execute(params as never),
+    ).rejects.toBe(error);
+  });
+});
