@@ -4,14 +4,14 @@ import { Button, Card, Text, TextField } from "@components";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { formatMoney } from "@screens/Investment/models/format";
 
-import { AllocationVM } from "../hooks";
+import { OwnerAllocationVM } from "../hooks";
 import { formatPp } from "../models/allocationModel";
 import useStyles from "../styles";
 import allocationTestIds from "../testIds";
 
 // Spec 139 section 8: the amount, the remembered settings and the button that opens the "Where to invest" modal,
 // plus the classes furthest from the target.
-function SimulatorCard(props: { vm: AllocationVM }) {
+function SimulatorCard(props: { vm: OwnerAllocationVM }) {
   const { vm } = props;
   const { styles } = useStyles();
   const { t } = useTranslation();

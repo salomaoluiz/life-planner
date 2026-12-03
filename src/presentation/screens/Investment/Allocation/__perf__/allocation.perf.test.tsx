@@ -7,19 +7,21 @@ import {
   setupPerf,
 } from "@tests/perf/screen";
 
-import useAllocationViewModel from "../hooks/useAllocationViewModel";
+import useOwnerAllocationViewModel from "../hooks/useOwnerAllocationViewModel";
 
 setupPerf();
 
 it("SHOULD open within the request budget", async () => {
-  const view = await openScreen(useAllocationViewModel);
+  const view = await openScreen(() => useOwnerAllocationViewModel("user-id"));
 
   expectWithinBudget(report("allocation"), "investment.allocation.mount.cold");
   view.unmount();
 });
 
 it("SHOULD mount within the render budget", async () => {
-  const { commits, view } = await countHookCommits(useAllocationViewModel);
+  const { commits, view } = await countHookCommits(() =>
+    useOwnerAllocationViewModel("user-id"),
+  );
 
   expectWithinBudget(
     { commits: commits() },

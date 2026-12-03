@@ -50,13 +50,7 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "navigation-rail-investment-allocation"
-# "All" asks to pick an owner; the targets belong to one owner at a time (FR section 4).
-- extendedWaitUntil:
-    visible:
-      id: "investment.allocation.pick-owner"
-    timeout: 20000
-- tapOn:
-    id: "investment.allocation.owner-filter-${output.USER_ID}"
+# "All" shows the allocation of every owner; the targets belong to one owner each.
 # Without targets the section offers to set them.
 - extendedWaitUntil:
     visible:

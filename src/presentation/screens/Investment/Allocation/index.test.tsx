@@ -7,7 +7,12 @@ import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import * as theme from "@presentation/theme";
 
 import InvestmentAllocationScreen from "./";
-import { AllocationVM, useAllocationViewModel } from "./hooks";
+import {
+  AllocationVM,
+  OwnerAllocationVM,
+  useAllocationViewModel,
+  useOwnerAllocationViewModel,
+} from "./hooks";
 import { makeAllocation } from "./mocks/fixtures";
 import allocationTestIds from "./testIds";
 
@@ -17,7 +22,7 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
-function makeVm(overrides: Partial<AllocationVM> = {}): AllocationVM {
+function makeVm(overrides: Partial<OwnerAllocationVM> = {}): OwnerAllocationVM {
   const data = makeAllocation();
   const query = new UseQueryFixture<InvestmentAllocation>()
     .withData(data)
@@ -49,16 +54,12 @@ function makeVm(overrides: Partial<AllocationVM> = {}): AllocationVM {
     ],
     hasTargets: true,
     isEmpty: false,
-    needsOwner: false,
     onAmountChange: jest.fn(),
     onClassSelect: jest.fn(),
     onEditTargets: jest.fn(),
-    onOwnerFilterChange: jest.fn(),
     onRetry: jest.fn(),
     onScoreChange: jest.fn(),
     onSeeRecommendation: jest.fn(),
-    ownerChoices: [],
-    ownerFilter: "user-id",
     readOnlyScope: {
       guard: jest.fn(),
       notifyReadOnly: jest.fn(),
@@ -68,12 +69,23 @@ function makeVm(overrides: Partial<AllocationVM> = {}): AllocationVM {
     },
     selectedClass: InvestmentAssetClass.BR_REIT,
     ...overrides,
-  } as AllocationVM;
+  } as OwnerAllocationVM;
 }
 
-function setup(overrides: Partial<AllocationVM> = {}) {
+function setup(
+  overrides: Partial<OwnerAllocationVM> = {},
+  filter: Partial<AllocationVM> = {},
+) {
   const vm = makeVm(overrides);
-  jest.mocked(useAllocationViewModel).mockReturnValue(vm);
+  jest.mocked(useOwnerAllocationViewModel).mockReturnValue(vm);
+  jest.mocked(useAllocationViewModel).mockReturnValue({
+    onOwnerFilterChange: jest.fn(),
+    ownerChoices: [],
+    ownerFilter: "user-id",
+    ownerIds: ["user-id"],
+    showOwnerTitle: false,
+    ...filter,
+  });
 
   return { vm, ...render(<InvestmentAllocationScreen />) };
 }
@@ -127,11 +139,33 @@ it("SHOULD mark an asset with score 0 as not receiving money", () => {
   ).toBeDisabled();
 });
 
-it("SHOULD ask for an owner WHILE All is selected", () => {
-  setup({ needsOwner: true });
+it("SHOULD show one allocation per owner WITH its title WHILE All is selected", () => {
+  setup(
+    {},
+    {
+      ownerChoices: [
+        { labelKey: "x" as never, value: "user-id" },
+        { labelKey: "y" as never, value: "family-1" },
+      ],
+      ownerFilter: "ALL",
+      ownerIds: ["user-id", "family-1"],
+      showOwnerTitle: true,
+    },
+  );
+
+  expect(
+    screen.getByTestId(allocationTestIds.ownerTitle("user-id")),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByTestId(allocationTestIds.ownerTitle("family-1")),
+  ).toBeOnTheScreen();
+  expect(screen.getAllByTestId(allocationTestIds.editTargets)).toHaveLength(2);
+});
+
+it("SHOULD ask for an owner WHEN there is none", () => {
+  setup({}, { ownerIds: [] });
 
   expect(screen.getByTestId(allocationTestIds.pickOwner)).toBeOnTheScreen();
-  expect(screen.queryByTestId(allocationTestIds.editTargets)).toBeNull();
 });
 
 it("SHOULD offer to set targets WHEN there are none", () => {

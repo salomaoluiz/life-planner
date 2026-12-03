@@ -24,6 +24,8 @@ const allocationTestIds = {
   furthest: "investment.allocation.furthest",
   noBlocks: "investment.allocation.no-blocks",
   ownerFilter: "investment.allocation.owner-filter",
+  ownerTitle: (ownerId: string) =>
+    `investment.allocation.owner-title-${ownerId}`,
   pickOwner: "investment.allocation.pick-owner",
   screen: "investment.allocation.screen",
   section: "investment.allocation.section",

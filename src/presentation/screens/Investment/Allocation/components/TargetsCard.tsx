@@ -6,13 +6,13 @@ import { useTheme } from "@presentation/theme";
 import { investmentClassPalette } from "@presentation/theme/constants/investmentClassPalette";
 import { formatMoney } from "@screens/Investment/models/format";
 
-import { AllocationVM } from "../hooks";
+import { OwnerAllocationVM } from "../hooks";
 import { formatBp, formatPp } from "../models/allocationModel";
 import useStyles from "../styles";
 import allocationTestIds from "../testIds";
 
 // Spec 139 section 8: target vs current per class; classes without a target are listed as outside the calculation.
-function TargetsCard(props: { vm: AllocationVM }) {
+function TargetsCard(props: { vm: OwnerAllocationVM }) {
   const { vm } = props;
   const { styles } = useStyles();
   const { t } = useTranslation();

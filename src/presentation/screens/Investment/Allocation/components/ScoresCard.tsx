@@ -4,14 +4,14 @@ import { Card, ChipGroup, NumberStepper, Text } from "@components";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { formatMoney } from "@screens/Investment/models/format";
 
-import { AllocationVM } from "../hooks";
+import { OwnerAllocationVM } from "../hooks";
 import { formatBp } from "../models/allocationModel";
 import useStyles from "../styles";
 import allocationTestIds from "../testIds";
 
 // Spec 139 FR 6-8: the ideal weight of each asset inside its class and the score steppers (saved 600 ms after the
 // last tap). No score shows "–" and counts as 5.
-function ScoresCard(props: { vm: AllocationVM }) {
+function ScoresCard(props: { vm: OwnerAllocationVM }) {
   const { vm } = props;
   const { styles } = useStyles();
   const { t } = useTranslation();
