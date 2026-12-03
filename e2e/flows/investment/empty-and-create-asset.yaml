@@ -50,7 +50,7 @@ onFlowComplete:
     id: "investment.asset-modal.save"
 - extendedWaitUntil:
     visible:
-      id: "investment.list.group.BR_STOCK-BRL"
+      id: "investment.list.block-BR_STOCK"
     timeout: 20000
 - assertNotVisible:
     id: "investment.list.empty-state"

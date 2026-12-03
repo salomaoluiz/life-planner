@@ -1,4 +1,5 @@
 import { FlashList } from "@shopify/flash-list";
+import { useMemo } from "react";
 import { View } from "react-native";
 
 import {
@@ -7,12 +8,9 @@ import {
   ChipGroup,
   EmptyState,
   ErrorState,
-  GroupHeader,
   IconButton,
   ReadOnlyNotice,
   Screen,
-  SearchField,
-  SegmentedControl,
   StatusBanner,
   Text,
   Toast,
@@ -20,88 +18,70 @@ import {
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { InvestmentAssetStatus } from "@domain/entities/investment/enums";
-import { useLocaleTag, useTranslation } from "@presentation/i18n";
-import { translateChoices } from "@screens/Financial/models/ownerOptions";
+import { useTranslation } from "@presentation/i18n";
+import {
+  ALL_OWNERS,
+  translateChoices,
+} from "@screens/Financial/models/ownerOptions";
 import { INVESTMENT_MAX_WIDTH } from "@screens/Investment/constants";
 import SectionHeader from "@screens/Investment/Layout/components/SectionHeader";
 import { ListEntry } from "@screens/Investment/models/assetList";
-import { formatMoney, formatTime } from "@screens/Investment/models/format";
 import investmentTestIds from "@screens/Investment/testIds";
 
+import {
+  BlockFooter,
+  BlockHeader,
+  ColumnsHeader,
+} from "../components/AssetClassBlock";
 import AssetRowItem from "../components/AssetRowItem";
-import PendingMaturityCard from "../components/PendingMaturityCard";
-import SuggestionsCard from "../components/SuggestionsCard";
+import ListToolbar from "../components/ListToolbar";
+import PendingStrip from "../components/PendingStrip";
+import PortfolioSummaryCard from "../components/PortfolioSummaryCard";
 import { InvestmentListVM } from "../hooks";
 import useStyles from "../styles";
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
-function ColumnsHeader() {
-  const { styles } = useStyles();
-  const { t } = useTranslation();
-
-  return (
-    <View style={styles.headerRow}>
-      <View style={styles.cellAsset}>
-        <Text.Overline
-          tone="secondary"
-          value={t("investment.list.columns.asset")}
-        />
-      </View>
-      {(
-        [
-          ["quantity", styles.cellNumber],
-          ["price", styles.cellNumber],
-          ["today", styles.cellNumber],
-          ["currentValue", styles.cellNumberWide],
-          ["result", styles.cellNumberWide],
-          ["updated", styles.cellUpdated],
-        ] as const
-      ).map(([key, style]) => (
-        <View key={key} style={style}>
-          <Text.Overline
-            tone="secondary"
-            value={t(`investment.list.columns.${key}`)}
-          />
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function Wide({ vm }: AdaptiveViewProps<InvestmentListVM>) {
   const { styles } = useStyles();
   const { t } = useTranslation();
-  const localeTag = useLocaleTag();
   const compact = useDensity().density === "compact";
   const archivedTab = vm.tab === InvestmentAssetStatus.ARCHIVED;
   const hasContent = !vm.isLoading && !vm.errorMessage && !vm.isEmpty;
+  // The column header belongs to the table (web/tablet).
+  const data = useMemo(
+    () =>
+      compact
+        ? vm.entries.filter((entry) => entry.kind !== "columnsHeader")
+        : vm.entries,
+    [vm.entries, compact],
+  );
 
   function renderItem({ item }: { item: ListEntry }) {
-    if (item.kind === "group") {
-      const current =
-        item.current === null
-          ? "—"
-          : formatMoney(item.current, item.currency, localeTag);
-
-      return (
-        <GroupHeader
-          meta={
-            <Text.Caption
-              tone="secondary"
-              value={t("investment.list.groupSubtitle", {
-                cost: formatMoney(item.cost, item.currency, localeTag),
-                current,
-              })}
-            />
-          }
-          testID={investmentTestIds.list.group(item.key)}
-          title={`${t(`investment.classGroup.${item.assetClass}`)} · ${item.currency}`}
-        />
-      );
+    switch (item.kind) {
+      case "blockFooter":
+        return <BlockFooter />;
+      case "blockHeader":
+        return (
+          <BlockHeader
+            assetClass={item.assetClass}
+            matched={item.matched}
+            onToggle={vm.onToggleBlock}
+            open={item.open}
+            total={item.total}
+          />
+        );
+      case "columnsHeader":
+        return <ColumnsHeader assetClass={item.assetClass} />;
+      default:
+        return (
+          <AssetRowItem
+            onPress={vm.onRowPress}
+            row={item.row}
+            showOwner={vm.ownerFilter === ALL_OWNERS}
+          />
+        );
     }
-
-    return <AssetRowItem onPress={vm.onRowPress} row={item.row} />;
   }
 
   function renderEmpty() {
@@ -165,8 +145,8 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentListVM>) {
     <Screen
       list={
         <FlashList
-          data={vm.entries}
-          estimatedItemSize={compact ? 96 : 64}
+          data={data}
+          estimatedItemSize={compact ? 80 : 60}
           getItemType={(entry: ListEntry) => entry.kind}
           keyExtractor={(entry: ListEntry) => entry.key}
           ListEmptyComponent={renderEmpty()}
@@ -205,47 +185,6 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentListVM>) {
           }
           section="assets"
         />
-        {vm.hasQuotes ? (
-          <View style={styles.headerTop}>
-            {vm.quotesTime ? (
-              <Text.Caption
-                testID={investmentTestIds.list.quotesInfo}
-                tone="secondary"
-                value={`${t("investment.quote.asOf", {
-                  time: formatTime(vm.quotesTime, localeTag),
-                })} · ${t("investment.quote.everyHour")}`}
-              />
-            ) : null}
-            <Button.Secondary
-              disabled={vm.quotesDisabled}
-              icon="refresh"
-              label={
-                vm.quotesRefreshing
-                  ? t("investment.quote.refreshing")
-                  : t("investment.quote.refreshNow")
-              }
-              loading={vm.quotesRefreshing}
-              onPress={vm.onQuotesRefresh}
-              testID={investmentTestIds.list.refreshQuotes}
-            />
-            {vm.quotesSecondsLeft > 0 ? (
-              <Text.Caption
-                accessibilityLiveRegion="polite"
-                testID={investmentTestIds.list.refreshCountdown}
-                tone="secondary"
-                value={t("investment.quote.availableIn", {
-                  seconds: vm.quotesSecondsLeft,
-                })}
-              />
-            ) : null}
-          </View>
-        ) : null}
-        {vm.quotesSourceDown ? (
-          <StatusBanner
-            message={t("investment.quote.sourceDown")}
-            testID={investmentTestIds.list.sourceDownBanner}
-          />
-        ) : null}
         <ChipGroup
           layout="scroll"
           mode="single"
@@ -254,57 +193,73 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentListVM>) {
           testID={investmentTestIds.list.ownerFilter}
           value={vm.ownerFilter}
         />
-        <SegmentedControl
-          accessibilityLabel={t("investment.list.title")}
-          onChange={vm.onTabChange}
-          options={[
-            {
-              label: t("investment.list.tabs.assets", {
-                count: vm.assetsCount,
-              }),
-              value: InvestmentAssetStatus.ACTIVE,
-            },
-            {
-              label: t("investment.list.tabs.archived", {
-                count: vm.archivedCount,
-              }),
-              value: InvestmentAssetStatus.ARCHIVED,
-            },
-          ]}
-          testID="investment.list.tabs"
-          value={vm.tab}
-        />
-        {vm.hasAny ? (
-          <SearchField
-            clearLabel={t("common.actions.clear")}
-            onChangeText={vm.onSearchChange}
-            placeholder={t("investment.list.search")}
-            testID={investmentTestIds.list.search}
-            value={vm.search}
-          />
-        ) : null}
         {vm.readOnly ? (
           <ReadOnlyNotice
             message={t("family.archived.banner")}
             testID={investmentTestIds.list.readOnlyBanner}
           />
         ) : null}
-        {vm.tab === InvestmentAssetStatus.ACTIVE ? (
-          <SuggestionsCard
-            count={vm.suggestionsCount}
-            onPress={vm.onSuggestionsPress}
+        {hasContent ? (
+          <PortfolioSummaryCard
+            activeClass={vm.classFilter}
+            archived={archivedTab}
+            onClassPress={vm.onClassFilterToggle}
+            quotes={{
+              disabled: vm.quotesDisabled || vm.quotesRefreshing,
+              onRefresh: vm.onQuotesRefresh,
+              refreshing: vm.quotesRefreshing,
+              secondsLeft: vm.quotesSecondsLeft,
+              show: vm.hasQuotes,
+              time: vm.quotesTime,
+            }}
+            summary={vm.summary}
+            totals={vm.totals}
           />
         ) : null}
-        {vm.pendingAssets.map((asset) => (
-          <PendingMaturityCard
-            asset={asset}
-            key={asset.id}
-            onConfirm={vm.onConfirmMaturity}
-            readOnly={vm.readOnly}
+        {vm.quotesSourceDown ? (
+          <StatusBanner
+            message={t("investment.quote.sourceDown")}
+            testID={investmentTestIds.list.sourceDownBanner}
           />
-        ))}
-        {hasContent && !compact && vm.entries.length > 0 ? (
-          <ColumnsHeader />
+        ) : null}
+        {hasContent && !archivedTab ? (
+          <PendingStrip
+            maturedAssets={vm.pendingAssets}
+            onConfirmMaturity={vm.onConfirmMaturity}
+            onReviewSuggestions={vm.onSuggestionsPress}
+            readOnly={vm.readOnly}
+            suggestionsCount={vm.suggestionsCount}
+          />
+        ) : null}
+        <ListToolbar
+          allCollapsed={vm.allCollapsed}
+          archivedCount={vm.archivedCount}
+          assetsCount={vm.assetsCount}
+          hasAny={vm.hasAny}
+          onSearchChange={vm.onSearchChange}
+          onSortChange={vm.onSortChange}
+          onTabChange={vm.onTabChange}
+          onToggleAll={vm.onToggleAll}
+          search={vm.search}
+          sort={vm.sort}
+          tab={vm.tab}
+          wide={!compact}
+        />
+        {vm.classFilter ? (
+          <View style={styles.headerTop}>
+            <Text.Caption
+              tone="secondary"
+              value={t("investment.list.classFilter", {
+                class: t(`investment.classGroup.${vm.classFilter}`),
+              })}
+            />
+            <Button.Ghost
+              icon="close"
+              label={t("investment.list.classFilterClear")}
+              onPress={() => vm.onClassFilterToggle(vm.classFilter!)}
+              testID={investmentTestIds.list.classFilterClear}
+            />
+          </View>
         ) : null}
       </View>
       <Toast

@@ -1,10 +1,14 @@
 import { render } from "@tests";
 
 import { InvestmentAssetStatus } from "@domain/entities/investment/enums";
+import { InvestmentAsset } from "@domain/entities/investment/InvestmentEntities";
 import { makeAsset, owners } from "@screens/Investment/mocks/fixtures";
 import {
   buildEntries,
+  classTotals,
   filterAssets,
+  ListEntriesOptions,
+  summarizePortfolio,
 } from "@screens/Investment/models/assetList";
 
 import InvestmentList from "../";
@@ -44,33 +48,44 @@ jest.mock("@shopify/flash-list", () => {
   };
 });
 
-const entries = buildEntries(
-  filterAssets(
-    [
-      makeAsset(),
-      makeAsset({
-        id: "asset-2",
-        position: {
-          ...makeAsset().position,
-          currentUnitPrice: null,
-          currentValue: null,
-          currentValueDate: null,
-          openResult: null,
-          openResultPercent: null,
-        },
-        ticker: "WEGE3",
-      }),
-    ],
-    owners,
-    "ALL",
-    "",
-  ),
-);
+const assets = [
+  makeAsset(),
+  makeAsset({
+    id: "asset-2",
+    position: {
+      ...makeAsset().position,
+      currentUnitPrice: null,
+      currentValue: null,
+      currentValueDate: null,
+      openResult: null,
+      openResultPercent: null,
+    },
+    ticker: "WEGE3",
+  }),
+];
+
+// The list entries (and the totals they need) of some assets, as the view model builds them.
+function entriesOf(
+  list: InvestmentAsset[],
+  options: Partial<ListEntriesOptions> = {},
+) {
+  const rows = filterAssets(list, owners, "ALL", "");
+
+  return buildEntries(rows, {
+    classFilter: null,
+    collapsed: [],
+    sort: "VALUE",
+    totals: classTotals(rows),
+    ...options,
+  });
+}
 
 const defaultViewModel: InvestmentListVM = {
+  allCollapsed: false,
   archivedCount: 0,
   assetsCount: 2,
-  entries,
+  classFilter: null,
+  entries: entriesOf(assets),
   errorMessage: undefined,
   hasAny: true,
   hasQuotes: false,
@@ -79,6 +94,7 @@ const defaultViewModel: InvestmentListVM = {
   isRefreshing: false,
   noResults: false,
   onAddPress: jest.fn(),
+  onClassFilterToggle: jest.fn(),
   onConfirmMaturity: jest.fn(),
   onOwnerFilterChange: jest.fn(),
   onQuotesRefresh: jest.fn(),
@@ -86,9 +102,12 @@ const defaultViewModel: InvestmentListVM = {
   onRetry: jest.fn(),
   onRowPress: jest.fn(),
   onSearchChange: jest.fn(),
+  onSortChange: jest.fn(),
   onSuggestionsPress: jest.fn(),
   onTabChange: jest.fn(),
   onToastHide: jest.fn(),
+  onToggleAll: jest.fn(),
+  onToggleBlock: jest.fn(),
   ownerChoices: [{ labelKey: "financial.common.all", value: "ALL" }],
   ownerFilter: "ALL",
   pendingAssets: [],
@@ -99,9 +118,12 @@ const defaultViewModel: InvestmentListVM = {
   quotesTime: null,
   readOnly: false,
   search: "",
+  sort: "VALUE",
   suggestionsCount: 0,
+  summary: summarizePortfolio(filterAssets(assets, owners, "ALL", "")),
   tab: InvestmentAssetStatus.ACTIVE,
   toastVisible: false,
+  totals: classTotals(filterAssets(assets, owners, "ALL", "")),
 };
 
 function setup(overrides: Partial<InvestmentListVM> = {}) {
@@ -111,4 +133,4 @@ function setup(overrides: Partial<InvestmentListVM> = {}) {
   return { vm, ...render(<InvestmentList />) };
 }
 
-export { defaultViewModel, setup };
+export { defaultViewModel, entriesOf, setup };

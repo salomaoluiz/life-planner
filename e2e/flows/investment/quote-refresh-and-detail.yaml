@@ -31,8 +31,9 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "investment.list.quotes-info"
+# Spec 140: the "Updated" column is gone; the summary card carries the quotes line and the total.
 - assertVisible:
-    id: "investment.list.row-${output.QUOTED_ASSET_ID}-updated"
+    id: "investment.list.summary-total"
 - tapOn:
     id: "investment.list.refresh-quotes"
 # The limit is 1 per minute: right after a refresh the button waits and counts down.

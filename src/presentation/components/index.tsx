@@ -7,6 +7,11 @@ export {
   Density,
   useDensity,
 } from "./AdaptiveLayout";
+export {
+  default as AllocationBar,
+  AllocationBarProps,
+  AllocationBarSegment,
+} from "./AllocationBar";
 export { default as AmountInput, AmountInputProps } from "./AmountInput";
 export { default as AmountText, AmountTextProps } from "./AmountText";
 export {
@@ -27,6 +32,7 @@ export {
   CameraViewportProps,
 } from "./CameraViewport";
 export { default as Card, CardProps } from "./Card";
+export { default as CardSlice, CardSliceProps } from "./CardSlice";
 export {
   default as CategoryTreeField,
   CategoryTreeFieldProps,

@@ -36,7 +36,7 @@ onFlowComplete:
 - runFlow: ../../subflows/investment/open-investments.yaml
 - extendedWaitUntil:
     visible:
-      id: "investment.list.group.BR_STOCK-BRL"
+      id: "investment.list.block-BR_STOCK"
     timeout: 20000
 - tapOn:
     id: "investment.list.row-${output.SWAP_ASSET_ID}"
@@ -77,7 +77,7 @@ onFlowComplete:
     id: "investment.detail.back"
 - extendedWaitUntil:
     visible:
-      id: "investment.list.group.BR_REIT-BRL"
+      id: "investment.list.block-BR_REIT"
     timeout: 20000
 - assertNotVisible:
-    id: "investment.list.group.BR_STOCK-BRL"
+    id: "investment.list.block-BR_STOCK"

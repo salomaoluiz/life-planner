@@ -1,0 +1,64 @@
+url: ${E2E_WEB_URL}
+name: investment/asset-list-by-class
+tags:
+  - investment
+  - spec-140
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 140: the Assets list is grouped by class in collapsible blocks, with a summary card, a class filter and a sort.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2EAA3
+      NAME: E2E Beta
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2EBB3
+      NAME: E2E Alpha
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/investment/open-investments.yaml
+# Summary card and one block per class (no currency headers).
+- extendedWaitUntil:
+    visible:
+      id: "investment.list.summary"
+    timeout: 20000
+- assertVisible:
+    id: "investment.list.block-PRIVATE"
+# Collapse and expand the block.
+- tapOn:
+    id: "investment.list.block-PRIVATE-toggle"
+- assertNotVisible:
+    id: "investment.list.row-.*"
+- tapOn:
+    id: "investment.list.block-PRIVATE-toggle"
+- assertVisible:
+    id: "investment.list.row-.*"
+# Filter by the class through the chip, then clear it.
+- tapOn:
+    id: "investment.list.allocation-chip-PRIVATE"
+- assertVisible:
+    id: "investment.list.class-filter-clear"
+- tapOn:
+    id: "investment.list.class-filter-clear"
+- assertNotVisible:
+    id: "investment.list.class-filter-clear"
+# Sort by name.
+- tapOn:
+    id: "investment.list.sort"
+- tapOn:
+    id: "investment.list.sort-NAME"
+- assertVisible:
+    id: "investment.list.block-PRIVATE"

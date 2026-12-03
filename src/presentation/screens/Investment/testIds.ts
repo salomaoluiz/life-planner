@@ -111,14 +111,22 @@ const investmentTestIds = {
   },
   list: {
     addButton: "investment.list.add-button",
+    allocationBar: "investment.list.allocation-bar",
+    allocationChip: (assetClass: string) =>
+      `investment.list.allocation-chip-${assetClass}`,
+    block: (assetClass: string) => `investment.list.block-${assetClass}`,
+    blockToggle: (assetClass: string) =>
+      `investment.list.block-${assetClass}-toggle`,
+    classFilterClear: "investment.list.class-filter-clear",
     emptyState: "investment.list.empty-state",
     fixedIncomeChips: "investment.list.fi-chips",
     footnote: "investment.list.footnote",
-    group: (key: string) => `investment.list.group.${key}`,
     noResults: "investment.list.no-results",
     ownerFilter: "investment.list.owner-filter",
-    pendingCard: "investment.list.pending-card",
-    pendingConfirm: "investment.list.pending-confirm",
+    pending: "investment.list.pending",
+    pendingMaturity: (assetId: string) =>
+      `investment.list.pending-maturity-${assetId}`,
+    pendingSuggestions: "investment.list.pending-suggestions",
     quotesInfo: "investment.list.quotes-info",
     readOnlyBanner: "investment.list.readonly-banner",
     readOnlyToast: "investment.list.readonly-toast",
@@ -128,10 +136,15 @@ const investmentTestIds = {
     screen: "investment.list.screen",
     search: "investment.list.search",
     skeleton: "investment.list.skeleton",
+    sort: "investment.list.sort",
+    sortOption: (value: string) => `investment.list.sort-${value}`,
     sourceDownBanner: "investment.list.source-down-banner",
-    suggestionsCard: "investment.list.suggestions-card",
+    summary: "investment.list.summary",
+    summaryResult: "investment.list.summary-result",
+    summaryTotal: "investment.list.summary-total",
     tabArchived: "investment.list.tab-archived",
     tabAssets: "investment.list.tab-assets",
+    toggleAll: "investment.list.toggle-all",
   },
   modal: {
     adjust: {

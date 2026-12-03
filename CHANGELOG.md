@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.6.0] - 2026-12-03
+
+### Changed
+
+- Investments > Assets reorganized (spec 140): a summary card with the total, result and an allocation bar that filters by class, a single "Pending" strip, and one collapsible colored block per class with its value, share and result.
+- Leaner rows: four columns with a main value and a lighter detail, class-specific columns (fixed income shows invested, maturity and net), value-descending order with a sort menu, and a badge only when a quote is old, manual or missing.
+- The open blocks and the sort are remembered on the device; the phone shows the same hierarchy.
+
 ## [5.5.0] - 2026-12-03
 
 ### Added

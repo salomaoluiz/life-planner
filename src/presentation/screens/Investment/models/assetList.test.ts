@@ -6,7 +6,14 @@ import {
 import { InvestmentAsset } from "@domain/entities/investment/InvestmentEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
-import { buildEntries, filterAssets, labelOf } from "./assetList";
+import {
+  buildEntries,
+  classTotals,
+  filterAssets,
+  labelOf,
+  sortRows,
+  summarizePortfolio,
+} from "./assetList";
 
 const owners = [
   new OwnerDTO({ id: "user", name: "Me", type: OwnerType.USER }),
@@ -61,61 +68,188 @@ function asset(
   };
 }
 
-describe("buildEntries", () => {
-  it("SHOULD group by class in order, then currency, with subtotals", () => {
-    const entries = buildEntries(
-      filterAssets(
-        [
-          asset("b", { assetClass: InvestmentAssetClass.BR_REIT }),
-          asset("a"),
-          asset("c"),
-          asset("vt", {
-            assetClass: InvestmentAssetClass.BR_STOCK,
-            currency: "USD",
-          }),
-        ],
-        owners,
-        "ALL",
-        "",
+function rowsOf(...assets: InvestmentAsset[]) {
+  return filterAssets(assets, owners, "ALL", "");
+}
+
+const usd = asset(
+  "vt",
+  {
+    assetClass: InvestmentAssetClass.FOREIGN_STOCK,
+    brl: {
+      cost: 4000,
+      marketValue: 5000,
+      result: 1000,
+      resultFromAsset: 800,
+      resultFromFx: 200,
+      resultPercent: 0.25,
+    },
+    currency: "USD",
+  },
+  { currentValue: 900 },
+);
+
+describe("summarizePortfolio AND classTotals", () => {
+  it("SHOULD add BRL values only (a USD asset through brl) AND count no value as its cost", () => {
+    const rows = rowsOf(
+      asset("a"),
+      usd,
+      asset(
+        "n",
+        {},
+        { currentValue: null, openResult: null, openResultPercent: null },
       ),
     );
 
-    expect(entries.map((entry) => entry.key)).toEqual([
-      "BR_STOCK-BRL",
+    expect(summarizePortfolio(rows)).toEqual({
+      cost: 6000,
+      current: 7500,
+      hasValue: true,
+      result: 1500,
+      resultPercent: 0.25,
+    });
+  });
+
+  it("SHOULD give no percent WHEN no asset has a value", () => {
+    const rows = rowsOf(
+      asset(
+        "n",
+        {},
+        { currentValue: null, openResult: null, openResultPercent: null },
+      ),
+    );
+
+    expect(summarizePortfolio(rows)).toMatchObject({
+      current: 1000,
+      hasValue: false,
+      resultPercent: null,
+    });
+    expect(summarizePortfolio([])).toMatchObject({
+      current: 0,
+      resultPercent: null,
+    });
+  });
+
+  it("SHOULD total per class in order with shares that add up to 1", () => {
+    const totals = classTotals(
+      rowsOf(
+        asset("b", { assetClass: InvestmentAssetClass.BR_REIT }),
+        asset("a"),
+        usd,
+      ),
+    );
+
+    expect(totals.map((total) => total.assetClass)).toEqual([
+      "BR_STOCK",
+      "BR_REIT",
+      "FOREIGN_STOCK",
+    ]);
+    expect(totals[2]).toMatchObject({ count: 1, current: 5000, result: 1000 });
+    expect(totals.reduce((sum, total) => sum + total.share, 0)).toBeCloseTo(1);
+    expect(classTotals([])).toEqual([]);
+    expect(
+      classTotals(rowsOf(asset("z", {}, { cost: 0, currentValue: 0 })))[0]
+        .share,
+    ).toBe(0);
+  });
+});
+
+describe("sortRows", () => {
+  const rows = rowsOf(
+    asset("b", {}, { currentValue: 1000, openResultPercent: 0.1 }),
+    asset("a", {}, { currentValue: 1000, openResultPercent: 0.3 }),
+    asset("c", {}, { currentValue: 2000, openResultPercent: null }),
+    asset("d", {}, { currentValue: null, openResultPercent: null }),
+  );
+
+  function ids(sort: "NAME" | "RESULT" | "VALUE") {
+    return sortRows(rows, sort).map((row) => row.asset.id);
+  }
+
+  it("SHOULD sort by value descending with ties by label (no value counts as cost)", () => {
+    expect(ids("VALUE")).toEqual(["c", "a", "b", "d"]);
+  });
+
+  it("SHOULD sort by result percent descending with null last", () => {
+    expect(ids("RESULT")).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("SHOULD sort by name", () => {
+    expect(ids("NAME")).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("buildEntries", () => {
+  function base() {
+    const rows = rowsOf(
+      asset("a"),
+      asset("c"),
+      asset("b", { assetClass: InvestmentAssetClass.BR_REIT }),
+      usd,
+    );
+
+    return {
+      classFilter: null as InvestmentAssetClass | null,
+      collapsed: [] as InvestmentAssetClass[],
+      rows,
+      sort: "VALUE" as const,
+      totals: classTotals(rows),
+    };
+  }
+  function run(overrides: Partial<ReturnType<typeof base>> = {}) {
+    const { rows, ...options } = { ...base(), ...overrides };
+
+    return buildEntries(rows, options);
+  }
+
+  it("SHOULD emit header, columns, rows AND footer per class in order", () => {
+    expect(run().map((entry) => entry.key)).toEqual([
+      "block-BR_STOCK",
+      "columns-BR_STOCK",
       "a",
       "c",
-      "BR_STOCK-USD",
-      "vt",
-      "BR_REIT-BRL",
+      "footer-BR_STOCK",
+      "block-BR_REIT",
+      "columns-BR_REIT",
       "b",
+      "footer-BR_REIT",
+      "block-FOREIGN_STOCK",
+      "columns-FOREIGN_STOCK",
+      "vt",
+      "footer-FOREIGN_STOCK",
     ]);
-    expect(entries[0]).toMatchObject({ cost: 2000, count: 2, current: 3000 });
-    expect(entries[3]).toMatchObject({ cost: 1000, currency: "USD" });
   });
 
-  it("SHOULD leave the current subtotal null WHEN no asset of the group has a value", () => {
-    const [group] = buildEntries(
-      filterAssets([asset("a", {}, { currentValue: null })], owners, "ALL", ""),
+  it("SHOULD emit only the header WHEN collapsed", () => {
+    const keys = run({ collapsed: [InvestmentAssetClass.BR_STOCK] }).map(
+      (entry) => entry.key,
     );
 
-    expect(group).toMatchObject({ cost: 1000, current: null });
+    expect(keys.slice(0, 2)).toEqual(["block-BR_STOCK", "block-BR_REIT"]);
+    expect(keys).not.toContain("columns-BR_STOCK");
   });
 
-  it("SHOULD only sum the assets that have a value", () => {
-    const [group] = buildEntries(
-      filterAssets(
-        [asset("a"), asset("b", {}, { currentValue: null })],
-        owners,
-        "ALL",
-        "",
+  it("SHOULD list only the filtered class", () => {
+    expect(
+      run({ classFilter: InvestmentAssetClass.BR_REIT }).map(
+        (entry) => entry.key,
       ),
-    );
+    ).toEqual(["block-BR_REIT", "columns-BR_REIT", "b", "footer-BR_REIT"]);
+  });
 
-    expect(group).toMatchObject({ cost: 2000, current: 1500 });
+  it("SHOULD keep the class totals of the whole list WHEN the search narrows the rows", () => {
+    const all = rowsOf(asset("a"), asset("c"));
+    const [header] = run({ rows: all.slice(0, 1), totals: classTotals(all) });
+
+    expect(header).toMatchObject({
+      kind: "blockHeader",
+      matched: 1,
+      total: { count: 2 },
+    });
   });
 
   it("SHOULD return nothing for no assets", () => {
-    expect(buildEntries([])).toEqual([]);
+    expect(run({ rows: [], totals: [] })).toEqual([]);
   });
 });
 
