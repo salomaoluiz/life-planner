@@ -40,12 +40,10 @@ onFlowComplete:
 # Collapse and expand the block.
 - tapOn:
     id: "investment.list.block-PRIVATE-toggle"
-- assertNotVisible:
-    id: "investment.list.row-.*"
+- assertNotVisible: "E2EAA3"
 - tapOn:
     id: "investment.list.block-PRIVATE-toggle"
-- assertVisible:
-    id: "investment.list.row-.*"
+- assertVisible: "E2EAA3"
 # Filter by the class through the chip, then clear it.
 - tapOn:
     id: "investment.list.allocation-chip-PRIVATE"
