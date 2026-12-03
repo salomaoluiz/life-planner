@@ -85,7 +85,11 @@ onFlowComplete:
 # A score changes by its stepper.
 - tapOn:
     id: "investment.allocation.asset-score-${output.ASSET_ID}-increase"
-# The recommendation: an amount opens "Where to invest" with its blocks.
+# The recommendation: an amount opens "Where to invest". The only asset is unlisted (outside the targeted classes), so
+# there is nothing to recommend; the blocks themselves are covered by the unit tests.
+# The simulator card is below the cards on a short window; Maestro web scrolls with explicit swipes.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "investment.allocation.amount"
 - inputText: "1000"
@@ -93,7 +97,7 @@ onFlowComplete:
     id: "investment.allocation.see-recommendation"
 - extendedWaitUntil:
     visible:
-      id: "investment.allocation.block-0"
+      id: "investment.allocation.no-blocks"
     timeout: 20000
 - assertVisible:
     id: "investment.allocation.after-row-BR_STOCK"

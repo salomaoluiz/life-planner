@@ -24,10 +24,7 @@ function TargetsCard(props: { vm: OwnerAllocationVM }) {
   );
 
   function gapText(row: (typeof rows)[number]) {
-    if (row.status === "NO_TARGET") {
-      return null;
-    }
-    if (row.status === "BELOW" || (row.gapCents ?? 0) > 0) {
+    if (row.status === "BELOW") {
       return {
         expense: true,
         text: t("investment.allocation.toTarget", {
@@ -35,16 +32,19 @@ function TargetsCard(props: { vm: OwnerAllocationVM }) {
         }),
       };
     }
+    if (row.status === "ABOVE") {
+      return {
+        expense: false,
+        text: t("investment.allocation.above", {
+          pp: formatPp(
+            Math.abs((row.currentBp ?? 0) - (row.targetBp ?? 0)),
+            localeTag,
+          ).replace("+", ""),
+        }),
+      };
+    }
 
-    return {
-      expense: false,
-      text: t("investment.allocation.above", {
-        pp: formatPp(
-          (row.currentBp ?? 0) - (row.targetBp ?? 0),
-          localeTag,
-        ).replace("+", ""),
-      }),
-    };
+    return null;
   }
 
   return (
