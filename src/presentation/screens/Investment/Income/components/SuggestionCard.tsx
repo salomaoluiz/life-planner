@@ -18,18 +18,15 @@ const ids = investmentTestIds.suggestions;
 interface Props {
   actions: IncomeSuggestionActions;
   suggestion: InvestmentIncomeSuggestion;
-  // Today as `YYYY-MM-DD`, to flag a payment date that already passed (FR 31).
-  today: string;
 }
 
 // One announced income: the estimate, the dates and Recusar / Editar / Aprovar (the design's suggestion card).
-function SuggestionCard({ actions, suggestion, today }: Props) {
+function SuggestionCard({ actions, suggestion }: Props) {
   const { t } = useTranslation();
   const localeTag = useLocaleTag();
   const { spacing } = useKitTheme();
   const rate = Number(suggestion.withholdingRate);
   const taxed = rate > 0;
-  const past = !!suggestion.paymentDate && suggestion.paymentDate < today;
 
   return (
     <Card testID={`${ids.row}-${suggestion.id}`}>
@@ -60,15 +57,18 @@ function SuggestionCard({ actions, suggestion, today }: Props) {
             <Text.Caption
               tone="secondary"
               value={[
-                t("investment.suggestions.exDate", {
-                  date: formatDay(suggestion.exDate, localeTag),
-                }),
+                // fix-8: a stored suggestion always has a payment date from today on.
                 suggestion.paymentDate
                   ? t("investment.suggestions.paymentDate", {
                       date: formatDay(suggestion.paymentDate, localeTag),
                     })
-                  : t("investment.suggestions.noPaymentDate"),
-              ].join(" · ")}
+                  : null,
+                t("investment.suggestions.exDate", {
+                  date: formatDay(suggestion.exDate, localeTag),
+                }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             />
           </View>
           <View style={{ alignItems: "flex-end", gap: spacing.xs }}>
@@ -93,13 +93,6 @@ function SuggestionCard({ actions, suggestion, today }: Props) {
             />
           </View>
         </View>
-        {past ? (
-          <Text.Caption
-            testID={ids.pastHint}
-            tone="warning"
-            value={t("investment.suggestions.pastPayment")}
-          />
-        ) : null}
         <View
           style={{
             flexDirection: "row",

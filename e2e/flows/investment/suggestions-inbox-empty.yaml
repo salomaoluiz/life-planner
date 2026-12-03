@@ -3,6 +3,7 @@ name: investment/suggestions-inbox-empty
 tags:
   - investment
   - spec-107
+  - fix-8
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
@@ -24,3 +25,6 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "investment.suggestions.empty"
+# fix-8: only income with a confirmed payment date from today on exists, so the empty state says so.
+- assertVisible:
+    text: ".*(No upcoming income announced|Nenhum provento futuro anunciado).*"

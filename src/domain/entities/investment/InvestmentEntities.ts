@@ -270,6 +270,7 @@ export type InvestmentDataKindId =
   | "CORPORATE"
   | "FX"
   | "INCOME"
+  | "INCOME_PAYMENT_DATE"
   | "QUOTE_CLOSE"
   | "QUOTE_INTRADAY"
   | "SEARCH"
@@ -294,6 +295,7 @@ export type InvestmentDataProviderId =
   | "B3"
   | "BRAPI"
   | "FINNHUB"
+  | "NASDAQ"
   | "PTAX"
   | "YAHOO";
 

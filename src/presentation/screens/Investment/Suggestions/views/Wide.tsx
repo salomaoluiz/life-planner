@@ -68,7 +68,6 @@ function Wide({ vm }: AdaptiveViewProps<SuggestionsVM>) {
             actions={vm.actions}
             key={suggestion.id}
             suggestion={suggestion}
-            today={vm.today}
           />
         ))}
         {vm.eventItems.map((suggestion) => (

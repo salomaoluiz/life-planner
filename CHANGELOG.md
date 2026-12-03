@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.7.1] - 2026-12-03
+
+### Changed
+
+- Income suggestions (fix-8): only incomes with a confirmed payment date from today on are listed and counted, nearest payment first; the card shows the payment date first and drops the "payment passed" and "payment to be defined" lines, and the empty state says no upcoming income is announced.
+- Data sources screen lists the new US payment-date source (Nasdaq public page).
+
 ## [5.7.0] - 2026-12-03
 
 ### Added

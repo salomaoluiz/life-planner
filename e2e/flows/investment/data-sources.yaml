@@ -3,6 +3,7 @@ name: investment/data-sources
 tags:
   - investment
   - spec-132
+  - fix-8
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
@@ -49,6 +50,8 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "investment.dataSources.where-from"
+# fix-8: one more source card and one more chain row (US payment date) sit above this row.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "investment.dataSources.chain-QUOTE_INTRADAY_B3"
