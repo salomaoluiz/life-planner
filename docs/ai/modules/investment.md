@@ -167,6 +167,24 @@ perf: investment.overview.mount.cold / render.mount (perf/budgets/investment.jso
 
 Design deviations (spec 110): Overview and Assets are drawer sections, not tabs (owner); the phone shows the same five tiles in two columns instead of one combined card; the USD detail opens when the Foreign class is selected (no web hover); the preset is kept in memory like the finance Overview; slice and legend colours come from `investmentClassPalette` (light and dark).
 
+## Target allocation and "Where to invest" (spec 139)
+
+```yaml
+sections: Allocation is a DRAWER section after Assets (INVESTMENT_SECTIONS "allocation", path /investments/allocation, rail testID navigation-rail-investment-allocation); one owner at a time (the module owner filter; "All" shows the pick-owner state)
+entities: InvestmentAllocation (classes with targetBp/currentBp/gapCents/status, assets with score/effectiveScore/currentInClassBp/idealInClassBp, settings, quotes), InvestmentContribution (blocks ASSET|CLASS with unitPrice/amountUsd/fxRate, after rows, notices), InvestmentAsset.score (0..10, optional)
+data: data/datasource/data/investment/api/allocationApi.ts (GET /v1/investments/allocation, PUT .../targets, PUT .../settings, POST .../simulate), InvestmentModel.toAllocation/toContribution, use cases getInvestmentAllocationUseCase, setInvestmentAllocationTargetsUseCase, setInvestmentContributionSettingsUseCase, simulateInvestmentContributionUseCase, investmentKeys.allocation/contribution; score travels on createAsset/updateAsset
+screen: Investment/Allocation (route app/(app)/(tabs)/investments/allocation.tsx): hooks/useAllocationViewModel (owner filter, class chips, score drafts saved 600 ms after the last tap through updateInvestmentAssetUseCase, amount -> opens the modal), components TargetsCard (TargetBar per class), ScoresCard (NumberStepper per asset), SimulatorCard (amount, summary, furthest from target), models/allocationModel (formatBp, formatPp, parseMoneyToCents, parsePercentToBp, purchaseQuantity, furthestFromTarget)
+modals (MODAL_ROUTES): investment_allocation_targets (Modals/AllocationTargetsModal: percent per class, blank = outside, sum must be 100% or empty, StackedBar preview, HighlightRow sum), investment_contribution (Modals/ContributionModal: amount, max 1/2/3, minimum block remembered per owner 400 ms after the change, blocks, after table, "Record purchase" opens investment_operation with quantity and unitPrice params)
+asset modal: Modals/AssetModal gets the score field (NumberStepper, "No score = 5")
+kit: TargetBar (value + target marker) and StackedBar (segments) in src/presentation/components
+history: ActivityEntityType ALLOCATION_TARGETS / ALLOCATION_SETTINGS (label and target path /investments/allocation)
+testIds: investment.allocation.* (Allocation/testIds.ts)
+e2e: e2e/flows/investment/allocation.yaml (spec-139)
+perf: investment.allocation.mount.cold / render.mount, investment.allocation-targets.*, investment.contribution.* (perf/budgets/investment.json)
+```
+
+Design deviations (spec 139): Allocation is a drawer section, not an in-page tab (owner rule); on the phone "Adjust" is not a separate bottom sheet, the settings sit above the blocks in the same full-screen modal; "Invest in an existing one" for a class block goes to the Assets list (no asset picker), "New title" opens the fixed income or asset modal; "Record purchase" keeps the default account of the operation form.
+
 ## Asset conversion (spec 112)
 
 ```yaml

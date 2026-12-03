@@ -9,6 +9,7 @@ import {
   ConfirmDialog,
   ErrorState,
   FormColumns,
+  NumberStepper,
   SelectField,
   SwitchRow,
   Text,
@@ -236,6 +237,26 @@ function Wide({ vm }: AdaptiveViewProps<AssetModalVM>) {
                   />
                 </Card>
               ) : null}
+              <View style={styles.field}>
+                <NumberStepper
+                  accessibilityLabel={t("investment.form.asset.score")}
+                  decreaseLabel={t("investment.allocation.scores.decrease", {
+                    ticker: vm.name,
+                  })}
+                  increaseLabel={t("investment.allocation.scores.increase", {
+                    ticker: vm.name,
+                  })}
+                  max={10}
+                  min={0}
+                  onChange={vm.onScoreChange}
+                  testID={ids.score}
+                  value={vm.score ?? 5}
+                />
+                <Text.Caption
+                  tone="secondary"
+                  value={t("investment.form.asset.scoreHelp")}
+                />
+              </View>
               {vm.isEditing ? null : (
                 <View style={styles.field}>
                   <TextField

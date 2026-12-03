@@ -48,6 +48,8 @@ interface AssetFormState {
   ownerId: string;
   // The search result the user picked (spec 104 FR 24): a quoted class only saves a ticker that was picked.
   picked: InvestmentTickerSuggestion | null;
+  // Spec 139: 0..10, `null` = no score (counts as 5).
+  score: null | number;
   ticker: string;
 }
 
@@ -76,6 +78,7 @@ function createInitialState(params: { ownerId: string }): AssetFormState {
     nameTouched: false,
     ownerId: params.ownerId,
     picked: null,
+    score: null,
     ticker: "",
   };
 }
@@ -87,6 +90,7 @@ function isSameState(a: AssetFormState, b: AssetFormState) {
     a.currentValue === b.currentValue &&
     a.name === b.name &&
     a.ownerId === b.ownerId &&
+    a.score === b.score &&
     a.ticker === b.ticker
   );
 }
@@ -130,6 +134,7 @@ function stateFromAsset(asset: InvestmentAsset): AssetFormState {
     nameTouched: true,
     ownerId: asset.ownerId,
     picked: null,
+    score: asset.score ?? null,
     ticker: asset.ticker ?? "",
   };
 }
@@ -149,6 +154,7 @@ function toCreateParams(
     name: state.name.trim(),
     owner,
     ownerId: state.ownerId,
+    score: state.score,
     ticker: state.ticker.trim() || undefined,
   };
 }
@@ -174,6 +180,9 @@ function toUpdateParams(
   if (state.ownerId !== initial.ownerId) {
     changes.owner = owner;
     changes.ownerId = state.ownerId;
+  }
+  if (state.score !== initial.score) {
+    changes.score = state.score;
   }
   if (state.ticker !== initial.ticker) {
     changes.ticker = state.ticker.trim() === "" ? null : state.ticker.trim();

@@ -157,12 +157,18 @@ export {
 export { default as SelectField, SelectFieldProps } from "./SelectField";
 export { default as Spacer, SpacerProps } from "./Spacer";
 export { default as Spinner, SpinnerProps } from "./Spinner";
+export {
+  default as StackedBar,
+  StackedBarProps,
+  StackedBarSegment,
+} from "./StackedBar";
 export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";
 export { default as Switch, SwitchProps } from "./Switch";
 export { default as SwitchRow, SwitchRowProps } from "./SwitchRow";
 export { default as TabBar, TabBarItem, TabBarProps } from "./TabBar";
+export { default as TargetBar, TargetBarProps } from "./TargetBar";
 export { default as Text, TextProps } from "./Text";
 export { default as TextField, TextFieldProps } from "./TextField";
 export { default as TextInput, TextInputProps } from "./TextInput";
@@ -176,5 +182,6 @@ export { default as ToneDot, ToneDotProps } from "./ToneDot";
 export { default as Tooltip, TooltipProps } from "./Tooltip";
 export { default as Touchable, TouchableProps } from "./Touchable";
 export { default as TreeItem, TreeItemProps } from "./TreeItem";
+
 export { default as TruncatedText, TruncatedTextProps } from "./TruncatedText";
 export { WeekBar, default as WeekBars, WeekBarsProps } from "./WeekBars";

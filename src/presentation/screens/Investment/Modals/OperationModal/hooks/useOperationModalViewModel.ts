@@ -76,7 +76,9 @@ function useOperationModalViewModel() {
   const params = useLocalSearchParams<{
     assetId: string;
     id?: string;
+    quantity?: string;
     suggestionId?: string;
+    unitPrice?: string;
   }>();
   const isEditing = !!params.id;
 
@@ -130,7 +132,12 @@ function useOperationModalViewModel() {
       return operation ? stateFromOperation(operation) : undefined;
     }
 
-    return createInitialState(eligible[0]?.id);
+    // Spec 139 FR 18: "Record purchase" opens the form with the price and quantity of the recommendation.
+    return {
+      ...createInitialState(eligible[0]?.id),
+      quantity: params.quantity ?? "",
+      unitPrice: params.unitPrice ?? "",
+    };
   }, [asset, accountsQuery.data, isEditing, operation, eligible]);
 
   // Spec 108: the "Evento" segment. An event being edited and a suggestion open straight into it.

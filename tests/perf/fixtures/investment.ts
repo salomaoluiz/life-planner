@@ -143,8 +143,72 @@ const marketIndexHistory = {
   points: [{ date: "2026-06-18", value: "14.90" }],
 };
 
+// Spec 139: the allocation of one owner and a recommendation of one block.
+const investmentAllocation = {
+  assets: [
+    {
+      assetClass: "BR_STOCK",
+      assetId: "asset-1",
+      currency: "BRL",
+      currentInClassBp: 10000,
+      effectiveScore: 5,
+      idealInClassBp: 10000,
+      name: "Itausa PN",
+      score: null,
+      ticker: "ITSA4",
+      valueCents: 120000,
+    },
+  ],
+  classes: [
+    {
+      assetClass: "BR_STOCK",
+      currentBp: 10000,
+      gapCents: 0,
+      status: "ON_TARGET",
+      targetBp: 10000,
+      valueCents: 120000,
+    },
+  ],
+  outsideCents: 0,
+  ownerId: "user-id",
+  quotes: { asOf: null, stale: false },
+  referenceTotalCents: 120000,
+  settings: { maxAssets: 2, minBlockCents: 50000 },
+};
+const investmentContribution = {
+  after: [
+    {
+      afterBp: 10000,
+      assetClass: "BR_STOCK",
+      currentBp: 10000,
+      targetBp: 10000,
+    },
+  ],
+  amountCents: 100000,
+  blocks: [
+    {
+      amountCents: 100000,
+      assetClass: "BR_STOCK",
+      assetId: "asset-1",
+      kind: "ASSET",
+      reason: {
+        assetGapCents: 100000,
+        classCurrentBp: 10000,
+        classTargetBp: 10000,
+      },
+      score: 5,
+      ticker: "ITSA4",
+      unitPrice: { asOf: null, currency: "BRL", value: "10.00" },
+    },
+  ],
+  notices: [],
+  quotes: { asOf: null, stale: false },
+};
+
 export {
+  investmentAllocation,
   investmentAsset,
+  investmentContribution,
   investmentDetail,
   investmentsDashboard,
   investmentsSummary,

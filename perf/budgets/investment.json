@@ -1,4 +1,22 @@
 {
+  "investment.allocation-targets.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "investment_allocation_targets"
+  },
+  "investment.allocation-targets.render.mount": {
+    "maxCommits": 3
+  },
+  "investment.allocation.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/investments/allocation.tsx"
+  },
+  "investment.allocation.render.mount": {
+    "maxCommits": 4
+  },
   "investment.asset.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -7,6 +25,15 @@
   },
   "investment.asset.render.mount": {
     "maxCommits": 2
+  },
+  "investment.contribution.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "investment_contribution"
+  },
+  "investment.contribution.render.mount": {
+    "maxCommits": 5
   },
   "investment.conversion.mount.cold": {
     "maxDepth": 3,

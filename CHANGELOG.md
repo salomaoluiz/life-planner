@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.5.0] - 2026-12-03
+
+### Added
+
+- New Allocation section in Investments: set a target percentage per asset class, see the distance to it and which classes are furthest away (spec 139).
+- Asset score from 0 to 10, edited in the asset form and with steppers in the Allocation section, that sets how much of a class an asset should hold (spec 139).
+- "Where to invest": type an amount and get at most 2 or 3 large contributions with the reason, a table of how the portfolio looks afterwards and a "Record purchase" shortcut (spec 139).
+
 ## [5.4.0] - 2026-12-02
 
 ### Added

@@ -300,6 +300,8 @@ function useAssetModalViewModel() {
     onOwnerChange: (value: string) =>
       state && update({ ...state, ownerId: value }),
     onSave,
+    onScoreChange: (value: null | number) =>
+      state && update({ ...state, score: value }),
     onTickerChange: (value: string) =>
       state && update(withTicker(state, value)),
     onTickerSelect: (ticker: string) => {
@@ -313,6 +315,7 @@ function useAssetModalViewModel() {
     ownerId: state?.ownerId ?? "",
     pickedQuote: state?.picked ?? null,
     quotedMarket: market ?? null,
+    score: state?.score ?? null,
     searchUnavailable: search.error instanceof QuoteSourceUnavailable,
     showCalculated,
     suggestions,

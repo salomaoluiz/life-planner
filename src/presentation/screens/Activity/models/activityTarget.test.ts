@@ -18,6 +18,8 @@ describe("resolveActivityTarget", () => {
     ["CATEGORY", { modal: "add_new_category", params: { id: "e" } }],
     ["TAG", { modal: "add_new_tag", params: { id: "e" } }],
     ["ASSET", { path: "/investments/asset/e" }],
+    ["ALLOCATION_TARGETS", { path: "/investments/allocation" }],
+    ["ALLOCATION_SETTINGS", { path: "/investments/allocation" }],
     ["FIXED_INCOME_TERMS", { path: "/investments/asset/e" }],
     ["INSTALLMENT_PLAN", { path: "/financial/cards" }],
     ["INVOICE_PAYMENT", { path: "/financial/cards" }],

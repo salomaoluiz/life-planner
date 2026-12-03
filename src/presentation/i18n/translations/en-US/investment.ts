@@ -1,4 +1,95 @@
 const investment = {
+  allocation: {
+    above: "above +{{pp}} p.p.",
+    current: "Current weight",
+    empty: {
+      action: "Set targets",
+      description:
+        "Choose the share of each class (stocks, FIIs, foreign, fixed income) and see how far you are from it.",
+      title: "Set your ideal portfolio",
+    },
+    error: "Couldn't load the allocation.",
+    furthest: "Furthest from target",
+    ideal: "Ideal weight",
+    noTargetsHint: "Set the targets to get a recommendation.",
+    notice: {
+      adjustScores: "Adjust scores of {{class}}",
+      classWithoutAsset:
+        "{{class}} is below target, but every asset has score 0. The recommendation moved to the next class.",
+      noEligible: "No class below target can receive money right now.",
+    },
+    outside: "{{class}} · no target · outside the calculation",
+    pickOwner: "Pick an owner",
+    pickOwnerDescription:
+      "Targets belong to one owner at a time. Choose Personal or a family above.",
+    reference: "Portfolio with target: {{value}}",
+    retry: "Try again",
+    scores: {
+      asset: "Asset",
+      decrease: "Decrease score of {{ticker}}",
+      help: "Higher score, more weight inside the class. 0 = don't invest. No score = 5.",
+      increase: "Increase score of {{ticker}}",
+      label: "Score (0 to 10)",
+      none: "–",
+      title: "Assets and scores",
+      value: "Value",
+      zeroNote:
+        "A score 0 asset stays in the current value and is never recommended.",
+    },
+    simulator: {
+      adjust: "Adjust",
+      after: "How the portfolio looks",
+      amount: "How much I'll invest",
+      amountInvalid: "Enter an amount above zero",
+      classBlock: "Invest in {{class}}",
+      existing: "Invest in an existing one",
+      forecast: "Roughly {{usd}} at {{rate}}",
+      maxAssets: "Maximum assets",
+      minBlock: "Minimum block per asset",
+      newTitle: "New title",
+      noBlocks: "Nothing to recommend with the current targets and scores.",
+      onlyBuy:
+        "Only contributions: classes above target get nothing and nothing is sold.",
+      reasonAsset:
+        "{{class}} is {{gap}} p.p. below the target and {{ticker}} has the most room in the class.",
+      reasonClass: "{{class}} is {{gap}} p.p. below the target.",
+      recommendation: "Recommendation",
+      record: "Record purchase",
+      rememberedFor:
+        "Remembered for this owner. Blocks are rounded to R$ 100; the last one takes the rest.",
+      seeRecommendation: "See recommendation",
+      summary: "Up to {{max}} assets · minimum block {{min}}",
+      table: {
+        after: "After",
+        class: "Class",
+        target: "Target",
+        today: "Today",
+      },
+      title: "Where to invest",
+      unavailable: "Couldn't calculate the recommendation.",
+      unitPrice: "Price {{price}} · score {{score}}",
+    },
+    stale: "Quotes may be out of date. The values use the last stored quote.",
+    targets: {
+      blank: "Leave it blank to take the class out of the calculation.",
+      cancel: "Cancel",
+      edit: "Edit targets",
+      input: "Target {{class}}",
+      missing: "Sum {{sum}}% · {{missing}}% missing",
+      notice: "Targets belong to this owner only. Each family has its own.",
+      over: "Sum {{sum}}% · {{over}}% over",
+      preview: "Preview",
+      save: "Save targets",
+      sum: "Sum",
+      sumOk: "Sum 100%",
+      title: "Targets by class",
+      today: "Today {{value}}",
+      todayNone: "outside the target",
+      tolerance: "A difference under 1 p.p. counts as on target.",
+    },
+    title: "Allocation",
+    toTarget: "{{value}} to target",
+  },
   archive: {
     banner: "Archived on {{date}}. It doesn't accept new operations or values.",
     reactivate: "Reactivate",
@@ -527,6 +618,9 @@ const investment = {
       ownerHint:
         "Personal or one of your families. The account of an operation can belong to someone else.",
       save: "Save asset",
+      score: "Score (0 to 10)",
+      scoreHelp:
+        "Higher score, more weight inside the class. 0 = don't invest. No score = 5.",
       ticker: "Ticker",
       tickerHint:
         "Required for stocks, FIIs and foreign stocks. Unique per owner.",
@@ -982,6 +1076,7 @@ const investment = {
     usd: "Result in USD",
   },
   sections: {
+    allocation: "Allocation",
     assets: "Assets",
     dataSources: "Data sources",
     history: "History",
