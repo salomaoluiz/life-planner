@@ -59,6 +59,7 @@ function makeVm(overrides: Partial<OwnerAllocationVM> = {}): OwnerAllocationVM {
     onEditTargets: jest.fn(),
     onRetry: jest.fn(),
     onScoreChange: jest.fn(),
+    onScoreCommit: jest.fn(),
     onSeeRecommendation: jest.fn(),
     readOnlyScope: {
       guard: jest.fn(),
@@ -119,8 +120,8 @@ it("SHOULD show the classes, the outside line, the scores AND the simulator", ()
   expect(vm.onEditTargets).toHaveBeenCalledTimes(1);
   expect(vm.onSeeRecommendation).toHaveBeenCalledTimes(1);
   expect(vm.onAmountChange).toHaveBeenCalledWith(1000000);
-  expect(vm.onScoreChange).toHaveBeenCalledWith("asset-xplg", 10);
-  expect(vm.onScoreChange).toHaveBeenCalledWith("asset-xplg", 8);
+  expect(vm.onScoreCommit).toHaveBeenCalledWith("asset-xplg", 10);
+  expect(vm.onScoreCommit).toHaveBeenCalledWith("asset-xplg", 8);
 });
 
 it("SHOULD mark an asset with score 0 as not receiving money", () => {

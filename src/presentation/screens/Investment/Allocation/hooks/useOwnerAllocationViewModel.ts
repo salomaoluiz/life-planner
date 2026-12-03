@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { investmentKeys } from "@application/queryKeys/investmentKeys";
 import { useCases } from "@application/useCases";
@@ -16,9 +16,6 @@ import {
   toClassRows,
 } from "../models/allocationModel";
 
-// FR 8: a score change is saved this long after the last tap.
-const SCORE_DEBOUNCE_MS = 600;
-
 export type OwnerAllocationVM = ReturnType<typeof useOwnerAllocationViewModel>;
 
 export default useOwnerAllocationViewModel;
@@ -32,7 +29,6 @@ function useOwnerAllocationViewModel(ownerId: string) {
   const [amountError, setAmountError] = useState(false);
   const [classPicked, setClassPicked] = useState<InvestmentAssetClass>();
   const [drafts, setDrafts] = useState<Record<string, number>>({});
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const allocation = useQuery<InvestmentAllocation>({
     cacheKey: investmentKeys.allocation(ownerId),
@@ -48,16 +44,10 @@ function useOwnerAllocationViewModel(ownerId: string) {
 
   useEffect(() => {
     if (scoreMutation.status === "success") {
-      setDrafts({});
-      void invalidateInvestments();
+      // The typed score stays on screen until the refreshed allocation arrives (no flash of the old value).
+      void invalidateInvestments().then(() => setDrafts({}));
     }
   }, [scoreMutation.status]);
-  useEffect(
-    () => () => {
-      Object.values(timers.current).forEach(clearTimeout);
-    },
-    [],
-  );
 
   const data = allocation.data;
   const classRows = useMemo(() => (data ? toClassRows(data) : []), [data]);
@@ -82,14 +72,16 @@ function useOwnerAllocationViewModel(ownerId: string) {
       score: drafts[asset.assetId] ?? asset.score,
     }));
 
+  // FR 8: typing only changes the draft; the score is saved (and the weights recalculated) when the field loses focus
+  // or a step button is pressed.
   function onScoreChange(assetId: string, value: number) {
+    setDrafts((current) => ({ ...current, [assetId]: clampScore(value) }));
+  }
+  function onScoreCommit(assetId: string, value: number) {
     const score = clampScore(value);
 
     setDrafts((current) => ({ ...current, [assetId]: score }));
-    clearTimeout(timers.current[assetId]);
-    timers.current[assetId] = setTimeout(() => {
-      scoreMutation.mutate({ id: assetId, score });
-    }, SCORE_DEBOUNCE_MS);
+    scoreMutation.mutate({ id: assetId, score });
   }
 
   return {
@@ -112,6 +104,7 @@ function useOwnerAllocationViewModel(ownerId: string) {
     ),
     onRetry: async () => allocation.refetch(),
     onScoreChange,
+    onScoreCommit,
     onSeeRecommendation() {
       if (!amountCents) {
         setAmountError(true);

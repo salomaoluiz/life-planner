@@ -21,6 +21,8 @@ export interface NumberStepperProps {
   min: number;
   /** Called with the typed or stepped number; an empty field reports 0 */
   onChange: (value: number) => void;
+  /** Called with the final number when the field loses focus or a step button is pressed (a typed value is not final) */
+  onCommit?: (value: number) => void;
   testID?: string;
   value: number;
 }
@@ -76,6 +78,7 @@ function NumberStepper(props: NumberStepperProps) {
 
     setText(String(next));
     props.onChange(next);
+    props.onCommit?.(next);
   }
 
   function type(raw: string) {
@@ -108,6 +111,7 @@ function NumberStepper(props: NumberStepperProps) {
         inputMode="numeric"
         maxLength={3}
         nativeID={testID}
+        onBlur={() => props.onCommit?.(Number.parseInt(text || "0", 10))}
         onChangeText={type}
         style={styles.input}
         testID={testID}

@@ -73,6 +73,7 @@ function ScoresCard(props: { vm: OwnerAllocationVM }) {
             max={100}
             min={0}
             onChange={(value) => vm.onScoreChange(asset.assetId, value)}
+            onCommit={(value) => vm.onScoreCommit(asset.assetId, value)}
             value={asset.score ?? 50}
           />
         </View>

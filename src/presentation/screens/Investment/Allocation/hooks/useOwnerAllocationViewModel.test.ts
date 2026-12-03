@@ -40,6 +40,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   allocation.reset().withData(makeAllocation());
   mutation.reset();
+  jest.mocked(invalidateInvestments).mockResolvedValue(undefined);
   jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
   jest.mocked(useQuery).mockImplementation((() => allocation.build()) as never);
   jest
@@ -76,39 +77,39 @@ it("SHOULD build the class rows, the furthest classes AND the class chips", () =
   expect(result.current.assets.map((asset) => asset.ticker)).toEqual(["QQQ"]);
 });
 
-it("SHOULD save a score 600 ms after the last tap AND refresh the investments", () => {
+it("SHOULD only draft WHILE typing AND save when the field is committed", () => {
   const { result } = renderHook(() => useOwnerAllocationViewModel("user-id"));
 
-  act(() => result.current.onScoreChange("asset-xplg", 7));
-  act(() => result.current.onScoreChange("asset-xplg", 8));
+  act(() => result.current.onScoreChange("asset-xplg", 70));
+  act(() => result.current.onScoreChange("asset-xplg", 80));
 
-  expect(result.current.assets[0]?.score).toBe(8);
+  expect(result.current.assets[0]?.score).toBe(80);
   expect(mutation.value.mutate).not.toHaveBeenCalled();
 
-  act(() => {
-    jest.advanceTimersByTime(600);
-  });
+  act(() => result.current.onScoreCommit("asset-xplg", 80));
 
   expect(mutation.value.mutate).toHaveBeenCalledTimes(1);
   expect(mutation.value.mutate).toHaveBeenCalledWith({
     id: "asset-xplg",
-    score: 8,
+    score: 80,
   });
+});
 
+it("SHOULD keep the typed score until the refreshed allocation arrives", async () => {
   mutation.withStatus("success");
-  const { rerender } = renderHook(() => useOwnerAllocationViewModel("user-id"));
-  rerender({});
+  const { result } = renderHook(() => useOwnerAllocationViewModel("user-id"));
+
+  act(() => result.current.onScoreChange("asset-xplg", 80));
+  await act(async () => {});
+
   expect(invalidateInvestments).toHaveBeenCalled();
 });
 
 it("SHOULD save a score of 0 (do not invest) instead of dropping it", () => {
   const { result } = renderHook(() => useOwnerAllocationViewModel("user-id"));
 
-  act(() => result.current.onScoreChange("asset-xplg", 0));
+  act(() => result.current.onScoreCommit("asset-xplg", 0));
   expect(result.current.assets[0]?.score).toBe(0);
-  act(() => {
-    jest.advanceTimersByTime(600);
-  });
 
   expect(mutation.value.mutate).toHaveBeenCalledWith({
     id: "asset-xplg",
