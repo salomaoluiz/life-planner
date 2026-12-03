@@ -7,6 +7,7 @@ export const investmentKeys = {
   all: (): Key => [ROOT],
   allocation: (ownerId: string): Key => [ROOT, "allocation", ownerId],
   asset: (id: string): Key => [ROOT, "asset", id],
+  assetReviews: (assetId: string): Key => [ROOT, "asset-reviews", assetId],
   assets: (status: string): Key => [ROOT, "assets", status],
   contribution: (key: string): Key => [ROOT, "contribution", key],
   dashboard: (key: string): Key => [ROOT, "dashboard", key],
@@ -36,6 +37,12 @@ export const investmentKeys = {
     "price-history",
     id,
     range,
+  ],
+  reviews: (ownerId: string): Key => [ROOT, "reviews", ownerId],
+  reviewsSummary: (ownerKey: string): Key => [
+    ROOT,
+    "reviews-summary",
+    ownerKey,
   ],
   tickerSearch: (market: string, q: string): Key => [
     ROOT,

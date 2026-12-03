@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.7.0] - 2026-12-03
+
+### Added
+
+- Investments > Reviews (spec 141): choose a window (3, 6, 12 months or 1-24) and the app spreads the review of every asset across it, one per day, with the asset reviewed longest ago in detail.
+- "Mark as reviewed" saves a snapshot of the asset with a note and a new score, and draws the next date; "Postpone 7 days" can be undone for 10 minutes.
+- A "Reviews" block on the asset detail, a "Review" chip on due assets in the list, an overview card and a reminder in the daily summary (preference "Investment reviews").
+
 ## [5.6.0] - 2026-12-03
 
 ### Changed

@@ -216,3 +216,83 @@ export {
   marketIndexHistory,
   position,
 };
+
+// Spec 141: the reviews section, its summary and the history of an asset (API shape).
+const reviewSnapshot = {
+  costCents: 790500,
+  currency: "BRL",
+  currentValueCents: 790500,
+  portfolioBp: 740,
+  quantity: "50",
+  quoteAsOf: null,
+  resultBp: 310,
+  score: 80,
+  unitPriceCents: 15810,
+};
+const review = {
+  byName: "Test User",
+  id: "review-1",
+  note: "Vacancy went up.",
+  reviewedOn: "2026-06-05",
+  snapshot: reviewSnapshot,
+};
+
+export const investmentReviews = {
+  agenda: [{ assetId: "asset-1", nextReviewOn: "2026-11-30" }],
+  capacityPerDay: 1,
+  counts: { dueToday: 0, neverReviewed: 0, overdue: 1, total: 1 },
+  featured: {
+    asset: {
+      assetClass: "BR_REIT",
+      currency: "BRL",
+      id: "asset-1",
+      name: "Fundo Exemplo",
+      ticker: "HGLG11",
+    },
+    daysUntilDue: -3,
+    lastReview: review,
+    nextReviewOn: "2026-11-30",
+    now: {
+      currentValueCents: 842000,
+      portfolioBp: 740,
+      quantity: "52",
+      resultBp: 620,
+      score: 80,
+      unitPriceCents: 16192,
+    },
+    sinceLastReview: { incomesReceivedCents: 41200, operations: { BUY: 1 } },
+  },
+  queue: {
+    overdue: [
+      {
+        assetClass: "BR_REIT",
+        assetId: "asset-1",
+        lastReviewedOn: "2026-06-05",
+        name: "Fundo Exemplo",
+        nextReviewOn: "2026-11-30",
+        ticker: "HGLG11",
+      },
+    ],
+    today: [],
+    upcoming: [],
+  },
+  quotes: { asOf: null, stale: false },
+  settings: { enabled: true, ownerId: "user-id", windowMonths: 6 },
+};
+export const investmentReviewsSummary = {
+  counts: { dueToday: 0, neverReviewed: 0, overdue: 1, total: 1 },
+  dueAssetIds: ["asset-1"],
+  enabled: true,
+  longestAgo: {
+    assetId: "asset-1",
+    days: 181,
+    name: "Fundo",
+    ticker: "HGLG11",
+  },
+};
+export const investmentAssetReviews = {
+  enabled: true,
+  items: [review],
+  nextCursor: null,
+  nextReviewOn: "2026-11-30",
+};

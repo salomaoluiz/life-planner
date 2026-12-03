@@ -33,6 +33,14 @@ import {
   InvestmentValuationResult,
 } from "@domain/entities/investment/InvestmentEntities";
 import {
+  InvestmentAssetReviews,
+  InvestmentMarkReviewedResult,
+  InvestmentPostponeResult,
+  InvestmentReviews,
+  InvestmentReviewSettingsResult,
+  InvestmentReviewsSummary,
+} from "@domain/entities/investment/ReviewEntities";
+import {
   ApproveInvestmentEventSuggestionParams,
   ApproveInvestmentIncomeSuggestionParams,
   CreateFixedIncomeContributionParams,
@@ -48,6 +56,7 @@ import {
   DeleteInvestmentIncomeParams,
   FixedIncomeRateParams,
   GetInvestmentAllocationParams,
+  GetInvestmentAssetReviewsParams,
   GetInvestmentAssetsParams,
   GetInvestmentEventSuggestionsParams,
   GetInvestmentIncomeDefaultsParams,
@@ -56,15 +65,20 @@ import {
   GetInvestmentIncomeSuggestionsParams,
   GetInvestmentMarketIndexHistoryParams,
   GetInvestmentPriceHistoryParams,
+  GetInvestmentReviewsParams,
+  GetInvestmentReviewsSummaryParams,
   GetInvestmentsDashboardParams,
   GetInvestmentsHomeSummaryParams,
   InvestmentOperationLink,
+  MarkInvestmentReviewedParams,
+  PostponeInvestmentReviewParams,
   PreviewFixedIncomeRedemptionParams,
   ReceiveInvestmentIncomeParams,
   RefreshInvestmentQuotesParams,
   SearchInvestmentTickersParams,
   SetInvestmentAllocationTargetsParams,
   SetInvestmentContributionSettingsParams,
+  SetInvestmentReviewSettingsParams,
   SimulateFixedIncomeParams,
   SimulateInvestmentContributionParams,
   UpdateFixedIncomeRateParams,
@@ -126,6 +140,9 @@ export interface InvestmentDatasource {
     params: GetInvestmentAllocationParams,
   ): Promise<InvestmentAllocation>;
   getAsset(id: string): Promise<InvestmentAssetDetail>;
+  getAssetReviews(
+    params: GetInvestmentAssetReviewsParams,
+  ): Promise<InvestmentAssetReviews>;
   getAssets(params: GetInvestmentAssetsParams): Promise<InvestmentAsset[]>;
   getConversion(id: string): Promise<InvestmentConversion>;
   getDashboard(
@@ -164,6 +181,16 @@ export interface InvestmentDatasource {
   getPriceHistory(
     params: GetInvestmentPriceHistoryParams,
   ): Promise<InvestmentPriceHistory>;
+  getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
+  getReviewsSummary(
+    params: GetInvestmentReviewsSummaryParams,
+  ): Promise<InvestmentReviewsSummary>;
+  markReviewed(
+    params: MarkInvestmentReviewedParams,
+  ): Promise<InvestmentMarkReviewedResult>;
+  postponeReview(
+    params: PostponeInvestmentReviewParams,
+  ): Promise<InvestmentPostponeResult>;
   previewFixedIncomeRedemption(
     params: PreviewFixedIncomeRedemptionParams,
   ): Promise<InvestmentFixedIncomeRedemptionPreview>;
@@ -188,6 +215,9 @@ export interface InvestmentDatasource {
   setContributionSettings(
     params: SetInvestmentContributionSettingsParams,
   ): Promise<InvestmentContributionSettings>;
+  setReviewSettings(
+    params: SetInvestmentReviewSettingsParams,
+  ): Promise<InvestmentReviewSettingsResult>;
   simulateContribution(
     params: SimulateInvestmentContributionParams,
   ): Promise<InvestmentContribution>;
@@ -195,6 +225,7 @@ export interface InvestmentDatasource {
     params: SimulateFixedIncomeParams,
   ): Promise<InvestmentFixedIncomeSimulation>;
   testDataSource(provider: string): Promise<InvestmentDataSourceTest>;
+  undoPostponeReview(assetId: string): Promise<{ nextReviewOn: string }>;
   updateAsset(params: UpdateInvestmentAssetParams): Promise<InvestmentAsset>;
   updateConversion(
     params: UpdateInvestmentConversionParams,

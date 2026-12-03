@@ -45,6 +45,7 @@ it("SHOULD give the Finances, Investments AND Stock items their section children
     "navigation-rail-investment-overview",
     "navigation-rail-investment-assets",
     "navigation-rail-investment-allocation",
+    "navigation-rail-investment-reviews",
     "navigation-rail-investment-history",
     "navigation-rail-investment-settings",
     "navigation-rail-investment-dataSources",

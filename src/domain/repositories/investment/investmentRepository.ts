@@ -49,6 +49,14 @@ import {
   InvestmentTickerSuggestion,
   InvestmentValuationResult,
 } from "@domain/entities/investment/InvestmentEntities";
+import {
+  InvestmentAssetReviews,
+  InvestmentMarkReviewedResult,
+  InvestmentPostponeResult,
+  InvestmentReviews,
+  InvestmentReviewSettingsResult,
+  InvestmentReviewsSummary,
+} from "@domain/entities/investment/ReviewEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 108: the id of the suggestion; any other field overrides what the provider announced (the edit path).
@@ -215,6 +223,12 @@ export interface GetInvestmentAllocationParams {
   ownerId: string;
 }
 
+// Spec 141: `today` is the client's local date (the API falls back to the São Paulo date).
+export interface GetInvestmentAssetReviewsParams {
+  assetId: string;
+  cursor?: string;
+}
+
 // The app filters All / Personal / Family on the client, so the API call has no owner filter.
 export interface GetInvestmentAssetsParams {
   status: InvestmentAssetStatus;
@@ -258,11 +272,19 @@ export interface GetInvestmentMarketIndexHistoryParams {
   index: InvestmentMarketIndex;
   to: string;
 }
-
 export interface GetInvestmentPriceHistoryParams {
   id: string;
   range: InvestmentPriceRange;
 }
+export interface GetInvestmentReviewsParams {
+  ownerId: string;
+  today?: string;
+}
+export interface GetInvestmentReviewsSummaryParams {
+  ownerId?: string;
+  today?: string;
+}
+
 export interface GetInvestmentsDashboardParams {
   // `YYYY-MM-DD`, inclusive; `from <= to <= today`, at most 10 years.
   from: string;
@@ -271,11 +293,13 @@ export interface GetInvestmentsDashboardParams {
   // The client's local calendar date.
   today: string;
 }
+
 export interface GetInvestmentsHomeSummaryParams {
   ownerIds: string[];
   // The client's local calendar date, `YYYY-MM-DD`.
   today: string;
 }
+
 export interface InvestmentFeeParams {
   // Cents.
   amount: number;
@@ -352,6 +376,9 @@ export type InvestmentRepository = {
     params: GetInvestmentAllocationParams,
   ): Promise<InvestmentAllocation>;
   getAsset(id: string): Promise<InvestmentAssetDetail>;
+  getAssetReviews(
+    params: GetInvestmentAssetReviewsParams,
+  ): Promise<InvestmentAssetReviews>;
   getAssets(params: GetInvestmentAssetsParams): Promise<InvestmentAsset[]>;
   getConversion(id: string): Promise<InvestmentConversion>;
   getDashboard(
@@ -392,6 +419,16 @@ export type InvestmentRepository = {
   getPriceHistory(
     params: GetInvestmentPriceHistoryParams,
   ): Promise<InvestmentPriceHistory>;
+  getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
+  getReviewsSummary(
+    params: GetInvestmentReviewsSummaryParams,
+  ): Promise<InvestmentReviewsSummary>;
+  markReviewed(
+    params: MarkInvestmentReviewedParams,
+  ): Promise<InvestmentMarkReviewedResult>;
+  postponeReview(
+    params: PostponeInvestmentReviewParams,
+  ): Promise<InvestmentPostponeResult>;
   previewFixedIncomeRedemption(
     params: PreviewFixedIncomeRedemptionParams,
   ): Promise<InvestmentFixedIncomeRedemptionPreview>;
@@ -416,6 +453,9 @@ export type InvestmentRepository = {
   setContributionSettings(
     params: SetInvestmentContributionSettingsParams,
   ): Promise<InvestmentContributionSettings>;
+  setReviewSettings(
+    params: SetInvestmentReviewSettingsParams,
+  ): Promise<InvestmentReviewSettingsResult>;
   simulateContribution(
     params: SimulateInvestmentContributionParams,
   ): Promise<InvestmentContribution>;
@@ -423,6 +463,7 @@ export type InvestmentRepository = {
     params: SimulateFixedIncomeParams,
   ): Promise<InvestmentFixedIncomeSimulation>;
   testDataSource(provider: string): Promise<InvestmentDataSourceTest>;
+  undoPostponeReview(assetId: string): Promise<{ nextReviewOn: string }>;
   updateAsset(params: UpdateInvestmentAssetParams): Promise<InvestmentAsset>;
   updateConversion(
     params: UpdateInvestmentConversionParams,
@@ -447,6 +488,18 @@ export type InvestmentRepository = {
     params: UpsertInvestmentValuationParams,
   ): Promise<InvestmentValuationResult>;
 };
+
+export interface MarkInvestmentReviewedParams {
+  assetId: string;
+  note?: null | string;
+  score?: null | number;
+  today?: string;
+}
+
+export interface PostponeInvestmentReviewParams {
+  assetId: string;
+  today?: string;
+}
 
 export interface PreviewFixedIncomeRedemptionParams {
   assetId: string;
@@ -482,6 +535,13 @@ export interface SetInvestmentContributionSettingsParams {
   maxAssets: number;
   minBlockCents: number;
   ownerId: string;
+}
+
+export interface SetInvestmentReviewSettingsParams {
+  enabled: boolean;
+  ownerId: string;
+  today?: string;
+  windowMonths: number;
 }
 
 export interface SimulateFixedIncomeParams {

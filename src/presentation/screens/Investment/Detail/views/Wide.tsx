@@ -62,6 +62,7 @@ import {
   QuotePanel,
   RefreshButton,
 } from "../components/QuoteSection";
+import ReviewsSection from "../components/ReviewsSection";
 import { InvestmentDetailVM } from "../hooks";
 import { isConversionOperation } from "../models/conversionModel";
 import useStyles from "../styles";
@@ -706,6 +707,7 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentDetailVM>) {
           </>
         )}
         <IncomeSection accountNames={vm.accountNames} asset={asset} />
+        <ReviewsSection asset={asset} />
       </View>
       <BottomSheet
         closeLabel={t("common.actions.close")}

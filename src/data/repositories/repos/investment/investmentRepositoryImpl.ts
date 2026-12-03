@@ -59,6 +59,8 @@ function investmentRepositoryImpl(
     deleteValuation: async (id) => investmentDatasource.deleteValuation(id),
     getAllocation: async (params) => investmentDatasource.getAllocation(params),
     getAsset: async (id) => investmentDatasource.getAsset(id),
+    getAssetReviews: async (params) =>
+      investmentDatasource.getAssetReviews(params),
     getAssets: async (params) => investmentDatasource.getAssets(params),
     getConversion: async (id) => investmentDatasource.getConversion(id),
     getDashboard: async (params) => investmentDatasource.getDashboard(params),
@@ -88,6 +90,12 @@ function investmentRepositoryImpl(
       investmentDatasource.getOperationLink(transactionId),
     getPriceHistory: async (params) =>
       investmentDatasource.getPriceHistory(params),
+    getReviews: async (params) => investmentDatasource.getReviews(params),
+    getReviewsSummary: async (params) =>
+      investmentDatasource.getReviewsSummary(params),
+    markReviewed: async (params) => investmentDatasource.markReviewed(params),
+    postponeReview: async (params) =>
+      investmentDatasource.postponeReview(params),
     previewFixedIncomeRedemption: async (params) =>
       investmentDatasource.previewFixedIncomeRedemption(params),
     previewIncomeSeries: async (params) =>
@@ -106,12 +114,16 @@ function investmentRepositoryImpl(
       investmentDatasource.setAllocationTargets(params),
     setContributionSettings: async (params) =>
       investmentDatasource.setContributionSettings(params),
+    setReviewSettings: async (params) =>
+      investmentDatasource.setReviewSettings(params),
     simulateContribution: async (params) =>
       investmentDatasource.simulateContribution(params),
     simulateFixedIncome: async (params) =>
       investmentDatasource.simulateFixedIncome(params),
     testDataSource: async (provider) =>
       investmentDatasource.testDataSource(provider),
+    undoPostponeReview: async (assetId) =>
+      investmentDatasource.undoPostponeReview(assetId),
     updateAsset: async (params) => investmentDatasource.updateAsset(params),
     updateConversion: async (params) =>
       withFinanceCaches(investmentDatasource.updateConversion(params)),

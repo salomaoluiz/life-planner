@@ -179,6 +179,33 @@
   "investment.overview.render.mount": {
     "maxCommits": 4
   },
+  "investment.review-settings.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "investment_review_settings"
+  },
+  "investment.review-settings.render.mount": {
+    "maxCommits": 5
+  },
+  "investment.review.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "investment_review"
+  },
+  "investment.review.render.mount": {
+    "maxCommits": 5
+  },
+  "investment.reviews.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/investments/reviews.tsx"
+  },
+  "investment.reviews.render.mount": {
+    "maxCommits": 4
+  },
   "investment.settings.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,

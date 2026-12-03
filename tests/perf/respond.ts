@@ -2,8 +2,11 @@ import { accountRow, largeAccountRows, overview } from "./fixtures/finance";
 import {
   investmentAllocation,
   investmentAsset,
+  investmentAssetReviews,
   investmentContribution,
   investmentDetail,
+  investmentReviews,
+  investmentReviewsSummary,
   investmentsDashboard,
   investmentsSummary,
   marketIndexes,
@@ -35,6 +38,16 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/investments/market-indexes")) {
     return marketIndexes;
+  }
+  // Spec 141: the reviews of one owner, their summary and the history of one asset.
+  if (path.startsWith("/v1/investments/reviews/summary")) {
+    return investmentReviewsSummary;
+  }
+  if (path.startsWith("/v1/investments/reviews")) {
+    return investmentReviews;
+  }
+  if (/^\/v1\/investments\/assets\/[^/]+\/reviews/.test(path)) {
+    return investmentAssetReviews;
   }
   // Spec 139: the allocation of one owner and the simulation.
   if (path.startsWith("/v1/investments/allocation/simulate")) {

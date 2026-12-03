@@ -7,6 +7,7 @@ type NotificationModule = "FINANCE" | "INVESTMENT" | "STOCK";
 type NotificationType =
   | "FINANCE_BILL_DUE"
   | "FINANCE_INVOICE_DUE"
+  | "INVESTMENT_REVIEW_DUE"
   | "MARKET_DATA_SOURCE"
   | "STOCK_EXPIRING"
   | "STOCK_OPENED_EXPIRING";
@@ -18,6 +19,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "FINANCE_BILL_DUE",
   "FINANCE_INVOICE_DUE",
   "MARKET_DATA_SOURCE",
+  "INVESTMENT_REVIEW_DUE",
 ];
 
 interface NotificationDeviceEntity {

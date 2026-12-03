@@ -81,6 +81,11 @@ export {
   DonutChartProps,
   DonutSlice,
 } from "./DonutChart";
+export {
+  default as DotTimeline,
+  DotTimelineDot,
+  DotTimelineProps,
+} from "./DotTimeline";
 export { default as EmptyState, EmptyStateProps } from "./EmptyState";
 export { default as ErrorState, ErrorStateProps } from "./ErrorState";
 export { default as Fab, FabProps } from "./Fab";
