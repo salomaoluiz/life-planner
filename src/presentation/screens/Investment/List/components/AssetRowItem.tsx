@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { Badge, Text, Tooltip, useDensity } from "@components";
+import { Badge, Text, Tooltip, Touchable, useDensity } from "@components";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { InvestmentAssetClass } from "@domain/entities/investment/enums";
@@ -154,9 +154,10 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
 
     return (
       <BlockSide divider>
-        <Pressable
+        <Touchable
           accessibilityLabel={a11yLabel}
           accessibilityRole="button"
+          minTouchTarget={false}
           onPress={() => onPress(asset.id)}
           style={{
             gap: spacing.xxs,
@@ -189,7 +190,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
             tone="secondary"
             value={detail.filter(Boolean).join(" · ")}
           />
-        </Pressable>
+        </Touchable>
       </BlockSide>
     );
   }
@@ -207,9 +208,10 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
 
   return (
     <BlockSide divider>
-      <Pressable
+      <Touchable
         accessibilityLabel={a11yLabel}
         accessibilityRole="button"
+        minTouchTarget={false}
         onPress={() => onPress(asset.id)}
         style={{
           alignItems: "center",
@@ -267,7 +269,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
             value={resultAmount ?? ""}
           />
         </View>
-      </Pressable>
+      </Touchable>
     </BlockSide>
   );
 }
