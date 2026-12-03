@@ -350,7 +350,6 @@ const investmentTestIds = {
       row: "investment.suggestions.event.row",
       section: "investment.suggestions.event.section",
     },
-    pastHint: "investment.suggestions.past-hint",
     reject: "investment.suggestions.reject",
     row: "investment.suggestions.row",
     screen: "investment.suggestions.screen",

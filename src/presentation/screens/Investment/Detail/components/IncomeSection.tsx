@@ -191,7 +191,6 @@ function IncomeSection({ accountNames, asset }: Props) {
                 actions={vm.suggestionActions}
                 key={suggestion.id}
                 suggestion={suggestion}
-                today={vm.today}
               />
             ))}
             {vm.suggestionActions.failure ? (
