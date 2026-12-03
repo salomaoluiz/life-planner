@@ -12,6 +12,7 @@ import {
 } from "@data/models/stock/PurchaseModels";
 import { StockDatasource } from "@data/repositories/repos/stock/stockDatasource";
 import { api } from "@infrastructure/api";
+import { getDeviceId } from "@infrastructure/deviceId";
 
 import handleStockApiError from "./stockApiError";
 
@@ -34,6 +35,7 @@ export const purchaseApiDatasource: Pick<
   StockDatasource,
   | "addPurchaseRowByCode"
   | "changePurchaseStatus"
+  | "clearClosingDraft"
   | "closePurchase"
   | "closingLock"
   | "createMarket"
@@ -46,6 +48,7 @@ export const purchaseApiDatasource: Pick<
   | "getPendingPurchases"
   | "getPurchase"
   | "mergePurchase"
+  | "saveClosingDraft"
   | "startPurchase"
   | "updateClosedPurchase"
   | "upsertPurchaseRow"
@@ -84,6 +87,17 @@ export const purchaseApiDatasource: Pick<
     }
   },
 
+  async clearClosingDraft(id) {
+    try {
+      await api.delete(`/v1/stock/purchases/${id_(id)}/closing/draft`);
+    } catch (error) {
+      return handleStockApiError(error, {
+        datasource: "StockDatasource - clearClosingDraft",
+        id,
+      });
+    }
+  },
+
   async closePurchase({ clientId, id, ...body }) {
     try {
       return parseClosedPurchase(
@@ -101,12 +115,23 @@ export const purchaseApiDatasource: Pick<
     }
   },
 
-  async closingLock({ id, release }) {
+  async closingLock({ id, release, takeOver }) {
     try {
+      // Spec 138 FR 8: the install id lets the same user's other device see that the lock moved.
+      const headers = { "X-Device-Id": getDeviceId() };
+
       if (release) {
-        await api.delete(`/v1/stock/purchases/${id_(id)}/closing`);
+        await api.delete(
+          `/v1/stock/purchases/${id_(id)}/closing`,
+          undefined,
+          headers,
+        );
       } else {
-        await api.post(`/v1/stock/purchases/${id_(id)}/closing`);
+        await api.post(
+          `/v1/stock/purchases/${id_(id)}/closing`,
+          takeOver ? { takeOver: true } : undefined,
+          headers,
+        );
       }
     } catch (error) {
       return handleStockApiError(error, {
@@ -274,6 +299,17 @@ export const purchaseApiDatasource: Pick<
     } catch (error) {
       return handleStockApiError(error, {
         datasource: "StockDatasource - mergePurchase",
+        id,
+      });
+    }
+  },
+
+  async saveClosingDraft({ draft, id }) {
+    try {
+      await api.put(`/v1/stock/purchases/${id_(id)}/closing/draft`, draft);
+    } catch (error) {
+      return handleStockApiError(error, {
+        datasource: "StockDatasource - saveClosingDraft",
         id,
       });
     }

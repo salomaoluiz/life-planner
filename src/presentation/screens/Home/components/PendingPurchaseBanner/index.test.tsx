@@ -9,6 +9,11 @@ import homeTestIds from "@screens/Home/testIds";
 
 import PendingPurchaseBanner from "./";
 
+jest.mock("@screens/Stock/hooks/useCurrentUserId", () => ({
+  __esModule: true,
+  default: () => "u1",
+}));
+
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@presentation/i18n", () => ({

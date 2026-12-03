@@ -17,6 +17,7 @@ const stockListDetailTestIds = {
   mergedNotice: "stock.list-detail.merged-notice",
   notFound: "stock.list-detail.not-found",
   purchase: "stock.list-detail.purchase",
+  purchaseClosing: "stock.list-detail.purchase-closing",
   readOnlyBanner: "stock.list-detail.readonly-banner",
   remove: "stock.list-detail.remove",
   row: "stock.list-detail.row",

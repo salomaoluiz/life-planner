@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.4.0] - 2026-12-02
+
+### Added
+
+- A purchase closing can be resumed: leaving the closing wizard no longer blocks the purchase, and "Continue closing" reopens it at the saved step with the receipt total and prices already filled (spec 138).
+- The closing continues on another device: the first one turns read-only with "Continue here" (spec 138).
+- Another family member can take over a closing in progress after a confirmation; the purchase, the list and the Home show who is closing and at which step (spec 138).
+- The closing wizard says when the cart changed since the last step and offers "Start the closing over" (spec 138).
+
 ## [5.3.0] - 2026-12-02
 
 ### Added

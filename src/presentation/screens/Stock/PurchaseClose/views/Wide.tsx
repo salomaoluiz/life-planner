@@ -8,6 +8,7 @@ import {
   Card,
   CategoryTreeField,
   ChipGroup,
+  ConfirmDialog,
   RadioGroup,
   Screen,
   StatusBanner,
@@ -329,39 +330,122 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
           }))}
           testID={testIds.step}
         />
-        {vm.lockedBy ? (
+        {vm.lost ? (
           <StatusBanner
-            message={t("stock.purchase.closingBy")}
+            actionLabel={t(
+              vm.lost.kind === "OTHER_USER"
+                ? "stock.close.takeBack"
+                : "stock.close.continueHere",
+            )}
+            message={
+              vm.lost.kind === "OTHER_USER"
+                ? t("stock.close.movedOther", { name: vm.lost.name })
+                : t("stock.close.movedSameUser")
+            }
+            onAction={
+              vm.lost.kind === "OTHER_USER"
+                ? vm.onTakeBackAsk
+                : () => void vm.onRetake(false)
+            }
             testID={testIds.locked}
           />
         ) : null}
-        {renderStep()}
+        {vm.draftNotice && vm.draftNotice.added + vm.draftNotice.removed > 0 ? (
+          <StatusBanner
+            message={t("stock.close.draftChanges", {
+              added: vm.draftNotice.added,
+              count: vm.draftNotice.added + vm.draftNotice.removed,
+              removed: vm.draftNotice.removed,
+            })}
+            testID={testIds.draftNotice}
+            tone="info"
+          />
+        ) : null}
+        <View
+          pointerEvents={vm.readOnly ? "none" : "auto"}
+          style={vm.readOnly ? styles.readOnly : undefined}
+        >
+          {renderStep()}
+        </View>
         {vm.errorKey ? (
           <StatusBanner message={t(vm.errorKey)} testID={testIds.error} />
         ) : null}
         <View style={styles.actions}>
           <Button.Secondary
             label={t("stock.close.back")}
-            onPress={vm.onBackStep}
-            testID={testIds.back}
+            onPress={vm.readOnly ? vm.onToPurchase : vm.onBackStep}
+            testID={vm.readOnly ? testIds.toPurchase : testIds.back}
           />
+          {vm.stepIndex === 0 && !vm.readOnly ? (
+            <Button.Ghost
+              label={t("stock.close.restart")}
+              onPress={vm.onRestartAsk}
+              testID={testIds.restart}
+            />
+          ) : null}
           {last ? (
             <Button.Primary
-              disabled={vm.saving || vm.lockedBy || !vm.source}
+              disabled={vm.saving || vm.readOnly || !vm.source}
               label={t("stock.close.finish")}
               onPress={vm.onFinish}
               testID={testIds.finish}
             />
           ) : (
             <Button.Primary
-              disabled={vm.step === "prices" && vm.unitConflicts.length > 0}
+              disabled={
+                vm.readOnly ||
+                (vm.step === "prices" && vm.unitConflicts.length > 0)
+              }
               label={t("stock.close.continue")}
               onPress={vm.onContinue}
               testID={testIds.continue}
             />
           )}
         </View>
+        {vm.draftStatus !== "IDLE" ? (
+          <View style={styles.actions} testID={testIds.draftStatus}>
+            <Text.Caption
+              value={t(
+                vm.draftStatus === "ERROR"
+                  ? "stock.close.notSaved"
+                  : "stock.close.saved",
+              )}
+            />
+            {vm.draftStatus === "ERROR" ? (
+              <Button.Ghost
+                label={t("stock.close.notSaved")}
+                onPress={vm.onRetrySave}
+                testID={testIds.retrySave}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </View>
+      <ConfirmDialog
+        cancelLabel={t("common.actions.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("stock.close.restart")}
+        message={t("stock.close.restartMessage")}
+        onCancel={vm.onRestartCancel}
+        onConfirm={vm.onRestart}
+        testID={testIds.restartConfirm}
+        title={t("stock.close.restart")}
+        visible={vm.confirmRestart}
+      />
+      <ConfirmDialog
+        cancelLabel={t("common.actions.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("stock.close.takeBack")}
+        message={t("stock.close.takeOverBody", {
+          count: vm.steps.length,
+          step: vm.stepIndex + 1,
+        })}
+        onCancel={vm.onTakeBackCancel}
+        onConfirm={async () => vm.onRetake(true)}
+        testID={testIds.takeBackConfirm}
+        title={t("stock.close.takeBack")}
+        visible={vm.confirmTakeBack}
+      />
     </Screen>
   );
 }

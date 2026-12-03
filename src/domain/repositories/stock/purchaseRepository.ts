@@ -1,6 +1,7 @@
 import {
   ClosedPurchaseEntity,
   ClosePreviewEntity,
+  ClosingDraftEntity,
   ItemPricePointEntity,
   ListPurchasesEntity,
   MarketEntity,
@@ -63,8 +64,14 @@ export interface PurchaseRepository {
     clientId?: string;
     id: string;
   }): Promise<PurchaseEntity>;
+  clearClosingDraft(id: string): Promise<void>;
   closePurchase(params: ClosePurchaseParams): Promise<ClosedPurchaseEntity>;
-  closingLock(params: { id: string; release?: boolean }): Promise<void>;
+  // Spec 138 FR 1-6: takes or renews the lock (`takeOver` takes another member's valid one) or releases it.
+  closingLock(params: {
+    id: string;
+    release?: boolean;
+    takeOver?: boolean;
+  }): Promise<void>;
   createMarket(params: CreateMarketParams): Promise<MarketEntity>;
   deleteClosedPurchase(
     id: string,
@@ -95,6 +102,10 @@ export interface PurchaseRepository {
     id: string;
     targetId: string;
   }): Promise<PurchaseEntity>;
+  saveClosingDraft(params: {
+    draft: ClosingDraftEntity;
+    id: string;
+  }): Promise<void>;
   startPurchase(params: {
     id: string;
     listId: string;

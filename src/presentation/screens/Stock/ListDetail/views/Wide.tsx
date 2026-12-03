@@ -26,6 +26,7 @@ import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
+import ClosingNotice from "@screens/Stock/components/ClosingNotice";
 import QuantityField from "@screens/Stock/components/QuantityField";
 import SectionHeader from "@screens/Stock/Layout/components/SectionHeader";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
@@ -397,6 +398,13 @@ function Wide({ vm }: AdaptiveViewProps<StockListDetailVM>) {
           ) : null}
           {vm.openPurchases.map((entry) => (
             <Card key={entry.id}>
+              <ClosingNotice
+                closing={entry.closing}
+                closingDraft={entry.closingDraft}
+                purchaseId={entry.id}
+                rowCount={entry.cartCount}
+                testID={`${stockListDetailTestIds.purchaseClosing}-${entry.id}`}
+              />
               <Button.Ghost
                 label={`${
                   entry.status === "ENDED"

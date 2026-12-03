@@ -7,6 +7,11 @@ import Home from "./";
 import { useHomeViewModel } from "./hooks";
 import homeTestIds from "./testIds";
 
+jest.mock("@screens/Stock/hooks/useCurrentUserId", () => ({
+  __esModule: true,
+  default: () => "u1",
+}));
+
 jest.mock("./hooks");
 jest.mock("./components/PendingPurchaseBanner", () => ({
   __esModule: true,

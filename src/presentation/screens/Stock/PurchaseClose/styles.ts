@@ -15,6 +15,7 @@ function useStyles() {
         justifyContent: "flex-end",
       },
       column: { gap: theme.sizes.spacing.md },
+      readOnly: { opacity: 0.6 },
       row: {
         gap: theme.sizes.spacing.sm,
         paddingVertical: theme.sizes.spacing.sm,

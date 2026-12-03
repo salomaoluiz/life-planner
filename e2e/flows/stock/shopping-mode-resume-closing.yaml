@@ -1,0 +1,112 @@
+url: ${E2E_WEB_URL}
+name: stock/shopping-mode-resume-closing
+tags:
+  - stock
+  - spec-138
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 138: the closing wizard saves a draft; leaving it does not leave the purchase stuck: the purchase shows
+# "Continuar fechamento" and the wizard opens again (the read-only and take-over states are covered by unit tests).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Retomar
+      KEY: ITEM_NAME
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      DESCRIPTION: ${output.ITEM_NAME}
+      QUANTITY: "2"
+      MIN_QUANTITY: "3"
+      IDEAL_QUANTITY: "8"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- tapOn:
+    id: "navigation-rail-stock-lists"
+- extendedWaitUntil:
+    visible:
+      id: "stock.lists.card-default"
+    timeout: 20000
+- tapOn:
+    id: "stock.lists.card-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.list-detail.go-shopping"
+    timeout: 20000
+- tapOn:
+    id: "stock.list-detail.go-shopping"
+- extendedWaitUntil:
+    visible:
+      id: "stock.start-purchase.new-market-name"
+    timeout: 20000
+- tapOn:
+    id: "stock.start-purchase.new-market-name"
+- inputText: "Mercado E2E"
+- tapOn:
+    id: "stock.start-purchase.submit"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.screen"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase.tick-[0-9a-f-]{36}"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.sheet-save"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase.sheet-save"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.cart-row-[0-9a-f-]{36}"
+    timeout: 20000
+# No draft yet: the button still says "Fechar compra" and there is no closing banner.
+- assertNotVisible:
+    id: "stock.purchase.closing"
+- tapOn:
+    id: "stock.purchase.close"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase-close.receipt-total"
+    timeout: 20000
+- tapOn:
+    id: "stock.purchase-close.receipt-total"
+- inputText: "1000"
+- tapOn:
+    id: "stock.purchase-close.continue"
+- scrollUntilVisible:
+    element:
+      id: "stock.purchase-close.draft-status"
+    timeout: 20000
+# Leave the wizard (back to step 1, then out): the lock is released and the draft stays.
+- tapOn:
+    id: "stock.purchase-close.back"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase-close.receipt-total"
+    timeout: 10000
+- tapOn:
+    id: "stock.purchase-close.back"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase.closing"
+    timeout: 20000
+# Continuar fechamento opens the wizard again, with the closing not locked by this very user.
+- tapOn:
+    id: "stock.purchase.close"
+- extendedWaitUntil:
+    visible:
+      id: "stock.purchase-close.receipt-total"
+    timeout: 20000
+- assertNotVisible:
+    id: "stock.purchase-close.locked"

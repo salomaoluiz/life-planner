@@ -1,6 +1,9 @@
 import {
   ClosedPurchaseEntity,
   ClosePreviewEntity,
+  ClosingDraftEntity,
+  ClosingDraftSummaryEntity,
+  ClosingInfoEntity,
   ItemPricePointEntity,
   ListPurchasesEntity,
   MarketEntity,
@@ -28,7 +31,16 @@ export function parseClosedPurchase(data: Json): ClosedPurchaseEntity {
 }
 
 export function parseClosePreview(data: Json): ClosePreviewEntity {
+  const changes = data.draftChanges as Json | undefined;
+
   return {
+    draft: optional<ClosingDraftEntity>(data.draft),
+    draftChanges: {
+      added: Number(changes?.added ?? 0),
+      removed: Number(changes?.removed ?? 0),
+    },
+    draftUpdatedAt: optional(data.draftUpdatedAt),
+    draftUpdatedBy: optional(data.draftUpdatedBy),
     expirations: (data.expirations as ClosePreviewEntity["expirations"]) ?? [],
     financeError: optional(data.financeError),
     financeParts: data.financeParts
@@ -86,6 +98,8 @@ export function parsePendingPurchases(data: Json): PendingPurchaseEntity[] {
   return ((data.items as Json[]) ?? []).map((item) => ({
     cartTotalCents: item.cartTotalCents as number,
     checkedCount: item.checkedCount as number,
+    closing: parseClosing(item.closing),
+    closingDraft: parseClosingDraft(item.closingDraft),
     id: item.id as string,
     lastActivityAt: item.lastActivityAt as string,
     listId: item.listId as string,
@@ -96,13 +110,10 @@ export function parsePendingPurchases(data: Json): PendingPurchaseEntity[] {
 }
 
 export function parsePurchase(data: Json): PurchaseEntity {
-  const closing = data.closing as Json | null | undefined;
-
   return {
     accountId: optional(data.accountId),
-    closing: closing
-      ? { at: closing.at as string, by: closing.by as string }
-      : undefined,
+    closing: parseClosing(data.closing),
+    closingDraft: parseClosingDraft(data.closingDraft),
     creditCardId: optional(data.creditCardId),
     currency: data.currency as string,
     id: data.id as string,
@@ -188,4 +199,23 @@ export function parsePurchaseView(data: Json): PurchaseViewEntity {
 // The API shape (camelCase, money in minor units, nulls for absent values) mapped to the domain entities (spec 120 §7).
 function optional<T>(value: unknown): T | undefined {
   return value === null || value === undefined ? undefined : (value as T);
+}
+
+// Spec 138 FR 4: `closing` is `{ at, by: { id, name }, expiresAt }` while the lock is valid, null otherwise.
+function parseClosing(value: unknown): ClosingInfoEntity | undefined {
+  const closing = value as Json | null | undefined;
+
+  return closing
+    ? {
+        at: closing.at as string,
+        by: closing.by as ClosingInfoEntity["by"],
+        expiresAt: closing.expiresAt as string,
+      }
+    : undefined;
+}
+
+function parseClosingDraft(
+  value: unknown,
+): ClosingDraftSummaryEntity | undefined {
+  return optional<ClosingDraftSummaryEntity>(value);
 }

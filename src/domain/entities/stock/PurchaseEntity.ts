@@ -20,7 +20,13 @@ export interface ClosedPurchaseEntity {
   stock: { lots: number; newItems: number };
   transactionId?: string;
 }
+
 export interface ClosePreviewEntity {
+  // Spec 138 FR 12/16: the saved draft reconciled with the cart and what changed in the cart since it was saved.
+  draft?: ClosingDraftEntity;
+  draftChanges: { added: number; removed: number };
+  draftUpdatedAt?: string;
+  draftUpdatedBy?: { id: string; name: string };
   expirations: Array<{ rowId: string; suggestedDate: string }>;
   financeError?: string;
   financeParts?: Array<{
@@ -39,6 +45,44 @@ export interface ClosePreviewEntity {
   // Spec 137 FR 10: rows in another unit than their item while the item got stock.
   unitConflicts: PurchaseUnitConflictEntity[];
   unknownWeight: string[];
+}
+
+// Spec 138 FR 10: what the closing wizard typed, saved on the server so any device resumes it.
+export interface ClosingDraftEntity {
+  defaultFinanceCategoryId?: string;
+  payment?: { accountId?: string; creditCardId?: string; date?: string };
+  receiptTotalCents?: number;
+  rows?: Record<string, ClosingDraftRowEntity>;
+  step: ClosingDraftStep;
+  version: 1;
+}
+
+// Spec 138 FR 12: the lock summary of the header (only while the lock is valid).
+export interface ClosingDraftRowEntity {
+  acceptedSuggestion?: boolean;
+  brandId?: string;
+  itemId?: string;
+  unitPriceCents?: number;
+  unknownPrice?: boolean;
+  weight?: string;
+}
+
+export type ClosingDraftStep =
+  | "EXPIRATIONS"
+  | "NEW_ITEMS"
+  | "PAYMENT"
+  | "PRICES";
+
+export interface ClosingDraftSummaryEntity {
+  step: ClosingDraftStep;
+  stepCount: number;
+  stepIndex: number;
+  updatedAt: string;
+}
+export interface ClosingInfoEntity {
+  at: string;
+  by: { id: string; name: string };
+  expiresAt: string;
 }
 
 export interface ItemPricePointEntity {
@@ -65,6 +109,9 @@ export interface MarketEntity {
 export interface PendingPurchaseEntity {
   cartTotalCents: number;
   checkedCount: number;
+  // Spec 138 FR 17: the closing state shown on the Home banner.
+  closing?: ClosingInfoEntity;
+  closingDraft?: ClosingDraftSummaryEntity;
   id: string;
   lastActivityAt: string;
   listId: string;
@@ -75,7 +122,8 @@ export interface PendingPurchaseEntity {
 
 export interface PurchaseEntity {
   accountId?: string;
-  closing?: { at: string; by: string };
+  closing?: ClosingInfoEntity;
+  closingDraft?: ClosingDraftSummaryEntity;
   creditCardId?: string;
   currency: string;
   id: string;

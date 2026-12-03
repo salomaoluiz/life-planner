@@ -4,6 +4,7 @@ import Repositories from "@domain/repositories";
 
 import addPurchaseRowByCodeUseCase from "./addPurchaseRowByCodeUseCase";
 import changePurchaseStatusUseCase from "./changePurchaseStatusUseCase";
+import clearClosingDraftUseCase from "./clearClosingDraftUseCase";
 import closePurchaseUseCase from "./closePurchaseUseCase";
 import closingLockUseCase from "./closingLockUseCase";
 import createMarketUseCase from "./createMarketUseCase";
@@ -16,6 +17,7 @@ import getMarketsUseCase from "./getMarketsUseCase";
 import getPendingPurchasesUseCase from "./getPendingPurchasesUseCase";
 import getPurchaseUseCase from "./getPurchaseUseCase";
 import mergePurchaseUseCase from "./mergePurchaseUseCase";
+import saveClosingDraftUseCase from "./saveClosingDraftUseCase";
 import startPurchaseUseCase from "./startPurchaseUseCase";
 import updateClosedPurchaseUseCase from "./updateClosedPurchaseUseCase";
 import upsertPurchaseRowUseCase from "./upsertPurchaseRowUseCase";
@@ -41,11 +43,21 @@ const cases: Case[] = [
     params: { action: "END", id: "p" },
   },
   {
+    factory: clearClosingDraftUseCase,
+    method: "clearClosingDraft",
+    params: "p",
+  },
+  {
     factory: closePurchaseUseCase,
     method: "closePurchase",
     params: { date: "2026-11-18", id: "p", receiptTotalCents: 100, rows: [] },
   },
   { factory: closingLockUseCase, method: "closingLock", params: { id: "p" } },
+  {
+    factory: saveClosingDraftUseCase,
+    method: "saveClosingDraft",
+    params: { draft: { step: "PRICES", version: 1 }, id: "p" },
+  },
   {
     factory: createMarketUseCase,
     method: "createMarket",

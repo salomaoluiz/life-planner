@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import StockDTO from "@application/dto/stock/StockDTO";
 import { useCases } from "@application/useCases";
@@ -24,13 +24,18 @@ import { todayIso } from "@screens/Stock/modals/StartPurchaseModal/hooks/useStar
 import { parseExpiration } from "@screens/Stock/Purchase/hooks/usePurchaseViewModel";
 import { compareCartRows } from "@screens/Stock/Purchase/models/PurchaseUIModel";
 
+import { lockConflictOf, lostLockOf } from "../models/ClosingLock";
 import {
+  applyDraft,
   breakdownOf,
   CloseStep,
   parseWeight,
   RowEdit,
+  toDraft,
   visibleSteps,
 } from "../models/ClosingModel";
+import useClosingDraftSave from "./useClosingDraftSave";
+import useClosingLock from "./useClosingLock";
 
 export type PurchaseCloseVM = ReturnType<typeof usePurchaseCloseViewModel>;
 
@@ -82,8 +87,13 @@ function usePurchaseCloseViewModel() {
     string | undefined
   >();
   const [errorKey, setErrorKey] = useState<ErrorKey | undefined>();
-  const [lockedBy, setLockedBy] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Spec 138: the wizard state is restored from the saved draft once, after the lock is taken and the preview is fresh.
+  const [hydrated, setHydrated] = useState(false);
+  const [restoreTick, setRestoreTick] = useState(0);
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const [confirmTakeBack, setConfirmTakeBack] = useState(false);
+  const restoring = useRef(true);
   // Spec 133 FR 18: the item rows the API refused for lack of a brand, and the brand picked for each.
   const [brandRows, setBrandRows] = useState<string[]>([]);
   const [brandChoices, setBrandChoices] = useState<Record<string, string>>({});
@@ -94,10 +104,12 @@ function usePurchaseCloseViewModel() {
     fetch: async () => useCases.getPurchaseUseCase.execute({ id }),
   });
   const purchase = view.data?.purchase;
+  // staleTime 0: a cached preview can hold an older draft; the draft is read fresh every time the wizard opens.
   const preview = useQuery({
     cacheKey: [useCases.getClosePreviewUseCase.uniqueName, id ?? ""],
     enabled: !!id,
     fetch: async () => useCases.getClosePreviewUseCase.execute({ id }),
+    staleTime: 0,
   });
   const list = useQuery({
     cacheKey: [
@@ -164,23 +176,15 @@ function usePurchaseCloseViewModel() {
     fetch: async () => useCases.getFinancialCategoriesUseCase.execute(ownerIds),
   });
 
-  // FR 30: one closer: the lock is taken on open and released on leave.
-  useEffect(() => {
-    if (!id) {
-      return undefined;
-    }
-
-    useCases.closingLockUseCase
-      .execute({ id })
-      .then(() => setLockedBy(false))
-      .catch(() => setLockedBy(true));
-
-    return () => {
-      useCases.closingLockUseCase
-        .execute({ id, release: true })
-        .catch(() => undefined);
-    };
-  }, [id]);
+  const userId = (owners.data ?? []).find((owner) => owner.type === "USER")?.id;
+  // Declared before the lock, so on leave the last draft is flushed before the lock is released.
+  const flushDraft = useRef<() => Promise<void>>();
+  const lock = useClosingLock({
+    beforeRelease: async () => flushDraft.current?.(),
+    id,
+    listId: purchase?.listId,
+    userId,
+  });
 
   const cartRows: PurchaseRowEntity[] = (view.data?.rows ?? [])
     .filter((row) => row.state === PurchaseRowStates.IN_CART)
@@ -201,6 +205,56 @@ function usePurchaseCloseViewModel() {
   });
   const step: CloseStep = steps[Math.min(stepIndex, steps.length - 1)];
   const breakdown = breakdownOf({ edits, receiptTotalCents, rows: cartRows });
+  const readOnly = lock.lost !== undefined;
+  const draftSave = useClosingDraftSave({
+    draft: toDraft({
+      accepted,
+      brandChoices,
+      dateText,
+      defaultCategoryId,
+      edits,
+      matches,
+      receiptTotalCents,
+      source,
+      step,
+    }),
+    enabled: hydrated && !readOnly && lock.ready,
+    id,
+    onLost: lock.markLost,
+    userId,
+  });
+
+  flushDraft.current = draftSave.flush;
+
+  useEffect(() => {
+    if (
+      !restoring.current ||
+      !lock.ready ||
+      preview.isFetching ||
+      !preview.data ||
+      !view.data
+    ) {
+      return;
+    }
+
+    restoring.current = false;
+
+    if (preview.data.draft) {
+      const restored = applyDraft(preview.data.draft, steps);
+
+      setAccepted(restored.accepted);
+      setBrandChoices(restored.brandChoices);
+      setDateText(restored.dateText);
+      setDefaultCategoryId(restored.defaultCategoryId);
+      setEdits(restored.edits);
+      setMatches(restored.matches);
+      setReceiptTotal(restored.receiptTotalCents);
+      setSource(restored.source);
+      setStepIndex(restored.stepIndex);
+    }
+
+    setHydrated(true);
+  }, [lock.ready, preview.isFetching, preview.data, view.data, restoreTick]);
   const currency = toCurrencyCode(purchase?.currency);
   const date = dateText || todayIso();
   const accountOptions = (accounts.data ?? []).filter(
@@ -279,6 +333,48 @@ function usePurchaseCloseViewModel() {
     await Promise.all([view.refetch(), preview.refetch()]);
   }
 
+  // FR 9: "Continuar aqui" / "Assumir de volta": takes the lock again and reloads the draft from the server.
+  async function onRetake(takeOver: boolean) {
+    setConfirmTakeBack(false);
+    restoring.current = false;
+    setHydrated(false);
+
+    if (!(await lock.take(takeOver))) {
+      return;
+    }
+
+    await preview.refetch();
+    restoring.current = true;
+    setRestoreTick((tick) => tick + 1);
+  }
+
+  // FR 15: "Recomeçar fechamento" deletes the draft and goes back to step 1 with the defaults.
+  async function onRestart() {
+    setConfirmRestart(false);
+    setErrorKey(undefined);
+    restoring.current = false;
+    setHydrated(false);
+
+    try {
+      await useCases.clearClosingDraftUseCase.execute(id);
+    } catch {
+      setErrorKey("stock.purchase.errorSave");
+    }
+
+    setAccepted({});
+    setBrandChoices({});
+    setDateText("");
+    setDefaultCategoryId(undefined);
+    setEdits({});
+    setMatches({});
+    setReceiptTotal(0);
+    setSource(undefined);
+    setStepIndex(0);
+    await preview.refetch();
+    restoring.current = true;
+    setRestoreTick((tick) => tick + 1);
+  }
+
   function onBackStep() {
     setErrorKey(undefined);
 
@@ -345,8 +441,10 @@ function usePurchaseCloseViewModel() {
         return;
       }
 
-      if (code === "PURCHASE_CLOSING") {
-        setLockedBy(true);
+      const conflict = lockConflictOf(failure);
+
+      if (conflict) {
+        lock.markLost(lostLockOf(conflict, userId));
       }
 
       // Spec 137 FR 12: stock entered while the closing was open; step 1 lists the rows to bring back.
@@ -387,9 +485,13 @@ function usePurchaseCloseViewModel() {
     brandRows,
     breakdown,
     cardOptions,
+    confirmRestart,
+    confirmTakeBack,
     currency,
     dateText: date,
     defaultCategoryId,
+    draftNotice: preview.data?.draftChanges,
+    draftStatus: draftSave.status,
     edits,
     errorKey,
     expenseCategories,
@@ -397,7 +499,7 @@ function usePurchaseCloseViewModel() {
     expirations,
     isLoading: view.isFetching && !view.data,
     languageTag: getLocale().languageTag,
-    lockedBy,
+    lost: lock.lost,
     marketId: purchase?.marketId,
     matches,
     missingPrices: missing,
@@ -417,13 +519,22 @@ function usePurchaseCloseViewModel() {
     onPriceChange: (rowId: string, priceCents: number) =>
       patchEdit(rowId, { priceCents, unknown: false }),
     onReceiptChange: setReceiptTotal,
+    onRestart,
+    onRestartAsk: () => setConfirmRestart(true),
+    onRestartCancel: () => setConfirmRestart(false),
+    onRetake,
+    onRetrySave: draftSave.retry,
     onSourceChange: setSource,
+    onTakeBackAsk: () => setConfirmTakeBack(true),
+    onTakeBackCancel: () => setConfirmTakeBack(false),
+    onToPurchase: () => router.replace(`/stock/purchases/${id}` as never),
     onUnknownToggle: (rowId: string) =>
       patchEdit(rowId, { unknown: !edits[rowId]?.unknown }),
     onUseUnit,
     onWeightChange: (rowId: string, weight: string) =>
       patchEdit(rowId, { weight }),
     previewParts: preview.data?.financeParts,
+    readOnly,
     receiptTotalCents,
     rows: cartRows,
     saving,

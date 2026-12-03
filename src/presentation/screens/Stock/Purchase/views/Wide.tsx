@@ -20,6 +20,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { PurchaseStatuses } from "@domain/entities/stock/PurchaseEntity";
 import { useTranslation } from "@presentation/i18n";
+import ClosingNotice from "@screens/Stock/components/ClosingNotice";
 import PurchaseRowSheetForm from "@screens/Stock/components/PurchaseRowSheetForm";
 import { sheetQuantityError } from "@screens/Stock/models/purchaseSheet";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
@@ -267,9 +268,12 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
               testID={purchaseTestIds.offline}
             />
           ) : null}
-          {vm.closingBy ? (
-            <StatusBanner
-              message={t("stock.purchase.closingBy")}
+          {purchase ? (
+            <ClosingNotice
+              closing={vm.closing}
+              closingDraft={vm.closingDraft}
+              purchaseId={purchase.purchase.id}
+              rowCount={vm.cartCount}
               testID={purchaseTestIds.closing}
             />
           ) : null}
@@ -329,8 +333,12 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseVM>) {
                 />
               ) : null}
               <Button.Secondary
-                disabled={vm.offlineCount > 0 || !!vm.closingBy}
-                label={t("stock.purchase.close")}
+                disabled={vm.offlineCount > 0 || vm.closingKind === "OTHER"}
+                label={t(
+                  vm.closingKind === "DRAFT" || vm.closingKind === "MINE"
+                    ? "stock.purchase.continueClosing"
+                    : "stock.purchase.close",
+                )}
                 onPress={vm.onClose}
                 testID={purchaseTestIds.close}
               />

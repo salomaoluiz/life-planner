@@ -91,6 +91,8 @@ function useStockListDetailViewModel() {
     .filter((item): item is PurchaseViewEntity => "purchase" in item)
     .map((view) => ({
       cartCount: view.cart.count,
+      closing: view.purchase.closing,
+      closingDraft: view.purchase.closingDraft,
       id: view.purchase.id,
       status: view.purchase.status,
     }));

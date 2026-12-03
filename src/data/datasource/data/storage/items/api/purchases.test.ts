@@ -3,6 +3,9 @@ import { api } from "@infrastructure/api";
 
 import { purchaseApiDatasource as datasource } from "./purchases";
 
+jest.mock("@infrastructure/deviceId", () => ({
+  getDeviceId: () => "device-a",
+}));
 jest.mock("@infrastructure/api", () => ({
   api: {
     delete: jest.fn(),
@@ -219,10 +222,20 @@ describe("writes", () => {
     await datasource.closingLock({ id: "p1" });
     expect(spies.post).toHaveBeenLastCalledWith(
       "/v1/stock/purchases/p1/closing",
+      undefined,
+      { "X-Device-Id": "device-a" },
+    );
+    await datasource.closingLock({ id: "p1", takeOver: true });
+    expect(spies.post).toHaveBeenLastCalledWith(
+      "/v1/stock/purchases/p1/closing",
+      { takeOver: true },
+      { "X-Device-Id": "device-a" },
     );
     await datasource.closingLock({ id: "p1", release: true });
     expect(spies.delete).toHaveBeenLastCalledWith(
       "/v1/stock/purchases/p1/closing",
+      undefined,
+      { "X-Device-Id": "device-a" },
     );
   });
 
@@ -235,6 +248,41 @@ describe("writes", () => {
     ]);
     spies.delete.mockResolvedValueOnce({});
     expect(await datasource.deleteClosedPurchase("p1")).toEqual([]);
+  });
+});
+
+describe("closing draft (spec 138)", () => {
+  it("SHOULD save the draft with PUT AND clear it with DELETE", async () => {
+    spies.put.mockResolvedValue({ updatedAt: "t" });
+    await datasource.saveClosingDraft({
+      draft: { step: "PRICES", version: 1 },
+      id: "p1",
+    });
+    expect(spies.put).toHaveBeenCalledWith(
+      "/v1/stock/purchases/p1/closing/draft",
+      { step: "PRICES", version: 1 },
+    );
+
+    spies.delete.mockResolvedValue(undefined);
+    await datasource.clearClosingDraft("p1");
+    expect(spies.delete).toHaveBeenCalledWith(
+      "/v1/stock/purchases/p1/closing/draft",
+    );
+  });
+
+  it("SHOULD wrap a failed save AND a failed clear in a GenericError", async () => {
+    spies.put.mockRejectedValue(new Error("x"));
+    spies.delete.mockRejectedValue(new Error("x"));
+
+    await expect(
+      datasource.saveClosingDraft({
+        draft: { step: "PRICES", version: 1 },
+        id: "p1",
+      }),
+    ).rejects.toBeInstanceOf(GenericError);
+    await expect(datasource.clearClosingDraft("p1")).rejects.toBeInstanceOf(
+      GenericError,
+    );
   });
 });
 
