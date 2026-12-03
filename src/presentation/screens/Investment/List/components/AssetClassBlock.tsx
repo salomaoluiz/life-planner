@@ -68,7 +68,7 @@ function BlockHeader({
   const name = t(`investment.classGroup.${assetClass}`);
 
   return (
-    <View style={{ marginTop: spacing.md }}>
+    <View style={open ? undefined : { marginBottom: spacing.md }}>
       <CardSlice
         edge={open ? "top" : "single"}
         testID={investmentTestIds.list.block(assetClass)}

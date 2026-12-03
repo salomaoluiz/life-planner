@@ -132,7 +132,7 @@ function ListToolbar(props: Props) {
         gap: spacing.sm,
       }}
     >
-      <View style={{ flexBasis: 240, flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
+      <View style={{ flexBasis: 160, flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
         {search}
       </View>
       {tabs}
