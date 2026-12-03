@@ -330,24 +330,6 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
           }))}
           testID={testIds.step}
         />
-        {vm.draftStatus !== "IDLE" ? (
-          <View style={styles.actions} testID={testIds.draftStatus}>
-            <Text.Caption
-              value={t(
-                vm.draftStatus === "ERROR"
-                  ? "stock.close.notSaved"
-                  : "stock.close.saved",
-              )}
-            />
-            {vm.draftStatus === "ERROR" ? (
-              <Button.Ghost
-                label={t("stock.close.notSaved")}
-                onPress={vm.onRetrySave}
-                testID={testIds.retrySave}
-              />
-            ) : null}
-          </View>
-        ) : null}
         {vm.lost ? (
           <StatusBanner
             actionLabel={t(
@@ -420,6 +402,24 @@ function Wide({ vm }: AdaptiveViewProps<PurchaseCloseVM>) {
             />
           )}
         </View>
+        {vm.draftStatus !== "IDLE" ? (
+          <View style={styles.actions} testID={testIds.draftStatus}>
+            <Text.Caption
+              value={t(
+                vm.draftStatus === "ERROR"
+                  ? "stock.close.notSaved"
+                  : "stock.close.saved",
+              )}
+            />
+            {vm.draftStatus === "ERROR" ? (
+              <Button.Ghost
+                label={t("stock.close.notSaved")}
+                onPress={vm.onRetrySave}
+                testID={testIds.retrySave}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </View>
       <ConfirmDialog
         cancelLabel={t("common.actions.cancel")}

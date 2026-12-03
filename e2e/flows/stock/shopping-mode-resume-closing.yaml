@@ -84,8 +84,8 @@ onFlowComplete:
 - inputText: "1000"
 - tapOn:
     id: "stock.purchase-close.continue"
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "stock.purchase-close.draft-status"
     timeout: 20000
 # Leave the wizard (back to step 1, then out): the lock is released and the draft stays.
