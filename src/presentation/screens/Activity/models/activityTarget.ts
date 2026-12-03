@@ -32,6 +32,9 @@ export function resolveActivityTarget(
     case "ACCOUNT":
     case "BALANCE_ADJUSTMENT":
       return { modal: "add_new_account", params: { id } };
+    case "ALLOCATION_SETTINGS":
+    case "ALLOCATION_TARGETS":
+      return { path: "/investments/allocation" };
     case "ASSET":
     case "FIXED_INCOME_TERMS":
       return { path: `/investments/asset/${id}` };

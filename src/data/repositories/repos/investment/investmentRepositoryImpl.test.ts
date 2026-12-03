@@ -42,6 +42,21 @@ it("SHOULD forward every method to the datasource and return its result", async 
     ["getIncomes", [{ assetId: "a" }]],
     ["getIncomeSuggestions", [{}]],
     ["getHomeSummary", [{ ownerIds: ["a"], today: "2026-11-04" }]],
+    ["getAllocation", [{ ownerId: "a" }]],
+    [
+      "setAllocationTargets",
+      [
+        {
+          ownerId: "a",
+          targets: [{ assetClass: "BR_STOCK", targetBp: 10000 }],
+        },
+      ],
+    ],
+    [
+      "setContributionSettings",
+      [{ maxAssets: 2, minBlockCents: 50000, ownerId: "a" }],
+    ],
+    ["simulateContribution", [{ amountCents: 1000, ownerId: "a" }]],
     [
       "getDashboard",
       [

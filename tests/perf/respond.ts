@@ -1,6 +1,8 @@
 import { accountRow, largeAccountRows, overview } from "./fixtures/finance";
 import {
+  investmentAllocation,
   investmentAsset,
+  investmentContribution,
   investmentDetail,
   investmentsDashboard,
   investmentsSummary,
@@ -33,6 +35,13 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/investments/market-indexes")) {
     return marketIndexes;
+  }
+  // Spec 139: the allocation of one owner and the simulation.
+  if (path.startsWith("/v1/investments/allocation/simulate")) {
+    return investmentContribution;
+  }
+  if (path.startsWith("/v1/investments/allocation")) {
+    return investmentAllocation;
   }
   // Spec 110: the investments overview.
   if (path.startsWith("/v1/investments/dashboard")) {

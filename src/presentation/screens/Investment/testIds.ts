@@ -152,6 +152,7 @@ const investmentTestIds = {
       owner: "investment.asset-modal.owner",
       quoteBox: "investment.asset-modal.quote-box",
       save: "investment.asset-modal.save",
+      score: "investment.asset-modal.score",
       ticker: "investment.asset-modal.ticker",
     },
     contribution: {

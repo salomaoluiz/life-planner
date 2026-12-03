@@ -1,5 +1,6 @@
-import { fireEvent, screen } from "@tests";
+import { fireEvent, render, screen } from "@tests";
 
+import NumberStepper from "./";
 import { defaultProps, setup } from "./mocks/index.mocks";
 
 it("SHOULD step down AND up by one", () => {
@@ -59,4 +60,33 @@ it("SHOULD not react WHEN disabled", () => {
   setup({ disabled: true });
   fireEvent.press(screen.getByTestId("stepper-increase"));
   expect(defaultProps.onChange).not.toHaveBeenCalled();
+});
+
+it("SHOULD commit the final value on blur AND on a step, not while typing", () => {
+  const onChange = jest.fn();
+  const onCommit = jest.fn();
+
+  render(
+    <NumberStepper
+      accessibilityLabel="a"
+      decreaseLabel="d"
+      increaseLabel="i"
+      max={100}
+      min={0}
+      onChange={onChange}
+      onCommit={onCommit}
+      testID="s"
+      value={5}
+    />,
+  );
+
+  fireEvent.changeText(screen.getByTestId("s"), "42");
+  expect(onChange).toHaveBeenCalledWith(42);
+  expect(onCommit).not.toHaveBeenCalled();
+
+  fireEvent(screen.getByTestId("s"), "blur");
+  expect(onCommit).toHaveBeenLastCalledWith(42);
+
+  fireEvent.press(screen.getByTestId("s-increase"));
+  expect(onCommit).toHaveBeenLastCalledWith(6);
 });

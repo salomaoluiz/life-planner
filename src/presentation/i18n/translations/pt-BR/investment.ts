@@ -1,4 +1,97 @@
 const investment = {
+  allocation: {
+    above: "acima +{{pp}} p.p.",
+    current: "Peso atual",
+    empty: {
+      action: "Definir metas",
+      description:
+        "Escolha a fatia de cada classe (ações, FIIs, exterior, renda fixa) e veja a distância até ela.",
+      title: "Defina a carteira ideal",
+    },
+    error: "Não foi possível carregar a alocação.",
+    furthest: "Mais longe da meta",
+    ideal: "Peso ideal",
+    noTargetsHint: "Defina as metas para receber uma recomendação.",
+    notice: {
+      adjustScores: "Ajustar as notas de {{class}}",
+      classWithoutAsset:
+        "{{class}} está abaixo da meta, mas todos os ativos têm nota 0. A recomendação pulou para a próxima classe.",
+      noEligible: "Nenhuma classe abaixo da meta pode receber dinheiro agora.",
+    },
+    outside: "{{class}} · sem meta · fora do cálculo",
+    pickOwner: "Escolha um dono",
+    pickOwnerDescription:
+      "As metas pertencem a um dono por vez. Escolha Pessoal ou uma família acima.",
+    reference: "Carteira com meta: {{value}}",
+    retry: "Tentar de novo",
+    scores: {
+      asset: "Ativo",
+      decrease: "Diminuir a nota de {{ticker}}",
+      help: "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 50.",
+      increase: "Aumentar a nota de {{ticker}}",
+      label: "Nota (0 a 100)",
+      noInvest: "Nota 0: este ativo não recebe novos aportes",
+      none: "–",
+      title: "Ativos e notas",
+      value: "Valor",
+      zeroNote:
+        "Um ativo com nota 0 continua no valor atual e nunca é recomendado.",
+    },
+    simulator: {
+      adjust: "Ajustar",
+      after: "Como fica a carteira",
+      amount: "Quanto vou aportar",
+      amountInvalid: "Informe um valor maior que zero",
+      classBlock: "Aportar em {{class}}",
+      existing: "Aportar em um existente",
+      forecast: "Cerca de {{usd}} a {{rate}}",
+      maxAssets: "Máximo de ativos",
+      minBlock: "Bloco mínimo por ativo",
+      newTitle: "Novo título",
+      noBlocks: "Nada a recomendar com as metas e notas de agora.",
+      onlyBuy:
+        "Só aportes: classes acima da meta não recebem nada e nada é vendido.",
+      reasonAsset:
+        "{{class}} está {{gap}} p.p. abaixo da meta e {{ticker}} tem o maior espaço na classe.",
+      reasonClass: "{{class}} está {{gap}} p.p. abaixo da meta.",
+      recommendation: "Recomendação",
+      record: "Registrar compra",
+      rememberedFor:
+        "Lembrado para este dono. Blocos arredondados para R$ 100; o último leva o resto.",
+      seeRecommendation: "Ver recomendação",
+      summary: "Até {{max}} ativos · bloco mínimo {{min}}",
+      table: {
+        after: "Depois",
+        class: "Classe",
+        target: "Meta",
+        today: "Hoje",
+      },
+      title: "Onde aportar",
+      unavailable: "Não foi possível calcular a recomendação.",
+      unitPrice: "Preço {{price}} · nota {{score}}",
+    },
+    stale:
+      "As cotações podem estar desatualizadas. Os valores usam a última cotação guardada.",
+    targets: {
+      blank: "Deixe em branco para tirar a classe do cálculo.",
+      cancel: "Cancelar",
+      edit: "Editar metas",
+      input: "Meta {{class}}",
+      missing: "Soma {{sum}}% · faltam {{missing}}%",
+      notice: "As metas valem só para este dono. Cada família tem as suas.",
+      over: "Soma {{sum}}% · passou {{over}}%",
+      preview: "Prévia",
+      save: "Salvar metas",
+      sum: "Soma",
+      sumOk: "Soma 100%",
+      title: "Metas por classe",
+      today: "Hoje {{value}}",
+      todayNone: "fora da meta",
+      tolerance: "Diferença menor que 1 p.p. conta como na meta.",
+    },
+    title: "Alocação",
+    toTarget: "Faltam {{value}}",
+  },
   archive: {
     banner: "Arquivado em {{date}}. Não aceita novas operações nem valores.",
     reactivate: "Reativar",
@@ -528,6 +621,9 @@ const investment = {
       ownerHint:
         "Pessoal ou uma família sua. A conta da operação pode ser de outro dono.",
       save: "Salvar ativo",
+      score: "Nota (0 a 100)",
+      scoreHelp:
+        "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 50.",
       ticker: "Ticker",
       tickerHint: "Obrigatório para ação, FII e stock. Único por dono.",
       tickerRequired: "Informe o ticker",
@@ -985,6 +1081,7 @@ const investment = {
     usd: "Resultado em USD",
   },
   sections: {
+    allocation: "Alocação",
     assets: "Ativos",
     dataSources: "Fontes de dados",
     history: "Histórico",

@@ -1,0 +1,103 @@
+url: ${E2E_WEB_URL}
+name: investment/allocation
+tags:
+  - investment
+  - spec-139
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Broker
+      BALANCE_CENTS: "1000000"
+- evalScript: ${output.BROKER_ACCOUNT_ID = output.ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2ETK3
+      NAME: E2E Asset
+- runFlow:
+    file: ../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+      ACCOUNT_ID: ${output.BROKER_ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-investments"
+- extendedWaitUntil:
+    visible:
+      id: "navigation-rail-investment-allocation"
+    timeout: 20000
+- tapOn:
+    id: "navigation-rail-investment-allocation"
+# "All" shows the allocation of every owner; the targets belong to one owner each.
+# Without targets the section offers to set them.
+- extendedWaitUntil:
+    visible:
+      id: "investment.allocation.empty"
+    timeout: 20000
+- tapOn:
+    id: "investment.allocation.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "investment.allocation.targets-input-BR_STOCK"
+    timeout: 20000
+# A sum below 100% shows what is missing and keeps Save disabled; 100% saves.
+- tapOn:
+    id: "investment.allocation.targets-input-BR_STOCK"
+- inputText: "60"
+- tapOn:
+    id: "investment.allocation.targets-input-BR_REIT"
+- inputText: "30"
+- assertVisible: ".*10% missing.*"
+- tapOn:
+    id: "investment.allocation.targets-input-BR_REIT"
+- eraseText: 3
+- inputText: "40"
+- tapOn:
+    id: "investment.allocation.targets-save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.allocation.class-row-BR_STOCK"
+    timeout: 20000
+- assertVisible:
+    id: "investment.allocation.class-row-BR_REIT"
+# A score changes by its stepper.
+- tapOn:
+    id: "investment.allocation.asset-score-${output.ASSET_ID}-increase"
+# The recommendation: an amount opens "Where to invest". The only asset is unlisted (outside the targeted classes), so
+# there is nothing to recommend; the blocks themselves are covered by the unit tests.
+# The simulator card is below the cards on a short window; Maestro web scrolls with explicit swipes.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "investment.allocation.amount"
+- inputText: "1000"
+- tapOn:
+    id: "investment.allocation.see-recommendation"
+- extendedWaitUntil:
+    visible:
+      id: "investment.allocation.no-blocks"
+    timeout: 20000
+- assertVisible:
+    id: "investment.allocation.after-row-BR_STOCK"

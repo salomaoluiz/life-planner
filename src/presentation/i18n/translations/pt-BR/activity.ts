@@ -26,6 +26,8 @@ const activity = {
   },
   entity: {
     ACCOUNT: "a conta",
+    ALLOCATION_SETTINGS: "os ajustes do simulador",
+    ALLOCATION_TARGETS: "as metas de alocação",
     ASSET: "o ativo",
     BALANCE_ADJUSTMENT: "o saldo de",
     CARD_EARLY_PAYMENT: "o pagamento antecipado",

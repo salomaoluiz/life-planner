@@ -18,9 +18,11 @@ import {
   InvestmentValuationSource,
 } from "@domain/entities/investment/enums";
 import {
+  InvestmentAllocation,
   InvestmentAsset,
   InvestmentAssetDetail,
   InvestmentBrlResult,
+  InvestmentContribution,
   InvestmentConversion,
   InvestmentConversionLink,
   InvestmentConversionResult,
@@ -77,6 +79,46 @@ type Json = Record<string, unknown>;
 
 // The API shape is the model: quantities and unit prices stay decimal strings, money stays integer cents.
 class InvestmentModel {
+  static toAllocation(data: Json): InvestmentAllocation {
+    const quotes = data.quotes as Json;
+    const settings = data.settings as Json;
+
+    return {
+      assets: (data.assets as Json[]).map((item) => ({
+        assetClass: item.assetClass as InvestmentAssetClass,
+        assetId: item.assetId as string,
+        currency: item.currency as string,
+        currentInClassBp: Number(item.currentInClassBp),
+        effectiveScore: Number(item.effectiveScore),
+        idealInClassBp: Number(item.idealInClassBp),
+        name: item.name as string,
+        score: (item.score as null | number) ?? null,
+        ticker: (item.ticker as null | string) ?? null,
+        valueCents: Number(item.valueCents),
+      })),
+      classes: (data.classes as Json[]).map((item) => ({
+        assetClass: item.assetClass as InvestmentAssetClass,
+        currentBp: item.currentBp === null ? null : Number(item.currentBp),
+        gapCents: item.gapCents === null ? null : Number(item.gapCents),
+        status:
+          item.status as InvestmentAllocation["classes"][number]["status"],
+        targetBp: item.targetBp === null ? null : Number(item.targetBp),
+        valueCents: Number(item.valueCents),
+      })),
+      outsideCents: Number(data.outsideCents),
+      ownerId: data.ownerId as string,
+      quotes: {
+        asOf: (quotes.asOf as null | string) ?? null,
+        stale: quotes.stale === true,
+      },
+      referenceTotalCents: Number(data.referenceTotalCents),
+      settings: {
+        maxAssets: Number(settings.maxAssets),
+        minBlockCents: Number(settings.minBlockCents),
+      },
+    };
+  }
+
   static toAsset(data: Json): InvestmentAsset {
     return {
       archivedAt: (data.archivedAt as null | string) ?? null,
@@ -105,6 +147,7 @@ class InvestmentModel {
       position: InvestmentModel.toPosition(data.position as Json),
       priceSource: (data.currentPriceSource as InvestmentPriceSource) ?? null,
       quote: data.quote ? InvestmentModel.toQuote(data.quote as Json) : null,
+      score: (data.score as null | number | undefined) ?? null,
       status: data.status as InvestmentAssetStatus,
       ticker: (data.ticker as null | string) ?? null,
     };
@@ -135,6 +178,40 @@ class InvestmentModel {
       resultFromAsset: Number(data.resultBrlFromAsset ?? 0),
       resultFromFx: Number(data.resultBrlFromFx ?? 0),
       resultPercent: (data.resultBrlPercent as null | number) ?? null,
+    };
+  }
+
+  static toContribution(data: Json): InvestmentContribution {
+    const quotes = data.quotes as Json;
+
+    return {
+      after: (data.after as Json[]).map((item) => ({
+        afterBp: Number(item.afterBp),
+        assetClass: item.assetClass as InvestmentAssetClass,
+        currentBp: Number(item.currentBp),
+        targetBp: Number(item.targetBp),
+      })),
+      amountCents: Number(data.amountCents),
+      blocks: (data.blocks as Json[]).map((block) => ({
+        amountCents: Number(block.amountCents),
+        amountUsd: block.amountUsd as string | undefined,
+        assetClass: block.assetClass as InvestmentAssetClass,
+        assetId: block.assetId as string | undefined,
+        fxRate: block.fxRate as string | undefined,
+        kind: block.kind as "ASSET" | "CLASS",
+        name: block.name as string | undefined,
+        reason:
+          block.reason as InvestmentContribution["blocks"][number]["reason"],
+        score: block.score as number | undefined,
+        ticker: block.ticker as null | string | undefined,
+        unitPrice:
+          block.unitPrice as InvestmentContribution["blocks"][number]["unitPrice"],
+      })),
+      notices: data.notices as InvestmentContribution["notices"],
+      quotes: {
+        asOf: (quotes.asOf as null | string) ?? null,
+        stale: quotes.stale === true,
+      },
     };
   }
 

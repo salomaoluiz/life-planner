@@ -44,6 +44,7 @@ it("SHOULD give the Finances, Investments AND Stock items their section children
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-investment-overview",
     "navigation-rail-investment-assets",
+    "navigation-rail-investment-allocation",
     "navigation-rail-investment-history",
     "navigation-rail-investment-settings",
     "navigation-rail-investment-dataSources",

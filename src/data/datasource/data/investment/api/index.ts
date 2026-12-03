@@ -15,6 +15,7 @@ import {
 import { api } from "@infrastructure/api";
 import { formatDecimal, parseDecimal, ZERO } from "@utils/decimal";
 
+import allocationApi from "./allocationApi";
 import conversionApi from "./conversionApi";
 import dashboardApi from "./dashboardApi";
 import dataSourceApi from "./dataSourceApi";
@@ -39,6 +40,7 @@ async function createAsset(params: CreateInvestmentAssetParams) {
     name: params.name,
     owner: params.owner,
     ownerId: params.ownerId,
+    score: params.score,
     ticker: params.ticker === "" ? undefined : params.ticker,
   };
 
@@ -243,6 +245,7 @@ async function updateAsset(params: UpdateInvestmentAssetParams) {
     name: params.name,
     owner: params.owner,
     ownerId: params.ownerId,
+    score: params.score,
     status: params.status,
     ticker: params.ticker,
   };
@@ -312,6 +315,7 @@ async function upsertValuation(params: UpsertInvestmentValuationParams) {
 }
 
 const investmentApi: InvestmentDatasource = {
+  ...allocationApi,
   ...fixedIncomeApi,
   ...conversionApi,
   ...eventApi,

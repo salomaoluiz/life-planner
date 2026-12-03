@@ -19,6 +19,46 @@ import {
 } from "@domain/entities/investment/enums";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
+export interface InvestmentAllocation {
+  assets: InvestmentAllocationAsset[];
+  classes: InvestmentAllocationClass[];
+  outsideCents: number;
+  ownerId: string;
+  quotes: InvestmentQuotesAge;
+  referenceTotalCents: number;
+  settings: InvestmentContributionSettings;
+}
+
+export interface InvestmentAllocationAsset {
+  assetClass: InvestmentAssetClass;
+  assetId: string;
+  currency: string;
+  currentInClassBp: number;
+  effectiveScore: number;
+  idealInClassBp: number;
+  name: string;
+  score: null | number;
+  ticker: null | string;
+  valueCents: number;
+}
+
+export interface InvestmentAllocationClass {
+  assetClass: InvestmentAssetClass;
+  currentBp: null | number;
+  gapCents: null | number;
+  status: InvestmentAllocationStatus;
+  targetBp: null | number;
+  valueCents: number;
+}
+
+// Spec 139: target allocation by class, the asset weights and the "Where to invest" recommendation (BRL cents,
+// percentages in basis points).
+export type InvestmentAllocationStatus =
+  | "ABOVE"
+  | "BELOW"
+  | "NO_TARGET"
+  | "ON_TARGET";
+
 export interface InvestmentAsset {
   archivedAt: null | string;
   assetClass: InvestmentAssetClass;
@@ -47,6 +87,8 @@ export interface InvestmentAsset {
   // What the current price is: the automatic quote or a manual valuation (null without a price).
   priceSource: InvestmentPriceSource | null;
   quote: InvestmentQuote | null;
+  // Spec 139: 0..10, null = not scored (counts as 5 in the allocation).
+  score?: null | number;
   status: InvestmentAssetStatus;
   ticker: null | string;
 }
@@ -67,6 +109,49 @@ export interface InvestmentBrlResult {
   resultFromFx: number;
   // Fraction of the BRL cost (0.3526 = 35.26%).
   resultPercent: null | number;
+}
+
+export interface InvestmentContribution {
+  after: InvestmentContributionAfter[];
+  amountCents: number;
+  blocks: InvestmentContributionBlock[];
+  notices: InvestmentContributionNotice[];
+  quotes: InvestmentQuotesAge;
+}
+
+export interface InvestmentContributionAfter {
+  afterBp: number;
+  assetClass: InvestmentAssetClass;
+  currentBp: number;
+  targetBp: number;
+}
+
+export interface InvestmentContributionBlock {
+  amountCents: number;
+  // Foreign assets only: the amount in dollars at the current rate.
+  amountUsd?: string;
+  assetClass: InvestmentAssetClass;
+  assetId?: string;
+  fxRate?: string;
+  kind: "ASSET" | "CLASS";
+  name?: string;
+  reason: {
+    assetGapCents?: number;
+    classCurrentBp: number;
+    classTargetBp: number;
+  };
+  score?: number;
+  ticker?: null | string;
+  unitPrice?: { asOf: null | string; currency: string; value: string };
+}
+
+export type InvestmentContributionNotice =
+  | { assetClass: InvestmentAssetClass; code: "CLASS_WITHOUT_ELIGIBLE_ASSET" }
+  | { code: "NO_ELIGIBLE_TARGET" };
+
+export interface InvestmentContributionSettings {
+  maxAssets: number;
+  minBlockCents: number;
 }
 
 // Spec 112: `ticker` is undefined when the counterpart has none.
@@ -316,7 +401,6 @@ export interface InvestmentFixedIncomeRate {
   spread: null | string;
   startDate: string;
 }
-
 export interface InvestmentFixedIncomeRedemptionPreview {
   gross: number;
   iof: number;
@@ -405,6 +489,7 @@ export interface InvestmentIncomeLink {
   assetId: string;
   incomeId: string;
 }
+
 export interface InvestmentIncomeLookupAsset {
   assetClass: InvestmentAssetClass;
   id: string;
@@ -688,6 +773,11 @@ export interface InvestmentQuote {
   stale: boolean;
   ticker: string;
   unavailable: boolean;
+}
+
+export interface InvestmentQuotesAge {
+  asOf: null | string;
+  stale: boolean;
 }
 
 export interface InvestmentQuotesRefresh {

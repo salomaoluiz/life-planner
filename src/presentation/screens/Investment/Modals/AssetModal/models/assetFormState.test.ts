@@ -106,6 +106,7 @@ describe("params", () => {
           ...initial,
           currentValue: " 10,53 ",
           name: " Itaúsa ",
+          score: 7,
           ticker: "ITSA4",
         },
         OwnerType.USER,
@@ -117,11 +118,33 @@ describe("params", () => {
       name: "Itaúsa",
       owner: "USER",
       ownerId: "user-1",
+      score: 7,
       ticker: "ITSA4",
     });
     expect(
       toCreateParams({ ...initial, name: "x" }, OwnerType.USER),
     ).toMatchObject({ currentUnitPrice: undefined, ticker: undefined });
+  });
+
+  it("SHOULD send the score only WHEN it changed (null clears it)", () => {
+    const before = stateFromAsset(makeAsset());
+
+    expect(
+      toUpdateParams(
+        "asset-1",
+        { ...before, score: 3 },
+        before,
+        OwnerType.USER,
+      ),
+    ).toEqual({ id: "asset-1", score: 3 });
+    expect(
+      toUpdateParams(
+        "asset-1",
+        { ...before, score: null },
+        { ...before, score: 3 },
+        OwnerType.USER,
+      ),
+    ).toEqual({ id: "asset-1", score: null });
   });
 
   it("SHOULD send only the changes of an edit, owner pair together", () => {
