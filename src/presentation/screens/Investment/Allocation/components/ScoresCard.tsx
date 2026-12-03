@@ -70,10 +70,10 @@ function ScoresCard(props: { vm: OwnerAllocationVM }) {
               ticker: asset.ticker ?? asset.name,
             })}
             increaseTestID={allocationTestIds.assetScoreIncrease(asset.assetId)}
-            max={10}
+            max={100}
             min={0}
             onChange={(value) => vm.onScoreChange(asset.assetId, value)}
-            value={asset.score ?? 5}
+            value={asset.score ?? 50}
           />
         </View>
       ))}

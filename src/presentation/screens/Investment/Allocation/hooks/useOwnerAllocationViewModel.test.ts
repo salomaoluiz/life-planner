@@ -116,12 +116,12 @@ it("SHOULD save a score of 0 (do not invest) instead of dropping it", () => {
   });
 });
 
-it("SHOULD keep a score inside 0..10", () => {
+it("SHOULD keep a score inside 0..100", () => {
   const { result } = renderHook(() => useOwnerAllocationViewModel("user-id"));
 
-  act(() => result.current.onScoreChange("asset-xplg", 14));
+  act(() => result.current.onScoreChange("asset-xplg", 140));
 
-  expect(result.current.assets[0]?.score).toBe(10);
+  expect(result.current.assets[0]?.score).toBe(100);
 });
 
 it("SHOULD open the targets modal for the owner AND the simulator with the typed amount", () => {
@@ -139,7 +139,7 @@ it("SHOULD open the targets modal for the owner AND the simulator with the typed
   expect(result.current.amountError).toBe(true);
   expect(modalNavigation.openModal).toHaveBeenCalledTimes(1);
 
-  act(() => result.current.onAmountChange("10.000,00"));
+  act(() => result.current.onAmountChange(1000000));
   expect(result.current.amountError).toBe(false);
   act(() => result.current.onSeeRecommendation());
   expect(modalNavigation.openModal).toHaveBeenLastCalledWith(

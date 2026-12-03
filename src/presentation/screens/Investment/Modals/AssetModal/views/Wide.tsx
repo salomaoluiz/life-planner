@@ -246,11 +246,11 @@ function Wide({ vm }: AdaptiveViewProps<AssetModalVM>) {
                   increaseLabel={t("investment.allocation.scores.increase", {
                     ticker: vm.name,
                   })}
-                  max={10}
+                  max={100}
                   min={0}
                   onChange={vm.onScoreChange}
                   testID={ids.score}
-                  value={vm.score ?? 5}
+                  value={vm.score ?? 50}
                 />
                 <Text.Caption
                   tone="secondary"

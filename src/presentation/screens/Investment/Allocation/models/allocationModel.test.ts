@@ -9,7 +9,6 @@ import {
   formatBp,
   formatPp,
   furthestFromTarget,
-  parseMoneyToCents,
   parsePercentToBp,
   purchaseQuantity,
   toClassRows,
@@ -54,19 +53,6 @@ describe("formatting", () => {
 });
 
 describe("parsing", () => {
-  it.each([
-    ["10.000,50", 1000050],
-    ["R$ 10.000", 1000000],
-    ["10000.5", 1000050],
-    ["500", 50000],
-  ])("SHOULD read %s as %d cents", (text, cents) => {
-    expect(parseMoneyToCents(text)).toBe(cents);
-  });
-
-  it.each(["", "abc", "0", "0,00"])("SHOULD refuse %p as an amount", (text) => {
-    expect(parseMoneyToCents(text)).toBeNull();
-  });
-
   it("SHOULD read a percent target, a blank AND an invalid one", () => {
     expect(parsePercentToBp("35")).toBe(3500);
     expect(parsePercentToBp("12,5%")).toBe(1250);
@@ -76,9 +62,9 @@ describe("parsing", () => {
     expect(parsePercentToBp("x")).toBeNaN();
   });
 
-  it("SHOULD keep a score between 0 and 10", () => {
+  it("SHOULD keep a score between 0 and 100", () => {
     expect(clampScore(-3)).toBe(0);
-    expect(clampScore(11)).toBe(10);
+    expect(clampScore(101)).toBe(100);
     expect(clampScore(6.4)).toBe(6);
   });
 });

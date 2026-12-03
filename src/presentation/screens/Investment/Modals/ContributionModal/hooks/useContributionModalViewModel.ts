@@ -10,10 +10,7 @@ import {
   InvestmentContributionBlock,
 } from "@domain/entities/investment/InvestmentEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
-import {
-  parseMoneyToCents,
-  purchaseQuantity,
-} from "@screens/Investment/Allocation/models/allocationModel";
+import { purchaseQuantity } from "@screens/Investment/Allocation/models/allocationModel";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 // FR 17 / section 8: the simulation re-runs this long after the last change.
@@ -26,10 +23,6 @@ export type ContributionModalVM = ReturnType<
 
 export default useContributionModalViewModel;
 
-function moneyText(cents: number): string {
-  return (cents / 100).toFixed(2).replace(".", ",");
-}
-
 // Spec 139 FR 9-19 and the "Where to invest" artboards: amount and settings on the left, the blocks and the
 // "how the portfolio looks" table on the right.
 function useContributionModalViewModel() {
@@ -38,15 +31,15 @@ function useContributionModalViewModel() {
     amountCents?: string;
     ownerId: string;
   }>();
-  const [amountText, setAmountText] = useState(
-    params.amountCents ? moneyText(Number(params.amountCents)) : "",
+  const [amountCents, setAmountCents] = useState(
+    Number(params.amountCents ?? 0),
   );
   const [maxAssets, setMaxAssets] = useState<number>();
-  const [minBlockText, setMinBlockText] = useState<string>();
+  const [minBlockTyped, setMinBlockTyped] = useState<number>();
   const [debounced, setDebounced] = useState({
-    amount: amountText,
+    amount: amountCents,
     max: maxAssets,
-    min: minBlockText,
+    min: minBlockTyped,
   });
 
   const allocation = useQuery<InvestmentAllocation>({
@@ -58,38 +51,37 @@ function useContributionModalViewModel() {
   });
   const settings = allocation.data?.settings;
   const max = maxAssets ?? settings?.maxAssets ?? 2;
-  const minBlockCents = parseMoneyToCents(
-    minBlockText ?? moneyText(settings?.minBlockCents ?? 50000),
-  );
-  const amountCents = parseMoneyToCents(debounced.amount);
-  const typedMin = parseMoneyToCents(
-    debounced.min ?? moneyText(settings?.minBlockCents ?? 50000),
-  );
-  const minBlock = typedMin ?? 0;
+  const minBlockCents = minBlockTyped ?? settings?.minBlockCents ?? 50000;
+  const simulatedAmount = debounced.amount;
+  const minBlock = debounced.min ?? settings?.minBlockCents ?? 50000;
 
   useEffect(() => {
     const timer = setTimeout(
       () =>
-        setDebounced({ amount: amountText, max: maxAssets, min: minBlockText }),
+        setDebounced({
+          amount: amountCents,
+          max: maxAssets,
+          min: minBlockTyped,
+        }),
       DEBOUNCE_MS,
     );
 
     return () => clearTimeout(timer);
-  }, [amountText, maxAssets, minBlockText]);
+  }, [amountCents, maxAssets, minBlockTyped]);
 
   const simulation = useQuery<InvestmentContribution>({
     cacheKey: investmentKeys.contribution(
       JSON.stringify({
-        amountCents,
+        amountCents: simulatedAmount,
         max: debounced.max ?? settings?.maxAssets,
         min: minBlock,
         ownerId: params.ownerId,
       }),
     ),
-    enabled: !!amountCents && !!settings,
+    enabled: !!simulatedAmount && !!settings,
     fetch: async () =>
       useCases.simulateInvestmentContributionUseCase.execute({
-        amountCents: amountCents as number,
+        amountCents: simulatedAmount,
         maxAssets: debounced.max ?? settings?.maxAssets,
         minBlockCents: minBlock,
         ownerId: params.ownerId,
@@ -105,19 +97,23 @@ function useContributionModalViewModel() {
     const changedMax =
       debounced.max !== undefined && debounced.max !== settings?.maxAssets;
     const changedMin =
-      debounced.min !== undefined &&
-      typedMin !== null &&
-      typedMin !== settings?.minBlockCents;
+      debounced.min !== undefined && debounced.min !== settings?.minBlockCents;
 
     if (settings && (changedMax || changedMin)) {
       saveSettings.mutate({
         maxAssets: debounced.max ?? settings.maxAssets,
-        minBlockCents: typedMin ?? settings.minBlockCents,
+        minBlockCents: debounced.min ?? settings.minBlockCents,
         ownerId: params.ownerId,
       });
     }
   }, [debounced.max, debounced.min]);
 
+  // The result on screen belongs to the values being typed: until the debounce and the request catch up it is stale.
+  const isCalculating =
+    amountCents !== debounced.amount ||
+    maxAssets !== debounced.max ||
+    minBlockTyped !== debounced.min ||
+    (simulation.isFetching && !!amountCents);
   const result = simulation.data;
   const blocks = useMemo(() => result?.blocks ?? [], [result]);
 
@@ -134,11 +130,10 @@ function useContributionModalViewModel() {
 
   return {
     after: result?.after ?? [],
-    amountError:
-      amountText.trim() !== "" && parseMoneyToCents(amountText) === null,
-    amountText,
+    amountCents,
     blocks,
-    hasAmount: !!amountCents,
+    hasAmount: !!simulatedAmount,
+    isCalculating,
     isLoading:
       (allocation.isFetching && !settings) ||
       (simulation.isFetching && !result),
@@ -146,17 +141,16 @@ function useContributionModalViewModel() {
     isUnavailable: !!simulation.error && !result,
     max,
     maxChoices: MAX_CHOICES,
-    minBlockError: minBlockText !== undefined && minBlockCents === null,
-    minBlockText: minBlockText ?? moneyText(settings?.minBlockCents ?? 50000),
+    minBlockCents,
     notices: result?.notices ?? [],
-    onAmountChange: setAmountText,
+    onAmountChange: setAmountCents,
     onClose: closeModal,
     onExisting() {
       closeModal();
       router.push("/investments");
     },
     onMaxChange: (value: number) => setMaxAssets(value),
-    onMinBlockChange: setMinBlockText,
+    onMinBlockChange: setMinBlockTyped,
     onNewTitle(assetClass: InvestmentAssetClass) {
       openModal(
         assetClass === InvestmentAssetClass.FIXED_INCOME

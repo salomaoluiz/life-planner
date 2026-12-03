@@ -48,7 +48,7 @@ interface AssetFormState {
   ownerId: string;
   // The search result the user picked (spec 104 FR 24): a quoted class only saves a ticker that was picked.
   picked: InvestmentTickerSuggestion | null;
-  // Spec 139: 0..10, `null` = no score (counts as 5).
+  // Spec 139: 0..100, `null` = no score (counts as 50).
   score: null | number;
   ticker: string;
 }

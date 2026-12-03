@@ -16,11 +16,11 @@ it("SHOULD render the blocks, the after table AND record a purchase", () => {
   fireEvent.press(screen.getByTestId(allocationTestIds.blockRecord(0)));
   fireEvent.changeText(
     screen.getByTestId(allocationTestIds.simulatorAmount),
-    "5000",
+    "500000",
   );
   fireEvent.changeText(
     screen.getByTestId(allocationTestIds.simulatorMinBlock),
-    "700",
+    "70000",
   );
 
   expect(screen.getByTestId(allocationTestIds.block(1))).toBeOnTheScreen();
@@ -28,8 +28,8 @@ it("SHOULD render the blocks, the after table AND record a purchase", () => {
     screen.getByTestId(allocationTestIds.afterRow("BR_REIT")),
   ).toBeOnTheScreen();
   expect(vm.onRecord).toHaveBeenCalledWith(vm.blocks[0]);
-  expect(vm.onAmountChange).toHaveBeenCalledWith("5000");
-  expect(vm.onMinBlockChange).toHaveBeenCalledWith("700");
+  expect(vm.onAmountChange).toHaveBeenCalledWith(500000);
+  expect(vm.onMinBlockChange).toHaveBeenCalledWith(70000);
   expect(hasText("investment.allocation.simulator.title")).toBe(true);
 });
 
@@ -75,12 +75,16 @@ it("SHOULD show the notices, the stale banner, the empty AND the unavailable sta
   expect(hasText("investment.allocation.simulator.unavailable")).toBe(true);
 });
 
-it("SHOULD show the field errors, the loading AND the not found states", () => {
-  setup({ amountError: true, hasAmount: false, minBlockError: true });
-  expect(
-    screen.getAllByText("investment.allocation.simulator.amountInvalid").length,
-  ).toBe(2);
+it("SHOULD hide the old blocks WHILE calculating", () => {
+  setup({ isCalculating: true });
 
+  expect(screen.queryByTestId(allocationTestIds.block(0))).toBeNull();
+  expect(
+    screen.queryByTestId(allocationTestIds.afterRow("BR_REIT")),
+  ).toBeNull();
+});
+
+it("SHOULD show the loading AND the not found states", () => {
   setup({ isLoading: true });
   setup({ isNotFound: true });
   fireEvent.press(screen.getAllByText("investment.form.close")[0] as never);

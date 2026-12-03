@@ -27,9 +27,9 @@ const investment = {
     scores: {
       asset: "Ativo",
       decrease: "Diminuir a nota de {{ticker}}",
-      help: "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 5.",
+      help: "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 50.",
       increase: "Aumentar a nota de {{ticker}}",
-      label: "Nota (0 a 10)",
+      label: "Nota (0 a 100)",
       noInvest: "Nota 0: este ativo não recebe novos aportes",
       none: "–",
       title: "Ativos e notas",
@@ -621,9 +621,9 @@ const investment = {
       ownerHint:
         "Pessoal ou uma família sua. A conta da operação pode ser de outro dono.",
       save: "Salvar ativo",
-      score: "Nota (0 a 10)",
+      score: "Nota (0 a 100)",
       scoreHelp:
-        "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 5.",
+        "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 50.",
       ticker: "Ticker",
       tickerHint: "Obrigatório para ação, FII e stock. Único por dono.",
       tickerRequired: "Informe o ticker",

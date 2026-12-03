@@ -5,7 +5,7 @@ import {
 } from "@domain/entities/investment/InvestmentEntities";
 
 // Spec 139 section 8: percentages with one decimal (basis points), p.p. with sign, amounts typed by the owner.
-const MAX_SCORE = 10;
+const MAX_SCORE = 100;
 const MIN_SCORE = 0;
 const FURTHEST_LIMIT = 3;
 // 100 bp = 1 p.p.: a class inside it counts as on target (FR 5).
@@ -67,29 +67,6 @@ function furthestFromTarget(classes: InvestmentAllocationClass[]): Furthest[] {
     .slice(0, FURTHEST_LIMIT);
 }
 
-// "10.000" is ten thousand (pt-BR grouping), "10000.5" a decimal point and "10.000,5" both.
-function normalizeSeparators(text: string): string {
-  if (text.includes(",")) {
-    return text.replace(/\./g, "").replace(",", ".");
-  }
-
-  return /^\d{1,3}(\.\d{3})+$/.test(text) ? text.replace(/\./g, "") : text;
-}
-
-// Typed money ("10.000,50", "10000.5", "R$ 10.000") in cents; `null` when it is not a positive amount.
-function parseMoneyToCents(text: string): null | number {
-  const cleaned = text.replace(/[^\d.,]/g, "");
-
-  if (cleaned === "") {
-    return null;
-  }
-
-  const normalized = normalizeSeparators(cleaned);
-  const value = Number(normalized);
-
-  return Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null;
-}
-
 // A target typed as a percent ("35", "12,5") in basis points; `null` = blank (outside), NaN = invalid.
 function parsePercentToBp(text: string): null | number {
   const trimmed = text.trim().replace("%", "").replace(",", ".");
@@ -139,7 +116,6 @@ export {
   formatBp,
   formatPp,
   furthestFromTarget,
-  parseMoneyToCents,
   parsePercentToBp,
   purchaseQuantity,
   toClassRows,

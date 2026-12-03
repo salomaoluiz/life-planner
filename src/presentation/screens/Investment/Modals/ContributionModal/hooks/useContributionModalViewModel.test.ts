@@ -71,9 +71,9 @@ function setup() {
 it("SHOULD start from the amount of the screen AND the stored settings", () => {
   const { result } = setup();
 
-  expect(result.current.amountText).toBe("10000,00");
+  expect(result.current.amountCents).toBe(1000000);
   expect(result.current.max).toBe(2);
-  expect(result.current.minBlockText).toBe("500,00");
+  expect(result.current.minBlockCents).toBe(50000);
   expect(result.current.blocks).toHaveLength(2);
   expect(result.current.after).toHaveLength(2);
   expect(result.current.hasAmount).toBe(true);
@@ -96,7 +96,7 @@ it("SHOULD remember the settings 400 ms after a change", () => {
     ownerId: "user-id",
   });
 
-  act(() => result.current.onMinBlockChange("700"));
+  act(() => result.current.onMinBlockChange(70000));
   act(() => {
     jest.advanceTimersByTime(400);
   });
@@ -107,14 +107,18 @@ it("SHOULD remember the settings 400 ms after a change", () => {
   });
 });
 
-it("SHOULD flag a typed amount that is not money AND an invalid minimum", () => {
+it("SHOULD hold the typed amount WHILE the simulation is debounced", () => {
   const { result } = setup();
 
-  act(() => result.current.onAmountChange("abc"));
-  act(() => result.current.onMinBlockChange("x"));
+  act(() => result.current.onAmountChange(250000));
 
-  expect(result.current.amountError).toBe(true);
-  expect(result.current.minBlockError).toBe(true);
+  expect(result.current.amountCents).toBe(250000);
+  expect(result.current.hasAmount).toBe(true);
+  act(() => result.current.onAmountChange(0));
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(result.current.hasAmount).toBe(false);
 });
 
 it("SHOULD open the purchase with the price AND the quantity of an asset block", () => {
@@ -176,6 +180,18 @@ it("SHOULD ignore a purchase of a class block AND offer the class shortcuts", ()
   act(() => result.current.onExisting());
   expect(modalNavigation.closeModal).toHaveBeenCalled();
   expect(router.push).toHaveBeenCalledWith("/investments");
+});
+
+it("SHOULD flag the result as stale WHILE the typed values are not simulated yet", () => {
+  const { result } = setup();
+
+  expect(result.current.isCalculating).toBe(false);
+  act(() => result.current.onAmountChange(250000));
+  expect(result.current.isCalculating).toBe(true);
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(result.current.isCalculating).toBe(false);
 });
 
 it("SHOULD report loading, not found AND an unavailable recommendation", () => {

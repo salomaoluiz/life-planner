@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Button, Card, Text, TextField } from "@components";
+import { AmountInput, Button, Card, Text } from "@components";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { formatMoney } from "@screens/Investment/models/format";
 
@@ -22,17 +22,17 @@ function SimulatorCard(props: { vm: OwnerAllocationVM }) {
     <View style={styles.aside}>
       <Card>
         <Text.Heading value={t("investment.allocation.simulator.title")} />
-        <TextField
+        <AmountInput
+          currency="BRL"
           error={
             vm.amountError
               ? t("investment.allocation.simulator.amountInvalid")
               : undefined
           }
-          keyboardType="decimal-pad"
           label={t("investment.allocation.simulator.amount")}
-          onChangeText={vm.onAmountChange}
+          onChange={vm.onAmountChange}
           testID={allocationTestIds.amount}
-          value={vm.amountText}
+          value={vm.amountCents}
         />
         {settings ? (
           <Text.Caption

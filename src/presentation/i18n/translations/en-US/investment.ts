@@ -27,9 +27,9 @@ const investment = {
     scores: {
       asset: "Asset",
       decrease: "Decrease score of {{ticker}}",
-      help: "Higher score, more weight inside the class. 0 = don't invest. No score = 5.",
+      help: "Higher score, more weight inside the class. 0 = don't invest. No score = 50.",
       increase: "Increase score of {{ticker}}",
-      label: "Score (0 to 10)",
+      label: "Score (0 to 100)",
       noInvest: "Score 0: no new money goes to this asset",
       none: "–",
       title: "Assets and scores",
@@ -619,9 +619,9 @@ const investment = {
       ownerHint:
         "Personal or one of your families. The account of an operation can belong to someone else.",
       save: "Save asset",
-      score: "Score (0 to 10)",
+      score: "Score (0 to 100)",
       scoreHelp:
-        "Higher score, more weight inside the class. 0 = don't invest. No score = 5.",
+        "Higher score, more weight inside the class. 0 = don't invest. No score = 50.",
       ticker: "Ticker",
       tickerHint:
         "Required for stocks, FIIs and foreign stocks. Unique per owner.",

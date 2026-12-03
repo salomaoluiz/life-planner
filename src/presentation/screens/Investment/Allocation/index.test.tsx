@@ -30,8 +30,8 @@ function makeVm(overrides: Partial<OwnerAllocationVM> = {}): OwnerAllocationVM {
 
   return {
     allocation: query,
+    amountCents: 0,
     amountError: false,
-    amountText: "",
     assets: data.assets
       .filter((asset) => asset.assetClass === InvestmentAssetClass.BR_REIT)
       .map((asset) => ({ ...asset })),
@@ -108,7 +108,7 @@ it("SHOULD show the classes, the outside line, the scores AND the simulator", ()
 
   fireEvent.press(screen.getByTestId(allocationTestIds.editTargets));
   fireEvent.press(screen.getByTestId(allocationTestIds.seeRecommendation));
-  fireEvent.changeText(screen.getByTestId(allocationTestIds.amount), "10.000");
+  fireEvent.changeText(screen.getByTestId(allocationTestIds.amount), "1000000");
   fireEvent.press(
     screen.getByTestId(allocationTestIds.assetScoreIncrease("asset-xplg")),
   );
@@ -118,7 +118,7 @@ it("SHOULD show the classes, the outside line, the scores AND the simulator", ()
 
   expect(vm.onEditTargets).toHaveBeenCalledTimes(1);
   expect(vm.onSeeRecommendation).toHaveBeenCalledTimes(1);
-  expect(vm.onAmountChange).toHaveBeenCalledWith("10.000");
+  expect(vm.onAmountChange).toHaveBeenCalledWith(1000000);
   expect(vm.onScoreChange).toHaveBeenCalledWith("asset-xplg", 10);
   expect(vm.onScoreChange).toHaveBeenCalledWith("asset-xplg", 8);
 });

@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import {
   AdaptiveViewProps,
+  AmountInput,
   Badge,
   BottomSheet,
   Button,
@@ -12,7 +13,6 @@ import {
   SegmentedControl,
   StatusBanner,
   Text,
-  TextField,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
@@ -80,7 +80,7 @@ function Wide({ vm }: AdaptiveViewProps<ContributionModalVM>) {
     const price = `${block.unitPrice.currency === "USD" ? "US$" : "R$"} ${block.unitPrice.value}`;
     const base = t("investment.allocation.simulator.unitPrice", {
       price,
-      score: block.score ?? 5,
+      score: block.score ?? 50,
     });
 
     return block.amountUsd && block.fxRate
@@ -102,6 +102,9 @@ function Wide({ vm }: AdaptiveViewProps<ContributionModalVM>) {
     }
     if (!vm.hasAmount) {
       return null;
+    }
+    if (vm.isCalculating) {
+      return <Skeleton.ListItem />;
     }
     if (vm.blocks.length === 0) {
       return (
@@ -190,17 +193,12 @@ function Wide({ vm }: AdaptiveViewProps<ContributionModalVM>) {
       <FormColumns
         left={
           <View style={styles.body}>
-            <TextField
-              error={
-                vm.amountError
-                  ? t("investment.allocation.simulator.amountInvalid")
-                  : undefined
-              }
-              keyboardType="decimal-pad"
+            <AmountInput
+              currency="BRL"
               label={t("investment.allocation.simulator.amount")}
-              onChangeText={vm.onAmountChange}
+              onChange={vm.onAmountChange}
               testID={allocationTestIds.simulatorAmount}
-              value={vm.amountText}
+              value={vm.amountCents}
             />
             <Text.Caption
               tone="secondary"
@@ -218,17 +216,12 @@ function Wide({ vm }: AdaptiveViewProps<ContributionModalVM>) {
               testID="investment.allocation.simulator-max"
               value={String(vm.max)}
             />
-            <TextField
-              error={
-                vm.minBlockError
-                  ? t("investment.allocation.simulator.amountInvalid")
-                  : undefined
-              }
-              keyboardType="decimal-pad"
+            <AmountInput
+              currency="BRL"
               label={t("investment.allocation.simulator.minBlock")}
-              onChangeText={vm.onMinBlockChange}
+              onChange={vm.onMinBlockChange}
               testID={allocationTestIds.simulatorMinBlock}
-              value={vm.minBlockText}
+              value={vm.minBlockCents}
             />
             <Text.Caption
               tone="secondary"
@@ -265,7 +258,7 @@ function Wide({ vm }: AdaptiveViewProps<ContributionModalVM>) {
               value={t("investment.allocation.simulator.recommendation")}
             />
             {renderBlocks()}
-            {vm.after.length > 0 ? (
+            {vm.after.length > 0 && !vm.isCalculating ? (
               <>
                 <Text.BodyStrong
                   tone="secondary"

@@ -69,11 +69,11 @@ onFlowComplete:
 - tapOn:
     id: "investment.allocation.targets-input-BR_REIT"
 - inputText: "30"
-- assertVisible:
-    id: "investment.allocation.targets-sum"
+- assertVisible: ".*10% missing.*"
 - tapOn:
-    id: "investment.allocation.targets-input-FIXED_INCOME"
-- inputText: "10"
+    id: "investment.allocation.targets-input-BR_REIT"
+- eraseText: 3
+- inputText: "40"
 - tapOn:
     id: "investment.allocation.targets-save"
 - extendedWaitUntil:

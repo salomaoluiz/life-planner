@@ -13,7 +13,6 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import {
   clampScore,
   furthestFromTarget,
-  parseMoneyToCents,
   toClassRows,
 } from "../models/allocationModel";
 
@@ -29,7 +28,7 @@ function useOwnerAllocationViewModel(ownerId: string) {
   const { openModal } = useModalNavigation();
   const owners = useOwners().data;
   const readOnlyScope = useReadOnlyScope(owners, ownerId);
-  const [amountText, setAmountText] = useState("");
+  const [amountCents, setAmountCents] = useState(0);
   const [amountError, setAmountError] = useState(false);
   const [classPicked, setClassPicked] = useState<InvestmentAssetClass>();
   const [drafts, setDrafts] = useState<Record<string, number>>({});
@@ -95,17 +94,17 @@ function useOwnerAllocationViewModel(ownerId: string) {
 
   return {
     allocation,
+    amountCents,
     amountError,
-    amountText,
     assets,
     classesWithAssets,
     classRows,
     furthest: furthestFromTarget(data?.classes ?? []),
     hasTargets,
     isEmpty: !!data && !hasTargets && data.assets.length === 0,
-    onAmountChange(value: string) {
+    onAmountChange(cents: number) {
       setAmountError(false);
-      setAmountText(value);
+      setAmountCents(cents);
     },
     onClassSelect: setClassPicked,
     onEditTargets: readOnlyScope.guard(() =>
@@ -114,15 +113,13 @@ function useOwnerAllocationViewModel(ownerId: string) {
     onRetry: async () => allocation.refetch(),
     onScoreChange,
     onSeeRecommendation() {
-      const cents = parseMoneyToCents(amountText);
-
-      if (!cents) {
+      if (!amountCents) {
         setAmountError(true);
 
         return;
       }
       openModal("investment_contribution", {
-        amountCents: String(cents),
+        amountCents: String(amountCents),
         ownerId,
       });
     },
