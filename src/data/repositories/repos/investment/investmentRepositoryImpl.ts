@@ -57,6 +57,7 @@ function investmentRepositoryImpl(
     deleteOperation: async (id) =>
       withFinanceCaches(investmentDatasource.deleteOperation(id)),
     deleteValuation: async (id) => investmentDatasource.deleteValuation(id),
+    getAllocation: async (params) => investmentDatasource.getAllocation(params),
     getAsset: async (id) => investmentDatasource.getAsset(id),
     getAssets: async (params) => investmentDatasource.getAssets(params),
     getConversion: async (id) => investmentDatasource.getConversion(id),
@@ -101,6 +102,12 @@ function investmentRepositoryImpl(
     rejectIncomeSuggestion: async (id) =>
       investmentDatasource.rejectIncomeSuggestion(id),
     searchTickers: async (params) => investmentDatasource.searchTickers(params),
+    setAllocationTargets: async (params) =>
+      investmentDatasource.setAllocationTargets(params),
+    setContributionSettings: async (params) =>
+      investmentDatasource.setContributionSettings(params),
+    simulateContribution: async (params) =>
+      investmentDatasource.simulateContribution(params),
     simulateFixedIncome: async (params) =>
       investmentDatasource.simulateFixedIncome(params),
     testDataSource: async (provider) =>

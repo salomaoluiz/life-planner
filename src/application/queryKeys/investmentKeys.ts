@@ -5,6 +5,7 @@ const ROOT = "investment";
 
 export const investmentKeys = {
   all: (): Key => [ROOT],
+  allocation: (ownerId: string): Key => [ROOT, "allocation", ownerId],
   asset: (id: string): Key => [ROOT, "asset", id],
   assets: (status: string): Key => [ROOT, "assets", status],
   dashboard: (key: string): Key => [ROOT, "dashboard", key],

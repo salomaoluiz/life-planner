@@ -15,8 +15,11 @@ import {
   InvestmentQuoteMarket,
 } from "@domain/entities/investment/enums";
 import {
+  InvestmentAllocation,
   InvestmentAsset,
   InvestmentAssetDetail,
+  InvestmentContribution,
+  InvestmentContributionSettings,
   InvestmentConversion,
   InvestmentConversionResult,
   InvestmentDataSources,
@@ -105,6 +108,8 @@ export interface CreateInvestmentAssetParams {
   name: string;
   owner: OwnerType;
   ownerId: string;
+  // Spec 139: 0..10.
+  score?: null | number;
   ticker?: string;
 }
 
@@ -206,6 +211,10 @@ export interface FixedIncomeTermsParams {
   taxExempt: boolean;
 }
 
+export interface GetInvestmentAllocationParams {
+  ownerId: string;
+}
+
 // The app filters All / Personal / Family on the client, so the API call has no owner filter.
 export interface GetInvestmentAssetsParams {
   status: InvestmentAssetStatus;
@@ -254,7 +263,6 @@ export interface GetInvestmentPriceHistoryParams {
   id: string;
   range: InvestmentPriceRange;
 }
-
 export interface GetInvestmentsDashboardParams {
   // `YYYY-MM-DD`, inclusive; `from <= to <= today`, at most 10 years.
   from: string;
@@ -263,13 +271,11 @@ export interface GetInvestmentsDashboardParams {
   // The client's local calendar date.
   today: string;
 }
-
 export interface GetInvestmentsHomeSummaryParams {
   ownerIds: string[];
   // The client's local calendar date, `YYYY-MM-DD`.
   today: string;
 }
-
 export interface InvestmentFeeParams {
   // Cents.
   amount: number;
@@ -342,6 +348,9 @@ export type InvestmentRepository = {
   deleteIncome(params: DeleteInvestmentIncomeParams): Promise<void>;
   deleteOperation(id: string): Promise<void>;
   deleteValuation(id: string): Promise<void>;
+  getAllocation(
+    params: GetInvestmentAllocationParams,
+  ): Promise<InvestmentAllocation>;
   getAsset(id: string): Promise<InvestmentAssetDetail>;
   getAssets(params: GetInvestmentAssetsParams): Promise<InvestmentAsset[]>;
   getConversion(id: string): Promise<InvestmentConversion>;
@@ -401,6 +410,15 @@ export type InvestmentRepository = {
   searchTickers(
     params: SearchInvestmentTickersParams,
   ): Promise<InvestmentTickerSuggestion[]>;
+  setAllocationTargets(
+    params: SetInvestmentAllocationTargetsParams,
+  ): Promise<InvestmentAllocation>;
+  setContributionSettings(
+    params: SetInvestmentContributionSettingsParams,
+  ): Promise<InvestmentContributionSettings>;
+  simulateContribution(
+    params: SimulateInvestmentContributionParams,
+  ): Promise<InvestmentContribution>;
   simulateFixedIncome(
     params: SimulateFixedIncomeParams,
   ): Promise<InvestmentFixedIncomeSimulation>;
@@ -455,12 +473,30 @@ export interface SearchInvestmentTickersParams {
   q: string;
 }
 
+export interface SetInvestmentAllocationTargetsParams {
+  ownerId: string;
+  targets: { assetClass: InvestmentAssetClass; targetBp: number }[];
+}
+
+export interface SetInvestmentContributionSettingsParams {
+  maxAssets: number;
+  minBlockCents: number;
+  ownerId: string;
+}
+
 export interface SimulateFixedIncomeParams {
   amount: number;
   date: string;
   maturityDate: string;
   rate: FixedIncomeRateParams;
   taxExempt: boolean;
+}
+
+export interface SimulateInvestmentContributionParams {
+  amountCents: number;
+  maxAssets?: number;
+  minBlockCents?: number;
+  ownerId: string;
 }
 
 export interface UpdateFixedIncomeRateParams {
@@ -475,6 +511,8 @@ export interface UpdateInvestmentAssetParams {
   name?: string;
   owner?: OwnerType;
   ownerId?: string;
+  // Spec 139: 0..10, `null` clears it.
+  score?: null | number;
   status?: InvestmentAssetStatus;
   // `null` clears it.
   ticker?: null | string;

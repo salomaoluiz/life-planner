@@ -22,6 +22,7 @@ import deleteInvestmentFixedIncomeRateUseCase from "./deleteInvestmentFixedIncom
 import deleteInvestmentIncomeUseCase from "./deleteInvestmentIncomeUseCase";
 import deleteInvestmentOperationUseCase from "./deleteInvestmentOperationUseCase";
 import deleteInvestmentValuationUseCase from "./deleteInvestmentValuationUseCase";
+import getInvestmentAllocationUseCase from "./getInvestmentAllocationUseCase";
 import getInvestmentAssetsUseCase from "./getInvestmentAssetsUseCase";
 import getInvestmentAssetUseCase from "./getInvestmentAssetUseCase";
 import getInvestmentConversionUseCase from "./getInvestmentConversionUseCase";
@@ -45,6 +46,9 @@ import refreshInvestmentQuotesUseCase from "./refreshInvestmentQuotesUseCase";
 import rejectInvestmentEventSuggestionUseCase from "./rejectInvestmentEventSuggestionUseCase";
 import rejectInvestmentIncomeSuggestionUseCase from "./rejectInvestmentIncomeSuggestionUseCase";
 import searchInvestmentTickersUseCase from "./searchInvestmentTickersUseCase";
+import setInvestmentAllocationTargetsUseCase from "./setInvestmentAllocationTargetsUseCase";
+import setInvestmentContributionSettingsUseCase from "./setInvestmentContributionSettingsUseCase";
+import simulateInvestmentContributionUseCase from "./simulateInvestmentContributionUseCase";
 import simulateInvestmentFixedIncomeUseCase from "./simulateInvestmentFixedIncomeUseCase";
 import updateInvestmentAssetUseCase from "./updateInvestmentAssetUseCase";
 import updateInvestmentConversionUseCase from "./updateInvestmentConversionUseCase";
@@ -156,6 +160,26 @@ const cases: [Factory, keyof Repositories["investmentRepository"], string][] = [
     getInvestmentPriceHistoryUseCase,
     "getPriceHistory",
     "investment.getInvestmentPriceHistoryUseCase",
+  ],
+  [
+    getInvestmentAllocationUseCase,
+    "getAllocation",
+    "investment.getInvestmentAllocationUseCase",
+  ],
+  [
+    setInvestmentAllocationTargetsUseCase,
+    "setAllocationTargets",
+    "investment.setInvestmentAllocationTargetsUseCase",
+  ],
+  [
+    setInvestmentContributionSettingsUseCase,
+    "setContributionSettings",
+    "investment.setInvestmentContributionSettingsUseCase",
+  ],
+  [
+    simulateInvestmentContributionUseCase,
+    "simulateContribution",
+    "investment.simulateInvestmentContributionUseCase",
   ],
   [
     getInvestmentsDashboardUseCase,

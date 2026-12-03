@@ -1,6 +1,9 @@
 import {
+  InvestmentAllocation,
   InvestmentAsset,
   InvestmentAssetDetail,
+  InvestmentContribution,
+  InvestmentContributionSettings,
   InvestmentConversion,
   InvestmentConversionResult,
   InvestmentDataSources,
@@ -44,6 +47,7 @@ import {
   CreateInvestmentOperationParams,
   DeleteInvestmentIncomeParams,
   FixedIncomeRateParams,
+  GetInvestmentAllocationParams,
   GetInvestmentAssetsParams,
   GetInvestmentEventSuggestionsParams,
   GetInvestmentIncomeDefaultsParams,
@@ -59,7 +63,10 @@ import {
   ReceiveInvestmentIncomeParams,
   RefreshInvestmentQuotesParams,
   SearchInvestmentTickersParams,
+  SetInvestmentAllocationTargetsParams,
+  SetInvestmentContributionSettingsParams,
   SimulateFixedIncomeParams,
+  SimulateInvestmentContributionParams,
   UpdateFixedIncomeRateParams,
   UpdateInvestmentAssetParams,
   UpdateInvestmentConversionParams,
@@ -115,6 +122,9 @@ export interface InvestmentDatasource {
   deleteIncome(params: DeleteInvestmentIncomeParams): Promise<void>;
   deleteOperation(id: string): Promise<void>;
   deleteValuation(id: string): Promise<void>;
+  getAllocation(
+    params: GetInvestmentAllocationParams,
+  ): Promise<InvestmentAllocation>;
   getAsset(id: string): Promise<InvestmentAssetDetail>;
   getAssets(params: GetInvestmentAssetsParams): Promise<InvestmentAsset[]>;
   getConversion(id: string): Promise<InvestmentConversion>;
@@ -172,6 +182,15 @@ export interface InvestmentDatasource {
   searchTickers(
     params: SearchInvestmentTickersParams,
   ): Promise<InvestmentTickerSuggestion[]>;
+  setAllocationTargets(
+    params: SetInvestmentAllocationTargetsParams,
+  ): Promise<InvestmentAllocation>;
+  setContributionSettings(
+    params: SetInvestmentContributionSettingsParams,
+  ): Promise<InvestmentContributionSettings>;
+  simulateContribution(
+    params: SimulateInvestmentContributionParams,
+  ): Promise<InvestmentContribution>;
   simulateFixedIncome(
     params: SimulateFixedIncomeParams,
   ): Promise<InvestmentFixedIncomeSimulation>;

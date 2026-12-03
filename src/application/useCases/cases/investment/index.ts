@@ -18,6 +18,7 @@ export { default as deleteInvestmentFixedIncomeRateUseCase } from "./deleteInves
 export { default as deleteInvestmentIncomeUseCase } from "./deleteInvestmentIncomeUseCase";
 export { default as deleteInvestmentOperationUseCase } from "./deleteInvestmentOperationUseCase";
 export { default as deleteInvestmentValuationUseCase } from "./deleteInvestmentValuationUseCase";
+export { default as getInvestmentAllocationUseCase } from "./getInvestmentAllocationUseCase";
 export { default as getInvestmentAssetsUseCase } from "./getInvestmentAssetsUseCase";
 export { default as getInvestmentAssetUseCase } from "./getInvestmentAssetUseCase";
 export { default as getInvestmentConversionUseCase } from "./getInvestmentConversionUseCase";
@@ -44,6 +45,9 @@ export { default as refreshInvestmentQuotesUseCase } from "./refreshInvestmentQu
 export { default as rejectInvestmentEventSuggestionUseCase } from "./rejectInvestmentEventSuggestionUseCase";
 export { default as rejectInvestmentIncomeSuggestionUseCase } from "./rejectInvestmentIncomeSuggestionUseCase";
 export { default as searchInvestmentTickersUseCase } from "./searchInvestmentTickersUseCase";
+export { default as setInvestmentAllocationTargetsUseCase } from "./setInvestmentAllocationTargetsUseCase";
+export { default as setInvestmentContributionSettingsUseCase } from "./setInvestmentContributionSettingsUseCase";
+export { default as simulateInvestmentContributionUseCase } from "./simulateInvestmentContributionUseCase";
 export { default as simulateInvestmentFixedIncomeUseCase } from "./simulateInvestmentFixedIncomeUseCase";
 export { default as testInvestmentDataSourceUseCase } from "./testInvestmentDataSourceUseCase";
 export { default as updateInvestmentAssetUseCase } from "./updateInvestmentAssetUseCase";
