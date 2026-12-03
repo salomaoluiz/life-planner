@@ -60,3 +60,24 @@ it("SHOULD render a horizontal scroll WHEN layout is scroll", () => {
   setupSingle({ layout: "scroll" });
   expect(screen.getByTestId("group-scroll").props.horizontal).toBe(true);
 });
+
+it("SHOULD pass the scroll styles to the ScrollView in scroll layout", () => {
+  render(
+    <ChipGroup
+      layout="scroll"
+      mode={"single"}
+      onChange={onChange}
+      options={[{ label: "A", value: "a" }]}
+      scrollContentStyle={{ paddingRight: 7 }}
+      scrollStyle={{ marginRight: -9 }}
+      testID={"group"}
+      value={"a"}
+    />,
+  );
+
+  const scroll = screen.getByTestId("group-scroll");
+  expect(scroll.props.style).toEqual(
+    expect.objectContaining({ marginRight: -9 }),
+  );
+  expect(scroll.props.contentContainerStyle).toEqual({ paddingRight: 7 });
+});

@@ -1,4 +1,10 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from "react-native";
 
 import Chip, { ChipProps } from "@components/Chip";
 import FieldShell from "@components/FieldShell";
@@ -10,6 +16,10 @@ export type ChipGroupProps = {
   label?: string;
   layout?: "scroll" | "wrap";
   options: ChipOption[];
+  /** `scroll` layout only: style of the ScrollView content */
+  scrollContentStyle?: StyleProp<ViewStyle>;
+  /** `scroll` layout only: style of the horizontal ScrollView (for example to bleed to the screen edge) */
+  scrollStyle?: StyleProp<ViewStyle>;
   testID?: string;
 } & (
   | { mode: "multiple"; onChange: (value: string[]) => void; value: string[] }
@@ -75,8 +85,10 @@ function ChipGroup(props: ChipGroupProps) {
     <FieldShell error={props.error} label={props.label} testID={testID}>
       {props.layout === "scroll" ? (
         <ScrollView
+          contentContainerStyle={props.scrollContentStyle}
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={props.scrollStyle}
           testID={testID && `${testID}-scroll`}
         >
           <View style={styles.row}>{chips}</View>

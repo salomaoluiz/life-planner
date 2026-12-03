@@ -354,6 +354,35 @@ describe("details", () => {
   });
 });
 
+describe("more actions sheet", () => {
+  it("SHOULD open and close", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onOpenMore();
+    });
+    expect(result.current.isMoreOpen).toBe(true);
+
+    act(() => {
+      result.current.onCloseMore();
+    });
+    expect(result.current.isMoreOpen).toBe(false);
+  });
+
+  it("SHOULD close WHEN the catalog action is chosen", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onOpenMore();
+    });
+    act(() => {
+      result.current.onCatalogPress();
+    });
+
+    expect(result.current.isMoreOpen).toBe(false);
+  });
+});
+
 describe("sort sheet", () => {
   it("SHOULD open, change the sort and close", () => {
     const { result } = setup();

@@ -1,0 +1,295 @@
+import { FlashList } from "@shopify/flash-list";
+import { View } from "react-native";
+
+import {
+  AdaptiveViewProps,
+  BottomSheet,
+  Button,
+  CategoryTreePicker,
+  EmptyState,
+  ErrorState,
+  IconTile,
+  ListItem,
+  ReadOnlyNotice,
+  Screen,
+  StatusBanner,
+  Text,
+  Toast,
+  useTreePickerLabels,
+} from "@components";
+import Skeleton from "@components/Skeleton";
+import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
+import StockListToolbar from "@screens/Stock/components/StockListToolbar";
+import StockQuickOverlays, {
+  OfflineBanner,
+} from "@screens/Stock/components/StockQuickOverlays";
+import StockQuickRow from "@screens/Stock/components/StockQuickRow";
+import StockItemDetails from "@screens/Stock/containers/StockItemDetails";
+import { StockListRow } from "@screens/Stock/models/StockListUIModel";
+
+import { StockVM } from "../hooks";
+import useStyles from "../styles";
+import stockTestIds from "../testIds";
+
+const SKELETON_ROWS = [0, 1, 2, 3, 4, 5];
+
+function StockScreen({
+  vm,
+  wide,
+}: AdaptiveViewProps<StockVM> & { wide: boolean }) {
+  const { styles } = useStyles();
+  const { t } = useTranslation();
+  const filterLabels = useTreePickerLabels(
+    vm.openFilter === "location" ? "location" : "category",
+  );
+
+  const hasContent = !vm.isLoading && !vm.errorMessageKey && !vm.isEmpty;
+  let subtitle: string | undefined;
+  if (hasContent) {
+    subtitle = vm.subtitle.attention
+      ? t(pluralKey("stock.list.subtitleAttention", vm.subtitle.total), {
+          attention: vm.subtitle.attention,
+          count: vm.subtitle.total,
+        })
+      : t(pluralKey("stock.list.subtitle", vm.subtitle.total), {
+          count: vm.subtitle.total,
+        });
+  }
+
+  function renderRow({ item: row }: { item: StockListRow }) {
+    if (row.kind === "header") {
+      return <Text.Overline value={t(row.titleKey)} />;
+    }
+
+    return (
+      <StockQuickRow
+        item={row.item}
+        onPress={() => vm.onItemPress(row.item.id)}
+        quick={vm.quick}
+      />
+    );
+  }
+
+  const filterNodes =
+    vm.openFilter === "location" ? vm.locationNodes : vm.categoryNodes;
+  const filterPickerOpen =
+    vm.openFilter !== undefined &&
+    !vm.isCatalogLoading &&
+    filterNodes.length > 0;
+
+  function renderFilterSheet() {
+    return (
+      <Text.Body
+        value={t(
+          vm.openFilter === "location"
+            ? "stock.list.filter.noLocations"
+            : "stock.list.filter.noCategories",
+        )}
+      />
+    );
+  }
+
+  function renderEmpty() {
+    if (vm.isLoading) {
+      return (
+        <View testID={stockTestIds.skeleton}>
+          {SKELETON_ROWS.map((key) => (
+            <Skeleton.ListItem key={key} />
+          ))}
+        </View>
+      );
+    }
+
+    if (vm.locationRoute?.notFound) {
+      return (
+        <EmptyState
+          actionLabel={t("stock.location.backToStock")}
+          message={t("stock.location.notFound")}
+          onAction={vm.onBackToStock}
+          testID={stockTestIds.locationNotFound}
+          title={t("stock.location.notFound")}
+        />
+      );
+    }
+
+    if (vm.errorMessageKey) {
+      return (
+        <ErrorState
+          message={t(vm.errorMessageKey)}
+          onRetry={vm.onRetry}
+          retryLabel={t("common.actions.tryAgain")}
+        />
+      );
+    }
+
+    if (vm.isEmpty) {
+      return (
+        <EmptyState
+          actionLabel={vm.readOnly ? undefined : t("stock.list.add")}
+          message={t("stock.list.emptyMessage")}
+          onAction={vm.readOnly ? undefined : vm.onAddPress}
+          testID={stockTestIds.emptyState}
+          title={t("stock.list.emptyTitle")}
+        />
+      );
+    }
+
+    return (
+      <View style={styles.noResults} testID={stockTestIds.noResults}>
+        <Text.Body align="center" value={t("stock.list.noResults")} />
+        <Button.Ghost
+          label={t("stock.list.clearFilters")}
+          onPress={vm.onClearFilters}
+          testID={stockTestIds.clearFilters}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <Screen
+      list={
+        <FlashList
+          data={vm.rows}
+          estimatedItemSize={64}
+          getItemType={(row: StockListRow) => row.kind}
+          keyExtractor={(row: StockListRow) => row.id}
+          ListEmptyComponent={renderEmpty()}
+          renderItem={renderRow}
+          showsVerticalScrollIndicator={false}
+          testID="flashList"
+        />
+      }
+      onRefresh={vm.onRefresh}
+      overlay={<StockQuickOverlays quick={vm.quick} />}
+      refreshing={vm.isRefreshing}
+      testID={stockTestIds.screen}
+    >
+      <View style={styles.header}>
+        <StockListToolbar
+          hasContent={hasContent}
+          subtitle={subtitle}
+          title={vm.locationRoute?.name ?? t("stock.list.title")}
+          vm={vm}
+          wide={wide}
+        />
+        {hasContent ? (
+          <>
+            <OfflineBanner quick={vm.quick} />
+            {vm.locationRoute?.archived ? (
+              <StatusBanner
+                message={t("stock.location.archived")}
+                testID={stockTestIds.locationArchived}
+              />
+            ) : null}
+            {vm.readOnly ? (
+              <ReadOnlyNotice
+                message={t("family.archived.banner")}
+                testID={stockTestIds.readOnlyBanner}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </View>
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        onClose={vm.onCloseFilterSheet}
+        testID={stockTestIds.filterSheet}
+        title={
+          vm.openFilter === "location"
+            ? t("stock.list.filter.locations")
+            : t("stock.list.filter.categories")
+        }
+        visible={vm.openFilter !== undefined && !filterPickerOpen}
+      >
+        {vm.isCatalogLoading ? <Skeleton.ListItem /> : renderFilterSheet()}
+      </BottomSheet>
+      {filterPickerOpen ? (
+        <CategoryTreePicker
+          labels={filterLabels}
+          mode={"multiple"}
+          nodes={filterNodes}
+          onChange={
+            vm.openFilter === "location"
+              ? vm.onLocationsChange
+              : vm.onCategoriesChange
+          }
+          onClose={vm.onCloseFilterSheet}
+          testID={stockTestIds.filterSheet}
+          title={
+            vm.openFilter === "location"
+              ? t("stock.list.filter.locations")
+              : t("stock.list.filter.categories")
+          }
+          value={vm.openFilter === "location" ? vm.locationIds : vm.categoryIds}
+        />
+      ) : null}
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        onClose={vm.onCloseSort}
+        title={t("stock.list.sort.title")}
+        visible={vm.isSortOpen}
+      >
+        {vm.sortOptions.map((option) => (
+          <ListItem
+            inset
+            key={option.value}
+            onPress={() => vm.onSortChange(option.value)}
+            testID={`${stockTestIds.sortOption}-${option.value}`}
+            title={t(option.labelKey)}
+            trailing={
+              vm.sort === option.value ? (
+                <View
+                  testID={`${stockTestIds.sortOption}-${option.value}-selected`}
+                >
+                  <IconTile name="check" tone="accent" />
+                </View>
+              ) : undefined
+            }
+          />
+        ))}
+      </BottomSheet>
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        onClose={vm.onCloseMore}
+        testID={stockTestIds.moreSheet}
+        title={t("stock.list.moreActions")}
+        visible={vm.isMoreOpen}
+      >
+        {hasContent ? (
+          <ListItem
+            inset
+            leading={<IconTile name="group-outline" />}
+            onPress={vm.onGroupPress}
+            testID={stockTestIds.groupButton}
+            title={t("stock.group.bannerAction")}
+          />
+        ) : null}
+        <ListItem
+          inset
+          leading={<IconTile name="layers-outline" />}
+          onPress={vm.onCatalogPress}
+          testID={stockTestIds.catalogButton}
+          title={t("stock.catalog.open")}
+        />
+      </BottomSheet>
+      <Toast
+        icon={"lock-outline"}
+        message={t("family.archived.readOnly")}
+        onHide={vm.onToastHide}
+        testID={stockTestIds.readOnlyToast}
+        visible={vm.toastVisible}
+      />
+      {vm.selectedItem ? (
+        <StockItemDetails
+          item={vm.selectedItem}
+          onClose={vm.onCloseDetails}
+          onDeleted={vm.onItemDeleted}
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
+export default StockScreen;

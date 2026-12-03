@@ -16,14 +16,37 @@ export interface ScreenHeaderProps {
   titleAccessibilityLabel?: string;
 }
 
+/** The title block never shrinks below this width: the actions wrap to the next row first. */
+const MIN_TITLE_WIDTH = 160;
+
 function ScreenHeader(props: ScreenHeaderProps) {
   const { colors, spacing } = useKitTheme();
   const { testID } = props;
   const styles = StyleSheet.create({
-    actions: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
-    root: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+    actions: {
+      alignItems: "center",
+      columnGap: spacing.xs,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      marginLeft: "auto",
+      maxWidth: "100%",
+      rowGap: spacing.xs,
+    },
+    root: {
+      alignItems: "center",
+      columnGap: spacing.sm,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      rowGap: spacing.xs,
+    },
     text: { gap: spacing.xxs },
-    textArea: { flex: 1 },
+    textArea: {
+      flexBasis: MIN_TITLE_WIDTH,
+      flexGrow: 1,
+      flexShrink: 1,
+      minWidth: 0,
+    },
     titleButton: { alignSelf: "flex-start", justifyContent: "center" },
     titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   });

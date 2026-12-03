@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.7.2] - 2026-12-03
+
+### Fixed
+
+- Stock screen on narrow windows and phones (fix-9): the title no longer collapses into a one-letter column, the header keeps barcode, "More actions" (group items, categories and locations) and add on screen, sort sits beside the search, filter chips bleed to the edge and category/location buttons truncate to one line.
+- Page headers move their actions to the next row instead of squeezing the title when they do not fit.
+
 ## [5.7.1] - 2026-12-03
 
 ### Changed

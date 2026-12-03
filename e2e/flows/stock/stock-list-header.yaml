@@ -1,0 +1,61 @@
+url: ${E2E_WEB_URL}
+name: stock/stock-list-header
+tags:
+  - stock
+  - fix-9
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Header Rice
+      KEY: ITEM_NAME
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "quick-add-button|navigation-rail-add"
+- extendedWaitUntil:
+    visible:
+      id: "quick-add-stock-item"
+    timeout: 20000
+- tapOn:
+    id: "quick-add-stock-item"
+- extendedWaitUntil:
+    visible:
+      id: "stock.item-form.description-input"
+    timeout: 20000
+- tapOn:
+    id: "stock.item-form.description-input"
+- inputText: ${output.ITEM_NAME}
+- tapOn:
+    id: "stock.item-form.save-button"
+- runFlow: ../../subflows/stock/open-stock.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stock.list.row-title"
+      text: ${output.ITEM_NAME}
+    timeout: 20000
+# Wide viewport (web 1024x625): the five header actions stay as before (fix-9 regression guard).
+- assertVisible:
+    id: "stock.list.sort-button"
+- assertVisible:
+    id: "stock.list.scan-button"
+- assertVisible:
+    id: "stock.group.open"
+- assertVisible:
+    id: "stock.list.catalog-button"
+- assertVisible:
+    id: "stock.list.add-button"
+- assertNotVisible:
+    id: "stock.list.more-actions"

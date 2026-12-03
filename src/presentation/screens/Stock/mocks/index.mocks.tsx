@@ -97,6 +97,7 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
     isCatalogLoading: false,
     isEmpty: false,
     isLoading: false,
+    isMoreOpen: false,
     isRefreshing: false,
     isSortOpen: false,
     locationIds: [],
@@ -111,13 +112,16 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
     onClearFilters: jest.fn(),
     onCloseDetails: jest.fn(),
     onCloseFilterSheet: jest.fn(),
+    onCloseMore: jest.fn(),
     onCloseSort: jest.fn(),
     onFilterChange: jest.fn(),
+    onGroupPress: jest.fn(),
     onItemDeleted: jest.fn(),
     onItemPress: jest.fn(),
     onLocationsChange: jest.fn(),
     onOpenCategorySheet: jest.fn(),
     onOpenLocationSheet: jest.fn(),
+    onOpenMore: jest.fn(),
     onOpenSort: jest.fn(),
     onRefresh: jest.fn(),
     onRetry: jest.fn(),
@@ -146,7 +150,13 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
   return vm;
 }
 
-function setup(overrides: Record<string, unknown> = {}) {
+function setup(
+  overrides: Record<string, unknown> = {},
+  breakpoint: "compact" | "expanded" = "expanded",
+) {
+  jest
+    .requireMock("@presentation/theme")
+    .useBreakpoint.mockReturnValue(breakpoint);
   const vm = givenViewModel(overrides);
 
   render(<Stock />);

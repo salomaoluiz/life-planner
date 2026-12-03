@@ -19,6 +19,8 @@ const stockTestIds = {
   locationArchived: "stock.location.archived-banner",
   locationFilter: "stock.list.location-filter",
   locationNotFound: "stock.location.not-found",
+  moreActions: "stock.list.more-actions",
+  moreSheet: "stock.list.more-sheet",
   noResults: "stock.list.no-results",
   noticeExpiration: "stock.notice.expiration",
   noticeUndo: "stock.notice.undo",
