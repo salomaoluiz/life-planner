@@ -99,6 +99,28 @@ function Wide({ vm }: AdaptiveViewProps<ReviewsVM>) {
   return (
     <Screen
       maxWidth={INVESTMENT_OVERVIEW_MAX_WIDTH}
+      overlay={
+        <>
+          <Toast
+            actionLabel={t("investment.reviews.undo")}
+            actionTestID={reviewsTestIds.undo}
+            icon="calendar-clock"
+            message={t("investment.reviews.postponed", {
+              date: vm.toast ? formatDay(vm.toast.date, localeTag) : "",
+              name: vm.toast?.name ?? "",
+            })}
+            onAction={vm.onUndo}
+            onHide={vm.onToastHide}
+            visible={!!vm.toast}
+          />
+          <Toast
+            icon="lock-outline"
+            message={t("family.archived.readOnly")}
+            onHide={vm.readOnlyScope.onToastHide}
+            visible={vm.readOnlyScope.toastVisible}
+          />
+        </>
+      }
       scroll
       testID={reviewsTestIds.screen}
     >
@@ -127,24 +149,6 @@ function Wide({ vm }: AdaptiveViewProps<ReviewsVM>) {
         ) : null}
         {renderBody()}
       </View>
-      <Toast
-        actionLabel={t("investment.reviews.undo")}
-        actionTestID={reviewsTestIds.undo}
-        icon="calendar-clock"
-        message={t("investment.reviews.postponed", {
-          date: vm.toast ? formatDay(vm.toast.date, localeTag) : "",
-          name: vm.toast?.name ?? "",
-        })}
-        onAction={vm.onUndo}
-        onHide={vm.onToastHide}
-        visible={!!vm.toast}
-      />
-      <Toast
-        icon="lock-outline"
-        message={t("family.archived.readOnly")}
-        onHide={vm.readOnlyScope.onToastHide}
-        visible={vm.readOnlyScope.toastVisible}
-      />
     </Screen>
   );
 }

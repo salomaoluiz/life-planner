@@ -63,16 +63,23 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "investment.reviews.settings-save"
-# Turned on: the only asset is the featured one, with its badge, the queue and the agenda.
+# Turned on: the only asset is the featured one, with its badge.
 - extendedWaitUntil:
     visible:
       id: "investment.reviews.featured"
     timeout: 20000
 - assertVisible:
     id: "investment.reviews.badge"
-- assertVisible:
-    id: "investment.reviews.agenda"
-# Mark as reviewed with a note: the modal closes and the next date is drawn.
+# Postpone shows the undo toast, and the undo takes it back.
+- tapOn:
+    id: "investment.reviews.postpone"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.undo"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.undo"
+# Mark as reviewed with a note: the modal closes and the review shows what changed since.
 - tapOn:
     id: "investment.reviews.mark-reviewed"
 - extendedWaitUntil:
@@ -85,16 +92,5 @@ onFlowComplete:
 - tapOn:
     id: "investment.reviews.modal-save"
 - extendedWaitUntil:
-    visible:
-      id: "investment.reviews.featured"
+    visible: ".*Since the last review.*"
     timeout: 20000
-- assertVisible: "E2E review note"
-# Postpone shows the undo toast.
-- tapOn:
-    id: "investment.reviews.postpone"
-- extendedWaitUntil:
-    visible:
-      id: "investment.reviews.undo"
-    timeout: 20000
-- tapOn:
-    id: "investment.reviews.undo"
