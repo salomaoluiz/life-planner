@@ -35,10 +35,10 @@ onFlowComplete:
 - runFlow: ../../subflows/investment/open-investments.yaml
 - extendedWaitUntil:
     visible:
-      id: "investment.list.pending-card-${output.ASSET_ID}"
+      id: "investment.list.pending-maturity-${output.ASSET_ID}"
     timeout: 20000
 - tapOn:
-    id: "investment.list.pending-confirm-${output.ASSET_ID}"
+    id: "investment.list.pending-maturity-${output.ASSET_ID}-confirm"
 # A total redemption on the maturity date, with the estimated net already filled in.
 - extendedWaitUntil:
     visible:
@@ -51,4 +51,4 @@ onFlowComplete:
       id: "investment.list.screen"
     timeout: 20000
 - assertNotVisible:
-    id: "investment.list.pending-card-${output.ASSET_ID}"
+    id: "investment.list.pending-maturity-${output.ASSET_ID}"

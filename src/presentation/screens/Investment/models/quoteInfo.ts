@@ -4,6 +4,12 @@ import {
   InvestmentQuote,
 } from "@domain/entities/investment/InvestmentEntities";
 
+// Spec 140 FR 14: the badge next to the ticker, only when the quote is not the normal recent one.
+export type RowBadge =
+  | { date: string; kind: "manual" }
+  | { date: string; kind: "otherDay" }
+  | { kind: "unavailable" };
+
 // Spec 104 FR 21: how the "Updated" cell reads. The View turns it into text; nothing here translates.
 export type UpdatedInfo =
   | { date: string; kind: "date"; warning: boolean }
@@ -29,6 +35,19 @@ export function latestQuoteTime(assets: InvestmentAsset[]): null | string {
     .sort();
 
   return times.length > 0 ? times[times.length - 1] : null;
+}
+
+export function rowBadge(asset: InvestmentAsset, now: Date): null | RowBadge {
+  if (isQuoteUnavailable(asset)) {
+    return { kind: "unavailable" };
+  }
+  const info = updatedInfo(asset, now, () => "");
+
+  if (info.kind === "date") {
+    return { date: info.date, kind: "otherDay" };
+  }
+
+  return info.kind === "manual" ? { date: info.date, kind: "manual" } : null;
 }
 
 // A fraction ("0.48" percent from the API -> 0.0048); null without a quote or a change.

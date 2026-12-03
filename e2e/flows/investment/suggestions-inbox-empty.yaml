@@ -14,14 +14,10 @@ onFlowComplete:
     env:
       TOKEN: ${output.TOKEN}
       REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+# Spec 140: the pending strip only shows when something waits, so a user without announced income opens the inbox
+# through its route and sees the empty state.
 - runFlow: ../../subflows/investment/open-investments.yaml
-# The inbox card is on the list; a user without announced income sees the empty state.
-- extendedWaitUntil:
-    visible:
-      id: "investment.list.suggestions-card"
-    timeout: 20000
-- tapOn:
-    id: "investment.list.suggestions-card-open"
+- openLink: ${E2E_WEB_URL}/investments/suggestions
 - extendedWaitUntil:
     visible:
       id: "investment.suggestions.screen"

@@ -10,6 +10,7 @@ import { InvestmentAssetStatus } from "@domain/entities/investment/enums";
 import { InvestmentAsset } from "@domain/entities/investment/InvestmentEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import { asyncStorage } from "@infrastructure/storage";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { resetInvestmentOwnerFilter } from "@screens/Investment/hooks/useInvestmentOwnerFilter";
 import {
@@ -69,6 +70,8 @@ beforeEach(() => {
   archivedQuery.reset();
   suggestionsQuery.reset();
   spies.isFocused.mockReturnValue(false);
+  jest.spyOn(asyncStorage, "getString").mockReturnValue(null);
+  jest.spyOn(asyncStorage, "setString").mockImplementation(() => undefined);
   spies.useQuery.mockImplementation(((props: { cacheKey: string[] }) => {
     if (props.cacheKey.includes("income-suggestions")) {
       return suggestionsQuery.build();
@@ -112,9 +115,11 @@ it("SHOULD group the active assets AND count both tabs", () => {
   expect(result.current.assetsCount).toBe(2);
   expect(result.current.archivedCount).toBe(1);
   expect(result.current.entries.map((entry) => entry.kind)).toEqual([
-    "group",
+    "blockHeader",
+    "columnsHeader",
     "row",
     "row",
+    "blockFooter",
   ]);
   expect(result.current.hasAny).toBe(true);
 });
@@ -310,4 +315,120 @@ it("SHOULD add the pending event suggestions of the assets to the inbox count (s
   suggestionsQuery.withData(3);
 
   expect(setup().result.current.suggestionsCount).toBe(6);
+});
+
+describe("blocks, sort AND class filter (spec 140)", () => {
+  const reit = makeAsset({
+    assetClass: "BR_REIT" as never,
+    id: "reit",
+    ticker: "HGLG11",
+  });
+
+  it("SHOULD summarize the tab ignoring the search", () => {
+    givenData([makeAsset(), reit]);
+    const { result } = setup();
+
+    act(() => result.current.onSearchChange("hglg"));
+
+    expect(result.current.summary.current).toBe(
+      2 * (makeAsset().position.currentValue ?? 0),
+    );
+    expect(result.current.totals.map((total) => total.assetClass)).toEqual([
+      "BR_STOCK",
+      "BR_REIT",
+    ]);
+    expect(
+      result.current.entries.filter((entry) => entry.kind === "blockHeader"),
+    ).toHaveLength(1);
+  });
+
+  it("SHOULD toggle a block AND remember it per user", () => {
+    givenData([makeAsset(), reit]);
+    const { result } = setup();
+
+    act(() => result.current.onToggleBlock("BR_REIT" as never));
+
+    expect(
+      result.current.entries.filter((entry) => entry.kind === "row"),
+    ).toHaveLength(1);
+    expect(asyncStorage.setString).toHaveBeenCalledWith(
+      "@investment_list_ui_user-1",
+      JSON.stringify({ collapsed: ["BR_REIT"], sort: "VALUE" }),
+    );
+
+    act(() => result.current.onToggleBlock("BR_REIT" as never));
+    expect(result.current.allCollapsed).toBe(false);
+  });
+
+  it("SHOULD collapse everything, then open everything", () => {
+    givenData([makeAsset(), reit]);
+    const { result } = setup();
+
+    act(() => result.current.onToggleAll());
+    expect(result.current.allCollapsed).toBe(true);
+    expect(result.current.entries.map((entry) => entry.kind)).toEqual([
+      "blockHeader",
+      "blockHeader",
+    ]);
+
+    act(() => result.current.onToggleAll());
+    expect(result.current.allCollapsed).toBe(false);
+  });
+
+  it("SHOULD restore the remembered state AND ignore a corrupt one", () => {
+    givenData([makeAsset(), reit]);
+    jest
+      .spyOn(asyncStorage, "getString")
+      .mockReturnValue(
+        JSON.stringify({ collapsed: ["BR_REIT", "x"], sort: "NAME" }),
+      );
+
+    const restored = setup().result.current;
+
+    expect(restored.sort).toBe("NAME");
+    expect(
+      restored.entries.filter((entry) => entry.kind === "row"),
+    ).toHaveLength(1);
+
+    jest.spyOn(asyncStorage, "getString").mockReturnValue("{oops");
+    expect(setup().result.current.sort).toBe("VALUE");
+
+    jest
+      .spyOn(asyncStorage, "getString")
+      .mockReturnValue(JSON.stringify({ collapsed: "no", sort: "bad" }));
+    expect(setup().result.current.sort).toBe("VALUE");
+  });
+
+  it("SHOULD change the sort", () => {
+    givenData([makeAsset()]);
+    const { result } = setup();
+
+    act(() => result.current.onSortChange("RESULT"));
+
+    expect(result.current.sort).toBe("RESULT");
+  });
+
+  it("SHOULD filter by class, clear it by tapping again AND drop it WHEN the class has no assets", () => {
+    givenData([makeAsset(), reit]);
+    const { result } = setup();
+
+    act(() => result.current.onClassFilterToggle("BR_REIT" as never));
+    expect(result.current.classFilter).toBe("BR_REIT");
+    expect(
+      result.current.entries.filter((entry) => entry.kind === "blockHeader"),
+    ).toHaveLength(1);
+    expect(result.current.summary.current).toBe(
+      2 * (makeAsset().position.currentValue ?? 0),
+    );
+
+    act(() => result.current.onTabChange(InvestmentAssetStatus.ARCHIVED));
+    expect(result.current.classFilter).toBeNull();
+
+    act(() => result.current.onTabChange(InvestmentAssetStatus.ACTIVE));
+    expect(result.current.classFilter).toBeNull();
+
+    act(() => result.current.onClassFilterToggle("BR_REIT" as never));
+    act(() => result.current.onClassFilterToggle("BR_REIT" as never));
+    expect(result.current.classFilter).toBeNull();
+  });
 });

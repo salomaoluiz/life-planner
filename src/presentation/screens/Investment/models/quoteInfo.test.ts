@@ -10,6 +10,7 @@ import {
   hasQuotedAssets,
   isQuoteUnavailable,
   latestQuoteTime,
+  rowBadge,
   todayChange,
   updatedInfo,
 } from "./quoteInfo";
@@ -127,5 +128,46 @@ describe("quote helpers", () => {
     expect(latestQuoteTime([makeAsset()])).toBeNull();
     expect(hasQuotedAssets(assets)).toBe(true);
     expect(hasQuotedAssets([makeAsset()])).toBe(false);
+  });
+});
+
+describe("rowBadge", () => {
+  const now = new Date(2026, 10, 4, 18, 0);
+
+  it("SHOULD show no badge for a recent quote, yesterday's or no price", () => {
+    function priced(quotedAt: string) {
+      return makeUsdAsset({
+        priceSource: InvestmentPriceSource.QUOTE,
+        quote: makeQuote({ quotedAt }),
+      });
+    }
+
+    expect(rowBadge(priced("2026-11-04T13:00:00.000Z"), now)).toBeNull();
+    expect(rowBadge(priced("2026-11-03T13:00:00.000Z"), now)).toBeNull();
+    expect(rowBadge(makeAsset(), now)).toBeNull();
+  });
+
+  it("SHOULD badge a quote from another day, a manual value AND an unavailable quote", () => {
+    expect(
+      rowBadge(
+        makeUsdAsset({
+          priceSource: InvestmentPriceSource.QUOTE,
+          quote: makeQuote({ quotedAt: "2026-10-27T13:00:00.000Z" }),
+        }),
+        now,
+      ),
+    ).toEqual({ date: "2026-10-27", kind: "otherDay" });
+    expect(
+      rowBadge(
+        makeAsset({
+          position: makePosition({ currentValueDate: "2026-11-01" }),
+          priceSource: InvestmentPriceSource.MANUAL,
+        }),
+        now,
+      ),
+    ).toEqual({ date: "2026-11-01", kind: "manual" });
+    expect(
+      rowBadge(makeUsdAsset({ quote: makeQuote({ unavailable: true }) }), now),
+    ).toEqual({ kind: "unavailable" });
   });
 });

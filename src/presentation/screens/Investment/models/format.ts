@@ -49,6 +49,14 @@ function formatResult(
   return `${signOf(cents)}${formatAmount(Math.abs(cents), localeTag, currency)}`;
 }
 
+// "20,1%": a share of the portfolio (no sign, one decimal at most).
+function formatShare(fraction: number, localeTag: string): string {
+  return new Intl.NumberFormat(numberLocale(localeTag), {
+    maximumFractionDigits: 1,
+    style: "percent",
+  }).format(fraction);
+}
+
 // "13:05" in the device time zone (the quote time the user sees).
 function formatTime(iso: string, localeTag: string): string {
   return new Intl.DateTimeFormat(numberLocale(localeTag), {
@@ -97,6 +105,7 @@ export {
   formatPercent,
   formatQuantity,
   formatResult,
+  formatShare,
   formatTime,
   formatUnitPrice,
   resultTone,
