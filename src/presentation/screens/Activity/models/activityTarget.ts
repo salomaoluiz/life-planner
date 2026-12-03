@@ -59,6 +59,12 @@ export function resolveActivityTarget(
     case "INSTALLMENT_PREPAYMENT":
     case "INVOICE_PAYMENT":
       return { path: "/financial/cards" };
+    case "INVESTMENT_REVIEW":
+      return source.assetId
+        ? { path: `/investments/asset/${source.assetId}` }
+        : null;
+    case "INVESTMENT_REVIEW_SETTINGS":
+      return { path: "/investments/reviews" };
     case "OPERATION":
       return source.assetId
         ? { modal: "investment_operation", params: { assetId: asset, id } }

@@ -7,6 +7,7 @@ import { InvestmentAssetClass } from "@domain/entities/investment/enums";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { chipsOf } from "@screens/Investment/FixedIncome/models/fixedIncome";
+import useReviewsSummary from "@screens/Investment/hooks/useReviewsSummary";
 import {
   AssetRow,
   figuresOf,
@@ -22,6 +23,7 @@ import {
   resultTone,
 } from "@screens/Investment/models/format";
 import { rowBadge, todayChange } from "@screens/Investment/models/quoteInfo";
+import reviewsTestIds from "@screens/Investment/Reviews/testIds";
 import investmentTestIds from "@screens/Investment/testIds";
 
 import { COLUMN_FLEX } from "../constants";
@@ -45,6 +47,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
   const compact = useDensity().density === "compact";
   const { asset } = row;
   const { position } = asset;
+  const { dueIds } = useReviewsSummary();
   const figures = figuresOf(asset);
   const label = labelOf(asset);
   const isFixedIncome = asset.assetClass === InvestmentAssetClass.FIXED_INCOME;
@@ -132,6 +135,14 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
     />
   ) : null;
   const ownerBadge = showOwner ? <Badge label={ownerText} /> : null;
+  // Spec 141 FR 23: a due or overdue review shows as a small chip, no new column.
+  const reviewChip = dueIds.has(asset.id) ? (
+    <Badge
+      label={t("investment.reviews.chip")}
+      testID={reviewsTestIds.chip(asset.id)}
+      tone="expense"
+    />
+  ) : null;
   const resultPillNode =
     resultPill === null ? (
       <Text.Caption tone="secondary" value={t("investment.position.noValue")} />
@@ -171,6 +182,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
             <View style={[styles.line, { flex: 1 }]}>
               <Text.BodyStrong numberOfLines={1} value={label} />
               {statusBadge}
+              {reviewChip}
             </View>
             <Text.BodyStrong tabular value={valueText} />
           </View>
@@ -227,6 +239,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
             <Text.BodyStrong numberOfLines={1} value={label} />
             {ownerBadge}
             {statusBadge}
+            {reviewChip}
           </View>
           {chipLine ?? nameLine}
         </View>

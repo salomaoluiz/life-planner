@@ -19,6 +19,7 @@ import EvolutionBlock from "../components/EvolutionBlock";
 import IncomeBlock from "../components/IncomeBlock";
 import OverviewToolbar from "../components/OverviewToolbar";
 import RankingBlock from "../components/RankingBlock";
+import ReviewsCard from "../components/ReviewsCard";
 import StateBanners from "../components/StateBanners";
 import Tiles from "../components/Tiles";
 import { InvestmentOverviewVM } from "../hooks";
@@ -75,6 +76,7 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentOverviewVM>) {
           </View>
         </View>
         <IncomeBlock vm={vm} />
+        <ReviewsCard />
       </>
     );
   }

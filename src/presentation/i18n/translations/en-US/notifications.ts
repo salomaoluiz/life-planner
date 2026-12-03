@@ -99,6 +99,7 @@ const notifications = {
   type: {
     FINANCE_BILL_DUE: "Bill to pay",
     FINANCE_INVOICE_DUE: "Invoice due",
+    INVESTMENT_REVIEW_DUE: "Investment reviews",
     MARKET_DATA_SOURCE: "Market data sources",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",

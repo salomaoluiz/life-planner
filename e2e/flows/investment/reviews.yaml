@@ -1,0 +1,96 @@
+url: ${E2E_WEB_URL}
+name: investment/reviews
+tags:
+  - investment
+  - spec-141
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Broker
+      BALANCE_CENTS: "1000000"
+- evalScript: ${output.BROKER_ACCOUNT_ID = output.ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2ETK3
+      NAME: E2E Asset
+- runFlow:
+    file: ../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+      ACCOUNT_ID: ${output.BROKER_ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-investments"
+- extendedWaitUntil:
+    visible:
+      id: "navigation-rail-investment-reviews"
+    timeout: 20000
+- tapOn:
+    id: "navigation-rail-investment-reviews"
+# Empty state: reviews start off; the section offers to turn them on.
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.empty-turn-on"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.empty-turn-on-action"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.settings-save"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.settings-save"
+# Turned on: the only asset is the featured one, with its badge.
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.featured"
+    timeout: 20000
+- assertVisible:
+    id: "investment.reviews.badge"
+# Postpone shows the undo toast, and the undo takes it back.
+- tapOn:
+    id: "investment.reviews.postpone"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.undo"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.undo"
+# Mark as reviewed with a note: the modal closes and the review shows what changed since.
+- tapOn:
+    id: "investment.reviews.mark-reviewed"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.modal-note"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.modal-note"
+- inputText: "E2E review note"
+- tapOn:
+    id: "investment.reviews.modal-save"
+- extendedWaitUntil:
+    visible: ".*Since the last review.*"
+    timeout: 20000

@@ -25,6 +25,7 @@ import incomeApi from "./incomeApi";
 import incomeSeriesApi from "./incomeSeriesApi";
 import handleInvestmentApiError from "./investmentApiError";
 import marketIndexApi from "./marketIndexApi";
+import reviewApi from "./reviewApi";
 import summaryApi from "./summaryApi";
 
 type Json = Record<string, unknown>;
@@ -316,6 +317,7 @@ async function upsertValuation(params: UpsertInvestmentValuationParams) {
 
 const investmentApi: InvestmentDatasource = {
   ...allocationApi,
+  ...reviewApi,
   ...fixedIncomeApi,
   ...conversionApi,
   ...eventApi,

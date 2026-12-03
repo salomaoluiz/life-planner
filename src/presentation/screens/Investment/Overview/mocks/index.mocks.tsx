@@ -11,6 +11,10 @@ import InvestmentOverview from "../";
 import { InvestmentOverviewVM, useInvestmentOverviewViewModel } from "../hooks";
 
 jest.mock("../hooks");
+jest.mock("@screens/Investment/hooks/useReviewsSummary", () => ({
+  __esModule: true,
+  default: () => ({ dueIds: new Set<string>(), summary: undefined }),
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

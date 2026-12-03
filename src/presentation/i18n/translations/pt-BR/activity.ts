@@ -41,6 +41,8 @@ const activity = {
     INCOME_SERIES: "a série de proventos",
     INSTALLMENT_PLAN: "o parcelamento",
     INSTALLMENT_PREPAYMENT: "a antecipação de parcelas",
+    INVESTMENT_REVIEW: "a revisão de",
+    INVESTMENT_REVIEW_SETTINGS: "os ajustes de revisões",
     INVOICE_PAYMENT: "o pagamento da fatura",
     OPERATION: "a operação",
     RECURRENCE: "a série",

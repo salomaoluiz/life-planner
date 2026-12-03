@@ -23,6 +23,7 @@ import deleteInvestmentIncomeUseCase from "./deleteInvestmentIncomeUseCase";
 import deleteInvestmentOperationUseCase from "./deleteInvestmentOperationUseCase";
 import deleteInvestmentValuationUseCase from "./deleteInvestmentValuationUseCase";
 import getInvestmentAllocationUseCase from "./getInvestmentAllocationUseCase";
+import getInvestmentAssetReviewsUseCase from "./getInvestmentAssetReviewsUseCase";
 import getInvestmentAssetsUseCase from "./getInvestmentAssetsUseCase";
 import getInvestmentAssetUseCase from "./getInvestmentAssetUseCase";
 import getInvestmentConversionUseCase from "./getInvestmentConversionUseCase";
@@ -38,7 +39,11 @@ import getInvestmentIncomeUseCase from "./getInvestmentIncomeUseCase";
 import getInvestmentMarketIndexHistoryUseCase from "./getInvestmentMarketIndexHistoryUseCase";
 import getInvestmentOperationLinkUseCase from "./getInvestmentOperationLinkUseCase";
 import getInvestmentPriceHistoryUseCase from "./getInvestmentPriceHistoryUseCase";
+import getInvestmentReviewsSummaryUseCase from "./getInvestmentReviewsSummaryUseCase";
+import getInvestmentReviewsUseCase from "./getInvestmentReviewsUseCase";
 import getInvestmentsDashboardUseCase from "./getInvestmentsDashboardUseCase";
+import markInvestmentReviewedUseCase from "./markInvestmentReviewedUseCase";
+import postponeInvestmentReviewUseCase from "./postponeInvestmentReviewUseCase";
 import previewInvestmentFixedIncomeRedemptionUseCase from "./previewInvestmentFixedIncomeRedemptionUseCase";
 import previewInvestmentIncomeSeriesUseCase from "./previewInvestmentIncomeSeriesUseCase";
 import receiveInvestmentIncomeUseCase from "./receiveInvestmentIncomeUseCase";
@@ -48,8 +53,10 @@ import rejectInvestmentIncomeSuggestionUseCase from "./rejectInvestmentIncomeSug
 import searchInvestmentTickersUseCase from "./searchInvestmentTickersUseCase";
 import setInvestmentAllocationTargetsUseCase from "./setInvestmentAllocationTargetsUseCase";
 import setInvestmentContributionSettingsUseCase from "./setInvestmentContributionSettingsUseCase";
+import setInvestmentReviewSettingsUseCase from "./setInvestmentReviewSettingsUseCase";
 import simulateInvestmentContributionUseCase from "./simulateInvestmentContributionUseCase";
 import simulateInvestmentFixedIncomeUseCase from "./simulateInvestmentFixedIncomeUseCase";
+import undoPostponeInvestmentReviewUseCase from "./undoPostponeInvestmentReviewUseCase";
 import updateInvestmentAssetUseCase from "./updateInvestmentAssetUseCase";
 import updateInvestmentConversionUseCase from "./updateInvestmentConversionUseCase";
 import updateInvestmentFixedIncomeRateUseCase from "./updateInvestmentFixedIncomeRateUseCase";
@@ -165,6 +172,41 @@ const cases: [Factory, keyof Repositories["investmentRepository"], string][] = [
     getInvestmentAllocationUseCase,
     "getAllocation",
     "investment.getInvestmentAllocationUseCase",
+  ],
+  [
+    getInvestmentReviewsUseCase,
+    "getReviews",
+    "investment.getInvestmentReviewsUseCase",
+  ],
+  [
+    getInvestmentReviewsSummaryUseCase,
+    "getReviewsSummary",
+    "investment.getInvestmentReviewsSummaryUseCase",
+  ],
+  [
+    setInvestmentReviewSettingsUseCase,
+    "setReviewSettings",
+    "investment.setInvestmentReviewSettingsUseCase",
+  ],
+  [
+    markInvestmentReviewedUseCase,
+    "markReviewed",
+    "investment.markInvestmentReviewedUseCase",
+  ],
+  [
+    postponeInvestmentReviewUseCase,
+    "postponeReview",
+    "investment.postponeInvestmentReviewUseCase",
+  ],
+  [
+    getInvestmentAssetReviewsUseCase,
+    "getAssetReviews",
+    "investment.getInvestmentAssetReviewsUseCase",
+  ],
+  [
+    undoPostponeInvestmentReviewUseCase,
+    "undoPostponeReview",
+    "investment.undoPostponeInvestmentReviewUseCase",
   ],
   [
     setInvestmentAllocationTargetsUseCase,

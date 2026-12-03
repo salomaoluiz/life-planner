@@ -13,6 +13,7 @@ it.each([
   ["/investments/suggestions", "assets"],
   ["/investments/allocation", "allocation"],
   ["/investments/allocation/", "allocation"],
+  ["/investments/reviews", "reviews"],
   ["/investments/history", "history"],
   ["/investments/history/", "history"],
   ["/investments/settings", "settings"],
@@ -35,11 +36,12 @@ it("SHOULD give each section its route path", () => {
   );
 });
 
-it("SHOULD list Overview, Assets, Allocation, History, Settings, then Data sources, with icons AND rail testIDs", () => {
+it("SHOULD list Overview, Assets, Allocation, Reviews, History, Settings, then Data sources, with icons AND rail testIDs", () => {
   expect(INVESTMENT_SECTIONS.map((item) => item.section)).toEqual([
     "overview",
     "assets",
     "allocation",
+    "reviews",
     "history",
     "settings",
     "dataSources",
@@ -48,6 +50,7 @@ it("SHOULD list Overview, Assets, Allocation, History, Settings, then Data sourc
     "chart-box-outline",
     "format-list-bulleted",
     "scale-balance",
+    "calendar-check-outline",
     "history",
     "cog-outline",
     "database-sync-outline",

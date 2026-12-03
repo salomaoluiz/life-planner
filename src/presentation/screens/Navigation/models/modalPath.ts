@@ -40,6 +40,8 @@ export const MODAL_NAMES = [
   "investment_month_income",
   "investment_index_history",
   "investment_operation",
+  "investment_review",
+  "investment_review_settings",
   "investment_valuation",
   "add_new_family",
   "add_new_family_member",

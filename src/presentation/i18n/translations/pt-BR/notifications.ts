@@ -100,6 +100,7 @@ const notifications = {
   type: {
     FINANCE_BILL_DUE: "Conta a pagar",
     FINANCE_INVOICE_DUE: "Fatura vencendo",
+    INVESTMENT_REVIEW_DUE: "Revisões de investimentos",
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",

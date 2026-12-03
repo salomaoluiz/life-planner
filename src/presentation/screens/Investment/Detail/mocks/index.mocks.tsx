@@ -10,8 +10,10 @@ import InvestmentDetail from "../";
 import {
   IncomeSectionVM,
   InvestmentDetailVM,
+  ReviewsSectionVM,
   useIncomeSectionViewModel,
   useInvestmentDetailViewModel,
+  useReviewsSectionViewModel,
 } from "../hooks";
 
 jest.mock("../hooks");
@@ -142,12 +144,27 @@ const eventActions = {
   onReject: jest.fn(),
 };
 
+const hiddenReviewsViewModel: ReviewsSectionVM = {
+  canLoadMore: false,
+  enabled: false,
+  isLoadingMore: false,
+  items: [],
+  nextReviewOn: null,
+  onLoadMore: jest.fn(),
+  onReviewNow: jest.fn(),
+  readOnly: false,
+  visible: false,
+};
+
 function setup(
   overrides: Partial<InvestmentDetailVM> = {},
   eventSuggestions: InvestmentEventSuggestion[] = [],
 ) {
   jest.mocked(useEventSuggestions).mockReturnValue(eventSuggestions);
   jest.mocked(useEventSuggestionActions).mockReturnValue(eventActions);
+  jest
+    .mocked(useReviewsSectionViewModel)
+    .mockReturnValue(hiddenReviewsViewModel);
   jest
     .mocked(useIncomeSectionViewModel)
     .mockReturnValue(defaultIncomeViewModel);
@@ -157,4 +174,10 @@ function setup(
   return { vm, ...render(<InvestmentDetail />) };
 }
 
-export { defaultIncomeViewModel, defaultViewModel, eventActions, setup };
+export {
+  defaultIncomeViewModel,
+  defaultViewModel,
+  eventActions,
+  hiddenReviewsViewModel,
+  setup,
+};

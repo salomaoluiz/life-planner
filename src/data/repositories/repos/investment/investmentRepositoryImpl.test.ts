@@ -43,6 +43,13 @@ it("SHOULD forward every method to the datasource and return its result", async 
     ["getIncomeSuggestions", [{}]],
     ["getHomeSummary", [{ ownerIds: ["a"], today: "2026-11-04" }]],
     ["getAllocation", [{ ownerId: "a" }]],
+    ["getAssetReviews", [{ assetId: "a" }]],
+    ["getReviews", [{ ownerId: "a" }]],
+    ["getReviewsSummary", [{}]],
+    ["markReviewed", [{ assetId: "a" }]],
+    ["postponeReview", [{ assetId: "a" }]],
+    ["setReviewSettings", [{ enabled: true, ownerId: "a", windowMonths: 6 }]],
+    ["undoPostponeReview", ["a"]],
     [
       "setAllocationTargets",
       [
