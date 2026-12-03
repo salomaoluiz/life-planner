@@ -30,6 +30,7 @@ const investment = {
       help: "Quanto maior a nota, maior o peso do ativo dentro da classe. 0 = não aportar. Sem nota = 5.",
       increase: "Aumentar a nota de {{ticker}}",
       label: "Nota (0 a 10)",
+      noInvest: "Nota 0: este ativo não recebe novos aportes",
       none: "–",
       title: "Ativos e notas",
       value: "Valor",

@@ -111,6 +111,22 @@ it("SHOULD show the classes, the outside line, the scores AND the simulator", ()
   expect(vm.onScoreChange).toHaveBeenCalledWith("asset-xplg", 8);
 });
 
+it("SHOULD mark an asset with score 0 as not receiving money", () => {
+  const data = makeAllocation();
+  setup({
+    assets: data.assets
+      .filter((asset) => asset.assetId === "asset-xplg")
+      .map((asset) => ({ ...asset, score: 0 })),
+  });
+
+  expect(
+    screen.getByTestId(allocationTestIds.assetNoInvest("asset-xplg")),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByTestId(allocationTestIds.assetScoreDecrease("asset-xplg")),
+  ).toBeDisabled();
+});
+
 it("SHOULD ask for an owner WHILE All is selected", () => {
   setup({ needsOwner: true });
 

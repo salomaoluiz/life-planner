@@ -2,6 +2,8 @@ const allocationTestIds = {
   afterRow: (assetClass: string) =>
     `investment.allocation.after-row-${assetClass}`,
   amount: "investment.allocation.amount",
+  assetNoInvest: (assetId: string) =>
+    `investment.allocation.asset-no-invest-${assetId}`,
   assetScoreDecrease: (assetId: string) =>
     `investment.allocation.asset-score-${assetId}-decrease`,
   assetScoreIncrease: (assetId: string) =>

@@ -30,6 +30,7 @@ const investment = {
       help: "Higher score, more weight inside the class. 0 = don't invest. No score = 5.",
       increase: "Increase score of {{ticker}}",
       label: "Score (0 to 10)",
+      noInvest: "Score 0: no new money goes to this asset",
       none: "–",
       title: "Assets and scores",
       value: "Value",

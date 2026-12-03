@@ -51,6 +51,13 @@ function ScoresCard(props: { vm: AllocationVM }) {
                 value={t("investment.allocation.scores.none")}
               />
             ) : null}
+            {asset.score === 0 ? (
+              <Text.Caption
+                testID={allocationTestIds.assetNoInvest(asset.assetId)}
+                tone="expense"
+                value={t("investment.allocation.scores.noInvest")}
+              />
+            ) : null}
           </View>
           <NumberStepper
             accessibilityLabel={t("investment.allocation.scores.label")}

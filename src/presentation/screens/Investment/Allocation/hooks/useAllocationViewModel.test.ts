@@ -120,6 +120,22 @@ it("SHOULD save a score 600 ms after the last tap AND refresh the investments", 
   expect(invalidateInvestments).toHaveBeenCalled();
 });
 
+it("SHOULD save a score of 0 (do not invest) instead of dropping it", () => {
+  const { result } = renderHook(() => useAllocationViewModel());
+
+  pickOwner(result);
+  act(() => result.current.onScoreChange("asset-xplg", 0));
+  expect(result.current.assets[0]?.score).toBe(0);
+  act(() => {
+    jest.advanceTimersByTime(600);
+  });
+
+  expect(mutation.value.mutate).toHaveBeenCalledWith({
+    id: "asset-xplg",
+    score: 0,
+  });
+});
+
 it("SHOULD keep a score inside 0..10", () => {
   const { result } = renderHook(() => useAllocationViewModel());
 
