@@ -87,7 +87,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
     : null;
   const quantity = isListed
     ? t(pluralKey("investment.list.units", Number(position.quantity)), {
-        count: Number(position.quantity),
+        count: formatQuantity(position.quantity, localeTag),
       })
     : formatQuantity(position.quantity, localeTag);
   const usdValue =
@@ -120,7 +120,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
       </View>
     ) : null;
   const nameLine = asset.ticker ? (
-    <Tooltip content={asset.name}>
+    <Tooltip content={<Text.Body value={asset.name} />}>
       <Text.Caption numberOfLines={1} tone="secondary" value={asset.name} />
     </Tooltip>
   ) : null;
@@ -199,7 +199,7 @@ function AssetRowItem({ onPress, row, showOwner }: Props) {
 
   function columnStyle(flex: number, end: boolean) {
     return {
-      alignItems: end ? ("flex-end" as const) : ("flex-start" as const),
+      alignItems: end ? ("flex-end" as const) : ("stretch" as const),
       flex,
       gap: spacing.xxs,
       minWidth: 0,
