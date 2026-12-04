@@ -16,6 +16,7 @@ jest.mock("@application/useCases", () => ({
     },
     getFinancialCreditCardsUseCase: { execute: jest.fn(), uniqueName: "cards" },
     getFinancialTagsUseCase: { execute: jest.fn(), uniqueName: "tags" },
+    getTripsUseCase: { execute: jest.fn(), uniqueName: "trips" },
   },
 }));
 
@@ -26,10 +27,14 @@ const data: Record<string, unknown[]> = {
     { id: "c1", name: "Market", status: "ARCHIVED", type: "EXPENSE" },
   ],
   tags: [{ id: "t1", name: "fixo" }],
+  travel: [{ id: "trip-1", name: "Lisbon" }],
 };
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest
+    .mocked(useCases.getTripsUseCase.execute)
+    .mockResolvedValue({ items: [] } as never);
   jest.mocked(useQuery).mockImplementation(((options: {
     cacheKey: string[];
     enabled?: boolean;
@@ -53,6 +58,7 @@ it("SHOULD name the sources, categories and tags of the owners", () => {
     id: "c1",
   });
   expect(result.current.tags).toHaveLength(1);
+  expect(result.current.trips).toEqual([{ id: "trip-1", name: "Lisbon" }]);
   expect(useCases.getFinancialAccountsUseCase.execute).toHaveBeenCalledWith([
     "o1",
   ]);
@@ -67,4 +73,40 @@ it("SHOULD stay disabled without owners or when not asked", () => {
     .mock.calls.map(([options]) => (options as { enabled?: boolean }).enabled);
 
   expect(enabled.every((value) => value === false)).toBe(true);
+});
+
+it("SHOULD list the current trips first, then the past ones, cancelled last (spec 144 rule 21)", async () => {
+  function items(statuses: string[]) {
+    return {
+      items: statuses.map((status, index) => ({
+        id: `${status}-${index}`,
+        name: status,
+        status,
+      })),
+    };
+  }
+
+  jest
+    .mocked(useCases.getTripsUseCase.execute)
+    .mockImplementation((async (params: { group: string }) =>
+      params.group === "CURRENT"
+        ? items(["PLANNING", "IN_PROGRESS"])
+        : items(["CANCELLED", "DONE"])) as never);
+
+  renderHook(() => useFilterOptions(["o1"], true));
+
+  const tripQuery = jest
+    .mocked(useQuery)
+    .mock.calls.map(
+      ([options]) =>
+        options as { cacheKey: string[]; fetch: () => Promise<unknown> },
+    )
+    .find((options) => options.cacheKey.includes("filterTrips"));
+
+  await expect(tripQuery?.fetch()).resolves.toEqual([
+    { id: "PLANNING-0", name: "PLANNING" },
+    { id: "IN_PROGRESS-1", name: "IN_PROGRESS" },
+    { id: "DONE-1", name: "DONE" },
+    { id: "CANCELLED-0", name: "CANCELLED" },
+  ]);
 });

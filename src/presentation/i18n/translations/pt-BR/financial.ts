@@ -1308,6 +1308,7 @@ const financial = {
         period: "Período: {{range}}",
         sources: "Contas e cartões: {{names}}",
         tags: "Tag: {{names}}",
+        trip: "Viagem: {{name}}",
       },
       clearAll: "Limpar tudo",
       close: "Fechar filtros",
@@ -1361,6 +1362,12 @@ const financial = {
         title: "Tags",
       },
       title: "Filtros",
+      trip: {
+        all: "Todas as transações",
+        empty: "Você ainda não tem viagens.",
+        help: "Mostra só as transações vinculadas à viagem.",
+        title: "Viagem",
+      },
     },
     form: {
       account: "Conta",
@@ -1446,6 +1453,7 @@ const financial = {
       tagsPlaceholder: "Adicionar tag",
       tagsTooLong: "A tag pode ter até 30 caracteres",
       totalValue: "Valor total",
+      tripLocked: "Viagem: {{name}}",
     },
     hasNote: "Tem nota",
     invoicePayment: "Pagamento de fatura",
@@ -1483,6 +1491,7 @@ const financial = {
     totals: {
       updating: "Atualizando",
     },
+    tripChip: "Abrir a viagem {{name}}",
     typeFilter: {
       label: "Tipo de transação",
     },

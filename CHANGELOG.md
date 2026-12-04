@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.10.0] - 2026-12-05
+
+### Added
+
+- Trip expenses: the trip detail lists its expenses with totals per currency, a "Planned" figure and read-only rows of other members; add an expense from inside the trip (the finance forms open with the trip locked) or bring transactions you already entered, and remove them from the trip without touching Finances (spec 144).
+- Transactions show a trip chip that opens the trip, and a "Trip" filter in the Filters modal; the CSV export gets a "Trip" column (spec 144).
+- Deleting a trip says how many transactions stay without a trip, and moving a personal trip to a family says its personal expenses become visible to the members (spec 144).
+
 ## [5.9.1] - 2026-12-04
 
 ### Fixed

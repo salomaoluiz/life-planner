@@ -53,6 +53,8 @@ interface CreateRecurrenceRepositoryParams {
   // Spec 096: every occurrence of a card expense series is born projected.
   projected?: boolean;
   tags?: string[];
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
   type: TransactionType;
   value: string;
 }

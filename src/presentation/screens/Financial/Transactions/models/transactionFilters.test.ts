@@ -280,3 +280,41 @@ describe("transfers only (spec 098)", () => {
     );
   });
 });
+
+describe("trip (spec 144 rule 21)", () => {
+  const filters = { ...EMPTY_FILTERS, tripId: "trip-1", tripName: "Portugal" };
+  const base = {
+    category: "x",
+    categoryId: "c",
+    date: new Date(2026, 10, 4).toISOString(),
+    description: "Hotel",
+    id: "r1",
+    owner: "USER",
+    ownerId: "u",
+    type: "EXPENSE",
+    value: "10.00",
+  };
+
+  it("SHOULD count as the trip group, clear with it AND be sent as tripId", () => {
+    expect(activeGroups(filters)).toEqual(["trip"]);
+    expect(isFiltering(filters)).toBe(true);
+    expect(clearGroup(filters, "trip")).toMatchObject({
+      tripId: undefined,
+      tripName: undefined,
+    });
+    expect(toQueryFilter(filters).tripId).toBe("trip-1");
+    expect(toQueryFilter(EMPTY_FILTERS).tripId).toBeUndefined();
+  });
+
+  it("SHOULD keep only rows of the trip WHEN a pending row is matched", () => {
+    expect(
+      matchesPendingFilters(
+        new TransactionDTO({ ...base, tripId: "trip-1" }),
+        filters,
+      ),
+    ).toBe(true);
+    expect(matchesPendingFilters(new TransactionDTO(base), filters)).toBe(
+      false,
+    );
+  });
+});

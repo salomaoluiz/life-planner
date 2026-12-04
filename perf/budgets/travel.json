@@ -1,4 +1,13 @@
 {
+  "travel.bring.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_bring_existing"
+  },
+  "travel.bring.render.mount": {
+    "maxCommits": 4
+  },
   "travel.detail.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

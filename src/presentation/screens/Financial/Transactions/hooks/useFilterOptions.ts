@@ -5,9 +5,12 @@ import CategoryDTO from "@application/dto/financial/CategoryDTO";
 import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
 import TagDTO from "@application/dto/financial/TagDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
+import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
+import { TripGroup, TripStatus } from "@domain/entities/travel/TripEntities";
 import { useQuery } from "@infrastructure/fetcher";
+import { localToday } from "@screens/Travel/models/tripDates";
 
 import { PickerCategory } from "../models/categoryPicker";
 
@@ -21,6 +24,11 @@ export interface SourceOption {
   name: string;
   // The owner (Personal or a family) the account or card belongs to.
   ownerId: string;
+}
+
+export interface TripOption {
+  id: string;
+  name: string;
 }
 
 // What the Filters modal and the active-filter chips need to name an id (spec 045 FR 11, 18): accounts,
@@ -47,6 +55,30 @@ function useFilterOptions(ownerIds: string[], enabled: boolean) {
     cacheKey: financeKeys.tags.raw(),
     enabled: on,
     fetch: async () => useCases.getFinancialTagsUseCase.execute(ownerIds),
+  });
+
+  // Spec 144 rule 21: the trips the caller reads, current first, past, cancelled last.
+  const trips = useQuery<TripOption[]>({
+    cacheKey: travelKeys.filterTrips(),
+    enabled: on,
+    fetch: async () => {
+      const today = localToday();
+      const [current, past] = await Promise.all([
+        useCases.getTripsUseCase.execute({ group: TripGroup.CURRENT, today }),
+        useCases.getTripsUseCase.execute({
+          group: TripGroup.PAST,
+          includeCancelled: true,
+          today,
+        }),
+      ]);
+      const ordered = [
+        ...current.items,
+        ...past.items.filter((trip) => trip.status !== TripStatus.CANCELLED),
+        ...past.items.filter((trip) => trip.status === TripStatus.CANCELLED),
+      ];
+
+      return ordered.map((trip) => ({ id: trip.id, name: trip.name }));
+    },
   });
 
   return useMemo(
@@ -85,8 +117,9 @@ function useFilterOptions(ownerIds: string[], enabled: boolean) {
         ),
       ],
       tags: tags.data ?? [],
+      trips: trips.data ?? [],
     }),
-    [accounts.data, cards.data, categories.data, tags.data],
+    [accounts.data, cards.data, categories.data, tags.data, trips.data],
   );
 }
 

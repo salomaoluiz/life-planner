@@ -176,6 +176,37 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
     );
   }
 
+  // Spec 144 rule 21: only the trips the caller reads; none chosen means every transaction.
+  function tripSection() {
+    if (vm.trips.length === 0) {
+      return null;
+    }
+
+    return (
+      <View style={styles.section} testID={ids.tripFilter}>
+        <SelectField
+          closeLabel={t("common.actions.close")}
+          label={t("financial.transactions.filters.trip.title")}
+          onChange={vm.onTripChange}
+          options={[
+            {
+              label: t("financial.transactions.filters.trip.all"),
+              value: "",
+            },
+            ...vm.trips.map((trip) => ({ label: trip.name, value: trip.id })),
+          ]}
+          sheetTitle={t("financial.transactions.filters.trip.title")}
+          testID={`${ids.tripFilter}-select`}
+          value={draft.tripId ?? ""}
+        />
+        <Text.Caption
+          tone={"secondary"}
+          value={t("financial.transactions.filters.trip.help")}
+        />
+      </View>
+    );
+  }
+
   function sourceRow(source: SourceOption) {
     const chosen =
       source.kind === "ACCOUNT"
@@ -374,6 +405,7 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
         {tagsSection()}
         {situationSection()}
         {kindSection()}
+        {tripSection()}
       </View>
     );
   }
@@ -426,6 +458,7 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
             {sourcesSection()}
             {situationSection()}
             {kindSection()}
+            {tripSection()}
           </>
         }
         leftPaneTestID={`${ids.filtersSheet}-pane-left`}

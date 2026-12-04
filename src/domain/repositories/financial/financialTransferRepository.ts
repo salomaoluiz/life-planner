@@ -32,6 +32,8 @@ interface CreateTransferRepositoryParams {
   paid: boolean;
   recurrence?: { endDate?: string; frequency: RecurrenceFrequency };
   toAccountId: string;
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
 }
 
 interface DeleteTransferRepositoryParams {

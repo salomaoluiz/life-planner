@@ -29,6 +29,7 @@ async function getProjections(params: Params): Response {
     "creditCardIds",
     "q",
     "tagIds",
+    "tripId",
   ]);
 
   try {

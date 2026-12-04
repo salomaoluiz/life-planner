@@ -35,6 +35,8 @@ interface CreateSplitRepositoryParams {
   paid?: boolean;
   parts: SplitPartRepositoryParams[];
   total?: string;
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
 }
 
 interface UpdateSplitRepositoryParams {

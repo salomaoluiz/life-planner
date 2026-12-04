@@ -79,6 +79,7 @@ const defaultViewModel: ReturnType<typeof useSplitFormViewModel> = {
   state: makeState(),
   sumCents: 17000,
   tagSuggestions: [],
+  tripName: undefined,
 };
 
 function setup(overrides: Partial<typeof defaultViewModel> = {}) {

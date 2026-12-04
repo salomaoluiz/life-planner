@@ -1,3 +1,4 @@
+import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
 import { api } from "@infrastructure/api";
@@ -69,6 +70,38 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripExpenses({ cursor, id, today }) {
+    try {
+      return TripExpenseModel.toExpensesPage(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/expenses${query({ cursor, today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripExpenses",
+      });
+    }
+  },
+  async getTripLinkCandidates({ cursor, from, id, q, source, to }) {
+    try {
+      return TripExpenseModel.toCandidatesPage(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/link-candidates${query({
+            cursor,
+            from,
+            q,
+            source,
+            to,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripLinkCandidates",
+      });
+    }
+  },
   async getTrips({ cursor, group, includeCancelled, ownerId, today }) {
     try {
       return TripModel.toPage(
@@ -85,6 +118,31 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTrips",
+      });
+    }
+  },
+  async linkTripRows({ id, items }) {
+    try {
+      const data = await api.post<{ linked: number }>(
+        `${BASE}/trips/${id}/links`,
+        { items },
+      );
+
+      return data.linked;
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - linkTripRows" },
+        { items },
+      );
+    }
+  },
+  async unlinkTripRow({ id, rowId, scope }) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/links/${rowId}${query({ scope })}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - unlinkTripRow",
       });
     }
   },

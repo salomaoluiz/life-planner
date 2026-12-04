@@ -21,6 +21,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
 import RecurrenceBlock from "@screens/Financial/Transactions/components/RecurrenceBlock";
+import TripLockedChip from "@screens/Financial/Transactions/components/TripLockedChip";
 
 import { useTransferFormViewModel } from "./hooks";
 import { MAX_NOTES } from "./models/transferFormState";
@@ -414,6 +415,7 @@ function TransferForm(props: Props) {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
+          <TripLockedChip name={vm.tripName} />
           {renderBody()}
         </View>
       </BottomSheet>

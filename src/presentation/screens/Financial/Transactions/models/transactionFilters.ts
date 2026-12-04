@@ -17,7 +17,8 @@ export type FilterGroup =
   | "period"
   | "situation"
   | "sources"
-  | "tags";
+  | "tags"
+  | "trip";
 export type FilterOrigin = "ACCOUNT" | "CARD";
 export interface FilterPeriod {
   // `YYYY-MM-DD`, inclusive
@@ -41,6 +42,9 @@ export interface TransactionFilters {
   tagIds: string[];
   // Spec 098: only the rows of transfers (the API `kind=TRANSFER` filter).
   transfersOnly?: boolean;
+  // Spec 144: only the rows of this trip; the name travels with the id so the chip needs no lookup.
+  tripId?: string;
+  tripName?: string;
 }
 
 export const EMPTY_FILTERS: TransactionFilters = {
@@ -78,6 +82,9 @@ function activeGroups(filters: TransactionFilters): FilterGroup[] {
   if (filters.transfersOnly) {
     groups.push("kind");
   }
+  if (filters.tripId) {
+    groups.push("trip");
+  }
 
   return groups;
 }
@@ -99,6 +106,8 @@ function clearGroup(
       return { ...filters, situation: undefined };
     case "sources":
       return { ...filters, accountIds: [], cardIds: [] };
+    case "trip":
+      return { ...filters, tripId: undefined, tripName: undefined };
     default:
       return { ...filters, tagIds: [] };
   }
@@ -171,6 +180,10 @@ function matchesPendingFilters(
     return false;
   }
   if (filters.transfersOnly && !row.transferId) {
+    return false;
+  }
+  // A row that is still being saved never carries a trip: the refetch brings it in.
+  if (filters.tripId && row.tripId !== filters.tripId) {
     return false;
   }
   const search = normalizeText(filters.search.trim());
@@ -264,6 +277,7 @@ function toQueryFilter(filters: TransactionFilters): TransactionQueryFilter {
     q: filters.search.trim() || undefined,
     tagIds: filters.tagIds,
     to: filters.period?.to,
+    tripId: filters.tripId,
   };
 }
 

@@ -81,3 +81,8 @@ it("SHOULD map a page with the counts AND the cursor, defaulting what is missing
     nextCursor: null,
   });
 });
+
+it("SHOULD carry the number of linked rows of the detail (spec 144)", () => {
+  expect(TripModel.toTrip({ ...api, linkedCount: 9 }).linkedCount).toBe(9);
+  expect(TripModel.toTrip(api).linkedCount).toBeUndefined();
+});

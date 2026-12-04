@@ -72,6 +72,8 @@ interface CreateTransactionDatasourceParams {
   projected?: boolean;
   // Spec 043: tag names, resolved (or created) by the API in the owner.
   tags?: string[];
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
   type: TransactionType;
   value: string;
 }

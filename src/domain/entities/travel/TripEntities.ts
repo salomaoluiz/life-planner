@@ -29,6 +29,8 @@ export interface Trip {
   endDate: string;
   icon: string;
   id: string;
+  // Spec 144: the rows linked to the trip (only on the detail read).
+  linkedCount?: number;
   name: string;
   owner: { id: string; type: OwnerType };
   // An archived family: nothing can be written.

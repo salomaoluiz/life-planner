@@ -2,9 +2,13 @@ import { fireEvent, render, screen } from "@tests";
 
 import { TripStatus } from "@domain/entities/travel/TripEntities";
 
-import { modelFixture } from "../mocks/fixtures";
+import { expensesVmFixture, modelFixture } from "../mocks/fixtures";
 import TravelDetail from "./";
-import { TripDetailVM, useTripDetailViewModel } from "./hooks";
+import {
+  TripDetailVM,
+  useTripDetailViewModel,
+  useTripExpensesViewModel,
+} from "./hooks";
 
 jest.mock("./hooks");
 jest.mock(
@@ -23,6 +27,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     isReopen: false,
     isWorking: false,
     languageTag: "en-US",
+    linkedCount: 0,
     model: modelFixture(),
     moreOpen: false,
     onBack: jest.fn(),
@@ -64,6 +69,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
   } as unknown as TripDetailVM;
 
   jest.mocked(useTripDetailViewModel).mockReturnValue(vm);
+  jest.mocked(useTripExpensesViewModel).mockReturnValue(expensesVmFixture());
   render(<TravelDetail />);
 
   return vm;
@@ -213,4 +219,13 @@ it("SHOULD show the day of a trip in progress AND the dates of a past trip in th
 
   setup({ model: modelFixture({ status: TripStatus.DONE }) });
   expect(screen.getByTestId("travel.detail.countdown")).toBeOnTheScreen();
+});
+
+it("SHOW the expenses section below the header AND the linked count in the delete confirmation (spec 144)", () => {
+  setup({ confirm: "delete", linkedCount: 9 });
+
+  expect(screen.getByTestId("travel.expenses.section")).toBeOnTheScreen();
+  expect(
+    screen.getByText(/travel\.delete\.linked_other \{"count":9\}/),
+  ).toBeOnTheScreen();
 });

@@ -34,6 +34,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
 import RecurrenceBlock from "@screens/Financial/Transactions/components/RecurrenceBlock";
+import TripLockedChip from "@screens/Financial/Transactions/components/TripLockedChip";
 import { toInvoiceFieldOption } from "@screens/Financial/utils/invoiceFieldOption";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
 
@@ -762,6 +763,7 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
+          <TripLockedChip name={vm.tripName} />
           {renderBody()}
         </View>
       </BottomSheet>

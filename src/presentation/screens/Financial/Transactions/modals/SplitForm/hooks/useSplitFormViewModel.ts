@@ -56,7 +56,14 @@ function sourceValueOf(state?: SplitFormState): string | undefined {
 
 function useSplitFormViewModel() {
   const { closeModal } = useModalNavigation();
-  const params = useLocalSearchParams<{ fromId?: string; splitId?: string }>();
+  const params = useLocalSearchParams<{
+    fromId?: string;
+    splitId?: string;
+    // Spec 144: opened from a trip (locked in the form); the new split belongs to it.
+    tripId?: string;
+    tripName?: string;
+  }>();
+  const tripId = params.tripId;
   const splitId = params.splitId;
   const fromId = params.fromId;
   const isEditing = !!splitId;
@@ -289,9 +296,10 @@ function useSplitFormViewModel() {
         ? useCases.updateFinancialSplitUseCase.execute(
             toUpdateParams(state, splitId!),
           )
-        : useCases.createFinancialSplitUseCase.execute(
-            toCreateParams(state, fromId),
-          ),
+        : useCases.createFinancialSplitUseCase.execute({
+            ...toCreateParams(state, fromId),
+            tripId,
+          }),
     );
   }
 
@@ -453,6 +461,7 @@ function useSplitFormViewModel() {
     state,
     sumCents,
     tagSuggestions,
+    tripName: tripId ? params.tripName : undefined,
   };
 }
 

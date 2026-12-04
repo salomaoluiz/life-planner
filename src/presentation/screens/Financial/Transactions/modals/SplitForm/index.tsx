@@ -16,6 +16,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { useTheme } from "@presentation/theme";
+import TripLockedChip from "@screens/Financial/Transactions/components/TripLockedChip";
 
 import SplitPartsEditor from "./components/SplitPartsEditor";
 import SplitRemainingBanner from "./components/SplitRemainingBanner";
@@ -241,6 +242,7 @@ function SplitForm() {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
+          <TripLockedChip name={vm.tripName} />
           {renderBody()}
         </View>
       </BottomSheet>

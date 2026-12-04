@@ -35,6 +35,7 @@ async function getCardInvoicesForMonth(params: Params): Response {
       "paid",
       "q",
       "tagIds",
+      "tripId",
     ]);
 
     const data = await api.get<Record<string, unknown>[]>(

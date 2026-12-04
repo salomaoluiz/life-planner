@@ -1,7 +1,16 @@
 import { EMPTY_FILTERS } from "@screens/Financial/Transactions/models/transactionFilters";
 import transactionsTestIds from "@screens/Financial/Transactions/testIds";
 
-import { fireEvent, params, screen, setup } from "./mocks/index.mocks";
+import {
+  FiltersModal,
+  fireEvent,
+  options,
+  params,
+  render,
+  screen,
+  setup,
+  useFilterOptions,
+} from "./mocks/index.mocks";
 
 const ids = transactionsTestIds;
 const K = "financial.transactions.filters.";
@@ -257,5 +266,32 @@ describe("currency (spec 103)", () => {
     fireEvent.press(screen.getByTestId(ids.filtersApply));
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("trip (spec 144 rule 21)", () => {
+  it("SHOULD offer the trips the caller reads AND apply the chosen one with its name", () => {
+    setup();
+
+    expect(screen.getByTestId(ids.tripFilter)).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(`${ids.tripFilter}-select`));
+    fireEvent.press(screen.getByText("Portugal"));
+    fireEvent.press(screen.getByTestId(ids.filtersApply));
+
+    expect(params.onApply).toHaveBeenCalledWith({
+      ...EMPTY_FILTERS,
+      tripId: "trip-1",
+      tripName: "Portugal",
+    });
+  });
+
+  it("SHOULD hide the section WHEN the caller has no trip", () => {
+    jest
+      .mocked(useFilterOptions)
+      .mockReturnValue({ ...options, trips: [] } as never);
+    render(<FiltersModal {...params} />);
+
+    expect(screen.queryByTestId(ids.tripFilter)).toBeNull();
   });
 });

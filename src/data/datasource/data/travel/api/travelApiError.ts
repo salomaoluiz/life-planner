@@ -10,6 +10,7 @@ const CODES = new Set([
   "TRAVELER_NOT_MEMBER",
   "TRAVELERS_REQUIRED",
   "TRIP_DATES_INVALID",
+  "TRIP_LINK_NOT_ALLOWED",
   "TRIP_OWNER_CHANGE_NOT_ALLOWED",
   "TRIP_STATUS_NOT_ALLOWED",
   "TRIP_TOO_LONG",
@@ -21,10 +22,17 @@ function handleTravelApiError(
   context: Record<string, unknown>,
   fields?: Record<string, unknown>,
 ): never {
-  if (error instanceof ApiBusinessError && error.statusCode === 422) {
+  if (
+    error instanceof ApiBusinessError &&
+    (error.statusCode === 422 || error.statusCode === 409)
+  ) {
     const code = error.body?.code;
 
-    if (typeof code === "string" && CODES.has(code)) {
+    // Spec 144: a group linked meanwhile answers 409 `TRIP_LINK_CONFLICT`.
+    if (
+      typeof code === "string" &&
+      (CODES.has(code) || code === "TRIP_LINK_CONFLICT")
+    ) {
       throw new TripRefused(code);
     }
   }

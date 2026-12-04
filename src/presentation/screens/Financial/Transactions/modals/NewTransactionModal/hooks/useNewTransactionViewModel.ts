@@ -240,6 +240,11 @@ function installmentsOf(
   };
 }
 
+// A trip id is a uuid; anything else in the URL is ignored.
+function isTripParam(value?: string): value is string {
+  return !!value && /^[0-9a-f-]{36}$/i.test(value);
+}
+
 // The months the Transactions screen holds in memory (one entry per month and owner set). Never fetches.
 // Spec 129: the account or card of a dictionary entry, as the lookups name it.
 function sourceOf(
@@ -284,7 +289,20 @@ function useNewTransactionViewModel() {
     recurrenceId?: string;
     // Set by "Try again" of a failed change (spec 061): the form starts from the draft the user had typed.
     retry?: string;
+    // Spec 144: opened from a trip, whose id every new row carries (the trip is locked in the form).
+    tripId?: string;
+    tripName?: string;
   }>();
+  const tripId = isTripParam(params.tripId) ? params.tripId : undefined;
+  const tripName = tripId ? params.tripName : undefined;
+  const tripParams: Record<string, string> = {};
+
+  if (tripId) {
+    tripParams.tripId = tripId;
+  }
+  if (tripName) {
+    tripParams.tripName = tripName;
+  }
   const isProjected = !!params.recurrenceId && !params.id;
   const isEditing = !!params.id || isProjected;
   const isFocused = useIsFocused();
@@ -798,11 +816,15 @@ function useNewTransactionViewModel() {
     } else if (isEditing) {
       sendEdit(state, owner, categoryName);
     } else if (state.payWith === "CARD" && state.installmentsOn) {
-      createPlanMutation.mutate(
-        toCreateInstallmentParams(state, owner, invoiceContextOf(state)),
-      );
+      createPlanMutation.mutate({
+        ...toCreateInstallmentParams(state, owner, invoiceContextOf(state)),
+        tripId,
+      });
     } else if (state.repeatOn) {
-      createRecurrenceMutation.mutate(toCreateRecurrenceParams(state, owner));
+      createRecurrenceMutation.mutate({
+        ...toCreateRecurrenceParams(state, owner),
+        tripId,
+      });
     } else {
       sendCreate(state, owner, categoryName);
     }
@@ -856,12 +878,10 @@ function useNewTransactionViewModel() {
     owner: OwnerDTO,
     categoryName: string,
   ) {
-    const createParams = toCreateParams(
-      form,
-      owner,
-      categoryName,
-      invoiceContextOf(form),
-    );
+    const createParams = {
+      ...toCreateParams(form, owner, categoryName, invoiceContextOf(form)),
+      tripId,
+    };
     const resend = saveIntent.current === "next";
 
     function run() {
@@ -892,7 +912,7 @@ function useNewTransactionViewModel() {
           ? run
           : () => {
               setRetryDraft(form);
-              openTransactionModal({ retry: "1" });
+              openTransactionModal({ retry: "1", ...tripParams });
             },
       );
     }
@@ -1371,7 +1391,7 @@ function useNewTransactionViewModel() {
     onSplit: () =>
       replaceModal(
         "add_new_transaction",
-        params.id ? { fromId: params.id } : { split: "1" },
+        params.id ? { fromId: params.id } : { split: "1", ...tripParams },
       ),
     onTagsChange: (next: string[]) => {
       if (state) {
@@ -1459,6 +1479,7 @@ function useNewTransactionViewModel() {
     titleKey: (isEditing
       ? "financial.transactions.form.editTitle"
       : "financial.transactions.form.newTitle") as TranslationKeys,
+    tripName,
     type,
     typeOptions: uiModel?.typeOptions ?? [],
     typeTone: (type === TransactionType.EXPENSE ? "expense" : "income") as

@@ -1,0 +1,101 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-expenses
+tags:
+  - travel
+  - financial
+  - spec-144
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 144: a transaction entered before the trip is brought into it from inside the trip (the only way to link), the
+# trip lists it with its total, and removing it leaves the transaction in Finances.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Trip Dinner
+      VALUE_CENTS: "42000"
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Expenses Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+# A trip with no expenses yet says so and offers both actions.
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.empty"
+    timeout: 20000
+- assertVisible:
+    id: "travel.expenses.bring"
+- assertVisible:
+    id: "travel.expenses.add"
+# Bring the existing transaction (default period: 90 days before the departure up to the return).
+- tapOn:
+    id: "travel.expenses.bring"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bring.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.bring.search"
+- inputText: "E2E Trip Dinner"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bring.item"
+    timeout: 20000
+- tapOn:
+    id: "travel.bring.item"
+- tapOn:
+    id: "travel.bring.submit"
+# The trip lists it with its total.
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.row"
+    timeout: 20000
+- assertVisible:
+    id: "travel.expenses.total-BRL"
+- assertVisible: "E2E Trip Dinner"
+# Remove it from the trip: it leaves the list, never Finances.
+- tapOn:
+    id: "travel.expenses.row-actions"
+- tapOn:
+    id: "travel.expenses.row-remove"
+- tapOn:
+    id: "travel.expenses.remove-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.empty"
+    timeout: 20000

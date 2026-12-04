@@ -179,6 +179,8 @@ function useTripDetailViewModel() {
     isReopen: trip?.status === TripStatus.CANCELLED,
     isWorking: update.isFetching || remove.isFetching,
     languageTag,
+    // Spec 144 rule 15: the delete confirmation says how many transactions stay without a trip.
+    linkedCount: trip?.linkedCount ?? 0,
     model,
     moreOpen,
     onBack: () => router.replace("/travel" as never),

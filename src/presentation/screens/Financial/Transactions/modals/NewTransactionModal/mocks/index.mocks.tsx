@@ -153,6 +153,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   tags: [],
   tagSuggestions: [],
   titleKey: "financial.transactions.form.newTitle",
+  tripName: undefined,
   type: TransactionType.EXPENSE,
   typeOptions: [
     { labelKey: "financial.common.expense", value: TransactionType.EXPENSE },
