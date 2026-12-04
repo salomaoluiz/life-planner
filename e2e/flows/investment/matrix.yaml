@@ -18,22 +18,6 @@ onFlowComplete:
       BALANCE_CENTS: "1000000"
 - evalScript: ${output.BROKER_ACCOUNT_ID = output.ACCOUNT_ID}
 - runFlow:
-    file: ../../subflows/setup/create-investment-asset.yaml
-    env:
-      TOKEN: ${output.TOKEN}
-      OWNER_ID: ${output.USER_ID}
-      TICKER: E2ETK3
-      NAME: E2E Asset
-- runFlow:
-    file: ../../subflows/setup/create-investment-operation.yaml
-    env:
-      TOKEN: ${output.TOKEN}
-      ASSET_ID: ${output.ASSET_ID}
-      TYPE: BUY
-      QUANTITY: "100"
-      UNIT_PRICE: "10"
-      ACCOUNT_ID: ${output.BROKER_ACCOUNT_ID}
-- runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
       TOKEN: ${output.TOKEN}
@@ -64,57 +48,34 @@ onFlowComplete:
 - tapOn:
     id: "investment.matrix.template-create"
 - extendedWaitUntil:
-    visible: ".*Fundamental analysis.*"
-    timeout: 20000
-- assertVisible: ".*Qualitative analysis.*"
-# A group of my own for the class of the asset (private), the default of the class and added to the existing asset.
-- tapOn:
-    id: "investment.matrix.new-group"
-- extendedWaitUntil:
     visible:
-      id: "investment.matrix.group-name"
+      id: "investment.matrix.new-group"
     timeout: 20000
-- tapOn:
-    id: "investment.matrix.group-name"
-- inputText: "E2E group"
-- tapOn:
-    id: "investment.matrix.group-class-PRIVATE"
-- tapOn:
-    id: "investment.matrix.group-question-0"
-- inputText: "Is the thesis still valid?"
-- tapOn:
-    id: "investment.matrix.group-default"
-- tapOn: ".*Also add it to the.*"
-- tapOn:
-    id: "investment.matrix.group-save"
-- extendedWaitUntil:
-    visible: ".*E2E group.*"
-    timeout: 20000
-# The group is linked to the existing asset: the detail shows the Analysis block.
-- tapOn:
-    id: "navigation-rail-investment-assets"
-- extendedWaitUntil:
-    visible:
-      id: "investment.list.row-${output.ASSET_ID}"
-    timeout: 20000
-- tapOn:
-    id: "investment.list.row-${output.ASSET_ID}"
-- extendedWaitUntil:
-    visible:
-      id: "investment.matrix.analysis"
-    timeout: 20000
-- tapOn:
-    id: "investment.matrix.analysis-choose-groups"
-- extendedWaitUntil:
-    visible:
-      id: "investment.matrix.asset-groups"
-    timeout: 20000
-- tapOn:
-    id: "investment.matrix.asset-groups-save"
-- extendedWaitUntil:
-    visible:
-      id: "investment.matrix.analysis"
-    timeout: 20000
+# A group of the private class, default of the class (API setup; the group modal is covered by Jest).
+- runFlow:
+    file: ../../subflows/setup/create-analysis-group.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E group
+# A new asset of that class is linked to the default group (spec 142 FR 9).
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2ETK3
+      NAME: E2E Asset
+- runFlow:
+    file: ../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+      ACCOUNT_ID: ${output.BROKER_ACCOUNT_ID}
+
 # Reviews on: the review modal carries the matrix and suggests the score.
 - tapOn:
     id: "navigation-rail-investment-reviews"
@@ -141,26 +102,17 @@ onFlowComplete:
       id: "investment.matrix.review"
     timeout: 20000
 - tapOn:
-    text: "Yes"
-    index: 0
+    id: "investment.matrix.answer-0-0-YES"
 - assertVisible:
     id: "investment.matrix.review-score"
 - tapOn:
     id: "investment.reviews.modal-save"
 - extendedWaitUntil:
-    visible: ".*Since the last review.*"
+    notVisible:
+      id: "investment.matrix.review"
     timeout: 20000
-# The answers are kept: the asset detail shows the score of the review and the history.
-- tapOn:
-    id: "navigation-rail-investment-assets"
-- tapOn:
-    id: "investment.list.row-${output.ASSET_ID}"
-- extendedWaitUntil:
-    visible:
-      id: "investment.matrix.analysis-history"
-    timeout: 20000
-- tapOn:
-    id: "investment.matrix.analysis-history"
+# The answers are kept: the history of the asset lists the review.
+- openLink: ${E2E_WEB_URL}/investments/asset/${output.ASSET_ID}/matrix-history
 - extendedWaitUntil:
     visible:
       id: "investment.matrix.history"

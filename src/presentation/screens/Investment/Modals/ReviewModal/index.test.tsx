@@ -183,7 +183,7 @@ describe("ReviewModal", () => {
     expect(hasText("investment.matrix.changed")).toBe(true);
 
     fireEvent.press(
-      screen.getByTestId(`${matrixTestIds.review.answer("q-2")}-YES`),
+      screen.getByTestId(`${matrixTestIds.review.answer("0-1")}-YES`),
     );
     expect(vm.onAnswer).toHaveBeenCalledWith("q-2", "YES");
 

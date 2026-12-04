@@ -80,8 +80,8 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
     question: { gap: spacing.xs, padding: spacing.xs },
   });
 
-  function renderQuestions(group: MatrixFormGroup) {
-    return group.questions.map((question) => {
+  function renderQuestions(group: MatrixFormGroup, groupIndex: number) {
+    return group.questions.map((question, questionIndex) => {
       const value = matrix.answers[question.id] ?? null;
       const changed = value !== question.previousAnswer;
 
@@ -105,7 +105,9 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
                 tone: ANSWER_TONES[answer],
                 value: answer,
               }))}
-              testID={matrixTestIds.review.answer(question.id)}
+              testID={matrixTestIds.review.answer(
+                `${groupIndex}-${questionIndex}`,
+              )}
               value={value ?? ""}
             />
             {changed && matrix.previous ? (
@@ -132,7 +134,7 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
           testID={matrixTestIds.review.groupsLink}
         />
       </View>
-      {matrix.groups.map((group) => {
+      {matrix.groups.map((group, groupIndex) => {
         const open = matrix.open.includes(group.id);
         const result = matrix.live.perGroup.find(
           (item) => item.groupId === group.id,
@@ -163,7 +165,7 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
                   />
                 </View>
               </Touchable>
-              {open ? renderQuestions(group) : null}
+              {open ? renderQuestions(group, groupIndex) : null}
             </View>
           </Card>
         );

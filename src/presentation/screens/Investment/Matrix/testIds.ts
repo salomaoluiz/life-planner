@@ -27,6 +27,7 @@ const matrixTestIds = {
   groupCard: (groupId: string) => `investment.matrix.group-${groupId}`,
   groupModal: {
     addQuestion: "investment.matrix.group-add-question",
+    applyExisting: "investment.matrix.group-apply-existing",
     classChip: "investment.matrix.group-class",
     default: "investment.matrix.group-default",
     kind: "investment.matrix.group-kind",
@@ -46,7 +47,7 @@ const matrixTestIds = {
   ownerFilter: "investment.matrix.owner-filter",
   pickOwner: "investment.matrix.pick-owner",
   review: {
-    answer: (questionId: string) => `investment.matrix.answer-${questionId}`,
+    answer: (position: string) => `investment.matrix.answer-${position}`,
     group: (groupId: string) => `investment.matrix.review-group-${groupId}`,
     groupsLink: "investment.matrix.review-groups-link",
     root: "investment.matrix.review",

@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Optional caller-scoped param read by the script: ASSET_CLASS (PRIVATE default).
+- runScript:
+    file: ../../scripts/setup/create-analysis-group.js
+    env:
+      TOKEN: ${TOKEN}
+      OWNER_ID: ${OWNER_ID}
+      NAME: ${NAME}

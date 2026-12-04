@@ -130,6 +130,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
                   count: vm.existingCount,
                 })}
                 onChange={vm.onApplyExistingChange}
+                testID={matrixTestIds.groupModal.applyExisting}
               />
             ) : null}
             {vm.removesFromAssets > 0 ? (
@@ -223,6 +224,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
         />
       }
       onClose={vm.onClose}
+      paneScroll
       presentation="inline"
       size="form"
       title={title}
