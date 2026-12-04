@@ -18,6 +18,7 @@ describe("resolveActivityTarget", () => {
     ["CATEGORY", { modal: "add_new_category", params: { id: "e" } }],
     ["TAG", { modal: "add_new_tag", params: { id: "e" } }],
     ["ASSET", { path: "/investments/asset/e" }],
+    ["INVESTMENT_ANALYSIS_GROUP", { path: "/investments/matrix" }],
     ["ALLOCATION_TARGETS", { path: "/investments/allocation" }],
     ["ALLOCATION_SETTINGS", { path: "/investments/allocation" }],
     ["FIXED_INCOME_TERMS", { path: "/investments/asset/e" }],
@@ -44,6 +45,22 @@ describe("resolveActivityTarget", () => {
       modal: "add_new_transaction",
       params: { month: "2026-03", occurrenceNumber: "1", recurrenceId: "r" },
     });
+  });
+
+  it("SHOULD open the asset of the groups of an asset (spec 142) AND nothing without it", () => {
+    expect(
+      resolveActivityTarget({
+        assetId: "a",
+        entityId: "a",
+        entityType: "INVESTMENT_ASSET_ANALYSIS_GROUPS",
+      }),
+    ).toEqual({ path: "/investments/asset/a" });
+    expect(
+      resolveActivityTarget({
+        entityId: "a",
+        entityType: "INVESTMENT_ASSET_ANALYSIS_GROUPS",
+      }),
+    ).toBeNull();
   });
 
   it("SHOULD need the asset for an operation, an income AND a valuation", () => {

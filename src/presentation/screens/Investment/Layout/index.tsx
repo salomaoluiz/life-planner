@@ -7,6 +7,8 @@ function InvestmentLayout() {
       <Stack.Screen name={"overview"} />
       <Stack.Screen name={"index"} />
       <Stack.Screen name={"asset/[id]"} />
+      <Stack.Screen name={"asset/[id]/matrix-history"} />
+      <Stack.Screen name={"matrix"} />
       <Stack.Screen name={"suggestions"} />
       <Stack.Screen name={"history"} />
       <Stack.Screen name={"settings"} />

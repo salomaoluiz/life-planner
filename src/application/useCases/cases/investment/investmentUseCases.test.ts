@@ -4,6 +4,7 @@ import Repositories from "@domain/repositories";
 
 import approveInvestmentEventSuggestionUseCase from "./approveInvestmentEventSuggestionUseCase";
 import approveInvestmentIncomeSuggestionUseCase from "./approveInvestmentIncomeSuggestionUseCase";
+import copyInvestmentMatrixGroupsUseCase from "./copyInvestmentMatrixGroupsUseCase";
 import createInvestmentAssetUseCase from "./createInvestmentAssetUseCase";
 import createInvestmentConversionUseCase from "./createInvestmentConversionUseCase";
 import createInvestmentEventUseCase from "./createInvestmentEventUseCase";
@@ -14,6 +15,7 @@ import createInvestmentFixedIncomeTitleUseCase from "./createInvestmentFixedInco
 import createInvestmentFractionSaleUseCase from "./createInvestmentFractionSaleUseCase";
 import createInvestmentIncomeSeriesUseCase from "./createInvestmentIncomeSeriesUseCase";
 import createInvestmentIncomeUseCase from "./createInvestmentIncomeUseCase";
+import createInvestmentMatrixGroupUseCase from "./createInvestmentMatrixGroupUseCase";
 import createInvestmentOperationUseCase from "./createInvestmentOperationUseCase";
 import deleteInvestmentAssetUseCase from "./deleteInvestmentAssetUseCase";
 import deleteInvestmentConversionUseCase from "./deleteInvestmentConversionUseCase";
@@ -23,6 +25,9 @@ import deleteInvestmentIncomeUseCase from "./deleteInvestmentIncomeUseCase";
 import deleteInvestmentOperationUseCase from "./deleteInvestmentOperationUseCase";
 import deleteInvestmentValuationUseCase from "./deleteInvestmentValuationUseCase";
 import getInvestmentAllocationUseCase from "./getInvestmentAllocationUseCase";
+import getInvestmentAssetAnalysisFormUseCase from "./getInvestmentAssetAnalysisFormUseCase";
+import getInvestmentAssetAnalysisHistoryUseCase from "./getInvestmentAssetAnalysisHistoryUseCase";
+import getInvestmentAssetAnalysisUseCase from "./getInvestmentAssetAnalysisUseCase";
 import getInvestmentAssetReviewsUseCase from "./getInvestmentAssetReviewsUseCase";
 import getInvestmentAssetsUseCase from "./getInvestmentAssetsUseCase";
 import getInvestmentAssetUseCase from "./getInvestmentAssetUseCase";
@@ -37,11 +42,14 @@ import getInvestmentIncomeSuggestionsUseCase from "./getInvestmentIncomeSuggesti
 import getInvestmentIncomesUseCase from "./getInvestmentIncomesUseCase";
 import getInvestmentIncomeUseCase from "./getInvestmentIncomeUseCase";
 import getInvestmentMarketIndexHistoryUseCase from "./getInvestmentMarketIndexHistoryUseCase";
+import getInvestmentMatrixGroupsUseCase from "./getInvestmentMatrixGroupsUseCase";
+import getInvestmentMatrixTemplateUseCase from "./getInvestmentMatrixTemplateUseCase";
 import getInvestmentOperationLinkUseCase from "./getInvestmentOperationLinkUseCase";
 import getInvestmentPriceHistoryUseCase from "./getInvestmentPriceHistoryUseCase";
 import getInvestmentReviewsSummaryUseCase from "./getInvestmentReviewsSummaryUseCase";
 import getInvestmentReviewsUseCase from "./getInvestmentReviewsUseCase";
 import getInvestmentsDashboardUseCase from "./getInvestmentsDashboardUseCase";
+import importInvestmentMatrixTemplateUseCase from "./importInvestmentMatrixTemplateUseCase";
 import markInvestmentReviewedUseCase from "./markInvestmentReviewedUseCase";
 import postponeInvestmentReviewUseCase from "./postponeInvestmentReviewUseCase";
 import previewInvestmentFixedIncomeRedemptionUseCase from "./previewInvestmentFixedIncomeRedemptionUseCase";
@@ -50,8 +58,10 @@ import receiveInvestmentIncomeUseCase from "./receiveInvestmentIncomeUseCase";
 import refreshInvestmentQuotesUseCase from "./refreshInvestmentQuotesUseCase";
 import rejectInvestmentEventSuggestionUseCase from "./rejectInvestmentEventSuggestionUseCase";
 import rejectInvestmentIncomeSuggestionUseCase from "./rejectInvestmentIncomeSuggestionUseCase";
+import reorderInvestmentMatrixGroupsUseCase from "./reorderInvestmentMatrixGroupsUseCase";
 import searchInvestmentTickersUseCase from "./searchInvestmentTickersUseCase";
 import setInvestmentAllocationTargetsUseCase from "./setInvestmentAllocationTargetsUseCase";
+import setInvestmentAssetAnalysisGroupsUseCase from "./setInvestmentAssetAnalysisGroupsUseCase";
 import setInvestmentContributionSettingsUseCase from "./setInvestmentContributionSettingsUseCase";
 import setInvestmentReviewSettingsUseCase from "./setInvestmentReviewSettingsUseCase";
 import simulateInvestmentContributionUseCase from "./simulateInvestmentContributionUseCase";
@@ -62,6 +72,7 @@ import updateInvestmentConversionUseCase from "./updateInvestmentConversionUseCa
 import updateInvestmentFixedIncomeRateUseCase from "./updateInvestmentFixedIncomeRateUseCase";
 import updateInvestmentIncomeSeriesUseCase from "./updateInvestmentIncomeSeriesUseCase";
 import updateInvestmentIncomeUseCase from "./updateInvestmentIncomeUseCase";
+import updateInvestmentMatrixGroupUseCase from "./updateInvestmentMatrixGroupUseCase";
 import updateInvestmentOperationUseCase from "./updateInvestmentOperationUseCase";
 import upsertInvestmentFixedIncomeAdjustmentUseCase from "./upsertInvestmentFixedIncomeAdjustmentUseCase";
 import upsertInvestmentFixedIncomeTermsUseCase from "./upsertInvestmentFixedIncomeTermsUseCase";
@@ -73,6 +84,61 @@ type Factory = (repositories: Repositories) => {
 };
 
 const cases: [Factory, keyof Repositories["investmentRepository"], string][] = [
+  [
+    copyInvestmentMatrixGroupsUseCase,
+    "copyMatrixGroups",
+    "investment.copyInvestmentMatrixGroupsUseCase",
+  ],
+  [
+    createInvestmentMatrixGroupUseCase,
+    "createMatrixGroup",
+    "investment.createInvestmentMatrixGroupUseCase",
+  ],
+  [
+    updateInvestmentMatrixGroupUseCase,
+    "updateMatrixGroup",
+    "investment.updateInvestmentMatrixGroupUseCase",
+  ],
+  [
+    reorderInvestmentMatrixGroupsUseCase,
+    "reorderMatrixGroups",
+    "investment.reorderInvestmentMatrixGroupsUseCase",
+  ],
+  [
+    importInvestmentMatrixTemplateUseCase,
+    "importMatrixTemplate",
+    "investment.importInvestmentMatrixTemplateUseCase",
+  ],
+  [
+    setInvestmentAssetAnalysisGroupsUseCase,
+    "setAssetAnalysisGroups",
+    "investment.setInvestmentAssetAnalysisGroupsUseCase",
+  ],
+  [
+    getInvestmentMatrixGroupsUseCase,
+    "getMatrixGroups",
+    "investment.getInvestmentMatrixGroupsUseCase",
+  ],
+  [
+    getInvestmentMatrixTemplateUseCase,
+    "getMatrixTemplate",
+    "investment.getInvestmentMatrixTemplateUseCase",
+  ],
+  [
+    getInvestmentAssetAnalysisUseCase,
+    "getAssetAnalysis",
+    "investment.getInvestmentAssetAnalysisUseCase",
+  ],
+  [
+    getInvestmentAssetAnalysisFormUseCase,
+    "getAssetAnalysisForm",
+    "investment.getInvestmentAssetAnalysisFormUseCase",
+  ],
+  [
+    getInvestmentAssetAnalysisHistoryUseCase,
+    "getAssetAnalysisHistory",
+    "investment.getInvestmentAssetAnalysisHistoryUseCase",
+  ],
   [
     createInvestmentIncomeSeriesUseCase,
     "createIncomeSeries",

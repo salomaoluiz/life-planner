@@ -7,6 +7,18 @@ export const investmentKeys = {
   all: (): Key => [ROOT],
   allocation: (ownerId: string): Key => [ROOT, "allocation", ownerId],
   asset: (id: string): Key => [ROOT, "asset", id],
+  assetAnalysis: (assetId: string): Key => [ROOT, "asset-analysis", assetId],
+  assetAnalysisForm: (assetId: string): Key => [
+    ROOT,
+    "asset-analysis-form",
+    assetId,
+  ],
+  assetAnalysisHistory: (assetId: string, filters: string): Key => [
+    ROOT,
+    "asset-analysis-history",
+    assetId,
+    filters,
+  ],
   assetReviews: (assetId: string): Key => [ROOT, "asset-reviews", assetId],
   assets: (status: string): Key => [ROOT, "assets", status],
   contribution: (key: string): Key => [ROOT, "contribution", key],
@@ -32,6 +44,13 @@ export const investmentKeys = {
     from,
     to,
   ],
+  matrixGroups: (ownerId: string, archived: boolean): Key => [
+    ROOT,
+    "matrix-groups",
+    ownerId,
+    archived ? "all" : "active",
+  ],
+  matrixTemplate: (locale: string): Key => [ROOT, "matrix-template", locale],
   priceHistory: (id: string, range: string): Key => [
     ROOT,
     "price-history",

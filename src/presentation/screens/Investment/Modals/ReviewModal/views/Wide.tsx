@@ -21,6 +21,8 @@ import {
 } from "@screens/Investment/models/format";
 import reviewsTestIds from "@screens/Investment/Reviews/testIds";
 
+import MatrixBlock from "../components/MatrixBlock";
+import MatrixScoreCard from "../components/MatrixScoreCard";
 import { REVIEW_NOTE_MAX, ReviewModalVM } from "../hooks";
 
 // "Mark as reviewed": two columns on web and tablet (snapshot left, note and score right), one on the phone.
@@ -38,6 +40,16 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
   const position = detail?.position;
   const name = detail ? (detail.ticker ?? detail.name) : "";
 
+  function scoreHelper() {
+    if (!vm.matrix.hasMatrix || !vm.matrix.suggested) {
+      return undefined;
+    }
+
+    return vm.matrix.live.failed
+      ? t("investment.matrix.suggestedFailed")
+      : t("investment.matrix.suggested", { score: vm.detail?.score ?? "—" });
+  }
+
   function renderBody() {
     if (vm.isNotFound) {
       return (
@@ -52,79 +64,87 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
       return <Skeleton.ListItem />;
     }
 
+    const snapshot = (
+      <View style={styles.body}>
+        <Text.BodyStrong value={t("investment.reviews.modal.snapshot")} />
+        <Card variant="raised">
+          <View style={styles.grid}>
+            <View style={styles.stat}>
+              <Text.Caption
+                tone="secondary"
+                value={t("investment.reviews.sinceRows.quantity")}
+              />
+              <Text.BodyStrong
+                value={formatQuantity(position.quantity, localeTag)}
+              />
+            </View>
+            <View style={styles.stat}>
+              <Text.Caption
+                tone="secondary"
+                value={t("investment.reviews.sinceRows.price")}
+              />
+              <Text.BodyStrong
+                value={
+                  position.currentUnitPrice
+                    ? formatQuantity(position.currentUnitPrice, localeTag)
+                    : "—"
+                }
+              />
+            </View>
+            <View style={styles.stat}>
+              <Text.Caption
+                tone="secondary"
+                value={t("investment.reviews.stats.value")}
+              />
+              <Text.BodyStrong
+                value={
+                  position.currentValue === null
+                    ? "—"
+                    : formatMoney(
+                        position.currentValue,
+                        detail.currency,
+                        localeTag,
+                      )
+                }
+              />
+            </View>
+            <View style={styles.stat}>
+              <Text.Caption
+                tone="secondary"
+                value={t("investment.reviews.stats.result")}
+              />
+              <Text.BodyStrong
+                value={
+                  position.openResultPercent === null
+                    ? "—"
+                    : formatShare(position.openResultPercent, localeTag)
+                }
+              />
+            </View>
+          </View>
+        </Card>
+        {vm.last?.note ? (
+          <View style={styles.body}>
+            <Text.BodyStrong
+              value={t("investment.reviews.modal.previousNote")}
+            />
+            <Text.Body tone="secondary" value={vm.last.note} />
+          </View>
+        ) : null}
+      </View>
+    );
+
     return (
       <FormColumns
-        left={
-          <View style={styles.body}>
-            <Text.BodyStrong value={t("investment.reviews.modal.snapshot")} />
-            <Card variant="raised">
-              <View style={styles.grid}>
-                <View style={styles.stat}>
-                  <Text.Caption
-                    tone="secondary"
-                    value={t("investment.reviews.sinceRows.quantity")}
-                  />
-                  <Text.BodyStrong
-                    value={formatQuantity(position.quantity, localeTag)}
-                  />
-                </View>
-                <View style={styles.stat}>
-                  <Text.Caption
-                    tone="secondary"
-                    value={t("investment.reviews.sinceRows.price")}
-                  />
-                  <Text.BodyStrong
-                    value={
-                      position.currentUnitPrice
-                        ? formatQuantity(position.currentUnitPrice, localeTag)
-                        : "—"
-                    }
-                  />
-                </View>
-                <View style={styles.stat}>
-                  <Text.Caption
-                    tone="secondary"
-                    value={t("investment.reviews.stats.value")}
-                  />
-                  <Text.BodyStrong
-                    value={
-                      position.currentValue === null
-                        ? "—"
-                        : formatMoney(
-                            position.currentValue,
-                            detail.currency,
-                            localeTag,
-                          )
-                    }
-                  />
-                </View>
-                <View style={styles.stat}>
-                  <Text.Caption
-                    tone="secondary"
-                    value={t("investment.reviews.stats.result")}
-                  />
-                  <Text.BodyStrong
-                    value={
-                      position.openResultPercent === null
-                        ? "—"
-                        : formatShare(position.openResultPercent, localeTag)
-                    }
-                  />
-                </View>
-              </View>
-            </Card>
-            {vm.last?.note ? (
-              <View style={styles.body}>
-                <Text.BodyStrong
-                  value={t("investment.reviews.modal.previousNote")}
-                />
-                <Text.Body tone="secondary" value={vm.last.note} />
-              </View>
-            ) : null}
-          </View>
-        }
+        left={vm.matrix.hasMatrix ? <MatrixBlock vm={vm} /> : snapshot}
         right={
           <View style={styles.body}>
+            {vm.matrix.hasMatrix ? (
+              <>
+                <MatrixScoreCard vm={vm} />
+                {snapshot}
+              </>
+            ) : null}
             <TextField
               counter={t("investment.reviews.modal.noteCounter", {
                 count: vm.note.length,
@@ -148,6 +168,7 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
                   ? t("investment.reviews.settings.windowInvalid")
                   : undefined
               }
+              helper={scoreHelper()}
               keyboardType="number-pad"
               label={t("investment.reviews.modal.score")}
               onChangeText={vm.onScoreChange}

@@ -1,5 +1,8 @@
 import { accountRow, largeAccountRows, overview } from "./fixtures/finance";
 import {
+  assetAnalysis,
+  assetAnalysisForm,
+  assetAnalysisHistory,
   investmentAllocation,
   investmentAsset,
   investmentAssetReviews,
@@ -11,6 +14,8 @@ import {
   investmentsSummary,
   marketIndexes,
   marketIndexHistory,
+  matrixGroups,
+  matrixTemplate,
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import { me } from "./fixtures/user";
@@ -38,6 +43,22 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/investments/market-indexes")) {
     return marketIndexes;
+  }
+  // Spec 142: the Fundamental matrix groups, the template and the analysis of one asset.
+  if (path.startsWith("/v1/investments/analysis-groups/template")) {
+    return matrixTemplate;
+  }
+  if (path.startsWith("/v1/investments/analysis-groups")) {
+    return matrixGroups;
+  }
+  if (/^\/v1\/investments\/assets\/[^/]+\/analysis\/form/.test(path)) {
+    return assetAnalysisForm;
+  }
+  if (/^\/v1\/investments\/assets\/[^/]+\/analysis\/history/.test(path)) {
+    return assetAnalysisHistory;
+  }
+  if (/^\/v1\/investments\/assets\/[^/]+\/analysis/.test(path)) {
+    return assetAnalysis;
   }
   // Spec 141: the reviews of one owner, their summary and the history of one asset.
   if (path.startsWith("/v1/investments/reviews/summary")) {

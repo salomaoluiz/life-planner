@@ -1,5 +1,6 @@
 export { default as approveInvestmentEventSuggestionUseCase } from "./approveInvestmentEventSuggestionUseCase";
 export { default as approveInvestmentIncomeSuggestionUseCase } from "./approveInvestmentIncomeSuggestionUseCase";
+export { default as copyInvestmentMatrixGroupsUseCase } from "./copyInvestmentMatrixGroupsUseCase";
 export { default as createInvestmentAssetUseCase } from "./createInvestmentAssetUseCase";
 export { default as createInvestmentConversionUseCase } from "./createInvestmentConversionUseCase";
 export { default as createInvestmentEventUseCase } from "./createInvestmentEventUseCase";
@@ -10,6 +11,7 @@ export { default as createInvestmentFixedIncomeTitleUseCase } from "./createInve
 export { default as createInvestmentFractionSaleUseCase } from "./createInvestmentFractionSaleUseCase";
 export { default as createInvestmentIncomeSeriesUseCase } from "./createInvestmentIncomeSeriesUseCase";
 export { default as createInvestmentIncomeUseCase } from "./createInvestmentIncomeUseCase";
+export { default as createInvestmentMatrixGroupUseCase } from "./createInvestmentMatrixGroupUseCase";
 export { default as createInvestmentOperationUseCase } from "./createInvestmentOperationUseCase";
 export { default as deleteInvestmentAssetUseCase } from "./deleteInvestmentAssetUseCase";
 export { default as deleteInvestmentConversionUseCase } from "./deleteInvestmentConversionUseCase";
@@ -19,6 +21,9 @@ export { default as deleteInvestmentIncomeUseCase } from "./deleteInvestmentInco
 export { default as deleteInvestmentOperationUseCase } from "./deleteInvestmentOperationUseCase";
 export { default as deleteInvestmentValuationUseCase } from "./deleteInvestmentValuationUseCase";
 export { default as getInvestmentAllocationUseCase } from "./getInvestmentAllocationUseCase";
+export { default as getInvestmentAssetAnalysisFormUseCase } from "./getInvestmentAssetAnalysisFormUseCase";
+export { default as getInvestmentAssetAnalysisHistoryUseCase } from "./getInvestmentAssetAnalysisHistoryUseCase";
+export { default as getInvestmentAssetAnalysisUseCase } from "./getInvestmentAssetAnalysisUseCase";
 export { default as getInvestmentAssetReviewsUseCase } from "./getInvestmentAssetReviewsUseCase";
 export { default as getInvestmentAssetsUseCase } from "./getInvestmentAssetsUseCase";
 export { default as getInvestmentAssetUseCase } from "./getInvestmentAssetUseCase";
@@ -35,11 +40,14 @@ export { default as getInvestmentIncomesUseCase } from "./getInvestmentIncomesUs
 export { default as getInvestmentIncomeUseCase } from "./getInvestmentIncomeUseCase";
 export { default as getInvestmentMarketIndexesUseCase } from "./getInvestmentMarketIndexesUseCase";
 export { default as getInvestmentMarketIndexHistoryUseCase } from "./getInvestmentMarketIndexHistoryUseCase";
+export { default as getInvestmentMatrixGroupsUseCase } from "./getInvestmentMatrixGroupsUseCase";
+export { default as getInvestmentMatrixTemplateUseCase } from "./getInvestmentMatrixTemplateUseCase";
 export { default as getInvestmentOperationLinkUseCase } from "./getInvestmentOperationLinkUseCase";
 export { default as getInvestmentPriceHistoryUseCase } from "./getInvestmentPriceHistoryUseCase";
 export { default as getInvestmentReviewsSummaryUseCase } from "./getInvestmentReviewsSummaryUseCase";
 export { default as getInvestmentReviewsUseCase } from "./getInvestmentReviewsUseCase";
 export { default as getInvestmentsDashboardUseCase } from "./getInvestmentsDashboardUseCase";
+export { default as importInvestmentMatrixTemplateUseCase } from "./importInvestmentMatrixTemplateUseCase";
 export { default as markInvestmentReviewedUseCase } from "./markInvestmentReviewedUseCase";
 export { default as postponeInvestmentReviewUseCase } from "./postponeInvestmentReviewUseCase";
 export { default as previewInvestmentFixedIncomeRedemptionUseCase } from "./previewInvestmentFixedIncomeRedemptionUseCase";
@@ -49,8 +57,10 @@ export { default as refreshInvestmentMarketIndexesUseCase } from "./refreshInves
 export { default as refreshInvestmentQuotesUseCase } from "./refreshInvestmentQuotesUseCase";
 export { default as rejectInvestmentEventSuggestionUseCase } from "./rejectInvestmentEventSuggestionUseCase";
 export { default as rejectInvestmentIncomeSuggestionUseCase } from "./rejectInvestmentIncomeSuggestionUseCase";
+export { default as reorderInvestmentMatrixGroupsUseCase } from "./reorderInvestmentMatrixGroupsUseCase";
 export { default as searchInvestmentTickersUseCase } from "./searchInvestmentTickersUseCase";
 export { default as setInvestmentAllocationTargetsUseCase } from "./setInvestmentAllocationTargetsUseCase";
+export { default as setInvestmentAssetAnalysisGroupsUseCase } from "./setInvestmentAssetAnalysisGroupsUseCase";
 export { default as setInvestmentContributionSettingsUseCase } from "./setInvestmentContributionSettingsUseCase";
 export { default as setInvestmentReviewSettingsUseCase } from "./setInvestmentReviewSettingsUseCase";
 export { default as simulateInvestmentContributionUseCase } from "./simulateInvestmentContributionUseCase";
@@ -62,6 +72,7 @@ export { default as updateInvestmentConversionUseCase } from "./updateInvestment
 export { default as updateInvestmentFixedIncomeRateUseCase } from "./updateInvestmentFixedIncomeRateUseCase";
 export { default as updateInvestmentIncomeSeriesUseCase } from "./updateInvestmentIncomeSeriesUseCase";
 export { default as updateInvestmentIncomeUseCase } from "./updateInvestmentIncomeUseCase";
+export { default as updateInvestmentMatrixGroupUseCase } from "./updateInvestmentMatrixGroupUseCase";
 export { default as updateInvestmentOperationUseCase } from "./updateInvestmentOperationUseCase";
 export { default as upsertInvestmentFixedIncomeAdjustmentUseCase } from "./upsertInvestmentFixedIncomeAdjustmentUseCase";
 export { default as upsertInvestmentFixedIncomeTermsUseCase } from "./upsertInvestmentFixedIncomeTermsUseCase";

@@ -56,6 +56,7 @@ import FixedIncomeSection, {
   FixedIncomeChips,
 } from "../components/FixedIncomeSection";
 import IncomeSection from "../components/IncomeSection";
+import MatrixSection from "../components/MatrixSection";
 import {
   ChartPanel,
   PriceBlock,
@@ -707,6 +708,7 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentDetailVM>) {
           </>
         )}
         <IncomeSection accountNames={vm.accountNames} asset={asset} />
+        <MatrixSection asset={asset} />
         <ReviewsSection asset={asset} />
       </View>
       <BottomSheet
