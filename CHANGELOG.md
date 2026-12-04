@@ -3,6 +3,32 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.9.1] - 2026-12-04
+
+### Fixed
+
+- Review modal: with a Fundamental matrix the sheet is wider and the questions get most of the width, so they no longer break one word per line (spec 142).
+- Matrix group modal: wider, the questions read on one line, and move up/down/remove are icon-only buttons beside each question (spec 142).
+- Fundamental matrix screen: removed the floating add button; "New group" stays in the header (spec 142).
+- Matrix group cards: one per row, split in two (details and icon-only actions on the left, at least five questions on the right) (spec 142).
+- Trip form: the country of the last destination is kept as the default of the next one, and can still be changed (spec 143).
+
+## [5.9.0] - 2026-12-04
+
+### Added
+
+- Trips module (spec 143): "My trips" with In progress, Upcoming and a Past timeline by year, a trip detail with its status, countdown and travelers, and a trip form with destinations, dates, cover, destination currency and travelers (family members or guests by name).
+- The app suggests "Started?" / "Finished?" from the dates but never changes the status by itself; cancel, reopen, move a personal trip to a family and delete are in the trip menu (spec 143).
+- Trip writes appear in the activity history under "Trips" (spec 143).
+
+## [5.8.0] - 2026-12-04
+
+### Added
+
+- Fundamental matrix section (spec 142): groups of yes/no questions per owner (weighted or eliminatory, by asset class, default per class), a suggested template and "Copy groups from…".
+- Reviews carry the matrix: Yes / No / Don't know per question, pre-filled from the previous review, a live 0-100 score (Failed when an eliminatory answer is No) that suggests the asset score (spec 142).
+- Asset detail "Analysis" block and a question by review history screen that marks the answers that changed (spec 142).
+
 ## [5.7.2] - 2026-12-03
 
 ### Fixed

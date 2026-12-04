@@ -34,6 +34,10 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
           `${path.sep}constants${path.sep}stockCatalogAppearance.ts`,
         ),
     )
+    // Stored trip cover colors (spec 143), also in colorLiteralIgnores.
+    .filter(
+      (file) => !file.endsWith(`${path.sep}constants${path.sep}tripCover.ts`),
+    )
     .filter(
       (file) => !/\.test\.tsx?$|\.mocks\.tsx?$|\.fixture\.tsx?$/.test(file),
     )

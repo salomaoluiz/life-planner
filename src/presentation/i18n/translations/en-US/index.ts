@@ -13,6 +13,7 @@ import navigation from "./navigation";
 import notifications from "./notifications";
 import signup from "./signup";
 import stock from "./stock";
+import travel from "./travel";
 import versions from "./versions";
 
 const enUS = {
@@ -32,6 +33,7 @@ const enUS = {
     notifications,
     signup,
     stock,
+    travel,
     versions,
   },
 };

@@ -23,6 +23,7 @@ function useStyles() {
         paddingRight: spacing.sm,
       },
       header: { gap: spacing.md },
+      items: { flex: 1 },
       rail: {
         backgroundColor: theme.colors.surface,
         borderRightColor: theme.colors.border,
@@ -40,7 +41,6 @@ function useStyles() {
         paddingHorizontal: spacing.sm,
       },
       rowActive: { backgroundColor: theme.colors.accentSoft },
-      spacer: { flex: 1 },
     }),
     theme,
   };

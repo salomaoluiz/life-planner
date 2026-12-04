@@ -8,6 +8,7 @@ import * as financial from "./financial";
 import * as investment from "./investment";
 import * as notification from "./notification";
 import * as stock from "./stock";
+import * as travel from "./travel";
 import * as user from "./user";
 import * as version from "./version";
 
@@ -22,6 +23,7 @@ const listRepositories = {
   ...investment,
   ...notification,
   ...stock,
+  ...travel,
   ...user,
   ...version,
 };

@@ -1,0 +1,373 @@
+import { View } from "react-native";
+
+import {
+  AdaptiveViewProps,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  IconTile,
+  ReadOnlyNotice,
+  Screen,
+  Text,
+} from "@components";
+import Skeleton from "@components/Skeleton";
+import { TripStatus } from "@domain/entities/travel/TripEntities";
+import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
+import countdownText from "@screens/Travel/models/countdownText";
+import { countryName } from "@screens/Travel/models/countries";
+import travelTestIds from "@screens/Travel/testIds";
+
+import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
+import SuggestionBanner from "../components/SuggestionBanner";
+import { TripDetailVM } from "../hooks";
+import useStyles from "../styles";
+
+function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
+  const { styles } = useStyles();
+  const { t } = useTranslation();
+  const { model } = vm;
+
+  function renderBanner() {
+    if (!vm.banner) {
+      return null;
+    }
+
+    const when = vm.banner.when;
+    const whenText =
+      when.kind === "ago"
+        ? t(pluralKey("travel.suggestion.when.ago", when.count), {
+            count: when.count,
+          })
+        : t(`travel.suggestion.when.${when.kind}`);
+
+    return (
+      <SuggestionBanner
+        actionLabel={t(vm.banner.actionKey)}
+        dismissLabel={t("travel.suggestion.notNow")}
+        message={t(vm.banner.messageKey, { when: whenText })}
+        onAction={vm.onBannerAccept}
+        onDismiss={vm.onBannerDismiss}
+        testID={travelTestIds.detail.banner}
+      />
+    );
+  }
+
+  function statusItems(): ActionMenuItem[] {
+    return vm.statusChoices.map((status) => ({
+      key: status,
+      label: t(`travel.status.${status}`),
+      onPress: () => vm.onStatusChoose(status),
+      selected: model?.status === status,
+      testID: travelTestIds.detail.statusOption(status),
+    }));
+  }
+
+  function moreItems(): ActionMenuItem[] {
+    const items: ActionMenuItem[] = [];
+
+    items.push(
+      vm.isReopen
+        ? {
+            key: "reopen",
+            label: t("travel.detail.reopen"),
+            onPress: vm.onReopen,
+            testID: travelTestIds.detail.reopen,
+          }
+        : {
+            key: "cancel",
+            label: t("travel.detail.cancel"),
+            onPress: vm.onCancelRequest,
+            testID: travelTestIds.detail.cancel,
+          },
+    );
+    if (vm.canMoveToFamily) {
+      items.push({
+        key: "move",
+        label: t("travel.detail.moveToFamily"),
+        onPress: vm.onMoveToFamily,
+        testID: travelTestIds.detail.moveToFamily,
+      });
+    }
+    items.push({
+      destructive: true,
+      key: "delete",
+      label: t("travel.detail.delete"),
+      onPress: vm.onDeleteRequest,
+      testID: travelTestIds.detail.delete,
+    });
+
+    return items;
+  }
+
+  function renderHeader() {
+    if (!model) {
+      return null;
+    }
+
+    const currency = model.currency
+      ? t("travel.detail.currencyWithBrl", { currency: model.currency })
+      : t("travel.detail.currencyNone");
+    const lastDestination =
+      model.trip.destinations[model.trip.destinations.length - 1];
+    const destinations = [
+      model.trip.destinations.map((item) => item.name).join(" → "),
+      lastDestination
+        ? countryName(lastDestination.countryCode, vm.languageTag)
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return (
+      <Card>
+        <View style={styles.header}>
+          <IconTile color={model.color} name={model.icon} size="lg" />
+          <View style={styles.body}>
+            <View style={styles.titleLine}>
+              <Text.Title
+                accessibilityRole="header"
+                testID={travelTestIds.detail.name}
+                value={model.name}
+              />
+              {vm.canWrite ? (
+                <ActionMenu
+                  anchor={
+                    <Button.Secondary
+                      icon="chevron-down"
+                      label={t(model.statusKey)}
+                      onPress={vm.onStatusOpen}
+                      testID={travelTestIds.detail.status}
+                    />
+                  }
+                  closeLabel={t("common.actions.close")}
+                  items={statusItems()}
+                  onClose={vm.onStatusClose}
+                  title={t("travel.detail.statusMenu")}
+                  visible={vm.statusOpen}
+                />
+              ) : (
+                <Badge label={t(model.statusKey)} tone="accent" />
+              )}
+              <Badge
+                label={
+                  model.ownerName ||
+                  t(
+                    model.isFamily
+                      ? "travel.badge.family"
+                      : "travel.badge.personal",
+                  )
+                }
+                testID={travelTestIds.detail.owner}
+              />
+            </View>
+            <View style={styles.blocks}>
+              <View style={styles.block}>
+                <Text.Overline value={t("travel.detail.destinations")} />
+                <Text.BodyStrong
+                  testID={travelTestIds.detail.destinations}
+                  value={destinations}
+                />
+              </View>
+              <View style={styles.block}>
+                <Text.Overline value={t("travel.detail.dates")} />
+                <Text.BodyStrong
+                  testID={travelTestIds.detail.dates}
+                  value={`${model.dateLine} · ${t(
+                    pluralKey("travel.detail.duration", model.durationDays),
+                    { count: model.durationDays },
+                  )}`}
+                />
+              </View>
+              <View style={styles.block}>
+                <Text.Overline value={t("travel.detail.currency")} />
+                <Text.BodyStrong
+                  testID={travelTestIds.detail.currency}
+                  value={currency}
+                />
+              </View>
+            </View>
+          </View>
+          {vm.canWrite ? (
+            <View style={styles.actions}>
+              <Button.Secondary
+                label={t("travel.detail.edit")}
+                onPress={vm.onEdit}
+                testID={travelTestIds.detail.edit}
+              />
+              <ActionMenu
+                anchor={
+                  <IconButton
+                    accessibilityLabel={t("travel.detail.moreActions")}
+                    name="dots-horizontal"
+                    onPress={vm.onMoreOpen}
+                    testID={travelTestIds.detail.moreActions}
+                    variant="raised"
+                  />
+                }
+                closeLabel={t("common.actions.close")}
+                items={moreItems()}
+                onClose={vm.onMoreClose}
+                title={t("travel.detail.moreActions")}
+                visible={vm.moreOpen}
+              />
+            </View>
+          ) : null}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderCards() {
+    if (!model) {
+      return null;
+    }
+
+    const countdown = countdownText(model.countdown, t);
+    const past =
+      model.status === TripStatus.DONE ||
+      model.status === TripStatus.CANCELLED ||
+      !model.countdown;
+
+    return (
+      <View style={styles.cards}>
+        <View style={styles.card}>
+          <Card testID={travelTestIds.detail.travelers}>
+            <View style={styles.travelersHeader}>
+              <Text.Heading
+                value={t("travel.detail.travelers", {
+                  count: vm.travelers.length,
+                })}
+              />
+              {vm.canWrite ? (
+                <Button.Ghost
+                  inline
+                  label={t("travel.detail.travelersManage")}
+                  onPress={vm.onManageTravelers}
+                  testID={travelTestIds.detail.manage}
+                />
+              ) : null}
+            </View>
+            {vm.travelers.map((traveler) => (
+              <View
+                key={traveler.id}
+                style={styles.traveler}
+                testID={travelTestIds.detail.traveler}
+              >
+                <Avatar name={traveler.name} size="sm" />
+                <View style={styles.travelerName}>
+                  <Text.BodyStrong
+                    value={
+                      traveler.isYou ? t("travel.form.you") : traveler.name
+                    }
+                  />
+                </View>
+                <Text.Caption tone="secondary" value={t(traveler.labelKey)} />
+              </View>
+            ))}
+          </Card>
+        </View>
+        <View style={styles.card}>
+          <Card testID={travelTestIds.detail.countdown}>
+            <View style={styles.countdown}>
+              <Text.Overline value={t("travel.countdown.label")} />
+              <Text.Display value={past ? model.dateLine : countdown} />
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.detail.returnOn", {
+                  end: model.endLabel,
+                  start: model.startLabel,
+                })}
+              />
+            </View>
+          </Card>
+        </View>
+      </View>
+    );
+  }
+
+  function renderBody() {
+    if (vm.isLoading) {
+      return <Skeleton.Card testID={travelTestIds.detail.loading} />;
+    }
+    if (vm.errorKey) {
+      return (
+        <ErrorState
+          message={t(vm.errorKey)}
+          onRetry={vm.onRetry}
+          retryLabel={t("common.actions.tryAgain")}
+          testID={travelTestIds.detail.error}
+        />
+      );
+    }
+    if (!model) {
+      return (
+        <EmptyState
+          icon="airplane"
+          message={t("travel.detail.notFound")}
+          title={t("travel.detail.error")}
+        />
+      );
+    }
+
+    return (
+      <>
+        {model.readOnly ? (
+          <ReadOnlyNotice
+            message={t("travel.detail.archived")}
+            testID={travelTestIds.detail.archived}
+          />
+        ) : null}
+        {renderBanner()}
+        {renderHeader()}
+        {renderCards()}
+      </>
+    );
+  }
+
+  return (
+    <Screen scroll testID={travelTestIds.detail.screen}>
+      <View style={styles.screen}>
+        <Button.Ghost
+          icon="chevron-left"
+          inline
+          label={t("travel.detail.back")}
+          onPress={vm.onBack}
+          testID={travelTestIds.detail.back}
+        />
+        {renderBody()}
+      </View>
+      <ConfirmDialog
+        cancelLabel={t("travel.detail.cancelKeep")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("travel.detail.cancelConfirm")}
+        loading={vm.isWorking}
+        message={t("travel.detail.cancelBody", { name: model?.name ?? "" })}
+        onCancel={vm.onConfirmClose}
+        onConfirm={vm.onConfirmCancel}
+        testID={travelTestIds.detail.cancelConfirm}
+        title={t("travel.detail.cancelTitle")}
+        visible={vm.confirm === "cancel"}
+      />
+      <ConfirmDialog
+        cancelLabel={t("travel.delete.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("travel.delete.confirm")}
+        loading={vm.isWorking}
+        message={t("travel.delete.body", { name: model?.name ?? "" })}
+        onCancel={vm.onConfirmClose}
+        onConfirm={vm.onConfirmDelete}
+        testID={travelTestIds.detail.deleteConfirm}
+        title={t("travel.delete.title")}
+        visible={vm.confirm === "delete"}
+      />
+    </Screen>
+  );
+}
+
+export default Wide;

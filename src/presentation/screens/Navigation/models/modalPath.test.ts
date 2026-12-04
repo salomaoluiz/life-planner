@@ -34,8 +34,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the twenty-one bases (the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(21);
+  it("SHOULD accept exactly the twenty-three bases (Trips joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(23);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -52,6 +52,15 @@ describe("isValidBase", () => {
       base: "/investments/asset/asset-1",
       modal: "investment_operation",
     });
+  });
+
+  it("SHOULD accept the detail of a trip as a base (spec 143)", () => {
+    expect(isValidBase("/travel/trip/trip-1")).toBe(true);
+    expect(isValidBase("/travel/trip/trip-1/extra")).toBe(false);
+    expect(isValidBase("/travel/travel_trip_form")).toBe(false);
+    expect(
+      splitModalPath("/travel/trip/trip-1/travel_trip_form"),
+    ).toMatchObject({ base: "/travel/trip/trip-1", modal: "travel_trip_form" });
   });
 
   it.each(["/foo", "/financial/account", "/financial"])(
@@ -85,9 +94,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 46 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(46);
-  expect(new Set(MODAL_NAMES).size).toBe(46);
+it("SHOULD have 50 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(51);
+  expect(new Set(MODAL_NAMES).size).toBe(51);
 });
 
 describe("screenPath", () => {

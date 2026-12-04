@@ -296,3 +296,131 @@ export const investmentAssetReviews = {
   nextCursor: null,
   nextReviewOn: "2026-11-30",
 };
+
+// Spec 142: the Fundamental matrix (API shape).
+const matrixGroup = {
+  archivedAt: null,
+  assetCount: 2,
+  classes: [{ assetClass: "BR_STOCK", isDefault: true }],
+  id: "group-1",
+  kind: "WEIGHTED",
+  name: "Fundamental analysis",
+  position: 0,
+  questions: [
+    {
+      hint: null,
+      id: "question-1",
+      position: 0,
+      text: "Profit in each of the last five years?",
+    },
+    {
+      hint: null,
+      id: "question-2",
+      position: 1,
+      text: "Net debt below three times EBITDA?",
+    },
+  ],
+  weight: 1,
+};
+const matrixPerGroup = {
+  answered: 2,
+  blank: 0,
+  groupId: "group-1",
+  kind: "WEIGHTED",
+  name: "Fundamental analysis",
+  weight: 1,
+  yes: 1,
+};
+
+export const matrixGroups = { items: [matrixGroup] };
+export const matrixTemplate = {
+  items: [
+    {
+      classes: [{ assetClass: "BR_REIT", isDefault: true }],
+      key: "REIT_ELIMINATORY",
+      kind: "ELIMINATORY",
+      name: "REIT eliminatory",
+      questions: [{ hint: null, text: "More than two years of history?" }],
+      weight: null,
+    },
+  ],
+};
+export const assetAnalysis = {
+  changes: [],
+  evolution: [{ failed: false, reviewedOn: "2026-06-05", score: 50 }],
+  groups: [
+    {
+      id: "group-1",
+      kind: "WEIGHTED",
+      linked: true,
+      name: "Fundamental analysis",
+      weight: 1,
+    },
+  ],
+  latest: {
+    answered: 2,
+    byName: "Test User",
+    failed: false,
+    failingQuestions: [],
+    perGroup: [matrixPerGroup],
+    previousReviewedOn: null,
+    reviewedOn: "2026-06-05",
+    reviewId: "review-1",
+    score: 50,
+    total: 2,
+  },
+  totalReviews: 1,
+};
+export const assetAnalysisForm = {
+  groups: [
+    {
+      id: "group-1",
+      kind: "WEIGHTED",
+      name: "Fundamental analysis",
+      questions: matrixGroup.questions.map((question) => ({
+        hint: question.hint,
+        id: question.id,
+        previousAnswer: "YES",
+        text: question.text,
+      })),
+      weight: 1,
+    },
+  ],
+  previous: {
+    failed: false,
+    perGroup: [matrixPerGroup],
+    reviewedOn: "2026-06-05",
+    reviewId: "review-1",
+    score: 50,
+  },
+};
+export const assetAnalysisHistory = {
+  columns: [
+    {
+      byName: "Test User",
+      failed: false,
+      note: null,
+      perGroup: [matrixPerGroup],
+      reviewedOn: "2026-06-05",
+      reviewId: "review-1",
+      score: 50,
+    },
+  ],
+  nextCursor: null,
+  rows: [
+    {
+      cells: ["1/2"],
+      groupId: "group-1",
+      kind: "GROUP",
+      name: "Fundamental analysis",
+    },
+    {
+      cells: [{ answer: "YES", changed: false }],
+      kind: "QUESTION",
+      previousTexts: [],
+      questionId: "question-1",
+      text: "Profit in each of the last five years?",
+    },
+  ],
+  totalReviews: 1,
+};

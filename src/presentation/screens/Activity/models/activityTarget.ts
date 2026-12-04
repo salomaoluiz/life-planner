@@ -59,6 +59,12 @@ export function resolveActivityTarget(
     case "INSTALLMENT_PREPAYMENT":
     case "INVOICE_PAYMENT":
       return { path: "/financial/cards" };
+    case "INVESTMENT_ANALYSIS_GROUP":
+      return { path: "/investments/matrix" };
+    case "INVESTMENT_ASSET_ANALYSIS_GROUPS":
+      return source.assetId
+        ? { path: `/investments/asset/${source.assetId}` }
+        : null;
     case "INVESTMENT_REVIEW":
       return source.assetId
         ? { path: `/investments/asset/${source.assetId}` }
@@ -84,6 +90,8 @@ export function resolveActivityTarget(
       return { modal: "add_new_tag", params: { id } };
     case "TRANSFER":
       return { modal: "add_new_transaction", params: { transferId: id } };
+    case "TRIP":
+      return { path: `/travel/trip/${id}` };
     default:
       return null;
   }

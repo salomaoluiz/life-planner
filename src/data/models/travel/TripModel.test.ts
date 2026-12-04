@@ -1,0 +1,83 @@
+import {
+  TripStatus,
+  TripTravelerKind,
+} from "@domain/entities/travel/TripEntities";
+
+import TripModel from "./TripModel";
+
+const api = {
+  color: "#4F5BD5",
+  currency: "EUR",
+  destinations: [{ countryCode: "PT", name: "Lisbon" }],
+  endDate: "2027-04-26",
+  icon: "airplane",
+  id: "t-1",
+  name: "Portugal",
+  owner: { id: "u-1", type: "USER" },
+  readOnly: false,
+  startDate: "2027-04-12",
+  status: "PLANNING",
+  suggestedStatus: "IN_PROGRESS",
+  travelers: [
+    { id: "a", kind: "MEMBER", name: "Ana", userId: "u-1" },
+    { formerMember: true, id: "b", kind: "GUEST", name: "Old" },
+  ],
+};
+
+it("SHOULD map a trip with its optional fields", () => {
+  expect(TripModel.toTrip(api)).toEqual({
+    ...api,
+    suggestedStatus: TripStatus.IN_PROGRESS,
+    travelers: [
+      {
+        formerMember: false,
+        id: "a",
+        kind: TripTravelerKind.MEMBER,
+        name: "Ana",
+        userId: "u-1",
+      },
+      {
+        formerMember: true,
+        id: "b",
+        kind: TripTravelerKind.GUEST,
+        name: "Old",
+        userId: undefined,
+      },
+    ],
+  });
+});
+
+it("SHOULD leave the currency and the suggestion undefined WHEN the API omits them", () => {
+  const trip = TripModel.toTrip({
+    ...api,
+    currency: undefined,
+    readOnly: undefined,
+    suggestedStatus: undefined,
+  });
+
+  expect(trip.currency).toBeUndefined();
+  expect(trip.suggestedStatus).toBeUndefined();
+  expect(trip.readOnly).toBe(false);
+});
+
+it("SHOULD map a page with the counts AND the cursor, defaulting what is missing", () => {
+  const page = TripModel.toPage({
+    counts: { cancelled: 1, inProgress: 2, past: 3, upcoming: 4 },
+    items: [api],
+    nextCursor: "c",
+  });
+
+  expect(page.counts).toEqual({
+    cancelled: 1,
+    inProgress: 2,
+    past: 3,
+    upcoming: 4,
+  });
+  expect(page.items).toHaveLength(1);
+  expect(page.nextCursor).toBe("c");
+  expect(TripModel.toPage({})).toEqual({
+    counts: { cancelled: 0, inProgress: 0, past: 0, upcoming: 0 },
+    items: [],
+    nextCursor: null,
+  });
+});

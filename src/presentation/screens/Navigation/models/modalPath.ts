@@ -1,6 +1,7 @@
 import { FINANCIAL_SECTIONS } from "@screens/Financial/Layout/models/financialSections";
 import { INVESTMENT_SECTIONS } from "@screens/Investment/Layout/models/investmentSections";
 import { STOCK_SECTIONS } from "@screens/Stock/Layout/models/stockSections";
+import { TRAVEL_SECTIONS } from "@screens/Travel/Layout/models/travelSections";
 
 export const MODAL_NAMES = [
   "activity_batch",
@@ -40,9 +41,14 @@ export const MODAL_NAMES = [
   "investment_month_income",
   "investment_index_history",
   "investment_operation",
+  "investment_asset_groups",
+  "investment_matrix_copy",
+  "investment_matrix_group",
+  "investment_matrix_template",
   "investment_review",
   "investment_review_settings",
   "investment_valuation",
+  "travel_trip_form",
   "add_new_family",
   "add_new_family_member",
   "invite",
@@ -67,6 +73,8 @@ const STOCK_LIST_DETAIL = /^\/stock\/list\/[^/]+$/;
 // And over the shopping mode of a purchase: `/stock/purchases/<id>` (spec 121: the reader adds rows by code).
 const STOCK_PURCHASE = /^\/stock\/purchases\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
+// And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
+const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 
 export const VALID_BASES: readonly string[] = [
   ...new Set([
@@ -74,10 +82,12 @@ export const VALID_BASES: readonly string[] = [
     "/investments",
     "/settings",
     "/stock",
+    "/travel",
     HOME,
     ...FINANCIAL_SECTIONS.map((section) => section.path),
     ...INVESTMENT_SECTIONS.map((section) => section.path),
     ...STOCK_SECTIONS.map((section) => section.path),
+    ...TRAVEL_SECTIONS.map((section) => section.path),
   ]),
 ];
 
@@ -109,6 +119,7 @@ export function isValidBase(base: string): boolean {
     VALID_BASES.includes(normalized) ||
     INVESTMENT_DETAIL.test(normalized) ||
     STOCK_LIST_DETAIL.test(normalized) ||
+    TRAVEL_TRIP_DETAIL.test(normalized) ||
     STOCK_PURCHASE.test(normalized)
   );
 }

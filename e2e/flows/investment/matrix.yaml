@@ -1,0 +1,135 @@
+url: ${E2E_WEB_URL}
+name: investment/matrix
+tags:
+  - investment
+  - spec-142
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Broker
+      BALANCE_CENTS: "1000000"
+- evalScript: ${output.BROKER_ACCOUNT_ID = output.ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-investments"
+- extendedWaitUntil:
+    visible:
+      id: "navigation-rail-investment-matrix"
+    timeout: 20000
+- tapOn:
+    id: "navigation-rail-investment-matrix"
+# Empty state: nothing is created until the owner asks; the suggested template creates the groups.
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.empty-template"
+    timeout: 20000
+- tapOn:
+    id: "investment.matrix.empty-template-action"
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.template-create"
+    timeout: 20000
+- tapOn:
+    id: "investment.matrix.template-create"
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.new-group"
+    timeout: 20000
+# A group of my own for the private class, default of the class (through the group modal).
+- tapOn:
+    id: "investment.matrix.new-group"
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.group-name"
+    timeout: 20000
+- tapOn:
+    id: "investment.matrix.group-name"
+- inputText: "E2E group"
+- tapOn:
+    id: "investment.matrix.group-class-PRIVATE"
+- tapOn:
+    id: "investment.matrix.group-question-0"
+- inputText: "Is the thesis still valid?"
+- tapOn:
+    id: "investment.matrix.group-default"
+- tapOn:
+    id: "investment.matrix.group-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.matrix.group-save"
+    timeout: 20000
+# A new asset of that class is linked to the default group (spec 142 FR 9).
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2ETK3
+      NAME: E2E Asset
+- runFlow:
+    file: ../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+      ACCOUNT_ID: ${output.BROKER_ACCOUNT_ID}
+
+# Reviews on: the review modal carries the matrix and suggests the score.
+- tapOn:
+    id: "navigation-rail-investment-reviews"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.empty-turn-on"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.empty-turn-on-action"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.settings-save"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.settings-save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.mark-reviewed"
+    timeout: 20000
+- tapOn:
+    id: "investment.reviews.mark-reviewed"
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.review"
+    timeout: 20000
+- tapOn:
+    id: "investment.matrix.answer-0-0-YES"
+- assertVisible:
+    id: "investment.matrix.review-score"
+- tapOn:
+    id: "investment.reviews.modal-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.matrix.review"
+    timeout: 20000
+# The answers are kept: the history of the asset lists the review.
+- openLink: ${E2E_WEB_URL}/investments/asset/${output.ASSET_ID}/matrix-history
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.history"
+    timeout: 20000

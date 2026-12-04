@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import Button from "@components/Button";
 import Icon from "@components/Icon";
@@ -113,8 +113,10 @@ function NavigationRail(props: NavigationRailProps) {
           testID={"navigation-rail-add"}
         />
       </View>
-      {props.items.map(renderItem)}
-      <View style={styles.spacer} />
+      {/* A short window (or many open sections) scrolls the items; the header and the profile stay in reach. */}
+      <ScrollView showsVerticalScrollIndicator={false} style={styles.items}>
+        {props.items.map(renderItem)}
+      </ScrollView>
       <Touchable
         accessibilityLabel={props.profileLabel}
         accessibilityRole={"button"}

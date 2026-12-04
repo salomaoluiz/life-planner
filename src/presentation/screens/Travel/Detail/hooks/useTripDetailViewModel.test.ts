@@ -1,0 +1,307 @@
+import { router, useLocalSearchParams } from "expo-router";
+
+import { act, renderHook } from "@tests";
+import { modalNavigation } from "@tests/modalNavigation";
+
+import { useUser } from "@application/providers/user";
+import { Trip, TripStatus } from "@domain/entities/travel/TripEntities";
+import { useMutation, useQuery } from "@infrastructure/fetcher";
+import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
+import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import useOwners from "@presentation/hooks/useOwners";
+import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import {
+  dismissSuggestion,
+  isSuggestionDismissed,
+} from "@screens/Travel/models/suggestionDismissal";
+
+import { owners, tripFixture } from "../../mocks/fixtures";
+import useTripDetailViewModel from "./useTripDetailViewModel";
+
+jest.mock("expo-router", () => ({
+  router: { replace: jest.fn() },
+  useLocalSearchParams: jest.fn(),
+}));
+jest.mock("@infrastructure/fetcher");
+jest.mock("@application/providers/user");
+jest.mock("@presentation/hooks/useOwners");
+jest.mock("@screens/Travel/hooks/invalidateTravel");
+jest.mock("@screens/Travel/models/suggestionDismissal");
+jest.mock("@presentation/i18n", () => ({
+  useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
+}));
+jest.mock("@application/useCases", () => ({
+  useCases: {
+    deleteTripUseCase: { execute: jest.fn(), uniqueName: "del" },
+    getTripUseCase: { execute: jest.fn(), uniqueName: "get" },
+    updateTripUseCase: { execute: jest.fn(), uniqueName: "upd" },
+  },
+}));
+
+const trip = new UseQueryFixture<Trip>();
+const update = new UseMutationFixture<unknown, unknown>();
+const remove = new UseMutationFixture<unknown, unknown>();
+
+function setup(overrides: Partial<Trip> = {}) {
+  trip.reset().withData(tripFixture(overrides));
+  jest.mocked(useQuery).mockImplementation((() => trip.build()) as never);
+
+  return renderHook(() => useTripDetailViewModel());
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  update.reset();
+  remove.reset();
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: "trip-1" });
+  jest
+    .mocked(useUser)
+    .mockReturnValue({ data: { profile: { id: "u-1" } } } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
+  jest.mocked(isSuggestionDismissed).mockReturnValue(false);
+  jest
+    .mocked(useMutation)
+    .mockImplementation(((props: { cacheKey: string[] }) =>
+      props.cacheKey[0] === "del" ? remove.build() : update.build()) as never);
+});
+
+describe("useTripDetailViewModel", () => {
+  it("SHOULD describe the trip with its travelers, marking the user as You", () => {
+    const { result } = setup();
+
+    expect(result.current.model?.name).toBe("Portugal trip");
+    expect(result.current.canWrite).toBe(true);
+    expect(result.current.travelers).toEqual([
+      {
+        id: "tr-1",
+        isYou: true,
+        labelKey: "travel.traveler.member",
+        name: "Ana",
+      },
+      {
+        id: "tr-2",
+        isYou: false,
+        labelKey: "travel.traveler.guest",
+        name: "João",
+      },
+    ]);
+    expect(result.current.banner).toBeUndefined();
+  });
+
+  it("SHOULD label a guest that left the family", () => {
+    const { result } = setup({
+      travelers: [
+        { formerMember: true, id: "x", kind: "GUEST" as never, name: "Old" },
+      ],
+    });
+
+    expect(result.current.travelers[0].labelKey).toBe(
+      "travel.traveler.formerMember",
+    );
+  });
+
+  it("SHOULD offer the suggestion as a banner AND apply it through a status change", () => {
+    const { result } = setup({ suggestedStatus: TripStatus.IN_PROGRESS });
+
+    expect(result.current.banner).toMatchObject({
+      actionKey: "travel.suggestion.startAction",
+      messageKey: "travel.suggestion.start",
+      status: TripStatus.IN_PROGRESS,
+    });
+
+    act(() => result.current.onBannerAccept());
+
+    expect(update.value.mutate).toHaveBeenCalledWith({
+      id: "trip-1",
+      status: TripStatus.IN_PROGRESS,
+      today: expect.any(String),
+    });
+  });
+
+  it("SHOULD word the finish suggestion AND hide it with Not now, remembering it on the device", () => {
+    const { result } = setup({ suggestedStatus: TripStatus.DONE });
+
+    expect(result.current.banner?.messageKey).toBe("travel.suggestion.finish");
+
+    act(() => result.current.onBannerDismiss());
+
+    expect(dismissSuggestion).toHaveBeenCalledWith("trip-1", TripStatus.DONE);
+    expect(result.current.banner).toBeUndefined();
+  });
+
+  it("SHOULD not show a dismissed suggestion, nor any suggestion on a read only trip", () => {
+    jest.mocked(isSuggestionDismissed).mockReturnValue(true);
+
+    expect(
+      setup({ suggestedStatus: TripStatus.DONE }).result.current.banner,
+    ).toBeUndefined();
+
+    jest.mocked(isSuggestionDismissed).mockReturnValue(false);
+
+    const readOnly = setup({ readOnly: true, suggestedStatus: TripStatus.DONE })
+      .result.current;
+
+    expect(readOnly.banner).toBeUndefined();
+    expect(readOnly.canWrite).toBe(false);
+    expect(readOnly.canMoveToFamily).toBe(false);
+  });
+
+  it("SHOULD change the status from the menu, ignore the same one AND ask before cancelling", () => {
+    const { result } = setup();
+
+    act(() => result.current.onStatusChoose(TripStatus.DONE));
+    act(() => result.current.onStatusChoose(TripStatus.PLANNING));
+
+    expect(update.value.mutate).toHaveBeenCalledTimes(1);
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ status: TripStatus.DONE }),
+    );
+
+    act(() => result.current.onStatusChoose(TripStatus.CANCELLED));
+
+    expect(result.current.confirm).toBe("cancel");
+
+    act(() => result.current.onConfirmCancel());
+
+    expect(update.value.mutate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: TripStatus.CANCELLED }),
+    );
+    expect(result.current.confirm).toBeUndefined();
+  });
+
+  it("SHOULD reopen a cancelled trip as planning", () => {
+    const { result } = setup({ status: TripStatus.CANCELLED });
+
+    expect(result.current.isReopen).toBe(true);
+
+    act(() => result.current.onReopen());
+
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ status: TripStatus.PLANNING }),
+    );
+  });
+
+  it("SHOULD delete after the confirmation AND go back to the list", () => {
+    const { result } = setup();
+
+    act(() => result.current.onDeleteRequest());
+    expect(result.current.confirm).toBe("delete");
+
+    act(() => result.current.onConfirmDelete());
+    expect(remove.value.mutate).toHaveBeenCalledWith("trip-1");
+
+    remove.withStatus("success");
+    setup();
+
+    expect(invalidateTravel).toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledWith("/travel");
+  });
+
+  it("SHOULD close the confirmation without acting", () => {
+    const { result } = setup();
+
+    act(() => result.current.onCancelRequest());
+    expect(result.current.confirm).toBe("cancel");
+    act(() => result.current.onConfirmClose());
+
+    expect(result.current.confirm).toBeUndefined();
+    expect(update.value.mutate).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD invalidate the travel data after a status change", () => {
+    update.withStatus("success");
+    setup();
+
+    expect(invalidateTravel).toHaveBeenCalled();
+  });
+
+  it("SHOULD open the form to edit, manage the travelers or move a personal trip to a family", () => {
+    const { result } = setup({ owner: { id: "u-1", type: "USER" as never } });
+
+    result.current.onEdit();
+    result.current.onManageTravelers();
+    result.current.onMoveToFamily();
+
+    expect(result.current.canMoveToFamily).toBe(true);
+    expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+      1,
+      "travel_trip_form",
+      { id: "trip-1" },
+    );
+    expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+      2,
+      "travel_trip_form",
+      {
+        focus: "travelers",
+        id: "trip-1",
+      },
+    );
+    expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+      3,
+      "travel_trip_form",
+      {
+        focus: "owner",
+        id: "trip-1",
+      },
+    );
+  });
+
+  it("SHOULD not offer the move for a family trip AND open and close the menus", () => {
+    const { result } = setup();
+
+    expect(result.current.canMoveToFamily).toBe(false);
+
+    act(() => result.current.onStatusOpen());
+    act(() => result.current.onMoreOpen());
+    expect(result.current.statusOpen).toBe(true);
+    expect(result.current.moreOpen).toBe(true);
+
+    act(() => result.current.onStatusClose());
+    act(() => result.current.onMoreClose());
+    expect(result.current.statusOpen).toBe(false);
+    expect(result.current.moreOpen).toBe(false);
+  });
+
+  it("SHOULD go back to the list AND retry a failed load", async () => {
+    const { result } = setup();
+
+    result.current.onBack();
+    await result.current.onRetry();
+
+    expect(router.replace).toHaveBeenCalledWith("/travel");
+    expect(trip.value.refetch).toHaveBeenCalled();
+  });
+
+  it("SHOULD report the loading AND error states of the load", () => {
+    trip.reset().withIsFetching(true);
+    jest.mocked(useQuery).mockImplementation((() => trip.build()) as never);
+
+    expect(
+      renderHook(() => useTripDetailViewModel()).result.current.isLoading,
+    ).toBe(true);
+
+    trip.reset().withError();
+
+    expect(
+      renderHook(() => useTripDetailViewModel()).result.current.errorKey,
+    ).toBe("travel.detail.error");
+  });
+
+  it("SHOULD fetch the trip with the day of the caller AND do nothing without a loaded trip", () => {
+    trip.reset();
+    jest.mocked(useQuery).mockImplementation((() => trip.build()) as never);
+
+    const { result } = renderHook(() => useTripDetailViewModel());
+
+    act(() => result.current.onStatusChoose(TripStatus.DONE));
+    act(() => result.current.onBannerAccept());
+    act(() => result.current.onBannerDismiss());
+    act(() => result.current.onConfirmCancel());
+    act(() => result.current.onConfirmDelete());
+    act(() => result.current.onReopen());
+
+    expect(update.value.mutate).not.toHaveBeenCalled();
+    expect(remove.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.model).toBeUndefined();
+  });
+});

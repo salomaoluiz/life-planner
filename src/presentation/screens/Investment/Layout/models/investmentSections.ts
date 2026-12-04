@@ -5,6 +5,7 @@ export type InvestmentSection =
   | "assets"
   | "dataSources"
   | "history"
+  | "matrix"
   | "overview"
   | "reviews"
   | "settings";
@@ -49,6 +50,13 @@ export const INVESTMENT_SECTIONS: readonly InvestmentSectionItem[] = [
     testID: "navigation-rail-investment-reviews",
   },
   {
+    icon: "clipboard-check-outline",
+    labelKey: "investment.sections.matrix",
+    path: "/investments/matrix",
+    section: "matrix",
+    testID: "navigation-rail-investment-matrix",
+  },
+  {
     icon: "history",
     labelKey: "investment.sections.history",
     path: "/investments/history",
@@ -83,6 +91,9 @@ export function getInvestmentSection(pathname: string): InvestmentSection {
   }
   if (normalized.endsWith("/investments/reviews")) {
     return "reviews";
+  }
+  if (normalized.endsWith("/investments/matrix")) {
+    return "matrix";
   }
   if (normalized.endsWith("/investments/history")) {
     return "history";

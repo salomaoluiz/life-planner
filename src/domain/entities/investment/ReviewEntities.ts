@@ -1,4 +1,8 @@
 import { InvestmentAssetClass } from "@domain/entities/investment/enums";
+import {
+  MatrixResult,
+  MatrixReviewTag,
+} from "@domain/entities/investment/MatrixEntities";
 
 export interface InvestmentAssetReviews {
   enabled: boolean;
@@ -8,6 +12,7 @@ export interface InvestmentAssetReviews {
 }
 
 export interface InvestmentMarkReviewedResult {
+  matrix: MatrixResult | null;
   nextReviewOn: string;
   review: InvestmentReview;
 }
@@ -22,6 +27,7 @@ export interface InvestmentPostponeResult {
 export interface InvestmentReview {
   byName: string;
   id: string;
+  matrix: MatrixReviewTag | null;
   note: null | string;
   reviewedOn: string;
   snapshot: InvestmentReviewSnapshot;

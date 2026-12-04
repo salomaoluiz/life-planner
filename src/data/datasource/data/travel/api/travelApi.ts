@@ -1,0 +1,107 @@
+import TripModel from "@data/models/travel/TripModel";
+import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
+import { api } from "@infrastructure/api";
+
+import handleTravelApiError from "./travelApiError";
+
+type Json = Record<string, unknown>;
+
+const BASE = "/v1/travel";
+
+function query(values: Record<string, string | undefined>): string {
+  const pairs = Object.entries(values)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value as string)}`);
+
+  return pairs.length > 0 ? `?${pairs.join("&")}` : "";
+}
+
+// Spec 143 section 7. The `today` of a write rides in the query: it only shapes the status suggestion.
+export const travelApi: TravelDatasource = {
+  async createTrip({ today, ...body }) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/trips${query({ today })}`,
+        body,
+      );
+
+      return TripModel.toTrip(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createTrip" },
+        body,
+      );
+    }
+  },
+  async deleteTrip(id) {
+    try {
+      await api.delete(`${BASE}/trips/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTrip",
+      });
+    }
+  },
+  async getGuestSuggestions({ ownerId, q }) {
+    try {
+      const data = await api.get<{ items: string[] }>(
+        `${BASE}/guest-suggestions${query({ ownerId, q })}`,
+      );
+
+      return data.items;
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getGuestSuggestions",
+      });
+    }
+  },
+  async getTrip({ id, today }) {
+    try {
+      const data = await api.get<{ item: Json }>(
+        `${BASE}/trips/${id}${query({ today })}`,
+      );
+
+      return TripModel.toTrip(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTrip",
+      });
+    }
+  },
+  async getTrips({ cursor, group, includeCancelled, ownerId, today }) {
+    try {
+      return TripModel.toPage(
+        await api.get<Json>(
+          `${BASE}/trips${query({
+            cursor,
+            group,
+            includeCancelled: includeCancelled ? "true" : undefined,
+            ownerId,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTrips",
+      });
+    }
+  },
+  async updateTrip({ id, today, ...body }) {
+    try {
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/trips/${id}${query({ today })}`,
+        body,
+      );
+
+      return TripModel.toTrip(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateTrip" },
+        body,
+      );
+    }
+  },
+};

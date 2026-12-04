@@ -1,0 +1,73 @@
+import {
+  Trip,
+  TripCounts,
+  TripPage,
+  TripStatus,
+  TripTraveler,
+  TripTravelerKind,
+} from "@domain/entities/travel/TripEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+type Json = Record<string, unknown>;
+
+// Spec 143 section 7: the API shape is the model; the optional fields are normalized.
+class TripModel {
+  static toCounts(data: Json): TripCounts {
+    return {
+      cancelled: Number(data.cancelled ?? 0),
+      inProgress: Number(data.inProgress ?? 0),
+      past: Number(data.past ?? 0),
+      upcoming: Number(data.upcoming ?? 0),
+    };
+  }
+
+  static toPage(data: Json): TripPage {
+    return {
+      counts: TripModel.toCounts((data.counts as Json) ?? {}),
+      items: ((data.items as Json[]) ?? []).map((item) =>
+        TripModel.toTrip(item),
+      ),
+      nextCursor: typeof data.nextCursor === "string" ? data.nextCursor : null,
+    };
+  }
+
+  static toTraveler(data: Json): TripTraveler {
+    return {
+      formerMember: data.formerMember === true,
+      id: data.id as string,
+      kind: data.kind as TripTravelerKind,
+      name: data.name as string,
+      userId: typeof data.userId === "string" ? data.userId : undefined,
+    };
+  }
+
+  static toTrip(data: Json): Trip {
+    const owner = data.owner as { id: string; type: string };
+
+    return {
+      color: data.color as string,
+      currency: typeof data.currency === "string" ? data.currency : undefined,
+      destinations: ((data.destinations as Json[]) ?? []).map((item) => ({
+        countryCode: item.countryCode as string,
+        name: item.name as string,
+      })),
+      endDate: data.endDate as string,
+      icon: data.icon as string,
+      id: data.id as string,
+      name: data.name as string,
+      owner: { id: owner.id, type: owner.type as OwnerType },
+      readOnly: data.readOnly === true,
+      startDate: data.startDate as string,
+      status: data.status as TripStatus,
+      suggestedStatus:
+        typeof data.suggestedStatus === "string"
+          ? (data.suggestedStatus as TripStatus)
+          : undefined,
+      travelers: ((data.travelers as Json[]) ?? []).map((item) =>
+        TripModel.toTraveler(item),
+      ),
+    };
+  }
+}
+
+export default TripModel;
