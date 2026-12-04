@@ -6,7 +6,6 @@ import {
   ChipGroup,
   EmptyState,
   ErrorState,
-  Fab,
   ReadOnlyNotice,
   Screen,
   Toast,
@@ -141,13 +140,6 @@ function Wide({ vm }: AdaptiveViewProps<MatrixVM>) {
             onHide={vm.readOnlyScope.onToastHide}
             visible={vm.readOnlyScope.toastVisible}
           />
-          {vm.ownerId && vm.data && !vm.isEmpty ? (
-            <Fab
-              label={t("investment.matrix.newGroup")}
-              onPress={vm.onNewGroup}
-              testID={matrixTestIds.newGroup}
-            />
-          ) : null}
         </>
       }
       scroll
@@ -178,6 +170,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixVM>) {
                 icon="plus"
                 label={t("investment.matrix.newGroup")}
                 onPress={vm.onNewGroup}
+                testID={matrixTestIds.newGroup}
               />
             </View>
           ) : null}

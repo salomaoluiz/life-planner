@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   FormColumns,
+  IconButton,
   NumberStepper,
   SegmentedControl,
   Text,
@@ -30,16 +31,17 @@ import {
 // "Edit group": two columns on web and tablet (group data left, questions right), one on the phone.
 function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
   const { t } = useTranslation();
-  const { spacing } = useKitTheme();
+  const { colors, spacing } = useKitTheme();
   const styles = StyleSheet.create({
     body: { gap: spacing.md },
     classes: { gap: spacing.xs },
-    question: { gap: spacing.xs },
-    questionActions: {
+    question: {
+      alignItems: "center",
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: spacing.xs,
     },
+    questionActions: { flexDirection: "row", gap: spacing.xxs },
+    questionField: { flex: 1, minWidth: 0 },
     tile: { flexBasis: "47%", flexGrow: 1 },
     tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   });
@@ -152,6 +154,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
             ) : null}
           </View>
         }
+        leftFlex={2}
         right={
           <View style={styles.body}>
             <Text.BodyStrong
@@ -161,35 +164,40 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
             />
             {vm.questions.map((question, index) => (
               <View key={question.key} style={styles.question}>
-                <TextField
-                  counter={`${question.text.length}/${QUESTION_MAX}`}
-                  label={t("investment.matrix.group.questionLabel", {
-                    index: index + 1,
-                  })}
-                  maxLength={QUESTION_MAX}
-                  multiline
-                  onChangeText={(text) =>
-                    vm.onQuestionChange(question.key, text)
-                  }
-                  testID={matrixTestIds.groupModal.question(index)}
-                  value={question.text}
-                />
+                <View style={styles.questionField}>
+                  <TextField
+                    counter={`${question.text.length}/${QUESTION_MAX}`}
+                    label={t("investment.matrix.group.questionLabel", {
+                      index: index + 1,
+                    })}
+                    maxLength={QUESTION_MAX}
+                    minLines={2}
+                    multiline
+                    onChangeText={(text) =>
+                      vm.onQuestionChange(question.key, text)
+                    }
+                    testID={matrixTestIds.groupModal.question(index)}
+                    value={question.text}
+                  />
+                </View>
                 <View style={styles.questionActions}>
-                  <Button.Ghost
-                    icon="arrow-up"
-                    label={t("investment.matrix.moveUp")}
+                  <IconButton
+                    accessibilityLabel={t("investment.matrix.moveUp")}
+                    name="arrow-up"
                     onPress={() => vm.onMoveQuestion(question.key, -1)}
                   />
-                  <Button.Ghost
-                    icon="arrow-down"
-                    label={t("investment.matrix.moveDown")}
+                  <IconButton
+                    accessibilityLabel={t("investment.matrix.moveDown")}
+                    name="arrow-down"
                     onPress={() => vm.onMoveQuestion(question.key, 1)}
                   />
-                  <Button.Ghost
-                    icon="trash-can-outline"
-                    label={t("investment.matrix.group.removeQuestion")}
+                  <IconButton
+                    accessibilityLabel={t(
+                      "investment.matrix.group.removeQuestion",
+                    )}
+                    color={colors.expense}
+                    name="trash-can-outline"
                     onPress={() => vm.onRemoveQuestion(question.key)}
-                    tone="expense"
                   />
                 </View>
               </View>
@@ -209,6 +217,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
             ) : null}
           </View>
         }
+        rightFlex={3}
         testID={matrixTestIds.groupModal.root}
       />
     );
@@ -235,7 +244,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
       onClose={vm.onClose}
       paneScroll
       presentation="inline"
-      size="form"
+      size="fluid"
       title={title}
       visible
     >

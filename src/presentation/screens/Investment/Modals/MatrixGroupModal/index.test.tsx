@@ -68,9 +68,11 @@ describe("MatrixGroupModal", () => {
     );
     fireEvent.press(screen.getByTestId(matrixTestIds.groupModal.addQuestion));
     fireEvent.press(screen.getByTestId(matrixTestIds.groupModal.save));
-    fireEvent.press(screen.getByText("investment.matrix.group.removeQuestion"));
-    fireEvent.press(screen.getByText("investment.matrix.moveUp"));
-    fireEvent.press(screen.getByText("investment.matrix.moveDown"));
+    fireEvent.press(
+      screen.getAllByLabelText("investment.matrix.group.removeQuestion")[0],
+    );
+    fireEvent.press(screen.getAllByLabelText("investment.matrix.moveUp")[0]);
+    fireEvent.press(screen.getAllByLabelText("investment.matrix.moveDown")[0]);
     fireEvent.press(screen.getByTestId(matrixTestIds.groupModal.default));
 
     expect(vm.onNameChange).toHaveBeenCalledWith("New");

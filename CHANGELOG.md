@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.9.1] - 2026-12-04
+
+### Fixed
+
+- Review modal: with a Fundamental matrix the sheet is wider and the questions get most of the width, so they no longer break one word per line (spec 142).
+- Matrix group modal: wider, the questions read on one line, and move up/down/remove are icon-only buttons beside each question (spec 142).
+- Fundamental matrix screen: removed the floating add button; "New group" stays in the header (spec 142).
+- Matrix group cards: one per row, split in two (details and icon-only actions on the left, at least five questions on the right) (spec 142).
+
 ## [5.9.0] - 2026-12-04
 
 ### Added

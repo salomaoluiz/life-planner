@@ -27,7 +27,8 @@ import MatrixBlock from "../components/MatrixBlock";
 import MatrixScoreCard from "../components/MatrixScoreCard";
 import { REVIEW_NOTE_MAX, ReviewModalVM } from "../hooks";
 
-// "Mark as reviewed": two columns on web and tablet (snapshot left, note and score right), one on the phone.
+// "Mark as reviewed": two columns on web and tablet (snapshot left, note and score right), one on the phone. With a
+// matrix the sheet is fluid (grows with the window) and the matrix pane gets 3/5 of the width so questions read in 1-2 lines.
 function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
   const { t } = useTranslation();
   const localeTag = useLocaleTag();
@@ -207,7 +208,9 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
     return (
       <FormColumns
         left={vm.matrix.hasMatrix ? <MatrixBlock vm={vm} /> : snapshot}
+        leftFlex={3}
         right={details}
+        rightFlex={2}
         testID={reviewsTestIds.modal.root}
       />
     );
@@ -276,7 +279,7 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
       footer={renderFooter()}
       onClose={vm.onClose}
       presentation="inline"
-      size="form"
+      size={vm.matrix.hasMatrix ? "fluid" : "form"}
       title={t("investment.reviews.modal.title", { name })}
       visible
     >

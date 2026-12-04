@@ -75,12 +75,14 @@ describe("InvestmentMatrix", () => {
     expect(hasText("Fundamental analysis")).toBe(true);
     expect(hasText("investment.matrix.eliminatory")).toBe(true);
 
-    fireEvent.press(screen.getAllByText("investment.matrix.edit")[0] as never);
     fireEvent.press(
-      screen.getAllByText("investment.matrix.duplicate")[0] as never,
+      screen.getAllByLabelText("investment.matrix.edit")[0] as never,
     );
     fireEvent.press(
-      screen.getAllByText("investment.matrix.archive")[0] as never,
+      screen.getAllByLabelText("investment.matrix.duplicate")[0] as never,
+    );
+    fireEvent.press(
+      screen.getAllByLabelText("investment.matrix.archive")[0] as never,
     );
     fireEvent.press(
       screen.getAllByLabelText("investment.matrix.moveDown")[0] as never,
@@ -99,7 +101,7 @@ describe("InvestmentMatrix", () => {
       groups: [makeGroup({ archivedAt: "2026-12-01T00:00:00Z" })],
     });
 
-    fireEvent.press(screen.getByText("investment.matrix.reactivate"));
+    fireEvent.press(screen.getByLabelText("investment.matrix.reactivate"));
 
     expect(vm.onReactivate).toHaveBeenCalledWith("group-1");
   });

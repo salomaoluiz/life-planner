@@ -83,12 +83,14 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
     questionRow: {
       alignItems: "center",
       flexDirection: "row",
+      flexWrap: "wrap",
       gap: spacing.md,
       justifyContent: "space-between",
       padding: spacing.xs,
     },
-    questionText: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-    segments: { flexShrink: 0, width: 260 },
+    // The text keeps at least 220 px: when the pane is narrower the answers drop below it instead of squeezing it.
+    questionText: { flex: 1, flexBasis: 220, gap: spacing.xxs, minWidth: 220 },
+    segments: { flexShrink: 0, width: 240 },
   });
 
   function renderQuestions(group: MatrixFormGroup, groupIndex: number) {
