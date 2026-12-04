@@ -1,0 +1,98 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-edit-currency
+tags:
+  - travel
+  - spec-143
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Editing a domestic trip: adding a destination in Portugal suggests EUR, a guest joins, the detail shows both.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      USER_ID: ${output.USER_ID}
+      NAME: E2E Lisboa
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.edit"
+    timeout: 20000
+# A domestic trip: BRL only.
+- assertVisible:
+    id: "travel.detail.currency"
+    text: "BRL.*|.*BRL"
+- tapOn:
+    id: "travel.detail.edit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.add-destination"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.add-destination"
+- tapOn:
+    id: "travel.form.destination-name"
+- inputText: "Lisboa"
+- tapOn:
+    id: "travel.form.country"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.country-search"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.country-search"
+- inputText: "Portugal"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.country-option-PT"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.country-option-PT"
+- tapOn:
+    id: "travel.form.add-destination-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.destination-1"
+    timeout: 20000
+# A guest by name.
+- runFlow: ../../subflows/financial/scroll-form-down.yaml
+- tapOn:
+    id: "travel.form.guest-input"
+- inputText: "Marta"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.traveler-Marta"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.destinations"
+    timeout: 20000
+- assertVisible:
+    id: "travel.detail.currency"
+    text: ".*EUR.*"
+- assertVisible:
+    id: "travel.detail.destinations"
+    text: ".*Recife → Lisboa.*"

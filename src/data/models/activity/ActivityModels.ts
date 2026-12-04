@@ -15,7 +15,7 @@ import {
 type Json = Record<string, unknown>;
 
 const ACTIONS: ActivityAction[] = ["CREATE", "DELETE", "UPDATE"];
-const MODULES: ActivityModule[] = ["FINANCE", "INVESTMENT"];
+const MODULES: ActivityModule[] = ["FINANCE", "INVESTMENT", "TRAVEL"];
 const OWNER_TYPES: ActivityOwnerType[] = ["FAMILY", "USER"];
 
 // API shapes of `/v1/activity` (spec 127). Tolerant: a missing list is empty, an unknown enum falls back.

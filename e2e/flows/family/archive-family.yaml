@@ -69,7 +69,11 @@ onFlowComplete:
       id: "financial.transactions.row-title"
       text: ${output.TRANSACTION_NAME}
     timeout: 20000
-# Archive the family from its card menu
+# Archive the family from its card menu. With the Trips item (spec 143) the side menu of the 625 px window scrolls,
+# so Family is brought into view first.
+- swipe:
+    start: 10%, 80%
+    end: 10%, 20%
 - tapOn:
     id: "tab-family"
 - extendedWaitUntil:

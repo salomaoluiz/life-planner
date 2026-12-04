@@ -20,6 +20,7 @@ export const shellBreakpointAllowList = [
   "src/presentation/screens/Financial/Layout/**",
   "src/presentation/screens/Investment/Layout/**",
   "src/presentation/screens/Stock/Layout/**",
+  "src/presentation/screens/Travel/Layout/**",
   "src/presentation/screens/Navigation/containers/AppTabBar/**",
 ];
 
@@ -59,6 +60,8 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/cardColors.ts",
   // stored stock category and location colors are user data (spec 125)
   "src/presentation/constants/stockCatalogAppearance.ts",
+  // stored trip cover colors are user data (spec 143)
+  "src/presentation/constants/tripCover.ts",
 ];
 
 const testsAndMocks = [

@@ -26,4 +26,6 @@ export const neverAdaptive: Record<string, string> = {
     "layout host that renders nothing (push taps, device report), not a screen",
   "Stock/Layout":
     "navigation shell (Stack of the stock sections), not a screen",
+  "Travel/Layout":
+    "navigation shell (Stack of the trip list and the detail), not a screen",
 };

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.9.0] - 2026-12-04
+
+### Added
+
+- Trips module (spec 143): "My trips" with In progress, Upcoming and a Past timeline by year, a trip detail with its status, countdown and travelers, and a trip form with destinations, dates, cover, destination currency and travelers (family members or guests by name).
+- The app suggests "Started?" / "Finished?" from the dates but never changes the status by itself; cancel, reopen, move a personal trip to a family and delete are in the trip menu (spec 143).
+- Trip writes appear in the activity history under "Trips" (spec 143).
+
 ## [5.8.0] - 2026-12-04
 
 ### Added

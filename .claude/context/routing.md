@@ -64,3 +64,5 @@ Stock purchases (spec 120): `(app)/(tabs)/stock/purchases/[id].tsx` (shopping mo
 ## Notifications (spec 124)
 
 Hidden tabs `notifications` (the center; `?notice=<id>` from a web push) and `notification-settings` (Configurações › Notificações), both one-line re-exports of `@screens/Notifications` and `@screens/Notifications/Settings`. A push tap opens the target through `resolveNoticeTarget` (a modal path built with `buildModalPath` over `/stock` or `/financial/...`). The web service worker is `public/sw.js`, served at the root by `nginx.web.conf` (`Cache-Control: no-cache`, `Service-Worker-Allowed: /`).
+
+Trips (spec 143): the `travel` tab (`app/(app)/(tabs)/travel/_layout.tsx` -> `Travel/Layout`) has `index.tsx` (My trips, `@screens/Travel`) and `trip/[id].tsx` (detail, singular `trip` so `/travel/<modal>` is never read as an id; `TRAVEL_TRIP_DETAIL` in `modalPath.ts` is a valid modal base). `TRAVEL_SECTIONS` (`Travel/Layout/models/travelSections.ts`, one section) feeds the rail, the `section_picker` and the bottom-bar re-press. Modal `travel_trip_form` (create, edit, move a personal trip to a family; params `id`, `focus`).

@@ -1,0 +1,233 @@
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+
+import { useUser } from "@application/providers/user";
+import { travelKeys } from "@application/queryKeys/travelKeys";
+import { useCases } from "@application/useCases";
+import {
+  Trip,
+  TripStatus,
+  TripTraveler,
+  TripTravelerKind,
+} from "@domain/entities/travel/TripEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { useMutation, useQuery } from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import { useTranslationLocale } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import {
+  dismissSuggestion,
+  isSuggestionDismissed,
+} from "@screens/Travel/models/suggestionDismissal";
+import {
+  localToday,
+  SuggestionWhen,
+  suggestionWhen,
+} from "@screens/Travel/models/tripDates";
+import TripUIModel from "@screens/Travel/models/TripUIModel";
+
+export interface SuggestionBanner {
+  actionKey: TranslationKeys;
+  messageKey: TranslationKeys;
+  status: TripStatus;
+  when: SuggestionWhen;
+}
+export interface TravelerRow {
+  id: string;
+  isYou: boolean;
+  labelKey: TranslationKeys;
+  name: string;
+}
+
+export type TripDetailConfirm = "cancel" | "delete";
+
+export type TripDetailVM = ReturnType<typeof useTripDetailViewModel>;
+
+export default useTripDetailViewModel;
+
+const STATUS_CHOICES = [
+  TripStatus.PLANNING,
+  TripStatus.IN_PROGRESS,
+  TripStatus.DONE,
+  TripStatus.CANCELLED,
+];
+
+function toTravelerRow(
+  traveler: TripTraveler,
+  userId: string | undefined,
+): TravelerRow {
+  let labelKey: TranslationKeys = "travel.traveler.guest";
+
+  if (traveler.kind === TripTravelerKind.MEMBER) {
+    labelKey = "travel.traveler.member";
+  } else if (traveler.formerMember) {
+    labelKey = "travel.traveler.formerMember";
+  }
+
+  return {
+    id: traveler.id,
+    isYou: !!userId && traveler.userId === userId,
+    labelKey,
+    name: traveler.name,
+  };
+}
+
+// FR 23: the trip header, the suggestion banner, the countdown and the travelers; the status menu, Edit and the
+// overflow menu (Cancel / Reopen, Move to family, Delete).
+function useTripDetailViewModel() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { openModal } = useModalNavigation();
+  const { getLocale } = useTranslationLocale();
+  const languageTag = getLocale().languageTag;
+  const userId = useUser().data?.profile.id;
+  const ownersData = useOwners().data;
+  const owners = useMemo(() => ownersData ?? [], [ownersData]);
+  const today = localToday();
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [confirm, setConfirm] = useState<TripDetailConfirm>();
+  const [dismissed, setDismissed] = useState(false);
+
+  const query = useQuery<Trip>({
+    cacheKey: travelKeys.trip(id),
+    fetch: async () => useCases.getTripUseCase.execute({ id, today }),
+  });
+  const update = useMutation({
+    cacheKey: [useCases.updateTripUseCase.uniqueName],
+    fetch: useCases.updateTripUseCase.execute,
+  });
+  const remove = useMutation({
+    cacheKey: [useCases.deleteTripUseCase.uniqueName],
+    fetch: useCases.deleteTripUseCase.execute,
+  });
+
+  const trip = query.data;
+  const suggested = trip?.suggestedStatus;
+
+  useEffect(() => {
+    setDismissed(
+      !!trip && !!suggested && isSuggestionDismissed(trip.id, suggested),
+    );
+  }, [trip?.id, suggested]);
+
+  useEffect(() => {
+    if (update.status === "success") {
+      void invalidateTravel();
+    }
+  }, [update.status]);
+
+  useEffect(() => {
+    if (remove.status === "success") {
+      void invalidateTravel();
+      router.replace("/travel" as never);
+    }
+  }, [remove.status]);
+
+  const model = useMemo(
+    () =>
+      trip ? new TripUIModel(trip, { languageTag, owners, today }) : undefined,
+    [trip, languageTag, owners, today],
+  );
+  const canWrite = !!trip && !trip.readOnly;
+  const activeFamilies = owners.filter(
+    (owner) => owner.type === OwnerType.FAMILY && !owner.archived,
+  );
+
+  function changeStatus(status: TripStatus) {
+    if (!trip) {
+      return;
+    }
+    if (status === TripStatus.CANCELLED) {
+      setConfirm("cancel");
+
+      return;
+    }
+    if (status !== trip.status) {
+      update.mutate({ id: trip.id, status, today });
+    }
+  }
+
+  const banner: SuggestionBanner | undefined =
+    trip && suggested && canWrite && !dismissed
+      ? {
+          actionKey:
+            suggested === TripStatus.IN_PROGRESS
+              ? "travel.suggestion.startAction"
+              : "travel.suggestion.finishAction",
+          messageKey:
+            suggested === TripStatus.IN_PROGRESS
+              ? "travel.suggestion.start"
+              : "travel.suggestion.finish",
+          status: suggested,
+          when: suggestionWhen(trip, suggested, today),
+        }
+      : undefined;
+
+  return {
+    banner,
+    canMoveToFamily:
+      canWrite &&
+      trip?.owner.type === OwnerType.USER &&
+      activeFamilies.length > 0,
+    canWrite,
+    confirm,
+    errorKey:
+      query.error && !trip ? ("travel.detail.error" as const) : undefined,
+    isLoading: query.isFetching && !trip,
+    isReopen: trip?.status === TripStatus.CANCELLED,
+    isWorking: update.isFetching || remove.isFetching,
+    languageTag,
+    model,
+    moreOpen,
+    onBack: () => router.replace("/travel" as never),
+    onBannerAccept: () => {
+      if (banner && trip) {
+        update.mutate({ id: trip.id, status: banner.status, today });
+      }
+    },
+    onBannerDismiss: () => {
+      if (trip && suggested) {
+        dismissSuggestion(trip.id, suggested);
+        setDismissed(true);
+      }
+    },
+    onCancelRequest: () => setConfirm("cancel"),
+    onConfirmCancel: () => {
+      if (trip) {
+        update.mutate({ id: trip.id, status: TripStatus.CANCELLED, today });
+      }
+      setConfirm(undefined);
+    },
+    onConfirmClose: () => setConfirm(undefined),
+    onConfirmDelete: () => {
+      if (trip) {
+        remove.mutate(trip.id);
+      }
+      setConfirm(undefined);
+    },
+    onDeleteRequest: () => setConfirm("delete"),
+    onEdit: () => openModal("travel_trip_form", { id }),
+    onManageTravelers: () =>
+      openModal("travel_trip_form", { focus: "travelers", id }),
+    onMoreClose: () => setMoreOpen(false),
+    onMoreOpen: () => setMoreOpen(true),
+    onMoveToFamily: () => openModal("travel_trip_form", { focus: "owner", id }),
+    onReopen: () => {
+      if (trip) {
+        update.mutate({ id: trip.id, status: TripStatus.PLANNING, today });
+      }
+    },
+    onRetry: async () => query.refetch(),
+    onStatusChoose: changeStatus,
+    onStatusClose: () => setStatusOpen(false),
+    onStatusOpen: () => setStatusOpen(true),
+    statusChoices: STATUS_CHOICES,
+    statusOpen,
+    today,
+    travelers: (trip?.travelers ?? []).map((traveler) =>
+      toTravelerRow(traveler, userId),
+    ),
+  };
+}

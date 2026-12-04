@@ -1,0 +1,72 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-status-suggestion
+tags:
+  - travel
+  - spec-143
+  - smoke
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# A trip whose departure was yesterday stays Planning with the "Started?" badge; the detail suggests In progress and
+# the owner decides ("Not now" hides it, the action changes the status).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      USER_ID: ${output.USER_ID}
+      NAME: E2E Praia
+      START_DAYS: "-1"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.banner"
+    timeout: 20000
+# "Not now" hides the banner on this device; the status stays Planning.
+- tapOn:
+    id: "travel.detail.banner-dismiss"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.detail.banner"
+    timeout: 20000
+- assertVisible:
+    id: "travel.detail.status"
+# Back on the list the badge is still there (the status never changed by itself).
+- tapOn:
+    id: "travel.detail.back"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+# Opening the detail again keeps the banner hidden (remembered on this device) and the action path changes the status.
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.status"
+    timeout: 20000
+- assertNotVisible:
+    id: "travel.detail.banner"

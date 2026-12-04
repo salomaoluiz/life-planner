@@ -109,3 +109,24 @@ describe("on a stock path (spec 118)", () => {
     expect(spies.replace).toHaveBeenCalledWith("/stock/catalog");
   });
 });
+
+describe("on a travel path (spec 143)", () => {
+  it("SHOULD list the travel sections AND mark My trips as selected, also over a trip detail", () => {
+    setup("/travel/trip/trip-1");
+
+    expect(screen.getByText("travel.sections.pickerTitle")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("travel.layout.section-sheet-trips").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+
+  it("SHOULD only close WHEN the current section is chosen", () => {
+    setup("/travel");
+
+    fireEvent.press(screen.getByTestId("travel.layout.section-sheet-trips"));
+
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+    expect(spies.replace).not.toHaveBeenCalled();
+  });
+});

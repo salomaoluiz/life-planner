@@ -1,0 +1,73 @@
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+// FR 19: CURRENT = in progress then upcoming; PAST = done (and cancelled when asked).
+export enum TripGroup {
+  CURRENT = "CURRENT",
+  PAST = "PAST",
+}
+
+// Spec 143 FR 4: IDEA is reserved for a later spec; the app never writes it.
+export enum TripStatus {
+  CANCELLED = "CANCELLED",
+  DONE = "DONE",
+  IDEA = "IDEA",
+  IN_PROGRESS = "IN_PROGRESS",
+  PLANNING = "PLANNING",
+}
+
+export enum TripTravelerKind {
+  GUEST = "GUEST",
+  MEMBER = "MEMBER",
+}
+
+// Dates are ISO days (`YYYY-MM-DD`): a trip has no time of day.
+export interface Trip {
+  color: string;
+  // Only when the trip has a destination currency (USD, EUR); undefined means BRL only.
+  currency?: string;
+  destinations: TripDestination[];
+  endDate: string;
+  icon: string;
+  id: string;
+  name: string;
+  owner: { id: string; type: OwnerType };
+  // An archived family: nothing can be written.
+  readOnly: boolean;
+  startDate: string;
+  status: TripStatus;
+  // FR 7: what the app suggests from the dates; the status never changes by itself.
+  suggestedStatus?: TripStatus;
+  travelers: TripTraveler[];
+}
+
+export interface TripCounts {
+  cancelled: number;
+  inProgress: number;
+  past: number;
+  upcoming: number;
+}
+
+export interface TripDestination {
+  countryCode: string;
+  name: string;
+}
+
+export interface TripPage {
+  counts: TripCounts;
+  items: Trip[];
+  nextCursor: null | string;
+}
+
+export interface TripTraveler {
+  // A guest that used to be a member (the API sets it when they leave the family).
+  formerMember: boolean;
+  id: string;
+  kind: TripTravelerKind;
+  name: string;
+  userId?: string;
+}
+
+// A traveler as the forms send it: a member by user, a guest by name; `id` keeps the row of an existing traveler.
+export type TripTravelerInput =
+  | { id?: string; kind: TripTravelerKind.GUEST; name: string }
+  | { id?: string; kind: TripTravelerKind.MEMBER; userId: string };

@@ -291,6 +291,14 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     upsertPurchaseRow: jest.fn(),
   },
 
+  travelDatasource: {
+    createTrip: jest.fn(),
+    deleteTrip: jest.fn(),
+    getGuestSuggestions: jest.fn(),
+    getTrip: jest.fn(),
+    getTrips: jest.fn(),
+    updateTrip: jest.fn(),
+  },
   userDatasource: {
     deleteAccount: jest.fn(),
     getUser: jest.fn(),

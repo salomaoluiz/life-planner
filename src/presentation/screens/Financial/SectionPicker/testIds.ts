@@ -1,4 +1,4 @@
-type Module = "financial" | "investment" | "stock";
+type Module = "financial" | "investment" | "stock" | "travel";
 
 const sectionPickerTestIds = {
   option: (section: string, module: Module = "financial") =>
