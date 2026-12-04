@@ -10,6 +10,8 @@ import { useLocaleTag } from "@presentation/i18n";
 
 export interface AmountInputProps {
   currency: CurrencyCode;
+  /** Read only: the value is calculated from other fields (spec 145) */
+  disabled?: boolean;
   error?: string;
   /** Lets the screen focus the field */
   inputRef?: Ref<TextInput>;
@@ -56,6 +58,7 @@ function AmountInput(props: AmountInputProps) {
         <TextInput
           accessibilityHint={props.error}
           accessibilityLabel={props.label}
+          editable={!props.disabled}
           keyboardType="number-pad"
           nativeID={props.testID}
           onBlur={() => setFocused(false)}

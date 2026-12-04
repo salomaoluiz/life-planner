@@ -14,11 +14,13 @@ import {
   ListItem,
   Text,
 } from "@components";
+import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { TripUnlinkScope } from "@domain/entities/travel/TripExpenseEntities";
 import { useTranslation } from "@presentation/i18n";
+import { rateText } from "@screens/Financial/Transactions/models/localAmount";
 import {
   ExpenseRow,
   useTripExpensesViewModel,
@@ -29,6 +31,8 @@ import ActionMenu, { ActionMenuItem } from "../ActionMenu";
 import useStyles from "./styles";
 
 const ids = travelTestIds.expenses;
+// The "Estimated" block shows this many rows and "See all N" opens the rest.
+const ESTIMATED_PREVIEW = 3;
 
 interface Props {
   canWrite: boolean;
@@ -41,6 +45,24 @@ function ExpensesSection({ canWrite, trip }: Props) {
   const { styles } = useStyles();
   const vm = useTripExpensesViewModel(trip, canWrite);
   const [menuFor, setMenuFor] = useState<string>();
+
+  // "€ 38,50 × 6,1234": the amount typed in the trip currency and the rate of the entry (spec 145 rule 16).
+  function originalLine(row: ExpenseRow): string {
+    const original = row.item.original;
+
+    if (!original) {
+      return "";
+    }
+
+    return t("travel.expenses.originalRate", {
+      amount: formatAmount(
+        original.amount,
+        vm.languageTag,
+        original.currency as CurrencyCode,
+      ),
+      rate: rateText(original.fxRate, vm.languageTag),
+    });
+  }
 
   function subtitle(row: ExpenseRow): string {
     const parts = [...row.subtitleParts];
@@ -66,6 +88,9 @@ function ExpensesSection({ canWrite, trip }: Props) {
     if (row.projected) {
       parts.push(t("travel.expenses.projected"));
     }
+    if (row.item.original) {
+      parts.push(originalLine(row));
+    }
 
     return parts.join(" · ");
   }
@@ -73,6 +98,14 @@ function ExpensesSection({ canWrite, trip }: Props) {
   function menuItems(row: ExpenseRow): ActionMenuItem[] {
     const items: ActionMenuItem[] = [];
 
+    if (row.item.estimated && row.canOpen && vm.canWrite) {
+      items.push({
+        key: "confirm",
+        label: t("financial.confirmAmount.title"),
+        onPress: () => vm.onConfirmAmount(row),
+        testID: ids.estimated.confirm,
+      });
+    }
     if (row.canOpen) {
       items.push({
         key: "open",
@@ -95,6 +128,9 @@ function ExpensesSection({ canWrite, trip }: Props) {
   }
 
   function trailingNote(row: ExpenseRow): string | undefined {
+    if (row.item.estimated) {
+      return t("financial.estimated");
+    }
     if (row.outsideTotal) {
       return t("travel.expenses.outsideTotal");
     }
@@ -182,6 +218,19 @@ function ExpensesSection({ canWrite, trip }: Props) {
                   size="heading"
                   value={total.spent}
                 />
+                {total.currency === "BRL" &&
+                (vm.approx?.estimatedCount ?? 0) > 0 ? (
+                  <Text.Caption
+                    tone="secondary"
+                    value={t("travel.expenses.includesEstimated", {
+                      amount: formatAmount(
+                        vm.approx?.estimatedBrl ?? 0,
+                        vm.languageTag,
+                        "BRL",
+                      ),
+                    })}
+                  />
+                ) : null}
                 {total.planned !== 0 ? (
                   <Text.Caption
                     tone="secondary"
@@ -200,7 +249,117 @@ function ExpensesSection({ canWrite, trip }: Props) {
             </Card>
           </View>
         ))}
+        {renderApprox()}
       </View>
+    );
+  }
+
+  // Spec 145 rule 21: "Total ≈ R$" converts the other currencies at the rate of each day; hidden when all is BRL.
+  function renderApprox() {
+    if (!vm.showApprox || !vm.approx) {
+      return null;
+    }
+    const foreign = vm.totals
+      .filter((total) => total.currency !== "BRL")
+      .map((total) => total.currency)
+      .join(", ");
+
+    return (
+      <View style={styles.tileWrap}>
+        <Card accent testID={ids.approx}>
+          <View style={styles.tile}>
+            <Text.Overline value={t("travel.expenses.approxTotal")} />
+            <AmountText
+              currency={"BRL"}
+              size="heading"
+              value={vm.approx.approxBrl}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.expenses.approxHint", { currency: foreign })}
+            />
+            {vm.approx.approxMissing > 0 ? (
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.expenses.approxMissing", {
+                  count: vm.approx.approxMissing,
+                })}
+              />
+            ) : null}
+          </View>
+        </Card>
+      </View>
+    );
+  }
+
+  // Spec 145 rule 20: the rows still waiting for the real amount, in an orange-tinted card above the list.
+  function renderEstimated() {
+    if (vm.estimatedRows.length === 0) {
+      return null;
+    }
+    const collapsed =
+      !vm.isEstimatedExpanded && vm.estimatedRows.length > ESTIMATED_PREVIEW;
+    const rows = collapsed
+      ? vm.estimatedRows.slice(0, ESTIMATED_PREVIEW)
+      : vm.estimatedRows;
+
+    return (
+      <Card testID={ids.estimated.block} variant="dashed">
+        <View style={styles.estimated}>
+          <View style={styles.header}>
+            <Text.BodyStrong
+              value={t("travel.expenses.estimatedTitle", {
+                count: vm.estimatedRows.length,
+              })}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.expenses.estimatedHint")}
+            />
+          </View>
+          {rows.map((row) => (
+            <ListItem
+              divider
+              key={row.id}
+              subtitle={`${subtitle(row)}`}
+              testID={ids.estimated.row}
+              title={row.title}
+              trailing={
+                <View style={styles.trailingRow}>
+                  <AmountText
+                    currency={row.currency}
+                    type="EXPENSE"
+                    value={row.valueCents}
+                  />
+                  {row.canOpen && vm.canWrite ? (
+                    <Button.Secondary
+                      label={t("travel.expenses.estimatedConfirm")}
+                      onPress={() => vm.onConfirmAmount(row)}
+                      testID={ids.estimated.confirm}
+                    />
+                  ) : (
+                    <Text.Caption
+                      tone="secondary"
+                      value={t("travel.expenses.estimatedOnly", {
+                        name: row.payerName ?? "",
+                      })}
+                    />
+                  )}
+                </View>
+              }
+            />
+          ))}
+          {collapsed ? (
+            <Button.Ghost
+              label={t("travel.expenses.seeAll", {
+                count: vm.estimatedRows.length,
+              })}
+              onPress={vm.onToggleEstimated}
+              testID={ids.estimated.seeAll}
+            />
+          ) : null}
+        </View>
+      </Card>
     );
   }
 
@@ -363,6 +522,7 @@ function ExpensesSection({ canWrite, trip }: Props) {
           ) : null}
         </View>
         {renderTotals()}
+        {renderEstimated()}
         {renderList()}
         <Text.Caption
           tone="secondary"

@@ -4,6 +4,7 @@ import {
   toCurrencyCode,
 } from "@domain/entities/financial/Currency";
 import { RecurrenceFrequency } from "@domain/entities/financial/RecurrenceEntity";
+import { LocalAmountEntity } from "@domain/entities/financial/TransactionEntity";
 
 import { calendarDateToIso, isoToCalendarDate } from "./calendarDate";
 import { centsToDecimalString, signedDecimalStringToCents } from "./money";
@@ -83,6 +84,7 @@ interface ITransactionModel {
   description: string;
   descriptionInherited?: boolean;
   earlyPayment?: EarlyPaymentRefModel;
+  estimated?: boolean;
   excludeFromTotals?: boolean;
   externalLock?: string;
   id: string;
@@ -90,6 +92,7 @@ interface ITransactionModel {
   installmentNumber?: number;
   installmentPlanId?: string;
   invoiceMonth?: string;
+  local?: LocalAmountEntity;
   notes?: string;
   occurrenceCount?: number;
   occurrenceNumber?: number;
@@ -122,6 +125,7 @@ class TransactionModel implements ITransactionModel {
   description: string;
   descriptionInherited: boolean;
   earlyPayment?: EarlyPaymentRefModel;
+  estimated: boolean;
   excludeFromTotals: boolean;
   externalLock?: string;
   id: string;
@@ -129,6 +133,7 @@ class TransactionModel implements ITransactionModel {
   installmentNumber?: number;
   installmentPlanId?: string;
   invoiceMonth?: string;
+  local?: LocalAmountEntity;
   notes?: string;
   occurrenceCount?: number;
   occurrenceNumber?: number;
@@ -184,6 +189,8 @@ class TransactionModel implements ITransactionModel {
     this.tags = params.tags ?? [];
     this.transfer = params.transfer;
     this.transferId = params.transferId;
+    this.estimated = params.estimated ?? false;
+    this.local = params.local;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -210,6 +217,7 @@ class TransactionModel implements ITransactionModel {
       descriptionInherited: data.descriptionInherited === true,
       earlyPayment:
         (data.earlyPayment as EarlyPaymentRefModel | null) ?? undefined,
+      estimated: data.estimated === true,
       excludeFromTotals: category?.excludeFromTotals === true,
       externalLock: (data.externalLock as null | string) ?? undefined,
       id: data.id as string,
@@ -217,6 +225,7 @@ class TransactionModel implements ITransactionModel {
       installmentNumber: (data.installmentNumber as null | number) ?? undefined,
       installmentPlanId: (data.installmentPlanId as null | string) ?? undefined,
       invoiceMonth: (data.invoiceMonth as null | string) ?? undefined,
+      local: toLocalAmount(data.local),
       notes: (data.notes as null | string) ?? undefined,
       occurrenceCount: (data.occurrenceCount as null | number) ?? undefined,
       occurrenceNumber: (data.occurrenceNumber as null | number) ?? undefined,
@@ -307,6 +316,9 @@ class TransactionModel implements ITransactionModel {
         ? {}
         : { splitPosition: this.splitPosition }),
       ...(this.transferId ? { transferId: this.transferId } : {}),
+      // Spec 145: kept so a cached row still shows its estimate and original amount.
+      ...(this.estimated ? { estimated: true } : {}),
+      ...(this.local ? { local: this.local } : {}),
       // Spec 144: kept so a cached row still draws its trip chip.
       ...(this.trip ? { trip: this.trip } : {}),
       ...(this.tripId ? { tripId: this.tripId } : {}),
@@ -318,6 +330,21 @@ class TransactionModel implements ITransactionModel {
 
 function optionalCents(value: unknown) {
   return typeof value === "number" ? centsToDecimalString(value) : undefined;
+}
+
+// Spec 145: the API sends `local: { originalAmount, originalCurrency, fxRate }` only on a local-currency row.
+function toLocalAmount(value: unknown): LocalAmountEntity | undefined {
+  const data = value as null | Record<string, unknown> | undefined;
+
+  if (!data || typeof data.originalAmount !== "number") {
+    return undefined;
+  }
+
+  return {
+    fxRate: String(data.fxRate),
+    originalAmount: data.originalAmount,
+    originalCurrency: String(data.originalCurrency),
+  };
 }
 
 // A split lookup of the API (cents) as the row model keeps it (decimal text).

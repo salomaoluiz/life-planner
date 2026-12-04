@@ -3,14 +3,17 @@ import { Datasources } from "@data/datasource";
 import travelRepositoryImpl from "./travelRepositoryImpl";
 
 const methods = [
+  "confirmTransactionAmount",
   "createTrip",
   "deleteTrip",
+  "getFxRate",
   "getGuestSuggestions",
   "getTrip",
   "getTripExpenses",
   "getTripLinkCandidates",
   "getTrips",
   "linkTripRows",
+  "setTravelMode",
   "unlinkTripRow",
   "updateTrip",
 ] as const;
@@ -28,4 +31,14 @@ it.each(methods)("SHOULD forward %s to the datasource", async (method) => {
 
   expect(await repository[method](params)).toBe(method);
   expect(travelDatasource[method]).toHaveBeenCalledWith(params);
+});
+
+it("SHOULD forward getTravelMode, which takes no params", async () => {
+  const getTravelMode = jest.fn().mockResolvedValue("mode");
+  const repo = travelRepositoryImpl({
+    travelDatasource: { ...travelDatasource, getTravelMode },
+  } as unknown as Datasources);
+
+  expect(await repo.getTravelMode()).toBe("mode");
+  expect(getTravelMode).toHaveBeenCalledWith();
 });

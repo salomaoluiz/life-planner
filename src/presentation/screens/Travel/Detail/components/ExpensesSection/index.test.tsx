@@ -204,4 +204,121 @@ describe("ExpensesSection (spec 144)", () => {
       screen.queryByTestId("travel.expenses.remove-scope-ONLY_THIS"),
     ).toBeNull();
   });
+
+  it("SHOULD show Total ≈ R$, the estimated amount in the BRL tile AND the rows without a rate (spec 145 rule 21)", () => {
+    setup({
+      approx: {
+        approxBrl: 2314090,
+        approxMissing: 2,
+        estimatedBrl: 76015,
+        estimatedCount: 3,
+      },
+      showApprox: true,
+      totals: [
+        { currency: "BRL", planned: 0, spent: 1918040 },
+        { currency: "EUR", planned: 0, spent: 64640 },
+      ],
+    } as never);
+
+    expect(screen.getByTestId("travel.expenses.approx")).toBeOnTheScreen();
+    expect(screen.getByText("travel.expenses.approxTotal")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.expenses\.approxMissing/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.expenses\.includesEstimated/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD hide Total ≈ R$ WHEN every row is BRL", () => {
+    setup();
+
+    expect(screen.queryByTestId("travel.expenses.approx")).toBeNull();
+  });
+
+  it("SHOULD list the estimated rows with Confirm, or who confirms WHEN another member's personal row (spec 145 rule 20)", () => {
+    function estimated(overrides: Record<string, unknown>) {
+      return rowOf({
+        item: expenseFixture({
+          estimated: true,
+          original: { amount: 3850, currency: "EUR", fxRate: "6.123400" },
+        }),
+        ...overrides,
+      });
+    }
+    const vm = setup({
+      estimatedRows: [
+        estimated({ id: "mine", title: "Jantar" }),
+        estimated({
+          canOpen: false,
+          id: "hers",
+          payerName: "Ana",
+          title: "Hotel",
+        }),
+      ],
+    } as never);
+
+    expect(
+      screen.getByTestId("travel.expenses.estimated.block"),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId("travel.expenses.estimated.row")).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getByText(/travel\.expenses\.estimatedOnly/),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(
+      screen.getAllByTestId("travel.expenses.estimated.confirm")[0],
+    );
+
+    expect(vm.onConfirmAmount).toHaveBeenCalledWith(vm.estimatedRows[0]);
+  });
+
+  it("SHOULD show three estimated rows AND See all for the rest", () => {
+    const rows = ["a", "b", "c", "d"].map((id) =>
+      rowOf({ id, item: expenseFixture({ estimated: true, id }), title: id }),
+    );
+    const vm = setup({ estimatedRows: rows } as never);
+
+    expect(screen.getAllByTestId("travel.expenses.estimated.row")).toHaveLength(
+      3,
+    );
+
+    fireEvent.press(screen.getByTestId("travel.expenses.estimated.seeAll"));
+
+    expect(vm.onToggleEstimated).toHaveBeenCalled();
+  });
+
+  it("SHOULD show every estimated row once expanded AND offer Confirm real amount in the row menu", () => {
+    const rows = ["a", "b", "c", "d"].map((id) =>
+      rowOf({ id, item: expenseFixture({ estimated: true, id }), title: id }),
+    );
+
+    setup({ estimatedRows: rows, isEstimatedExpanded: true } as never);
+
+    expect(screen.getAllByTestId("travel.expenses.estimated.row")).toHaveLength(
+      4,
+    );
+    expect(screen.queryByTestId("travel.expenses.estimated.seeAll")).toBeNull();
+  });
+
+  it("SHOULD mark the estimated rows of the list AND give them Confirm real amount in the menu", () => {
+    const row = rowOf({
+      item: expenseFixture({
+        estimated: true,
+        original: { amount: 3850, currency: "EUR", fxRate: "6.123400" },
+      }),
+    });
+    const vm = setup({
+      days: [{ date: "2027-03-10", label: "10 MAR 2027", rows: [row] }],
+    } as never);
+
+    expect(screen.getByText("financial.estimated")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(ids.rowActions));
+    fireEvent.press(screen.getByTestId("travel.expenses.estimated.confirm"));
+
+    expect(vm.onConfirmAmount).toHaveBeenCalledWith(row);
+  });
 });

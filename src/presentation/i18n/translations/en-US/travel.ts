@@ -100,32 +100,54 @@ const travel = {
   errors: {
     COUNTRY_INVALID: "Pick a country from the list.",
     CURRENCY_NOT_SUPPORTED: "That currency is not supported for a destination.",
+    FX_RATE_UNAVAILABLE: "No exchange rate is available for that day. Type it.",
     generic: "Couldn't save the trip. Try again.",
     ICON_NOT_FOUND: "That icon doesn't exist.",
+    LOCAL_AMOUNT_MISMATCH:
+      "The value does not match the amount times the rate.",
+    LOCAL_CURRENCY_NOT_ALLOWED:
+      "Local currency is only for expenses and incomes.",
+    LOCAL_CURRENCY_NOT_TRIP_CURRENCY: "The currency must be the trip currency.",
+    LOCAL_CURRENCY_REQUIRES_TRIP: "Local currency needs a trip.",
+    LOCAL_CURRENCY_SOURCE_NOT_BRL:
+      "Local currency needs a BRL account or card.",
+    NOT_ESTIMATED: "This amount is not an estimate.",
     TRAVELER_DUPLICATED: "A traveler is listed twice.",
     TRAVELER_NOT_MEMBER:
       "Only members of the family can travel on a family trip.",
     TRAVELERS_REQUIRED: "Add at least one traveler.",
     TRIP_DATES_INVALID: "The return can't be before the departure.",
+    TRIP_NOT_IN_PROGRESS:
+      "Travel mode only exists while the trip is in progress.",
     TRIP_OWNER_CHANGE_NOT_ALLOWED:
       "Only a personal trip can move, and only to a family.",
     TRIP_STATUS_NOT_ALLOWED: "That status can't be set.",
     TRIP_TOO_LONG: "A trip lasts at most 366 days.",
+    USE_CONFIRM_AMOUNT: "Confirm the real amount instead of editing the value.",
   },
   expenses: {
     add: "Add expense",
+    approxHint: "{{currency}} at each day's rate",
+    approxMissing: "{{count}} expenses without rate",
+    approxTotal: "Total ≈ R$",
     bring: "Bring existing",
     empty: {
       body: "Add the first one or bring transactions you already entered.",
       title: "No expenses yet",
     },
     error: "Could not load the expenses.",
+    estimatedConfirm: "Confirm",
+    estimatedHint: "confirm with the invoice amount (IOF included)",
+    estimatedOnly: "only {{name}} confirms",
+    estimatedTitle: "Estimated · {{count}}",
     explainBody:
       'Expenses minus refunds, per currency. Transfers are listed but stay out of the total. Projected ones go in "Planned". Everything keeps counting normally in Finances.',
     explainTitle: "How expenses count",
+    includesEstimated: "includes {{amount}} estimated",
     installmentOf: "installment {{number}} of {{count}}",
     loadMore: "Load more",
     openInFinance: "Open in Finances",
+    originalRate: "{{amount}} × {{rate}}",
     outsideTotal: "outside total",
     personalOf: "{{name}} · personal",
     plan: "plan: {{value}}",
@@ -194,6 +216,12 @@ const travel = {
     travelers_one: "{{count}} traveler",
     travelers_other: "{{count}} travelers",
     upcoming: "Upcoming · {{count}}",
+  },
+  mode: {
+    offForYou: "off for you",
+    onForYou: "on for you",
+    startedToast: "Travel mode on: new entries go to this trip.",
+    title: "Travel mode",
   },
   move: {
     personalVisible:

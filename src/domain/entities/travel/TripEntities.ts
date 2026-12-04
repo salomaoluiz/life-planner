@@ -20,6 +20,28 @@ export enum TripTravelerKind {
   MEMBER = "MEMBER",
 }
 
+// Spec 145 FR 4: an IN_PROGRESS trip whose travel mode is on for the caller.
+export interface TravelMode {
+  defaultTripId: null | string;
+  trips: TravelModeTrip[];
+}
+
+export interface TravelModeState {
+  available: boolean;
+  enabled: boolean;
+}
+
+export interface TravelModeTrip {
+  color: string;
+  // Destination currency; `null` on a national trip.
+  currency: null | string;
+  endDate: string;
+  icon: string;
+  id: string;
+  name: string;
+  startDate: string;
+}
+
 // Dates are ISO days (`YYYY-MM-DD`): a trip has no time of day.
 export interface Trip {
   color: string;
@@ -40,6 +62,8 @@ export interface Trip {
   // FR 7: what the app suggests from the dates; the status never changes by itself.
   suggestedStatus?: TripStatus;
   travelers: TripTraveler[];
+  // Spec 145: the caller's travel mode on this trip.
+  travelMode: TravelModeState;
 }
 
 export interface TripCounts {

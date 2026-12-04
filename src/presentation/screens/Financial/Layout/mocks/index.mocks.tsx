@@ -8,6 +8,12 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: jest.fn(() => ({ bottom: 0, left: 0, right: 0, top: 0 })),
 }));
 
+// Spec 145: the travel mode banner reads its own query; the layout tests do not need it.
+jest.mock("../components/TravelModeBanner", () => ({
+  __esModule: true,
+  default: jest.fn(() => null),
+}));
+
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn() },
   Stack: Object.assign(

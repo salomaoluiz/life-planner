@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { Screen, ScreenHeader } from "@components";
 import NotificationBell from "@screens/Notifications/containers/NotificationBell";
 
+import TravelModeBanner from "./components/TravelModeBanner";
 import {
   FinancialHeaderActionsProvider,
   useFinancialHeaderActionsNode,
@@ -40,6 +41,7 @@ function FinancialLayoutContent() {
         title={vm.title}
         titleAccessibilityLabel={vm.titleA11yLabel}
       />
+      {vm.showTravelBanner ? <TravelModeBanner /> : null}
       <View style={styles.content}>
         <Stack screenOptions={{ animation: "none", headerShown: false }}>
           <Stack.Screen name={"index"} />

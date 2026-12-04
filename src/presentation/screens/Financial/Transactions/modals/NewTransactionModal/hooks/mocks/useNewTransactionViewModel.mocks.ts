@@ -108,11 +108,13 @@ jest.mock("@application/useCases", () => ({
       execute: jest.fn(),
       uniqueName: "transactions",
     },
+    getFxRateUseCase: { execute: jest.fn(), uniqueName: "fx_rate" },
     getMostUsedFinancialCategoriesUseCase: {
       execute: jest.fn(),
       uniqueName: "most_used",
     },
     getOwnersUseCase: { execute: jest.fn(), uniqueName: "owners" },
+    getTravelModeUseCase: { execute: jest.fn(), uniqueName: "travel_mode" },
     materializeFinancialOccurrenceUseCase: {
       execute: jest.fn(),
       uniqueName: "materialize",
@@ -245,6 +247,9 @@ beforeEach(() => {
     "most_used",
     "projections",
     "recurrences",
+    // Spec 145: the travel mode and the exchange rate (their cache keys start with `travel`).
+    "travel",
+    "travel_fx",
   ].forEach((key) => {
     queries[key] = new UseQueryFixture<unknown>();
   });
@@ -267,12 +272,18 @@ beforeEach(() => {
   });
   spies.focused.mockReturnValue(false);
   spies.params.mockReturnValue({});
-  spies.useQuery.mockImplementation(((options: { cacheKey: string[] }) =>
-    queries[
+  spies.useQuery.mockImplementation(((options: { cacheKey: string[] }) => {
+    // The rate of a day is its own fixture (the travel mode shares the `travel` root key).
+    if (options.cacheKey[0] === "travel" && options.cacheKey[1] === "fxRate") {
+      return queries.travel_fx.build();
+    }
+
+    return queries[
       options.cacheKey[options.cacheKey[0] === "finance" ? 2 : 1] === "list"
         ? `${queryName(options.cacheKey)}_list`
         : queryName(options.cacheKey)
-    ].build()) as never);
+    ].build();
+  }) as never);
   spies.useMutation.mockImplementation(((options: { cacheKey: string[] }) =>
     mutations[queryName(options.cacheKey)].build()) as never);
   // The months the Transactions screen cached: every `*_list*` fixture that holds data.

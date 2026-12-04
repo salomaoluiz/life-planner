@@ -170,14 +170,14 @@
     "maxDepth": 1,
     "maxDuplicates": 0,
     "maxFullHistory": 0,
-    "maxRequests": 5,
+    "maxRequests": 6,
     "modal": "add_new_transaction"
   },
   "financial.transactions.modal.openEdit": {
     "maxDepth": 1,
     "maxDuplicates": 0,
     "maxFullHistory": 0,
-    "maxRequests": 5
+    "maxRequests": 6
   },
   "financial.transactions.monthSwitch": {
     "maxDepth": 1,
@@ -228,5 +228,14 @@
     "maxDuplicates": 0,
     "maxFullHistory": 0,
     "maxRequests": 3
+  },
+  "financial.confirmAmount.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 0,
+    "modal": "confirm_transaction_amount"
+  },
+  "financial.confirmAmount.render.mount": {
+    "maxCommits": 3
   }
 }

@@ -69,6 +69,7 @@ interface ConfirmTransactionRepositoryParams {
   // Decimal text of the amount charged.
   value: string;
 }
+
 interface CreateTransactionRepositoryParams {
   accountId?: string;
   category: string;
@@ -78,6 +79,8 @@ interface CreateTransactionRepositoryParams {
   description: string;
   // Spec 095: card purchases only; omitted = the invoice of the date.
   invoiceMonth?: string;
+  // Spec 145: local-currency entry of a trip expense (needs `tripId`).
+  local?: LocalAmountInput;
   notes?: null | string;
   owner: OwnerType;
   ownerId: string;
@@ -101,6 +104,13 @@ interface DeleteTransactionRepositoryParams {
 interface GetFilteredTransactionsRepositoryParams {
   filter: TransactionQueryFilter;
   ownerIds: string[];
+}
+// Spec 145: the amount typed in the trip currency (minor units) and the rate; `value` stays the BRL amount.
+interface LocalAmountInput {
+  fxRate: string;
+  fxRateSource: "AWESOMEAPI" | "MANUAL" | "PTAX";
+  originalAmount: number;
+  originalCurrency: string;
 }
 
 interface UpdateTransactionRepositoryParams {
@@ -128,5 +138,6 @@ export {
   ConfirmTransactionRepositoryParams,
   CreateTransactionRepositoryParams,
   GetFilteredTransactionsRepositoryParams,
+  LocalAmountInput,
   UpdateTransactionRepositoryParams,
 };

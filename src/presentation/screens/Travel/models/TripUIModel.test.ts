@@ -31,6 +31,7 @@ const trip: Trip = {
   travelers: [
     { formerMember: false, id: "a", kind: TripTravelerKind.GUEST, name: "Ana" },
   ],
+  travelMode: { available: false, enabled: false },
 };
 
 it("SHOULD describe the trip for a card", () => {

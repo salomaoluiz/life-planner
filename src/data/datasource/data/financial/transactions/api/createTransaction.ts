@@ -25,6 +25,7 @@ async function createTransaction(params: Params): Response {
     date: isoToCalendarDate(params.date),
     description: params.description,
     invoiceMonth: params.invoiceMonth,
+    local: params.local,
     notes: params.notes,
     owner: params.owner,
     ownerId: params.ownerId,

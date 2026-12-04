@@ -74,6 +74,10 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     async () => import("@screens/Financial/ConfirmProjected"),
     "ConfirmProjectedModal",
   ),
+  confirm_transaction_amount: lazyModal(
+    async () => import("@screens/Financial/ConfirmAmount"),
+    "ConfirmAmountModal",
+  ),
   edit_installment: lazyModal(
     async () => import("@screens/Financial/InstallmentEdit"),
     "InstallmentEditModal",

@@ -29,11 +29,24 @@ it("SHOULD search by name ignoring case and accents in the current language", ()
   expect(searchCountries("zzzz", "en-US")).toEqual([]);
 });
 
-it("SHOULD suggest only a USD or EUR currency", () => {
-  expect(DESTINATION_CURRENCIES).toEqual(["USD", "EUR"]);
+it("SHOULD suggest only a supported destination currency (spec 145 FR 14)", () => {
+  expect(DESTINATION_CURRENCIES).toEqual([
+    "USD",
+    "EUR",
+    "GBP",
+    "ARS",
+    "CLP",
+    "UYU",
+    "MXN",
+    "CAD",
+    "CHF",
+    "JPY",
+  ]);
   expect(suggestedCurrency("PT")).toBe("EUR");
   expect(suggestedCurrency("US")).toBe("USD");
-  expect(suggestedCurrency("AR")).toBeUndefined();
+  expect(suggestedCurrency("AR")).toBe("ARS");
+  expect(suggestedCurrency("GB")).toBe("GBP");
+  expect(suggestedCurrency("BO")).toBeUndefined();
   expect(suggestedCurrency("BR")).toBeUndefined();
   expect(suggestedCurrency("ZZ")).toBeUndefined();
 });

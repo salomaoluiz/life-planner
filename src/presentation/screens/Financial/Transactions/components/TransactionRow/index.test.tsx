@@ -668,3 +668,55 @@ describe("investment rows (spec 102)", () => {
     expect(screen.queryByTestId(transactionsTestIds.rowPay)).toBeNull();
   });
 });
+
+describe("estimated trip expense (spec 145 rule 16, 18)", () => {
+  const estimated = new TransactionUIModel(
+    makeTransactionDTO({
+      estimated: true,
+      id: "est-1",
+      local: {
+        fxRate: "6.123400",
+        originalAmount: 3850,
+        originalCurrency: "EUR",
+      },
+      value: "235.75",
+    }),
+  );
+
+  it("SHOULD show the estimated badge AND the original amount with the rate under the value", () => {
+    render(<TransactionRow item={estimated} onPress={jest.fn()} />);
+
+    expect(
+      screen.getByTestId(transactionsTestIds.estimatedBadge),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId(transactionsTestIds.rowLocal)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.expenses\.originalRate/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD confirm the real amount from the row action", () => {
+    const onConfirmAmount = jest.fn();
+
+    render(
+      <TransactionRow
+        item={estimated}
+        onConfirmAmount={onConfirmAmount}
+        onPress={jest.fn()}
+      />,
+    );
+    fireEvent.press(screen.getByTestId(transactionsTestIds.rowConfirmAmount));
+
+    expect(onConfirmAmount).toHaveBeenCalledWith(estimated);
+  });
+
+  it("SHOULD show none of it for a regular row", () => {
+    setup();
+
+    expect(screen.queryByTestId(transactionsTestIds.estimatedBadge)).toBeNull();
+    expect(screen.queryByTestId(transactionsTestIds.rowLocal)).toBeNull();
+    expect(
+      screen.queryByTestId(transactionsTestIds.rowConfirmAmount),
+    ).toBeNull();
+  });
+});

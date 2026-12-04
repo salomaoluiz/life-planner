@@ -1,5 +1,6 @@
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import { ConnectivityError, GenericError } from "@domain/entities/errors";
+import { SUPPORTED_CURRENCIES } from "@domain/entities/financial/Currency";
 import { lastTwoYearsRange } from "@domain/entities/financial/TransactionQueryFilter";
 
 import {
@@ -18,11 +19,12 @@ it("SHOULD ask for one row of the cards AND of each currency over the last two y
   const { from, to } = lastTwoYearsRange(todayCalendarDate());
   const query = `ownerId=${mocks.ownerIds[0]}&ownerId=${mocks.ownerIds[1]}&today=${todayCalendarDate()}&categoryId=${mocks.categoryId}&from=${from}&to=${to}`;
 
-  expect(spies.get).toHaveBeenCalledTimes(4);
+  // The cards once, then one read per supported currency (spec 145 grew the list to 11).
+  expect(spies.get).toHaveBeenCalledTimes(1 + SUPPORTED_CURRENCIES.length);
   expect(spies.get).toHaveBeenCalledWith(
     `/v1/finance/transactions?${query}&source=CARD&limit=1`,
   );
-  ["BRL", "USD", "EUR"].forEach((currency) =>
+  SUPPORTED_CURRENCIES.forEach((currency) =>
     expect(spies.get).toHaveBeenCalledWith(
       `/v1/finance/transactions?${query}&currency=${currency}&limit=1`,
     ),
@@ -30,9 +32,9 @@ it("SHOULD ask for one row of the cards AND of each currency over the last two y
 });
 
 it.each([
-  ["an account row", [page([]), page([{ id: "a" }]), page([]), page([])]],
-  ["a USD account row", [page([]), page([]), page([{ id: "u" }]), page([])]],
-  ["a card purchase", [page([{ id: "c" }]), page([]), page([]), page([])]],
+  ["an account row", [page([]), page([{ id: "a" }])]],
+  ["a USD account row", [page([]), page([]), page([{ id: "u" }])]],
+  ["a card purchase", [page([{ id: "c" }])]],
 ])("SHOULD be true WHEN there is %s", async (_label, pages) => {
   pages.forEach((item) => spies.get.mockResolvedValueOnce(item));
 

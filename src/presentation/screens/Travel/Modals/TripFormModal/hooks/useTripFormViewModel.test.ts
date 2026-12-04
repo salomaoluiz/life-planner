@@ -195,7 +195,7 @@ describe("creating a trip", () => {
 
     act(() => result.current.onToggleAdding());
     act(() =>
-      result.current.onDraftChange({ countryCode: "AR", name: "Bariloche" }),
+      result.current.onDraftChange({ countryCode: "BO", name: "La Paz" }),
     );
     act(() => result.current.onAddDestination());
 

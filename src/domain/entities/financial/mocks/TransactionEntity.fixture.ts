@@ -65,6 +65,7 @@ class TransactionEntityFixture {
       date: new Date(2025, 5, 5).toISOString(),
       description: "Shopping at the mall",
       descriptionInherited: false,
+      estimated: false,
       excludeFromTotals: false,
       id: "d9b513b5-6a02-45b0-9144-397c97a8917f",
       owner: OwnerType.FAMILY,

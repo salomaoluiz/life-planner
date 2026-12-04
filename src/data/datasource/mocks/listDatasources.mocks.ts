@@ -292,14 +292,18 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
   },
 
   travelDatasource: {
+    confirmTransactionAmount: jest.fn(),
     createTrip: jest.fn(),
     deleteTrip: jest.fn(),
+    getFxRate: jest.fn(),
     getGuestSuggestions: jest.fn(),
+    getTravelMode: jest.fn(),
     getTrip: jest.fn(),
     getTripExpenses: jest.fn(),
     getTripLinkCandidates: jest.fn(),
     getTrips: jest.fn(),
     linkTripRows: jest.fn(),
+    setTravelMode: jest.fn(),
     unlinkTripRow: jest.fn(),
     updateTrip: jest.fn(),
   },

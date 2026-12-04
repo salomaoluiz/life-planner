@@ -13,7 +13,9 @@ import {
   IconTile,
   ReadOnlyNotice,
   Screen,
+  SwitchRow,
   Text,
+  Toast,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { TripStatus } from "@domain/entities/travel/TripEntities";
@@ -326,6 +328,19 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         ) : null}
         {renderBanner()}
         {renderHeader()}
+        {vm.travelMode.visible ? (
+          <SwitchRow
+            hint={t(
+              vm.travelMode.enabled
+                ? "travel.mode.onForYou"
+                : "travel.mode.offForYou",
+            )}
+            label={t("travel.mode.title")}
+            onToggle={vm.onTravelModeToggle}
+            testID={travelTestIds.detail.modeSwitch}
+            value={vm.travelMode.enabled}
+          />
+        ) : null}
         {model.trip.status === TripStatus.IDEA ? null : (
           <ExpensesSection canWrite={vm.canWrite} trip={model.trip} />
         )}
@@ -346,6 +361,12 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         />
         {renderBody()}
       </View>
+      <Toast
+        message={t("travel.mode.startedToast")}
+        onHide={vm.onModeToastHide}
+        testID={travelTestIds.detail.modeToast}
+        visible={vm.modeToastOpen}
+      />
       <ConfirmDialog
         cancelLabel={t("travel.detail.cancelKeep")}
         closeLabel={t("common.actions.close")}
