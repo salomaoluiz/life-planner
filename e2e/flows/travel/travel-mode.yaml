@@ -41,8 +41,7 @@ onFlowComplete:
     visible:
       id: "home.home.screen"
     timeout: 20000
-- tapOn:
-    id: "navigation-rail-financial-transactions"
+- runFlow: ../../subflows/financial/open-transactions.yaml
 # The banner says new entries come with the trip.
 - extendedWaitUntil:
     visible:
