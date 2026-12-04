@@ -169,34 +169,36 @@ function ExpensesSection({ canWrite, trip }: Props) {
     return (
       <View style={styles.tiles} testID={ids.totals}>
         {vm.totals.map((total) => (
-          <Card key={total.currency} testID={`${ids.total}-${total.currency}`}>
-            <View style={styles.tile}>
-              <Text.Overline
-                value={t("travel.expenses.spentIn", {
-                  currency: total.currency,
-                })}
-              />
-              <AmountText
-                currency={total.currency as CurrencyCode}
-                size="heading"
-                value={total.spent}
-              />
-              {total.planned !== 0 ? (
-                <Text.Caption
-                  tone="secondary"
-                  value={t("travel.expenses.planned")}
+          <View key={total.currency} style={styles.tileWrap}>
+            <Card testID={`${ids.total}-${total.currency}`}>
+              <View style={styles.tile}>
+                <Text.Overline
+                  value={t("travel.expenses.spentIn", {
+                    currency: total.currency,
+                  })}
                 />
-              ) : null}
-              {total.planned !== 0 ? (
                 <AmountText
                   currency={total.currency as CurrencyCode}
-                  size="caption"
-                  tone="secondary"
-                  value={total.planned}
+                  size="heading"
+                  value={total.spent}
                 />
-              ) : null}
-            </View>
-          </Card>
+                {total.planned !== 0 ? (
+                  <Text.Caption
+                    tone="secondary"
+                    value={t("travel.expenses.planned")}
+                  />
+                ) : null}
+                {total.planned !== 0 ? (
+                  <AmountText
+                    currency={total.currency as CurrencyCode}
+                    size="caption"
+                    tone="secondary"
+                    value={total.planned}
+                  />
+                ) : null}
+              </View>
+            </Card>
+          </View>
         ))}
       </View>
     );

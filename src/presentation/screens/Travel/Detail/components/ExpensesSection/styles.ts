@@ -20,8 +20,14 @@ function useStyles() {
       list: { gap: 0 },
       section: { gap: spacing.md },
       sheet: { gap: spacing.sm },
-      tile: { flexBasis: 160, flexGrow: 1, gap: spacing.xxs },
-      tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+      tile: { gap: spacing.xxs },
+      tiles: {
+        alignItems: "flex-start",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: spacing.sm,
+      },
+      tileWrap: { flexBasis: 160, flexGrow: 1 },
       trailing: { alignItems: "flex-end", gap: 2 },
       trailingRow: {
         alignItems: "center",

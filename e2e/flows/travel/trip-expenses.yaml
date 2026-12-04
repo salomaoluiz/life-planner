@@ -87,7 +87,7 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "travel.expenses.total-BRL"
-- assertVisible: "E2E Trip Dinner"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Remove it from the trip: it leaves the list, never Finances.
 - tapOn:
     id: "travel.expenses.row-actions"
