@@ -2,6 +2,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { FINANCIAL_SECTIONS } from "@screens/Financial/Layout/models/financialSections";
 import { INVESTMENT_SECTIONS } from "@screens/Investment/Layout/models/investmentSections";
 import { STOCK_SECTIONS } from "@screens/Stock/Layout/models/stockSections";
+import { TRAVEL_SECTIONS } from "@screens/Travel/Layout/models/travelSections";
 
 export interface NavigationChild {
   icon: string;
@@ -24,7 +25,8 @@ export type TabRouteName =
   | "financial"
   | "index/index"
   | "investments"
-  | "stock";
+  | "stock"
+  | "travel";
 
 export const SETTINGS_PATH = "/settings";
 
@@ -56,6 +58,13 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     labelKey: "navigation.tabs.stock",
     routeName: "stock",
     testID: "tab-stock",
+  },
+  {
+    children: TRAVEL_SECTIONS.map((item) => ({ ...item })),
+    icon: "airplane",
+    labelKey: "navigation.tabs.travel",
+    routeName: "travel",
+    testID: "tab-travel",
   },
   {
     icon: "account-group-outline",

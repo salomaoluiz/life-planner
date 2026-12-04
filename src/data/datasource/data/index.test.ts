@@ -23,6 +23,7 @@ const useCases: Datasources = {
   loginDatasource: expect.any(Function),
   notificationDatasource: expect.any(Function),
   stockDatasource: expect.any(Function),
+  travelDatasource: expect.any(Function),
   userDatasource: expect.any(Function),
   versionDatasource: expect.any(Function),
 };

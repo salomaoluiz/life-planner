@@ -18,6 +18,7 @@ import {
   matrixTemplate,
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
+import { tripItem, tripsPage } from "./fixtures/travel";
 import { me } from "./fixtures/user";
 import type { Method } from "./networkHarness";
 
@@ -91,6 +92,16 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/investments/assets")) {
     return { items: [investmentAsset] };
+  }
+  // Spec 143: the trips of the list, one trip and the guest suggestions.
+  if (path.startsWith("/v1/travel/guest-suggestions")) {
+    return { items: [] };
+  }
+  if (/^\/v1\/travel\/trips\/[^/?]+/.test(path)) {
+    return { item: tripItem };
+  }
+  if (path.startsWith("/v1/travel/trips")) {
+    return tripsPage;
   }
   // Spec 124: the bell, the center, the preferences and the devices.
   if (path.startsWith("/v1/notifications/unread-count")) {

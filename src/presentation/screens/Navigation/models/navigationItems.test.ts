@@ -1,6 +1,6 @@
 import { NAVIGATION_ITEMS, SETTINGS_PATH } from "./navigationItems";
 
-it("SHOULD list the 5 destinations in the spec order with their icons", () => {
+it("SHOULD list the 6 destinations in the spec order with their icons", () => {
   expect(
     NAVIGATION_ITEMS.map(({ icon, routeName }) => [routeName, icon]),
   ).toEqual([
@@ -8,6 +8,7 @@ it("SHOULD list the 5 destinations in the spec order with their icons", () => {
     ["financial", "wallet-outline"],
     ["investments", "chart-line"],
     ["stock", "package-variant-closed"],
+    ["travel", "airplane"],
     ["family/index", "account-group-outline"],
   ]);
 });
@@ -18,28 +19,33 @@ it("SHOULD use the navigation.tabs translation keys AND unique testIDs", () => {
     "navigation.tabs.finances",
     "navigation.tabs.investments",
     "navigation.tabs.stock",
+    "navigation.tabs.travel",
     "navigation.tabs.family",
   ]);
-  expect(new Set(NAVIGATION_ITEMS.map((item) => item.testID)).size).toBe(5);
+  expect(new Set(NAVIGATION_ITEMS.map((item) => item.testID)).size).toBe(6);
 });
 
 it("SHOULD expose the path the settings entry navigates to", () => {
   expect(SETTINGS_PATH).toBe("/settings");
 });
 
-it("SHOULD give the Finances, Investments AND Stock items their section children (specs 110, 118 and 123)", () => {
+it("SHOULD give the Finances, Investments, Stock AND Trips items their section children (specs 110, 118, 123 and 143)", () => {
   const withChildren = NAVIGATION_ITEMS.filter((item) => item.children);
 
   expect(withChildren.map((item) => item.routeName)).toEqual([
     "financial",
     "investments",
     "stock",
+    "travel",
   ]);
   expect(withChildren[2].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-stock-items",
     "navigation-rail-stock-lists",
     "navigation-rail-stock-waste",
     "navigation-rail-stock-catalog",
+  ]);
+  expect(withChildren[3].children?.map((child) => child.testID)).toEqual([
+    "navigation-rail-travel-trips",
   ]);
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-investment-overview",

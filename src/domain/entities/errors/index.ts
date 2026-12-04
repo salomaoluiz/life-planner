@@ -8,4 +8,5 @@ export * from "./financial";
 export * from "./form";
 export * from "./investment";
 export * from "./stock";
+export * from "./travel";
 export * from "./version";

@@ -90,6 +90,8 @@ export function resolveActivityTarget(
       return { modal: "add_new_tag", params: { id } };
     case "TRANSFER":
       return { modal: "add_new_transaction", params: { transferId: id } };
+    case "TRIP":
+      return { path: `/travel/trip/${id}` };
     default:
       return null;
   }

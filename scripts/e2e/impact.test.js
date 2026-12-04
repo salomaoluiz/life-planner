@@ -61,6 +61,15 @@ describe("selectImpact", () => {
     expect(result.reasons).toHaveLength(3);
   });
 
+  it("SHOULD map the travel screens and API module to the travel tag (spec 143)", () => {
+    const result = selectImpact({
+      back: ["src/api/travel/v1/trip.service.ts"],
+      front: ["src/presentation/screens/Travel/Trips/index.tsx"],
+    });
+
+    expect(result.tags).toEqual(["smoke", "travel"]);
+  });
+
   it("SHOULD map the investment screens and API modules to the investment tag (spec 102)", () => {
     const result = selectImpact({
       back: ["src/modules/investment/a.ts", "src/api/investment/v1/b.ts"],

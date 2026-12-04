@@ -1,0 +1,398 @@
+import { StyleSheet, View } from "react-native";
+
+import {
+  AdaptiveViewProps,
+  BottomSheet,
+  Button,
+  Chip,
+  ColorSwatchGroup,
+  DateField,
+  ErrorState,
+  FormColumns,
+  IconButton,
+  IconTile,
+  ListItem,
+  SegmentedControl,
+  SelectField,
+  Text,
+  TextField,
+} from "@components";
+import Skeleton from "@components/Skeleton";
+import { useKitTheme } from "@components/utils/useKitTheme";
+import { CATEGORY_COLORS } from "@presentation/constants/categoryColors";
+import { useTranslation } from "@presentation/i18n";
+import { searchCountries } from "@screens/Travel/models/countries";
+import { toPickerDate } from "@screens/Travel/models/tripDates";
+import { isNewGuest } from "@screens/Travel/models/tripForm";
+import travelTestIds from "@screens/Travel/testIds";
+
+import TripIconPicker from "../components/TripIconPicker";
+import { TripFormVM } from "../hooks";
+
+const ids = travelTestIds.form;
+
+function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
+  const { t } = useTranslation();
+  const { spacing } = useKitTheme();
+  const styles = StyleSheet.create({
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+    column: { gap: spacing.md },
+    cover: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+    dateField: { flex: 1 },
+    dates: { flexDirection: "row", gap: spacing.sm },
+    draft: { gap: spacing.sm },
+    row: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.xs,
+    },
+    rowText: { flex: 1, gap: 2 },
+    suggestions: { gap: 0 },
+  });
+  const countries = searchCountries("", vm.languageTag).map((item) => ({
+    label: item.name,
+    value: item.code,
+  }));
+  const currencyOptions = [
+    { label: t("travel.form.currencyNone"), value: "" },
+    { label: "EUR", value: "EUR" },
+    { label: "USD", value: "USD" },
+  ];
+  const showErrors = vm.triedSave;
+  const canAddGuest = isNewGuest(vm.guestText, vm.guests);
+
+  function renderOwner() {
+    if (!vm.showOwner) {
+      return null;
+    }
+
+    return (
+      <View style={{ gap: spacing.xs }}>
+        <Text.Caption
+          tone="secondary"
+          value={t(
+            vm.isEditing ? "travel.form.moveToFamily" : "travel.form.owner",
+          )}
+        />
+        <SegmentedControl
+          accessibilityLabel={t("travel.form.owner")}
+          onChange={vm.onOwnerChange}
+          options={vm.ownerOptions.map((owner) => ({
+            label: owner.isUser ? t("travel.form.personal") : owner.name,
+            value: owner.id,
+          }))}
+          testID={ids.owner}
+          value={vm.ownerId}
+        />
+        {vm.isEditing ? (
+          <Text.Caption tone="secondary" value={t("travel.form.moveHelp")} />
+        ) : null}
+      </View>
+    );
+  }
+
+  function renderCover() {
+    return (
+      <View style={{ gap: spacing.xs }}>
+        <Text.Caption tone="secondary" value={t("travel.form.cover")} />
+        <View style={styles.cover}>
+          <IconTile
+            color={vm.coverColor}
+            name={vm.icon}
+            size="lg"
+            testID={ids.preview}
+          />
+          <Button.Secondary
+            label={t("travel.form.changeIcon")}
+            onPress={vm.onIconOpen}
+            testID={ids.changeIcon}
+          />
+        </View>
+        <ColorSwatchGroup
+          label={t("travel.form.color")}
+          onChange={vm.onColorChange}
+          options={CATEGORY_COLORS.map((item) => ({
+            label: t(item.labelKey),
+            value: item.value,
+          }))}
+          testID={ids.swatches}
+          value={vm.coverColor}
+        />
+      </View>
+    );
+  }
+
+  const left = (
+    <View style={styles.column}>
+      <TextField
+        error={showErrors && vm.errors.name ? t("travel.form.name") : undefined}
+        label={t("travel.form.name")}
+        maxLength={80}
+        onChangeText={vm.onNameChange}
+        testID={ids.name}
+        value={vm.name}
+      />
+      {renderOwner()}
+      <View style={styles.dates}>
+        <View style={styles.dateField}>
+          <DateField
+            error={
+              showErrors && vm.errors.start ? t("travel.form.start") : undefined
+            }
+            label={t("travel.form.start")}
+            onChange={vm.onStartChange}
+            testID={ids.startDate}
+            value={vm.startDate ? toPickerDate(vm.startDate) : undefined}
+          />
+        </View>
+        <View style={styles.dateField}>
+          <DateField
+            error={
+              showErrors && vm.errors.end
+                ? t("travel.errors.TRIP_DATES_INVALID")
+                : undefined
+            }
+            label={t("travel.form.end")}
+            minDate={vm.startDate ? toPickerDate(vm.startDate) : undefined}
+            onChange={vm.onEndChange}
+            testID={ids.endDate}
+            value={vm.endDate ? toPickerDate(vm.endDate) : undefined}
+          />
+        </View>
+      </View>
+      {renderCover()}
+    </View>
+  );
+
+  const right = (
+    <View style={styles.column}>
+      <View style={{ gap: spacing.xs }}>
+        <Text.Caption tone="secondary" value={t("travel.form.destinations")} />
+        {vm.destinations.map((destination, index) => (
+          <View
+            key={`${destination.name}-${index}`}
+            style={styles.row}
+            testID={ids.destination(index)}
+          >
+            <View style={styles.rowText}>
+              <Text.BodyStrong value={`${index + 1}. ${destination.name}`} />
+              <Text.Caption
+                tone="secondary"
+                value={
+                  countries.find(
+                    (item) => item.value === destination.countryCode,
+                  )?.label ?? destination.countryCode
+                }
+              />
+            </View>
+            <IconButton
+              accessibilityLabel={t("travel.form.moveUp", {
+                name: destination.name,
+              })}
+              disabled={index === 0}
+              name="arrow-up"
+              onPress={() => vm.onDestinationMove(index, -1)}
+              testID={ids.destinationUp(index)}
+            />
+            <IconButton
+              accessibilityLabel={t("travel.form.moveDown", {
+                name: destination.name,
+              })}
+              disabled={index === vm.destinations.length - 1}
+              name="arrow-down"
+              onPress={() => vm.onDestinationMove(index, 1)}
+              testID={ids.destinationDown(index)}
+            />
+            <IconButton
+              accessibilityLabel={t("travel.form.removeDestination", {
+                name: destination.name,
+              })}
+              name="close"
+              onPress={() => vm.onDestinationRemove(index)}
+              testID={ids.destinationRemove(index)}
+            />
+          </View>
+        ))}
+        {showErrors && vm.errors.destinations ? (
+          <Text.Caption
+            tone="expense"
+            value={t("travel.form.destinationsRequired")}
+          />
+        ) : null}
+        {vm.adding ? (
+          <View style={styles.draft}>
+            <TextField
+              label={t("travel.form.destinationName")}
+              maxLength={80}
+              onChangeText={(value) => vm.onDraftChange({ name: value })}
+              testID={ids.destinationName}
+              value={vm.draft.name}
+            />
+            <SelectField
+              closeLabel={t("common.actions.close")}
+              label={t("travel.country.title")}
+              onChange={(value) => vm.onDraftChange({ countryCode: value })}
+              options={countries}
+              placeholder={t("travel.country.placeholder")}
+              searchPlaceholder={t("travel.country.placeholder")}
+              sheetTitle={t("travel.country.title")}
+              testID={ids.country}
+              value={vm.draft.countryCode || undefined}
+            />
+            <Button.Secondary
+              disabled={!vm.draft.name.trim() || !vm.draft.countryCode}
+              label={t("travel.form.addDestinationConfirm")}
+              onPress={vm.onAddDestination}
+              testID={ids.addDestinationConfirm}
+            />
+          </View>
+        ) : (
+          <Button.Ghost
+            icon="plus"
+            label={t("travel.form.addDestination")}
+            onPress={vm.onToggleAdding}
+            testID={ids.addDestination}
+          />
+        )}
+      </View>
+      <SelectField
+        closeLabel={t("common.actions.close")}
+        helper={
+          vm.currencyHint
+            ? t("travel.form.currencySuggested", {
+                country: vm.currencyHint.country,
+              })
+            : undefined
+        }
+        label={t("travel.form.currency")}
+        onChange={vm.onCurrencyChange}
+        options={currencyOptions}
+        sheetTitle={t("travel.form.currency")}
+        testID={ids.currency}
+        value={vm.currency ?? ""}
+      />
+      <View style={{ gap: spacing.xs }}>
+        <Text.Caption tone="secondary" value={t("travel.form.travelers")} />
+        <View style={styles.chips}>
+          {vm.memberChips.map((chip) => (
+            <Chip
+              key={chip.userId}
+              label={
+                chip.userId === vm.selfId ? t("travel.form.you") : chip.label
+              }
+              onPress={() => vm.onMemberToggle(chip.userId)}
+              selected={chip.selected}
+              testID={ids.memberChip(chip.userId)}
+            />
+          ))}
+          {vm.guests.map((guest) => (
+            <Chip
+              key={guest}
+              label={`${guest} ✕`}
+              onPress={() => vm.onGuestRemove(guest)}
+              selected
+              testID={ids.traveler(guest)}
+            />
+          ))}
+        </View>
+        <TextField
+          label={t("travel.form.guestPlaceholder")}
+          onChangeText={vm.onGuestTextChange}
+          onSubmitEditing={() => vm.onAddGuest()}
+          testID={ids.guestInput}
+          value={vm.guestText}
+        />
+        {vm.guestSuggestions.length > 0 || canAddGuest ? (
+          <View style={styles.suggestions}>
+            {vm.guestSuggestions.map((suggestion) => (
+              <ListItem
+                key={suggestion}
+                onPress={() => vm.onAddGuest(suggestion)}
+                subtitle={t("travel.form.guestSuggestion")}
+                testID={ids.guestSuggestion(suggestion)}
+                title={suggestion}
+              />
+            ))}
+            {canAddGuest ? (
+              <ListItem
+                onPress={() => vm.onAddGuest()}
+                testID={ids.addGuest}
+                title={t("travel.form.addGuest", { name: vm.guestText.trim() })}
+              />
+            ) : null}
+          </View>
+        ) : null}
+        {showErrors && vm.errors.travelers ? (
+          <Text.Caption
+            tone="expense"
+            value={t("travel.form.travelersRequired")}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+
+  function renderBody() {
+    if (vm.isNotFound) {
+      return (
+        <ErrorState
+          message={t("travel.detail.notFound")}
+          onRetry={vm.onClose}
+          retryLabel={t("common.actions.close")}
+        />
+      );
+    }
+    if (vm.isLoading) {
+      return <Skeleton.ListItem />;
+    }
+
+    return (
+      <View style={{ gap: spacing.md }}>
+        <FormColumns left={left} right={right} />
+        {vm.failureKey ? (
+          <Text.Body
+            testID={ids.error}
+            tone="expense"
+            value={t(vm.failureKey)}
+          />
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        footer={
+          <Button.Primary
+            fullWidth
+            label={t(vm.isEditing ? "travel.form.save" : "travel.form.create")}
+            loading={vm.isSaving}
+            onPress={vm.onSave}
+            size="lg"
+            testID={ids.save}
+          />
+        }
+        onClose={vm.onClose}
+        presentation="inline"
+        size="form"
+        title={t(
+          vm.isEditing ? "travel.form.editTitle" : "travel.form.newTitle",
+        )}
+        visible
+      >
+        {renderBody()}
+      </BottomSheet>
+      {vm.iconOpen ? (
+        <TripIconPicker
+          onClose={vm.onIconClose}
+          onSelect={vm.onIconSelect}
+          selected={vm.icon}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export default Wide;

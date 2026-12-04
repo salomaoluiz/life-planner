@@ -15,6 +15,10 @@ import {
   getStockSection,
   STOCK_SECTIONS,
 } from "@screens/Stock/Layout/models/stockSections";
+import {
+  getTravelSection,
+  TRAVEL_SECTIONS,
+} from "@screens/Travel/Layout/models/travelSections";
 
 import sectionPickerTestIds from "../testIds";
 
@@ -22,9 +26,15 @@ export type SectionPickerVM = ReturnType<typeof useSectionPickerViewModel>;
 
 export default useSectionPickerViewModel;
 
-function moduleOf(path: string): "financial" | "investment" | "stock" {
+function moduleOf(
+  path: string,
+): "financial" | "investment" | "stock" | "travel" {
   if (path.startsWith("/investments")) {
     return "investment";
+  }
+
+  if (path.startsWith("/travel")) {
+    return "travel";
   }
 
   return path.startsWith("/stock") ? "stock" : "financial";
@@ -40,11 +50,13 @@ function useSectionPickerViewModel() {
     financial: FINANCIAL_SECTIONS,
     investment: INVESTMENT_SECTIONS,
     stock: STOCK_SECTIONS,
+    travel: TRAVEL_SECTIONS,
   }[module];
   const current = {
     financial: getFinancialSection,
     investment: getInvestmentSection,
     stock: getStockSection,
+    travel: getTravelSection,
   }[module](path);
 
   function onClose() {

@@ -300,6 +300,14 @@ const repositoriesMocks: Repositories = {
     upsertPurchaseRow: jest.fn(),
   },
 
+  travelRepository: {
+    createTrip: jest.fn(),
+    deleteTrip: jest.fn(),
+    getGuestSuggestions: jest.fn(),
+    getTrip: jest.fn(),
+    getTrips: jest.fn(),
+    updateTrip: jest.fn(),
+  },
   userRepository: {
     deleteAccount: jest.fn(),
     getOwners: jest.fn(),

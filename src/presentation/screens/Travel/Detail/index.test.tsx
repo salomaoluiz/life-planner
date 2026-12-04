@@ -1,0 +1,216 @@
+import { fireEvent, render, screen } from "@tests";
+
+import { TripStatus } from "@domain/entities/travel/TripEntities";
+
+import { modelFixture } from "../mocks/fixtures";
+import TravelDetail from "./";
+import { TripDetailVM, useTripDetailViewModel } from "./hooks";
+
+jest.mock("./hooks");
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
+function setup(overrides: Partial<TripDetailVM> = {}) {
+  const vm = {
+    banner: undefined,
+    canMoveToFamily: true,
+    canWrite: true,
+    confirm: undefined,
+    errorKey: undefined,
+    isLoading: false,
+    isReopen: false,
+    isWorking: false,
+    languageTag: "en-US",
+    model: modelFixture(),
+    moreOpen: false,
+    onBack: jest.fn(),
+    onBannerAccept: jest.fn(),
+    onBannerDismiss: jest.fn(),
+    onCancelRequest: jest.fn(),
+    onConfirmCancel: jest.fn(),
+    onConfirmClose: jest.fn(),
+    onConfirmDelete: jest.fn(),
+    onDeleteRequest: jest.fn(),
+    onEdit: jest.fn(),
+    onManageTravelers: jest.fn(),
+    onMoreClose: jest.fn(),
+    onMoreOpen: jest.fn(),
+    onMoveToFamily: jest.fn(),
+    onReopen: jest.fn(),
+    onRetry: jest.fn(),
+    onStatusChoose: jest.fn(),
+    onStatusClose: jest.fn(),
+    onStatusOpen: jest.fn(),
+    statusChoices: [
+      TripStatus.PLANNING,
+      TripStatus.IN_PROGRESS,
+      TripStatus.DONE,
+      TripStatus.CANCELLED,
+    ],
+    statusOpen: false,
+    today: "2026-12-04",
+    travelers: [
+      { id: "a", isYou: true, labelKey: "travel.traveler.member", name: "Ana" },
+      {
+        id: "b",
+        isYou: false,
+        labelKey: "travel.traveler.guest",
+        name: "João",
+      },
+    ],
+    ...overrides,
+  } as unknown as TripDetailVM;
+
+  jest.mocked(useTripDetailViewModel).mockReturnValue(vm);
+  render(<TravelDetail />);
+
+  return vm;
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+it("SHOULD show the header, the destinations with arrows, the dates, the currency AND the travelers", () => {
+  const vm = setup();
+
+  expect(screen.getByTestId("travel.detail.name")).toBeOnTheScreen();
+  expect(screen.getByTestId("travel.detail.destinations").props.children).toBe(
+    "Lisbon → Porto · Portugal",
+  );
+  expect(screen.getByTestId("travel.detail.dates")).toBeOnTheScreen();
+  expect(screen.getAllByTestId("travel.detail.traveler")).toHaveLength(2);
+  expect(screen.getByTestId("travel.detail.countdown")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("travel.detail.edit"));
+  fireEvent.press(screen.getByTestId("travel.detail.manage"));
+  fireEvent.press(screen.getByTestId("travel.detail.back"));
+
+  expect(vm.onEdit).toHaveBeenCalled();
+  expect(vm.onManageTravelers).toHaveBeenCalled();
+  expect(vm.onBack).toHaveBeenCalled();
+});
+
+it("SHOULD say BRL only without a destination currency", () => {
+  setup({ model: modelFixture({ currency: undefined }) });
+
+  expect(screen.getByTestId("travel.detail.currency").props.children).toBe(
+    "travel.detail.currencyNone",
+  );
+});
+
+it("SHOULD show the suggestion banner with its two actions", () => {
+  const vm = setup({
+    banner: {
+      actionKey: "travel.suggestion.startAction",
+      messageKey: "travel.suggestion.start",
+      status: TripStatus.IN_PROGRESS,
+      when: { count: 3, kind: "ago" },
+    },
+  });
+
+  expect(screen.getByTestId("travel.detail.banner")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByText("travel.suggestion.startAction"));
+  fireEvent.press(screen.getByText("travel.suggestion.notNow"));
+
+  expect(vm.onBannerAccept).toHaveBeenCalled();
+  expect(vm.onBannerDismiss).toHaveBeenCalled();
+});
+
+it("SHOULD word a suggestion that happened yesterday", () => {
+  setup({
+    banner: {
+      actionKey: "travel.suggestion.finishAction",
+      messageKey: "travel.suggestion.finish",
+      status: TripStatus.DONE,
+      when: { kind: "yesterday" },
+    },
+  });
+
+  expect(screen.getByTestId("travel.detail.banner")).toBeOnTheScreen();
+});
+
+it("SHOULD open the status menu AND the overflow menu with Cancel, Move to family and Delete", () => {
+  const vm = setup({ moreOpen: true, statusOpen: true });
+
+  fireEvent.press(screen.getByTestId("travel.detail.status-DONE"));
+  fireEvent.press(screen.getByTestId("travel.detail.cancel"));
+  fireEvent.press(screen.getByTestId("travel.detail.move-to-family"));
+  fireEvent.press(screen.getByTestId("travel.detail.delete"));
+
+  expect(vm.onStatusChoose).toHaveBeenCalledWith(TripStatus.DONE);
+  expect(vm.onCancelRequest).toHaveBeenCalled();
+  expect(vm.onMoveToFamily).toHaveBeenCalled();
+  expect(vm.onDeleteRequest).toHaveBeenCalled();
+});
+
+it("SHOULD offer Reopen for a cancelled trip AND no move for a family trip", () => {
+  const vm = setup({ canMoveToFamily: false, isReopen: true, moreOpen: true });
+
+  fireEvent.press(screen.getByTestId("travel.detail.reopen"));
+
+  expect(vm.onReopen).toHaveBeenCalled();
+  expect(screen.queryByTestId("travel.detail.move-to-family")).toBeNull();
+});
+
+it("SHOULD open the menus from their anchors", () => {
+  const vm = setup();
+
+  fireEvent.press(screen.getByTestId("travel.detail.status"));
+  fireEvent.press(screen.getByTestId("travel.detail.more-actions"));
+
+  expect(vm.onStatusOpen).toHaveBeenCalled();
+  expect(vm.onMoreOpen).toHaveBeenCalled();
+});
+
+it("SHOULD hide every action AND say read only for an archived family", () => {
+  setup({
+    canWrite: false,
+    model: modelFixture({ readOnly: true }),
+  });
+
+  expect(screen.getByTestId("travel.detail.archived")).toBeOnTheScreen();
+  expect(screen.queryByTestId("travel.detail.edit")).toBeNull();
+  expect(screen.queryByTestId("travel.detail.more-actions")).toBeNull();
+  expect(screen.queryByTestId("travel.detail.manage")).toBeNull();
+  expect(screen.queryByTestId("travel.detail.status")).toBeNull();
+});
+
+it("SHOULD show the confirmations of cancelling AND deleting", () => {
+  const cancel = setup({ confirm: "cancel" });
+
+  fireEvent.press(screen.getByTestId("travel.detail.cancel-confirm-confirm"));
+  expect(cancel.onConfirmCancel).toHaveBeenCalled();
+  screen.unmount();
+
+  const remove = setup({ confirm: "delete" });
+
+  fireEvent.press(screen.getByTestId("travel.detail.delete-confirm-confirm"));
+  expect(remove.onConfirmDelete).toHaveBeenCalled();
+});
+
+it("SHOULD show the loading, error AND not found states", () => {
+  setup({ isLoading: true, model: undefined });
+  expect(screen.getByTestId("travel.detail.loading")).toBeOnTheScreen();
+  screen.unmount();
+
+  const error = setup({ errorKey: "travel.detail.error", model: undefined });
+  fireEvent.press(screen.getByText("common.actions.tryAgain"));
+  expect(error.onRetry).toHaveBeenCalled();
+  screen.unmount();
+
+  setup({ model: undefined });
+  expect(screen.getByText("travel.detail.notFound")).toBeOnTheScreen();
+});
+
+it("SHOULD show the day of a trip in progress AND the dates of a past trip in the countdown card", () => {
+  setup({
+    model: modelFixture({ status: TripStatus.IN_PROGRESS }, "2027-04-14"),
+  });
+  expect(screen.getByTestId("travel.detail.countdown")).toBeOnTheScreen();
+  screen.unmount();
+
+  setup({ model: modelFixture({ status: TripStatus.DONE }) });
+  expect(screen.getByTestId("travel.detail.countdown")).toBeOnTheScreen();
+});

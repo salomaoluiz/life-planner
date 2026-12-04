@@ -9,6 +9,7 @@ const PERF_MODULES = [
   "auth",
   "configs",
   "notification",
+  "travel",
 ];
 
 // Paths whose change can move the numbers of every screen.
@@ -36,6 +37,7 @@ const SEGMENT_TO_MODULE = {
   quickadd: "home",
   signup: "auth",
   stock: "stock",
+  travel: "travel",
 };
 
 // Folders of `src/presentation/screens` whose `__perf__` tests belong to each module.
@@ -50,6 +52,7 @@ const MODULE_SCREENS = {
   investment: "Investment",
   notification: "Notifications",
   stock: "Stock",
+  travel: "Travel",
 };
 
 const COVERAGE_TEST = "scripts/perf/coverage.test.ts";

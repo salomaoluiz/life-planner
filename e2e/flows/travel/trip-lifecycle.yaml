@@ -1,0 +1,107 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-lifecycle
+tags:
+  - travel
+  - spec-143
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# One trip of Upcoming, through the suggestion (In progress), cancel (hidden from Past until asked), reopen and delete.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      USER_ID: ${output.USER_ID}
+      NAME: E2E Serra
+      START_DAYS: "0"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.banner"
+    timeout: 20000
+# Accept the suggestion: the trip goes In progress and the banner is gone.
+- tapOn:
+    id: "travel.detail.banner-action"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.detail.banner"
+    timeout: 20000
+# It moved to In progress: back on the list it is in the highlighted block.
+- tapOn:
+    id: "travel.detail.back"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.in-progress"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
+    timeout: 20000
+# Cancel with a confirmation: the menu now offers Reopen instead of Cancel.
+- tapOn:
+    id: "travel.detail.more-actions"
+- tapOn:
+    id: "travel.detail.cancel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.cancel-confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.cancel-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.more-actions"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.reopen"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.reopen"
+# Reopened: Cancel is offered again; then delete with a confirmation, the list is empty.
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.more-actions"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.cancel"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.delete"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.delete-confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.delete-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.empty"
+    timeout: 20000

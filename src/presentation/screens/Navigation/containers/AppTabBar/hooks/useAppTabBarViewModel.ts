@@ -23,6 +23,10 @@ import {
   getStockSection,
   getStockSectionPath,
 } from "@screens/Stock/Layout/models/stockSections";
+import {
+  getTravelSection,
+  getTravelSectionPath,
+} from "@screens/Travel/Layout/models/travelSections";
 
 const FINANCES_ROUTE = "financial";
 const FINANCES_PATH = "/financial/transaction";
@@ -34,10 +38,15 @@ const STOCK_ROUTE = "stock";
 // Spec 118 FR 25: Stock opens its Items section.
 const STOCK_PATH = "/stock";
 
+const TRAVEL_ROUTE = "travel";
+// Spec 143 FR 25: Trips opens My trips.
+const TRAVEL_PATH = "/travel";
+
 const SECTIONED_LANDINGS: Record<string, string> = {
   [FINANCES_ROUTE]: FINANCES_PATH,
   [INVESTMENTS_ROUTE]: INVESTMENTS_PATH,
   [STOCK_ROUTE]: STOCK_PATH,
+  [TRAVEL_ROUTE]: TRAVEL_PATH,
 };
 
 function activeChildPathOf(routeName: string, pathname: string) {
@@ -47,6 +56,10 @@ function activeChildPathOf(routeName: string, pathname: string) {
 
   if (routeName === STOCK_ROUTE) {
     return getStockSectionPath(getStockSection(screenPath(pathname)));
+  }
+
+  if (routeName === TRAVEL_ROUTE) {
+    return getTravelSectionPath(getTravelSection(screenPath(pathname)));
   }
 
   return routeName === INVESTMENTS_ROUTE

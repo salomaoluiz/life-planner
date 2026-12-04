@@ -17,6 +17,7 @@ const navigation = {
     home: "Home",
     investments: "Investments",
     stock: "Stock",
+    travel: "Trips",
   },
 };
 

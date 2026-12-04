@@ -25,6 +25,7 @@ export default function TabNavigator() {
       <Tabs.Screen name={"financial"} />
       <Tabs.Screen name={"investments"} />
       <Tabs.Screen name={"stock"} />
+      <Tabs.Screen name={"travel"} />
       <Tabs.Screen name={"family/index"} />
       <Tabs.Screen name={"settings"} options={{ href: null }} />
       <Tabs.Screen name={"notifications"} options={{ href: null }} />
