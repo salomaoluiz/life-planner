@@ -20,6 +20,8 @@ function investmentRepositoryImpl(
       investmentDatasource.approveEventSuggestion(params),
     approveIncomeSuggestion: async (params) =>
       withFinanceCaches(investmentDatasource.approveIncomeSuggestion(params)),
+    copyMatrixGroups: async (params) =>
+      investmentDatasource.copyMatrixGroups(params),
     createAsset: async (params) => investmentDatasource.createAsset(params),
     createConversion: async (params) =>
       withFinanceCaches(investmentDatasource.createConversion(params)),
@@ -42,6 +44,8 @@ function investmentRepositoryImpl(
       withFinanceCaches(investmentDatasource.createIncome(params)),
     createIncomeSeries: async (params) =>
       withFinanceCaches(investmentDatasource.createIncomeSeries(params)),
+    createMatrixGroup: async (params) =>
+      investmentDatasource.createMatrixGroup(params),
     createOperation: async (params) =>
       withFinanceCaches(investmentDatasource.createOperation(params)),
     deleteAsset: async (id) =>
@@ -59,6 +63,12 @@ function investmentRepositoryImpl(
     deleteValuation: async (id) => investmentDatasource.deleteValuation(id),
     getAllocation: async (params) => investmentDatasource.getAllocation(params),
     getAsset: async (id) => investmentDatasource.getAsset(id),
+    getAssetAnalysis: async (assetId) =>
+      investmentDatasource.getAssetAnalysis(assetId),
+    getAssetAnalysisForm: async (assetId) =>
+      investmentDatasource.getAssetAnalysisForm(assetId),
+    getAssetAnalysisHistory: async (params) =>
+      investmentDatasource.getAssetAnalysisHistory(params),
     getAssetReviews: async (params) =>
       investmentDatasource.getAssetReviews(params),
     getAssets: async (params) => investmentDatasource.getAssets(params),
@@ -86,6 +96,10 @@ function investmentRepositoryImpl(
     getMarketIndexes: async () => investmentDatasource.getMarketIndexes(),
     getMarketIndexHistory: async (params) =>
       investmentDatasource.getMarketIndexHistory(params),
+    getMatrixGroups: async (params) =>
+      investmentDatasource.getMatrixGroups(params),
+    getMatrixTemplate: async (locale) =>
+      investmentDatasource.getMatrixTemplate(locale),
     getOperationLink: async (transactionId) =>
       investmentDatasource.getOperationLink(transactionId),
     getPriceHistory: async (params) =>
@@ -93,6 +107,8 @@ function investmentRepositoryImpl(
     getReviews: async (params) => investmentDatasource.getReviews(params),
     getReviewsSummary: async (params) =>
       investmentDatasource.getReviewsSummary(params),
+    importMatrixTemplate: async (params) =>
+      investmentDatasource.importMatrixTemplate(params),
     markReviewed: async (params) => investmentDatasource.markReviewed(params),
     postponeReview: async (params) =>
       investmentDatasource.postponeReview(params),
@@ -109,9 +125,13 @@ function investmentRepositoryImpl(
       investmentDatasource.rejectEventSuggestion(id),
     rejectIncomeSuggestion: async (id) =>
       investmentDatasource.rejectIncomeSuggestion(id),
+    reorderMatrixGroups: async (params) =>
+      investmentDatasource.reorderMatrixGroups(params),
     searchTickers: async (params) => investmentDatasource.searchTickers(params),
     setAllocationTargets: async (params) =>
       investmentDatasource.setAllocationTargets(params),
+    setAssetAnalysisGroups: async (params) =>
+      investmentDatasource.setAssetAnalysisGroups(params),
     setContributionSettings: async (params) =>
       investmentDatasource.setContributionSettings(params),
     setReviewSettings: async (params) =>
@@ -133,6 +153,8 @@ function investmentRepositoryImpl(
       withFinanceCaches(investmentDatasource.updateIncome(params)),
     updateIncomeSeries: async (params) =>
       withFinanceCaches(investmentDatasource.updateIncomeSeries(params)),
+    updateMatrixGroup: async (params) =>
+      investmentDatasource.updateMatrixGroup(params),
     updateOperation: async (params) =>
       withFinanceCaches(investmentDatasource.updateOperation(params)),
     upsertFixedIncomeAdjustment: async (params) =>

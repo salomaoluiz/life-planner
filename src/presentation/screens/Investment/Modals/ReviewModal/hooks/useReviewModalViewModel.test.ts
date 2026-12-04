@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
+import { makeForm } from "@screens/Investment/Matrix/mocks/fixtures";
 import { makeDetail } from "@screens/Investment/mocks/fixtures";
 import {
   makeReview,
@@ -20,6 +21,10 @@ jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Investment/hooks/invalidateInvestments");
 jest.mock("@application/useCases", () => ({
   useCases: {
+    getInvestmentAssetAnalysisFormUseCase: {
+      execute: jest.fn(),
+      uniqueName: "f",
+    },
     getInvestmentAssetReviewsUseCase: { execute: jest.fn(), uniqueName: "h" },
     getInvestmentAssetUseCase: { execute: jest.fn(), uniqueName: "a" },
     getInvestmentReviewsUseCase: { execute: jest.fn(), uniqueName: "r" },
@@ -31,6 +36,7 @@ jest.mock("@application/useCases", () => ({
 const asset = new UseQueryFixture<unknown>();
 const history = new UseQueryFixture<unknown>();
 const reviews = new UseQueryFixture<unknown>();
+const form = new UseQueryFixture<unknown>();
 const mark = new UseMutationFixture();
 const postpone = new UseMutationFixture();
 
@@ -44,6 +50,7 @@ beforeEach(() => {
     nextReviewOn: "2026-11-30",
   });
   reviews.reset().withData(makeReviews());
+  form.reset().withData({ groups: [], previous: null });
   mark.reset();
   postpone.reset();
   jest
@@ -52,6 +59,9 @@ beforeEach(() => {
   jest.mocked(useQuery).mockImplementation(((props: { cacheKey: string[] }) => {
     if (props.cacheKey.includes("review")) {
       return asset.build();
+    }
+    if (props.cacheKey[1] === "asset-analysis-form") {
+      return form.build();
     }
 
     return props.cacheKey[1] === "asset-reviews"
@@ -144,5 +154,77 @@ describe("useReviewModalViewModel", () => {
     expect(
       renderHook(() => useReviewModalViewModel()).result.current.isNotFound,
     ).toBe(true);
+  });
+
+  it("SHOULD pre-fill the answers AND the score from the matrix, send the answers AND suggest 0 when failed (spec 142)", () => {
+    form.reset().withData(makeForm());
+
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    expect(result.current.matrix.hasMatrix).toBe(true);
+    expect(result.current.matrix.answers).toMatchObject({
+      "question-1": "YES",
+    });
+    expect(result.current.matrix.open).toEqual(["group-1"]);
+    expect(result.current.matrix.live.score).toBe(100);
+    expect(result.current.scoreText).toBe("100");
+    expect(result.current.matrix.suggested).toBe(true);
+
+    act(() => result.current.onAnswer("question-2", "NO"));
+    expect(result.current.matrix.live.score).toBe(50);
+    expect(result.current.scoreText).toBe("50");
+
+    act(() => result.current.onAnswer("question-2", "NO"));
+    expect(result.current.matrix.answers["question-2"]).toBeNull();
+
+    act(() => result.current.onAnswer("question-1", "YES"));
+    expect(result.current.matrix.answers["question-1"]).toBeNull();
+    expect(result.current.matrix.live.score).toBeNull();
+    expect(result.current.scoreText).toBe("80");
+
+    act(() => result.current.onAnswer("question-1", "YES"));
+    act(() => result.current.onSave());
+    expect(mark.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        answers: [
+          { answer: "YES", questionId: "question-1" },
+          { answer: null, questionId: "question-2" },
+        ],
+        score: 100,
+      }),
+    );
+
+    act(() => result.current.onScoreChange("77"));
+    act(() => result.current.onSave());
+    expect(mark.value.mutate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ score: 77 }),
+    );
+  });
+
+  it("SHOULD toggle the groups AND open the groups of the asset", () => {
+    form.reset().withData(makeForm());
+
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    act(() => result.current.onToggleGroup("group-1"));
+    expect(result.current.matrix.open).toEqual([]);
+    act(() => result.current.onToggleGroup("group-1"));
+    expect(result.current.matrix.open).toEqual(["group-1"]);
+
+    act(() => result.current.onEditGroups());
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "investment_asset_groups",
+      { assetId: "asset-1" },
+    );
+  });
+
+  it("SHOULD start on the matrix step AND move to the details and back (spec 142)", () => {
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    expect(result.current.step).toBe("matrix");
+    act(() => result.current.onContinue());
+    expect(result.current.step).toBe("details");
+    act(() => result.current.onBackToMatrix());
+    expect(result.current.step).toBe("matrix");
   });
 });

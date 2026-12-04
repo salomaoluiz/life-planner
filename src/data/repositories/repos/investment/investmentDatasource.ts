@@ -71,6 +71,7 @@ import {
   GetInvestmentsHomeSummaryParams,
   InvestmentOperationLink,
   MarkInvestmentReviewedParams,
+  MatrixRepository,
   PostponeInvestmentReviewParams,
   PreviewFixedIncomeRedemptionParams,
   ReceiveInvestmentIncomeParams,
@@ -92,7 +93,7 @@ import {
   UpsertInvestmentValuationParams,
 } from "@domain/repositories/investment";
 
-export interface InvestmentDatasource {
+export interface InvestmentDatasource extends MatrixRepository {
   approveEventSuggestion(
     params: ApproveInvestmentEventSuggestionParams,
   ): Promise<InvestmentOperationResult>;

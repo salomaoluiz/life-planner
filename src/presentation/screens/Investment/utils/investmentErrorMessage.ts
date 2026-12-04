@@ -22,6 +22,7 @@ import {
   InvestmentTooManyOccurrences,
   InvestmentUseConversionRoute,
   InvestmentUseFixedIncomeActions,
+  MatrixRefused,
   QuoteRefreshTooSoon,
   QuoteSourceUnavailable,
   TickerClassMismatch,
@@ -168,6 +169,13 @@ function getInvestmentErrorMessage(
   if (error instanceof TickerClassMismatch) {
     return {
       key: `investment.ticker.classMismatch.${error.expectedClass}` as TranslationKeys,
+    };
+  }
+
+  // Spec 142: each `MATRIX_*` code has its own copy.
+  if (error instanceof MatrixRefused) {
+    return {
+      key: `investment.matrix.errors.${error.matrixCode}` as TranslationKeys,
     };
   }
 

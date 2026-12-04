@@ -84,6 +84,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   investment_asset: lazyModal(
     async () => import("@screens/Investment/Modals/AssetModal"),
   ),
+  investment_asset_groups: lazyModal(
+    async () => import("@screens/Investment/Modals/AssetGroupsModal"),
+  ),
   investment_contribution: lazyModal(
     async () => import("@screens/Investment/Modals/ContributionModal"),
   ),
@@ -117,6 +120,15 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   ),
   investment_index_history: lazyModal(
     async () => import("@screens/Investment/Modals/IndexHistoryModal"),
+  ),
+  investment_matrix_copy: lazyModal(
+    async () => import("@screens/Investment/Modals/MatrixCopyModal"),
+  ),
+  investment_matrix_group: lazyModal(
+    async () => import("@screens/Investment/Modals/MatrixGroupModal"),
+  ),
+  investment_matrix_template: lazyModal(
+    async () => import("@screens/Investment/Modals/MatrixTemplateModal"),
   ),
   investment_month_income: lazyModal(
     async () => import("@screens/Investment/Modals/MonthIncomeModal"),

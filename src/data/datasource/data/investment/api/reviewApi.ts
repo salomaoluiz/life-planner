@@ -57,7 +57,12 @@ async function getReviewsSummary(params: GetInvestmentReviewsSummaryParams) {
 }
 
 async function markReviewed(params: MarkInvestmentReviewedParams) {
-  const body = { note: params.note, score: params.score, today: params.today };
+  const body = {
+    answers: params.answers,
+    note: params.note,
+    score: params.score,
+    today: params.today,
+  };
 
   try {
     return ReviewModel.toMarkReviewed(

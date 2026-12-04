@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.8.0] - 2026-12-04
+
+### Added
+
+- Fundamental matrix section (spec 142): groups of yes/no questions per owner (weighted or eliminatory, by asset class, default per class), a suggested template and "Copy groups from…".
+- Reviews carry the matrix: Yes / No / Don't know per question, pre-filled from the previous review, a live 0-100 score (Failed when an eliminatory answer is No) that suggests the asset score (spec 142).
+- Asset detail "Analysis" block and a question by review history screen that marks the answers that changed (spec 142).
+
 ## [5.7.2] - 2026-12-03
 
 ### Fixed

@@ -17,6 +17,15 @@
   "investment.allocation.render.mount": {
     "maxCommits": 4
   },
+  "investment.asset-groups.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "investment_asset_groups"
+  },
+  "investment.asset-groups.render.mount": {
+    "maxCommits": 3
+  },
   "investment.asset.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -152,6 +161,51 @@
   "investment.list.render.mount": {
     "maxCommits": 3
   },
+  "investment.matrix-copy.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "investment_matrix_copy"
+  },
+  "investment.matrix-copy.render.mount": {
+    "maxCommits": 4
+  },
+  "investment.matrix-group.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "investment_matrix_group"
+  },
+  "investment.matrix-group.render.mount": {
+    "maxCommits": 4
+  },
+  "investment.matrix-history.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/investments/asset/[id]/matrix-history.tsx"
+  },
+  "investment.matrix-history.render.mount": {
+    "maxCommits": 4
+  },
+  "investment.matrix-template.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "investment_matrix_template"
+  },
+  "investment.matrix-template.render.mount": {
+    "maxCommits": 3
+  },
+  "investment.matrix.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/investments/matrix.tsx"
+  },
+  "investment.matrix.render.mount": {
+    "maxCommits": 4
+  },
   "investment.monthIncome.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
@@ -191,7 +245,7 @@
   "investment.review.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 3,
+    "maxRequests": 4,
     "modal": "investment_review"
   },
   "investment.review.render.mount": {

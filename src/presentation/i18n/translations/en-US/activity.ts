@@ -41,6 +41,8 @@ const activity = {
     INCOME_SERIES: "the income series",
     INSTALLMENT_PLAN: "the installment plan",
     INSTALLMENT_PREPAYMENT: "the installment prepayment",
+    INVESTMENT_ANALYSIS_GROUP: "the matrix group",
+    INVESTMENT_ASSET_ANALYSIS_GROUPS: "the matrix groups of",
     INVESTMENT_REVIEW: "the review of",
     INVESTMENT_REVIEW_SETTINGS: "the review settings",
     INVOICE_PAYMENT: "the invoice payment",

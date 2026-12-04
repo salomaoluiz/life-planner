@@ -10,6 +10,7 @@ function makeReview(
   return {
     byName: "Test User",
     id: "review-1",
+    matrix: null,
     note: "Vacancy went up.",
     reviewedOn: "2026-06-05",
     snapshot: {

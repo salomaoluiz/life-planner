@@ -1,3 +1,4 @@
+import MatrixModel from "@data/models/investment/MatrixModel";
 import { InvestmentAssetClass } from "@domain/entities/investment/enums";
 import {
   InvestmentAssetReviews,
@@ -38,6 +39,7 @@ class ReviewModel {
 
   static toMarkReviewed(data: Json): InvestmentMarkReviewedResult {
     return {
+      matrix: MatrixModel.toMatrixResult(data.matrix as Json | null),
       nextReviewOn: data.nextReviewOn as string,
       review: ReviewModel.toReview(data.review as Json),
     };
@@ -67,6 +69,7 @@ class ReviewModel {
     return {
       byName: data.byName as string,
       id: data.id as string,
+      matrix: MatrixModel.toReviewTag(data.matrix as Json | null),
       note: nullableString(data.note),
       reviewedOn: data.reviewedOn as string,
       snapshot: {

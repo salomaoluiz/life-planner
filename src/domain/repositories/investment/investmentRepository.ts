@@ -50,6 +50,17 @@ import {
   InvestmentValuationResult,
 } from "@domain/entities/investment/InvestmentEntities";
 import {
+  MatrixAnalysis,
+  MatrixAnswer,
+  MatrixClassLink,
+  MatrixForm,
+  MatrixGroup,
+  MatrixHistory,
+  MatrixKind,
+  MatrixTemplateGroup,
+  MatrixUpdateResult,
+} from "@domain/entities/investment/MatrixEntities";
+import {
   InvestmentAssetReviews,
   InvestmentMarkReviewedResult,
   InvestmentPostponeResult,
@@ -73,6 +84,15 @@ export interface ApproveInvestmentEventSuggestionParams {
 // Spec 107: the fields the owner types; nullish optional ones are sent as `null` to clear them on edit.
 export interface ApproveInvestmentIncomeSuggestionParams extends Partial<InvestmentIncomeFields> {
   id: string;
+}
+
+// Spec 142: the Fundamental matrix.
+export interface CopyMatrixGroupsParams {
+  applyDefaultsToExisting: boolean;
+  fromOwnerId: string;
+  groupIds?: string[];
+  locale: "en-US" | "pt-BR";
+  toOwnerId: string;
 }
 
 export interface CreateFixedIncomeContributionParams {
@@ -194,6 +214,16 @@ export interface CreateInvestmentOperationParams {
   unitPrice: string;
 }
 
+export interface CreateMatrixGroupParams {
+  applyDefaultToExisting: boolean;
+  classes: MatrixClassLink[];
+  kind: MatrixKind;
+  name: string;
+  ownerId: string;
+  questions: { hint?: null | string; text: string }[];
+  weight: null | number;
+}
+
 export interface DeleteInvestmentIncomeParams {
   id: string;
   scope?: InvestmentIncomeScope;
@@ -261,11 +291,9 @@ export interface GetInvestmentIncomesParams {
   to?: string;
   type?: InvestmentIncomeType;
 }
-
 export interface GetInvestmentIncomeSuggestionsParams {
   assetId?: string;
 }
-
 // Spec 113 FR 19: a period of at most 30 years, `YYYY-MM-DD`.
 export interface GetInvestmentMarketIndexHistoryParams {
   from: string;
@@ -276,10 +304,12 @@ export interface GetInvestmentPriceHistoryParams {
   id: string;
   range: InvestmentPriceRange;
 }
+
 export interface GetInvestmentReviewsParams {
   ownerId: string;
   today?: string;
 }
+
 export interface GetInvestmentReviewsSummaryParams {
   ownerId?: string;
   today?: string;
@@ -298,6 +328,25 @@ export interface GetInvestmentsHomeSummaryParams {
   ownerIds: string[];
   // The client's local calendar date, `YYYY-MM-DD`.
   today: string;
+}
+
+export interface GetMatrixGroupsParams {
+  includeArchived?: boolean;
+  ownerId: string;
+}
+
+export interface GetMatrixHistoryParams {
+  assetId: string;
+  changedOnly?: boolean;
+  cursor?: string;
+  groupId?: string;
+}
+
+export interface ImportMatrixTemplateParams {
+  applyDefaultsToExisting: boolean;
+  keys: string[];
+  locale: "en-US" | "pt-BR";
+  ownerId: string;
 }
 
 export interface InvestmentFeeParams {
@@ -328,7 +377,7 @@ export interface InvestmentOperationLink {
   operationId: string;
 }
 
-export type InvestmentRepository = {
+export type InvestmentRepository = MatrixRepository & {
   approveEventSuggestion(
     params: ApproveInvestmentEventSuggestionParams,
   ): Promise<InvestmentOperationResult>;
@@ -490,11 +539,33 @@ export type InvestmentRepository = {
 };
 
 export interface MarkInvestmentReviewedParams {
+  // Spec 142: the matrix answers (null = blank); questions that are not listed stay blank.
+  answers?: { answer: MatrixAnswer | null; questionId: string }[];
   assetId: string;
   note?: null | string;
   score?: null | number;
   today?: string;
 }
+
+export type MatrixRepository = {
+  copyMatrixGroups(params: CopyMatrixGroupsParams): Promise<MatrixGroup[]>;
+  createMatrixGroup(params: CreateMatrixGroupParams): Promise<MatrixGroup>;
+  getAssetAnalysis(assetId: string): Promise<MatrixAnalysis>;
+  getAssetAnalysisForm(assetId: string): Promise<MatrixForm>;
+  getAssetAnalysisHistory(
+    params: GetMatrixHistoryParams,
+  ): Promise<MatrixHistory>;
+  getMatrixGroups(params: GetMatrixGroupsParams): Promise<MatrixGroup[]>;
+  getMatrixTemplate(locale: "en-US" | "pt-BR"): Promise<MatrixTemplateGroup[]>;
+  importMatrixTemplate(
+    params: ImportMatrixTemplateParams,
+  ): Promise<MatrixGroup[]>;
+  reorderMatrixGroups(params: ReorderMatrixGroupsParams): Promise<void>;
+  setAssetAnalysisGroups(params: SetAssetAnalysisGroupsParams): Promise<void>;
+  updateMatrixGroup(
+    params: UpdateMatrixGroupParams,
+  ): Promise<MatrixUpdateResult>;
+};
 
 export interface PostponeInvestmentReviewParams {
   assetId: string;
@@ -521,9 +592,19 @@ export interface RefreshInvestmentQuotesParams {
   assetIds?: string[];
 }
 
+export interface ReorderMatrixGroupsParams {
+  ids: string[];
+  ownerId: string;
+}
+
 export interface SearchInvestmentTickersParams {
   market: InvestmentQuoteMarket;
   q: string;
+}
+
+export interface SetAssetAnalysisGroupsParams {
+  assetId: string;
+  groupIds: string[];
 }
 
 export interface SetInvestmentAllocationTargetsParams {
@@ -626,6 +707,17 @@ export interface UpdateInvestmentOperationParams {
   ratioFrom?: string;
   ratioTo?: string;
   unitPrice?: string;
+}
+
+export interface UpdateMatrixGroupParams {
+  applyDefaultToExisting?: boolean;
+  archived?: boolean;
+  classes?: MatrixClassLink[];
+  id: string;
+  kind?: MatrixKind;
+  name?: string;
+  questions?: { hint?: null | string; id?: string; text: string }[];
+  weight?: null | number;
 }
 
 export interface UpsertFixedIncomeAdjustmentParams {

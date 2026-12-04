@@ -20,6 +20,7 @@ export { default as InvestmentRowUseOperation } from "./InvestmentRowUseOperatio
 export { default as InvestmentTooManyOccurrences } from "./InvestmentTooManyOccurrences";
 export { default as InvestmentUseConversionRoute } from "./InvestmentUseConversionRoute";
 export { default as InvestmentUseFixedIncomeActions } from "./InvestmentUseFixedIncomeActions";
+export { default as MatrixRefused } from "./MatrixRefused";
 export { default as QuoteRefreshTooSoon } from "./QuoteRefreshTooSoon";
 export { default as QuoteSourceUnavailable } from "./QuoteSourceUnavailable";
 export { default as TickerClassMismatch } from "./TickerClassMismatch";

@@ -25,6 +25,7 @@ import {
   InvestmentTooManyOccurrences,
   InvestmentUseConversionRoute,
   InvestmentUseFixedIncomeActions,
+  MatrixRefused,
   QuoteRefreshTooSoon,
   QuoteSourceUnavailable,
   TickerClassMismatch,
@@ -59,6 +60,14 @@ function handleInvestmentApiError(
   if (error instanceof ApiBusinessError) {
     const code = error.body?.code;
 
+    // Spec 142: the matrix rules answer a `MATRIX_*` code.
+    if (
+      (error.statusCode === 409 || error.statusCode === 422) &&
+      typeof code === "string" &&
+      code.startsWith("MATRIX_")
+    ) {
+      throw new MatrixRefused(code);
+    }
     if (error.statusCode === 429 && code === "REFRESH_TOO_SOON") {
       throw new QuoteRefreshTooSoon(Number(error.body.retryAfterSeconds ?? 60));
     }
