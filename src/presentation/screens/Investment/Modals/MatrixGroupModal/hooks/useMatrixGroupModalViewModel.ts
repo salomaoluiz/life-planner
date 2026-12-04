@@ -134,6 +134,20 @@ function useMatrixGroupModalViewModel() {
         (item) => !classes.includes(item.assetClass),
       )
     : [];
+  // The assets of the removed classes that can hold the group: never more than the assets linked to it.
+  const removesFromAssets =
+    removedClasses.length > 0
+      ? Math.min(
+          source?.assetCount ?? 0,
+          (assets.data ?? []).filter(
+            (asset) =>
+              asset.ownerId === params.ownerId &&
+              removedClasses.some(
+                (item) => item.assetClass === asset.assetClass,
+              ),
+          ).length,
+        )
+      : 0;
   const filled = questions.filter((question) => question.text.trim() !== "");
   const nameInvalid = name.trim() === "" || name.length > GROUP_NAME_MAX;
   const canSave =
@@ -189,21 +203,19 @@ function useMatrixGroupModalViewModel() {
       }
     },
     onApplyExistingChange: () => setApplyExisting((current) => !current),
-    onClassesChange: (values: string[]) => {
-      const had = classes.length === MATRIX_CLASSES.length;
-      const pickedAll = values.includes(ALL_VALUE);
-
-      if (pickedAll && !had) {
-        setClasses([...MATRIX_CLASSES]);
-      } else if (!pickedAll && had && values.length === MATRIX_CLASSES.length) {
-        setClasses([]);
-      } else {
+    onClassToggle: (value: string) => {
+      if (value === ALL_VALUE) {
         setClasses(
-          values.filter(
-            (value) => value !== ALL_VALUE,
-          ) as InvestmentAssetClass[],
+          classes.length === MATRIX_CLASSES.length ? [] : [...MATRIX_CLASSES],
         );
+
+        return;
       }
+      setClasses((current) =>
+        current.includes(value as InvestmentAssetClass)
+          ? current.filter((item) => item !== value)
+          : [...current, value as InvestmentAssetClass],
+      );
     },
     onClose: closeModal,
     onDefaultChange: () => setMarkDefault((current) => !current),
@@ -266,8 +278,7 @@ function useMatrixGroupModalViewModel() {
     },
     onWeightChange: setWeight,
     questions,
-    removesFromAssets:
-      removedClasses.length > 0 ? (source?.assetCount ?? 0) : 0,
+    removesFromAssets,
     weight,
   };
 }

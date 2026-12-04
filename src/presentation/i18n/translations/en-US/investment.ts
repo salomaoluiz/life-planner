@@ -985,9 +985,11 @@ const investment = {
       none: "No group of this class yet. Create one in the Fundamental matrix section.",
       save: "Save groups",
     },
+    backToMatrix: "Back to the matrix",
     changed: "changed",
     chooseGroups: "Choose groups",
     classDefault: "Class default",
+    continue: "Continue: score and note",
     copyFrom: "Copy groups from…",
     copyModal: {
       applyExisting: "Add the default groups to the existing assets",
@@ -1036,7 +1038,7 @@ const investment = {
       questionLabel: "Question {{index}}",
       questions: "Questions · {{count}}",
       removeQuestion: "Remove",
-      removesFrom: "Removes this group from up to {{count}} assets",
+      removesFrom: "Removes this group from {{count}} assets",
       save: "Save group",
       snapshotNote:
         "Changes apply to the next reviews; saved reviews keep their snapshot.",

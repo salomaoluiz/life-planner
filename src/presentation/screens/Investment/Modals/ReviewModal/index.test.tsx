@@ -1,5 +1,6 @@
 import { fireEvent, hasText, render, screen } from "@tests";
 
+import * as theme from "@presentation/theme";
 import matrixTestIds from "@screens/Investment/Matrix/testIds";
 import { makeDetail } from "@screens/Investment/mocks/fixtures";
 import { makeReview } from "@screens/Investment/Reviews/mocks/fixtures";
@@ -42,7 +43,9 @@ function setup(overrides: Partial<ReviewModalVM> = {}) {
     nextTo: "2027-06-03",
     note: "",
     onAnswer: jest.fn(),
+    onBackToMatrix: jest.fn(),
     onClose: jest.fn(),
+    onContinue: jest.fn(),
     onEditGroups: jest.fn(),
     onNoteChange: jest.fn(),
     onPostpone: jest.fn(),
@@ -51,6 +54,7 @@ function setup(overrides: Partial<ReviewModalVM> = {}) {
     onToggleGroup: jest.fn(),
     scoreInvalid: false,
     scoreText: "80",
+    step: "matrix",
     ...overrides,
   };
 
@@ -60,6 +64,10 @@ function setup(overrides: Partial<ReviewModalVM> = {}) {
 }
 
 describe("ReviewModal", () => {
+  beforeEach(() => {
+    jest.spyOn(theme, "useBreakpoint").mockReturnValue("expanded");
+  });
+
   it("SHOULD show the snapshot, the previous note AND the range of the next review", () => {
     setup();
 
@@ -194,5 +202,51 @@ describe("ReviewModal", () => {
       screen.getByTestId(`${matrixTestIds.review.group("group-2")}-toggle`),
     );
     expect(vm.onToggleGroup).toHaveBeenCalledWith("group-2");
+  });
+
+  it("SHOULD show the matrix with a score bar AND Continue on a phone, then the details with a way back (spec 142)", () => {
+    jest.spyOn(theme, "useBreakpoint").mockReturnValue("compact");
+
+    const matrix = {
+      answers: {},
+      groups: [
+        {
+          id: "group-1",
+          kind: "WEIGHTED" as const,
+          name: "Fundamental",
+          questions: [
+            { hint: null, id: "q-1", previousAnswer: null, text: "Q one" },
+          ],
+          weight: 2,
+        },
+      ],
+      hasMatrix: true,
+      isLoading: false,
+      live: {
+        answered: 0,
+        failed: false,
+        failingQuestions: [],
+        perGroup: [],
+        score: 80,
+        total: 1,
+        wouldBe: null,
+      },
+      open: ["group-1"],
+      previous: null,
+      suggested: true,
+    };
+    const first = setup({ matrix });
+
+    expect(hasText("Q one")).toBe(true);
+    expect(screen.queryByTestId(reviewsTestIds.modal.save)).toBeNull();
+    fireEvent.press(screen.getByTestId(matrixTestIds.review.continue));
+    expect(first.vm.onContinue).toHaveBeenCalled();
+    first.unmount();
+
+    const second = setup({ matrix, step: "details" });
+
+    expect(screen.getByTestId(reviewsTestIds.modal.save)).toBeOnTheScreen();
+    fireEvent.press(screen.getByText("investment.matrix.backToMatrix"));
+    expect(second.vm.onBackToMatrix).toHaveBeenCalled();
   });
 });

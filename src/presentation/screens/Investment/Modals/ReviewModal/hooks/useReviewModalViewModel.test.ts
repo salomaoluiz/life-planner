@@ -217,4 +217,14 @@ describe("useReviewModalViewModel", () => {
       { assetId: "asset-1" },
     );
   });
+
+  it("SHOULD start on the matrix step AND move to the details and back (spec 142)", () => {
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    expect(result.current.step).toBe("matrix");
+    act(() => result.current.onContinue());
+    expect(result.current.step).toBe("details");
+    act(() => result.current.onBackToMatrix());
+    expect(result.current.step).toBe("matrix");
+  });
 });

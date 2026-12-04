@@ -24,7 +24,7 @@ function setup(overrides: Partial<MatrixGroupModalVM> = {}) {
     nameInvalid: false,
     onAddQuestion: jest.fn(),
     onApplyExistingChange: jest.fn(),
-    onClassesChange: jest.fn(),
+    onClassToggle: jest.fn(),
     onClose: jest.fn(),
     onDefaultChange: jest.fn(),
     onKindChange: jest.fn(),

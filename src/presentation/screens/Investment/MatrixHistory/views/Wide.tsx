@@ -123,7 +123,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixHistoryVM>) {
           </View>
           {row.cells.map((cell, cellIndex) => (
             <View key={cellIndex} style={styles.cell}>
-              <Highlight active={cell.changed} tone="warning">
+              <Highlight active={cell.changed} outlined tone="warning">
                 {answerBadge(cell.answer)}
               </Highlight>
             </View>
@@ -205,6 +205,7 @@ function Wide({ vm }: AdaptiveViewProps<MatrixHistoryVM>) {
             <Highlight
               active={cell.changed}
               key={row.questionId ?? row.text}
+              outlined
               tone="warning"
             >
               <View style={styles.row}>

@@ -43,3 +43,18 @@ it("SHOULD use the warning tint AND fill the row WHEN asked (spec 094.2)", () =>
     flex: 1,
   });
 });
+
+it("SHOULD outline a tinted content in the tone colour WHEN outlined", () => {
+  render(
+    <Highlight active outlined testID="box" tone="warning">
+      <></>
+    </Highlight>,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("box").props.style),
+  ).toMatchObject({
+    borderColor: lightTheme.colors.warning,
+    borderWidth: 2,
+  });
+});

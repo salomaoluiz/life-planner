@@ -67,7 +67,7 @@ describe("useMatrixGroupModalViewModel", () => {
     expect(result.current.canSave).toBe(false);
 
     act(() => result.current.onNameChange("  Brick  "));
-    act(() => result.current.onClassesChange(["BR_STOCK"]));
+    act(() => result.current.onClassToggle("BR_STOCK"));
     act(() =>
       result.current.onQuestionChange(
         result.current.questions[0]?.key as string,
@@ -97,22 +97,14 @@ describe("useMatrixGroupModalViewModel", () => {
   it("SHOULD toggle All classes, clear them AND drop the weight of an eliminatory group", () => {
     const { result } = renderHook(() => useMatrixGroupModalViewModel());
 
-    act(() => result.current.onClassesChange(["ALL"]));
+    act(() => result.current.onClassToggle("ALL"));
     expect(result.current.classes).toHaveLength(5);
     expect(result.current.allSelected).toBe(true);
 
-    act(() =>
-      result.current.onClassesChange([
-        "BR_STOCK",
-        "BR_REIT",
-        "FOREIGN_STOCK",
-        "FIXED_INCOME",
-        "PRIVATE",
-      ]),
-    );
+    act(() => result.current.onClassToggle("ALL"));
     expect(result.current.classes).toEqual([]);
 
-    act(() => result.current.onClassesChange(["BR_REIT"]));
+    act(() => result.current.onClassToggle("BR_REIT"));
     act(() => result.current.onKindChange("ELIMINATORY"));
     act(() => result.current.onNameChange("Gate"));
     act(() =>
@@ -144,8 +136,9 @@ describe("useMatrixGroupModalViewModel", () => {
       "question-2",
     ]);
 
-    act(() => result.current.onClassesChange(["BR_REIT"]));
-    expect(result.current.removesFromAssets).toBe(3);
+    act(() => result.current.onClassToggle("BR_STOCK"));
+    expect(result.current.removesFromAssets).toBe(1);
+    act(() => result.current.onClassToggle("BR_REIT"));
 
     act(() => result.current.onSave());
 

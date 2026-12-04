@@ -48,6 +48,7 @@ const matrixTestIds = {
   pickOwner: "investment.matrix.pick-owner",
   review: {
     answer: (position: string) => `investment.matrix.answer-${position}`,
+    continue: "investment.matrix.review-continue",
     group: (groupId: string) => `investment.matrix.review-group-${groupId}`,
     groupsLink: "investment.matrix.review-groups-link",
     root: "investment.matrix.review",

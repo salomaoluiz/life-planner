@@ -5,7 +5,6 @@ import {
   BottomSheet,
   Button,
   Checkbox,
-  ChipGroup,
   FormColumns,
   NumberStepper,
   SegmentedControl,
@@ -34,12 +33,15 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
   const { spacing } = useKitTheme();
   const styles = StyleSheet.create({
     body: { gap: spacing.md },
+    classes: { gap: spacing.xs },
     question: { gap: spacing.xs },
     questionActions: {
       flexDirection: "row",
       flexWrap: "wrap",
       gap: spacing.xs,
     },
+    tile: { flexBasis: "47%", flexGrow: 1 },
+    tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   });
   const classOptions = [
     { label: t("investment.matrix.allClasses"), value: ALL_VALUE },
@@ -75,14 +77,37 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
               testID={matrixTestIds.groupModal.name}
               value={vm.name}
             />
-            <ChipGroup
-              label={t("investment.matrix.group.classes")}
-              mode="multiple"
-              onChange={vm.onClassesChange}
-              options={classOptions}
-              testID={matrixTestIds.groupModal.classChip}
-              value={selected}
+            <View style={styles.classes}>
+              <Text.BodyStrong value={t("investment.matrix.group.classes")} />
+              <View style={styles.tiles}>
+                {classOptions.map((option) => (
+                  <View key={option.value} style={styles.tile}>
+                    <Checkbox
+                      checked={selected.includes(option.value)}
+                      label={option.label}
+                      onChange={() => vm.onClassToggle(option.value)}
+                      testID={`${matrixTestIds.groupModal.classChip}-${option.value}`}
+                    />
+                  </View>
+                ))}
+              </View>
+            </View>
+            <Checkbox
+              checked={vm.markDefault}
+              label={t("investment.matrix.group.default")}
+              onChange={vm.onDefaultChange}
+              testID={matrixTestIds.groupModal.default}
             />
+            {vm.markDefault && vm.existingCount > 0 ? (
+              <Checkbox
+                checked={vm.applyExisting}
+                label={t("investment.matrix.group.applyExisting", {
+                  count: vm.existingCount,
+                })}
+                onChange={vm.onApplyExistingChange}
+                testID={matrixTestIds.groupModal.applyExisting}
+              />
+            ) : null}
             <SegmentedControl
               accessibilityLabel={t("investment.matrix.group.kindLabel")}
               onChange={vm.onKindChange}
@@ -117,22 +142,6 @@ function Wide({ vm }: AdaptiveViewProps<MatrixGroupModalVM>) {
                 value={vm.weight}
               />
             )}
-            <Checkbox
-              checked={vm.markDefault}
-              label={t("investment.matrix.group.default")}
-              onChange={vm.onDefaultChange}
-              testID={matrixTestIds.groupModal.default}
-            />
-            {vm.markDefault && vm.existingCount > 0 ? (
-              <Checkbox
-                checked={vm.applyExisting}
-                label={t("investment.matrix.group.applyExisting", {
-                  count: vm.existingCount,
-                })}
-                onChange={vm.onApplyExistingChange}
-                testID={matrixTestIds.groupModal.applyExisting}
-              />
-            ) : null}
             {vm.removesFromAssets > 0 ? (
               <Text.Caption
                 tone="expense"

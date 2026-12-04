@@ -44,6 +44,7 @@ function useReviewModalViewModel() {
   const [scoreText, setScoreText] = useState<string>();
   const [answers, setAnswers] = useState<MatrixAnswers>();
   const [openGroups, setOpenGroups] = useState<string[]>();
+  const [step, setStep] = useState<"details" | "matrix">("matrix");
 
   const asset = useQuery<InvestmentAssetDetail>({
     cacheKey: [...investmentKeys.asset(params.assetId), "review"],
@@ -149,7 +150,9 @@ function useReviewModalViewModel() {
         ...previous,
         [questionId]: toggleAnswer(current[questionId] ?? null, answer),
       })),
+    onBackToMatrix: () => setStep("matrix"),
     onClose: closeModal,
+    onContinue: () => setStep("details"),
     onEditGroups: () =>
       openModal("investment_asset_groups", { assetId: params.assetId }),
     onNoteChange: setNote,
@@ -178,5 +181,6 @@ function useReviewModalViewModel() {
       ),
     scoreInvalid,
     scoreText: typedScore,
+    step,
   };
 }

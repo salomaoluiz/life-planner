@@ -986,9 +986,11 @@ const investment = {
       none: "Ainda não há grupo desta classe. Crie um na seção Matriz Fundamentalista.",
       save: "Salvar grupos",
     },
+    backToMatrix: "Voltar à matriz",
     changed: "mudou",
     chooseGroups: "Escolher grupos",
     classDefault: "Padrão da classe",
+    continue: "Continuar: nota e retrato",
     copyFrom: "Copiar grupos de…",
     copyModal: {
       applyExisting: "Adicionar os grupos padrão aos ativos existentes",
@@ -1036,7 +1038,7 @@ const investment = {
       questionLabel: "Pergunta {{index}}",
       questions: "Perguntas · {{count}}",
       removeQuestion: "Remover",
-      removesFrom: "Remove este grupo de até {{count}} ativos",
+      removesFrom: "Remove este grupo de {{count}} ativos",
       save: "Salvar grupo",
       snapshotNote:
         "Mudanças valem nas próximas revisões; as já salvas mantêm o retrato.",

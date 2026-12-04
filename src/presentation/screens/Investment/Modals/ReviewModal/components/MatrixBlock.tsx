@@ -7,6 +7,7 @@ import {
   Highlight,
   SegmentedControl,
   Text,
+  useDensity,
 } from "@components";
 import Icon from "@components/Icon";
 import Touchable from "@components/Touchable";
@@ -53,6 +54,7 @@ function GroupBadge({ group }: { group: MatrixFormGroup }) {
 function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
+  const wide = useDensity().density !== "compact";
   const { matrix } = vm;
   const styles = StyleSheet.create({
     body: { gap: spacing.md },
@@ -78,6 +80,15 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
       justifyContent: "space-between",
     },
     question: { gap: spacing.xs, padding: spacing.xs },
+    questionRow: {
+      alignItems: "center",
+      flexDirection: "row",
+      gap: spacing.md,
+      justifyContent: "space-between",
+      padding: spacing.xs,
+    },
+    questionText: { flex: 1, gap: spacing.xxs, minWidth: 0 },
+    segments: { flexShrink: 0, width: 260 },
   });
 
   function renderQuestions(group: MatrixFormGroup, groupIndex: number) {
@@ -86,33 +97,37 @@ function MatrixBlock({ vm }: { vm: ReviewModalVM }) {
       const changed = value !== question.previousAnswer;
 
       return (
-        <Highlight active={changed} key={question.id} tone="warning">
-          <View style={styles.question}>
-            <Text.Body value={question.text} />
-            {question.hint ? (
-              <Text.Caption tone="secondary" value={question.hint} />
-            ) : null}
-            <SegmentedControl
-              accessibilityLabel={question.text}
-              onChange={(next) =>
-                vm.onAnswer(question.id, next as MatrixAnswer)
-              }
-              onSelectedPress={(next) =>
-                vm.onAnswer(question.id, next as MatrixAnswer)
-              }
-              options={ANSWERS.map((answer) => ({
-                label: t(ANSWER_LABELS[answer]),
-                tone: ANSWER_TONES[answer],
-                value: answer,
-              }))}
-              testID={matrixTestIds.review.answer(
-                `${groupIndex}-${questionIndex}`,
-              )}
-              value={value ?? ""}
-            />
-            {changed && matrix.previous ? (
-              <Badge label={t("investment.matrix.changed")} tone="warning" />
-            ) : null}
+        <Highlight active={changed} key={question.id} outlined tone="warning">
+          <View style={wide ? styles.questionRow : styles.question}>
+            <View style={wide ? styles.questionText : undefined}>
+              <Text.Body value={question.text} />
+              {question.hint ? (
+                <Text.Caption tone="secondary" value={question.hint} />
+              ) : null}
+              {changed && matrix.previous ? (
+                <Badge label={t("investment.matrix.changed")} tone="warning" />
+              ) : null}
+            </View>
+            <View style={wide ? styles.segments : undefined}>
+              <SegmentedControl
+                accessibilityLabel={question.text}
+                onChange={(next) =>
+                  vm.onAnswer(question.id, next as MatrixAnswer)
+                }
+                onSelectedPress={(next) =>
+                  vm.onAnswer(question.id, next as MatrixAnswer)
+                }
+                options={ANSWERS.map((answer) => ({
+                  label: t(ANSWER_LABELS[answer]),
+                  tone: ANSWER_TONES[answer],
+                  value: answer,
+                }))}
+                testID={matrixTestIds.review.answer(
+                  `${groupIndex}-${questionIndex}`,
+                )}
+                value={value ?? ""}
+              />
+            </View>
           </View>
         </Highlight>
       );

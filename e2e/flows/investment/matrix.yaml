@@ -51,13 +51,29 @@ onFlowComplete:
     visible:
       id: "investment.matrix.new-group"
     timeout: 20000
-# A group of the private class, default of the class (API setup; the group modal is covered by Jest).
-- runFlow:
-    file: ../../subflows/setup/create-analysis-group.yaml
-    env:
-      TOKEN: ${output.TOKEN}
-      OWNER_ID: ${output.USER_ID}
-      NAME: E2E group
+# A group of my own for the private class, default of the class (through the group modal).
+- tapOn:
+    id: "investment.matrix.new-group"
+- extendedWaitUntil:
+    visible:
+      id: "investment.matrix.group-name"
+    timeout: 20000
+- tapOn:
+    id: "investment.matrix.group-name"
+- inputText: "E2E group"
+- tapOn:
+    id: "investment.matrix.group-class-PRIVATE"
+- tapOn:
+    id: "investment.matrix.group-question-0"
+- inputText: "Is the thesis still valid?"
+- tapOn:
+    id: "investment.matrix.group-default"
+- tapOn:
+    id: "investment.matrix.group-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.matrix.group-save"
+    timeout: 20000
 # A new asset of that class is linked to the default group (spec 142 FR 9).
 - runFlow:
     file: ../../subflows/setup/create-investment-asset.yaml
