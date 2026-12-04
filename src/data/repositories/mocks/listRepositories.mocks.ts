@@ -305,7 +305,11 @@ const repositoriesMocks: Repositories = {
     deleteTrip: jest.fn(),
     getGuestSuggestions: jest.fn(),
     getTrip: jest.fn(),
+    getTripExpenses: jest.fn(),
+    getTripLinkCandidates: jest.fn(),
     getTrips: jest.fn(),
+    linkTripRows: jest.fn(),
+    unlinkTripRow: jest.fn(),
     updateTrip: jest.fn(),
   },
   userRepository: {

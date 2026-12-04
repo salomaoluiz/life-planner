@@ -45,6 +45,8 @@ export interface TransactionLookups {
   tags: Record<string, { name: string }>;
   // Spec 098: only present when a row of the response belongs to a transfer (amounts in cents).
   transfers?: Record<string, Record<string, unknown>>;
+  // Spec 144: only present when a row belongs to a trip the caller reads.
+  trips?: Record<string, { color: string; icon: string; name: string }>;
 }
 
 export type TransactionType = "EXPENSE" | "INCOME";
@@ -104,6 +106,8 @@ interface ITransactionModel {
   tags?: TagRefModel[];
   transfer?: TransferRefModel;
   transferId?: string;
+  trip?: { color: string; icon: string; name: string };
+  tripId?: string;
   type: TransactionType;
   value: string;
 }
@@ -142,6 +146,8 @@ class TransactionModel implements ITransactionModel {
   tags: TagRefModel[];
   transfer?: TransferRefModel;
   transferId?: string;
+  trip?: { color: string; icon: string; name: string };
+  tripId?: string;
   type: TransactionType;
   value: string;
 
@@ -178,6 +184,8 @@ class TransactionModel implements ITransactionModel {
     this.tags = params.tags ?? [];
     this.transfer = params.transfer;
     this.transferId = params.transferId;
+    this.trip = params.trip;
+    this.tripId = params.tripId;
     this.type = params.type;
     this.value = params.value;
   }
@@ -227,6 +235,8 @@ class TransactionModel implements ITransactionModel {
       tags: tagRefsFromJSON(data.tags),
       transfer: (data.transfer as TransferRefModel | undefined) ?? undefined,
       transferId: (data.transferId as null | string) ?? undefined,
+      trip: (data.trip as TransactionModel["trip"]) ?? undefined,
+      tripId: (data.tripId as null | string) ?? undefined,
       type: data.type as TransactionType,
       value: centsToDecimalString(Number(data.value)),
     });
@@ -251,6 +261,7 @@ class TransactionModel implements ITransactionModel {
       split: toSplitRef(lookups.splits?.[item.splitId as string]),
       tags: tagIds.map((id) => ({ id, name: lookups.tags?.[id]?.name ?? "" })),
       transfer: toTransferRef(lookups.transfers?.[item.transferId as string]),
+      trip: lookups.trips?.[item.tripId as string],
     });
   }
 
@@ -296,6 +307,9 @@ class TransactionModel implements ITransactionModel {
         ? {}
         : { splitPosition: this.splitPosition }),
       ...(this.transferId ? { transferId: this.transferId } : {}),
+      // Spec 144: kept so a cached row still draws its trip chip.
+      ...(this.trip ? { trip: this.trip } : {}),
+      ...(this.tripId ? { tripId: this.tripId } : {}),
       type: this.type,
       value: signedDecimalStringToCents(this.value),
     };

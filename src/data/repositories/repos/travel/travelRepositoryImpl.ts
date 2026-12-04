@@ -11,7 +11,12 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getGuestSuggestions: async (params) =>
       datasource.getGuestSuggestions(params),
     getTrip: async (params) => datasource.getTrip(params),
+    getTripExpenses: async (params) => datasource.getTripExpenses(params),
+    getTripLinkCandidates: async (params) =>
+      datasource.getTripLinkCandidates(params),
     getTrips: async (params) => datasource.getTrips(params),
+    linkTripRows: async (params) => datasource.linkTripRows(params),
+    unlinkTripRow: async (params) => datasource.unlinkTripRow(params),
     updateTrip: async (params) => datasource.updateTrip(params),
   };
 }

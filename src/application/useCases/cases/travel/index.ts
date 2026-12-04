@@ -1,6 +1,10 @@
 export { default as createTripUseCase } from "./createTripUseCase";
 export { default as deleteTripUseCase } from "./deleteTripUseCase";
+export { default as getTripExpensesUseCase } from "./getTripExpensesUseCase";
 export { default as getTripGuestSuggestionsUseCase } from "./getTripGuestSuggestionsUseCase";
+export { default as getTripLinkCandidatesUseCase } from "./getTripLinkCandidatesUseCase";
 export { default as getTripsUseCase } from "./getTripsUseCase";
 export { default as getTripUseCase } from "./getTripUseCase";
+export { default as linkTripRowsUseCase } from "./linkTripRowsUseCase";
+export { default as unlinkTripRowUseCase } from "./unlinkTripRowUseCase";
 export { default as updateTripUseCase } from "./updateTripUseCase";

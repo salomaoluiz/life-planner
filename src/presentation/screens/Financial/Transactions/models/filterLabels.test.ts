@@ -100,3 +100,22 @@ describe("transfers chip (spec 098)", () => {
     ]);
   });
 });
+
+describe("trip chip (spec 144)", () => {
+  it("SHOULD show a removable chip with the name of the trip", () => {
+    const chips = buildActiveChips(
+      { ...EMPTY_FILTERS, tripId: "trip-1", tripName: "Portugal" },
+      { categories: new Map(), sources: new Map(), tags: new Map() },
+      "en-US",
+      ((key: string, params?: Record<string, string>) =>
+        `${key} ${params?.name ?? ""}`) as never,
+    );
+
+    expect(chips).toEqual([
+      {
+        group: "trip",
+        label: "financial.transactions.filters.chip.trip Portugal",
+      },
+    ]);
+  });
+});

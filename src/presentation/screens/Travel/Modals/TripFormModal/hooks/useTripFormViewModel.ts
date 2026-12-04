@@ -325,6 +325,12 @@ function useTripFormViewModel() {
     isSaving: save.isFetching,
     languageTag,
     memberChips,
+    // Spec 144: moving a personal trip to a family shows its linked personal expenses to the members.
+    movingWithLinks:
+      !!trip &&
+      canMove &&
+      effectiveOwnerId !== trip.owner.id &&
+      (trip.linkedCount ?? 0) > 0,
     name,
     onAddDestination,
     onAddGuest,

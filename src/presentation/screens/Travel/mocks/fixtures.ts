@@ -4,15 +4,167 @@ import {
   TripStatus,
   TripTravelerKind,
 } from "@domain/entities/travel/TripEntities";
+import {
+  TripExpense,
+  TripExpensesPage,
+  TripGroupType,
+  TripLinkCandidatesPage,
+  TripUnlinkScope,
+} from "@domain/entities/travel/TripExpenseEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
 
+import { TripExpensesVM } from "../Detail/hooks";
 import TripUIModel from "../models/TripUIModel";
 
 export const owners = [
   new OwnerDTO({ id: "u-1", name: "Ana", type: OwnerType.USER }),
   new OwnerDTO({ id: "f-1", name: "Family Neto", type: OwnerType.FAMILY }),
 ];
+
+export function candidatesPageFixture(
+  overrides: Partial<TripLinkCandidatesPage> = {},
+): TripLinkCandidatesPage {
+  return {
+    items: [
+      {
+        currency: "BRL",
+        date: "2027-01-10",
+        description: "Passagens Lisboa",
+        groupId: "p1",
+        groupType: TripGroupType.INSTALLMENT_PLAN,
+        installmentCount: 10,
+        projected: false,
+        sourceName: "Cartão Família",
+        value: 1380000,
+      },
+      {
+        currency: "EUR",
+        date: "2027-02-02",
+        description: "Trem",
+        groupId: "g2",
+        groupType: TripGroupType.SINGLE,
+        projected: false,
+        value: 5800,
+      },
+      {
+        currency: "BRL",
+        date: "2027-02-03",
+        description: "Aluguel",
+        frequency: { interval: 1, unit: "MONTH" },
+        groupId: "s3",
+        groupType: TripGroupType.RECURRENCE,
+        projected: false,
+        value: 90000,
+      },
+    ],
+    nextCursor: null,
+    ...overrides,
+  };
+}
+
+export function expenseFixture(
+  overrides: Partial<TripExpense> = {},
+): TripExpense {
+  return {
+    canOpen: true,
+    canRemove: true,
+    categoryId: "c1",
+    currency: "BRL",
+    date: "2027-03-10",
+    description: "Passagens Lisboa",
+    groupId: "r1",
+    groupType: TripGroupType.SINGLE,
+    id: "r1",
+    kind: "EXPENSE",
+    outsideTotal: false,
+    personal: false,
+    projected: false,
+    sourceName: "Cartão Família",
+    value: 138000,
+    ...overrides,
+  };
+}
+
+export function expensesPageFixture(
+  overrides: Partial<TripExpensesPage> = {},
+): TripExpensesPage {
+  return {
+    categories: [
+      {
+        color: DEFAULT_TRIP_COLOR,
+        icon: "airplane",
+        id: "c1",
+        name: "Transporte",
+      },
+    ],
+    count: 1,
+    items: [expenseFixture()],
+    nextCursor: null,
+    totals: [{ currency: "BRL", planned: 0, spent: 138000 }],
+    ...overrides,
+  };
+}
+
+// A view model of the expenses section with one row on one day; the handlers are spies.
+export function expensesVmFixture(
+  overrides: Partial<TripExpensesVM> = {},
+): TripExpensesVM {
+  const item = expenseFixture();
+
+  return {
+    canWrite: true,
+    count: 1,
+    days: [
+      {
+        date: item.date,
+        label: "10 MAR 2027",
+        rows: [
+          {
+            canOpen: true,
+            canRemove: true,
+            categoryColor: DEFAULT_TRIP_COLOR,
+            categoryIcon: "airplane",
+            currency: "BRL",
+            groupType: item.groupType,
+            id: item.id,
+            isIncome: false,
+            isTransfer: false,
+            item,
+            outsideTotal: false,
+            personal: false,
+            projected: false,
+            sourceName: item.sourceName,
+            subtitleParts: ["Transporte"],
+            title: item.description,
+            valueCents: item.value,
+          },
+        ],
+      },
+    ],
+    errorKey: undefined,
+    hasMore: false,
+    isEmpty: false,
+    isLoading: false,
+    isLoadingMore: false,
+    isRemoving: false,
+    languageTag: "en-US",
+    onAdd: jest.fn(),
+    onBring: jest.fn(),
+    onLoadMore: jest.fn(),
+    onOpenInFinance: jest.fn(),
+    onRemoveCancel: jest.fn(),
+    onRemoveConfirm: jest.fn(),
+    onRemoveRequest: jest.fn(),
+    onRetry: jest.fn(),
+    onScopeChange: jest.fn(),
+    removing: undefined,
+    scope: TripUnlinkScope.ALL,
+    totals: [{ currency: "BRL", planned: 120000, spent: 138000 }],
+    tripCurrency: undefined,
+    ...overrides,
+  } as unknown as TripExpensesVM;
+}
 
 export function modelFixture(
   overrides: Partial<Trip> = {},

@@ -24,6 +24,7 @@ import { countryName } from "@screens/Travel/models/countries";
 import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
+import ExpensesSection from "../components/ExpensesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
 import useStyles from "../styles";
@@ -325,6 +326,9 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         ) : null}
         {renderBanner()}
         {renderHeader()}
+        {model.trip.status === TripStatus.IDEA ? null : (
+          <ExpensesSection canWrite={vm.canWrite} trip={model.trip} />
+        )}
         {renderCards()}
       </>
     );
@@ -359,7 +363,16 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         closeLabel={t("common.actions.close")}
         confirmLabel={t("travel.delete.confirm")}
         loading={vm.isWorking}
-        message={t("travel.delete.body", { name: model?.name ?? "" })}
+        message={[
+          t("travel.delete.body", { name: model?.name ?? "" }),
+          vm.linkedCount > 0
+            ? t(pluralKey("travel.delete.linked", vm.linkedCount), {
+                count: vm.linkedCount,
+              })
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onCancel={vm.onConfirmClose}
         onConfirm={vm.onConfirmDelete}
         testID={travelTestIds.detail.deleteConfirm}

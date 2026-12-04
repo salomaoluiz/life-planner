@@ -77,6 +77,14 @@ function buildActiveChips(
       label: t("financial.transfers.filters.kind"),
     });
   }
+  if (filters.tripId) {
+    chips.push({
+      group: "trip",
+      label: t("financial.transactions.filters.chip.trip", {
+        name: filters.tripName ?? "",
+      }),
+    });
+  }
   if (filters.situation) {
     chips.push({
       group: "situation",

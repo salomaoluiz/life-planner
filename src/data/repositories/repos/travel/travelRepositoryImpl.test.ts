@@ -7,7 +7,11 @@ const methods = [
   "deleteTrip",
   "getGuestSuggestions",
   "getTrip",
+  "getTripExpenses",
+  "getTripLinkCandidates",
   "getTrips",
+  "linkTripRows",
+  "unlinkTripRow",
   "updateTrip",
 ] as const;
 const travelDatasource = Object.fromEntries(

@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "@presentation/i18n";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
 import PendingChip from "@screens/Financial/Transactions/components/PendingChip";
+import TripChip from "@screens/Financial/Transactions/components/TripChip";
 import TransactionUIModel from "@screens/Financial/Transactions/models/TransactionUIModel";
 import transactionsTestIds from "@screens/Financial/Transactions/testIds";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
@@ -194,11 +195,20 @@ function TransactionRow(props: Props) {
         />
       }
       meta={
-        item.pendingState && Platform.OS !== "web" ? (
-          <PendingChip state={item.pendingState} />
-        ) : (
-          flags
-        )
+        <>
+          {item.pendingState && Platform.OS !== "web" ? (
+            <PendingChip state={item.pendingState} />
+          ) : (
+            flags
+          )}
+          {item.dto.trip && item.dto.tripId ? (
+            <TripChip
+              icon={item.dto.trip.icon}
+              id={item.dto.tripId}
+              name={item.dto.trip.name}
+            />
+          ) : null}
+        </>
       }
       onPress={() => {
         // Spec 061 FR 8: a row with a running request cannot be opened.

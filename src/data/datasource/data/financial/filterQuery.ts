@@ -46,6 +46,9 @@ function appendFilterParams(
   if (allowed.has("q") && filter.q?.trim()) {
     query.append("q", filter.q.trim());
   }
+  if (allowed.has("tripId") && filter.tripId) {
+    query.append("tripId", filter.tripId);
+  }
 }
 
 export default appendFilterParams;

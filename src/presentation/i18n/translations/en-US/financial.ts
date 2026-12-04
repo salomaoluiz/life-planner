@@ -1305,6 +1305,7 @@ const financial = {
         period: "Period: {{range}}",
         sources: "Accounts and cards: {{names}}",
         tags: "Tag: {{names}}",
+        trip: "Trip: {{name}}",
       },
       clearAll: "Clear all",
       close: "Close filters",
@@ -1358,6 +1359,12 @@ const financial = {
         title: "Tags",
       },
       title: "Filters",
+      trip: {
+        all: "All transactions",
+        empty: "You have no trips yet.",
+        help: "Shows only the transactions linked to the trip.",
+        title: "Trip",
+      },
     },
     form: {
       account: "Account",
@@ -1442,6 +1449,7 @@ const financial = {
       tagsPlaceholder: "Add tag",
       tagsTooLong: "A tag can have up to 30 characters",
       totalValue: "Total value",
+      tripLocked: "Trip: {{name}}",
     },
     hasNote: "Has a note",
     invoicePayment: "Invoice payment",
@@ -1479,6 +1487,7 @@ const financial = {
     totals: {
       updating: "Updating",
     },
+    tripChip: "Open trip {{name}}",
     typeFilter: {
       label: "Transaction type",
     },

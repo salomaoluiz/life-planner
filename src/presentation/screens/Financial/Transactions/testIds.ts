@@ -191,6 +191,9 @@ const transactionsTestIds = {
   summaryToPay: "financial.transactions.summary.toPay",
   summaryToReceive: "financial.transactions.summary.toReceive",
   totalsUpdating: "financial.transactions.totalsUpdating",
+  tripChip: "finance.transactions.tripChip",
+  tripFilter: "finance.filters.trip",
+  tripLocked: "finance.form.tripLocked",
   typeFilter: "financial.transactions.type-filter",
 } as const;
 

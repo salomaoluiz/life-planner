@@ -42,6 +42,7 @@ async function createTransfer(params: Params): Response {
       frequency: params.recurrence.frequency,
     },
     toAccountId: params.toAccountId,
+    tripId: params.tripId,
   };
 
   try {

@@ -1,5 +1,6 @@
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
+import { travelKeys } from "@application/queryKeys/travelKeys";
 import { SUPPORTED_CURRENCIES } from "@domain/entities/financial/Currency";
 import {
   invalidateFetcherData,
@@ -36,6 +37,8 @@ async function invalidateAfterWrite(
     financeKeys.creditCards.all(),
     financeKeys.creditCardsOverview.all(),
     financeKeys.upcoming.all(),
+    // Spec 144: the rows of a trip are finance rows.
+    travelKeys.allExpenses(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

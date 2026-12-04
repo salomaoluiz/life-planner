@@ -45,6 +45,8 @@ interface CreateSplitDatasourceParams {
   parts: SplitPartParams[];
   // The receipt total typed by the user (decimal text); the net of the parts must equal it.
   total?: string;
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
 }
 
 interface UpdateSplitDatasourceParams {

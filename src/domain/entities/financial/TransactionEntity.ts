@@ -22,6 +22,13 @@ export interface EarlyPaymentRefEntity {
   invoiceMonth: string;
 }
 
+// Spec 144: what the chip of a row that belongs to a trip shows.
+export interface TripRefEntity {
+  color: string;
+  icon: string;
+  name: string;
+}
+
 // Key of the system category that marks a balance adjustment (spec 028).
 export const BALANCE_ADJUSTMENT = "BALANCE_ADJUSTMENT";
 
@@ -64,6 +71,9 @@ interface ITransactionEntity {
   // Spec 098: the row belongs to a transfer; `transfer` is its lookup (absent when the API did not send it).
   transfer?: TransferRefEntity;
   transferId?: string;
+  // Spec 144: the trip of the row and the chip data of `lookups.trips`.
+  trip?: TripRefEntity;
+  tripId?: string;
   type: TransactionType;
   value: string;
 }
@@ -103,6 +113,8 @@ class TransactionEntity {
   tags: TagRefEntity[];
   transfer?: TransferRefEntity;
   transferId?: string;
+  trip?: TripRefEntity;
+  tripId?: string;
   type: TransactionType;
   value: string;
 
@@ -139,6 +151,8 @@ class TransactionEntity {
     this.tags = params.tags ?? [];
     this.transfer = params.transfer;
     this.transferId = params.transferId;
+    this.trip = params.trip;
+    this.tripId = params.tripId;
     this.type = params.type;
     this.value = params.value;
   }

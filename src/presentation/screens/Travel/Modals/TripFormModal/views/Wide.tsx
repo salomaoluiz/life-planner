@@ -87,6 +87,12 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         {vm.isEditing ? (
           <Text.Caption tone="secondary" value={t("travel.form.moveHelp")} />
         ) : null}
+        {vm.movingWithLinks ? (
+          <Text.Caption
+            tone="secondary"
+            value={t("travel.move.personalVisible")}
+          />
+        ) : null}
       </View>
     );
   }

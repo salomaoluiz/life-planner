@@ -53,6 +53,7 @@ const options = {
       ownerId: "user-id",
     }),
   ],
+  trips: [{ id: "trip-1", name: "Portugal" }],
 };
 
 const params: FiltersModalParams = {
@@ -76,4 +77,13 @@ function setup(
 
 beforeEach(() => jest.clearAllMocks());
 
-export { fireEvent, params, screen, setup };
+export {
+  FiltersModal,
+  fireEvent,
+  options,
+  params,
+  render,
+  screen,
+  setup,
+  useFilterOptions,
+};

@@ -71,6 +71,7 @@ const defaultViewModel: ReturnType<typeof useTransferFormViewModel> = {
   scope: "ONLY_THIS",
   state: { ...createInitialState(new Date(2026, 10, 4)), toAccountId: "a2" },
   toAccountId: "a2",
+  tripName: undefined,
   typedAmountInText: "0.00",
 };
 

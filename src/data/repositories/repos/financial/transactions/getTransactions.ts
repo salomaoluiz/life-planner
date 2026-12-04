@@ -71,6 +71,8 @@ function toTransactionEntity(transaction: TransactionModel) {
     tags: transaction.tags,
     transfer: transaction.transfer,
     transferId: transaction.transferId,
+    trip: transaction.trip,
+    tripId: transaction.tripId,
     type: TransactionType[transaction.type],
     value: transaction.value,
   });

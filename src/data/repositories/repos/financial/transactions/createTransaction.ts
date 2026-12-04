@@ -28,6 +28,7 @@ async function createTransaction(params: Params, datasources: Datasources) {
       paid: params.paid,
       projected: params.projected,
       tags: params.tags,
+      tripId: params.tripId,
       type: params.type,
       value: params.value,
     });
@@ -71,6 +72,8 @@ async function createTransaction(params: Params, datasources: Datasources) {
     tags: transaction.tags,
     transfer: transaction.transfer,
     transferId: transaction.transferId,
+    trip: transaction.trip,
+    tripId: transaction.tripId,
     type: TransactionType[transaction.type],
     value: transaction.value,
   });

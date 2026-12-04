@@ -22,6 +22,8 @@ export interface TransactionQueryFilter {
   q?: string;
   tagIds?: string[];
   to?: string;
+  // Spec 144: only the rows linked to this trip (transactions, invoices, projections and the export).
+  tripId?: string;
 }
 
 // Spec 077: narrows a period read. `creditCardId`: only that card's purchases (one source, one request).

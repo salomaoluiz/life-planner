@@ -16,6 +16,7 @@ async function createSplit(params: Params): Response {
   const body = {
     ...toBody(params),
     fromTransactionId: params.fromTransactionId,
+    tripId: params.tripId,
   };
 
   try {

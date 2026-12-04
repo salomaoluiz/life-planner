@@ -26,6 +26,8 @@ export interface CreateTransactionUseCaseParams {
   // Spec 096: a card expense not charged yet.
   projected?: boolean;
   tags?: string[];
+  // Spec 144: link the new row to a trip.
+  tripId?: string;
   type: string;
   value: string;
 }
@@ -65,6 +67,7 @@ function createTransactionUseCase(
             paid: params.paid,
             projected: params.projected,
             tags: params.tags,
+            tripId: params.tripId,
             type,
             value: params.value,
           });

@@ -7,6 +7,7 @@ import { SplitRefEntity } from "@domain/entities/financial/SplitEntity";
 import { TagRefEntity } from "@domain/entities/financial/TagEntity";
 import TransactionEntity, {
   EarlyPaymentRefEntity,
+  TripRefEntity,
 } from "@domain/entities/financial/TransactionEntity";
 import { TransferRefEntity } from "@domain/entities/financial/TransferEntity";
 
@@ -51,6 +52,8 @@ export interface ITransactionDTO {
   // Spec 098: the name of the other account of a transfer row (the one it was sent to / came from).
   transferCounterpartName?: string;
   transferId?: string;
+  trip?: TripRefEntity;
+  tripId?: string;
   type: string;
   value: string;
 }
@@ -94,6 +97,8 @@ class TransactionDTO {
   transfer?: TransferRefEntity;
   transferCounterpartName?: string;
   transferId?: string;
+  trip?: TripRefEntity;
+  tripId?: string;
   type: string;
   value: string;
 
@@ -135,6 +140,8 @@ class TransactionDTO {
     this.transfer = params.transfer;
     this.transferCounterpartName = params.transferCounterpartName;
     this.transferId = params.transferId;
+    this.trip = params.trip;
+    this.tripId = params.tripId;
     this.type = params.type;
     this.value = params.value;
   }
@@ -181,6 +188,8 @@ class TransactionDTO {
       transfer: entity.transfer,
       transferCounterpartName: transferCounterpartName(entity, accounts),
       transferId: entity.transferId,
+      trip: entity.trip,
+      tripId: entity.tripId,
       type: entity.type,
       value: entity.value,
     });

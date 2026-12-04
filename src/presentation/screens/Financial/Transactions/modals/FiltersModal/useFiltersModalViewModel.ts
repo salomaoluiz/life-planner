@@ -54,6 +54,8 @@ function clearedDraft() {
     situation: undefined,
     tagIds: [],
     transfersOnly: undefined,
+    tripId: undefined,
+    tripName: undefined,
   };
 }
 
@@ -318,12 +320,22 @@ function useFiltersModalViewModel(params: FiltersModalParams) {
         ...draft,
         transfersOnly: draft.transfersOnly ? undefined : true,
       }),
+    onTripChange: (id: string) => {
+      const chosen = options.trips?.find((trip) => trip.id === id);
+
+      setDraft({
+        ...draft,
+        tripId: chosen?.id,
+        tripName: chosen?.name,
+      });
+    },
     periodError,
     periodMode,
     sourceGroups,
     step,
     tagNames,
     tagSuggestions,
+    trips: options.trips ?? [],
     wide,
   };
 }

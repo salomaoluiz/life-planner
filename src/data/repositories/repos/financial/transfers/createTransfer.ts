@@ -21,6 +21,7 @@ async function createTransfer(params: Params, datasources: Datasources) {
     paid: params.paid,
     recurrence: params.recurrence,
     toAccountId: params.toAccountId,
+    tripId: params.tripId,
   });
 
   invalidateTransferCaches();

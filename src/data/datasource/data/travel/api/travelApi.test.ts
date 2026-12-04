@@ -1,0 +1,112 @@
+import { ApiBusinessError, TripRefused } from "@domain/entities/errors";
+import { api } from "@infrastructure/api";
+
+import { travelApi } from "./travelApi";
+
+jest.mock("@infrastructure/api", () => ({
+  api: { delete: jest.fn(), get: jest.fn(), patch: jest.fn(), post: jest.fn() },
+}));
+
+beforeEach(() => jest.clearAllMocks());
+
+describe("spec 144 routes", () => {
+  it("SHOULD read the expenses with the cursor and the day", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      count: 1,
+      items: [],
+      lookups: { categories: [] },
+      nextCursor: null,
+      totals: [],
+    });
+
+    const page = await travelApi.getTripExpenses({
+      cursor: "c",
+      id: "t1",
+      today: "2027-03-05",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/expenses?cursor=c&today=2027-03-05",
+    );
+    expect(page.count).toBe(1);
+  });
+
+  it("SHOULD read the candidates with the filters", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [], nextCursor: null });
+
+    await travelApi.getTripLinkCandidates({
+      from: "2027-01-01",
+      id: "t1",
+      q: "flights",
+      source: "FAMILY",
+      to: "2027-03-01",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/link-candidates?from=2027-01-01&q=flights&source=FAMILY&to=2027-03-01",
+    );
+  });
+
+  it("SHOULD link the groups AND answer how many rows came", async () => {
+    jest.mocked(api.post).mockResolvedValue({ linked: 11 });
+    const items = [{ groupId: "p1", groupType: "INSTALLMENT_PLAN" as never }];
+
+    await expect(travelApi.linkTripRows({ id: "t1", items })).resolves.toBe(11);
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/trips/t1/links", {
+      items,
+    });
+  });
+
+  it("SHOULD turn a refused or conflicting link into a trip refusal", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 422, {}, { code: "TRIP_LINK_NOT_ALLOWED" }),
+      )
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 409, {}, { code: "TRIP_LINK_CONFLICT" }),
+      );
+
+    await expect(
+      travelApi.linkTripRows({ id: "t1", items: [] }),
+    ).rejects.toBeInstanceOf(TripRefused);
+    await expect(
+      travelApi.linkTripRows({ id: "t1", items: [] }),
+    ).rejects.toMatchObject({
+      tripCode: "TRIP_LINK_CONFLICT",
+    });
+  });
+
+  it("SHOULD unlink a row with its scope, or without", async () => {
+    await travelApi.unlinkTripRow({
+      id: "t1",
+      rowId: "r1",
+      scope: "ONLY_THIS" as never,
+    });
+    await travelApi.unlinkTripRow({ id: "t1", rowId: "r2" });
+
+    expect(api.delete).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/links/r1?scope=ONLY_THIS",
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/links/r2",
+    );
+  });
+
+  it("SHOULD report the failure of the reads and of the unlink", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      travelApi.getTripExpenses({ id: "t1", today: "x" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.getTripLinkCandidates({ id: "t1" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.unlinkTripRow({ id: "t1", rowId: "r1" }),
+    ).rejects.toThrow();
+  });
+});

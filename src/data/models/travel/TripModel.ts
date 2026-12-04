@@ -54,6 +54,8 @@ class TripModel {
       endDate: data.endDate as string,
       icon: data.icon as string,
       id: data.id as string,
+      linkedCount:
+        typeof data.linkedCount === "number" ? data.linkedCount : undefined,
       name: data.name as string,
       owner: { id: owner.id, type: owner.type as OwnerType },
       readOnly: data.readOnly === true,

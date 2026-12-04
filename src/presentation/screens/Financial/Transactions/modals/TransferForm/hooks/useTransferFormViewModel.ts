@@ -74,7 +74,13 @@ function buildAccountOptions(
 
 function useTransferFormViewModel() {
   const { closeModal } = useModalNavigation();
-  const params = useLocalSearchParams<{ transferId?: string }>();
+  const params = useLocalSearchParams<{
+    transferId?: string;
+    // Spec 144: opened from a trip (locked in the form); the new transfer belongs to it.
+    tripId?: string;
+    tripName?: string;
+  }>();
+  const tripId = params.tripId;
   const transferId = params.transferId;
   const isEditing = !!transferId;
 
@@ -212,9 +218,10 @@ function useTransferFormViewModel() {
           ...toUpdateParams(state, baseline, ctx),
         });
       } else {
-        await useCases.createFinancialTransferUseCase.execute(
-          toCreateParams(state, ctx),
-        );
+        await useCases.createFinancialTransferUseCase.execute({
+          ...toCreateParams(state, ctx),
+          tripId,
+        });
       }
       await finish(next);
     } catch (error) {
@@ -329,6 +336,7 @@ function useTransferFormViewModel() {
     scope,
     state,
     toAccountId: state?.toAccountId,
+    tripName: tripId ? params.tripName : undefined,
     typedAmountInText: centsToDecimalString(amountInCents),
   };
 }

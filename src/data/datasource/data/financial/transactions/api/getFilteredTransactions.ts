@@ -32,6 +32,7 @@ async function getFilteredTransactions(params: Params): Response {
     "paid",
     "q",
     "tagIds",
+    "tripId",
   ]);
   // The API needs a period: without a chosen one the search covers the last 2 years (spec 078).
   if (!query.has("from")) {

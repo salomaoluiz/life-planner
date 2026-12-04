@@ -22,6 +22,8 @@ export interface CreateRecurrenceDatasourceParams {
   paid?: boolean;
   projected?: boolean;
   tags?: string[];
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
   type: TransactionType;
   value: string;
 }

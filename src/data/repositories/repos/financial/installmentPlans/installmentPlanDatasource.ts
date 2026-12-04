@@ -31,6 +31,8 @@ interface CreateInstallmentPlanDatasourceParams {
   owner: OwnerType;
   ownerId: string;
   tags?: string[];
+  // Spec 144: link the new row (or group) to a trip.
+  tripId?: string;
   value: string;
 }
 
