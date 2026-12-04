@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com).
 - Matrix group modal: wider, the questions read on one line, and move up/down/remove are icon-only buttons beside each question (spec 142).
 - Fundamental matrix screen: removed the floating add button; "New group" stays in the header (spec 142).
 - Matrix group cards: one per row, split in two (details and icon-only actions on the left, at least five questions on the right) (spec 142).
+- Trip form: the country of the last destination is kept as the default of the next one, and can still be changed (spec 143).
 
 ## [5.9.0] - 2026-12-04
 

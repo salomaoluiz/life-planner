@@ -165,6 +165,31 @@ describe("creating a trip", () => {
     expect(result.current.currency).toBeNull();
   });
 
+  it("SHOULD keep the country of the last destination as the default of the next one, AND let it change", () => {
+    const { result } = setup();
+
+    act(() => result.current.onToggleAdding());
+    act(() =>
+      result.current.onDraftChange({ countryCode: "PT", name: "Lisbon" }),
+    );
+    act(() => result.current.onAddDestination());
+
+    expect(result.current.draft).toEqual({ countryCode: "PT", name: "" });
+
+    act(() => result.current.onToggleAdding());
+    act(() => result.current.onDraftChange({ name: "Porto" }));
+    act(() => result.current.onAddDestination());
+
+    expect(result.current.destinations.map((item) => item.countryCode)).toEqual(
+      ["PT", "PT"],
+    );
+
+    act(() => result.current.onToggleAdding());
+    act(() => result.current.onDraftChange({ countryCode: "US" }));
+
+    expect(result.current.draft.countryCode).toBe("US");
+  });
+
   it("SHOULD suggest nothing for a country without a supported currency", () => {
     const { result } = setup();
 

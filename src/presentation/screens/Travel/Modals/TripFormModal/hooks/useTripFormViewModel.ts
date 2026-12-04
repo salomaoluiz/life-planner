@@ -251,7 +251,8 @@ function useTripFormViewModel() {
       setSuggestedBy(draft.countryCode);
     }
 
-    setDraft({ countryCode: "", name: "" });
+    // The country stays as the default of the next place (a tour in one country is the common case); it can be changed.
+    setDraft({ countryCode: draft.countryCode, name: "" });
     setAdding(false);
   }
 
