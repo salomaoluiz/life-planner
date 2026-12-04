@@ -1,4 +1,4 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, StyleProp, ViewStyle } from "react-native";
 
 import Icon from "@components/Icon";
 import Text from "@components/Text";
@@ -18,8 +18,12 @@ export interface ButtonProps {
   inline?: boolean;
   label: string;
   loading?: boolean;
+  /** Truncates the label to this many lines (RN ellipsizes at the tail); the accessibility label stays complete */
+  numberOfLines?: number;
   onPress: () => void;
   size?: "lg" | "md";
+  /** Style of the container, for layout only (for example `flex: 1` in a row) */
+  style?: StyleProp<ViewStyle>;
   testID?: string;
   /** Ghost only ("Delete ..." in edit forms); ignored by the other variants */
   tone?: "expense";
@@ -72,12 +76,13 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
           : undefined
       }
       onPress={props.onPress}
-      style={styles.root}
+      style={props.style ? [styles.root, props.style] : styles.root}
       testID={testID}
     >
       {leading}
       <Text.BodyStrong
         color={labelColor}
+        numberOfLines={props.numberOfLines}
         testID={testID && `${testID}-label`}
         value={props.label}
       />

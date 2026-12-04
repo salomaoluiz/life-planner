@@ -155,3 +155,14 @@ it("SHOULD align an inline Ghost to the start of a column parent", () => {
   setup({ inline: true, variant: "Ghost" });
   expect(rootStyle().alignSelf).toBe("flex-start");
 });
+
+it("SHOULD forward numberOfLines to the label and merge the container style", () => {
+  setup({ numberOfLines: 1, style: { flex: 1 } });
+  expect(label().props.numberOfLines).toBe(1);
+  expect(rootStyle().flex).toBe(1);
+});
+
+it("SHOULD NOT limit the label lines by default", () => {
+  setup();
+  expect(label().props.numberOfLines).toBeUndefined();
+});

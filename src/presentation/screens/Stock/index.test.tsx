@@ -347,3 +347,69 @@ describe("location route (spec 117 FR 20)", () => {
     expect(screen.getByTestId("stock.location.archived-banner")).toBeTruthy();
   });
 });
+
+describe("compact layout (fix-9)", () => {
+  it("SHOULD show scan, more actions and add in the header, hiding group and catalog", () => {
+    setup({}, "compact");
+
+    expect(screen.getByTestId(stockTestIds.scanButton)).toBeOnTheScreen();
+    expect(screen.getByTestId(stockTestIds.moreActions)).toBeOnTheScreen();
+    expect(screen.getByTestId(stockTestIds.addButton)).toBeOnTheScreen();
+    expect(screen.queryByTestId(stockTestIds.groupButton)).toBeNull();
+    expect(screen.queryByTestId(stockTestIds.catalogButton)).toBeNull();
+  });
+
+  it("SHOULD open the more sheet from the header button", () => {
+    const vm = setup({}, "compact");
+
+    fireEvent.press(screen.getByTestId(stockTestIds.moreActions));
+
+    expect(vm.onOpenMore).toHaveBeenCalled();
+  });
+
+  it("SHOULD list group and catalog in the open sheet and call their actions", () => {
+    const vm = setup({ isMoreOpen: true }, "compact");
+
+    fireEvent.press(screen.getByTestId(stockTestIds.groupButton));
+    fireEvent.press(screen.getByTestId(stockTestIds.catalogButton));
+
+    expect(vm.onGroupPress).toHaveBeenCalled();
+    expect(vm.onCatalogPress).toHaveBeenCalled();
+  });
+
+  it("SHOULD NOT offer group in the sheet nor sort WHEN the stock is empty", () => {
+    setup({ isEmpty: true, isMoreOpen: true, rows: [] }, "compact");
+
+    expect(screen.queryByTestId(stockTestIds.groupButton)).toBeNull();
+    expect(screen.getByTestId(stockTestIds.catalogButton)).toBeOnTheScreen();
+    expect(screen.queryByTestId(stockTestIds.sortButton)).toBeNull();
+  });
+
+  it("SHOULD hide the add button WHEN read only", () => {
+    setup({ readOnly: true }, "compact");
+
+    expect(screen.queryByTestId(stockTestIds.addButton)).toBeNull();
+    expect(screen.getByTestId(stockTestIds.moreActions)).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the five actions in the header on wide screens", () => {
+    setup();
+
+    expect(screen.getByTestId(stockTestIds.groupButton)).toBeOnTheScreen();
+    expect(screen.getByTestId(stockTestIds.catalogButton)).toBeOnTheScreen();
+    expect(screen.queryByTestId(stockTestIds.moreActions)).toBeNull();
+  });
+
+  it("SHOULD truncate the category and location buttons to one line", () => {
+    setup({}, "compact");
+
+    expect(
+      screen.getByTestId(`${stockTestIds.categoryFilter}-label`).props
+        .numberOfLines,
+    ).toBe(1);
+    expect(
+      screen.getByTestId(`${stockTestIds.locationFilter}-label`).props
+        .numberOfLines,
+    ).toBe(1);
+  });
+});

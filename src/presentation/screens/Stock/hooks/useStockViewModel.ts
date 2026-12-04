@@ -168,6 +168,7 @@ function useStockViewModel() {
   );
   const [sort, setSort] = useState<StockSort>("EXPIRATION");
   const [isSortOpen, setIsSortOpen] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [categoryIds, setCategoryIds] = useState<string[]>(
     params.categoryId ? [params.categoryId] : [],
@@ -281,6 +282,7 @@ function useStockViewModel() {
 
   // Spec 133 FR 31: the "Agrupar itens" assistant, over the owner of the filter (else the first owner).
   function onGroupPress() {
+    setIsMoreOpen(false);
     const isOwnerFilter = !(Object.values(StockFilters) as string[]).includes(
       activeFilter,
     );
@@ -321,6 +323,7 @@ function useStockViewModel() {
     isCatalogLoading: catalog.isFetching && !catalog.data,
     isEmpty: !!list && list.items.length === 0,
     isLoading: isFetching && !data,
+    isMoreOpen,
     isRefreshing: isFetching && !!data,
     isSortOpen,
     locationIds,
@@ -336,11 +339,15 @@ function useStockViewModel() {
       : undefined,
     onAddPress,
     onBackToStock: () => router.replace("/stock" as never),
-    onCatalogPress: () => router.push("/stock/catalog" as never),
+    onCatalogPress: () => {
+      setIsMoreOpen(false);
+      router.push("/stock/catalog" as never);
+    },
     onCategoriesChange: setCategoryIds,
     onClearFilters,
     onCloseDetails: () => setSelectedId(undefined),
     onCloseFilterSheet: () => setOpenFilter(undefined),
+    onCloseMore: () => setIsMoreOpen(false),
     onCloseSort: () => setIsSortOpen(false),
     onFilterChange: setFilter,
     onGroupPress,
@@ -349,6 +356,7 @@ function useStockViewModel() {
     onLocationsChange: setLocationIds,
     onOpenCategorySheet: () => setOpenFilter("category"),
     onOpenLocationSheet: () => setOpenFilter("location"),
+    onOpenMore: () => setIsMoreOpen(true),
     onOpenSort: () => setIsSortOpen(true),
     onRefresh: async () => refetch(),
     onRetry: async () => refetch(),

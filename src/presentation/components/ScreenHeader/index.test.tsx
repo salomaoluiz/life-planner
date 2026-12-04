@@ -47,3 +47,23 @@ it("SHOULD NOT render a title button WITHOUT onTitlePress", () => {
   setup();
   expect(screen.queryByTestId("header-title-button")).toBeNull();
 });
+
+it("SHOULD wrap the actions under the title instead of squeezing it", () => {
+  setupFull();
+
+  const rootNode = screen.getByTestId("header");
+  const root = StyleSheet.flatten(rootNode.props.style);
+  const [textNode, actionsNode] = rootNode.children as unknown as Array<{
+    props: { style: never };
+  }>;
+  const textArea = StyleSheet.flatten(textNode.props.style);
+  const actions = StyleSheet.flatten(actionsNode.props.style);
+
+  expect(root.flexWrap).toBe("wrap");
+  expect(textArea).toEqual(
+    expect.objectContaining({ flexBasis: 160, minWidth: 0 }),
+  );
+  expect(actions).toEqual(
+    expect.objectContaining({ flexWrap: "wrap", marginLeft: "auto" }),
+  );
+});
