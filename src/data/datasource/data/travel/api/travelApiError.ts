@@ -3,8 +3,12 @@ import { ApiBusinessError, TripRefused } from "@domain/entities/errors";
 import handleFinancialApiError from "../../financial/financialApiError";
 
 const CODES = new Set([
+  // Spec 146: the budget rules.
+  "BUDGET_EMPTY",
+  "CATEGORY_NOT_ALLOWED",
   "COUNTRY_INVALID",
   "CURRENCY_NOT_SUPPORTED",
+  "DUPLICATE_CATEGORY",
   // Spec 145: the local-currency entry, the confirm and the rate of the day.
   "FX_RATE_UNAVAILABLE",
   "ICON_NOT_FOUND",

@@ -1,0 +1,118 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-budget
+tags:
+  - travel
+  - financial
+  - spec-146
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 146: a trip with a budget of one line (R$ 500) and an expense of R$ 420 shows the line at 84% (a warning, in text),
+# tapping the line filters the expenses by it, "Edit budget" removes the budget and the section goes back to its empty
+# card; a trip without budget shows that card from the start.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Budget Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Bare Trip
+- evalScript: ${output.BARE_TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Budget Dinner
+      VALUE_CENTS: "42000"
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.BARE_TRIP}"
+    timeout: 20000
+# The trip without a budget offers to create one.
+- tapOn:
+    id: "travel.list.trip-${output.BARE_TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.budget.empty.create"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.back"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+# The line shows its state as text: R$ 420 of R$ 500 is 84% used.
+- extendedWaitUntil:
+    visible:
+      id: "travel.budget.line.0"
+    timeout: 20000
+- assertVisible: "84% used"
+# Tapping the line filters the expenses and shows the removable chip.
+- tapOn:
+    id: "travel.budget.line.0"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.filterChip"
+    timeout: 20000
+- assertVisible:
+    id: "travel.expenses.title"
+- tapOn:
+    id: "travel.expenses.filterChip-remove"
+- assertNotVisible:
+    id: "travel.expenses.filterChip"
+# Remove the budget: the empty card comes back.
+- tapOn:
+    id: "travel.budget.edit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.budget.form.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.budget.form.remove"
+- tapOn:
+    id: "travel.budget.form.remove-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.budget.empty.create"
+    timeout: 20000

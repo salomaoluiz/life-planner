@@ -9,6 +9,8 @@ export interface LimitBarProps {
   /** 0..100, clamped; drawn after the consumed share */
   projectedPct: number;
   testID?: string;
+  /** Spec 146: the solid part follows the state of a budget line (default `accent`) */
+  tone?: "accent" | "error" | "warning";
 }
 
 const HEIGHT = 12;
@@ -23,9 +25,14 @@ function LimitBar(props: LimitBarProps) {
   const { colors, radius } = useKitTheme();
   const consumed = clamp(props.consumedPct);
   const projected = Math.min(clamp(props.projectedPct), 100 - consumed);
+  const solid = {
+    accent: colors.accent,
+    error: colors.expense,
+    warning: colors.warning,
+  }[props.tone ?? "accent"];
   const styles = StyleSheet.create({
     consumed: {
-      backgroundColor: colors.accent,
+      backgroundColor: solid,
       height: HEIGHT,
       width: `${consumed}%`,
     },

@@ -5,8 +5,19 @@ const ROOT = "travel";
 
 export const travelKeys = {
   all: (): Key => [ROOT],
+  // Every budget: a finance write moves the spent amounts.
+  allBudgets: (): Key => [ROOT, "budget"],
   // Every expenses list: a finance write can move the rows linked to a trip.
   allExpenses: (): Key => [ROOT, "expenses"],
+  // Spec 146: the budget of a trip, its suggestions and the move preview.
+  budget: (id: string): Key => [ROOT, "budget", id],
+  // Spec 146: the expense categories of the trip owner (the picker of the budget).
+  budgetCategories: (ownerId: string): Key => [
+    ROOT,
+    "budgetCategories",
+    ownerId,
+  ],
+  budgetSuggestions: (id: string): Key => [ROOT, "budgetSuggestions", id],
   // Spec 144: the expenses of a trip and the candidates of "Bring existing".
   candidates: (
     id: string,
@@ -17,7 +28,10 @@ export const travelKeys = {
   ): Key => [ROOT, "candidates", id, q, from, to, source],
   // Spec 145: the trips whose travel mode is on, the rate of a day and the estimated rows of a trip.
   estimated: (id: string): Key => [ROOT, "expenses", id, "estimated"],
-  expenses: (id: string): Key => [ROOT, "expenses", id],
+  expenses: (id: string, budgetLineId = ""): Key =>
+    budgetLineId
+      ? [ROOT, "expenses", id, "line", budgetLineId]
+      : [ROOT, "expenses", id],
   // Spec 144: the trips the finance filter offers (current first, past, cancelled last).
   filterTrips: (): Key => [ROOT, "filterTrips"],
   fxRate: (currency: string, date: string): Key => [
@@ -27,6 +41,12 @@ export const travelKeys = {
     date,
   ],
   guests: (ownerId: string, q: string): Key => [ROOT, "guests", ownerId, q],
+  movePreview: (id: string, familyId: string): Key => [
+    ROOT,
+    "movePreview",
+    id,
+    familyId,
+  ],
   travelMode: (): Key => [ROOT, "travelMode"],
   trip: (id: string): Key => [ROOT, "trip", id],
   trips: (group: string, ownerId: string, cancelled: boolean): Key => [

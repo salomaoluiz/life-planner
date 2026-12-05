@@ -50,6 +50,7 @@ export const MODAL_NAMES = [
   "investment_review_settings",
   "investment_valuation",
   "travel_bring_existing",
+  "travel_budget",
   "travel_trip_form",
   "add_new_family",
   "add_new_family_member",

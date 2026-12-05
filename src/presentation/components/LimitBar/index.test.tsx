@@ -38,3 +38,29 @@ it("SHOULD clamp the shares to the bar", () => {
     width: "0%",
   });
 });
+
+it("SHOULD paint the solid part by tone (spec 146)", () => {
+  render(
+    <LimitBar
+      accessibilityLabel="x"
+      consumedPct={50}
+      projectedPct={0}
+      testID="bar"
+      tone="error"
+    />,
+  );
+  const error = screen.getByTestId("bar-consumed").props.style.backgroundColor;
+
+  render(
+    <LimitBar
+      accessibilityLabel="x"
+      consumedPct={50}
+      projectedPct={0}
+      testID="plain"
+    />,
+  );
+
+  expect(
+    screen.getByTestId("plain-consumed").props.style.backgroundColor,
+  ).not.toBe(error);
+});

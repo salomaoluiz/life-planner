@@ -26,6 +26,7 @@ import { countryName } from "@screens/Travel/models/countries";
 import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
+import BudgetSection from "../components/BudgetSection";
 import ExpensesSection from "../components/ExpensesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
@@ -342,7 +343,20 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
           />
         ) : null}
         {model.trip.status === TripStatus.IDEA ? null : (
-          <ExpensesSection canWrite={vm.canWrite} trip={model.trip} />
+          <>
+            <BudgetSection
+              canWrite={vm.canWrite}
+              onSelect={vm.onBudgetFilterChange}
+              selectedId={vm.budgetFilter?.id}
+              trip={model.trip}
+            />
+            <ExpensesSection
+              budgetFilter={vm.budgetFilter}
+              canWrite={vm.canWrite}
+              onClearFilter={() => vm.onBudgetFilterChange(undefined)}
+              trip={model.trip}
+            />
+          </>
         )}
         {renderCards()}
       </>

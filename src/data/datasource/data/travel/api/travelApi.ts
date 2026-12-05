@@ -1,4 +1,5 @@
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
+import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
@@ -59,6 +60,39 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async deleteTripBudget(id) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/budget`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripBudget",
+      });
+    }
+  },
+  async getBudgetMovePreview({ familyId, id }) {
+    try {
+      const data = await api.get<{ budgetLinesRemoved: number }>(
+        `${BASE}/trips/${id}/budget/move-preview${query({ familyId })}`,
+      );
+
+      return data.budgetLinesRemoved;
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getBudgetMovePreview",
+      });
+    }
+  },
+  async getBudgetSuggestions(id) {
+    try {
+      return TripBudgetModel.toSuggestions(
+        await api.get<Json>(`${BASE}/trips/${id}/budget/suggestions`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getBudgetSuggestions",
+      });
+    }
+  },
   async getFxRate({ currency, date }) {
     try {
       return TripExpenseModel.toFxRate(
@@ -107,11 +141,23 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
-  async getTripExpenses({ cursor, estimated, id, today }) {
+  async getTripBudget({ id, today }) {
+    try {
+      return TripBudgetModel.toResult(
+        await api.get<Json>(`${BASE}/trips/${id}/budget${query({ today })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripBudget",
+      });
+    }
+  },
+  async getTripExpenses({ budgetLineId, cursor, estimated, id, today }) {
     try {
       return TripExpenseModel.toExpensesPage(
         await api.get<Json>(
           `${BASE}/trips/${id}/expenses${query({
+            budgetLineId,
             cursor,
             estimated: estimated ? "true" : undefined,
             today,
@@ -175,6 +221,24 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - linkTripRows" },
         { items },
+      );
+    }
+  },
+  async saveTripBudget({ id, lines, otherAmount, today }) {
+    const body = TripBudgetModel.toSaveBody(lines, otherAmount);
+
+    try {
+      return TripBudgetModel.toResult(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/budget${query({ today })}`,
+          body,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - saveTripBudget", id },
+        body,
       );
     }
   },

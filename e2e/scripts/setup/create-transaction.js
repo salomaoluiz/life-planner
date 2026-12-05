@@ -40,6 +40,7 @@ var response = http.post(E2E_API_URL + "/v1/finance/transactions", {
     owner: param(typeof OWNER === "undefined" ? undefined : OWNER, "USER"),
     ownerId: OWNER_ID,
     paid: typeof PAID === "undefined" || !PAID ? undefined : PAID === "true",
+    tripId: typeof TRIP_ID === "undefined" || !TRIP_ID ? undefined : TRIP_ID,
     type: param(typeof TYPE === "undefined" ? undefined : TYPE, "EXPENSE"),
     value: Number(
       param(typeof VALUE_CENTS === "undefined" ? undefined : VALUE_CENTS, 1000),
