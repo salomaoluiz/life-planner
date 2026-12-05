@@ -8,9 +8,17 @@ const financial = {
       "Choose carefully: the currency can't change after the account is created.",
     currencyHintEdit: "The currency can't change after the account is created.",
     currencyOption: {
+      ARS: "ARS · Argentine peso",
       BRL: "BRL · Real",
+      CAD: "CAD · Canadian dollar",
+      CHF: "CHF · Swiss franc",
+      CLP: "CLP · Chilean peso",
       EUR: "EUR · Euro",
+      GBP: "GBP · Pound",
+      JPY: "JPY · Yen",
+      MXN: "MXN · Mexican peso",
       USD: "USD · Dollar",
+      UYU: "UYU · Uruguayan peso",
     },
     delete: "Delete account",
     deleteAlertMsg: "Are you sure you want to delete this account?",
@@ -305,6 +313,23 @@ const financial = {
     personal: "Personal",
     saveChanges: "Save changes",
   },
+  confirmAmount: {
+    cancel: "Cancel",
+    confirm: "Confirm",
+    difference: "Difference",
+    effectiveRate: "Effective rate: {{rate}} per {{currency}}",
+    entered: "How it was entered",
+    errors: {
+      amount: "Enter the amount that came on the invoice.",
+    },
+    estimatedBrl: "Estimated in BRL",
+    hint: "Use the invoice amount, IOF included.",
+    keepsOriginal: "The original amount ({{amount}}) stays saved.",
+    originalAmount: "Original amount",
+    rateUsed: "Rate used",
+    real: "Real value in BRL (as on the invoice)",
+    title: "Confirm real amount",
+  },
   earlyPayment: {
     account: "Account",
     accountRow: "Early payment · {{card}} ({{month}})",
@@ -382,6 +407,7 @@ const financial = {
     transferSameAccount: "Choose two different accounts.",
     undoPrepaymentFirst: "Undo the prepayment first.",
   },
+  estimated: "estimated",
   export: {
     action: "Export CSV",
     archived: "Archived",
@@ -835,6 +861,17 @@ const financial = {
     undoMessage:
       "The payment will be removed and the account balance restored.",
     undoTitle: "Undo this payment?",
+  },
+  localCurrency: {
+    currency: "Currency",
+    estimatedHint: "Estimated: confirm when the invoice arrives",
+    onlyTripHint: "only in trip expenses",
+    original: "Original amount",
+    rate: "Rate (1 {{currency}} in R$)",
+    rateError: "Couldn't fetch the rate. Type it.",
+    rateHint: "Rate of {{date}}, fetched automatically. You can edit it.",
+    title: "Local currency",
+    valueBrl: "Value in BRL (calculated)",
   },
   overview: {
     a11y: {
@@ -1562,6 +1599,21 @@ const financial = {
       title: "Confirm transfer",
     },
     type: "Transfer",
+  },
+  travelBanner: {
+    many: "Travel mode: {{count}} trips",
+    one: "Travel mode: {{name}}. New entries come with the trip.",
+    openTrip: "Open trip",
+    turnOff: "Turn off",
+  },
+  tripField: {
+    badge: "travel mode",
+    clear: "Clear trip",
+    hint: "Filled because travel mode is on. Clear it for a home bill.",
+    label: "Trip",
+    none: "No trip",
+    noneHint: "Regular transaction: no local currency fields.",
+    use: "Use {{name}}",
   },
 };
 

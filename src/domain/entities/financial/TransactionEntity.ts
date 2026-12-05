@@ -22,6 +22,14 @@ export interface EarlyPaymentRefEntity {
   invoiceMonth: string;
 }
 
+// Spec 145: the amount typed in the trip currency and the rate used (the BRL `value` stays the account amount).
+export interface LocalAmountEntity {
+  fxRate: string;
+  // Minor units of `originalCurrency` (cents; JPY and CLP have none).
+  originalAmount: number;
+  originalCurrency: string;
+}
+
 // Spec 144: what the chip of a row that belongs to a trip shows.
 export interface TripRefEntity {
   color: string;
@@ -43,6 +51,8 @@ interface ITransactionEntity {
   // Spec 119: true when the part stores the description of its split.
   descriptionInherited?: boolean;
   earlyPayment?: EarlyPaymentRefEntity;
+  // Spec 145: the BRL value is an estimate until the real amount is confirmed.
+  estimated?: boolean;
   excludeFromTotals?: boolean;
   // Spec 107: the module that managed the row (`INVESTMENT`); the row changes only through it.
   externalLock?: string;
@@ -51,6 +61,7 @@ interface ITransactionEntity {
   installmentNumber?: number;
   installmentPlanId?: string;
   invoiceMonth?: string;
+  local?: LocalAmountEntity;
   notes?: string;
   // Position in a recurring series, its total (absent without an end date), series id and frequency (spec 034).
   occurrenceCount?: number;
@@ -88,6 +99,7 @@ class TransactionEntity {
   description: string;
   descriptionInherited: boolean;
   earlyPayment?: EarlyPaymentRefEntity;
+  estimated: boolean;
   excludeFromTotals: boolean;
   // Spec 107: the module that managed the row (`INVESTMENT`); the row changes only through it.
   externalLock?: string;
@@ -96,6 +108,7 @@ class TransactionEntity {
   installmentNumber?: number;
   installmentPlanId?: string;
   invoiceMonth?: string;
+  local?: LocalAmountEntity;
   notes?: string;
   occurrenceCount?: number;
   occurrenceNumber?: number;
@@ -151,6 +164,8 @@ class TransactionEntity {
     this.tags = params.tags ?? [];
     this.transfer = params.transfer;
     this.transferId = params.transferId;
+    this.estimated = params.estimated ?? false;
+    this.local = params.local;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;

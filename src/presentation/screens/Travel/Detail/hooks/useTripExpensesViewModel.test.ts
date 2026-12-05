@@ -127,6 +127,7 @@ describe("useTripExpensesViewModel (spec 144)", () => {
     expect(modalNavigation.openModal).toHaveBeenCalledWith(
       "add_new_transaction",
       {
+        tripCurrency: "EUR",
         tripId: "trip-1",
         tripName: "Portugal trip",
       },
@@ -259,5 +260,75 @@ describe("useTripExpensesViewModel (spec 144)", () => {
 
     await act(async () => result.current.onLoadMore());
     expect(useCases.getTripExpensesUseCase.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD list the estimated rows apart AND open the confirm dialog with what it shows (spec 145 rule 18, 20)", () => {
+    const estimated = expenseFixture({
+      date: "2027-04-14",
+      estimated: true,
+      id: "est",
+      original: { amount: 3850, currency: "EUR", fxRate: "6.123400" },
+      sourceName: "Visa",
+      value: 23575,
+    });
+    const { result } = setup(
+      expensesPageFixture({
+        approx: {
+          approxBrl: 100,
+          approxMissing: 0,
+          estimatedBrl: 23575,
+          estimatedCount: 1,
+        },
+        items: [estimated],
+        totals: [
+          { currency: "BRL", planned: 0, spent: 23575 },
+          { currency: "EUR", planned: 0, spent: 640 },
+        ],
+      }),
+    );
+
+    expect(result.current.estimatedRows.map((row) => row.id)).toEqual(["est"]);
+    expect(result.current.showApprox).toBe(true);
+    expect(result.current.approx?.estimatedBrl).toBe(23575);
+
+    act(() => result.current.onConfirmAmount(result.current.estimatedRows[0]));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "confirm_transaction_amount",
+      {
+        date: "2027-04-14",
+        description: "Passagens Lisboa",
+        estimatedCents: "23575",
+        fxRate: "6.123400",
+        id: "est",
+        originalAmount: "3850",
+        originalCurrency: "EUR",
+        sourceName: "Visa",
+      },
+    );
+  });
+
+  it("SHOULD hide the approximate total WHEN every row is BRL AND not open a confirm without the original amount", () => {
+    const { result } = setup(
+      expensesPageFixture({
+        items: [expenseFixture({ estimated: true, id: "x" })],
+      }),
+    );
+
+    expect(result.current.showApprox).toBe(false);
+
+    act(() => result.current.onConfirmAmount(result.current.estimatedRows[0]));
+
+    expect(modalNavigation.openModal).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD toggle the full list of estimated rows", () => {
+    const { result } = setup();
+
+    expect(result.current.isEstimatedExpanded).toBe(false);
+
+    act(() => result.current.onToggleEstimated());
+
+    expect(result.current.isEstimatedExpanded).toBe(true);
   });
 });

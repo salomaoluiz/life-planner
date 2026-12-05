@@ -64,6 +64,13 @@ interface CreateTransactionDatasourceParams {
   date: string;
   description: string;
   invoiceMonth?: string;
+  // Spec 145: local-currency entry of a trip expense.
+  local?: {
+    fxRate: string;
+    fxRateSource: "AWESOMEAPI" | "MANUAL" | "PTAX";
+    originalAmount: number;
+    originalCurrency: string;
+  };
   notes?: null | string;
   owner: OwnerType;
   ownerId: string;

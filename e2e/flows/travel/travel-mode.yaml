@@ -1,0 +1,76 @@
+url: ${E2E_WEB_URL}
+name: travel/travel-mode
+tags:
+  - travel
+  - financial
+  - spec-145
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 145: while a trip is in progress the new transaction form comes with the trip (and its local-currency block),
+# Finances shows the travel mode banner, and turning the mode off clears both.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+# A trip that already started, with a destination currency: the mode is on for its only traveler.
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Mode Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-1"
+      END_DAYS: "5"
+      CURRENCY: EUR
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/open-transactions.yaml
+# The banner says new entries come with the trip.
+- extendedWaitUntil:
+    visible:
+      id: "finance.banner.travelMode"
+    timeout: 20000
+# The new transaction form comes with the trip and, on a BRL source, the local-currency block.
+- tapOn:
+    id: "quick-add-button|navigation-rail-add"
+- tapOn:
+    id: "quick-add-transaction"
+- extendedWaitUntil:
+    visible:
+      id: "finance.form.tripField"
+    timeout: 20000
+- assertVisible:
+    id: "finance.form.local.block"
+# Clearing the trip hides the block: it is a regular transaction.
+- tapOn:
+    id: "finance.form.tripClear"
+- assertNotVisible:
+    id: "finance.form.local.block"
+- assertVisible:
+    id: "finance.form.tripRestore"
+- tapOn:
+    id: "financial.transaction-form.sheet-close"
+# Turning the mode off hides the banner.
+- tapOn:
+    id: "finance.banner.travelMode.turnOff"
+- extendedWaitUntil:
+    notVisible:
+      id: "finance.banner.travelMode"
+    timeout: 20000

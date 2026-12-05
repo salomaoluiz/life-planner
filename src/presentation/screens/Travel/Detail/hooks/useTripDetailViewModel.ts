@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useUser } from "@application/providers/user";
 import { travelKeys } from "@application/queryKeys/travelKeys";
@@ -89,6 +89,9 @@ function useTripDetailViewModel() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirm, setConfirm] = useState<TripDetailConfirm>();
   const [dismissed, setDismissed] = useState(false);
+  // Spec 145 FR 3: accepting "Mark as In progress" turns the travel mode on; the toast says so.
+  const [isModeToastOpen, setModeToastOpen] = useState(false);
+  const startedFromBanner = useRef(false);
 
   const query = useQuery<Trip>({
     cacheKey: travelKeys.trip(id),
@@ -97,6 +100,10 @@ function useTripDetailViewModel() {
   const update = useMutation({
     cacheKey: [useCases.updateTripUseCase.uniqueName],
     fetch: useCases.updateTripUseCase.execute,
+  });
+  const setMode = useMutation({
+    cacheKey: [useCases.setTravelModeUseCase.uniqueName],
+    fetch: useCases.setTravelModeUseCase.execute,
   });
   const remove = useMutation({
     cacheKey: [useCases.deleteTripUseCase.uniqueName],
@@ -115,8 +122,19 @@ function useTripDetailViewModel() {
   useEffect(() => {
     if (update.status === "success") {
       void invalidateTravel();
+
+      if (startedFromBanner.current) {
+        startedFromBanner.current = false;
+        setModeToastOpen(true);
+      }
     }
   }, [update.status]);
+
+  useEffect(() => {
+    if (setMode.status === "success") {
+      void invalidateTravel();
+    }
+  }, [setMode.status]);
 
   useEffect(() => {
     if (remove.status === "success") {
@@ -182,10 +200,12 @@ function useTripDetailViewModel() {
     // Spec 144 rule 15: the delete confirmation says how many transactions stay without a trip.
     linkedCount: trip?.linkedCount ?? 0,
     model,
+    modeToastOpen: isModeToastOpen,
     moreOpen,
     onBack: () => router.replace("/travel" as never),
     onBannerAccept: () => {
       if (banner && trip) {
+        startedFromBanner.current = banner.status === TripStatus.IN_PROGRESS;
         update.mutate({ id: trip.id, status: banner.status, today });
       }
     },
@@ -213,6 +233,7 @@ function useTripDetailViewModel() {
     onEdit: () => openModal("travel_trip_form", { id }),
     onManageTravelers: () =>
       openModal("travel_trip_form", { focus: "travelers", id }),
+    onModeToastHide: () => setModeToastOpen(false),
     onMoreClose: () => setMoreOpen(false),
     onMoreOpen: () => setMoreOpen(true),
     onMoveToFamily: () => openModal("travel_trip_form", { focus: "owner", id }),
@@ -225,11 +246,21 @@ function useTripDetailViewModel() {
     onStatusChoose: changeStatus,
     onStatusClose: () => setStatusOpen(false),
     onStatusOpen: () => setStatusOpen(true),
+    onTravelModeToggle: (enabled: boolean) => {
+      if (trip) {
+        setMode.mutate({ enabled, id: trip.id });
+      }
+    },
     statusChoices: STATUS_CHOICES,
     statusOpen,
     today,
     travelers: (trip?.travelers ?? []).map((traveler) =>
       toTravelerRow(traveler, userId),
     ),
+    // Spec 145 FR 8: the switch exists for a traveler while the trip is in progress (hidden otherwise).
+    travelMode: {
+      enabled: trip?.travelMode.enabled ?? false,
+      visible: !!trip?.travelMode.available && canWrite,
+    },
   };
 }

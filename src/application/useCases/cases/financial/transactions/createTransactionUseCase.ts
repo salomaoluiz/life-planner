@@ -3,6 +3,7 @@ import { DefaultError, FieldInvalid } from "@domain/entities/errors";
 import { TransactionType } from "@domain/entities/financial/TransactionEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import Repositories from "@domain/repositories";
+import { LocalAmountInput } from "@domain/repositories/financial/financialTransactionRepository";
 
 // Spec 061: the id lets the list tell the created row from its pending copy.
 export interface CreatedTransaction {
@@ -19,6 +20,8 @@ export interface CreateTransactionUseCaseParams {
   description: string;
   // Spec 095: card purchases only; omitted = the invoice of the date.
   invoiceMonth?: string;
+  // Spec 145: local-currency entry of a trip expense (needs `tripId`).
+  local?: LocalAmountInput;
   notes?: null | string;
   owner: string;
   ownerId: string;
@@ -61,6 +64,7 @@ function createTransactionUseCase(
             date: params.date,
             description: params.description,
             invoiceMonth: params.invoiceMonth,
+            local: params.local,
             notes: params.notes,
             owner,
             ownerId: params.ownerId,

@@ -13,7 +13,24 @@ export enum TripUnlinkScope {
   THIS_AND_NEXT = "THIS_AND_NEXT",
 }
 
+// Spec 145 FR 12: the rate "1 <currency> in R$" of a day.
+export interface FxRate {
+  currency: string;
+  date: string;
+  quotedAt: string;
+  rate: string;
+  source: string;
+}
+// Spec 145 rule 22: the BRL totals of the trip beside the per-currency tiles.
+export interface TripApproxTotals {
+  approxBrl: number;
+  approxMissing: number;
+  estimatedBrl: number;
+  estimatedCount: number;
+}
+
 export type TripCandidateSource = "ALL" | "FAMILY" | "PERSONAL";
+
 export interface TripCategoryLookup {
   color: string;
   icon: string;
@@ -35,12 +52,15 @@ export interface TripExpense {
   currency: string;
   date: string;
   description: string;
+  // Spec 145: the BRL value is an estimate (`original` is the amount typed in the trip currency).
+  estimated: boolean;
   groupId: string;
   groupType: TripGroupType;
   id: string;
   installment?: { count: number; number: number };
   kind: TripExpenseKind;
   occurrence?: { number: number };
+  original?: { amount: number; currency: string; fxRate: string };
   outsideTotal: boolean;
   payer?: { id: string; name: string };
   personal: boolean;
@@ -52,6 +72,7 @@ export interface TripExpense {
 export type TripExpenseKind = "EXPENSE" | "INCOME" | "TRANSFER";
 
 export interface TripExpensesPage {
+  approx: TripApproxTotals;
   categories: TripCategoryLookup[];
   count: number;
   items: TripExpense[];

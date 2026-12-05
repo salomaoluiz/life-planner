@@ -554,6 +554,14 @@ it("SHOULD create the account in the chosen currency AND lock the field on edit 
     "BRL",
     "USD",
     "EUR",
+    "GBP",
+    "ARS",
+    "CLP",
+    "UYU",
+    "MXN",
+    "CAD",
+    "CHF",
+    "JPY",
   ]);
 
   act(() => result.current.onCurrencyChange("USD"));

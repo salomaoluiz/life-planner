@@ -9,7 +9,7 @@ import {
   TickerExists,
   TickerNotFound,
 } from "@domain/entities/errors";
-import { SUPPORTED_CURRENCIES } from "@domain/entities/financial/Currency";
+import { INVESTMENT_CURRENCIES } from "@domain/entities/financial/Currency";
 import { InvestmentAssetClass } from "@domain/entities/investment/enums";
 import { InvestmentTickerSuggestion } from "@domain/entities/investment/InvestmentEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
@@ -272,7 +272,7 @@ function useAssetModalViewModel() {
       value,
     })),
     currency: state?.currency ?? "BRL",
-    currencyOptions: [...SUPPORTED_CURRENCIES],
+    currencyOptions: [...INVESTMENT_CURRENCIES],
     currencyReadOnly: !!market,
     currentValue: state?.currentValue ?? "",
     currentValueError: errors.currentValue,

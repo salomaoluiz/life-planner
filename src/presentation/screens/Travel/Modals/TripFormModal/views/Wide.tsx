@@ -21,7 +21,10 @@ import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { CATEGORY_COLORS } from "@presentation/constants/categoryColors";
 import { useTranslation } from "@presentation/i18n";
-import { searchCountries } from "@screens/Travel/models/countries";
+import {
+  DESTINATION_CURRENCIES,
+  searchCountries,
+} from "@screens/Travel/models/countries";
 import { toPickerDate } from "@screens/Travel/models/tripDates";
 import { isNewGuest } from "@screens/Travel/models/tripForm";
 import travelTestIds from "@screens/Travel/testIds";
@@ -55,8 +58,7 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
   }));
   const currencyOptions = [
     { label: t("travel.form.currencyNone"), value: "" },
-    { label: "EUR", value: "EUR" },
-    { label: "USD", value: "USD" },
+    ...DESTINATION_CURRENCIES.map((code) => ({ label: code, value: code })),
   ];
   const showErrors = vm.triedSave;
   const canAddGuest = isNewGuest(vm.guestText, vm.guests);

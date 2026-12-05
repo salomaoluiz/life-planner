@@ -10,10 +10,13 @@ import {
   ListItem,
   Text,
 } from "@components";
-import { useTranslation } from "@presentation/i18n";
+import { formatAmount } from "@components/AmountText/formatAmount";
+import { CurrencyCode } from "@domain/entities/financial/Currency";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
 import PendingChip from "@screens/Financial/Transactions/components/PendingChip";
 import TripChip from "@screens/Financial/Transactions/components/TripChip";
+import { rateText } from "@screens/Financial/Transactions/models/localAmount";
 import TransactionUIModel from "@screens/Financial/Transactions/models/TransactionUIModel";
 import transactionsTestIds from "@screens/Financial/Transactions/testIds";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
@@ -24,6 +27,8 @@ interface Props {
   item: TransactionUIModel;
   // A balance adjustment cannot be edited: its row opens the delete sheet instead of the form.
   onAdjustmentPress?: (item: TransactionUIModel) => void;
+  // Spec 145 rule 18: the real BRL amount of an estimated trip expense.
+  onConfirmAmount?: (item: TransactionUIModel) => void;
   // Spec 107: a locked income row opens the income modal; its check opens the receive modal.
   onIncomePress?: (item: TransactionUIModel) => void;
   onIncomeReceive?: (item: TransactionUIModel) => void;
@@ -39,6 +44,7 @@ interface Props {
 function sameRowProps(prev: Props, next: Props) {
   return (
     prev.onAdjustmentPress === next.onAdjustmentPress &&
+    prev.onConfirmAmount === next.onConfirmAmount &&
     prev.onIncomePress === next.onIncomePress &&
     prev.onIncomeReceive === next.onIncomeReceive &&
     prev.onInvestmentPress === next.onInvestmentPress &&
@@ -96,6 +102,34 @@ function investmentSubtitle(
   return [category, item.accountName].filter(Boolean).join(" · ");
 }
 
+// Spec 145 rule 16: "€ 38,50 × 6,1234" under the BRL amount of a local-currency row.
+function localCaption(
+  item: TransactionUIModel,
+  t: ReturnType<typeof useTranslation>["t"],
+  localeTag: string,
+) {
+  const local = item.dto.local;
+
+  if (!local) {
+    return null;
+  }
+
+  return (
+    <Text.Caption
+      testID={transactionsTestIds.rowLocal}
+      tone="secondary"
+      value={t("travel.expenses.originalRate", {
+        amount: formatAmount(
+          local.originalAmount,
+          localeTag,
+          local.originalCurrency as CurrencyCode,
+        ),
+        rate: rateText(local.fxRate, localeTag),
+      })}
+    />
+  );
+}
+
 // "Compra ITSA4" / "Venda ITSA4": the stored description is the asset label; the verb comes from the category key.
 function rowTitle(
   item: TransactionUIModel,
@@ -119,6 +153,7 @@ function rowTitle(
 
 function TransactionRow(props: Props) {
   const { t } = useTranslation();
+  const localeTag = useLocaleTag();
   const { styles } = useStyles();
   const { item } = props;
 
@@ -148,6 +183,7 @@ function TransactionRow(props: Props) {
     item.isOverdue ||
     item.isProjected ||
     item.isRecurring ||
+    item.dto.estimated ||
     item.isInvestmentIncome ? (
       <View style={styles.trailing}>
         {item.isRecurring ? (
@@ -162,6 +198,13 @@ function TransactionRow(props: Props) {
             label={t("investment.income.linkedTag")}
             testID={transactionsTestIds.rowIncomeTag}
             tone={"income"}
+          />
+        ) : null}
+        {item.dto.estimated ? (
+          <Badge
+            label={t("financial.estimated")}
+            testID={transactionsTestIds.estimatedBadge}
+            tone={"warning"}
           />
         ) : null}
         {item.isOverdue ? (
@@ -248,7 +291,17 @@ function TransactionRow(props: Props) {
               value={item.amountCents}
             />
             {transferCaption(item, t)}
+            {localCaption(item, t, localeTag)}
           </View>
+          {item.dto.estimated && props.onConfirmAmount && !item.isPending ? (
+            <IconButton
+              accessibilityLabel={t("financial.confirmAmount.title")}
+              name={"check-decagram-outline"}
+              onPress={() => props.onConfirmAmount?.(item)}
+              testID={transactionsTestIds.rowConfirmAmount}
+              variant={"plain"}
+            />
+          ) : null}
           {item.isInvestmentIncome &&
           !item.dto.isProjected &&
           !item.dto.paid &&

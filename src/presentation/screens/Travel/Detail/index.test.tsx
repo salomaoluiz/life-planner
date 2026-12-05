@@ -29,6 +29,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     languageTag: "en-US",
     linkedCount: 0,
     model: modelFixture(),
+    modeToastOpen: false,
     moreOpen: false,
     onBack: jest.fn(),
     onBannerAccept: jest.fn(),
@@ -40,6 +41,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onDeleteRequest: jest.fn(),
     onEdit: jest.fn(),
     onManageTravelers: jest.fn(),
+    onModeToastHide: jest.fn(),
     onMoreClose: jest.fn(),
     onMoreOpen: jest.fn(),
     onMoveToFamily: jest.fn(),
@@ -48,6 +50,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onStatusChoose: jest.fn(),
     onStatusClose: jest.fn(),
     onStatusOpen: jest.fn(),
+    onTravelModeToggle: jest.fn(),
     statusChoices: [
       TripStatus.PLANNING,
       TripStatus.IN_PROGRESS,
@@ -65,6 +68,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
         name: "João",
       },
     ],
+    travelMode: { enabled: false, visible: false },
     ...overrides,
   } as unknown as TripDetailVM;
 
@@ -228,4 +232,37 @@ it("SHOW the expenses section below the header AND the linked count in the delet
   expect(
     screen.getByText(/travel\.delete\.linked_other \{"count":9\}/),
   ).toBeOnTheScreen();
+});
+
+it("SHOULD show the travel mode switch of a traveler AND turn it off (spec 145 FR 8)", () => {
+  const vm = setup({ travelMode: { enabled: true, visible: true } });
+
+  expect(screen.getByText("travel.mode.title")).toBeOnTheScreen();
+  expect(screen.getByText("travel.mode.onForYou")).toBeOnTheScreen();
+
+  fireEvent(
+    screen.getByTestId("travel.detail.modeSwitch"),
+    "valueChange",
+    false,
+  );
+
+  expect(vm.onTravelModeToggle).toHaveBeenCalledWith(false);
+});
+
+it("SHOULD say it is off for you AND hide the switch WHEN it does not exist", () => {
+  setup({ travelMode: { enabled: false, visible: true } });
+
+  expect(screen.getByText("travel.mode.offForYou")).toBeOnTheScreen();
+});
+
+it("SHOULD hide the travel mode switch WHEN the trip is not in progress", () => {
+  setup({ travelMode: { enabled: false, visible: false } });
+
+  expect(screen.queryByTestId("travel.detail.modeSwitch")).toBeNull();
+});
+
+it("SHOULD say the mode is on after the trip was marked In progress (spec 145 FR 3)", () => {
+  setup({ modeToastOpen: true });
+
+  expect(screen.getByText("travel.mode.startedToast")).toBeOnTheScreen();
 });

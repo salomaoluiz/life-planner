@@ -47,6 +47,23 @@ it("SHOULD send projected for a projected card purchase (spec 096)", async () =>
   );
 });
 
+it("SHOULD send the local-currency entry of a trip expense (spec 145)", async () => {
+  spies.post.mockResolvedValueOnce(mocks.apiResponse);
+  const local = {
+    fxRate: "6.1234",
+    fxRateSource: "AWESOMEAPI" as const,
+    originalAmount: 3850,
+    originalCurrency: "EUR",
+  };
+
+  await setup({ local, tripId: "trip-1", value: "235.75" });
+
+  expect(spies.post).toHaveBeenCalledWith(
+    expect.stringMatching(TODAY_URL),
+    expect.objectContaining({ local, tripId: "trip-1", value: 23575 }),
+  );
+});
+
 it.each([
   ["234.90", 23490],
   ["234,90", 23490],

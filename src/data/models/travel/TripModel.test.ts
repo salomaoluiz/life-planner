@@ -22,11 +22,13 @@ const api = {
     { id: "a", kind: "MEMBER", name: "Ana", userId: "u-1" },
     { formerMember: true, id: "b", kind: "GUEST", name: "Old" },
   ],
+  travelMode: { available: true, enabled: false },
 };
 
 it("SHOULD map a trip with its optional fields", () => {
   expect(TripModel.toTrip(api)).toEqual({
     ...api,
+    linkedCount: undefined,
     suggestedStatus: TripStatus.IN_PROGRESS,
     travelers: [
       {
@@ -85,4 +87,51 @@ it("SHOULD map a page with the counts AND the cursor, defaulting what is missing
 it("SHOULD carry the number of linked rows of the detail (spec 144)", () => {
   expect(TripModel.toTrip({ ...api, linkedCount: 9 }).linkedCount).toBe(9);
   expect(TripModel.toTrip(api).linkedCount).toBeUndefined();
+});
+
+it("SHOULD read the travel mode of the caller, off WHEN the API omits it (spec 145)", () => {
+  expect(TripModel.toTrip(api).travelMode).toEqual({
+    available: true,
+    enabled: false,
+  });
+  expect(
+    TripModel.toTrip({ ...api, travelMode: undefined }).travelMode,
+  ).toEqual({ available: false, enabled: false });
+});
+
+it("SHOULD map the active travel mode trips with the default one (spec 145)", () => {
+  expect(
+    TripModel.toTravelMode({
+      defaultTripId: "t-1",
+      trips: [
+        {
+          color: "#4F5BD5",
+          currency: "EUR",
+          endDate: "2027-04-26",
+          icon: "airplane",
+          id: "t-1",
+          name: "Portugal",
+          startDate: "2027-04-12",
+        },
+        {
+          color: "#111111",
+          endDate: "2027-05-01",
+          icon: "car",
+          id: "t-2",
+          name: "Serra",
+          startDate: "2027-04-28",
+        },
+      ],
+    }),
+  ).toEqual({
+    defaultTripId: "t-1",
+    trips: [
+      expect.objectContaining({ currency: "EUR", id: "t-1" }),
+      expect.objectContaining({ currency: null, id: "t-2" }),
+    ],
+  });
+  expect(TripModel.toTravelMode({})).toEqual({
+    defaultTripId: null,
+    trips: [],
+  });
 });

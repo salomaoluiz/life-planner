@@ -905,6 +905,61 @@ describe("projected occurrences (spec 034)", () => {
     );
   });
 
+  it("SHOULD open the confirm dialog of an estimated row with what it shows (spec 145 rule 18)", () => {
+    givenData([]);
+    const { result } = setup();
+    const item = new TransactionUIModel(
+      new TransactionDTO({
+        accountId: "a1",
+        accountName: "Visa",
+        category: "Food",
+        categoryId: "food",
+        date: new Date(2027, 3, 14).toISOString(),
+        description: "Jantar",
+        estimated: true,
+        id: "tx-est",
+        local: {
+          fxRate: "6.123400",
+          originalAmount: 3850,
+          originalCurrency: "EUR",
+        },
+        owner: "USER",
+        ownerId: "user-id",
+        type: "EXPENSE",
+        value: "235.75",
+      } as never),
+    );
+
+    act(() => result.current.onConfirmAmount(item));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "confirm_transaction_amount",
+      {
+        date: expect.stringMatching(/^2027-04-1[34]$/),
+        description: "Jantar",
+        estimatedCents: "23575",
+        fxRate: "6.123400",
+        id: "tx-est",
+        originalAmount: "3850",
+        originalCurrency: "EUR",
+        sourceName: "Visa",
+      },
+    );
+  });
+
+  it("SHOULD NOT open the confirm dialog for a row without local currency", () => {
+    givenData([]);
+    const { result } = setup();
+
+    act(() =>
+      result.current.onConfirmAmount(
+        new TransactionUIModel(projectedDto().toTransactionDTO()),
+      ),
+    );
+
+    expect(modalNavigation.openModal).not.toHaveBeenCalled();
+  });
+
   it("SHOULD refresh the month with ONE refetch, the current or a future one", () => {
     givenData([]);
     const { result } = setup();

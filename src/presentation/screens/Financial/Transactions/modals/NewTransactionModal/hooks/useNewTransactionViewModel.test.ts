@@ -2161,3 +2161,142 @@ describe("dictionary update after a save (spec 129 FR 11)", () => {
     expect(spies.recordSavedTransaction).not.toHaveBeenCalled();
   });
 });
+
+describe("travel mode and local currency (spec 145)", () => {
+  const portugal = { currency: "EUR", id: "t1", name: "Portugal" };
+
+  function givenTravelMode(trips = [portugal]) {
+    queries.travel.withData({ defaultTripId: trips[0]?.id ?? null, trips });
+    queries.travel_fx.withData({
+      currency: "EUR",
+      date: "2026-10-05",
+      quotedAt: "x",
+      rate: "6.123400",
+      source: "AWESOMEAPI",
+    });
+  }
+
+  it("SHOULD link a new expense to the trip of the travel mode AND let the user clear it", () => {
+    givenLoaded();
+    givenTravelMode();
+    const { result } = setup();
+
+    expect(result.current.tripField.tripId).toBe("t1");
+    expect(result.current.tripName).toBe("Portugal");
+
+    act(() => result.current.onAmountChange(1000));
+    act(() => result.current.onDescriptionChange("Lunch"));
+    act(() => result.current.onCategorySelect("food"));
+    act(() => result.current.onSave());
+
+    expect(
+      useCases.createFinancialTransactionUseCase.execute,
+    ).toHaveBeenCalledWith(expect.objectContaining({ tripId: "t1" }));
+  });
+
+  it("SHOULD send a regular row WHEN the trip is cleared", () => {
+    givenLoaded();
+    givenTravelMode();
+    const { result } = setup();
+
+    act(() => result.current.tripField.field.onClear());
+    act(() => result.current.onAmountChange(1000));
+    act(() => result.current.onDescriptionChange("Lunch"));
+    act(() => result.current.onCategorySelect("food"));
+    act(() => result.current.onSave());
+
+    const sent = jest.mocked(useCases.createFinancialTransactionUseCase.execute)
+      .mock.calls[0][0];
+
+    expect(sent.tripId).toBeUndefined();
+    expect(sent.local).toBeUndefined();
+  });
+
+  it("SHOULD calculate the BRL value from the local amount AND send the estimated entry (EUR 38,50 at 6,1234 = R$ 235,75)", () => {
+    givenLoaded();
+    givenTravelMode();
+    const { result } = setup();
+
+    act(() => result.current.tripField.local.onAmountChange(3850));
+    act(() => result.current.onDescriptionChange("Jantar"));
+    act(() => result.current.onCategorySelect("food"));
+
+    expect(result.current.amountCents).toBe(23575);
+
+    act(() => result.current.onSave());
+
+    expect(
+      useCases.createFinancialTransactionUseCase.execute,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        local: {
+          fxRate: "6.1234",
+          fxRateSource: "AWESOMEAPI",
+          originalAmount: 3850,
+          originalCurrency: "EUR",
+        },
+        tripId: "t1",
+        value: "235.75",
+      }),
+    );
+  });
+
+  it("SHOULD not send while the rate of a filled block is missing", () => {
+    givenLoaded();
+    givenTravelMode();
+    queries.travel_fx.withData(null);
+    const { result } = setup();
+
+    act(() => result.current.tripField.local.onAmountChange(3850));
+    act(() => result.current.onDescriptionChange("Jantar"));
+    act(() => result.current.onCategorySelect("food"));
+    act(() => result.current.onSave());
+
+    expect(
+      useCases.createFinancialTransactionUseCase.execute,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD carry the trip, its currency AND the name to the forms it opens", () => {
+    givenLoaded();
+    givenTravelMode();
+    const { result } = setup();
+
+    act(() => result.current.onSplit());
+
+    expect(modalNavigation.replaceModal).toHaveBeenCalledWith(
+      "add_new_transaction",
+      expect.objectContaining({
+        split: "1",
+        tripCurrency: "EUR",
+        tripId: "t1",
+        tripName: "Portugal",
+      }),
+    );
+  });
+
+  it("SHOULD lock the trip of a form opened from a trip AND read its currency from the URL", () => {
+    givenLoaded({
+      params: {
+        tripCurrency: "EUR",
+        tripId: "11111111-1111-1111-1111-111111111111",
+        tripName: "Lisbon",
+      },
+    });
+    const { result } = setup();
+
+    expect(result.current.tripField.field.isLocked).toBe(true);
+    expect(result.current.tripField.local.currency).toBe("EUR");
+    expect(result.current.tripField.local.visible).toBe(true);
+  });
+
+  it("SHOULD not let an estimated row's value be edited in the form", () => {
+    givenLoaded({
+      params: { id: "tx-1" },
+      transactions: [new TransactionDTO({ ...tx("tx-1"), estimated: true })],
+    });
+    const { result } = setup();
+
+    expect(result.current.isAmountEstimated).toBe(true);
+  });
+});

@@ -1,4 +1,7 @@
-import type { CurrencyCode } from "@domain/entities/financial/Currency";
+import {
+  type CurrencyCode,
+  minorUnitDigits,
+} from "@domain/entities/financial/Currency";
 
 const MINUS = "−";
 const MAX_DIGITS = 12;
@@ -32,7 +35,7 @@ export function formatAmount(
     currency,
     style: "currency",
   })
-    .format(absolute / 100)
+    .format(absolute / 10 ** minorUnitDigits(currency))
     .replace(/\s/g, " ");
 
   if (!type || cents === 0) {
@@ -52,7 +55,7 @@ export function formatPlainAmount(
     currency,
     style: "currency",
   })
-    .formatToParts(cents / 100)
+    .formatToParts(cents / 10 ** minorUnitDigits(currency))
     .filter((part) => part.type !== "currency")
     .map((part) => part.value)
     .join("")

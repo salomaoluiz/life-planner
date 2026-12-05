@@ -1,6 +1,10 @@
+import { SUPPORTED_CURRENCIES } from "@domain/entities/financial/Currency";
 import { COUNTRIES, CountryEntry } from "@domain/entities/travel/Countries";
 
-const DESTINATION_CURRENCIES = ["USD", "EUR"];
+// Spec 145 FR 14: every finance currency but BRL (BRL is "no destination currency").
+const DESTINATION_CURRENCIES: string[] = SUPPORTED_CURRENCIES.filter(
+  (code) => code !== "BRL",
+);
 
 function countryName(code: string, languageTag: string): string {
   const entry = COUNTRIES.find((item) => item.code === code);

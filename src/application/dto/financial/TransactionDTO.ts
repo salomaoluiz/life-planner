@@ -7,6 +7,7 @@ import { SplitRefEntity } from "@domain/entities/financial/SplitEntity";
 import { TagRefEntity } from "@domain/entities/financial/TagEntity";
 import TransactionEntity, {
   EarlyPaymentRefEntity,
+  LocalAmountEntity,
   TripRefEntity,
 } from "@domain/entities/financial/TransactionEntity";
 import { TransferRefEntity } from "@domain/entities/financial/TransferEntity";
@@ -23,6 +24,7 @@ export interface ITransactionDTO {
   description: string;
   descriptionInherited?: boolean;
   earlyPayment?: EarlyPaymentRefEntity;
+  estimated?: boolean;
   excludeFromTotals?: boolean;
   externalLock?: string;
   id: string;
@@ -34,6 +36,7 @@ export interface ITransactionDTO {
   invoiceMonth?: string;
   // Front-only: a projected occurrence of a series (spec 034), not a stored row.
   isProjected?: boolean;
+  local?: LocalAmountEntity;
   notes?: string;
   occurrenceCount?: number;
   occurrenceNumber?: number;
@@ -70,6 +73,7 @@ class TransactionDTO {
   description: string;
   descriptionInherited: boolean;
   earlyPayment?: EarlyPaymentRefEntity;
+  estimated: boolean;
   excludeFromTotals: boolean;
   externalLock?: string;
   id: string;
@@ -80,6 +84,7 @@ class TransactionDTO {
   investmentAssetId?: string;
   invoiceMonth?: string;
   isProjected: boolean;
+  local?: LocalAmountEntity;
   notes?: string;
   occurrenceCount?: number;
   occurrenceNumber?: number;
@@ -140,6 +145,8 @@ class TransactionDTO {
     this.transfer = params.transfer;
     this.transferCounterpartName = params.transferCounterpartName;
     this.transferId = params.transferId;
+    this.estimated = params.estimated ?? false;
+    this.local = params.local;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -164,6 +171,7 @@ class TransactionDTO {
       description: entity.description,
       descriptionInherited: entity.descriptionInherited,
       earlyPayment: entity.earlyPayment,
+      estimated: entity.estimated,
       excludeFromTotals: entity.excludeFromTotals,
       externalLock: entity.externalLock,
       id: entity.id,
@@ -171,6 +179,7 @@ class TransactionDTO {
       installmentNumber: entity.installmentNumber,
       installmentPlanId: entity.installmentPlanId,
       invoiceMonth: entity.invoiceMonth,
+      local: entity.local,
       notes: entity.notes,
       occurrenceCount: entity.occurrenceCount,
       occurrenceNumber: entity.occurrenceNumber,

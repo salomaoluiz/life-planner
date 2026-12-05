@@ -100,32 +100,52 @@ const travel = {
   errors: {
     COUNTRY_INVALID: "Escolha um país da lista.",
     CURRENCY_NOT_SUPPORTED: "Essa moeda não é aceita para um destino.",
+    FX_RATE_UNAVAILABLE: "Não há cotação para esse dia. Digite.",
     generic: "Não foi possível salvar a viagem. Tente de novo.",
     ICON_NOT_FOUND: "Esse ícone não existe.",
+    LOCAL_AMOUNT_MISMATCH:
+      "O valor não bate com o valor original vezes a cotação.",
+    LOCAL_CURRENCY_NOT_ALLOWED: "Moeda local só vale para despesas e receitas.",
+    LOCAL_CURRENCY_NOT_TRIP_CURRENCY: "A moeda deve ser a da viagem.",
+    LOCAL_CURRENCY_REQUIRES_TRIP: "Moeda local precisa de uma viagem.",
+    LOCAL_CURRENCY_SOURCE_NOT_BRL:
+      "Moeda local precisa de conta ou cartão em BRL.",
+    NOT_ESTIMATED: "Este valor não é uma estimativa.",
     TRAVELER_DUPLICATED: "Um viajante aparece duas vezes.",
     TRAVELER_NOT_MEMBER:
       "Só membros da família podem viajar numa viagem da família.",
     TRAVELERS_REQUIRED: "Adicione ao menos um viajante.",
     TRIP_DATES_INVALID: "A volta não pode ser antes da ida.",
+    TRIP_NOT_IN_PROGRESS: "O modo viagem só existe com a viagem em andamento.",
     TRIP_OWNER_CHANGE_NOT_ALLOWED:
       "Só uma viagem pessoal pode mudar, e apenas para uma família.",
     TRIP_STATUS_NOT_ALLOWED: "Esse status não pode ser definido.",
     TRIP_TOO_LONG: "Uma viagem dura no máximo 366 dias.",
+    USE_CONFIRM_AMOUNT: "Confirme o valor real em vez de editar o valor.",
   },
   expenses: {
     add: "Adicionar gasto",
+    approxHint: "{{currency}} pela cotação de cada dia",
+    approxMissing: "{{count}} gastos sem cotação",
+    approxTotal: "Total ≈ R$",
     bring: "Trazer existentes",
     empty: {
       body: "Adicione o primeiro ou traga transações que você já lançou.",
       title: "Nenhum gasto ainda",
     },
     error: "Não foi possível carregar os gastos.",
+    estimatedConfirm: "Confirmar",
+    estimatedHint: "confirme com o valor da fatura (com IOF)",
+    estimatedOnly: "só {{name}} confirma",
+    estimatedTitle: "Estimados · {{count}}",
     explainBody:
       'Despesas menos estornos, por moeda. Transferências aparecem na lista, fora do total. Projetados ficam em "Previsto". Tudo segue contando normalmente no Finanças.',
     explainTitle: "Como contam os gastos",
+    includesEstimated: "inclui {{amount}} estimado",
     installmentOf: "parcela {{number}} de {{count}}",
     loadMore: "Carregar mais",
     openInFinance: "Abrir no Finanças",
+    originalRate: "{{amount}} × {{rate}}",
     outsideTotal: "fora do total",
     personalOf: "{{name}} · pessoal",
     plan: "plano: {{value}}",
@@ -193,6 +213,12 @@ const travel = {
     travelers_one: "{{count}} viajante",
     travelers_other: "{{count}} viajantes",
     upcoming: "Próximas · {{count}}",
+  },
+  mode: {
+    offForYou: "desligado para você",
+    onForYou: "ligado para você",
+    startedToast: "Modo viagem ligado: novos lançamentos vão para esta viagem.",
+    title: "Modo viagem",
   },
   move: {
     personalVisible:

@@ -16,6 +16,7 @@ export const MODAL_NAMES = [
   "card_refund",
   "card_early_payment",
   "confirm_projected",
+  "confirm_transaction_amount",
   "confirm_payment",
   "section_picker",
   "add_new_stock_item",

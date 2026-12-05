@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.11.0] - 2026-12-06
+
+### Added
+
+- Travel mode: while a trip is in progress, the new transaction forms come with the trip (clearable, with a picker when two trips are active), Finances shows a banner with "Open trip" and "Turn off", and the trip has a "Travel mode" switch for each traveler (spec 145).
+- Local currency on a trip expense: type the amount in the trip currency on a BRL account or card, see the BRL value at the day's rate (editable) and save it as an estimate with a badge and "€ 38,50 × 6,1234" in the list (spec 145).
+- "Confirm real amount": the trip lists the estimated expenses to confirm with the invoice amount, shows the difference and the effective rate, and keeps the original amount (spec 145).
+- The trip shows "Total ≈ R$" with the other currencies at each day's rate, and how much of the BRL total is still estimated (spec 145).
+- Accounts, cards and trips accept GBP, ARS, CLP, UYU, MXN, CAD, CHF and JPY (spec 145).
+
 ## [5.10.0] - 2026-12-05
 
 ### Added

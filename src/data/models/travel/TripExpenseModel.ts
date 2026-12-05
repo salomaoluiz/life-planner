@@ -1,4 +1,6 @@
 import {
+  FxRate,
+  TripApproxTotals,
   TripCategoryLookup,
   TripCurrencyTotal,
   TripExpense,
@@ -50,6 +52,7 @@ class TripExpenseModel {
   static toExpense(data: Json): TripExpense {
     const installment = data.installment as Json | undefined;
     const occurrence = data.occurrence as Json | undefined;
+    const original = data.original as Json | undefined;
     const payer = data.payer as Json | undefined;
 
     return {
@@ -59,6 +62,7 @@ class TripExpenseModel {
       currency: data.currency as string,
       date: data.date as string,
       description: data.description as string,
+      estimated: data.estimated === true,
       groupId: data.groupId as string,
       groupType: data.groupType as TripGroupType,
       id: data.id as string,
@@ -71,6 +75,13 @@ class TripExpenseModel {
       kind: data.kind as TripExpenseKind,
       occurrence: occurrence
         ? { number: Number(occurrence.number) }
+        : undefined,
+      original: original
+        ? {
+            amount: Number(original.amount),
+            currency: original.currency as string,
+            fxRate: String(original.fxRate),
+          }
         : undefined,
       outsideTotal: data.outsideTotal === true,
       payer: payer
@@ -85,8 +96,15 @@ class TripExpenseModel {
 
   static toExpensesPage(data: Json): TripExpensesPage {
     const lookups = (data.lookups as Json | undefined) ?? {};
+    const approx = (data.approx as Json | undefined) ?? {};
 
     return {
+      approx: {
+        approxBrl: Number(approx.approxBrl ?? 0),
+        approxMissing: Number(approx.approxMissing ?? 0),
+        estimatedBrl: Number(approx.estimatedBrl ?? 0),
+        estimatedCount: Number(approx.estimatedCount ?? 0),
+      } satisfies TripApproxTotals,
       categories: ((lookups.categories as Json[]) ?? []).map(
         (item): TripCategoryLookup => ({
           color: item.color as string,
@@ -107,6 +125,16 @@ class TripExpenseModel {
           spent: Number(item.spent),
         }),
       ),
+    };
+  }
+
+  static toFxRate(data: Json): FxRate {
+    return {
+      currency: data.currency as string,
+      date: data.date as string,
+      quotedAt: data.quotedAt as string,
+      rate: String(data.rate),
+      source: data.source as string,
     };
   }
 }

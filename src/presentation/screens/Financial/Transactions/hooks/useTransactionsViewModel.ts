@@ -795,6 +795,27 @@ function useTransactionsViewModel() {
   const onRowPress = useStableCallback(
     scope.guard((id: string) => openModal("add_new_transaction", { id })),
   );
+  // Spec 145 rule 18: the real BRL amount of an estimated trip expense, from the list row.
+  const onConfirmAmount = useStableCallback(
+    scope.guard((item: TransactionUIModel) => {
+      const local = item.dto.local;
+
+      if (!local) {
+        return;
+      }
+
+      openModal("confirm_transaction_amount", {
+        date: item.dto.date.slice(0, 10),
+        description: item.description,
+        estimatedCents: String(item.amountCents),
+        fxRate: local.fxRate,
+        id: item.id,
+        originalAmount: String(local.originalAmount),
+        originalCurrency: local.originalCurrency,
+        sourceName: item.accountName ?? "",
+      });
+    }),
+  );
   // Spec 096 FR 5 / fix-2: the stored projected purchases of the invoice line are confirmed from the list too.
   const onStoredProjectedConfirm = useStableCallback(
     scope.guard(
@@ -874,6 +895,7 @@ function useTransactionsViewModel() {
       setTypeFilter("ALL");
       filterStore.clearAll();
     },
+    onConfirmAmount,
     onCurrencyChange: (value: string) =>
       screenCurrency.setCurrency(value as CurrencyCode),
     onDayToggle: (dateKey: string) =>

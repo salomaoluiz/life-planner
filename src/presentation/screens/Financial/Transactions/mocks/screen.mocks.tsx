@@ -87,6 +87,7 @@ const defaultViewModel: ReturnType<typeof useTransactionsViewModel> = {
   monthName: "October",
   onAddPress: jest.fn(),
   onClearFilters: jest.fn(),
+  onConfirmAmount: jest.fn(),
   onCurrencyChange: jest.fn(),
   onDayToggle: jest.fn(),
   onFilterRemove: jest.fn(),

@@ -1,4 +1,6 @@
 import {
+  TravelMode,
+  TravelModeTrip,
   Trip,
   TripCounts,
   TripPage,
@@ -41,6 +43,24 @@ class TripModel {
     };
   }
 
+  static toTravelMode(data: Json): TravelMode {
+    return {
+      defaultTripId:
+        typeof data.defaultTripId === "string" ? data.defaultTripId : null,
+      trips: ((data.trips as Json[]) ?? []).map(
+        (item): TravelModeTrip => ({
+          color: item.color as string,
+          currency: typeof item.currency === "string" ? item.currency : null,
+          endDate: item.endDate as string,
+          icon: item.icon as string,
+          id: item.id as string,
+          name: item.name as string,
+          startDate: item.startDate as string,
+        }),
+      ),
+    };
+  }
+
   static toTrip(data: Json): Trip {
     const owner = data.owner as { id: string; type: string };
 
@@ -68,6 +88,13 @@ class TripModel {
       travelers: ((data.travelers as Json[]) ?? []).map((item) =>
         TripModel.toTraveler(item),
       ),
+      travelMode: {
+        available:
+          ((data.travelMode as Json | undefined)?.available as boolean) ===
+          true,
+        enabled:
+          ((data.travelMode as Json | undefined)?.enabled as boolean) === true,
+      },
     };
   }
 }

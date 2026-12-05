@@ -107,6 +107,7 @@ import {
   TransactionFormState,
   validate,
 } from "../models/transactionFormState";
+import useTripFieldViewModel from "./useTripFieldViewModel";
 
 // The entry adds `onTransferType` (the modal owns the swap to the transfer form).
 export type NewTransactionVM = ReturnType<typeof useNewTransactionViewModel> & {
@@ -290,19 +291,12 @@ function useNewTransactionViewModel() {
     // Set by "Try again" of a failed change (spec 061): the form starts from the draft the user had typed.
     retry?: string;
     // Spec 144: opened from a trip, whose id every new row carries (the trip is locked in the form).
+    tripCurrency?: string;
     tripId?: string;
     tripName?: string;
   }>();
-  const tripId = isTripParam(params.tripId) ? params.tripId : undefined;
-  const tripName = tripId ? params.tripName : undefined;
-  const tripParams: Record<string, string> = {};
-
-  if (tripId) {
-    tripParams.tripId = tripId;
-  }
-  if (tripName) {
-    tripParams.tripName = tripName;
-  }
+  const lockedTripId = isTripParam(params.tripId) ? params.tripId : undefined;
+  const lockedTripName = lockedTripId ? params.tripName : undefined;
   const isProjected = !!params.recurrenceId && !params.id;
   const isEditing = !!params.id || isProjected;
   const isFocused = useIsFocused();
@@ -804,7 +798,9 @@ function useNewTransactionViewModel() {
       !state ||
       !uiModel ||
       cardHints.isInvoicePaid ||
-      Object.keys(validate(state)).length
+      Object.keys(validate(state)).length ||
+      // Spec 145 rule 10: a filled local-currency block needs a valid rate.
+      (tripField.local.isFilled && !tripField.local.payload)
     ) {
       return false;
     }
@@ -818,12 +814,12 @@ function useNewTransactionViewModel() {
     } else if (state.payWith === "CARD" && state.installmentsOn) {
       createPlanMutation.mutate({
         ...toCreateInstallmentParams(state, owner, invoiceContextOf(state)),
-        tripId,
+        tripId: tripField.tripId,
       });
     } else if (state.repeatOn) {
       createRecurrenceMutation.mutate({
         ...toCreateRecurrenceParams(state, owner),
-        tripId,
+        tripId: tripField.tripId,
       });
     } else {
       sendCreate(state, owner, categoryName);
@@ -880,7 +876,9 @@ function useNewTransactionViewModel() {
   ) {
     const createParams = {
       ...toCreateParams(form, owner, categoryName, invoiceContextOf(form)),
-      tripId,
+      // Spec 145: the local-currency entry rides with the trip (the API recomputes the BRL value from it).
+      local: tripField.local.payload,
+      tripId: tripField.tripId,
     };
     const resend = saveIntent.current === "next";
 
@@ -912,7 +910,7 @@ function useNewTransactionViewModel() {
           ? run
           : () => {
               setRetryDraft(form);
-              openTransactionModal({ retry: "1", ...tripParams });
+              openTransactionModal({ retry: "1", ...tripParamsOf() });
             },
       );
     }
@@ -1143,6 +1141,48 @@ function useNewTransactionViewModel() {
       : accounts.data?.find((account) => account.id === state?.accountId)
           ?.currency) ?? DEFAULT_CURRENCY;
 
+  // Spec 145: the trip of a new row (locked by the trip it was opened from, or filled by the travel mode) and the
+  // local-currency block of a trip expense on a BRL source.
+  const tripField = useTripFieldViewModel({
+    dateIso: calendarDayOf(state?.date ?? normalizeDate(new Date())),
+    isEditing,
+    isSingleRow: !state?.installmentsOn && !state?.repeatOn,
+    lockedTrip: lockedTripId
+      ? {
+          currency: params.tripCurrency,
+          id: lockedTripId,
+          name: lockedTripName,
+        }
+      : undefined,
+    sourceCurrency: currency,
+  });
+
+  // The trip the form carries (locked or filled by the travel mode) travels to the forms it opens (split, retry).
+  function tripParamsOf(): Record<string, string> {
+    const out: Record<string, string> = {};
+
+    if (tripField.tripId) {
+      out.tripId = tripField.tripId;
+    }
+    if (tripField.tripName) {
+      out.tripName = tripField.tripName;
+    }
+    if (tripField.tripId && tripField.tripCurrency) {
+      out.tripCurrency = tripField.tripCurrency;
+    }
+
+    return out;
+  }
+
+  // The BRL value follows amount × rate while the local-currency block is filled (it is read only then).
+  useEffect(() => {
+    const calculated = tripField.local.valueCents;
+
+    if (calculated !== undefined && state && state.amountCents !== calculated) {
+      update({ ...state, amountCents: calculated });
+    }
+  }, [tripField.local.valueCents]);
+
   // Spec 129 FR 16: the second line is the account or card, the owner when it is not the personal one, and the amount
   // when picking will fill it.
   const personalId = personalOwnerId(allOwners ?? []);
@@ -1211,6 +1251,8 @@ function useNewTransactionViewModel() {
     invoiceField: cardHints.invoiceField,
     invoiceHint: cardHints.invoiceHint,
     invoiceMonthLabelDate: cardHints.monthDate,
+    // Spec 145 rule 19: the value of an estimated row changes only by confirming the real amount.
+    isAmountEstimated: isEditing && !!existing?.estimated,
     isBlocking,
     isDeleteDialogOpen,
     isDeleting:
@@ -1391,7 +1433,7 @@ function useNewTransactionViewModel() {
     onSplit: () =>
       replaceModal(
         "add_new_transaction",
-        params.id ? { fromId: params.id } : { split: "1", ...tripParams },
+        params.id ? { fromId: params.id } : { split: "1", ...tripParamsOf() },
       ),
     onTagsChange: (next: string[]) => {
       if (state) {
@@ -1479,7 +1521,8 @@ function useNewTransactionViewModel() {
     titleKey: (isEditing
       ? "financial.transactions.form.editTitle"
       : "financial.transactions.form.newTitle") as TranslationKeys,
-    tripName,
+    tripField,
+    tripName: tripField.tripName,
     type,
     typeOptions: uiModel?.typeOptions ?? [],
     typeTone: (type === TransactionType.EXPENSE ? "expense" : "income") as

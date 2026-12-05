@@ -1,3 +1,4 @@
+import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
@@ -19,6 +20,20 @@ function query(values: Record<string, string | undefined>): string {
 
 // Spec 143 section 7. The `today` of a write rides in the query: it only shapes the status suggestion.
 export const travelApi: TravelDatasource = {
+  async confirmTransactionAmount({ id, value }) {
+    try {
+      await api.post(
+        `/v1/finance/transactions/${id}/confirm-amount?today=${todayCalendarDate()}`,
+        { value },
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - confirmTransactionAmount", id },
+        { value },
+      );
+    }
+  },
   async createTrip({ today, ...body }) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -44,6 +59,19 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getFxRate({ currency, date }) {
+    try {
+      return TripExpenseModel.toFxRate(
+        await api.get<Json>(
+          `/v1/finance/fx-rates${query({ currency, date, today: todayCalendarDate() })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getFxRate",
+      });
+    }
+  },
   async getGuestSuggestions({ ownerId, q }) {
     try {
       const data = await api.get<{ items: string[] }>(
@@ -54,6 +82,15 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getGuestSuggestions",
+      });
+    }
+  },
+  async getTravelMode() {
+    try {
+      return TripModel.toTravelMode(await api.get<Json>(`${BASE}/travel-mode`));
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTravelMode",
       });
     }
   },
@@ -70,11 +107,15 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
-  async getTripExpenses({ cursor, id, today }) {
+  async getTripExpenses({ cursor, estimated, id, today }) {
     try {
       return TripExpenseModel.toExpensesPage(
         await api.get<Json>(
-          `${BASE}/trips/${id}/expenses${query({ cursor, today })}`,
+          `${BASE}/trips/${id}/expenses${query({
+            cursor,
+            estimated: estimated ? "true" : undefined,
+            today,
+          })}`,
         ),
       );
     } catch (error) {
@@ -135,6 +176,15 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - linkTripRows" },
         { items },
       );
+    }
+  },
+  async setTravelMode({ enabled, id }) {
+    try {
+      await api.put(`${BASE}/trips/${id}/travel-mode`, { enabled });
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setTravelMode",
+      });
     }
   },
   async unlinkTripRow({ id, rowId, scope }) {

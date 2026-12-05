@@ -33,8 +33,9 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
+import LocalCurrencyBlock from "@screens/Financial/Transactions/components/LocalCurrencyBlock";
 import RecurrenceBlock from "@screens/Financial/Transactions/components/RecurrenceBlock";
-import TripLockedChip from "@screens/Financial/Transactions/components/TripLockedChip";
+import TripField from "@screens/Financial/Transactions/components/TripField";
 import { toInvoiceFieldOption } from "@screens/Financial/utils/invoiceFieldOption";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
 
@@ -201,17 +202,29 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                   value={vm.type}
                 />
               )}
+              <LocalCurrencyBlock local={vm.tripField.local} />
               <AmountInput
                 currency={vm.currency}
+                disabled={vm.tripField.local.isFilled || vm.isAmountEstimated}
                 error={err(vm.amountError)}
                 inputRef={vm.amountInputRef}
-                label={t(amountLabelKey)}
+                label={
+                  vm.tripField.local.isFilled
+                    ? t("financial.localCurrency.valueBrl")
+                    : t(amountLabelKey)
+                }
                 onChange={vm.onAmountChange}
                 selectAll={vm.amountFixedHint}
                 testID={transactionFormTestIds.amountInput}
                 tone={vm.typeTone}
                 value={vm.amountCents}
               />
+              {vm.isAmountEstimated ? (
+                <Text.Caption
+                  tone="secondary"
+                  value={t("financial.localCurrency.estimatedHint")}
+                />
+              ) : null}
               {vm.amountFixedHint ? (
                 <View style={styles.fixedHint}>
                   <Icon name="refresh" size={14} />
@@ -763,7 +776,7 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
-          <TripLockedChip name={vm.tripName} />
+          <TripField field={vm.tripField.field} />
           {renderBody()}
         </View>
       </BottomSheet>

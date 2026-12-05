@@ -4,7 +4,13 @@ import { api } from "@infrastructure/api";
 import { travelApi } from "./travelApi";
 
 jest.mock("@infrastructure/api", () => ({
-  api: { delete: jest.fn(), get: jest.fn(), patch: jest.fn(), post: jest.fn() },
+  api: {
+    delete: jest.fn(),
+    get: jest.fn(),
+    patch: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+  },
 }));
 
 beforeEach(() => jest.clearAllMocks());
@@ -107,6 +113,105 @@ describe("spec 144 routes", () => {
     ).rejects.toThrow();
     await expect(
       travelApi.unlinkTripRow({ id: "t1", rowId: "r1" }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("spec 145 routes", () => {
+  it("SHOULD ask only for the estimated rows WHEN told", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [] });
+
+    await travelApi.getTripExpenses({
+      estimated: true,
+      id: "t1",
+      today: "2027-03-05",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/expenses?estimated=true&today=2027-03-05",
+    );
+  });
+
+  it("SHOULD read the active travel mode trips", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      defaultTripId: "t1",
+      trips: [{ currency: "EUR", id: "t1" }],
+    });
+
+    const mode = await travelApi.getTravelMode();
+
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/travel-mode");
+    expect(mode.defaultTripId).toBe("t1");
+    expect(mode.trips[0].currency).toBe("EUR");
+  });
+
+  it("SHOULD turn the mode of a trip off or on", async () => {
+    await travelApi.setTravelMode({ enabled: false, id: "t1" });
+
+    expect(api.put).toHaveBeenCalledWith("/v1/travel/trips/t1/travel-mode", {
+      enabled: false,
+    });
+  });
+
+  it("SHOULD read the rate of a day with the day of the caller", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      currency: "EUR",
+      date: "2027-04-14",
+      quotedAt: "x",
+      rate: "6.123400",
+      source: "AWESOMEAPI",
+    });
+
+    const rate = await travelApi.getFxRate({
+      currency: "EUR",
+      date: "2027-04-14",
+    });
+
+    expect(jest.mocked(api.get).mock.calls[0][0]).toMatch(
+      /^\/v1\/finance\/fx-rates\?currency=EUR&date=2027-04-14&today=\d{4}-\d{2}-\d{2}$/,
+    );
+    expect(rate.rate).toBe("6.123400");
+  });
+
+  it("SHOULD confirm the real amount in BRL cents", async () => {
+    await travelApi.confirmTransactionAmount({ id: "r1", value: 24810 });
+
+    expect(jest.mocked(api.post).mock.calls[0][0]).toMatch(
+      /^\/v1\/finance\/transactions\/r1\/confirm-amount\?today=\d{4}-\d{2}-\d{2}$/,
+    );
+    expect(jest.mocked(api.post).mock.calls[0][1]).toEqual({ value: 24810 });
+  });
+
+  it.each([
+    [422, "NOT_ESTIMATED"],
+    [422, "USE_CONFIRM_AMOUNT"],
+    [422, "TRIP_NOT_IN_PROGRESS"],
+    [422, "LOCAL_AMOUNT_MISMATCH"],
+    [404, "FX_RATE_UNAVAILABLE"],
+  ])("SHOULD turn a %s %s into a trip refusal", async (status, code) => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(new ApiBusinessError("x", status, {}, { code }));
+
+    await expect(
+      travelApi.confirmTransactionAmount({ id: "r1", value: 1 }),
+    ).rejects.toMatchObject({ tripCode: code });
+  });
+
+  it("SHOULD report the failure of the new reads and writes", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.put).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.post).mockRejectedValue(new Error("boom"));
+
+    await expect(travelApi.getTravelMode()).rejects.toThrow();
+    await expect(
+      travelApi.getFxRate({ currency: "EUR", date: "2027-04-14" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.setTravelMode({ enabled: true, id: "t1" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.confirmTransactionAmount({ id: "r1", value: 1 }),
     ).rejects.toThrow();
   });
 });

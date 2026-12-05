@@ -4,7 +4,9 @@ import {
   centsToDecimal,
   centsToDecimalString,
   decimalStringToCents,
+  decimalStringToMinor,
   decimalToCents,
+  minorToDecimalString,
 } from "./money";
 
 describe("centsToDecimal / decimalToCents", () => {
@@ -77,4 +79,32 @@ describe("decimalStringToCents", () => {
       expect(() => decimalStringToCents(text)).toThrow(FieldInvalid);
     },
   );
+});
+
+describe("minor units per currency (spec 145 FR 15)", () => {
+  it.each([
+    [3850, "EUR", "38.50"],
+    [1500, "JPY", "1500"],
+    [900, "CLP", "900"],
+    [5, "BRL", "0.05"],
+  ])("SHOULD write %i %s as %s", (minor, currency, text) => {
+    expect(minorToDecimalString(minor, currency)).toBe(text);
+  });
+
+  it.each([
+    ["38,50", "EUR", 3850],
+    ["38.5", "USD", 3850],
+    ["1500", "JPY", 1500],
+  ])("SHOULD read %s %s as %i minor units", (text, currency, minor) => {
+    expect(decimalStringToMinor(text, currency)).toBe(minor);
+  });
+
+  it.each([
+    ["38.505", "EUR"],
+    ["1500.5", "JPY"],
+    ["0", "EUR"],
+    ["abc", "EUR"],
+  ])("SHOULD refuse %s in %s", (text, currency) => {
+    expect(() => decimalStringToMinor(text, currency)).toThrow(FieldInvalid);
+  });
 });

@@ -73,6 +73,7 @@ export function expenseFixture(
     currency: "BRL",
     date: "2027-03-10",
     description: "Passagens Lisboa",
+    estimated: false,
     groupId: "r1",
     groupType: TripGroupType.SINGLE,
     id: "r1",
@@ -90,6 +91,12 @@ export function expensesPageFixture(
   overrides: Partial<TripExpensesPage> = {},
 ): TripExpensesPage {
   return {
+    approx: {
+      approxBrl: 0,
+      approxMissing: 0,
+      estimatedBrl: 0,
+      estimatedCount: 0,
+    },
     categories: [
       {
         color: DEFAULT_TRIP_COLOR,
@@ -113,6 +120,12 @@ export function expensesVmFixture(
   const item = expenseFixture();
 
   return {
+    approx: {
+      approxBrl: 0,
+      approxMissing: 0,
+      estimatedBrl: 0,
+      estimatedCount: 0,
+    },
     canWrite: true,
     count: 1,
     days: [
@@ -143,14 +156,17 @@ export function expensesVmFixture(
       },
     ],
     errorKey: undefined,
+    estimatedRows: [],
     hasMore: false,
     isEmpty: false,
+    isEstimatedExpanded: false,
     isLoading: false,
     isLoadingMore: false,
     isRemoving: false,
     languageTag: "en-US",
     onAdd: jest.fn(),
     onBring: jest.fn(),
+    onConfirmAmount: jest.fn(),
     onLoadMore: jest.fn(),
     onOpenInFinance: jest.fn(),
     onRemoveCancel: jest.fn(),
@@ -158,8 +174,10 @@ export function expensesVmFixture(
     onRemoveRequest: jest.fn(),
     onRetry: jest.fn(),
     onScopeChange: jest.fn(),
+    onToggleEstimated: jest.fn(),
     removing: undefined,
     scope: TripUnlinkScope.ALL,
+    showApprox: false,
     totals: [{ currency: "BRL", planned: 120000, spent: 138000 }],
     tripCurrency: undefined,
     ...overrides,
@@ -208,6 +226,7 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
         name: "João",
       },
     ],
+    travelMode: { available: false, enabled: false },
     ...overrides,
   };
 }

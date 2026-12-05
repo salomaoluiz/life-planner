@@ -141,6 +141,19 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
     fetch: useCases.unlinkTripRowUseCase.execute,
   });
 
+  // Spec 145 rule 20: the rows still waiting for the real amount, read apart (they can be on any page of the list).
+  const estimatedQuery = useQuery<TripExpensesPage>({
+    cacheKey: travelKeys.estimated(trip.id),
+    enabled: (query.data?.approx.estimatedCount ?? 0) > 0,
+    fetch: async () =>
+      useCases.getTripExpensesUseCase.execute({
+        estimated: true,
+        id: trip.id,
+        today,
+      }),
+  });
+  const [isEstimatedExpanded, setEstimatedExpanded] = useState(false);
+
   const first = query.data;
 
   // A refetch (a write moved the rows) starts the list again from its first page.
@@ -174,6 +187,23 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
   );
   const last = pages[pages.length - 1];
   const totals: TripCurrencyTotal[] = first?.totals ?? [];
+  const approx = first?.approx;
+  const estimatedCategories = useMemo(() => {
+    const map = new Map<string, TripCategoryLookup>();
+
+    estimatedQuery.data?.categories.forEach((category) =>
+      map.set(category.id, category),
+    );
+
+    return map;
+  }, [estimatedQuery.data]);
+  const estimatedRows = useMemo(
+    () =>
+      (estimatedQuery.data?.items ?? [])
+        .filter((item) => item.estimated)
+        .map((item) => toRow(item, estimatedCategories)),
+    [estimatedQuery.data, estimatedCategories],
+  );
 
   async function onLoadMore() {
     if (!last?.nextCursor || loadingMore) {
@@ -204,6 +234,25 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
     return undefined;
   }
 
+  // Spec 145 rule 18: the confirm dialog gets what it shows through the URL (the row is already loaded here).
+  function onConfirmAmount(row: ExpenseRow) {
+    const original = row.item.original;
+
+    if (!original) {
+      return;
+    }
+    openModal("confirm_transaction_amount", {
+      date: row.item.date,
+      description: row.title,
+      estimatedCents: String(row.valueCents),
+      fxRate: original.fxRate,
+      id: row.id,
+      originalAmount: String(original.amount),
+      originalCurrency: original.currency,
+      sourceName: row.sourceName ?? "",
+    });
+  }
+
   // "Open in Finances": the row (or its group) in the finance form over this trip.
   function onOpenInFinance(row: ExpenseRow) {
     if (row.groupType === TripGroupType.SPLIT) {
@@ -216,23 +265,29 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
   }
 
   return {
+    approx,
     canWrite,
     count: first?.count ?? 0,
     days: groupByDay(rows, languageTag),
     errorKey:
       query.error && !first ? ("travel.expenses.error" as const) : undefined,
+    estimatedRows,
     hasMore: !!last?.nextCursor,
     isEmpty: !!first && rows.length === 0,
+    isEstimatedExpanded,
     isLoading: query.isFetching && !first,
     isLoadingMore: loadingMore,
     isRemoving: unlink.status === "pending",
     languageTag,
     onAdd: () =>
       openModal("add_new_transaction", {
+        // Spec 145: the destination currency lets the form offer the local-currency block.
+        ...(trip.currency ? { tripCurrency: trip.currency } : {}),
         tripId: trip.id,
         tripName: trip.name,
       }),
     onBring: () => openModal("travel_bring_existing", { id: trip.id }),
+    onConfirmAmount,
     onLoadMore,
     onOpenInFinance,
     onRemoveCancel: () => setRemoving(undefined),
@@ -252,8 +307,11 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
     },
     onRetry: async () => query.refetch(),
     onScopeChange: (next: TripUnlinkScope) => setScope(next),
+    onToggleEstimated: () => setEstimatedExpanded((value) => !value),
     removing,
     scope,
+    // Spec 145 rule 21: "Total ≈ R$" is hidden when every row is BRL.
+    showApprox: totals.some((total) => total.currency !== "BRL"),
     totals,
     tripCurrency: trip.currency,
   };

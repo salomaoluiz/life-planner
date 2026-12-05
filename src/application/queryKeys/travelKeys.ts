@@ -15,10 +15,19 @@ export const travelKeys = {
     to: string,
     source: string,
   ): Key => [ROOT, "candidates", id, q, from, to, source],
+  // Spec 145: the trips whose travel mode is on, the rate of a day and the estimated rows of a trip.
+  estimated: (id: string): Key => [ROOT, "expenses", id, "estimated"],
   expenses: (id: string): Key => [ROOT, "expenses", id],
   // Spec 144: the trips the finance filter offers (current first, past, cancelled last).
   filterTrips: (): Key => [ROOT, "filterTrips"],
+  fxRate: (currency: string, date: string): Key => [
+    ROOT,
+    "fxRate",
+    currency,
+    date,
+  ],
   guests: (ownerId: string, q: string): Key => [ROOT, "guests", ownerId, q],
+  travelMode: (): Key => [ROOT, "travelMode"],
   trip: (id: string): Key => [ROOT, "trip", id],
   trips: (group: string, ownerId: string, cancelled: boolean): Key => [
     ROOT,

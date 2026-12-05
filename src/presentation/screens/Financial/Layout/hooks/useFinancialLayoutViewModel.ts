@@ -36,6 +36,8 @@ function useFinancialLayoutViewModel() {
     onTitlePress: breakpoint === "expanded" ? undefined : onTitlePress,
     overline: t("navigation.tabs.finances"),
     section,
+    // Spec 145 FR 7: the travel mode banner sits on the transactions, month and invoices tabs.
+    showTravelBanner: section === "transactions",
     title,
     titleA11yLabel: t("financial.sections.pickerA11yLabel", { section: title }),
   };

@@ -34,6 +34,7 @@ jest.mock("@application/useCases", () => ({
   useCases: {
     deleteTripUseCase: { execute: jest.fn(), uniqueName: "del" },
     getTripUseCase: { execute: jest.fn(), uniqueName: "get" },
+    setTravelModeUseCase: { execute: jest.fn(), uniqueName: "mode" },
     updateTripUseCase: { execute: jest.fn(), uniqueName: "upd" },
   },
 }));
@@ -41,6 +42,7 @@ jest.mock("@application/useCases", () => ({
 const trip = new UseQueryFixture<Trip>();
 const update = new UseMutationFixture<unknown, unknown>();
 const remove = new UseMutationFixture<unknown, unknown>();
+const setMode = new UseMutationFixture<unknown, unknown>();
 
 function setup(overrides: Partial<Trip> = {}) {
   trip.reset().withData(tripFixture(overrides));
@@ -53,16 +55,22 @@ beforeEach(() => {
   jest.clearAllMocks();
   update.reset();
   remove.reset();
+  setMode.reset();
   jest.mocked(useLocalSearchParams).mockReturnValue({ id: "trip-1" });
   jest
     .mocked(useUser)
     .mockReturnValue({ data: { profile: { id: "u-1" } } } as never);
   jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
   jest.mocked(isSuggestionDismissed).mockReturnValue(false);
-  jest
-    .mocked(useMutation)
-    .mockImplementation(((props: { cacheKey: string[] }) =>
-      props.cacheKey[0] === "del" ? remove.build() : update.build()) as never);
+  jest.mocked(useMutation).mockImplementation(((props: {
+    cacheKey: string[];
+  }) => {
+    if (props.cacheKey[0] === "del") {
+      return remove.build();
+    }
+
+    return props.cacheKey[0] === "mode" ? setMode.build() : update.build();
+  }) as never);
 });
 
 describe("useTripDetailViewModel", () => {
@@ -303,5 +311,61 @@ describe("useTripDetailViewModel", () => {
     expect(update.value.mutate).not.toHaveBeenCalled();
     expect(remove.value.mutate).not.toHaveBeenCalled();
     expect(result.current.model).toBeUndefined();
+  });
+
+  it("SHOULD show the travel mode switch only for a traveler of a trip in progress (spec 145 FR 8)", () => {
+    const { result } = setup({
+      travelMode: { available: true, enabled: true },
+    });
+
+    expect(result.current.travelMode).toEqual({ enabled: true, visible: true });
+
+    const hidden = setup({ travelMode: { available: false, enabled: false } });
+
+    expect(hidden.result.current.travelMode.visible).toBe(false);
+
+    const archived = setup({
+      readOnly: true,
+      travelMode: { available: true, enabled: true },
+    });
+
+    expect(archived.result.current.travelMode.visible).toBe(false);
+  });
+
+  it("SHOULD turn the mode of the caller off and on AND refresh the travel data (spec 145 FR 2)", () => {
+    const { rerender, result } = setup({
+      travelMode: { available: true, enabled: true },
+    });
+
+    act(() => result.current.onTravelModeToggle(false));
+
+    expect(setMode.value.mutate).toHaveBeenCalledWith({
+      enabled: false,
+      id: "trip-1",
+    });
+
+    setMode.reset().withStatus("success");
+    rerender({});
+
+    expect(invalidateTravel).toHaveBeenCalled();
+  });
+
+  it("SHOULD say the travel mode is on after accepting Mark as In progress (spec 145 FR 3)", () => {
+    const { rerender, result } = setup({
+      suggestedStatus: TripStatus.IN_PROGRESS,
+    });
+
+    act(() => result.current.onBannerAccept());
+
+    expect(result.current.modeToastOpen).toBe(false);
+
+    update.reset().withStatus("success");
+    rerender({});
+
+    expect(result.current.modeToastOpen).toBe(true);
+
+    act(() => result.current.onModeToastHide());
+
+    expect(result.current.modeToastOpen).toBe(false);
   });
 });

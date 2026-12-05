@@ -10,6 +10,7 @@ function useStyles() {
     styles: StyleSheet.create({
       actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
       day: { gap: 0, paddingTop: spacing.xs },
+      estimated: { gap: spacing.xs },
       header: {
         alignItems: "center",
         flexDirection: "row",

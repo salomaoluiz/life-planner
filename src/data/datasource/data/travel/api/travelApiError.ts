@@ -5,15 +5,25 @@ import handleFinancialApiError from "../../financial/financialApiError";
 const CODES = new Set([
   "COUNTRY_INVALID",
   "CURRENCY_NOT_SUPPORTED",
+  // Spec 145: the local-currency entry, the confirm and the rate of the day.
+  "FX_RATE_UNAVAILABLE",
   "ICON_NOT_FOUND",
+  "LOCAL_AMOUNT_MISMATCH",
+  "LOCAL_CURRENCY_NOT_ALLOWED",
+  "LOCAL_CURRENCY_NOT_TRIP_CURRENCY",
+  "LOCAL_CURRENCY_REQUIRES_TRIP",
+  "LOCAL_CURRENCY_SOURCE_NOT_BRL",
+  "NOT_ESTIMATED",
   "TRAVELER_DUPLICATED",
   "TRAVELER_NOT_MEMBER",
   "TRAVELERS_REQUIRED",
   "TRIP_DATES_INVALID",
   "TRIP_LINK_NOT_ALLOWED",
+  "TRIP_NOT_IN_PROGRESS",
   "TRIP_OWNER_CHANGE_NOT_ALLOWED",
   "TRIP_STATUS_NOT_ALLOWED",
   "TRIP_TOO_LONG",
+  "USE_CONFIRM_AMOUNT",
 ]);
 
 // Spec 143 section 7: the trip rules answer 422 with a code; everything else is the common handling.
@@ -24,7 +34,9 @@ function handleTravelApiError(
 ): never {
   if (
     error instanceof ApiBusinessError &&
-    (error.statusCode === 422 || error.statusCode === 409)
+    (error.statusCode === 422 ||
+      error.statusCode === 409 ||
+      error.statusCode === 404)
   ) {
     const code = error.body?.code;
 

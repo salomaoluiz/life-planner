@@ -349,3 +349,58 @@ describe("transfer rows (spec 098)", () => {
     expect(again.transfer).toEqual(model.transfer);
   });
 });
+
+describe("estimated local-currency row (spec 145)", () => {
+  const api = {
+    accountId: "a1",
+    categoryId: "c1",
+    currency: "BRL",
+    date: "2027-04-14",
+    description: "Jantar",
+    estimated: true,
+    id: "tx-1",
+    local: {
+      fxRate: "6.123400",
+      originalAmount: 3850,
+      originalCurrency: "EUR",
+    },
+    owner: "USER",
+    ownerId: "u1",
+    type: "EXPENSE",
+    value: 23575,
+  };
+
+  it("SHOULD read the estimated flag AND the original amount of a row", () => {
+    const model = TransactionModel.fromJSON(api);
+
+    expect(model.estimated).toBe(true);
+    expect(model.local).toEqual({
+      fxRate: "6.123400",
+      originalAmount: 3850,
+      originalCurrency: "EUR",
+    });
+    expect(model.value).toBe("235.75");
+  });
+
+  it("SHOULD keep both through the cache JSON", () => {
+    const back = TransactionModel.fromJSON(
+      TransactionModel.fromJSON(api).toJSON() as never,
+    );
+
+    expect(back.estimated).toBe(true);
+    expect(back.local?.originalAmount).toBe(3850);
+  });
+
+  it("SHOULD read a regular row as not estimated, without a local amount", () => {
+    const model = TransactionModel.fromJSON({
+      ...api,
+      estimated: undefined,
+      local: undefined,
+    });
+
+    expect(model.estimated).toBe(false);
+    expect(model.local).toBeUndefined();
+    expect(model.toJSON()).not.toHaveProperty("estimated");
+    expect(model.toJSON()).not.toHaveProperty("local");
+  });
+});

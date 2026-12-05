@@ -37,3 +37,15 @@ it("SHOULD widen only the Overview on the expanded breakpoint", () => {
   expect(run("/financial/overview", "medium", 900).maxWidth).toBeUndefined();
   expect(run("/financial/overview", "compact", 390).maxWidth).toBeUndefined();
 });
+
+it("SHOULD show the travel mode banner only on the transactions section (spec 145 FR 7)", () => {
+  expect(run("/financial/transaction", "compact", 390).showTravelBanner).toBe(
+    true,
+  );
+  expect(run("/financial/categories", "compact", 390).showTravelBanner).toBe(
+    false,
+  );
+  expect(run("/financial/overview", "expanded", 1280).showTravelBanner).toBe(
+    false,
+  );
+});

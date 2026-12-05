@@ -188,6 +188,7 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
         <TransactionRow
           item={transaction}
           onAdjustmentPress={onAdjustmentPress}
+          onConfirmAmount={vm.onConfirmAmount}
           onIncomePress={vm.onIncomePress}
           onIncomeReceive={vm.onIncomeReceive}
           onInvestmentPress={vm.onInvestmentPress}
