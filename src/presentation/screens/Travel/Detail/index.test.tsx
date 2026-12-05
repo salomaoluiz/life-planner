@@ -2,10 +2,16 @@ import { fireEvent, render, screen } from "@tests";
 
 import { TripStatus } from "@domain/entities/travel/TripEntities";
 
-import { expensesVmFixture, modelFixture } from "../mocks/fixtures";
+import {
+  budgetResultFixture,
+  expensesVmFixture,
+  modelFixture,
+} from "../mocks/fixtures";
 import TravelDetail from "./";
 import {
+  BudgetSectionVM,
   TripDetailVM,
+  useBudgetSectionViewModel,
   useTripDetailViewModel,
   useTripExpensesViewModel,
 } from "./hooks";
@@ -74,6 +80,18 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
 
   jest.mocked(useTripDetailViewModel).mockReturnValue(vm);
   jest.mocked(useTripExpensesViewModel).mockReturnValue(expensesVmFixture());
+  jest.mocked(useBudgetSectionViewModel).mockReturnValue({
+    budget: budgetResultFixture().budget,
+    canEdit: true,
+    hidden: false,
+    isEmpty: false,
+    isLoading: false,
+    languageTag: "en-US",
+    percentUsed: 92,
+    previewCount: 4,
+    rows: [],
+    showAll: false,
+  } as unknown as BudgetSectionVM);
   render(<TravelDetail />);
 
   return vm;

@@ -27,6 +27,7 @@ jest.mock("@presentation/i18n", () => ({
 jest.mock("@application/useCases", () => ({
   useCases: {
     createTripUseCase: { execute: jest.fn(), uniqueName: "create" },
+    getBudgetMovePreviewUseCase: { execute: jest.fn(), uniqueName: "preview" },
     getFamilyMembersUseCase: { execute: jest.fn(), uniqueName: "members" },
     getTripGuestSuggestionsUseCase: {
       execute: jest.fn(),
@@ -534,6 +535,23 @@ describe("editing a trip", () => {
     ).toHaveBeenCalledWith({
       ownerId: "f-1",
       q: "",
+    });
+  });
+
+  it("SHOULD count the budget lines a move to the family removes (spec 146)", async () => {
+    edit();
+    const { useCases } = jest.requireMock("@application/useCases");
+    const preview = jest
+      .mocked(useQuery)
+      .mock.calls.map((call) => call[0])
+      .find((call) => call.cacheKey.includes("movePreview"));
+
+    await preview?.fetch();
+
+    expect(preview?.enabled).toBe(false);
+    expect(useCases.getBudgetMovePreviewUseCase.execute).toHaveBeenCalledWith({
+      familyId: expect.any(String),
+      id: "trip-1",
     });
   });
 });

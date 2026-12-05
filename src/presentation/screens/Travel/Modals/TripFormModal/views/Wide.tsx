@@ -21,6 +21,7 @@ import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { CATEGORY_COLORS } from "@presentation/constants/categoryColors";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import {
   DESTINATION_CURRENCIES,
   searchCountries,
@@ -88,6 +89,18 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         />
         {vm.isEditing ? (
           <Text.Caption tone="secondary" value={t("travel.form.moveHelp")} />
+        ) : null}
+        {vm.budgetLinesRemoved > 0 ? (
+          <Text.Caption
+            tone="secondary"
+            value={t(
+              pluralKey(
+                "travel.move.budgetLinesRemoved",
+                vm.budgetLinesRemoved,
+              ),
+              { count: vm.budgetLinesRemoved },
+            )}
+          />
         ) : null}
         {vm.movingWithLinks ? (
           <Text.Caption

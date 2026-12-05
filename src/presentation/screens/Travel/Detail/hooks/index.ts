@@ -1,9 +1,15 @@
 export type {
+  BudgetFilter,
+  BudgetRow,
+  BudgetSectionVM,
+} from "./useBudgetSectionViewModel";
+export type {
   SuggestionBanner,
   TravelerRow,
   TripDetailConfirm,
   TripDetailVM,
 } from "./useTripDetailViewModel";
 export type { ExpenseRow, TripExpensesVM } from "./useTripExpensesViewModel";
+export { default as useBudgetSectionViewModel } from "./useBudgetSectionViewModel";
 export { default as useTripDetailViewModel } from "./useTripDetailViewModel";
 export { default as useTripExpensesViewModel } from "./useTripExpensesViewModel";

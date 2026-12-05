@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.12.0] - 2026-12-07
+
+### Added
+
+- Trip budget: each trip gets a "Budget" section above its expenses with the budgeted, spent (estimated included), planned and remaining amounts and one row per category with its progress, a warning from 80% and "over" past 100% (spec 146).
+- Tapping a budget line shows only the expenses of that category (and its subcategories) with a chip to clear the filter (spec 146).
+- Build the budget in a two-column dialog: add categories from the picker or from suggestions (used in the trip, most used in past trips), type the planned amount, order the lines and set an optional amount for Others (spec 146).
+- Moving a personal trip to a family tells how many budget lines use personal categories and will be removed (spec 146).
+
 ## [5.11.0] - 2026-12-06
 
 ### Added

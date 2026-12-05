@@ -19,6 +19,8 @@ export interface AmountInputProps {
   onChange: (cents: number) => void;
   /** Selects the whole value so typing replaces it (a suggestion filled it, spec 129) */
   selectAll?: boolean;
+  /** `compact` uses the heading type for dense rows (spec 146); default is the display type */
+  size?: "compact" | "default";
   testID?: string;
   tone?: "expense" | "income" | "neutral";
   value: number;
@@ -44,7 +46,7 @@ function AmountInput(props: AmountInputProps) {
   }[props.tone ?? "neutral"];
   const styles = StyleSheet.create({
     input: {
-      ...typography.display,
+      ...(props.size === "compact" ? typography.heading : typography.display),
       color,
       fontVariant: ["tabular-nums"],
       paddingVertical: spacing.sm,

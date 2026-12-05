@@ -33,11 +33,22 @@ function rowOf(overrides: Record<string, unknown>) {
   return { ...base, ...overrides };
 }
 
-function setup(overrides: Partial<TripExpensesVM> = {}, canWrite = true) {
+function setup(
+  overrides: Partial<TripExpensesVM> = {},
+  canWrite = true,
+  filter?: { onClear: () => void },
+) {
   const vm = expensesVmFixture(overrides);
 
   jest.mocked(useTripExpensesViewModel).mockReturnValue(vm);
-  render(<ExpensesSection canWrite={canWrite} trip={tripFixture()} />);
+  render(
+    <ExpensesSection
+      budgetFilter={filter ? { id: "line-1", name: "Hotels" } : undefined}
+      canWrite={canWrite}
+      onClearFilter={filter?.onClear}
+      trip={tripFixture()}
+    />,
+  );
 
   return vm;
 }
@@ -320,5 +331,22 @@ describe("ExpensesSection (spec 144)", () => {
     fireEvent.press(screen.getByTestId("travel.expenses.estimated.confirm"));
 
     expect(vm.onConfirmAmount).toHaveBeenCalledWith(row);
+  });
+
+  it("SHOULD show the budget filter chip AND clear it (spec 146)", () => {
+    const onClear = jest.fn();
+
+    setup({}, true, { onClear });
+
+    expect(screen.getByTestId("travel.expenses.filterChip")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("travel.expenses.filterChip-remove"));
+
+    expect(onClear).toHaveBeenCalled();
+    expect(useTripExpensesViewModel).toHaveBeenCalledWith(
+      expect.anything(),
+      true,
+      "line-1",
+    );
   });
 });
