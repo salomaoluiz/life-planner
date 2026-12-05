@@ -142,6 +142,7 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
                   onChange={(cents) =>
                     vm.onAmountChange(line.categoryId, cents)
                   }
+                  size="compact"
                   testID={ids.amount(index)}
                   value={line.amount}
                 />
@@ -186,6 +187,7 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
                 currency="BRL"
                 label={t("travel.budget.other")}
                 onChange={vm.onOtherChange}
+                size="compact"
                 testID={ids.otherAmount}
                 value={vm.otherAmount}
               />
@@ -261,7 +263,7 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
       title={t("travel.budget.form.title", { name: vm.tripName })}
       visible
     >
-      <FormColumns left={renderLeft()} right={renderRight()} />
+      <FormColumns left={renderLeft()} leftWidth={240} right={renderRight()} />
       <ConfirmDialog
         cancelLabel={t("travel.budget.form.cancel")}
         closeLabel={t("common.actions.close")}

@@ -90,6 +90,7 @@ onFlowComplete:
 # Tapping the line filters the expenses and shows the removable chip.
 - tapOn:
     id: "travel.budget.line.0"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.expenses.filterChip"

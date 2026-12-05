@@ -176,30 +176,32 @@ function BudgetSection({ canWrite, onSelect, selectedId, trip }: Props) {
     if (compact) {
       return (
         <View style={styles.tiles} testID={ids.tiles}>
-          <View style={styles.tile}>
-            <Text.Overline
-              value={t("travel.budget.remaining", {
-                percent: vm.percentUsed,
-              })}
-            />
-            <AmountText
-              currency="BRL"
-              size="heading"
-              tone={remainingNegative ? "expense" : undefined}
-              value={total.remaining}
-            />
-            {total.destinationRemaining ? (
-              <Text.Caption
-                tone="secondary"
-                value={t("travel.budget.destinationRemaining", {
-                  amount: formatAmount(
-                    total.destinationRemaining.amount,
-                    vm.languageTag,
-                    total.destinationRemaining.currency as "EUR",
-                  ),
+          <View style={styles.tileWrap}>
+            <View style={styles.tile}>
+              <Text.Overline
+                value={t("travel.budget.remaining", {
+                  percent: vm.percentUsed,
                 })}
               />
-            ) : null}
+              <AmountText
+                currency="BRL"
+                size="heading"
+                tone={remainingNegative ? "expense" : undefined}
+                value={total.remaining}
+              />
+              {total.destinationRemaining ? (
+                <Text.Caption
+                  tone="secondary"
+                  value={t("travel.budget.destinationRemaining", {
+                    amount: formatAmount(
+                      total.destinationRemaining.amount,
+                      vm.languageTag,
+                      total.destinationRemaining.currency as "EUR",
+                    ),
+                  })}
+                />
+              ) : null}
+            </View>
           </View>
         </View>
       );
@@ -207,70 +209,78 @@ function BudgetSection({ canWrite, onSelect, selectedId, trip }: Props) {
 
     return (
       <View style={styles.tiles} testID={ids.tiles}>
-        <Card>
-          <View style={styles.tile}>
-            <Text.Overline value={t("travel.budget.budgeted")} />
-            <AmountText currency="BRL" size="heading" value={total.amount} />
-            <Text.Caption
-              tone="secondary"
-              value={t(pluralKey("travel.budget.budgetedHint", lineCount), {
-                count: lineCount,
-              })}
-            />
-          </View>
-        </Card>
-        <Card>
-          <View style={styles.tile}>
-            <Text.Overline value={t("travel.budget.spent")} />
-            <AmountText currency="BRL" size="heading" value={total.spent} />
-            {total.estimated !== 0 ? (
+        <View style={styles.tileWrap}>
+          <Card>
+            <View style={styles.tile}>
+              <Text.Overline value={t("travel.budget.budgeted")} />
+              <AmountText currency="BRL" size="heading" value={total.amount} />
               <Text.Caption
                 tone="secondary"
-                value={t("travel.budget.includesEstimated", {
-                  amount: brl(total.estimated),
+                value={t(pluralKey("travel.budget.budgetedHint", lineCount), {
+                  count: lineCount,
                 })}
               />
-            ) : null}
-          </View>
-        </Card>
-        <Card>
-          <View style={styles.tile}>
-            <Text.Overline value={t("travel.budget.planned")} />
-            <AmountText
-              currency="BRL"
-              size="heading"
-              tone="secondary"
-              value={total.planned}
-            />
-          </View>
-        </Card>
-        <Card accent={total.state !== "OK"}>
-          <View style={styles.tile}>
-            <Text.Overline
-              value={t("travel.budget.remaining", {
-                percent: vm.percentUsed,
-              })}
-            />
-            <AmountText
-              currency="BRL"
-              size="heading"
-              tone={remainingNegative ? "expense" : undefined}
-              value={total.remaining}
-            />
-            {total.destinationRemaining ? (
-              <Text.Caption
+            </View>
+          </Card>
+        </View>
+        <View style={styles.tileWrap}>
+          <Card>
+            <View style={styles.tile}>
+              <Text.Overline value={t("travel.budget.spent")} />
+              <AmountText currency="BRL" size="heading" value={total.spent} />
+              {total.estimated !== 0 ? (
+                <Text.Caption
+                  tone="secondary"
+                  value={t("travel.budget.includesEstimated", {
+                    amount: brl(total.estimated),
+                  })}
+                />
+              ) : null}
+            </View>
+          </Card>
+        </View>
+        <View style={styles.tileWrap}>
+          <Card>
+            <View style={styles.tile}>
+              <Text.Overline value={t("travel.budget.planned")} />
+              <AmountText
+                currency="BRL"
+                size="heading"
                 tone="secondary"
-                value={t("travel.budget.destinationRemaining", {
-                  amount: formatAmount(
-                    total.destinationRemaining.amount,
-                    vm.languageTag,
-                    total.destinationRemaining.currency as "EUR",
-                  ),
+                value={total.planned}
+              />
+            </View>
+          </Card>
+        </View>
+        <View style={styles.tileWrap}>
+          <Card accent={total.state !== "OK"}>
+            <View style={styles.tile}>
+              <Text.Overline
+                value={t("travel.budget.remaining", {
+                  percent: vm.percentUsed,
                 })}
               />
-            ) : null}
-          </View>
-        </Card>
+              <AmountText
+                currency="BRL"
+                size="heading"
+                tone={remainingNegative ? "expense" : undefined}
+                value={total.remaining}
+              />
+              {total.destinationRemaining ? (
+                <Text.Caption
+                  tone="secondary"
+                  value={t("travel.budget.destinationRemaining", {
+                    amount: formatAmount(
+                      total.destinationRemaining.amount,
+                      vm.languageTag,
+                      total.destinationRemaining.currency as "EUR",
+                    ),
+                  })}
+                />
+              ) : null}
+            </View>
+          </Card>
+        </View>
       </View>
     );
   }

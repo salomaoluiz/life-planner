@@ -28,8 +28,9 @@ function useStyles() {
       rows: { gap: 0 },
       rowTop: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
       section: { gap: spacing.md },
-      tile: { flexBasis: 0, flexGrow: 1, gap: 2, minWidth: 180 },
+      tile: { gap: 2 },
       tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+      tileWrap: { flexBasis: 180, flexGrow: 1, flexShrink: 1 },
       trailing: {
         alignItems: "flex-end",
         flexBasis: 210,

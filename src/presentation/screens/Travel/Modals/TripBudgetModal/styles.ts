@@ -8,7 +8,7 @@ function useStyles() {
 
   return {
     styles: StyleSheet.create({
-      amount: { flexBasis: 180, flexShrink: 0 },
+      amount: { flexBasis: 150, flexShrink: 0 },
       chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
       column: { gap: spacing.md },
       line: {
@@ -17,7 +17,7 @@ function useStyles() {
         gap: spacing.sm,
         paddingVertical: spacing.xs,
       },
-      lineName: { flex: 1, gap: 2, minWidth: 0 },
+      lineName: { flex: 1, gap: 2, minWidth: 120 },
       lines: { gap: spacing.xs },
       total: {
         alignItems: "center",
