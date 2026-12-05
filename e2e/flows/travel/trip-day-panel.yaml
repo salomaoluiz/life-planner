@@ -119,18 +119,8 @@ onFlowComplete:
     id: "travel.day.expense.0"
 - assertVisible:
     id: "travel.day.addExpense"
-# Tapping yesterday's bar filters the expenses by that day; the chip clears it.
-- tapOn:
-    id: "travel.day.pace.${output.YESTERDAY}"
+- assertVisible: "R$70.00"
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
-- extendedWaitUntil:
-    visible:
-      id: "travel.expenses.dateChip"
-    timeout: 20000
-- tapOn:
-    id: "travel.expenses.dateChip-remove"
-- assertNotVisible:
-    id: "travel.expenses.dateChip"
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
@@ -146,3 +136,19 @@ onFlowComplete:
     visible:
       id: "travel.day.fallback"
     timeout: 20000
+# Tapping yesterday's bar filters the expenses by that day; the chip clears it.
+- scrollUntilVisible:
+    element:
+      id: "travel.day.pace.${output.YESTERDAY}"
+- tapOn:
+    id: "travel.day.pace.${output.YESTERDAY}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.dateChip"
+    timeout: 20000
+- tapOn:
+    id: "travel.expenses.dateChip-remove"
+- assertNotVisible:
+    id: "travel.expenses.dateChip"
