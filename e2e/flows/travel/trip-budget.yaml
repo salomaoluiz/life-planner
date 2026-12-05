@@ -96,7 +96,7 @@ onFlowComplete:
       id: "travel.expenses.filterChip"
     timeout: 20000
 - assertVisible:
-    id: "travel.expenses.row"
+    id: "travel.expenses.title"
 - tapOn:
     id: "travel.expenses.filterChip-remove"
 - assertNotVisible:
