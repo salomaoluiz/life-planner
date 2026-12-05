@@ -87,21 +87,21 @@ export function budgetResultFixture(
     categories: [
       {
         archived: false,
-        color: "#7A5CC2",
+        color: "tint-purple",
         icon: "bed",
         id: "cat-hotel",
         name: "Hotels",
       },
       {
         archived: false,
-        color: "#C0792E",
+        color: "tint-orange",
         icon: "food",
         id: "cat-food",
         name: "Food",
       },
       {
         archived: false,
-        color: "#7A5CC2",
+        color: "tint-purple",
         icon: "home",
         id: "cat-bnb",
         name: "Rentals",
