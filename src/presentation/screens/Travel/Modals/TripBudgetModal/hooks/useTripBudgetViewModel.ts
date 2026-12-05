@@ -22,15 +22,18 @@ import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
 import {
   addLine,
   BudgetFormState,
+  formDailyTotal,
   formError,
   formFromResult,
   formTotal,
   moveLine,
+  perDayOf,
   removeLine,
   setLineAmount,
+  setLineDaily,
   toSaveLines,
 } from "@screens/Travel/models/budgetModel";
-import { localToday } from "@screens/Travel/models/tripDates";
+import { durationDays, localToday } from "@screens/Travel/models/tripDates";
 
 export type TripBudgetVM = ReturnType<typeof useTripBudgetViewModel>;
 
@@ -93,7 +96,11 @@ function useTripBudgetViewModel() {
     }
   }, [save.status, remove.status]);
 
-  const state: BudgetFormState = form ?? { lines: [], otherAmount: null };
+  const state: BudgetFormState = form ?? {
+    lines: [],
+    otherAmount: null,
+    otherInDaily: true,
+  };
   const categories = useMemo(
     () =>
       (categoriesQuery.data ?? []).filter(
@@ -114,6 +121,7 @@ function useTripBudgetViewModel() {
       .flatMap((categoryId) => lookups.get(categoryId) ?? []);
   }
 
+  const tripDays = trip ? durationDays(trip) : 0;
   const problem = formError(state);
   const failure = save.error ?? remove.error;
   let failureKey: TranslationKeys | undefined;
@@ -135,6 +143,9 @@ function useTripBudgetViewModel() {
     categoryNodes: toTreeNodes(categories),
     confirmingRemove,
     currency: trip?.currency ?? undefined,
+    // Spec 147 FR 5: the daily amount and what it gives per day of the trip.
+    dailyPerDay: perDayOf(formDailyTotal(state), tripDays),
+    dailyTotal: formDailyTotal(state),
     errorKey:
       problem && attempted
         ? (`travel.budget.errors.${problem === "empty" ? "empty" : "notAllowed"}` as const)
@@ -158,11 +169,15 @@ function useTripBudgetViewModel() {
     onAmountChange: (categoryId: string, amount: number) =>
       update(setLineAmount(state, categoryId, amount)),
     onClose: closeModal,
+    onDailyToggle: (categoryId: string, inDaily: boolean) =>
+      update(setLineDaily(state, categoryId, inDaily)),
     onLineMove: (index: number, direction: -1 | 1) =>
       update(moveLine(state, index, direction)),
     onLineRemove: (categoryId: string) => update(removeLine(state, categoryId)),
     onOtherChange: (cents: number) =>
       update({ ...state, otherAmount: cents > 0 ? cents : null }),
+    onOtherDailyToggle: (inDaily: boolean) =>
+      update({ ...state, otherInDaily: inDaily }),
     onRemoveCancel: () => setConfirmingRemove(false),
     onRemoveConfirm: () => remove.mutate(id),
     onRemoveRequest: () => setConfirmingRemove(true),
@@ -175,12 +190,15 @@ function useTripBudgetViewModel() {
         id,
         lines: toSaveLines(state),
         otherAmount: state.otherAmount,
+        otherInDaily: state.otherInDaily,
         today,
       });
     },
     otherAmount: state.otherAmount ?? 0,
+    otherInDaily: state.otherInDaily,
     pastTrips: chips(suggestionsQuery.data?.pastTrips),
     total: formTotal(state),
+    tripDays,
     tripName: trip?.name ?? "",
     usedInTrip: chips(suggestionsQuery.data?.usedInTrip),
   };

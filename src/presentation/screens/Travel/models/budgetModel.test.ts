@@ -2,14 +2,17 @@ import {
   addLine,
   barShares,
   BudgetFormState,
+  formDailyTotal,
   formError,
   formFromResult,
   formTotal,
   lineStatus,
   MAX_BUDGET_LINES,
   moveLine,
+  perDayOf,
   removeLine,
   setLineAmount,
+  setLineDaily,
   toSaveLines,
 } from "./budgetModel";
 
@@ -20,7 +23,11 @@ const food = {
   id: "food",
   name: "Food",
 };
-const empty: BudgetFormState = { lines: [], otherAmount: null };
+const empty: BudgetFormState = {
+  lines: [],
+  otherAmount: null,
+  otherInDaily: true,
+};
 
 describe("budget form", () => {
   it("SHOULD add a line with no amount, never twice AND never past 30 lines", () => {
@@ -53,15 +60,15 @@ describe("budget form", () => {
       "food",
     ]);
     expect(toSaveLines(state)).toEqual([
-      { amount: 5000, categoryId: "tours" },
-      { amount: 0, categoryId: "food" },
+      { amount: 5000, categoryId: "tours", inDaily: true },
+      { amount: 0, categoryId: "food", inDaily: true },
     ]);
     expect(removeLine(state, "food").lines).toHaveLength(1);
   });
 
   it("SHOULD total the lines with Others AND flag an empty budget or a line with no amount", () => {
     expect(formError(empty)).toBe("empty");
-    expect(formError({ lines: [], otherAmount: 100 })).toBeNull();
+    expect(formError({ ...empty, otherAmount: 100 })).toBeNull();
 
     const state = setLineAmount(addLine(empty, food), "food", 800000);
 
@@ -81,6 +88,7 @@ describe("budget form", () => {
               childHint: [],
               estimated: 0,
               id: "l1",
+              inDaily: false,
               planned: 0,
               position: 0,
               restOfSubtree: false,
@@ -97,6 +105,8 @@ describe("budget form", () => {
             state: "OK",
             usedBp: 0,
           },
+          otherInDaily: false,
+          perDay: { daily: 0, days: 1, total: 0 },
           total: {
             amount: 450,
             approxMissing: 0,
@@ -119,11 +129,13 @@ describe("budget form", () => {
           archived: false,
           categoryId: "food",
           icon: "food",
+          inDaily: false,
           name: "Food",
           tint: "#111111",
         },
       ],
       otherAmount: 50,
+      otherInDaily: false,
     });
   });
 });
@@ -164,5 +176,36 @@ describe("budget progress text", () => {
     expect(barShares({ amount: 100, planned: 0, spent: -50 }).consumedPct).toBe(
       0,
     );
+  });
+});
+
+describe("daily spending (spec 147)", () => {
+  it("SHOULD start a new line in daily AND save the flag with the line", () => {
+    const state = setLineAmount(addLine(empty, food), "food", 800000);
+
+    expect(state.lines[0].inDaily).toBe(true);
+    expect(toSaveLines(setLineDaily(state, "food", false))).toEqual([
+      { amount: 800000, categoryId: "food", inDaily: false },
+    ]);
+  });
+
+  it("SHOULD sum only the daily lines AND Others only when it is in daily", () => {
+    const base = setLineAmount(addLine(empty, food), "food", 1000000);
+    const withHotel = setLineAmount(
+      addLine(base, { ...food, id: "hotel" }),
+      "hotel",
+      500000,
+    );
+    const hotelOut = setLineDaily(withHotel, "hotel", false);
+
+    expect(formDailyTotal({ ...hotelOut, otherAmount: 100000 })).toBe(1100000);
+    expect(
+      formDailyTotal({ ...hotelOut, otherAmount: 100000, otherInDaily: false }),
+    ).toBe(1000000);
+  });
+
+  it("SHOULD give the amount per day rounded down AND 0 with no days", () => {
+    expect(perDayOf(1000000, 15)).toBe(66666);
+    expect(perDayOf(1000000, 0)).toBe(0);
   });
 });

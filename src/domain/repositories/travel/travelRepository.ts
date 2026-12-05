@@ -2,6 +2,7 @@ import {
   BudgetSuggestions,
   TripBudgetResult,
 } from "@domain/entities/travel/TripBudgetEntities";
+import { TripDay } from "@domain/entities/travel/TripDayEntities";
 import {
   TravelMode,
   Trip,
@@ -53,10 +54,19 @@ export interface GetTripBudgetParams {
   today: string;
 }
 
+export interface GetTripDayParams {
+  id: string;
+  // Spec 147 FR 21: only the numbers the Finances banner needs.
+  summary?: boolean;
+  today: string;
+}
+
 export interface GetTripExpensesParams {
   // Spec 146: a budget line id, or `OTHER` for the rows in no line.
   budgetLineId?: string;
   cursor?: string;
+  // Spec 147 FR 18: only the rows of this day (`YYYY-MM-DD`).
+  date?: string;
   // Spec 145: only the rows whose BRL amount is still an estimate.
   estimated?: boolean;
   id: string;
@@ -93,9 +103,10 @@ export interface LinkTripRowsParams {
 
 export interface SaveTripBudgetParams {
   id: string;
-  lines: { amount: number; categoryId: string }[];
+  lines: { amount: number; categoryId: string; inDaily: boolean }[];
   // `null` leaves "Others" without an amount.
   otherAmount: null | number;
+  otherInDaily: boolean;
   today: string;
 }
 
@@ -126,6 +137,8 @@ export type TravelRepository = {
   getTrip(params: GetTripParams): Promise<Trip>;
   // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
   getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
+  // Spec 147: the day panel (`available: false` outside the trip days).
+  getTripDay(params: GetTripDayParams): Promise<TripDay>;
   getTripExpenses(params: GetTripExpensesParams): Promise<TripExpensesPage>;
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,

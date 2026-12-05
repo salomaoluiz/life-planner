@@ -20,6 +20,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTravelMode: async () => datasource.getTravelMode(),
     getTrip: async (params) => datasource.getTrip(params),
     getTripBudget: async (params) => datasource.getTripBudget(params),
+    getTripDay: async (params) => datasource.getTripDay(params),
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
     getTripLinkCandidates: async (params) =>
       datasource.getTripLinkCandidates(params),

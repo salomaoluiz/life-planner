@@ -18,6 +18,8 @@ export interface BudgetLine extends BudgetFigures {
   // Child categories with rows that count on this line (names in `categories`).
   childHint: string[];
   id: string;
+  // Spec 147: the line counts in the daily allowance.
+  inDaily: boolean;
   position: number;
   // A child category has a line of its own.
   restOfSubtree: boolean;
@@ -57,6 +59,10 @@ export interface BudgetTotal extends BudgetFigures {
 export interface TripBudget {
   lines: BudgetLine[];
   other: BudgetOther;
+  // Spec 147: Others counts in the daily allowance.
+  otherInDaily: boolean;
+  // Spec 147 FR 19: what the budget gives per day of the trip.
+  perDay: { daily: number; days: number; total: number };
   total: BudgetTotal;
   updatedAt: string;
 }

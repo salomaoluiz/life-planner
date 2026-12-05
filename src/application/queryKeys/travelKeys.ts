@@ -7,6 +7,8 @@ export const travelKeys = {
   all: (): Key => [ROOT],
   // Every budget: a finance write moves the spent amounts.
   allBudgets: (): Key => [ROOT, "budget"],
+  // Spec 147: the day panel of a trip (full or summary) and every one of them, moved by any finance write.
+  allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
   allExpenses: (): Key => [ROOT, "expenses"],
   // Spec 146: the budget of a trip, its suggestions and the move preview.
@@ -26,12 +28,17 @@ export const travelKeys = {
     to: string,
     source: string,
   ): Key => [ROOT, "candidates", id, q, from, to, source],
+  day: (id: string, summary = false): Key =>
+    summary ? [ROOT, "day", id, "summary"] : [ROOT, "day", id],
   // Spec 145: the trips whose travel mode is on, the rate of a day and the estimated rows of a trip.
   estimated: (id: string): Key => [ROOT, "expenses", id, "estimated"],
-  expenses: (id: string, budgetLineId = ""): Key =>
-    budgetLineId
-      ? [ROOT, "expenses", id, "line", budgetLineId]
-      : [ROOT, "expenses", id],
+  expenses: (id: string, budgetLineId = "", date = ""): Key => [
+    ROOT,
+    "expenses",
+    id,
+    ...(budgetLineId ? ["line", budgetLineId] : []),
+    ...(date ? ["date", date] : []),
+  ],
   // Spec 144: the trips the finance filter offers (current first, past, cancelled last).
   filterTrips: (): Key => [ROOT, "filterTrips"],
   fxRate: (currency: string, date: string): Key => [

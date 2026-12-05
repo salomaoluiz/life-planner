@@ -7,6 +7,7 @@ export { default as getBudgetSuggestionsUseCase } from "./getBudgetSuggestionsUs
 export { default as getFxRateUseCase } from "./getFxRateUseCase";
 export { default as getTravelModeUseCase } from "./getTravelModeUseCase";
 export { default as getTripBudgetUseCase } from "./getTripBudgetUseCase";
+export { default as getTripDayUseCase } from "./getTripDayUseCase";
 export { default as getTripExpensesUseCase } from "./getTripExpensesUseCase";
 export { default as getTripGuestSuggestionsUseCase } from "./getTripGuestSuggestionsUseCase";
 export { default as getTripLinkCandidatesUseCase } from "./getTripLinkCandidatesUseCase";

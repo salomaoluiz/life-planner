@@ -30,6 +30,7 @@ class TripBudgetModel {
       childHint: (data.childHint as string[]) ?? [],
       estimated: Number(data.estimated),
       id: data.id as string,
+      inDaily: data.inDaily !== false,
       planned: Number(data.planned),
       position: Number(data.position),
       restOfSubtree: data.restOfSubtree === true,
@@ -54,12 +55,18 @@ class TripBudgetModel {
 
   // The `PUT` body: the lines in the order shown, `null` when Others has no amount.
   static toSaveBody(
-    lines: { amount: number; categoryId: string }[],
+    lines: { amount: number; categoryId: string; inDaily: boolean }[],
     otherAmount: null | number,
+    otherInDaily: boolean,
   ): Json {
     return {
-      lines: lines.map(({ amount, categoryId }) => ({ amount, categoryId })),
+      lines: lines.map(({ amount, categoryId, inDaily }) => ({
+        amount,
+        categoryId,
+        inDaily,
+      })),
       otherAmount,
+      otherInDaily,
     };
   }
 
@@ -78,6 +85,7 @@ class TripBudgetModel {
   static toTripBudget(data: Json): TripBudget {
     const other = data.other as Json;
     const total = data.total as Json;
+    const perDay = data.perDay as Json | undefined;
 
     return {
       lines: ((data.lines as Json[]) ?? []).map((line) =>
@@ -91,6 +99,12 @@ class TripBudgetModel {
         state: other.state as BudgetState,
         usedBp: other.usedBp === null ? null : Number(other.usedBp),
       } satisfies BudgetOther,
+      otherInDaily: data.otherInDaily !== false,
+      perDay: {
+        daily: Number(perDay?.daily ?? 0),
+        days: Number(perDay?.days ?? 0),
+        total: Number(perDay?.total ?? 0),
+      },
       total: {
         amount: Number(total.amount),
         approxMissing: Number(total.approxMissing),
