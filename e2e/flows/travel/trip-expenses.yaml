@@ -80,13 +80,14 @@ onFlowComplete:
     id: "travel.bring.item"
 - tapOn:
     id: "travel.bring.submit"
-# The trip lists it with its total.
+# The trip lists it with its total (spec 146: the Budget card above pushes the list down, so the totals come first).
 - extendedWaitUntil:
     visible:
-      id: "travel.expenses.row"
+      id: "travel.expenses.total-BRL"
     timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
-    id: "travel.expenses.total-BRL"
+    id: "travel.expenses.row"
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Remove it from the trip: it leaves the list, never Finances.
 - tapOn:
