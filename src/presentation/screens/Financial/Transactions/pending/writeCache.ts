@@ -39,6 +39,8 @@ async function invalidateAfterWrite(
     financeKeys.upcoming.all(),
     // Spec 144: the rows of a trip are finance rows.
     travelKeys.allExpenses(),
+    // Spec 146: the spent amounts of a trip budget come from the same rows.
+    travelKeys.allBudgets(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

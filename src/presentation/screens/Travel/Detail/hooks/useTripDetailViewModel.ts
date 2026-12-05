@@ -28,6 +28,8 @@ import {
 } from "@screens/Travel/models/tripDates";
 import TripUIModel from "@screens/Travel/models/TripUIModel";
 
+import type { BudgetFilter } from "./useBudgetSectionViewModel";
+
 export interface SuggestionBanner {
   actionKey: TranslationKeys;
   messageKey: TranslationKeys;
@@ -92,6 +94,8 @@ function useTripDetailViewModel() {
   // Spec 145 FR 3: accepting "Mark as In progress" turns the travel mode on; the toast says so.
   const [isModeToastOpen, setModeToastOpen] = useState(false);
   const startedFromBanner = useRef(false);
+  // Spec 146 FR 18: tapping a budget line filters the expenses below by it.
+  const [budgetFilter, setBudgetFilter] = useState<BudgetFilter>();
 
   const query = useQuery<Trip>({
     cacheKey: travelKeys.trip(id),
@@ -185,6 +189,7 @@ function useTripDetailViewModel() {
 
   return {
     banner,
+    budgetFilter,
     canMoveToFamily:
       canWrite &&
       trip?.owner.type === OwnerType.USER &&
@@ -215,6 +220,7 @@ function useTripDetailViewModel() {
         setDismissed(true);
       }
     },
+    onBudgetFilterChange: (filter?: BudgetFilter) => setBudgetFilter(filter),
     onCancelRequest: () => setConfirm("cancel"),
     onConfirmCancel: () => {
       if (trip) {

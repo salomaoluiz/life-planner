@@ -115,6 +115,18 @@ function useTripFormViewModel() {
         q: trimmedGuest,
       }),
   });
+  // Spec 146 FR 6: moving a personal trip to a family removes the budget lines its categories cannot serve.
+  const movingToFamily =
+    !!trip && isFamily && trip.owner.id !== effectiveOwnerId && !!editingId;
+  const movePreview = useQuery<number>({
+    cacheKey: travelKeys.movePreview(editingId ?? "", effectiveOwnerId),
+    enabled: movingToFamily,
+    fetch: async () =>
+      useCases.getBudgetMovePreviewUseCase.execute({
+        familyId: effectiveOwnerId,
+        id: editingId as string,
+      }),
+  });
   const save = useMutation({
     cacheKey: [
       isEditing
@@ -301,6 +313,8 @@ function useTripFormViewModel() {
 
   return {
     adding,
+    // Spec 144: moving a personal trip to a family shows its linked personal expenses to the members.
+    budgetLinesRemoved: movingToFamily ? (movePreview.data ?? 0) : 0,
     coverColor: color,
     currency: currency === undefined ? null : currency,
     currencyHint: suggestedBy
@@ -325,7 +339,6 @@ function useTripFormViewModel() {
     isSaving: save.isFetching,
     languageTag,
     memberChips,
-    // Spec 144: moving a personal trip to a family shows its linked personal expenses to the members.
     movingWithLinks:
       !!trip &&
       canMove &&

@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Params: TOKEN, TRIP_ID, CATEGORY_ID; optional LINE_CENTS (50000) and OTHER_CENTS (no Others amount).
+- runScript:
+    file: ../../scripts/setup/create-trip-budget.js
+    env:
+      TOKEN: ${TOKEN}
+      TRIP_ID: ${TRIP_ID}
+      CATEGORY_ID: ${CATEGORY_ID}

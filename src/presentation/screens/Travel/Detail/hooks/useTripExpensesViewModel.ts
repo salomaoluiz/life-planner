@@ -121,7 +121,11 @@ function toRow(
 
 // Spec 144 section 8: the "Expenses" section of the trip: totals per currency, the rows by day (30 per page), "Bring
 // existing", "Add expense" (the finance forms with the trip locked) and "Remove from trip".
-function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
+function useTripExpensesViewModel(
+  trip: Trip,
+  canWrite: boolean,
+  budgetLineId?: string,
+) {
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
   const { openModal } = useModalNavigation();
@@ -132,9 +136,13 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
   const [scope, setScope] = useState<TripUnlinkScope>(TripUnlinkScope.ALL);
 
   const query = useQuery<TripExpensesPage>({
-    cacheKey: travelKeys.expenses(trip.id),
+    cacheKey: travelKeys.expenses(trip.id, budgetLineId),
     fetch: async () =>
-      useCases.getTripExpensesUseCase.execute({ id: trip.id, today }),
+      useCases.getTripExpensesUseCase.execute({
+        budgetLineId,
+        id: trip.id,
+        today,
+      }),
   });
   const unlink = useMutation({
     cacheKey: [useCases.unlinkTripRowUseCase.uniqueName],
@@ -212,6 +220,7 @@ function useTripExpensesViewModel(trip: Trip, canWrite: boolean) {
     setLoadingMore(true);
     try {
       const next = await useCases.getTripExpensesUseCase.execute({
+        budgetLineId,
         cursor: last.nextCursor,
         id: trip.id,
         today,

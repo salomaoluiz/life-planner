@@ -1,4 +1,5 @@
 import OwnerDTO from "@application/dto/user/OwnerDTO";
+import { TripBudgetResult } from "@domain/entities/travel/TripBudgetEntities";
 import {
   Trip,
   TripStatus,
@@ -21,6 +22,95 @@ export const owners = [
   new OwnerDTO({ id: "u-1", name: "Ana", type: OwnerType.USER }),
   new OwnerDTO({ id: "f-1", name: "Family Neto", type: OwnerType.FAMILY }),
 ];
+
+// Spec 146: a budget of a trip with two lines and Others.
+export function budgetResultFixture(
+  overrides: Partial<TripBudgetResult> = {},
+): TripBudgetResult {
+  const figures = { estimated: 0, planned: 0, spent: 0 };
+
+  return {
+    budget: {
+      lines: [
+        {
+          ...figures,
+          amount: 800000,
+          categoryId: "cat-hotel",
+          childHint: ["cat-bnb"],
+          id: "line-1",
+          position: 0,
+          restOfSubtree: false,
+          spent: 650000,
+          state: "OK",
+          usedBp: 8125,
+        },
+        {
+          ...figures,
+          amount: 400000,
+          categoryId: "cat-food",
+          childHint: [],
+          id: "line-2",
+          planned: 100000,
+          position: 1,
+          restOfSubtree: false,
+          spent: 330000,
+          state: "OVER",
+          usedBp: 10750,
+        },
+      ],
+      other: {
+        ...figures,
+        amount: null,
+        spent: 29000,
+        state: "NONE",
+        usedBp: null,
+      },
+      total: {
+        ...figures,
+        amount: 1200000,
+        approxMissing: 0,
+        destinationRemaining: {
+          amount: 77700,
+          currency: "EUR",
+          rate: "6.1234",
+          rateDate: "2027-04-14",
+        },
+        estimated: 76015,
+        planned: 100000,
+        remaining: 90999,
+        spent: 1009000,
+        state: "WARNING",
+        usedBp: 9242,
+      },
+      updatedAt: "2027-04-14T12:00:00.000Z",
+    },
+    categories: [
+      {
+        archived: false,
+        color: "#7A5CC2",
+        icon: "bed",
+        id: "cat-hotel",
+        name: "Hotels",
+      },
+      {
+        archived: false,
+        color: "#C0792E",
+        icon: "food",
+        id: "cat-food",
+        name: "Food",
+      },
+      {
+        archived: false,
+        color: "#7A5CC2",
+        icon: "home",
+        id: "cat-bnb",
+        name: "Rentals",
+      },
+    ],
+    readOnly: false,
+    ...overrides,
+  };
+}
 
 export function candidatesPageFixture(
   overrides: Partial<TripLinkCandidatesPage> = {},

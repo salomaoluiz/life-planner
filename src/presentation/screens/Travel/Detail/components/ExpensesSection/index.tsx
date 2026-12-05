@@ -12,6 +12,7 @@ import {
   IconButton,
   IconTile,
   ListItem,
+  RemovableChip,
   Text,
 } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
@@ -22,6 +23,7 @@ import { TripUnlinkScope } from "@domain/entities/travel/TripExpenseEntities";
 import { useTranslation } from "@presentation/i18n";
 import { rateText } from "@screens/Financial/Transactions/models/localAmount";
 import {
+  BudgetFilter,
   ExpenseRow,
   useTripExpensesViewModel,
 } from "@screens/Travel/Detail/hooks";
@@ -35,15 +37,23 @@ const ids = travelTestIds.expenses;
 const ESTIMATED_PREVIEW = 3;
 
 interface Props {
+  // Spec 146 FR 18: the budget line the list is filtered by, with the chip that clears it.
+  budgetFilter?: BudgetFilter;
   canWrite: boolean;
+  onClearFilter?: () => void;
   trip: Trip;
 }
 
 // Spec 144 section 8 ("Gastos"): totals per currency, the rows by day and the three actions of the trip.
-function ExpensesSection({ canWrite, trip }: Props) {
+function ExpensesSection({
+  budgetFilter,
+  canWrite,
+  onClearFilter,
+  trip,
+}: Props) {
   const { t } = useTranslation();
   const { styles } = useStyles();
-  const vm = useTripExpensesViewModel(trip, canWrite);
+  const vm = useTripExpensesViewModel(trip, canWrite, budgetFilter?.id);
   const [menuFor, setMenuFor] = useState<string>();
 
   // "€ 38,50 × 6,1234": the amount typed in the trip currency and the rate of the entry (spec 145 rule 16).
@@ -523,6 +533,18 @@ function ExpensesSection({ canWrite, trip }: Props) {
         </View>
         {renderTotals()}
         {renderEstimated()}
+        {budgetFilter && onClearFilter ? (
+          <View style={styles.actions}>
+            <RemovableChip
+              label={t("travel.expenses.filterChip", {
+                name: budgetFilter.name,
+              })}
+              onRemove={onClearFilter}
+              removeLabel={t("common.actions.close")}
+              testID={ids.filterChip}
+            />
+          </View>
+        ) : null}
         {renderList()}
         <Text.Caption
           tone="secondary"

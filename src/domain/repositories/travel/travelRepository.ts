@@ -1,4 +1,8 @@
 import {
+  BudgetSuggestions,
+  TripBudgetResult,
+} from "@domain/entities/travel/TripBudgetEntities";
+import {
   TravelMode,
   Trip,
   TripGroup,
@@ -28,6 +32,11 @@ export interface CreateTripParams extends TripFields {
   today: string;
 }
 
+export interface GetBudgetMovePreviewParams {
+  familyId: string;
+  id: string;
+}
+
 export interface GetFxRateParams {
   currency: string;
   // `YYYY-MM-DD`
@@ -39,7 +48,14 @@ export interface GetGuestSuggestionsParams {
   q?: string;
 }
 
+export interface GetTripBudgetParams {
+  id: string;
+  today: string;
+}
+
 export interface GetTripExpensesParams {
+  // Spec 146: a budget line id, or `OTHER` for the rows in no line.
+  budgetLineId?: string;
   cursor?: string;
   // Spec 145: only the rows whose BRL amount is still an estimate.
   estimated?: boolean;
@@ -75,6 +91,14 @@ export interface LinkTripRowsParams {
   items: { groupId: string; groupType: TripGroupType }[];
 }
 
+export interface SaveTripBudgetParams {
+  id: string;
+  lines: { amount: number; categoryId: string }[];
+  // `null` leaves "Others" without an amount.
+  otherAmount: null | number;
+  today: string;
+}
+
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
@@ -88,12 +112,20 @@ export type TravelRepository = {
   ): Promise<void>;
   createTrip(params: CreateTripParams): Promise<Trip>;
   deleteTrip(id: string): Promise<void>;
+  // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
+  deleteTripBudget(id: string): Promise<void>;
   // Spec 145 FR 12: the rate of the day (`404 FX_RATE_UNAVAILABLE` throws `FxRateUnavailable`).
+  // Spec 146 FR 6: how many budget lines a move to the family would remove.
+  getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
+  // Spec 146 FR 13: categories to start a budget from.
+  getBudgetSuggestions(id: string): Promise<BudgetSuggestions>;
   getFxRate(params: GetFxRateParams): Promise<FxRate>;
   getGuestSuggestions(params: GetGuestSuggestionsParams): Promise<string[]>;
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
   getTravelMode(): Promise<TravelMode>;
   getTrip(params: GetTripParams): Promise<Trip>;
+  // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
+  getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
   getTripExpenses(params: GetTripExpensesParams): Promise<TripExpensesPage>;
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,
@@ -101,6 +133,8 @@ export type TravelRepository = {
   getTrips(params: GetTripsParams): Promise<TripPage>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;
+  // Spec 146 FR 14: replaces the whole budget.
+  saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;

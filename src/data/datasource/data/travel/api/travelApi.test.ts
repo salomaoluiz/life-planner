@@ -215,3 +215,131 @@ describe("spec 145 routes", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("spec 146 routes", () => {
+  const budgetBody = {
+    budget: {
+      lines: [
+        {
+          amount: 800000,
+          categoryId: "c1",
+          childHint: [],
+          estimated: 0,
+          id: "l1",
+          planned: 0,
+          position: 0,
+          restOfSubtree: false,
+          spent: 100,
+          state: "OK",
+          usedBp: 1,
+        },
+      ],
+      other: {
+        amount: null,
+        estimated: 0,
+        planned: 0,
+        spent: 0,
+        state: "NONE",
+        usedBp: null,
+      },
+      total: {
+        amount: 800000,
+        approxMissing: 0,
+        estimated: 0,
+        planned: 0,
+        remaining: 799900,
+        spent: 100,
+        state: "OK",
+        usedBp: 1,
+      },
+      updatedAt: "2027-04-14T12:00:00.000Z",
+    },
+    lookups: { categories: [] },
+    readOnly: false,
+  };
+
+  it("SHOULD read AND save the budget with the day", async () => {
+    jest.mocked(api.get).mockResolvedValue(budgetBody);
+    jest.mocked(api.put).mockResolvedValue(budgetBody);
+
+    const read = await travelApi.getTripBudget({
+      id: "t1",
+      today: "2027-04-14",
+    });
+    const saved = await travelApi.saveTripBudget({
+      id: "t1",
+      lines: [{ amount: 800000, categoryId: "c1" }],
+      otherAmount: null,
+      today: "2027-04-14",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/budget?today=2027-04-14",
+    );
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/budget?today=2027-04-14",
+      { lines: [{ amount: 800000, categoryId: "c1" }], otherAmount: null },
+    );
+    expect(read.budget?.lines[0].amount).toBe(800000);
+    expect(saved.budget?.other.state).toBe("NONE");
+  });
+
+  it("SHOULD delete the budget, read the suggestions, the move preview AND filter the expenses by a line", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValueOnce({
+        lookups: { categories: [] },
+        pastTrips: ["c2"],
+        usedInTrip: ["c1"],
+      })
+      .mockResolvedValueOnce({ budgetLinesRemoved: 2 })
+      .mockResolvedValueOnce({
+        approx: {},
+        count: 0,
+        items: [],
+        lookups: { categories: [] },
+        nextCursor: null,
+        totals: [],
+      });
+
+    jest.mocked(api.delete).mockReset().mockResolvedValue(undefined);
+    await travelApi.deleteTripBudget("t1");
+    const suggestions = await travelApi.getBudgetSuggestions("t1");
+    const removed = await travelApi.getBudgetMovePreview({
+      familyId: "f1",
+      id: "t1",
+    });
+    await travelApi.getTripExpenses({
+      budgetLineId: "OTHER",
+      id: "t1",
+      today: "2027-04-14",
+    });
+
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/trips/t1/budget");
+    expect(suggestions).toMatchObject({
+      pastTrips: ["c2"],
+      usedInTrip: ["c1"],
+    });
+    expect(removed).toBe(2);
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/expenses?budgetLineId=OTHER&today=2027-04-14",
+    );
+  });
+
+  it("SHOULD turn a budget rule into a TripRefused", async () => {
+    jest
+      .mocked(api.put)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "CATEGORY_NOT_ALLOWED" }),
+      );
+
+    await expect(
+      travelApi.saveTripBudget({
+        id: "t1",
+        lines: [],
+        otherAmount: 1,
+        today: "x",
+      }),
+    ).rejects.toBeInstanceOf(TripRefused);
+  });
+});
