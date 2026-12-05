@@ -1,7 +1,8 @@
 import { View } from "react-native";
 
-import { Button, Card, Icon, Text } from "@components";
-import { useTranslation } from "@presentation/i18n";
+import { Badge, Button, Card, Icon, Text } from "@components";
+import { formatAmount } from "@components/AmountText/formatAmount";
+import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 
 import useStyles from "./styles";
 import travelModeBannerTestIds from "./testIds";
@@ -13,6 +14,7 @@ function TravelModeBanner() {
   const { t } = useTranslation();
   const { styles } = useStyles();
   const vm = useTravelModeBannerViewModel();
+  const languageTag = useTranslationLocale().getLocale().languageTag;
 
   if (!vm.visible) {
     return null;
@@ -36,6 +38,22 @@ function TravelModeBanner() {
                   : t("financial.travelBanner.one", { name: vm.name })
               }
             />
+            {vm.today ? (
+              <Badge
+                label={t(
+                  vm.today.over
+                    ? "financial.travelBanner.todayOver"
+                    : "financial.travelBanner.today",
+                  { amount: formatAmount(vm.today.amount, languageTag, "BRL") },
+                )}
+                testID={travelModeBannerTestIds.today}
+                tone={
+                  { accent: "accent", error: "expense", warning: "warning" }[
+                    vm.today.tone
+                  ] as "accent" | "expense" | "warning"
+                }
+              />
+            ) : null}
           </View>
           <View style={styles.actions}>
             <Button.Ghost

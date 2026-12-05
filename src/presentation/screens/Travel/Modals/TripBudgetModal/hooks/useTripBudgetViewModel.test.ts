@@ -205,4 +205,35 @@ describe("useTripBudgetViewModel (spec 146)", () => {
       "travel.budget.errors.generic",
     );
   });
+
+  it("SHOULD toggle a line AND Others in daily, total only the daily ones AND save the flags (spec 147)", () => {
+    const { result } = setup();
+
+    // The fixture has Hotels out of daily (800000) and Food in daily (400000); Others has no amount.
+    expect(result.current.dailyTotal).toBe(400000);
+    expect(result.current.tripDays).toBe(15);
+    expect(result.current.dailyPerDay).toBe(26666);
+
+    act(() => result.current.onDailyToggle("cat-hotel", true));
+
+    expect(result.current.dailyTotal).toBe(1200000);
+
+    act(() => result.current.onOtherChange(100000));
+    act(() => result.current.onOtherDailyToggle(false));
+
+    expect(result.current.dailyTotal).toBe(1200000);
+
+    act(() => result.current.onSave());
+
+    expect(save.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lines: [
+          expect.objectContaining({ categoryId: "cat-hotel", inDaily: true }),
+          expect.objectContaining({ categoryId: "cat-food", inDaily: true }),
+        ],
+        otherAmount: 100000,
+        otherInDaily: false,
+      }),
+    );
+  });
 });

@@ -125,6 +125,7 @@ function useTripExpensesViewModel(
   trip: Trip,
   canWrite: boolean,
   budgetLineId?: string,
+  date?: string,
 ) {
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
@@ -136,10 +137,11 @@ function useTripExpensesViewModel(
   const [scope, setScope] = useState<TripUnlinkScope>(TripUnlinkScope.ALL);
 
   const query = useQuery<TripExpensesPage>({
-    cacheKey: travelKeys.expenses(trip.id, budgetLineId),
+    cacheKey: travelKeys.expenses(trip.id, budgetLineId, date),
     fetch: async () =>
       useCases.getTripExpensesUseCase.execute({
         budgetLineId,
+        date,
         id: trip.id,
         today,
       }),
@@ -222,6 +224,7 @@ function useTripExpensesViewModel(
       const next = await useCases.getTripExpensesUseCase.execute({
         budgetLineId,
         cursor: last.nextCursor,
+        date,
         id: trip.id,
         today,
       });
@@ -321,6 +324,7 @@ function useTripExpensesViewModel(
     scope,
     // Spec 145 rule 21: "Total ≈ R$" is hidden when every row is BRL.
     showApprox: totals.some((total) => total.currency !== "BRL"),
+    today,
     totals,
     tripCurrency: trip.currency,
   };

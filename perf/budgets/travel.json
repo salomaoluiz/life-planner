@@ -25,6 +25,14 @@
   "travel.budget.render.mount": {
     "maxCommits": 4
   },
+  "travel.day-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.day-section.render.mount": {
+    "maxCommits": 3
+  },
   "travel.detail.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

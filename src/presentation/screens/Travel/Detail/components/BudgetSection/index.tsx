@@ -13,7 +13,7 @@ import {
 } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
-import { Trip } from "@domain/entities/travel/TripEntities";
+import { Trip, TripStatus } from "@domain/entities/travel/TripEntities";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import {
@@ -285,6 +285,42 @@ function BudgetSection({ canWrite, onSelect, selectedId, trip }: Props) {
     );
   }
 
+  // Spec 147 FR 19: while planning, what the budget gives per day of the trip (the day panel starts with the trip).
+  function renderPerDay() {
+    const perDay = vm.budget?.perDay;
+
+    if (!perDay || trip.status !== TripStatus.PLANNING) {
+      return null;
+    }
+
+    return (
+      <View style={styles.tiles} testID={ids.perDay}>
+        <View style={styles.tileWrap}>
+          <Card>
+            <View style={styles.tile}>
+              <Text.Overline value={t("travel.budget.perDayDaily")} />
+              <AmountText currency="BRL" size="heading" value={perDay.daily} />
+            </View>
+          </Card>
+        </View>
+        <View style={styles.tileWrap}>
+          <Card>
+            <View style={styles.tile}>
+              <Text.Overline value={t("travel.budget.perDayTotal")} />
+              <AmountText
+                currency="BRL"
+                size="heading"
+                tone="secondary"
+                value={perDay.total}
+              />
+            </View>
+          </Card>
+        </View>
+        <Text.Caption tone="secondary" value={t("travel.budget.perDayHint")} />
+      </View>
+    );
+  }
+
   function renderBody() {
     if (vm.isLoading) {
       return <Skeleton.Card testID={ids.loading} />;
@@ -321,6 +357,7 @@ function BudgetSection({ canWrite, onSelect, selectedId, trip }: Props) {
     return (
       <>
         {renderTiles()}
+        {renderPerDay()}
         {vm.budget && vm.budget.total.approxMissing > 0 ? (
           <Text.Caption
             tone="secondary"

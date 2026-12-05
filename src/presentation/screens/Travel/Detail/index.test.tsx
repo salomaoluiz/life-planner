@@ -4,6 +4,7 @@ import { TripStatus } from "@domain/entities/travel/TripEntities";
 
 import {
   budgetResultFixture,
+  dayVmFixture,
   expensesVmFixture,
   modelFixture,
 } from "../mocks/fixtures";
@@ -12,6 +13,7 @@ import {
   BudgetSectionVM,
   TripDetailVM,
   useBudgetSectionViewModel,
+  useTripDayViewModel,
   useTripDetailViewModel,
   useTripExpensesViewModel,
 } from "./hooks";
@@ -28,6 +30,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     canMoveToFamily: true,
     canWrite: true,
     confirm: undefined,
+    dateFilter: undefined,
     errorKey: undefined,
     isLoading: false,
     isReopen: false,
@@ -44,6 +47,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onConfirmCancel: jest.fn(),
     onConfirmClose: jest.fn(),
     onConfirmDelete: jest.fn(),
+    onDateFilterChange: jest.fn(),
     onDeleteRequest: jest.fn(),
     onEdit: jest.fn(),
     onManageTravelers: jest.fn(),
@@ -79,6 +83,9 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
   } as unknown as TripDetailVM;
 
   jest.mocked(useTripDetailViewModel).mockReturnValue(vm);
+  jest
+    .mocked(useTripDayViewModel)
+    .mockReturnValue(dayVmFixture({ day: undefined, isHidden: true }));
   jest.mocked(useTripExpensesViewModel).mockReturnValue(expensesVmFixture());
   jest.mocked(useBudgetSectionViewModel).mockReturnValue({
     budget: budgetResultFixture().budget,
@@ -283,4 +290,12 @@ it("SHOULD say the mode is on after the trip was marked In progress (spec 145 FR
   setup({ modeToastOpen: true });
 
   expect(screen.getByText("travel.mode.startedToast")).toBeOnTheScreen();
+});
+
+it("SHOW the day section of a trip in progress above the budget (spec 147)", () => {
+  setup();
+  jest.mocked(useTripDayViewModel).mockReturnValue(dayVmFixture());
+  render(<TravelDetail />);
+
+  expect(screen.getAllByTestId("travel.day.section").length).toBeGreaterThan(0);
 });

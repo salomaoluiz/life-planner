@@ -12,6 +12,8 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
     categoryNodes: [],
     confirmingRemove: false,
     currency: "EUR",
+    dailyPerDay: 26666,
+    dailyTotal: 400000,
     errorKey: undefined,
     failureKey: undefined,
     isLoading: false,
@@ -25,6 +27,7 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
         archived: false,
         categoryId: "cat-hotel",
         icon: "bed",
+        inDaily: false,
         name: "Hotels",
         tint: "#7A5CC2",
       },
@@ -33,6 +36,7 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
         archived: true,
         categoryId: "cat-food",
         icon: "food",
+        inDaily: true,
         name: "Food",
         tint: "#C0792E",
       },
@@ -41,14 +45,17 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
     onAddSuggestion: jest.fn(),
     onAmountChange: jest.fn(),
     onClose: jest.fn(),
+    onDailyToggle: jest.fn(),
     onLineMove: jest.fn(),
     onLineRemove: jest.fn(),
     onOtherChange: jest.fn(),
+    onOtherDailyToggle: jest.fn(),
     onRemoveCancel: jest.fn(),
     onRemoveConfirm: jest.fn(),
     onRemoveRequest: jest.fn(),
     onSave: jest.fn(),
     otherAmount: 150000,
+    otherInDaily: true,
     pastTrips: [
       {
         archived: false,
@@ -59,6 +66,7 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
       },
     ],
     total: 1350000,
+    tripDays: 15,
     tripName: "Portugal trip",
     usedInTrip: [
       {
@@ -131,5 +139,27 @@ describe("TripBudgetModal (spec 146)", () => {
     setup({ lines: [] });
 
     expect(screen.getByText("travel.budget.form.linesEmpty")).toBeOnTheScreen();
+  });
+
+  it("SHOULD toggle In daily per line AND on Others, and explain the daily spending (spec 147)", () => {
+    const vm = setup();
+
+    expect(
+      screen.getByTestId("travel.budget.form.dailyCard"),
+    ).toBeOnTheScreen();
+
+    fireEvent(
+      screen.getByTestId("travel.budget.form.inDaily.1"),
+      "valueChange",
+      false,
+    );
+    fireEvent(
+      screen.getByTestId("travel.budget.form.otherInDaily"),
+      "valueChange",
+      false,
+    );
+
+    expect(vm.onDailyToggle).toHaveBeenCalledWith("cat-food", false);
+    expect(vm.onOtherDailyToggle).toHaveBeenCalledWith(false);
   });
 });

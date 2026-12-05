@@ -1,5 +1,6 @@
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { TripBudgetResult } from "@domain/entities/travel/TripBudgetEntities";
+import { TripDayAvailable } from "@domain/entities/travel/TripDayEntities";
 import {
   Trip,
   TripStatus,
@@ -15,7 +16,8 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
 
-import { TripExpensesVM } from "../Detail/hooks";
+import { TripDayVM, TripExpensesVM } from "../Detail/hooks";
+import { paceBars } from "../models/dayModel";
 import TripUIModel from "../models/TripUIModel";
 
 export const owners = [
@@ -157,6 +159,86 @@ export function candidatesPageFixture(
   };
 }
 
+// Spec 147: a trip in progress on day 3 of 15, 305.40 spent today out of an allowance of 625.38.
+export function dayFixture(
+  overrides: Partial<TripDayAvailable> = {},
+): TripDayAvailable {
+  return {
+    allowance: {
+      amount: 62538,
+      destination: {
+        amount: 5226,
+        currency: "EUR",
+        rate: "6.1234",
+        rateDate: "2027-04-14",
+      },
+      leftToday: 31998,
+      spentToday: 30540,
+      usedBp: 4883,
+    },
+    approxMissing: 0,
+    available: true,
+    categories: [
+      { color: DEFAULT_TRIP_COLOR, icon: "food", id: "cat-food", name: "Food" },
+    ],
+    date: "2027-04-14",
+    dayNumber: 3,
+    days: [
+      { date: "2027-04-12", spent: 98000 },
+      { date: "2027-04-13", spent: 89000 },
+      { date: "2027-04-14", spent: 30540 },
+    ],
+    daysLeft: 13,
+    exhaustedBy: null,
+    fallback: null,
+    outsideDaily: { categoryIds: [], spentToday: 0 },
+    readOnly: false,
+    state: "OK",
+    today: { count: 1, rows: [expenseFixture({ date: "2027-04-14" })] },
+    totalDays: 15,
+    ...overrides,
+  };
+}
+
+// A view model of the day section; the handlers are spies.
+export function dayVmFixture(overrides: Partial<TripDayVM> = {}): TripDayVM {
+  const day = dayFixture();
+
+  return {
+    bars: paceBars(day, "2027-04-12", "2027-04-26"),
+    canAdd: true,
+    canEditBudget: true,
+    day,
+    errorKey: undefined,
+    hasBudget: true,
+    isHidden: false,
+    isLoading: false,
+    languageTag: "en-US",
+    onAdd: jest.fn(),
+    onEditBudget: jest.fn(),
+    onRetry: jest.fn(),
+    outsideNames: [],
+    percent: 49,
+    rows: [
+      {
+        categoryColor: DEFAULT_TRIP_COLOR,
+        categoryIcon: "food",
+        currency: "BRL",
+        estimated: false,
+        id: "r1",
+        isIncome: false,
+        personal: false,
+        subtitleParts: ["Food"],
+        title: "Lunch",
+        valueCents: 22343,
+      },
+    ],
+    today: "2027-04-14",
+    tone: "accent",
+    ...overrides,
+  };
+}
+
 export function expenseFixture(
   overrides: Partial<TripExpense> = {},
 ): TripExpense {
@@ -272,6 +354,7 @@ export function expensesVmFixture(
     removing: undefined,
     scope: TripUnlinkScope.ALL,
     showApprox: false,
+    today: "2027-03-05",
     totals: [{ currency: "BRL", planned: 120000, spent: 138000 }],
     tripCurrency: undefined,
     ...overrides,

@@ -1608,6 +1608,8 @@ const financial = {
     many: "Modo viagem: {{count}} viagens",
     one: "Modo viagem: {{name}}. Novos lançamentos já vêm com a viagem.",
     openTrip: "Abrir viagem",
+    today: "Hoje: restam {{amount}}",
+    todayOver: "Hoje: {{amount}} acima",
     turnOff: "Desligar",
   },
   tripField: {

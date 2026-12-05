@@ -70,6 +70,15 @@ const travel = {
       addCategory: "Adicionar categoria",
       amount: "Previsto (R$)",
       cancel: "Cancelar",
+      dailyBody:
+        'Ligue "No diário" nas categorias do dia a dia. O painel do dia divide o que resta delas pelos dias que faltam.',
+      dailyBody2:
+        "Desligue o que já foi pago ou se paga de uma vez, como passagens e hotel, para não estourar o dia.",
+      dailyPerDay: "≈ {{amount}} por dia em {{count}} dias",
+      dailyTitle: "Gasto diário",
+      dailyTotal: "No diário: {{amount}}",
+      inDaily: "No diário",
+      inDailyA11y: "{{name}} entra no gasto diário",
       linesEmpty: "Nenhuma categoria ainda. Adicione uma à esquerda.",
       moveDown: "Mover {{name}} para baixo",
       moveUp: "Mover {{name}} para cima",
@@ -97,6 +106,9 @@ const travel = {
     other: "Outros",
     otherHint: "tudo fora das linhas",
     over: "{{amount}} acima",
+    perDayDaily: "Por dia no diário",
+    perDayHint: "O painel do dia aparece quando a viagem estiver Em andamento.",
+    perDayTotal: "Total por dia",
     planned: "Previsto",
     remaining: "Restante · {{percent}}% usado",
     rest: "o resto da subárvore",
@@ -119,6 +131,37 @@ const travel = {
     empty: "Nenhum país encontrado",
     placeholder: "Buscar um país",
     title: "País",
+  },
+  day: {
+    addExpense: "Adicionar gasto",
+    canSpend: "Ainda posso gastar hoje",
+    destination:
+      "≈ {{amount}} pela cotação de hoje · valor do dia {{allowance}}",
+    exhausted: {
+      body: "Gasto hoje {{amount}} · sem valor diário até ajustar o orçamento",
+      title: "Orçamento do diário estourado em {{amount}}",
+    },
+    expensesToday: "Gastos de hoje · {{count}}",
+    fallback: {
+      average: "Média até agora: {{amount}} por dia",
+      createBudget: "Criar orçamento para ver quanto posso gastar",
+      noDailyLine: "Nenhuma linha do orçamento entra no gasto diário",
+      spentToday: "Gasto hoje ≈ R$",
+    },
+    noExpenses: "Nada gasto hoje ainda.",
+    outsideDaily: "Fora do diário hoje: {{amount}} · {{names}}",
+    overAmount: "{{amount}} acima",
+    overToday: "Acima do valor de hoje",
+    pace: "Ritmo dos dias · no diário",
+    paceDay: "{{date}}: {{amount}}",
+    paceFuture: "{{date}}: ainda não chegou",
+    paceLine: "linha = valor de hoje ({{amount}})",
+    seeAll: "Ver todos os {{count}}",
+    status_one:
+      "Gasto hoje {{amount}} · {{percent}}% do dia · falta {{count}} dia",
+    status_other:
+      "Gasto hoje {{amount}} · {{percent}}% do dia · faltam {{count}} dias",
+    title: "Hoje · {{date}}",
   },
   delete: {
     body: '"{{name}}" e seus viajantes serão apagados. Não dá para desfazer.',
@@ -193,6 +236,7 @@ const travel = {
     approxMissing: "{{count}} gastos sem cotação",
     approxTotal: "Total ≈ R$",
     bring: "Trazer existentes",
+    dateChip: "Data: {{date}}",
     empty: {
       body: "Adicione o primeiro ou traga transações que você já lançou.",
       title: "Nenhum gasto ainda",

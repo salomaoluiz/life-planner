@@ -1,0 +1,148 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-day-panel
+tags:
+  - travel
+  - financial
+  - spec-147
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 147: a trip in progress (started yesterday, ends in 5 days) with a budget of R$ 1,000 in one daily line shows the
+# day panel with what is left today, tapping yesterday's bar filters the expenses by that day (and the chip clears it),
+# turning the line out of the daily swaps the allowance for the fallback, and a trip without a budget shows the
+# fallback with "Create budget".
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-1"
+- evalScript: ${output.YESTERDAY = output.DAY}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Day Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-1"
+      END_DAYS: "5"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Bare Day Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-1"
+      END_DAYS: "5"
+- evalScript: ${output.BARE_TRIP = output.TRIP_ID}
+# R$ 400 yesterday and R$ 30 today, both in the trip; the budget R$ 1,000 gives (1,000 - 400) / 6 days = R$ 100 today.
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Day Yesterday
+      VALUE_CENTS: "40000"
+      DATE: ${output.YESTERDAY}
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Day Lunch
+      VALUE_CENTS: "3000"
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      LINE_CENTS: "100000"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+# The trip without a budget shows the fallback with Create budget.
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.BARE_TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.BARE_TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.day.fallback"
+    timeout: 20000
+- assertVisible:
+    id: "travel.day.editBudget"
+- tapOn:
+    id: "travel.detail.back"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+# The allowance and what is left today are shown; today's expense is listed.
+- extendedWaitUntil:
+    visible:
+      id: "travel.day.allowance"
+    timeout: 20000
+- assertVisible:
+    id: "travel.day.leftToday"
+- assertVisible:
+    id: "travel.day.expense.0"
+- assertVisible:
+    id: "travel.day.addExpense"
+# Tapping yesterday's bar filters the expenses by that day; the chip clears it.
+- tapOn:
+    id: "travel.day.pace.${output.YESTERDAY}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.dateChip"
+    timeout: 20000
+- tapOn:
+    id: "travel.expenses.dateChip-remove"
+- assertNotVisible:
+    id: "travel.expenses.dateChip"
+# Turning the only line out of the daily swaps the allowance for the fallback.
+- tapOn:
+    id: "travel.budget.edit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.budget.form.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.budget.form.inDaily.0"
+- tapOn:
+    id: "travel.budget.form.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.day.fallback"
+    timeout: 20000

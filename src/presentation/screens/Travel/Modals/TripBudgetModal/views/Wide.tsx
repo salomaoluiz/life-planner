@@ -14,9 +14,11 @@ import {
   FormColumns,
   IconButton,
   IconTile,
+  Switch,
   Text,
   useTreePickerLabels,
 } from "@components";
+import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useTranslation } from "@presentation/i18n";
@@ -33,6 +35,28 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
   const { t } = useTranslation();
   const { styles } = useStyles();
   const categoryLabels = useTreePickerLabels("category");
+
+  function brl(cents: number): string {
+    return formatAmount(cents, vm.languageTag, "BRL");
+  }
+
+  // Spec 147 FR 4: "In daily" is a switch with a visible label on every line and on Others.
+  function renderDaily(
+    label: string,
+    value: boolean,
+    onToggle: (inDaily: boolean) => void,
+    testID: string,
+  ) {
+    return (
+      <View accessibilityLabel={label} style={styles.dailySwitch}>
+        <Switch initialStatus={value} onToggle={onToggle} testID={testID} />
+        <Text.Caption
+          tone="secondary"
+          value={t("travel.budget.form.inDaily")}
+        />
+      </View>
+    );
+  }
 
   function renderChips(
     title: string,
@@ -91,6 +115,33 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
             value={t("travel.budget.form.subtreeHint")}
           />
         </Card>
+        <Card testID={ids.dailyCard}>
+          <View style={styles.daily}>
+            <Text.BodyStrong value={t("travel.budget.form.dailyTitle")} />
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.budget.form.dailyBody")}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.budget.form.dailyBody2")}
+            />
+            <Text.BodyStrong
+              value={t("travel.budget.form.dailyTotal", {
+                amount: brl(vm.dailyTotal),
+              })}
+            />
+            {vm.tripDays > 0 ? (
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.budget.form.dailyPerDay", {
+                  amount: brl(vm.dailyPerDay),
+                  count: vm.tripDays,
+                })}
+              />
+            ) : null}
+          </View>
+        </Card>
       </View>
     );
   }
@@ -147,6 +198,12 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
                   value={line.amount}
                 />
               </View>
+              {renderDaily(
+                t("travel.budget.form.inDailyA11y", { name: line.name }),
+                line.inDaily,
+                (inDaily) => vm.onDailyToggle(line.categoryId, inDaily),
+                ids.inDaily(index),
+              )}
               <IconButton
                 accessibilityLabel={t("travel.budget.form.moveUp", {
                   name: line.name,
@@ -192,6 +249,14 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
                 value={vm.otherAmount}
               />
             </View>
+            {renderDaily(
+              t("travel.budget.form.inDailyA11y", {
+                name: t("travel.budget.other"),
+              }),
+              vm.otherInDaily,
+              vm.onOtherDailyToggle,
+              ids.otherInDaily,
+            )}
           </View>
         </View>
         <Card accent testID={ids.total}>
@@ -200,6 +265,12 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
             <AmountText currency="BRL" size="heading" value={vm.total} />
           </View>
         </Card>
+        <Text.Caption
+          tone="secondary"
+          value={t("travel.budget.form.dailyTotal", {
+            amount: brl(vm.dailyTotal),
+          })}
+        />
         {vm.errorKey ? (
           <Text.Caption
             testID={ids.error}

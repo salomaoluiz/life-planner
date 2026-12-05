@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.13.0] - 2026-12-08
+
+### Added
+
+- Day panel on a trip in progress: how much you can still spend today (from the budget lines marked "In daily"), what was spent today, today's expenses and the pace of each day; tap a day to filter the expenses by it (spec 147).
+- Budget dialog: an "In daily" switch per line and on Others, with a card that explains it and shows the daily amount per day; while planning, the budget shows the amount per day (spec 147).
+- The travel mode banner in Finances ends with "Today: R$ X left" (or "over") when one trip is active and has a daily allowance (spec 147).
+
 ## [5.12.0] - 2026-12-07
 
 ### Added
