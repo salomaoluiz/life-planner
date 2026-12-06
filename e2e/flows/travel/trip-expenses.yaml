@@ -53,7 +53,13 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
-# A trip with no expenses yet says so and offers both actions.
+# A trip with no expenses yet says so and offers both actions (spec 148: the Report button makes the header taller,
+# so the list is scrolled into view).
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.add"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.expenses.empty"

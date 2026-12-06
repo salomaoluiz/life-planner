@@ -98,10 +98,11 @@ onFlowComplete:
     visible:
       id: "travel.day.fallback"
     timeout: 20000
+# Spec 148: the Report button makes the header taller, so the panel is scrolled into view.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "travel.day.editBudget"
-- tapOn:
-    id: "travel.detail.back"
+- openLink: ${E2E_WEB_URL}/travel
 - extendedWaitUntil:
     visible:
       id: "travel.list.trip-${output.TRIP}"
