@@ -12,6 +12,7 @@ import {
   TripGroupType,
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
+import { TripPhase } from "@domain/entities/travel/TripReportEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -126,6 +127,7 @@ function useTripExpensesViewModel(
   canWrite: boolean,
   budgetLineId?: string,
   date?: string,
+  phase?: TripPhase,
 ) {
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
@@ -137,12 +139,13 @@ function useTripExpensesViewModel(
   const [scope, setScope] = useState<TripUnlinkScope>(TripUnlinkScope.ALL);
 
   const query = useQuery<TripExpensesPage>({
-    cacheKey: travelKeys.expenses(trip.id, budgetLineId, date),
+    cacheKey: travelKeys.expenses(trip.id, budgetLineId, date, phase),
     fetch: async () =>
       useCases.getTripExpensesUseCase.execute({
         budgetLineId,
         date,
         id: trip.id,
+        phase,
         today,
       }),
   });
@@ -226,6 +229,7 @@ function useTripExpensesViewModel(
         cursor: last.nextCursor,
         date,
         id: trip.id,
+        phase,
         today,
       });
 

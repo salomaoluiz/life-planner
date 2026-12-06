@@ -25,6 +25,15 @@
   "travel.budget.render.mount": {
     "maxCommits": 4
   },
+  "travel.compare.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/compare.tsx"
+  },
+  "travel.compare.render.mount": {
+    "maxCommits": 3
+  },
   "travel.day-section.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -40,6 +49,15 @@
     "route": "app/(app)/(tabs)/travel/trip/[id].tsx"
   },
   "travel.detail.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.report.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/report.tsx"
+  },
+  "travel.report.render.mount": {
     "maxCommits": 3
   },
   "travel.trip-form.mount.cold": {

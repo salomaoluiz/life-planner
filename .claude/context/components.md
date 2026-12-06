@@ -151,3 +151,4 @@ Spec 117 additions: `Toast` gains `onSecondaryAction`, `secondaryActionLabel`, `
 Spec 121: `CameraViewport` (`children`, `height?`, `showGuide?`, `testID?`): dark rounded frame for a camera preview with an optional framing guide, dark in every theme; `StatusBanner` takes `tone?: "info" | "warning"` (info = accent tint, used by the suggestions banner of the item form).
 
 - `Callout` (tinted box, tones `accent|expense|neutral|warning`) and `PaceStrip` (one bar per day with a dashed allowance line; bars are buttons unless `compact`; `onSelect(key)`), spec 147.
+- `ComparisonTable` (spec 148): the trips side by side, a label column and one column per trip, horizontal scroll, cells with `mark: lowest|highest` (tint) and an `accessibilityLabel` that says it (never color alone), `subtext`, `separated`/`muted` rows.

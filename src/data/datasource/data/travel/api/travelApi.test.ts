@@ -395,3 +395,71 @@ describe("spec 147 routes", () => {
     );
   });
 });
+
+describe("spec 148 routes", () => {
+  it("SHOULD read the report of a trip", async () => {
+    jest.mocked(api.get).mockResolvedValue({ summary: { total: 5 } });
+
+    const report = await travelApi.getTripReport({
+      id: "t1",
+      today: "2027-05-01",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/report?today=2027-05-01",
+    );
+    expect(report.summary.total).toBe(5);
+  });
+
+  it("SHOULD read the comparison with the ids joined by comma", async () => {
+    jest.mocked(api.get).mockResolvedValue({ categories: [], trips: [] });
+
+    await travelApi.getTripCompare({ ids: ["a", "b"], today: "2027-05-01" });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/compare?ids=a%2Cb&today=2027-05-01",
+    );
+  });
+
+  it("SHOULD read the candidates with the cursor", async () => {
+    jest.mocked(api.get).mockResolvedValue({ defaultIds: [], items: [] });
+
+    await travelApi.getCompareCandidates({ cursor: "c" });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/compare/candidates?cursor=c",
+    );
+  });
+
+  it("SHOULD send the phase filter of the expenses", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      count: 0,
+      items: [],
+      lookups: { categories: [] },
+      nextCursor: null,
+      totals: [],
+    });
+
+    await travelApi.getTripExpenses({
+      id: "t1",
+      phase: "BEFORE" as never,
+      today: "2027-05-01",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/expenses?phase=BEFORE&today=2027-05-01",
+    );
+  });
+
+  it("SHOULD wrap a failure of each read", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("x"));
+
+    await expect(
+      travelApi.getTripReport({ id: "t1", today: "2027-05-01" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.getTripCompare({ ids: ["a", "b"], today: "2027-05-01" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.getCompareCandidates({})).rejects.toBeDefined();
+  });
+});

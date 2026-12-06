@@ -68,6 +68,13 @@ export {
   ColumnChartProps,
   ColumnGroup,
 } from "./ColumnChart";
+export {
+  ComparisonCell,
+  ComparisonColumn,
+  ComparisonRow,
+  default as ComparisonTable,
+  ComparisonTableProps,
+} from "./ComparisonTable";
 export { default as ConfirmDialog, ConfirmDialogProps } from "./ConfirmDialog";
 export {
   default as CreditCardTile,

@@ -20,6 +20,7 @@ import Skeleton from "@components/Skeleton";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { TripUnlinkScope } from "@domain/entities/travel/TripExpenseEntities";
+import { TripPhase } from "@domain/entities/travel/TripReportEntities";
 import { useTranslation } from "@presentation/i18n";
 import { rateText } from "@screens/Financial/Transactions/models/localAmount";
 import {
@@ -45,6 +46,9 @@ interface Props {
   dateFilter?: string;
   onClearDateFilter?: () => void;
   onClearFilter?: () => void;
+  onClearPhaseFilter?: () => void;
+  // Spec 148 FR 20: before or after the trip dates, with the chip that clears it.
+  phaseFilter?: TripPhase;
   trip: Trip;
 }
 
@@ -55,6 +59,8 @@ function ExpensesSection({
   dateFilter,
   onClearDateFilter,
   onClearFilter,
+  onClearPhaseFilter,
+  phaseFilter,
   trip,
 }: Props) {
   const { t } = useTranslation();
@@ -64,6 +70,7 @@ function ExpensesSection({
     canWrite,
     budgetFilter?.id,
     dateFilter,
+    phaseFilter,
   );
   const [menuFor, setMenuFor] = useState<string>();
 
@@ -553,6 +560,22 @@ function ExpensesSection({
               onRemove={onClearDateFilter}
               removeLabel={t("common.actions.close")}
               testID={ids.dateChip}
+            />
+          </View>
+        ) : null}
+        {phaseFilter &&
+        phaseFilter !== TripPhase.DURING &&
+        onClearPhaseFilter ? (
+          <View style={styles.actions}>
+            <RemovableChip
+              label={t(
+                phaseFilter === TripPhase.BEFORE
+                  ? "travel.expenses.phaseChip.before"
+                  : "travel.expenses.phaseChip.after",
+              )}
+              onRemove={onClearPhaseFilter}
+              removeLabel={t("common.actions.close")}
+              testID={ids.phaseChip}
             />
           </View>
         ) : null}

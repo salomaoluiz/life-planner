@@ -1,6 +1,6 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 
-export type TravelSection = "trips";
+export type TravelSection = "compare" | "trips";
 
 export interface TravelSectionItem {
   icon: string;
@@ -20,13 +20,23 @@ export const TRAVEL_SECTIONS: readonly TravelSectionItem[] = [
     section: "trips",
     testID: "navigation-rail-travel-trips",
   },
+  {
+    icon: "chart-bar",
+    labelKey: "travel.sections.compare",
+    path: "/travel/compare",
+    section: "compare",
+    testID: "navigation-rail-travel-compare",
+  },
 ];
 
 // The trip detail (`/travel/trip/<id>`, singular so `/travel/<modal>` is never read as an id) belongs to My trips.
 export function getTravelSection(pathname: string): TravelSection {
-  const match = TRAVEL_SECTIONS.find(
-    (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
-  );
+  // The most specific path wins: `/travel/compare` is a section of its own, `/travel/trip/<id>` belongs to My trips.
+  const match = [...TRAVEL_SECTIONS]
+    .sort((a, b) => b.path.length - a.path.length)
+    .find(
+      (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
+    );
 
   return match?.section ?? "trips";
 }

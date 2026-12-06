@@ -3,6 +3,7 @@ import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
+import TripReportModel from "@data/models/travel/TripReportModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
 import { api } from "@infrastructure/api";
 
@@ -94,6 +95,17 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getCompareCandidates({ cursor }) {
+    try {
+      return TripReportModel.toCandidates(
+        await api.get<Json>(`${BASE}/compare/candidates${query({ cursor })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getCompareCandidates",
+      });
+    }
+  },
   async getFxRate({ currency, date }) {
     try {
       return TripExpenseModel.toFxRate(
@@ -153,6 +165,19 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripCompare({ ids, today }) {
+    try {
+      return TripReportModel.toCompare(
+        await api.get<Json>(
+          `${BASE}/compare${query({ ids: ids.join(","), today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripCompare",
+      });
+    }
+  },
   async getTripDay({ id, summary, today }) {
     try {
       return TripDayModel.toTripDay(
@@ -169,7 +194,15 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
-  async getTripExpenses({ budgetLineId, cursor, date, estimated, id, today }) {
+  async getTripExpenses({
+    budgetLineId,
+    cursor,
+    date,
+    estimated,
+    id,
+    phase,
+    today,
+  }) {
     try {
       return TripExpenseModel.toExpensesPage(
         await api.get<Json>(
@@ -178,6 +211,7 @@ export const travelApi: TravelDatasource = {
             cursor,
             date,
             estimated: estimated ? "true" : undefined,
+            phase,
             today,
           })}`,
         ),
@@ -204,6 +238,17 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTripLinkCandidates",
+      });
+    }
+  },
+  async getTripReport({ id, today }) {
+    try {
+      return TripReportModel.toReport(
+        await api.get<Json>(`${BASE}/trips/${id}/report${query({ today })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripReport",
       });
     }
   },

@@ -14,16 +14,20 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getBudgetMovePreview: async (params) =>
       datasource.getBudgetMovePreview(params),
     getBudgetSuggestions: async (id) => datasource.getBudgetSuggestions(id),
+    getCompareCandidates: async (params) =>
+      datasource.getCompareCandidates(params),
     getFxRate: async (params) => datasource.getFxRate(params),
     getGuestSuggestions: async (params) =>
       datasource.getGuestSuggestions(params),
     getTravelMode: async () => datasource.getTravelMode(),
     getTrip: async (params) => datasource.getTrip(params),
     getTripBudget: async (params) => datasource.getTripBudget(params),
+    getTripCompare: async (params) => datasource.getTripCompare(params),
     getTripDay: async (params) => datasource.getTripDay(params),
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
     getTripLinkCandidates: async (params) =>
       datasource.getTripLinkCandidates(params),
+    getTripReport: async (params) => datasource.getTripReport(params),
     getTrips: async (params) => datasource.getTrips(params),
     linkTripRows: async (params) => datasource.linkTripRows(params),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),

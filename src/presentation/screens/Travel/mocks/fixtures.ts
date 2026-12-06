@@ -13,6 +13,10 @@ import {
   TripLinkCandidatesPage,
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
+import {
+  TripCompare,
+  TripReport,
+} from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
 
@@ -155,6 +159,59 @@ export function candidatesPageFixture(
       },
     ],
     nextCursor: null,
+    ...overrides,
+  };
+}
+
+// Spec 148: the report and the comparison.
+export function compareFixture(
+  overrides: Partial<TripCompare> = {},
+): TripCompare {
+  return {
+    categories: [
+      {
+        amounts: { a: 1036000, b: 520000 },
+        key: "transport",
+        marks: { highest: "a", lowest: "b" },
+        name: "Transport",
+        perDay: { a: 69066, b: 52000 },
+      },
+    ],
+    marks: {
+      budgetUsedBp: null,
+      perDay: { highest: "a", lowest: "b" },
+      perPerson: { highest: "a", lowest: "b" },
+      perPersonPerDay: { highest: "b", lowest: "a" },
+      total: { highest: "a", lowest: "b" },
+    },
+    trips: [
+      {
+        budgetUsedBp: 9477,
+        days: 15,
+        id: "a",
+        name: "Portugal",
+        partial: false,
+        perDay: 189533,
+        perPerson: 710750,
+        perPersonPerDay: 47383,
+        status: TripStatus.DONE,
+        total: 2843000,
+        travelers: 4,
+      },
+      {
+        budgetUsedBp: null,
+        days: 10,
+        id: "b",
+        name: "Nordeste",
+        partial: false,
+        perDay: 149000,
+        perPerson: 372500,
+        perPersonPerDay: 37250,
+        status: TripStatus.DONE,
+        total: 1490000,
+        travelers: 4,
+      },
+    ],
     ...overrides,
   };
 }
@@ -370,6 +427,115 @@ export function modelFixture(
     owners,
     today,
   });
+}
+
+export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
+  return {
+    budget: {
+      lines: [
+        {
+          actual: 864000,
+          budgeted: 900000,
+          categoryId: "air",
+          difference: -36000,
+          lineId: "line-1",
+          state: "WARNING",
+        },
+        {
+          actual: 561000,
+          budgeted: 500000,
+          categoryId: "food",
+          difference: 61000,
+          lineId: "line-2",
+          state: "OVER",
+        },
+      ],
+      other: {
+        actual: 159000,
+        budgeted: 300000,
+        difference: -141000,
+        state: "OK",
+      },
+      total: 3000000,
+      usedBp: 9477,
+    },
+    categories: [
+      {
+        amount: 1036000,
+        bp: 3644,
+        categoryId: "transport",
+        children: [{ amount: 864000, categoryId: "air" }],
+      },
+      { amount: 561000, bp: 1973, categoryId: "food", children: [] },
+      { amount: 26000, bp: 91, categoryId: null, children: [] },
+    ],
+    currencies: [
+      { brl: 1788000, currency: "BRL", original: 1788000, rate: null },
+      { brl: 1055000, currency: "EUR", original: 172300, rate: "6.1230" },
+    ],
+    days: [
+      { amount: 98000, date: "2027-04-12" },
+      { amount: 56000, date: "2027-04-13" },
+    ],
+    lookups: {
+      categories: [
+        {
+          color: "tint-a",
+          icon: "airplane",
+          id: "transport",
+          name: "Transport",
+          parentId: null,
+        },
+        {
+          color: "tint-b",
+          icon: "silverware",
+          id: "food",
+          name: "Food",
+          parentId: null,
+        },
+        {
+          color: "tint-a",
+          icon: "airplane",
+          id: "air",
+          name: "Flights",
+          parentId: "transport",
+        },
+      ],
+      users: [{ id: "u-2", name: "Bruno" }],
+    },
+    partial: false,
+    payers: [
+      { amount: 2131000, bp: 7495, kind: "FAMILY", userId: null },
+      { amount: 470000, bp: 1653, kind: "USER", userId: "u-2" },
+    ],
+    phases: {
+      after: 26000,
+      before: 1662000,
+      during: 1155000,
+      duringPerDay: 77000,
+    },
+    summary: {
+      approxMissing: 2,
+      averageSoFar: null,
+      days: 15,
+      estimated: 124000,
+      perDay: 189533,
+      perPerson: 710750,
+      perPersonPerDay: 47383,
+      plannedStillToCome: 215000,
+      total: 2843000,
+    },
+    trip: {
+      currency: "EUR",
+      endDate: "2027-04-26",
+      id: "trip-1",
+      name: "Portugal trip",
+      startDate: "2027-04-12",
+      status: TripStatus.DONE,
+      travelerCount: 4,
+    },
+    ...overrides,
+  };
 }
 
 export function tripFixture(overrides: Partial<Trip> = {}): Trip {

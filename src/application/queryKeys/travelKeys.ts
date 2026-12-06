@@ -11,6 +11,8 @@ export const travelKeys = {
   allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
   allExpenses: (): Key => [ROOT, "expenses"],
+  // Spec 148: every report and comparison, moved by any finance write.
+  allReports: (): Key => [ROOT, "report"],
   // Spec 146: the budget of a trip, its suggestions and the move preview.
   budget: (id: string): Key => [ROOT, "budget", id],
   // Spec 146: the expense categories of the trip owner (the picker of the budget).
@@ -28,16 +30,21 @@ export const travelKeys = {
     to: string,
     source: string,
   ): Key => [ROOT, "candidates", id, q, from, to, source],
+  // Spec 148: the comparison of 2 to 4 trips, its candidates and the report of one trip (computed on read, so every
+  // finance write moves them).
+  compare: (ids: string[]): Key => [ROOT, "report", "compare", ...ids],
+  compareCandidates: (): Key => [ROOT, "compareCandidates"],
   day: (id: string, summary = false): Key =>
     summary ? [ROOT, "day", id, "summary"] : [ROOT, "day", id],
   // Spec 145: the trips whose travel mode is on, the rate of a day and the estimated rows of a trip.
   estimated: (id: string): Key => [ROOT, "expenses", id, "estimated"],
-  expenses: (id: string, budgetLineId = "", date = ""): Key => [
+  expenses: (id: string, budgetLineId = "", date = "", phase = ""): Key => [
     ROOT,
     "expenses",
     id,
     ...(budgetLineId ? ["line", budgetLineId] : []),
     ...(date ? ["date", date] : []),
+    ...(phase ? ["phase", phase] : []),
   ],
   // Spec 144: the trips the finance filter offers (current first, past, cancelled last).
   filterTrips: (): Key => [ROOT, "filterTrips"],
@@ -54,6 +61,7 @@ export const travelKeys = {
     id,
     familyId,
   ],
+  report: (id: string): Key => [ROOT, "report", id],
   travelMode: (): Key => [ROOT, "travelMode"],
   trip: (id: string): Key => [ROOT, "trip", id],
   trips: (group: string, ownerId: string, cancelled: boolean): Key => [

@@ -369,3 +369,37 @@ describe("useTripDetailViewModel", () => {
     expect(result.current.modeToastOpen).toBe(false);
   });
 });
+
+describe("spec 148", () => {
+  it("SHOULD start filtered by the day OR the phase the report sent", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ date: "2027-04-13", id: "trip-1", phase: "BEFORE" });
+
+    const { result } = setup();
+
+    expect(result.current.dateFilter).toBe("2027-04-13");
+    expect(result.current.phaseFilter).toBe("BEFORE");
+
+    act(() => result.current.onPhaseFilterChange(undefined));
+
+    expect(result.current.phaseFilter).toBeUndefined();
+  });
+
+  it("SHOULD ignore an unknown phase AND open the report of the trip", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ id: "trip-1", phase: "NOPE" });
+
+    const { result } = setup();
+
+    expect(result.current.phaseFilter).toBeUndefined();
+
+    act(() => result.current.onReport());
+
+    expect(router.replace).toHaveBeenCalledWith({
+      params: { id: "trip-1" },
+      pathname: "/travel/trip/[id]/report",
+    });
+  });
+});

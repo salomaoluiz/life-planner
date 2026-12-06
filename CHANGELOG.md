@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.14.0] - 2026-12-08
+
+### Added
+
+- Trip report: a "See report" button on a finished trip (and "Report" on the others) opens the total, the cost per day and per person, planned × actual per budget line, spending by category, by day, before/during/after, by currency and who paid, all in ≈ R$ (spec 148).
+- Compare trips: a new Trips section puts 2 to 4 trips side by side (total, cost per day and per person, budget used and the root categories) with the lowest and the highest value of each row marked (spec 148).
+- Tapping a day bar or "Before" / "After" in the report opens the trip expenses filtered by that day or phase, with a chip that clears it (spec 148).
+
 ## [5.13.0] - 2026-12-08
 
 ### Added

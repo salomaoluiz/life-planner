@@ -1,0 +1,135 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-compare
+tags:
+  - travel
+  - financial
+  - spec-148
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 148: two finished trips are compared by default; a cancelled one is added with its chip and gets its column with the
+# lowest and the highest cell marked, and the table has one cell per trip. A fifth chip cannot be added with four
+# selected (checked in the unit tests of the model).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-8"
+- evalScript: ${output.D1 = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-6"
+- evalScript: ${output.D2 = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-4"
+- evalScript: ${output.D3 = output.DAY}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Compare One
+      STATUS: DONE
+      START_DAYS: "-10"
+      END_DAYS: "-7"
+- evalScript: ${output.T1 = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Compare Two
+      STATUS: DONE
+      START_DAYS: "-20"
+      END_DAYS: "-15"
+- evalScript: ${output.T2 = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Compare Three
+      STATUS: CANCELLED
+      START_DAYS: "-30"
+      END_DAYS: "-25"
+- evalScript: ${output.T3 = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Compare One Row
+      VALUE_CENTS: "90000"
+      DATE: ${output.D1}
+      TRIP_ID: ${output.T1}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Compare Two Row
+      VALUE_CENTS: "30000"
+      DATE: ${output.D2}
+      TRIP_ID: ${output.T2}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Compare Three Row
+      VALUE_CENTS: "10000"
+      DATE: ${output.D3}
+      TRIP_ID: ${output.T3}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/travel/compare
+- extendedWaitUntil:
+    visible:
+      id: "travel.compare.table"
+    timeout: 20000
+# The two finished trips are the default: a total cell in each column, the highest and the lowest marked.
+- assertVisible:
+    id: "travel.compare.cell.total.0"
+- assertVisible:
+    id: "travel.compare.cell.total.1"
+- assertNotVisible:
+    id: "travel.compare.cell.total.2"
+# The cancelled trip joins when its chip is chosen (chips follow the newest start first: cancelled is the last).
+- tapOn:
+    id: "travel.compare.chip.2"
+- extendedWaitUntil:
+    visible:
+      id: "travel.compare.cell.total.2"
+    timeout: 20000

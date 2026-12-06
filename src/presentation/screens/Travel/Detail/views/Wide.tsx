@@ -198,6 +198,24 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               </View>
             </View>
           </View>
+          {model.trip.status !== TripStatus.IDEA ? (
+            <View style={styles.actions}>
+              {model.status === TripStatus.DONE ? (
+                <Button.Primary
+                  icon="chart-bar"
+                  label={t("travel.detail.seeReport")}
+                  onPress={vm.onReport}
+                  testID={travelTestIds.detail.report}
+                />
+              ) : (
+                <Button.Secondary
+                  label={t("travel.detail.report")}
+                  onPress={vm.onReport}
+                  testID={travelTestIds.detail.report}
+                />
+              )}
+            </View>
+          ) : null}
           {vm.canWrite ? (
             <View style={styles.actions}>
               <Button.Secondary
@@ -363,6 +381,8 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               dateFilter={vm.dateFilter}
               onClearDateFilter={() => vm.onDateFilterChange(undefined)}
               onClearFilter={() => vm.onBudgetFilterChange(undefined)}
+              onClearPhaseFilter={() => vm.onPhaseFilterChange(undefined)}
+              phaseFilter={vm.phaseFilter}
               trip={model.trip}
             />
           </>

@@ -43,6 +43,8 @@ async function invalidateAfterWrite(
     travelKeys.allBudgets(),
     // Spec 147: today's allowance and the banner read the same rows.
     travelKeys.allDays(),
+    // Spec 148: the trip report and the comparison are computed from the same rows.
+    travelKeys.allReports(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

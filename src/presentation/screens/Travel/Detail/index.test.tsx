@@ -55,7 +55,9 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onMoreClose: jest.fn(),
     onMoreOpen: jest.fn(),
     onMoveToFamily: jest.fn(),
+    onPhaseFilterChange: jest.fn(),
     onReopen: jest.fn(),
+    onReport: jest.fn(),
     onRetry: jest.fn(),
     onStatusChoose: jest.fn(),
     onStatusClose: jest.fn(),
@@ -298,4 +300,27 @@ it("SHOW the day section of a trip in progress above the budget (spec 147)", () 
   render(<TravelDetail />);
 
   expect(screen.getAllByTestId("travel.day.section").length).toBeGreaterThan(0);
+});
+
+it("SHOULD show See report as the primary button WHEN the trip is done AND open the report", () => {
+  const vm = setup({ model: modelFixture({ status: TripStatus.DONE }) });
+
+  expect(screen.getByText("travel.detail.seeReport")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("travel.detail.report"));
+
+  expect(vm.onReport).toHaveBeenCalled();
+});
+
+it("SHOULD show Report as a secondary button for a trip that is not done, even read only", () => {
+  setup({ canWrite: false });
+
+  expect(screen.getByText("travel.detail.report")).toBeOnTheScreen();
+  expect(screen.queryByText("travel.detail.seeReport")).toBeNull();
+});
+
+it("SHOULD hide the report button for a trip without dates", () => {
+  setup({ model: modelFixture({ status: TripStatus.IDEA }) });
+
+  expect(screen.queryByTestId("travel.detail.report")).toBeNull();
 });
