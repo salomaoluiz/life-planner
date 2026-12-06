@@ -108,6 +108,9 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "tab-travel"
+# Finished trips live in the Past tab.
+- tapOn:
+    id: "travel.list.tabs-past"
 - extendedWaitUntil:
     visible:
       id: "travel.list.trip-${output.TRIP}"
@@ -134,11 +137,12 @@ onFlowComplete:
     id: "travel.report.summary.perPersonDay"
 - assertVisible:
     id: "travel.report.budget.line.0"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "travel.report.category.0"
-- scrollUntilVisible:
-    element:
-      id: "travel.report.phase.before"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "travel.report.phase.before"
 - assertVisible:
     id: "travel.report.phase.during"
 - assertVisible:
@@ -161,12 +165,13 @@ onFlowComplete:
 - assertNotVisible:
     id: "travel.expenses.phaseChip"
 # A finished trip without expenses shows the empty state.
-- scrollUntilVisible:
-    element:
-      id: "travel.detail.back"
-    direction: UP
+- openLink: ${E2E_WEB_URL}/travel
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.tabs-past"
+    timeout: 20000
 - tapOn:
-    id: "travel.detail.back"
+    id: "travel.list.tabs-past"
 - extendedWaitUntil:
     visible:
       id: "travel.list.trip-${output.EMPTY_TRIP}"

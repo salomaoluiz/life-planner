@@ -22,6 +22,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import {
   percentLabel,
   REPORT_PREVIEW_COMPACT,
@@ -133,7 +134,9 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
           <View style={styles.tile}>
             <StatTile
               extra={{
-                text: t("travel.report.perDayHint", { count: summary.days }),
+                text: t(pluralKey("travel.report.perDayHint", summary.days), {
+                  count: summary.days,
+                }),
               }}
               label={t("travel.report.perDay")}
               testID={ids.summary.perDay}
@@ -143,9 +146,13 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
           <View style={styles.tile}>
             <StatTile
               extra={{
-                text: t("travel.report.perPersonHint", {
-                  count: report.trip.travelerCount,
-                }),
+                text: t(
+                  pluralKey(
+                    "travel.report.perPersonHint",
+                    report.trip.travelerCount,
+                  ),
+                  { count: report.trip.travelerCount },
+                ),
               }}
               label={t("travel.report.perPerson")}
               testID={ids.summary.perPerson}
@@ -589,8 +596,19 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
               tone="secondary"
               value={t("travel.report.meta", {
                 dates: vm.dateLine,
-                days: report.summary.days,
-                travelers: report.trip.travelerCount,
+                days: t(
+                  pluralKey("travel.report.daysCount", report.summary.days),
+                  {
+                    count: report.summary.days,
+                  },
+                ),
+                travelers: t(
+                  pluralKey(
+                    "travel.report.travelersCount",
+                    report.trip.travelerCount,
+                  ),
+                  { count: report.trip.travelerCount },
+                ),
               })}
             />
           </View>

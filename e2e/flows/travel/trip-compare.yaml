@@ -62,7 +62,7 @@ onFlowComplete:
       TOKEN: ${output.SIGNUP_TOKEN}
       USER_ID: ${output.SIGNUP_USER_ID}
       NAME: E2E Compare Three
-      STATUS: CANCELLED
+      STATUS: PLANNING
       START_DAYS: "-30"
       END_DAYS: "-25"
 - evalScript: ${output.T3 = output.TRIP_ID}
@@ -110,26 +110,50 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "tab-travel"
+# The third trip is cancelled through its menu (a trip cannot be created cancelled).
 - extendedWaitUntil:
     visible:
-      id: "travel.list.screen"
+      id: "travel.list.trip-${output.T3}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.T3}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.more-actions"
+- tapOn:
+    id: "travel.detail.cancel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.cancel-confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.cancel-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
     timeout: 20000
 - openLink: ${E2E_WEB_URL}/travel/compare
 - extendedWaitUntil:
     visible:
-      id: "travel.compare.table"
+      id: "travel.compare.chip.0"
     timeout: 20000
-# The two finished trips are the default: a total cell in each column, the highest and the lowest marked.
+# The two finished trips are the default: a total cell in each column (the highest and the lowest are marked).
+- assertVisible: "R$900.00"
+- assertVisible: "R$300.00"
 - assertVisible:
-    id: "travel.compare.cell.total.0"
+    id: "travel.compare.cell.days.0"
 - assertVisible:
-    id: "travel.compare.cell.total.1"
+    id: "travel.compare.cell.days.1"
 - assertNotVisible:
-    id: "travel.compare.cell.total.2"
+    id: "travel.compare.cell.days.2"
 # The cancelled trip joins when its chip is chosen (chips follow the newest start first: cancelled is the last).
 - tapOn:
     id: "travel.compare.chip.2"
 - extendedWaitUntil:
     visible:
-      id: "travel.compare.cell.total.2"
+      id: "travel.compare.cell.days.2"
     timeout: 20000
+- assertVisible: "R$100.00"
