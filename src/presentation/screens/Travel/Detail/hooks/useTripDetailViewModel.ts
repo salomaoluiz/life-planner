@@ -10,6 +10,7 @@ import {
   TripTraveler,
   TripTravelerKind,
 } from "@domain/entities/travel/TripEntities";
+import { TripPhase } from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
@@ -79,7 +80,12 @@ function toTravelerRow(
 // FR 23: the trip header, the suggestion banner, the countdown and the travelers; the status menu, Edit and the
 // overflow menu (Cancel / Reopen, Move to family, Delete).
 function useTripDetailViewModel() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // Spec 148: the report sends the reader here with a day or a phase to filter the expenses by.
+  const { date, id, phase } = useLocalSearchParams<{
+    date?: string;
+    id: string;
+    phase?: TripPhase;
+  }>();
   const { openModal } = useModalNavigation();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
@@ -97,7 +103,11 @@ function useTripDetailViewModel() {
   // Spec 146 FR 18: tapping a budget line filters the expenses below by it.
   const [budgetFilter, setBudgetFilter] = useState<BudgetFilter>();
   // Spec 147 FR 17: tapping a bar of the pace strip filters the expenses by that day.
-  const [dateFilter, setDateFilter] = useState<string>();
+  const [dateFilter, setDateFilter] = useState<string | undefined>(date);
+  // Spec 148 FR 20: "Before the trip" / "After the trip" from the report.
+  const [phaseFilter, setPhaseFilter] = useState<TripPhase | undefined>(
+    phase && phase in TripPhase ? phase : undefined,
+  );
 
   const query = useQuery<Trip>({
     cacheKey: travelKeys.trip(id),
@@ -247,11 +257,17 @@ function useTripDetailViewModel() {
     onMoreClose: () => setMoreOpen(false),
     onMoreOpen: () => setMoreOpen(true),
     onMoveToFamily: () => openModal("travel_trip_form", { focus: "owner", id }),
+    onPhaseFilterChange: (value?: TripPhase) => setPhaseFilter(value),
     onReopen: () => {
       if (trip) {
         update.mutate({ id: trip.id, status: TripStatus.PLANNING, today });
       }
     },
+    onReport: () =>
+      router.replace({
+        params: { id },
+        pathname: "/travel/trip/[id]/report",
+      } as never),
     onRetry: async () => query.refetch(),
     onStatusChoose: changeStatus,
     onStatusClose: () => setStatusOpen(false),
@@ -261,6 +277,7 @@ function useTripDetailViewModel() {
         setMode.mutate({ enabled, id: trip.id });
       }
     },
+    phaseFilter,
     statusChoices: STATUS_CHOICES,
     statusOpen,
     today,

@@ -46,6 +46,7 @@ it("SHOULD give the Finances, Investments, Stock AND Trips items their section c
   ]);
   expect(withChildren[3].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-travel-trips",
+    "navigation-rail-travel-compare",
   ]);
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-investment-overview",

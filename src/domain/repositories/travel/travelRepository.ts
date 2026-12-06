@@ -19,6 +19,12 @@ import {
   TripLinkCandidatesPage,
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
+import {
+  TripCompare,
+  TripCompareCandidatesPage,
+  TripPhase,
+  TripReport,
+} from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 export interface ConfirmTransactionAmountParams {
@@ -38,6 +44,10 @@ export interface GetBudgetMovePreviewParams {
   id: string;
 }
 
+export interface GetCompareCandidatesParams {
+  cursor?: string;
+}
+
 export interface GetFxRateParams {
   currency: string;
   // `YYYY-MM-DD`
@@ -51,6 +61,12 @@ export interface GetGuestSuggestionsParams {
 
 export interface GetTripBudgetParams {
   id: string;
+  today: string;
+}
+
+// Spec 148: 2 to 4 trips, the same ids in the same order as the columns.
+export interface GetTripCompareParams {
+  ids: string[];
   today: string;
 }
 
@@ -70,6 +86,8 @@ export interface GetTripExpensesParams {
   // Spec 145: only the rows whose BRL amount is still an estimate.
   estimated?: boolean;
   id: string;
+  // Spec 148 FR 20: only the rows before, inside or after the trip dates.
+  phase?: TripPhase;
   today: string;
 }
 
@@ -83,6 +101,11 @@ export interface GetTripLinkCandidatesParams {
 }
 
 export interface GetTripParams {
+  id: string;
+  today: string;
+}
+
+export interface GetTripReportParams {
   id: string;
   today: string;
 }
@@ -130,6 +153,9 @@ export type TravelRepository = {
   getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
   // Spec 146 FR 13: categories to start a budget from.
   getBudgetSuggestions(id: string): Promise<BudgetSuggestions>;
+  getCompareCandidates(
+    params: GetCompareCandidatesParams,
+  ): Promise<TripCompareCandidatesPage>;
   getFxRate(params: GetFxRateParams): Promise<FxRate>;
   getGuestSuggestions(params: GetGuestSuggestionsParams): Promise<string[]>;
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
@@ -137,12 +163,14 @@ export type TravelRepository = {
   getTrip(params: GetTripParams): Promise<Trip>;
   // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
   getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
+  getTripCompare(params: GetTripCompareParams): Promise<TripCompare>;
   // Spec 147: the day panel (`available: false` outside the trip days).
   getTripDay(params: GetTripDayParams): Promise<TripDay>;
   getTripExpenses(params: GetTripExpensesParams): Promise<TripExpensesPage>;
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,
   ): Promise<TripLinkCandidatesPage>;
+  getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;

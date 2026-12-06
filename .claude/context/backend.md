@@ -148,3 +148,7 @@ Travel mode and local currency (spec 145, additive, backend 9.7.0): `GET /v1/tra
 Trip budget (spec 146, additive, backend 9.8.0): `GET|PUT|DELETE /v1/travel/trips/:id/budget`, `GET .../budget/suggestions`, `GET .../budget/move-preview?familyId=`, `budgetLineId=<uuid>|OTHER` on `GET .../expenses`. Codes `BUDGET_EMPTY`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_ALLOWED { categoryId, reason }`. Amounts in BRL cents, shares in basis points, `state` `OK|WARNING|OVER|NONE`.
 
 Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/day?today=YYYY-MM-DD[&summary=true]` (`available: false` + `reason` outside the trip days; `state` `OK|WARNING|OVER|EXHAUSTED|NO_DAILY`, `allowance { amount, spentToday, leftToday, usedBp, destination? }`, `fallback`, `outsideDaily`, `today { count, rows }`, `days`), `inDaily` per budget line and `otherInDaily` on `PUT .../budget` (default `true`), `perDay { daily, total, days }` on the budget read, `date=YYYY-MM-DD` on `GET .../expenses`.
+
+## Trip report and comparison (spec 148)
+
+`GET /v1/travel/trips/:id/report?today=`, `GET /v1/travel/compare?ids=a,b[,c,d][&today=]`, `GET /v1/travel/compare/candidates[?cursor=]` and the `phase=BEFORE|DURING|AFTER` filter of `GET /v1/travel/trips/:id/expenses` (backend 9.10.0). Read only, BRL cents, basis points; 404 for an unreadable trip, 400 for fewer than 2 or more than 4 ids, 422 `TRIP_WITHOUT_DATES` for an `IDEA` trip. `TripPhase` is the same enum in both repos.

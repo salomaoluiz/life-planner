@@ -1,0 +1,190 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-report
+tags:
+  - travel
+  - financial
+  - spec-148
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 148: a finished trip (6 days) with R$ 1,000 before it, R$ 500 during it and R$ 200 after it, and a budget of
+# R$ 1,000 on one line. "See report" opens the report with the total, the budget line, the category, the phases and
+# the day bars; tapping Before opens the trip expenses with the "Before the trip" chip, which clears. A finished trip
+# with no expenses shows the empty state.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-12"
+- evalScript: ${output.BEFORE_DAY = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-8"
+- evalScript: ${output.DURING_DAY = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-3"
+- evalScript: ${output.AFTER_DAY = output.DAY}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Report Trip
+      STATUS: DONE
+      START_DAYS: "-10"
+      END_DAYS: "-5"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Empty Report Trip
+      STATUS: DONE
+      START_DAYS: "-10"
+      END_DAYS: "-5"
+- evalScript: ${output.EMPTY_TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Report Before
+      VALUE_CENTS: "100000"
+      DATE: ${output.BEFORE_DAY}
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Report During
+      VALUE_CENTS: "50000"
+      DATE: ${output.DURING_DAY}
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Report After
+      VALUE_CENTS: "20000"
+      DATE: ${output.AFTER_DAY}
+      TRIP_ID: ${output.TRIP}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      LINE_CENTS: "100000"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+# Finished trips live in the Past tab.
+- tapOn:
+    id: "travel.list.tabs-past"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.report"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.report"
+# The summary: total R$ 1,700.00 (the three rows), the budget line and the root category.
+- extendedWaitUntil:
+    visible:
+      id: "travel.report.summary.total"
+    timeout: 20000
+- assertVisible: "R$1,700.00"
+- assertVisible:
+    id: "travel.report.summary.perDay"
+- assertVisible:
+    id: "travel.report.summary.perPerson"
+- assertVisible:
+    id: "travel.report.summary.perPersonDay"
+- assertVisible:
+    id: "travel.report.budget.line.0"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "travel.report.category.0"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "travel.report.phase.before"
+- assertVisible:
+    id: "travel.report.phase.during"
+- assertVisible:
+    id: "travel.report.phase.after"
+# Before opens the expenses of the trip with the phase chip.
+- tapOn:
+    id: "travel.report.phase.before"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.expenses.phaseChip"
+    timeout: 20000
+- tapOn:
+    id: "travel.expenses.phaseChip-remove"
+- assertNotVisible:
+    id: "travel.expenses.phaseChip"
+# A finished trip without expenses shows the empty state.
+- openLink: ${E2E_WEB_URL}/travel
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.tabs-past"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.tabs-past"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.EMPTY_TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.EMPTY_TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.report"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.report"
+- extendedWaitUntil:
+    visible:
+      id: "travel.report.empty"
+    timeout: 20000

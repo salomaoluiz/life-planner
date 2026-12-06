@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
 import { TripGroupType } from "@domain/entities/travel/TripExpenseEntities";
+import { TripPhase } from "@domain/entities/travel/TripReportEntities";
 import {
   expenseFixture,
   expensesVmFixture,
@@ -351,6 +352,7 @@ describe("ExpensesSection (spec 144)", () => {
       true,
       "line-1",
       undefined,
+      undefined,
     );
   });
 
@@ -369,6 +371,34 @@ describe("ExpensesSection (spec 144)", () => {
       true,
       undefined,
       "2027-04-13",
+      undefined,
+    );
+  });
+
+  it("SHOULD show the phase chip AND clear it (spec 148)", () => {
+    const onClearPhase = jest.fn();
+
+    jest.mocked(useTripExpensesViewModel).mockReturnValue(expensesVmFixture());
+    render(
+      <ExpensesSection
+        canWrite
+        onClearPhaseFilter={onClearPhase}
+        phaseFilter={TripPhase.BEFORE}
+        trip={tripFixture()}
+      />,
+    );
+
+    expect(screen.getByTestId("travel.expenses.phaseChip")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("travel.expenses.phaseChip-remove"));
+
+    expect(onClearPhase).toHaveBeenCalled();
+    expect(useTripExpensesViewModel).toHaveBeenCalledWith(
+      expect.anything(),
+      true,
+      undefined,
+      undefined,
+      "BEFORE",
     );
   });
 });

@@ -78,6 +78,8 @@ const STOCK_PURCHASE = /^\/stock\/purchases\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
 // And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
+// And over its report (spec 148: "Create budget").
+const TRAVEL_TRIP_REPORT = /^\/travel\/trip\/[^/]+\/report$/;
 
 export const VALID_BASES: readonly string[] = [
   ...new Set([
@@ -123,6 +125,7 @@ export function isValidBase(base: string): boolean {
     INVESTMENT_DETAIL.test(normalized) ||
     STOCK_LIST_DETAIL.test(normalized) ||
     TRAVEL_TRIP_DETAIL.test(normalized) ||
+    TRAVEL_TRIP_REPORT.test(normalized) ||
     STOCK_PURCHASE.test(normalized)
   );
 }

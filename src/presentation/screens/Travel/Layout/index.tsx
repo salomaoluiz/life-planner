@@ -6,6 +6,8 @@ function TravelLayout() {
     <Stack screenOptions={{ animation: "none", headerShown: false }}>
       <Stack.Screen name={"index"} />
       <Stack.Screen name={"trip/[id]"} />
+      <Stack.Screen name={"trip/[id]/report"} />
+      <Stack.Screen name={"compare"} />
     </Stack>
   );
 }
