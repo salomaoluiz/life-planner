@@ -1,5 +1,6 @@
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
+import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
@@ -152,13 +153,30 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
-  async getTripExpenses({ budgetLineId, cursor, estimated, id, today }) {
+  async getTripDay({ id, summary, today }) {
+    try {
+      return TripDayModel.toTripDay(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/day${query({
+            summary: summary ? "true" : undefined,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripDay",
+      });
+    }
+  },
+  async getTripExpenses({ budgetLineId, cursor, date, estimated, id, today }) {
     try {
       return TripExpenseModel.toExpensesPage(
         await api.get<Json>(
           `${BASE}/trips/${id}/expenses${query({
             budgetLineId,
             cursor,
+            date,
             estimated: estimated ? "true" : undefined,
             today,
           })}`,
@@ -224,8 +242,8 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
-  async saveTripBudget({ id, lines, otherAmount, today }) {
-    const body = TripBudgetModel.toSaveBody(lines, otherAmount);
+  async saveTripBudget({ id, lines, otherAmount, otherInDaily, today }) {
+    const body = TripBudgetModel.toSaveBody(lines, otherAmount, otherInDaily);
 
     try {
       return TripBudgetModel.toResult(

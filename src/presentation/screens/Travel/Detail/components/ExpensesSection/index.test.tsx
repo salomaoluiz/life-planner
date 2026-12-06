@@ -37,6 +37,7 @@ function setup(
   overrides: Partial<TripExpensesVM> = {},
   canWrite = true,
   filter?: { onClear: () => void },
+  date?: { onClear: () => void; value: string },
 ) {
   const vm = expensesVmFixture(overrides);
 
@@ -45,6 +46,8 @@ function setup(
     <ExpensesSection
       budgetFilter={filter ? { id: "line-1", name: "Hotels" } : undefined}
       canWrite={canWrite}
+      dateFilter={date?.value}
+      onClearDateFilter={date?.onClear}
       onClearFilter={filter?.onClear}
       trip={tripFixture()}
     />,
@@ -347,6 +350,25 @@ describe("ExpensesSection (spec 144)", () => {
       expect.anything(),
       true,
       "line-1",
+      undefined,
+    );
+  });
+
+  it("SHOULD show the date chip AND clear it (spec 147)", () => {
+    const onClearDate = jest.fn();
+
+    setup({}, true, undefined, { onClear: onClearDate, value: "2027-04-13" });
+
+    expect(screen.getByTestId("travel.expenses.dateChip")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("travel.expenses.dateChip-remove"));
+
+    expect(onClearDate).toHaveBeenCalled();
+    expect(useTripExpensesViewModel).toHaveBeenCalledWith(
+      expect.anything(),
+      true,
+      undefined,
+      "2027-04-13",
     );
   });
 });

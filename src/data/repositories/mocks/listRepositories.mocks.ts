@@ -312,6 +312,7 @@ const repositoriesMocks: Repositories = {
     getTravelMode: jest.fn(),
     getTrip: jest.fn(),
     getTripBudget: jest.fn(),
+    getTripDay: jest.fn(),
     getTripExpenses: jest.fn(),
     getTripLinkCandidates: jest.fn(),
     getTrips: jest.fn(),

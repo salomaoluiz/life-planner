@@ -96,6 +96,8 @@ function useTripDetailViewModel() {
   const startedFromBanner = useRef(false);
   // Spec 146 FR 18: tapping a budget line filters the expenses below by it.
   const [budgetFilter, setBudgetFilter] = useState<BudgetFilter>();
+  // Spec 147 FR 17: tapping a bar of the pace strip filters the expenses by that day.
+  const [dateFilter, setDateFilter] = useState<string>();
 
   const query = useQuery<Trip>({
     cacheKey: travelKeys.trip(id),
@@ -196,6 +198,7 @@ function useTripDetailViewModel() {
       activeFamilies.length > 0,
     canWrite,
     confirm,
+    dateFilter,
     errorKey:
       query.error && !trip ? ("travel.detail.error" as const) : undefined,
     isLoading: query.isFetching && !trip,
@@ -235,6 +238,7 @@ function useTripDetailViewModel() {
       }
       setConfirm(undefined);
     },
+    onDateFilterChange: (date?: string) => setDateFilter(date),
     onDeleteRequest: () => setConfirm("delete"),
     onEdit: () => openModal("travel_trip_form", { id }),
     onManageTravelers: () =>

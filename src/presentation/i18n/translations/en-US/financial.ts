@@ -1604,6 +1604,8 @@ const financial = {
     many: "Travel mode: {{count}} trips",
     one: "Travel mode: {{name}}. New entries come with the trip.",
     openTrip: "Open trip",
+    today: "Today: {{amount}} left",
+    todayOver: "Today: {{amount}} over",
     turnOff: "Turn off",
   },
   tripField: {

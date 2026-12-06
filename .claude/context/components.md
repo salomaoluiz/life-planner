@@ -149,3 +149,5 @@ Drawn with `react-native-svg` (works on iOS, Android and web), Grafite tokens on
 Spec 117 additions: `Toast` gains `onSecondaryAction`, `secondaryActionLabel`, `secondaryActionTestID` (Desfazer + Validade); `Touchable` gains `delayLongPress` and web `onContextMenu`, `IconButton` forwards `onLongPress`, `delayLongPress`, `onContextMenu`; `QrCode` (`matrix: boolean[][]`, `size?`, `accessibilityLabel`) draws dark modules on a light square with `react-native-svg`, always from the light palette so a scanner reads it. Stock-only: `screens/Stock/components/{StockQuickRow,StockQuickStepper,StockQuickOverlays}`.
 
 Spec 121: `CameraViewport` (`children`, `height?`, `showGuide?`, `testID?`): dark rounded frame for a camera preview with an optional framing guide, dark in every theme; `StatusBanner` takes `tone?: "info" | "warning"` (info = accent tint, used by the suggestions banner of the item form).
+
+- `Callout` (tinted box, tones `accent|expense|neutral|warning`) and `PaceStrip` (one bar per day with a dashed allowance line; bars are buttons unless `compact`; `onSelect(key)`), spec 147.

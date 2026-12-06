@@ -50,17 +50,19 @@ describe("TripBudgetModel", () => {
     expect(
       TripBudgetModel.toSaveBody(
         [
-          { amount: 2, categoryId: "b" },
-          { amount: 1, categoryId: "a" },
+          { amount: 2, categoryId: "b", inDaily: false },
+          { amount: 1, categoryId: "a", inDaily: true },
         ],
         null,
+        false,
       ),
     ).toEqual({
       lines: [
-        { amount: 2, categoryId: "b" },
-        { amount: 1, categoryId: "a" },
+        { amount: 2, categoryId: "b", inDaily: false },
+        { amount: 1, categoryId: "a", inDaily: true },
       ],
       otherAmount: null,
+      otherInDaily: false,
     });
   });
 

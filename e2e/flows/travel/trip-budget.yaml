@@ -81,7 +81,9 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
-# The line shows its state as text: R$ 420 of R$ 500 is 84% used.
+# The line shows its state as text: R$ 420 of R$ 500 is 84% used (spec 147: the per-day tiles of a planning trip push
+# it below the first screen).
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.budget.line.0"
@@ -101,7 +103,16 @@ onFlowComplete:
     id: "travel.expenses.filterChip-remove"
 - assertNotVisible:
     id: "travel.expenses.filterChip"
-# Remove the budget: the empty card comes back.
+# Remove the budget: the empty card comes back (spec 147: the page is scrolled past the button, so reopen the trip from
+# the fixed menu).
+- tapOn: "My trips"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.budget.edit"
 - extendedWaitUntil:

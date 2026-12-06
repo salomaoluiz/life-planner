@@ -268,8 +268,9 @@ describe("spec 146 routes", () => {
     });
     const saved = await travelApi.saveTripBudget({
       id: "t1",
-      lines: [{ amount: 800000, categoryId: "c1" }],
+      lines: [{ amount: 800000, categoryId: "c1", inDaily: false }],
       otherAmount: null,
+      otherInDaily: true,
       today: "2027-04-14",
     });
 
@@ -278,7 +279,11 @@ describe("spec 146 routes", () => {
     );
     expect(api.put).toHaveBeenCalledWith(
       "/v1/travel/trips/t1/budget?today=2027-04-14",
-      { lines: [{ amount: 800000, categoryId: "c1" }], otherAmount: null },
+      {
+        lines: [{ amount: 800000, categoryId: "c1", inDaily: false }],
+        otherAmount: null,
+        otherInDaily: true,
+      },
     );
     expect(read.budget?.lines[0].amount).toBe(800000);
     expect(saved.budget?.other.state).toBe("NONE");
@@ -338,8 +343,55 @@ describe("spec 146 routes", () => {
         id: "t1",
         lines: [],
         otherAmount: 1,
+        otherInDaily: true,
         today: "x",
       }),
     ).rejects.toBeInstanceOf(TripRefused);
+  });
+});
+
+describe("spec 147 routes", () => {
+  it("SHOULD read the day panel with the day AND the summary flag", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ available: false, reason: "AFTER_END" });
+
+    const day = await travelApi.getTripDay({ id: "t1", today: "2027-04-14" });
+
+    await travelApi.getTripDay({
+      id: "t1",
+      summary: true,
+      today: "2027-04-14",
+    });
+
+    expect(day).toEqual({ available: false, reason: "AFTER_END" });
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/day?today=2027-04-14",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/day?summary=true&today=2027-04-14",
+    );
+  });
+
+  it("SHOULD send the date filter of the expenses", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      count: 0,
+      items: [],
+      lookups: { categories: [] },
+      nextCursor: null,
+      totals: [],
+    });
+
+    await travelApi.getTripExpenses({
+      date: "2027-04-13",
+      id: "t1",
+      today: "2027-04-14",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/expenses?date=2027-04-13&today=2027-04-14",
+    );
   });
 });

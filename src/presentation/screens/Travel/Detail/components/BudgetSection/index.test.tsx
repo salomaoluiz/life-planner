@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { TripStatus } from "@domain/entities/travel/TripEntities";
 import {
   budgetResultFixture,
   tripFixture,
@@ -181,5 +182,25 @@ describe("BudgetSection (spec 146)", () => {
     setup({ budget: result });
 
     expect(screen.getByText(/travel.budget.missingRate/)).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the amount per day while planning AND hide it once the trip is in progress (spec 147)", () => {
+    setup();
+
+    expect(screen.getByTestId("travel.budget.perDay")).toBeOnTheScreen();
+    expect(screen.getByText("travel.budget.perDayHint")).toBeOnTheScreen();
+  });
+
+  it("SHOULD not show the amount per day WHEN the trip is in progress (spec 147)", () => {
+    jest.mocked(useBudgetSectionViewModel).mockReturnValue(vmOf());
+    render(
+      <BudgetSection
+        canWrite
+        onSelect={jest.fn()}
+        trip={tripFixture({ status: TripStatus.IN_PROGRESS })}
+      />,
+    );
+
+    expect(screen.queryByTestId("travel.budget.perDay")).toBeNull();
   });
 });

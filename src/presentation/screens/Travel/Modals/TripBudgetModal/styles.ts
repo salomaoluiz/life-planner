@@ -11,6 +11,8 @@ function useStyles() {
       amount: { flexBasis: 150, flexShrink: 0 },
       chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
       column: { gap: spacing.md },
+      daily: { gap: spacing.xs },
+      dailySwitch: { alignItems: "center", gap: spacing.xxs },
       line: {
         alignItems: "center",
         flexDirection: "row",

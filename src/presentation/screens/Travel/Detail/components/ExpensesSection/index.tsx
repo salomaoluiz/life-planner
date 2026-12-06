@@ -27,6 +27,7 @@ import {
   ExpenseRow,
   useTripExpensesViewModel,
 } from "@screens/Travel/Detail/hooks";
+import { formatDay } from "@screens/Travel/models/tripDates";
 import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../ActionMenu";
@@ -40,6 +41,9 @@ interface Props {
   // Spec 146 FR 18: the budget line the list is filtered by, with the chip that clears it.
   budgetFilter?: BudgetFilter;
   canWrite: boolean;
+  // Spec 147 FR 17: the day the list is filtered by, with the chip that clears it.
+  dateFilter?: string;
+  onClearDateFilter?: () => void;
   onClearFilter?: () => void;
   trip: Trip;
 }
@@ -48,12 +52,19 @@ interface Props {
 function ExpensesSection({
   budgetFilter,
   canWrite,
+  dateFilter,
+  onClearDateFilter,
   onClearFilter,
   trip,
 }: Props) {
   const { t } = useTranslation();
   const { styles } = useStyles();
-  const vm = useTripExpensesViewModel(trip, canWrite, budgetFilter?.id);
+  const vm = useTripExpensesViewModel(
+    trip,
+    canWrite,
+    budgetFilter?.id,
+    dateFilter,
+  );
   const [menuFor, setMenuFor] = useState<string>();
 
   // "€ 38,50 × 6,1234": the amount typed in the trip currency and the rate of the entry (spec 145 rule 16).
@@ -533,6 +544,18 @@ function ExpensesSection({
         </View>
         {renderTotals()}
         {renderEstimated()}
+        {dateFilter && onClearDateFilter ? (
+          <View style={styles.actions}>
+            <RemovableChip
+              label={t("travel.expenses.dateChip", {
+                date: formatDay(dateFilter, vm.languageTag, vm.today),
+              })}
+              onRemove={onClearDateFilter}
+              removeLabel={t("common.actions.close")}
+              testID={ids.dateChip}
+            />
+          </View>
+        ) : null}
         {budgetFilter && onClearFilter ? (
           <View style={styles.actions}>
             <RemovableChip

@@ -18,6 +18,8 @@ export interface BudgetFormLine {
   archived: boolean;
   categoryId: string;
   icon: string;
+  // Spec 147: the line counts in the daily allowance.
+  inDaily: boolean;
   name: string;
   // The stored look of the category (user data).
   tint: string;
@@ -26,6 +28,8 @@ export interface BudgetFormState {
   lines: BudgetFormLine[];
   // `null`: "Others" has no amount.
   otherAmount: null | number;
+  // Spec 147: Others counts in the daily allowance.
+  otherInDaily: boolean;
 }
 
 export interface BudgetStatus {
@@ -55,6 +59,7 @@ export function addLine(
         archived: category.archived,
         categoryId: category.id,
         icon: category.icon,
+        inDaily: true,
         name: category.name,
         tint: category.color,
       },
@@ -79,6 +84,16 @@ export function barShares(line: {
 }
 
 // FR 1, 2: at least one line or an Others amount; every line carries an amount.
+// Spec 147 FR 5: the amount that feeds the daily allowance (Others only with an amount).
+export function formDailyTotal(state: BudgetFormState): number {
+  return (
+    state.lines.reduce(
+      (sum, line) => sum + (line.inDaily ? line.amount : 0),
+      0,
+    ) + (state.otherInDaily ? (state.otherAmount ?? 0) : 0)
+  );
+}
+
 export function formError(state: BudgetFormState): "amount" | "empty" | null {
   if (state.lines.length === 0 && state.otherAmount === null) {
     return "empty";
@@ -101,11 +116,13 @@ export function formFromResult(result?: TripBudgetResult): BudgetFormState {
         archived: category?.archived ?? false,
         categoryId: line.categoryId,
         icon: category?.icon ?? "tag",
+        inDaily: line.inDaily,
         name: category?.name ?? "",
         tint: category?.color ?? "",
       };
     }),
     otherAmount: result?.budget?.other.amount ?? null,
+    otherInDaily: result?.budget?.otherInDaily ?? true,
   };
 }
 
@@ -164,6 +181,11 @@ export function percentOf(usedBp: number): number {
   return Math.round(usedBp / 100);
 }
 
+// FR 5: "≈ R$ Y per day in N days", rounded down.
+export function perDayOf(cents: number, days: number): number {
+  return days > 0 ? Math.floor(cents / days) : 0;
+}
+
 export function removeLine(
   state: BudgetFormState,
   categoryId: string,
@@ -187,6 +209,23 @@ export function setLineAmount(
   };
 }
 
+export function setLineDaily(
+  state: BudgetFormState,
+  categoryId: string,
+  inDaily: boolean,
+): BudgetFormState {
+  return {
+    ...state,
+    lines: state.lines.map((line) =>
+      line.categoryId === categoryId ? { ...line, inDaily } : line,
+    ),
+  };
+}
+
 export function toSaveLines(state: BudgetFormState) {
-  return state.lines.map(({ amount, categoryId }) => ({ amount, categoryId }));
+  return state.lines.map(({ amount, categoryId, inDaily }) => ({
+    amount,
+    categoryId,
+    inDaily,
+  }));
 }

@@ -29,3 +29,19 @@ it("SHOULD announce an alert AND stay silent otherwise", () => {
   expect(screen.getByTestId("alert").props.role).toBe("alert");
   expect(screen.getByTestId("plain").props.role).toBeUndefined();
 });
+
+it("SHOULD render the accent and the neutral tones (spec 147)", () => {
+  render(
+    <>
+      <Callout testID="accent" tone="accent">
+        <Text>a</Text>
+      </Callout>
+      <Callout testID="neutral" tone="neutral">
+        <Text>b</Text>
+      </Callout>
+    </>,
+  );
+
+  expect(screen.getByTestId("accent")).toBeOnTheScreen();
+  expect(screen.getByTestId("neutral")).toBeOnTheScreen();
+});

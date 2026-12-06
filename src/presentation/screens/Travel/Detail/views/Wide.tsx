@@ -27,6 +27,7 @@ import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BudgetSection from "../components/BudgetSection";
+import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
@@ -344,6 +345,12 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         ) : null}
         {model.trip.status === TripStatus.IDEA ? null : (
           <>
+            <DaySection
+              canWrite={vm.canWrite}
+              onSelectDate={vm.onDateFilterChange}
+              selectedDate={vm.dateFilter}
+              trip={model.trip}
+            />
             <BudgetSection
               canWrite={vm.canWrite}
               onSelect={vm.onBudgetFilterChange}
@@ -353,6 +360,8 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
             <ExpensesSection
               budgetFilter={vm.budgetFilter}
               canWrite={vm.canWrite}
+              dateFilter={vm.dateFilter}
+              onClearDateFilter={() => vm.onDateFilterChange(undefined)}
               onClearFilter={() => vm.onBudgetFilterChange(undefined)}
               trip={model.trip}
             />

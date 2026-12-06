@@ -13,6 +13,9 @@ function setup(overrides = {}) {
     name: "Portugal",
     onOpenTrip: jest.fn(),
     onTurnOff: jest.fn(),
+    today: undefined as
+      | undefined
+      | { amount: number; over: boolean; tone: "accent" | "error" | "warning" },
     visible: true,
     ...overrides,
   };
@@ -48,5 +51,28 @@ describe("TravelModeBanner (spec 145 FR 7)", () => {
     setup({ count: 2 });
 
     expect(screen.getByText(/financial\.travelBanner\.many/)).toBeOnTheScreen();
+  });
+
+  it("SHOULD end with what is left today, or what is over, WHEN there is an allowance (spec 147)", () => {
+    setup({ today: { amount: 32000, over: false, tone: "accent" } });
+
+    expect(screen.getByTestId(travelModeBannerTestIds.today)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/financial\.travelBanner\.today/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD say it is over in the over state AND show nothing without an allowance", () => {
+    setup({ today: { amount: 15500, over: true, tone: "error" } });
+
+    expect(
+      screen.getByText(/financial\.travelBanner\.todayOver/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the banner as before WHEN there is no allowance", () => {
+    setup();
+
+    expect(screen.queryByTestId(travelModeBannerTestIds.today)).toBeNull();
   });
 });

@@ -175,6 +175,7 @@ const useCases = {
   getStockMovementsUseCase: expect.any(Function),
   getTravelModeUseCase: expect.any(Function),
   getTripBudgetUseCase: expect.any(Function),
+  getTripDayUseCase: expect.any(Function),
   getTripExpensesUseCase: expect.any(Function),
   getTripGuestSuggestionsUseCase: expect.any(Function),
   getTripLinkCandidatesUseCase: expect.any(Function),
