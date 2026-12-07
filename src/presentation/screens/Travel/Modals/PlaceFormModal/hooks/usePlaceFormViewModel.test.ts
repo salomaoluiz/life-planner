@@ -104,6 +104,14 @@ describe("usePlaceFormViewModel (spec 149)", () => {
     expect(result.current.name).toBe("Livraria Lello");
     expect(result.current.linkHint).toBe("filled");
 
+    // Typing the link keeps refreshing the name the link filled in.
+    act(() =>
+      result.current.onMapsUrlChange(
+        "https://www.google.com/maps/place/Livraria+Lello+Porto/@41.14",
+      ),
+    );
+    expect(result.current.name).toBe("Livraria Lello Porto");
+
     act(() => result.current.onNameChange("Mine"));
     act(() =>
       result.current.onMapsUrlChange(

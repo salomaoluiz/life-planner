@@ -60,6 +60,8 @@ function usePlaceFormViewModel() {
   const [ready, setReady] = useState(false);
   const [mapsUrl, setMapsUrl] = useState("");
   const [linkHint, setLinkHint] = useState<LinkHint>();
+  // The name the link filled in: it keeps following the link until the user types a name of their own.
+  const [autoName, setAutoName] = useState("");
   const [name, setName] = useState("");
   const [choice, setChoice] = useState<CategoryChoice>({ kind: "none" });
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -225,8 +227,13 @@ function usePlaceFormViewModel() {
 
     const parsed = nameFromMapsUrl(value);
 
-    if (parsed.kind === "long" && !name.trim() && parsed.name) {
+    if (
+      parsed.kind === "long" &&
+      parsed.name &&
+      (!name.trim() || name === autoName)
+    ) {
       setName(parsed.name);
+      setAutoName(parsed.name);
       setLinkHint("filled");
     } else {
       setLinkHint(parsed.kind === "short" ? "short" : undefined);
