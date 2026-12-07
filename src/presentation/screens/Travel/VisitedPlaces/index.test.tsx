@@ -40,7 +40,8 @@ function setup(overrides: Partial<VisitedPlacesVM> = {}) {
                 categoryId: undefined,
                 id: "b",
                 name: "Ribeira",
-                visit: { visitedOn: "2027-04-21" },
+                notes: "Too crowded, skip it",
+                visit: { recommend: false, visitedOn: "2027-04-21" },
               }),
             ],
           },
@@ -92,6 +93,8 @@ describe("Visited places screen (spec 149)", () => {
     expect(screen.getAllByText("travel.visited.recommendBadge")).toHaveLength(
       2,
     );
+    expect(screen.getByText("travel.visited.notRecommendBadge")).toBeTruthy();
+    expect(screen.getByText("Too crowded, skip it")).toBeTruthy();
     fireEvent.press(screen.getByTestId(ids.row(1)));
     expect(vm.onOpen).toHaveBeenCalledWith(
       vm.groups[0].destinations[0].places[1],

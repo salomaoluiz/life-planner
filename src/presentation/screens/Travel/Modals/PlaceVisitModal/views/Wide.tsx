@@ -77,17 +77,20 @@ function Wide({ vm }: AdaptiveViewProps<PlaceVisitVM>) {
             ))}
           </View>
         </View>
-        <SegmentedControl
-          accessibilityLabel={t("travel.visit.recommend")}
-          onChange={vm.onRecommendChange}
-          options={[
-            { label: t("travel.visit.yes"), value: "yes" },
-            { label: t("travel.visit.no"), value: "no" },
-            { label: t("travel.visit.none"), value: "none" },
-          ]}
-          testID={ids.recommend}
-          value={vm.recommend}
-        />
+        <View style={styles.body}>
+          <Text.Caption tone="secondary" value={t("travel.visit.recommend")} />
+          <SegmentedControl
+            accessibilityLabel={t("travel.visit.recommend")}
+            onChange={vm.onRecommendChange}
+            options={[
+              { label: t("travel.visit.yes"), value: "yes" },
+              { label: t("travel.visit.no"), value: "no" },
+              { label: t("travel.visit.none"), value: "none" },
+            ]}
+            testID={ids.recommend}
+            value={vm.recommend}
+          />
+        </View>
         {vm.failed ? (
           <Text.Caption
             testID={ids.error}

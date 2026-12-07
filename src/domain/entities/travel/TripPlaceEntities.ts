@@ -90,6 +90,8 @@ export interface VisitedPlace {
   id: string;
   mapsUrl?: string;
   name: string;
+  // The place note, so the list can say why it was or was not worth it.
+  notes?: string;
   tripId: string;
   tripName: string;
   visit: PlaceVisit;

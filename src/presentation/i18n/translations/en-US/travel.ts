@@ -494,6 +494,7 @@ const travel = {
       open: "Place actions",
     },
     noDestination: "No destination",
+    notRecommend: "don't recommend",
     openMaps: "Open in Maps",
     perPerson: "{{amount}} per person",
     priority: {
@@ -648,6 +649,7 @@ const travel = {
     loadMore: "Load more",
     minRating: "{{count}}★ or more",
     noCity: "No city",
+    notRecommendBadge: "Don't recommend",
     onlyRecommended: "Only recommended",
     rating: "Rating",
     recommendBadge: "Recommend",

@@ -104,11 +104,21 @@ function Wide({ vm }: AdaptiveViewProps<PlacesVM>) {
         : undefined,
       place.openingHours,
     ]);
+    function recommendText(recommend?: boolean): string | undefined {
+      if (recommend === undefined) {
+        return undefined;
+      }
+
+      return t(
+        recommend ? "travel.places.recommend" : "travel.places.notRecommend",
+      );
+    }
+
     const visitedLine = place.visit
       ? [
           t("travel.places.visitedLine", { date: place.visit.visitedOn }),
           stars(place.visit.rating),
-          place.visit.recommend ? t("travel.places.recommend") : undefined,
+          recommendText(place.visit.recommend),
         ]
           .filter(Boolean)
           .join(" · ")
@@ -169,7 +179,10 @@ function Wide({ vm }: AdaptiveViewProps<PlacesVM>) {
               ) : null}
             </View>
             {visitedLine ? (
-              <Text.Caption tone="income" value={`✓ ${visitedLine}`} />
+              <Text.Caption
+                tone={place.visit?.recommend === false ? "expense" : "income"}
+                value={`✓ ${visitedLine}`}
+              />
             ) : null}
             <View style={styles.actions}>
               <Button.Ghost

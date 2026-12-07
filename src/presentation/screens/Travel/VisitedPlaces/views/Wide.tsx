@@ -183,16 +183,26 @@ function Wide({ vm }: AdaptiveViewProps<VisitedPlacesVM>) {
                               trip: place.tripName,
                             })}
                           />
+                          {place.notes ? (
+                            <Text.Caption
+                              numberOfLines={3}
+                              value={place.notes}
+                            />
+                          ) : null}
                         </View>
                         {place.visit.rating ? (
                           <Text.Caption value={stars(place.visit.rating)} />
                         ) : null}
-                        {place.visit.recommend ? (
+                        {place.visit.recommend === undefined ? null : (
                           <Badge
-                            label={t("travel.visited.recommendBadge")}
-                            tone="income"
+                            label={t(
+                              place.visit.recommend
+                                ? "travel.visited.recommendBadge"
+                                : "travel.visited.notRecommendBadge",
+                            )}
+                            tone={place.visit.recommend ? "income" : "expense"}
                           />
-                        ) : null}
+                        )}
                       </View>
                     </Card>
                   );

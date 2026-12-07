@@ -109,6 +109,7 @@ class TripPlaceModel {
           id: item.id as string,
           mapsUrl: text(item.mapsUrl),
           name: item.name as string,
+          notes: text(item.notes),
           tripId: item.tripId as string,
           tripName: item.tripName as string,
           visit: TripPlaceModel.toVisit(item.visit as Json),

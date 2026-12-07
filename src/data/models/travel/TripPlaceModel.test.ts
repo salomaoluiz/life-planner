@@ -103,6 +103,7 @@ describe("TripPlaceModel", () => {
             destinationName: "Porto",
             id: "p1",
             name: "Lello",
+            notes: "Great",
             tripId: "t1",
             tripName: "Portugal",
             visit: { visitedOn: "2027-04-20" },
