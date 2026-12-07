@@ -1,6 +1,10 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 
-export type TravelSection = "compare" | "trips";
+export type TravelSection =
+  | "compare"
+  | "placeCategories"
+  | "trips"
+  | "visitedPlaces";
 
 export interface TravelSectionItem {
   icon: string;
@@ -26,6 +30,21 @@ export const TRAVEL_SECTIONS: readonly TravelSectionItem[] = [
     path: "/travel/compare",
     section: "compare",
     testID: "navigation-rail-travel-compare",
+  },
+  // Spec 149: the places visited across trips and the place categories.
+  {
+    icon: "map-marker-check",
+    labelKey: "travel.sections.visitedPlaces",
+    path: "/travel/visited-places",
+    section: "visitedPlaces",
+    testID: "navigation-rail-travel-visited-places",
+  },
+  {
+    icon: "shape",
+    labelKey: "travel.sections.placeCategories",
+    path: "/travel/place-categories",
+    section: "placeCategories",
+    testID: "navigation-rail-travel-place-categories",
   },
 ];
 

@@ -35,6 +35,8 @@ import {
 
 export interface DestinationDraft {
   countryCode: string;
+  // Spec 149: the id of a stored destination; absent on a new one.
+  id?: string;
   name: string;
 }
 
@@ -175,6 +177,7 @@ function useTripFormViewModel() {
     setDestinations(
       trip.destinations.map((item) => ({
         countryCode: item.countryCode,
+        id: item.id,
         name: item.name,
       })),
     );
@@ -289,6 +292,7 @@ function useTripFormViewModel() {
       currency: currency ?? null,
       destinations: destinations.map((item) => ({
         countryCode: item.countryCode,
+        ...(item.id ? { id: item.id } : {}),
         name: item.name,
       })),
       endDate: endDate as string,

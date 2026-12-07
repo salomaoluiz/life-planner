@@ -1,0 +1,136 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-places
+tags:
+  - travel
+  - spec-149
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 149: a trip with no places shows the invitation in the detail. "+ Place" opens the form: pasting a long Google
+# Maps link fills the name, the suggested category "Food" is picked and the priority is Must see. The place shows in the
+# detail and on the places screen; "Visited" with 4 stars and "recommend" moves it to the Visited tab and to the Places
+# visited section; "Undo" brings it back; deleting it (after the confirmation) leaves the empty state.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Places Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# No places yet: the section invites to add one.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.places.empty"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.places.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.placeForm.sheet"
+    timeout: 20000
+# A long Maps link fills the name.
+- tapOn:
+    id: "travel.placeForm.mapsUrl"
+- inputText: "https://www.google.com/maps/place/Livraria+Lello/@41.1469,-8.6149,17z"
+- assertVisible: "Livraria Lello"
+- tapOn:
+    id: "travel.placeForm.category"
+- tapOn:
+    id: "travel.categoryPicker.suggestion.FOOD"
+- tapOn:
+    id: "travel.placeForm.priority-MUST"
+- tapOn:
+    id: "travel.placeForm.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.places.row.0"
+    timeout: 20000
+- assertVisible: "Livraria Lello"
+# The places screen.
+- tapOn:
+    id: "travel.detail.places.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.places.card.0"
+    timeout: 20000
+- assertVisible: "Livraria Lello"
+# Visited with 4 stars and recommend.
+- tapOn:
+    id: "travel.places.card.0.visit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.visit.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.visit.star.4"
+- tapOn:
+    id: "travel.visit.recommend-yes"
+- tapOn:
+    id: "travel.visit.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.places.card.0.undo"
+    timeout: 20000
+- tapOn:
+    id: "travel.places.tab-done"
+- assertVisible:
+    id: "travel.places.card.0"
+# The same place in the places visited across trips.
+- openLink: ${E2E_WEB_URL}/travel/visited-places
+- extendedWaitUntil:
+    visible:
+      id: "travel.visited.row.0"
+    timeout: 20000
+- assertVisible: "Livraria Lello"
+- tapOn:
+    id: "travel.visited.row.0"
+- extendedWaitUntil:
+    visible:
+      id: "travel.places.card.0.undo"
+    timeout: 20000
+# Undo brings it back to "not visited".
+- tapOn:
+    id: "travel.places.card.0.undo"
+- extendedWaitUntil:
+    visible:
+      id: "travel.places.card.0.visit"
+    timeout: 20000
+# Delete after the confirmation: the empty state is back.
+- tapOn:
+    id: "travel.places.card.0.menu"
+- tapOn:
+    id: "travel.places.card.0.menu.delete"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible:
+      id: "travel.places.empty"
+    timeout: 20000

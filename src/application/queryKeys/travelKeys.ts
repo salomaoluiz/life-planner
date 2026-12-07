@@ -11,6 +11,8 @@ export const travelKeys = {
   allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
   allExpenses: (): Key => [ROOT, "expenses"],
+  // Spec 149: every place read (a place write moves the list, the detail preview and the visited list).
+  allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
   // Spec 146: the budget of a trip, its suggestions and the move preview.
@@ -61,6 +63,15 @@ export const travelKeys = {
     id,
     familyId,
   ],
+  // Spec 149: the places of a trip (full or the detail preview), the visited places and the place categories.
+  placeCategories: (ownerType: string, ownerId: string): Key => [
+    ROOT,
+    "placeCategories",
+    ownerType,
+    ownerId,
+  ],
+  places: (id: string, summary = false): Key =>
+    summary ? [ROOT, "places", id, "summary"] : [ROOT, "places", id],
   report: (id: string): Key => [ROOT, "report", id],
   travelMode: (): Key => [ROOT, "travelMode"],
   trip: (id: string): Key => [ROOT, "trip", id],
@@ -70,5 +81,19 @@ export const travelKeys = {
     group,
     ownerId,
     String(cancelled),
+  ],
+  visitedPlaces: (
+    categoryKey: string,
+    minRating: number,
+    recommended: boolean,
+    q: string,
+  ): Key => [
+    ROOT,
+    "places",
+    "visited",
+    categoryKey,
+    String(minRating),
+    String(recommended),
+    q,
   ],
 };

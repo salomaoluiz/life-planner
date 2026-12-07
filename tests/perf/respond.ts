@@ -18,7 +18,13 @@ import {
   matrixTemplate,
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
-import { tripItem, tripsPage } from "./fixtures/travel";
+import {
+  placeCategories,
+  placesPage,
+  tripItem,
+  tripsPage,
+  visitedPage,
+} from "./fixtures/travel";
 import { me } from "./fixtures/user";
 import type { Method } from "./networkHarness";
 
@@ -96,6 +102,16 @@ function respond(method: Method, path: string): unknown {
   // Spec 143: the trips of the list, one trip and the guest suggestions.
   if (path.startsWith("/v1/travel/guest-suggestions")) {
     return { items: [] };
+  }
+  // Spec 149: the places of a trip, the places visited and the place categories.
+  if (/^\/v1\/travel\/trips\/[^/?]+\/places/.test(path)) {
+    return placesPage;
+  }
+  if (path.startsWith("/v1/travel/visited-places")) {
+    return visitedPage;
+  }
+  if (path.startsWith("/v1/travel/place-categories")) {
+    return placeCategories;
   }
   if (/^\/v1\/travel\/trips\/[^/?]+/.test(path)) {
     return { item: tripItem };

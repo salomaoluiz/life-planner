@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.15.0] - 2026-12-08
+
+### Added
+
+- Places of a trip: a Places section in the trip with the first five, and a Places screen with the estimate per person, tabs (all, not visited, visited), category and priority filters, search and the places grouped by destination (spec 149).
+- A new place: paste a Google Maps link and the name fills in; pick a suggested or your own category, the destination, the priority, an estimated cost per person, hours and a note; "Open in Maps" works with or without a link (spec 149).
+- Mark a place as visited with the date, 1 to 5 stars and "recommend", undo it, and see every visited place of your trips grouped by country and city in the new "Places visited" section (spec 149).
+- Place categories per user or family with suggested ones, color and icon, archive and delete (spec 149).
+
 ## [5.14.0] - 2026-12-08
 
 ### Added

@@ -51,6 +51,59 @@
   "travel.detail.render.mount": {
     "maxCommits": 3
   },
+  "travel.place-categories.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/travel/place-categories.tsx"
+  },
+  "travel.place-categories.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.place-category.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "travel_place_category"
+  },
+  "travel.place-category.render.mount": {
+    "maxCommits": 4
+  },
+  "travel.place-form.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_place_form"
+  },
+  "travel.place-form.render.mount": {
+    "maxCommits": 6
+  },
+  "travel.place-visit.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_place_visit"
+  },
+  "travel.place-visit.render.mount": {
+    "maxCommits": 4
+  },
+  "travel.places-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.places-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.places.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/places.tsx"
+  },
+  "travel.places.render.mount": {
+    "maxCommits": 4
+  },
   "travel.report.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -77,5 +130,14 @@
   },
   "travel.trips.render.mount": {
     "maxCommits": 3
+  },
+  "travel.visited-places.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "route": "app/(app)/(tabs)/travel/visited-places.tsx"
+  },
+  "travel.visited-places.render.mount": {
+    "maxCommits": 4
   }
 }

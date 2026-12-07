@@ -69,6 +69,7 @@ class TripModel {
       currency: typeof data.currency === "string" ? data.currency : undefined,
       destinations: ((data.destinations as Json[]) ?? []).map((item) => ({
         countryCode: item.countryCode as string,
+        id: typeof item.id === "string" ? item.id : undefined,
         name: item.name as string,
       })),
       endDate: data.endDate as string,

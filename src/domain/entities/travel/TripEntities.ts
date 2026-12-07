@@ -75,6 +75,8 @@ export interface TripCounts {
 
 export interface TripDestination {
   countryCode: string;
+  // Spec 149: stable id; sending it back on edit keeps the places that point at the destination.
+  id?: string;
   name: string;
 }
 

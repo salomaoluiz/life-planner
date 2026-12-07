@@ -20,6 +20,16 @@ import {
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
 import {
+  PlaceCategoriesResult,
+  PlaceCategory,
+  PlaceCost,
+  PlacePriority,
+  PlaceWriteResult,
+  TripPlace,
+  TripPlacesPage,
+  VisitedPlacesPage,
+} from "@domain/entities/travel/TripPlaceEntities";
+import {
   TripCompare,
   TripCompareCandidatesPage,
   TripPhase,
@@ -33,10 +43,24 @@ export interface ConfirmTransactionAmountParams {
   value: number;
 }
 
+export interface CreatePlaceCategoryParams {
+  icon: string;
+  name: string;
+  ownerId: string;
+  ownerType: OwnerType;
+  // The color the category stores (a swatch of the editor).
+  swatch: string;
+}
+
 export interface CreateTripParams extends TripFields {
   ownerId: string;
   ownerType: OwnerType;
   today: string;
+}
+
+export interface CreateTripPlaceParams extends PlaceFields {
+  name: string;
+  tripId: string;
 }
 
 export interface GetBudgetMovePreviewParams {
@@ -57,6 +81,11 @@ export interface GetFxRateParams {
 export interface GetGuestSuggestionsParams {
   ownerId: string;
   q?: string;
+}
+
+export interface GetPlaceCategoriesParams {
+  ownerId: string;
+  ownerType: OwnerType;
 }
 
 export interface GetTripBudgetParams {
@@ -105,6 +134,13 @@ export interface GetTripParams {
   today: string;
 }
 
+export interface GetTripPlacesParams {
+  id: string;
+  // Only the first five and the counts (the trip detail).
+  summary?: boolean;
+  today: string;
+}
+
 export interface GetTripReportParams {
   id: string;
   today: string;
@@ -119,9 +155,34 @@ export interface GetTripsParams {
   today: string;
 }
 
+export interface GetVisitedPlacesParams {
+  categoryKey?: string;
+  cursor?: string;
+  minRating?: number;
+  q?: string;
+  recommended?: boolean;
+}
+
 export interface LinkTripRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
+}
+
+// Spec 149: every field of a place; `null` clears an optional one on update.
+export interface PlaceFields {
+  address?: null | string;
+  categoryId?: null | string;
+  // A suggested category the server creates for the trip owner on first use.
+  categorySuggestionKey?: string;
+  cost?: null | PlaceCost;
+  destinationId?: null | string;
+  // The language of a suggested category's name (en-US or pt-BR).
+  language?: string;
+  mapsUrl?: null | string;
+  name?: string;
+  notes?: null | string;
+  openingHours?: null | string;
+  priority?: PlacePriority;
 }
 
 export interface SaveTripBudgetParams {
@@ -133,6 +194,13 @@ export interface SaveTripBudgetParams {
   today: string;
 }
 
+export interface SetPlaceVisitParams {
+  id: string;
+  rating?: null | number;
+  recommend?: boolean | null;
+  visitedOn: string;
+}
+
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
@@ -140,14 +208,22 @@ export interface SetTravelModeParams {
 
 // Spec 143 section 7. Reads go straight to the API (React Query caches them).
 export type TravelRepository = {
+  // Spec 149: places, visits and place categories.
+  clearPlaceVisit(id: string): Promise<TripPlace>;
   // Spec 145 rule 17: the real BRL amount of an estimated row.
   confirmTransactionAmount(
     params: ConfirmTransactionAmountParams,
   ): Promise<void>;
+  createPlaceCategory(
+    params: CreatePlaceCategoryParams,
+  ): Promise<PlaceCategory>;
   createTrip(params: CreateTripParams): Promise<Trip>;
+  createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
+  deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
   deleteTripBudget(id: string): Promise<void>;
+  deleteTripPlace(id: string): Promise<void>;
   // Spec 145 FR 12: the rate of the day (`404 FX_RATE_UNAVAILABLE` throws `FxRateUnavailable`).
   // Spec 146 FR 6: how many budget lines a move to the family would remove.
   getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
@@ -158,6 +234,9 @@ export type TravelRepository = {
   ): Promise<TripCompareCandidatesPage>;
   getFxRate(params: GetFxRateParams): Promise<FxRate>;
   getGuestSuggestions(params: GetGuestSuggestionsParams): Promise<string[]>;
+  getPlaceCategories(
+    params: GetPlaceCategoriesParams,
+  ): Promise<PlaceCategoriesResult>;
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
   getTravelMode(): Promise<TravelMode>;
   getTrip(params: GetTripParams): Promise<Trip>;
@@ -170,23 +249,30 @@ export type TravelRepository = {
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,
   ): Promise<TripLinkCandidatesPage>;
+  getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
+  getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
+  setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
+  updatePlaceCategory(
+    params: UpdatePlaceCategoryParams,
+  ): Promise<PlaceCategory>;
   updateTrip(params: UpdateTripParams): Promise<Trip>;
+  updateTripPlace(params: UpdateTripPlaceParams): Promise<PlaceWriteResult>;
 };
 
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
   currency?: null | string;
-  destinations: { countryCode: string; name: string }[];
+  destinations: { countryCode: string; id?: string; name: string }[];
   endDate: string;
   icon?: string;
   name: string;
@@ -202,10 +288,22 @@ export interface UnlinkTripRowParams {
   scope?: TripUnlinkScope;
 }
 
+export interface UpdatePlaceCategoryParams {
+  archived?: boolean;
+  icon?: string;
+  id: string;
+  name?: string;
+  swatch?: string;
+}
+
 // Any subset of the fields; `ownerType`/`ownerId` only move a personal trip to a family.
 export interface UpdateTripParams extends Partial<TripFields> {
   id: string;
   ownerId?: string;
   ownerType?: OwnerType;
   today: string;
+}
+
+export interface UpdateTripPlaceParams extends PlaceFields {
+  id: string;
 }

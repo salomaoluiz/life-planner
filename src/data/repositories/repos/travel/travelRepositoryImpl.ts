@@ -6,11 +6,17 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
   const datasource = datasources.travelDatasource;
 
   return {
+    clearPlaceVisit: async (id) => datasource.clearPlaceVisit(id),
     confirmTransactionAmount: async (params) =>
       datasource.confirmTransactionAmount(params),
+    createPlaceCategory: async (params) =>
+      datasource.createPlaceCategory(params),
     createTrip: async (params) => datasource.createTrip(params),
+    createTripPlace: async (params) => datasource.createTripPlace(params),
+    deletePlaceCategory: async (id) => datasource.deletePlaceCategory(id),
     deleteTrip: async (id) => datasource.deleteTrip(id),
     deleteTripBudget: async (id) => datasource.deleteTripBudget(id),
+    deleteTripPlace: async (id) => datasource.deleteTripPlace(id),
     getBudgetMovePreview: async (params) =>
       datasource.getBudgetMovePreview(params),
     getBudgetSuggestions: async (id) => datasource.getBudgetSuggestions(id),
@@ -19,6 +25,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getFxRate: async (params) => datasource.getFxRate(params),
     getGuestSuggestions: async (params) =>
       datasource.getGuestSuggestions(params),
+    getPlaceCategories: async (params) => datasource.getPlaceCategories(params),
     getTravelMode: async () => datasource.getTravelMode(),
     getTrip: async (params) => datasource.getTrip(params),
     getTripBudget: async (params) => datasource.getTripBudget(params),
@@ -27,13 +34,19 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
     getTripLinkCandidates: async (params) =>
       datasource.getTripLinkCandidates(params),
+    getTripPlaces: async (params) => datasource.getTripPlaces(params),
     getTripReport: async (params) => datasource.getTripReport(params),
     getTrips: async (params) => datasource.getTrips(params),
+    getVisitedPlaces: async (params) => datasource.getVisitedPlaces(params),
     linkTripRows: async (params) => datasource.linkTripRows(params),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
+    setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
     setTravelMode: async (params) => datasource.setTravelMode(params),
     unlinkTripRow: async (params) => datasource.unlinkTripRow(params),
+    updatePlaceCategory: async (params) =>
+      datasource.updatePlaceCategory(params),
     updateTrip: async (params) => datasource.updateTrip(params),
+    updateTripPlace: async (params) => datasource.updateTripPlace(params),
   };
 }
 

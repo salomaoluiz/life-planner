@@ -38,6 +38,10 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
     .filter(
       (file) => !file.endsWith(`${path.sep}constants${path.sep}tripCover.ts`),
     )
+    // Stored place category colors (spec 149), also in colorLiteralIgnores.
+    .filter(
+      (file) => !file.endsWith(`${path.sep}constants${path.sep}placeColors.ts`),
+    )
     .filter(
       (file) => !/\.test\.tsx?$|\.mocks\.tsx?$|\.fixture\.tsx?$/.test(file),
     )
