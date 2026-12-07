@@ -29,6 +29,7 @@ import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BudgetSection from "../components/BudgetSection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
+import PlacesSection from "../components/PlacesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
 import useStyles from "../styles";
@@ -388,6 +389,9 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
           </>
         )}
         {renderCards()}
+        {model.trip.status === TripStatus.IDEA ? null : (
+          <PlacesSection canWrite={vm.canWrite} trip={model.trip} />
+        )}
       </>
     );
   }

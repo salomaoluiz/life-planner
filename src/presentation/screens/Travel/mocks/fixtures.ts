@@ -14,6 +14,13 @@ import {
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
 import {
+  PlaceCategoriesResult,
+  PlacePriority,
+  TripPlace,
+  TripPlacesPage,
+  VisitedPlace,
+} from "@domain/entities/travel/TripPlaceEntities";
+import {
   TripCompare,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
@@ -429,6 +436,88 @@ export function modelFixture(
   });
 }
 
+export function placeCategoriesFixture(
+  overrides: Partial<PlaceCategoriesResult> = {},
+): PlaceCategoriesResult {
+  return {
+    items: [
+      {
+        archived: false,
+        color: "tone-food",
+        icon: "food",
+        id: "cat-1",
+        name: "Food",
+        placeCount: 2,
+      },
+      {
+        archived: true,
+        color: "tone-tour",
+        icon: "tour",
+        id: "cat-2",
+        name: "Tours",
+        placeCount: 0,
+      },
+    ],
+    readOnly: false,
+    suggestions: [
+      { color: "tone-beach", icon: "beach", key: "BEACH", name: "Beach" },
+    ],
+    ...overrides,
+  };
+}
+
+// Spec 149: places of a trip, the places visited and the place categories.
+export function placeFixture(overrides: Partial<TripPlace> = {}): TripPlace {
+  return {
+    id: "place-1",
+    name: "Livraria Lello",
+    priority: PlacePriority.WANT,
+    ...overrides,
+  };
+}
+
+export function placesPageFixture(
+  overrides: Partial<TripPlacesPage> = {},
+): TripPlacesPage {
+  return {
+    canWrite: true,
+    categories: [
+      {
+        archived: false,
+        color: "tone-food",
+        icon: "food",
+        id: "cat-1",
+        name: "Food",
+      },
+    ],
+    counts: { must: 1, total: 3, visited: 1 },
+    estimate: { brl: 13180, missing: [], stillToVisit: false },
+    items: [
+      placeFixture({
+        categoryId: "cat-1",
+        cost: { amount: 1500, currency: "EUR" },
+        destinationId: "d-2",
+        id: "place-1",
+        name: "Livraria Lello",
+        openingHours: "9-19",
+        priority: PlacePriority.MUST,
+      }),
+      placeFixture({
+        destinationId: "d-1",
+        id: "place-2",
+        name: "Torre de Belém",
+        visit: { rating: 4, recommend: true, visitedOn: "2027-04-14" },
+      }),
+      placeFixture({
+        id: "place-3",
+        name: "Mercado",
+        priority: PlacePriority.MAYBE,
+      }),
+    ],
+    ...overrides,
+  };
+}
+
 export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
   return {
     budget: {
@@ -543,8 +632,8 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
     color: DEFAULT_TRIP_COLOR,
     currency: "EUR",
     destinations: [
-      { countryCode: "PT", name: "Lisbon" },
-      { countryCode: "PT", name: "Porto" },
+      { countryCode: "PT", id: "d-1", name: "Lisbon" },
+      { countryCode: "PT", id: "d-2", name: "Porto" },
     ],
     endDate: "2027-04-26",
     icon: "airplane",
@@ -570,6 +659,22 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
       },
     ],
     travelMode: { available: false, enabled: false },
+    ...overrides,
+  };
+}
+
+export function visitedPlaceFixture(
+  overrides: Partial<VisitedPlace> = {},
+): VisitedPlace {
+  return {
+    categoryId: "cat-1",
+    countryCode: "PT",
+    destinationName: "Porto",
+    id: "place-1",
+    name: "Livraria Lello",
+    tripId: "trip-1",
+    tripName: "Portugal trip",
+    visit: { rating: 5, recommend: true, visitedOn: "2027-04-20" },
     ...overrides,
   };
 }

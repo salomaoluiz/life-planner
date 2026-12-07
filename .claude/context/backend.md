@@ -152,3 +152,7 @@ Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/da
 ## Trip report and comparison (spec 148)
 
 `GET /v1/travel/trips/:id/report?today=`, `GET /v1/travel/compare?ids=a,b[,c,d][&today=]`, `GET /v1/travel/compare/candidates[?cursor=]` and the `phase=BEFORE|DURING|AFTER` filter of `GET /v1/travel/trips/:id/expenses` (backend 9.10.0). Read only, BRL cents, basis points; 404 for an unreadable trip, 400 for fewer than 2 or more than 4 ids, 422 `TRIP_WITHOUT_DATES` for an `IDEA` trip. `TripPhase` is the same enum in both repos.
+
+## Trip places (spec 149)
+
+`GET|POST /v1/travel/trips/:id/places[?summary=true&today=]`, `PATCH|DELETE /v1/travel/places/:placeId`, `PUT|DELETE /v1/travel/places/:placeId/visit`, `GET /v1/travel/visited-places`, `GET|POST /v1/travel/place-categories`, `PATCH|DELETE /v1/travel/place-categories/:categoryId` (backend 9.11.0). `destinations[].id` is new on the trip. Codes `TRIP_PLACES_LIMIT`, `PLACE_DESTINATION_INVALID`, `PLACE_COST_CURRENCY_INVALID`, `MAPS_URL_INVALID`, `PLACE_CATEGORY_NOT_ALLOWED`, `PLACE_CATEGORY_ARCHIVED`, `PLACE_CATEGORIES_LIMIT` (422), `PLACE_CATEGORY_NAME_IN_USE`, `PLACE_CATEGORY_IN_USE` (409). The app sends `language` in the place body so a suggested category is named in the language it shows.

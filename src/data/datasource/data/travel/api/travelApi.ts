@@ -3,6 +3,7 @@ import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripModel from "@data/models/travel/TripModel";
+import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
 import { api } from "@infrastructure/api";
@@ -23,6 +24,19 @@ function query(values: Record<string, string | undefined>): string {
 
 // Spec 143 section 7. The `today` of a write rides in the query: it only shapes the status suggestion.
 export const travelApi: TravelDatasource = {
+  async clearPlaceVisit(id) {
+    try {
+      const data = await api.delete<{ item: Json }>(
+        `${BASE}/places/${id}/visit`,
+      );
+
+      return TripPlaceModel.toPlace(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - clearPlaceVisit",
+      });
+    }
+  },
   async confirmTransactionAmount({ id, value }) {
     try {
       await api.post(
@@ -34,6 +48,22 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - confirmTransactionAmount", id },
         { value },
+      );
+    }
+  },
+  async createPlaceCategory({ swatch, ...params }) {
+    try {
+      const data = await api.post<{ item: Json }>(`${BASE}/place-categories`, {
+        ...params,
+        color: swatch,
+      });
+
+      return TripPlaceModel.toCategory(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createPlaceCategory" },
+        { ...params },
       );
     }
   },
@@ -53,6 +83,28 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createTripPlace({ tripId, ...body }) {
+    try {
+      return TripPlaceModel.toWrite(
+        await api.post<Json>(`${BASE}/trips/${tripId}/places`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createTripPlace", tripId },
+        body,
+      );
+    }
+  },
+  async deletePlaceCategory(id) {
+    try {
+      await api.delete(`${BASE}/place-categories/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deletePlaceCategory",
+      });
+    }
+  },
   async deleteTrip(id) {
     try {
       await api.delete(`${BASE}/trips/${id}`);
@@ -68,6 +120,15 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripBudget",
+      });
+    }
+  },
+  async deleteTripPlace(id) {
+    try {
+      await api.delete(`${BASE}/places/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripPlace",
       });
     }
   },
@@ -129,6 +190,19 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getGuestSuggestions",
+      });
+    }
+  },
+  async getPlaceCategories({ ownerId, ownerType }) {
+    try {
+      return TripPlaceModel.toCategories(
+        await api.get<Json>(
+          `${BASE}/place-categories${query({ ownerId, ownerType })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getPlaceCategories",
       });
     }
   },
@@ -241,6 +315,23 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripPlaces({ id, summary, today }) {
+    try {
+      return TripPlaceModel.toPage(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/places${query({
+            summary: summary ? "true" : undefined,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripPlaces",
+        id,
+      });
+    }
+  },
   async getTripReport({ id, today }) {
     try {
       return TripReportModel.toReport(
@@ -268,6 +359,25 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTrips",
+      });
+    }
+  },
+  async getVisitedPlaces({ categoryKey, cursor, minRating, q, recommended }) {
+    try {
+      return TripPlaceModel.toVisitedPage(
+        await api.get<Json>(
+          `${BASE}/visited-places${query({
+            categoryKey,
+            cursor,
+            minRating: minRating ? String(minRating) : undefined,
+            q: q === "" ? undefined : q,
+            recommended: recommended ? "true" : undefined,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getVisitedPlaces",
       });
     }
   },
@@ -305,6 +415,22 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async setPlaceVisit({ id, ...body }) {
+    try {
+      const data = await api.put<{ item: Json }>(
+        `${BASE}/places/${id}/visit`,
+        body,
+      );
+
+      return TripPlaceModel.toPlace(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - setPlaceVisit", id },
+        body,
+      );
+    }
+  },
   async setTravelMode({ enabled, id }) {
     try {
       await api.put(`${BASE}/trips/${id}/travel-mode`, { enabled });
@@ -323,6 +449,27 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async updatePlaceCategory({ id, swatch, ...rest }) {
+    const body = {
+      ...rest,
+      ...(swatch === undefined ? {} : { color: swatch }),
+    };
+
+    try {
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/place-categories/${id}`,
+        body,
+      );
+
+      return TripPlaceModel.toCategory(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updatePlaceCategory", id },
+        body,
+      );
+    }
+  },
   async updateTrip({ id, today, ...body }) {
     try {
       const data = await api.patch<{ item: Json }>(
@@ -335,6 +482,19 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - updateTrip" },
+        body,
+      );
+    }
+  },
+  async updateTripPlace({ id, ...body }) {
+    try {
+      return TripPlaceModel.toWrite(
+        await api.patch<Json>(`${BASE}/places/${id}`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateTripPlace", id },
         body,
       );
     }

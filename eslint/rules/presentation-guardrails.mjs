@@ -61,6 +61,7 @@ export const colorLiteralIgnores = [
   // stored stock category and location colors are user data (spec 125)
   "src/presentation/constants/stockCatalogAppearance.ts",
   // stored trip cover colors are user data (spec 143)
+  "src/presentation/constants/placeColors.ts",
   "src/presentation/constants/tripCover.ts",
 ];
 

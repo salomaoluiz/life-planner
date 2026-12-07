@@ -55,6 +55,8 @@ const activity = {
     TRANSACTION_IMPORT: "a importação",
     TRANSFER: "a transferência",
     TRIP: "a viagem",
+    TRIP_PLACE: "o lugar da viagem",
+    TRIP_PLACE_CATEGORY: "a categoria de lugar",
     VALUATION: "a avaliação",
   },
   error: "Não foi possível carregar o histórico.",

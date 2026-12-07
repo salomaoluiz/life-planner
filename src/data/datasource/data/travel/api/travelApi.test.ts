@@ -463,3 +463,222 @@ describe("spec 148 routes", () => {
     await expect(travelApi.getCompareCandidates({})).rejects.toBeDefined();
   });
 });
+
+describe("spec 149 routes", () => {
+  const place = {
+    id: "p1",
+    name: "Lello",
+    priority: "MUST",
+    visit: { rating: 5, visitedOn: "2027-04-20" },
+  };
+
+  it("SHOULD read the places with the summary flag AND the day", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      canWrite: true,
+      counts: { must: 1, total: 1, visited: 1 },
+      estimate: { brl: 100, missing: [], stillToVisit: true },
+      items: [place],
+      lookups: { categories: [] },
+    });
+
+    const page = await travelApi.getTripPlaces({
+      id: "t1",
+      summary: true,
+      today: "2027-04-12",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/places?summary=true&today=2027-04-12",
+    );
+    expect(page.items[0].visit?.rating).toBe(5);
+    expect(page.estimate?.brl).toBe(100);
+
+    await travelApi.getTripPlaces({ id: "t1", today: "2027-04-12" });
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/places?today=2027-04-12",
+    );
+  });
+
+  it("SHOULD create a place on the trip AND update, delete, visit and undo it", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ item: place, lookups: { categories: [] } });
+    jest
+      .mocked(api.patch)
+      .mockResolvedValue({ item: place, lookups: { categories: [] } });
+    jest.mocked(api.put).mockResolvedValue({ item: place });
+    jest.mocked(api.delete).mockResolvedValue({ item: place });
+
+    await travelApi.createTripPlace({ name: "Lello", tripId: "t1" });
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/trips/t1/places", {
+      name: "Lello",
+    });
+    await travelApi.updateTripPlace({ id: "p1", name: "New" });
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/places/p1", {
+      name: "New",
+    });
+    await travelApi.setPlaceVisit({
+      id: "p1",
+      rating: 4,
+      visitedOn: "2027-04-14",
+    });
+    expect(api.put).toHaveBeenCalledWith("/v1/travel/places/p1/visit", {
+      rating: 4,
+      visitedOn: "2027-04-14",
+    });
+    expect((await travelApi.clearPlaceVisit("p1")).id).toBe("p1");
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/places/p1/visit");
+    await travelApi.deleteTripPlace("p1");
+    expect(api.delete).toHaveBeenLastCalledWith("/v1/travel/places/p1");
+  });
+
+  it("SHOULD read the visited places with the filters", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      items: [
+        {
+          countryCode: "PT",
+          destinationName: "",
+          id: "p1",
+          name: "Lello",
+          tripId: "t1",
+          tripName: "Portugal",
+          visit: { visitedOn: "2027-04-20" },
+        },
+      ],
+      lookups: { categories: [] },
+      nextCursor: "next",
+    });
+
+    const page = await travelApi.getVisitedPlaces({
+      categoryKey: "comida",
+      cursor: "c",
+      minRating: 4,
+      q: "lello",
+      recommended: true,
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/visited-places?categoryKey=comida&cursor=c&minRating=4&q=lello&recommended=true",
+    );
+    expect(page.nextCursor).toBe("next");
+
+    await travelApi.getVisitedPlaces({});
+    expect(api.get).toHaveBeenLastCalledWith("/v1/travel/visited-places");
+  });
+
+  it("SHOULD read AND write the place categories", async () => {
+    const category = {
+      archived: false,
+      color: "#E8590C",
+      icon: "food",
+      id: "c1",
+      name: "Food",
+      placeCount: 2,
+    };
+
+    jest.mocked(api.get).mockResolvedValue({
+      items: [category],
+      readOnly: false,
+      suggestions: [],
+    });
+    jest.mocked(api.post).mockResolvedValue({ item: category });
+    jest.mocked(api.patch).mockResolvedValue({ item: category });
+
+    expect(
+      (
+        await travelApi.getPlaceCategories({
+          ownerId: "o",
+          ownerType: "USER" as never,
+        })
+      ).items,
+    ).toHaveLength(1);
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/place-categories?ownerId=o&ownerType=USER",
+    );
+    await travelApi.createPlaceCategory({
+      icon: "food",
+      name: "Food",
+      ownerId: "o",
+      ownerType: "USER" as never,
+      swatch: "#E8590C",
+    });
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/place-categories",
+      expect.objectContaining({ color: "#E8590C", name: "Food" }),
+    );
+    await travelApi.updatePlaceCategory({ archived: true, id: "c1" });
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/place-categories/c1", {
+      archived: true,
+    });
+    await travelApi.updatePlaceCategory({ id: "c1", swatch: "#000000" });
+    expect(api.patch).toHaveBeenLastCalledWith(
+      "/v1/travel/place-categories/c1",
+      { color: "#000000" },
+    );
+    await travelApi.deletePlaceCategory("c1");
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/place-categories/c1");
+  });
+
+  it("SHOULD turn a place rule (422) AND a category in use (409) into a TripRefused", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("no", 422, {}, { code: "MAPS_URL_INVALID" }),
+      );
+    jest
+      .mocked(api.delete)
+      .mockRejectedValue(
+        new ApiBusinessError("no", 409, {}, { code: "PLACE_CATEGORY_IN_USE" }),
+      );
+
+    await expect(
+      travelApi.createTripPlace({ name: "x", tripId: "t1" }),
+    ).rejects.toMatchObject({ tripCode: "MAPS_URL_INVALID" });
+    await expect(travelApi.deletePlaceCategory("c1")).rejects.toBeInstanceOf(
+      TripRefused,
+    );
+  });
+
+  it("SHOULD wrap a failure of each call", async () => {
+    const boom = new Error("x");
+
+    jest.mocked(api.get).mockRejectedValue(boom);
+    jest.mocked(api.post).mockRejectedValue(boom);
+    jest.mocked(api.patch).mockRejectedValue(boom);
+    jest.mocked(api.put).mockRejectedValue(boom);
+    jest.mocked(api.delete).mockRejectedValue(boom);
+
+    await expect(
+      travelApi.getTripPlaces({ id: "t1", today: "2027-04-12" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.getVisitedPlaces({})).rejects.toBeDefined();
+    await expect(
+      travelApi.getPlaceCategories({
+        ownerId: "o",
+        ownerType: "USER" as never,
+      }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.createTripPlace({ name: "x", tripId: "t1" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.updateTripPlace({ id: "p1" })).rejects.toBeDefined();
+    await expect(
+      travelApi.setPlaceVisit({ id: "p1", visitedOn: "2027-04-14" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.clearPlaceVisit("p1")).rejects.toBeDefined();
+    await expect(travelApi.deleteTripPlace("p1")).rejects.toBeDefined();
+    await expect(
+      travelApi.createPlaceCategory({
+        icon: "food",
+        name: "x",
+        ownerId: "o",
+        ownerType: "USER" as never,
+        swatch: "#000000",
+      }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.updatePlaceCategory({ id: "c1" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.deletePlaceCategory("c1")).rejects.toBeDefined();
+  });
+});

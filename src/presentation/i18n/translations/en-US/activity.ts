@@ -55,6 +55,8 @@ const activity = {
     TRANSACTION_IMPORT: "the import",
     TRANSFER: "the transfer",
     TRIP: "the trip",
+    TRIP_PLACE: "the trip place",
+    TRIP_PLACE_CATEGORY: "the place category",
     VALUATION: "the valuation",
   },
   error: "Couldn't load the history.",
