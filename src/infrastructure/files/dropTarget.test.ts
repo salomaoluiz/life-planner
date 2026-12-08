@@ -56,4 +56,15 @@ describe("useDropTarget", () => {
     act(() => listeners.drop({ dataTransfer: { files: [] }, preventDefault }));
     expect(onFiles).toHaveBeenCalledTimes(1);
   });
+
+  it("SHOULD ignore a drop without a data transfer", () => {
+    const onFiles = jest.fn();
+    const { listeners, node } = fakeNode();
+    const { result } = renderHook(() => useDropTarget(onFiles));
+
+    act(() => result.current.setNode(node));
+    act(() => listeners.drop({ preventDefault: jest.fn() }));
+
+    expect(onFiles).not.toHaveBeenCalled();
+  });
 });

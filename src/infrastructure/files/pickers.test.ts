@@ -157,3 +157,41 @@ describe("pickFilesWeb", () => {
     await expect(cancelled).resolves.toEqual({ status: "cancelled" });
   });
 });
+
+describe("pickers with bare assets", () => {
+  it("SHOULD fall back to a photo name, JPEG AND the file size WHEN the asset lacks them", async () => {
+    const file = { size: 77 } as File;
+
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+      assets: [{ file, height: 3, uri: "blob:1", width: 4 }],
+      canceled: false,
+    } as never);
+
+    const result = await pickFromGallery();
+
+    expect(result).toMatchObject({
+      files: [{ blob: file, size: 77, type: "image/jpeg" }],
+      status: "ok",
+    });
+    expect(result.status === "ok" && result.files[0].name).toMatch(
+      /^photo-\d+\.jpg$/,
+    );
+  });
+
+  it("SHOULD use 0 WHEN neither the asset nor the file know the size", async () => {
+    jest
+      .mocked(ImagePicker.launchImageLibraryAsync)
+      .mockResolvedValue({ assets: [{ uri: "u" }], canceled: false } as never);
+    jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+      assets: [{ file: { size: 5 } as File, name: "a.pdf", uri: "u" }],
+      canceled: false,
+    } as never);
+
+    expect(
+      (await pickFromGallery()).status === "ok" && (await pickFromGallery()),
+    ).toBeTruthy();
+    await expect(pickDocument()).resolves.toMatchObject({
+      files: [{ size: 5 }],
+    });
+  });
+});

@@ -120,3 +120,20 @@ describe("isHeic AND isUnsupportedOnWeb", () => {
     expect(isUnsupportedOnWeb({ name: "a.heic", type: "" })).toBe(true);
   });
 });
+
+describe("prepareImage without dimensions", () => {
+  it("SHOULD send the file as it is WHEN its size cannot be read AND it is not a HEIC", async () => {
+    jest
+      .spyOn(Image, "getSize")
+      .mockImplementation(((
+        _uri: string,
+        _success: unknown,
+        failure: (error: Error) => void,
+      ) => failure(new Error("x"))) as never);
+
+    const file = { ...photo, height: undefined, width: undefined };
+
+    await expect(prepareImage(file, 2400)).resolves.toBe(file);
+    expect(mockManipulate).not.toHaveBeenCalled();
+  });
+});

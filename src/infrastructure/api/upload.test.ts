@@ -104,4 +104,24 @@ describe("sendUpload", () => {
     controller.abort();
     await expect(aborted).rejects.toBeInstanceOf(ConnectivityError);
   });
+
+  it("SHOULD answer undefined json for an empty body AND tolerate a missing responseText", async () => {
+    const empty = sendUpload("/x", { name: "a", type: "a/b", uri: "u" }, null);
+
+    FakeXhr.last.status = 204;
+    FakeXhr.last.responseText = "";
+    FakeXhr.last.onload?.();
+    await expect(empty).resolves.toMatchObject({
+      json: undefined,
+      status: 204,
+    });
+
+    const none = sendUpload("/x", { name: "a", type: "a/b", uri: "u" }, null);
+
+    FakeXhr.last.status = 200;
+    (FakeXhr.last as unknown as { responseText?: string }).responseText =
+      undefined;
+    FakeXhr.last.onload?.();
+    await expect(none).resolves.toMatchObject({ text: "" });
+  });
 });

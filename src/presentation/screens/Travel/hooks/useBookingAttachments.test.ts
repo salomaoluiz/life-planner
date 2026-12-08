@@ -425,4 +425,60 @@ describe("useBookingAttachments (spec 152)", () => {
 
     act(() => result.current.onOpenSettings());
   });
+
+  it("SHOULD fall back to the defaults WHEN a refusal carries no numbers", async () => {
+    jest.mocked(pickFiles).mockResolvedValue({ files: [pdf], status: "ok" });
+    jest
+      .mocked(useCases.uploadBookingAttachmentUseCase.execute)
+      .mockRejectedValue(new TripRefused("ATTACHMENT_QUOTA_EXCEEDED"));
+
+    const { result } = setup();
+
+    await act(async () => result.current.onFile());
+    await waitFor(() =>
+      expect(result.current.uploads[0]?.errorKey).toBe(
+        "travel.attachments.error.quota",
+      ),
+    );
+    expect(result.current.uploads[0].errorParams).toMatchObject({
+      limit: "0 B",
+      used: "0 B",
+    });
+  });
+
+  it("SHOULD refuse a photo that is still over the limit after the reduction", async () => {
+    jest.mocked(pickFiles).mockResolvedValue({ files: [photo], status: "ok" });
+    jest
+      .mocked(prepareImage)
+      .mockResolvedValue({ ...photo, size: 16 * 1024 * 1024 });
+
+    const { result } = setup();
+
+    await act(async () => result.current.onFile());
+
+    expect(result.current.notices[0].key).toBe(
+      "travel.attachments.error.tooLarge",
+    );
+  });
+
+  it("SHOULD refresh WHEN the reorder fails AND ignore a delete confirm without a selection", () => {
+    const { rerender, result } = setup();
+
+    act(() => result.current.onConfirmDelete());
+    expect(remove.value.mutate).not.toHaveBeenCalled();
+
+    reorder.withStatus("error");
+    rerender({});
+    expect(invalidateTravel).toHaveBeenCalled();
+  });
+
+  it("SHOULD use the default limits WHEN the list has no data yet", () => {
+    list.reset();
+
+    const { result } = setup();
+
+    expect(result.current.maxCount).toBe(10);
+    expect(result.current.limits).toBeUndefined();
+    expect(result.current.isLoading).toBe(false);
+  });
 });

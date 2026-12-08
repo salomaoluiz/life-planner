@@ -1140,3 +1140,38 @@ describe("spec 152 attachment routes", () => {
     await expect(travelApi.deleteBookingAttachment("a")).rejects.toThrow();
   });
 });
+
+describe("attachment error mapping edge cases (spec 152)", () => {
+  const file = { name: "a", type: "a/b", uri: "u" };
+
+  it("SHOULD map a 403 link refusal AND keep an unknown 413 as a generic failure", async () => {
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 403, {}, { code: "ATTACHMENT_LINK_INVALID" }),
+      );
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.toMatchObject({
+      tripCode: "ATTACHMENT_LINK_INVALID",
+    });
+
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(new ApiBusinessError("x", 413, {}, {}));
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.not.toMatchObject({
+      tripCode: expect.anything(),
+    });
+
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(new ApiBusinessError("x", 403, {}, { code: 5 }));
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.not.toMatchObject({
+      tripCode: expect.anything(),
+    });
+  });
+});
