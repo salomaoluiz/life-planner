@@ -45,6 +45,7 @@ Reference implementation for any new CRUD work: **financial accounts** (smallest
 7. **Reuse `@components`**; never use a 3rd-party UI component directly in a screen — wrap it in `src/presentation/components` first.
 8. **Keep docs in sync** — after changing code, update the matching `docs/ai/modules/<module>.md` (and these `.claude/context` files if a pattern changes). Don't commit plan files.
 9. **Don't run lint/tests/prettier during implementation.** At the end, commit; Husky pre-commit runs `lint-staged`, `type-check` and related tests — fix whatever it reports.
+   - Heavy commands (tests, lint, type-check, perf, E2E) are never started in parallel; `scripts/hooks/run-heavy.mjs` enforces it with a machine-wide lock shared by both repos, so wait for a running one instead of starting a second.
 10. **Never commit secrets or personal data.** This covers API keys, tokens, passwords, Supabase keys and URLs, Sentry DSNs and auth tokens, OAuth client IDs, signing keys/certificates (`.jks .p8 .p12 .key .pem .mobileprovision`) and real personal information (names, emails, phone numbers, addresses, documents, real user/family IDs or financial data).
     - Config goes in `.env` (gitignored) and is read via `process.env.EXPO_PUBLIC_*`; never hard-code values in source, tests, docs, SQL or mocks.
     - Only `.env.example` / `.env.test` are tracked, and they hold **placeholders only** (`your-...`). New variables are added there as placeholders.
