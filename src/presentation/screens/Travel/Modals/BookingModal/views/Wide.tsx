@@ -26,6 +26,7 @@ import { kindFields } from "@screens/Travel/models/bookingModel";
 import { formatDay, localToday } from "@screens/Travel/models/tripDates";
 import travelTestIds from "@screens/Travel/testIds";
 
+import AttachmentsBlock from "../components/AttachmentsBlock";
 import { BookingVM } from "../hooks";
 import useStyles from "../styles";
 
@@ -143,6 +144,7 @@ function Wide({ vm }: AdaptiveViewProps<BookingVM>) {
               )
             : null}
         </View>
+        <AttachmentsBlock vm={vm.attachments} />
         {booking.address ? <Text.Body value={booking.address} /> : null}
         <View style={styles.actions}>
           {booking.address ? (

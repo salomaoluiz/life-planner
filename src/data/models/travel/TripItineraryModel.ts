@@ -144,6 +144,10 @@ class TripItineraryModel {
 
   private static toBookings(lookups: Json): ItineraryBooking[] {
     return ((lookups.bookings as Json[]) ?? []).map((item) => ({
+      attachmentCount:
+        typeof item.attachmentCount === "number"
+          ? item.attachmentCount
+          : undefined,
       confirmationCode: text(item.confirmationCode),
       flightNumber: text(item.flightNumber),
       from: text(item.from),

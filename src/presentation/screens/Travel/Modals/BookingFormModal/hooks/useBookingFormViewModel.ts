@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
+import { Platform } from "react-native";
 
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
@@ -11,9 +12,12 @@ import {
 } from "@domain/entities/travel/TripBookingEntities";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
+import { type PickedAttachment, pickFiles } from "@infrastructure/files";
+import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import { checkFile, formatBytes } from "@screens/Travel/models/attachmentFiles";
 import {
   areDatesValid,
   itineraryEvents,
@@ -21,6 +25,7 @@ import {
   normalizeTime,
   suggestTitle,
 } from "@screens/Travel/models/bookingModel";
+import { setPendingAttachments } from "@screens/Travel/models/pendingAttachments";
 import { localToday } from "@screens/Travel/models/tripDates";
 import { toIsoDay } from "@screens/Travel/models/tripForm";
 
@@ -31,6 +36,9 @@ export default useBookingFormViewModel;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const URL_RE = /^https?:\/\/\S+$/i;
 const NO_DESTINATION = "none";
+// The limits of the API (15 MB, 10 per booking); the detail checks again with the real ones.
+const MAX_BYTES = 15 * 1024 * 1024;
+const MAX_FILES = 10;
 const ERROR_CODES = new Set([
   "BOOKING_CURRENCY_INVALID",
   "BOOKING_DATES_INVALID",
@@ -54,7 +62,11 @@ function useBookingFormViewModel() {
     tripId: string;
   }>();
   const { bookingId, tripId } = params;
-  const { closeModal, openModal } = useModalNavigation();
+  const { closeModal, openModal, replaceModal } = useModalNavigation();
+  const { getLocale } = useTranslationLocale();
+  const languageTag = getLocale().languageTag;
+  const [files, setFiles] = useState<PickedAttachment[]>([]);
+  const [fileNotice, setFileNotice] = useState<TranslationKeys>();
   const today = localToday();
   const isEditing = !!bookingId;
   const [ready, setReady] = useState(false);
@@ -160,6 +172,15 @@ function useBookingFormViewModel() {
       remove.status === "success"
     ) {
       void invalidateTravel();
+
+      // Spec 152 FR 14: the files picked in the form go out from the detail that opens after saving.
+      if (create.status === "success" && create.data && files.length > 0) {
+        setPendingAttachments(create.data.id, files);
+        replaceModal("travel_booking", { bookingId: create.data.id, tripId });
+
+        return;
+      }
+
       closeModal();
     }
   }, [create.status, update.status, remove.status]);
@@ -280,6 +301,36 @@ function useBookingFormViewModel() {
     create.mutate({ ...body, kind, tripId });
   }
 
+  async function onPickFiles() {
+    const result = await pickFiles();
+
+    if (result.status !== "ok") {
+      return;
+    }
+
+    const accepted: PickedAttachment[] = [];
+    let notice: TranslationKeys | undefined;
+
+    for (const file of result.files) {
+      const refusal = checkFile(file, {
+        isWeb: Platform.OS === "web",
+        languageTag,
+        maxBytes: MAX_BYTES,
+      });
+
+      if (refusal) {
+        notice = refusal.key;
+      } else if (files.length + accepted.length < MAX_FILES) {
+        accepted.push(file);
+      } else {
+        notice = "travel.attachments.error.limit";
+      }
+    }
+
+    setFileNotice(notice);
+    setFiles((current) => [...current, ...accepted]);
+  }
+
   function toggleTraveler(id: string) {
     setAllTravelers(false);
     setTravelerIds((current) =>
@@ -305,6 +356,11 @@ function useBookingFormViewModel() {
     endTime,
     failureKey,
     fields,
+    fileNotice,
+    files: files.map((file) => ({
+      name: file.name,
+      size: formatBytes(file.size, languageTag),
+    })),
     flightNumber,
     from,
     hint,
@@ -313,6 +369,7 @@ function useBookingFormViewModel() {
     isRemoving: remove.status === "pending",
     isSaving: create.status === "pending" || update.status === "pending",
     kind,
+    languageTag,
     notes,
     notFound:
       isEditing && !editing && !bookingQuery.isFetching && !!bookingQuery.error,
@@ -337,6 +394,11 @@ function useBookingFormViewModel() {
     onNotesChange: setNotes,
     onPayAtPropertyChange: setPayAtProperty,
     onPhoneChange: setPhone,
+    onPickFiles: () => void onPickFiles(),
+    onRemoveFile: (index: number) =>
+      setFiles((current) =>
+        current.filter((_, position) => position !== index),
+      ),
     onReturn: () =>
       editing
         ? openModal("travel_booking_form", {

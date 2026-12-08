@@ -5,6 +5,12 @@ import travelRepositoryImpl from "./travelRepositoryImpl";
 const methods = [
   "createTripBooking",
   "deleteTripBooking",
+  "deleteBookingAttachment",
+  "getBookingAttachments",
+  "linkBookingAttachment",
+  "renameBookingAttachment",
+  "reorderBookingAttachments",
+  "uploadBookingAttachment",
   "getBookingCandidates",
   "getTripBooking",
   "getTripBookings",

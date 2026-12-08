@@ -14,6 +14,7 @@ import { bookingIcons, paymentLine } from "@screens/Travel/models/bookingModel";
 import useStyles from "./styles";
 
 interface Props {
+  attachmentsTestID?: string;
   booking: TripBooking;
   copyTestID?: string;
   languageTag: string;
@@ -22,9 +23,11 @@ interface Props {
   testID?: string;
 }
 
+// Spec 152 FR 23: a paperclip chip with the number of attachments when there are any.
 // Spec 151 FR 21 ("Web · Reservas da viagem"): type icon, title, meta (when and where), the code chip with "Copy" and
 // the amount line (Left / Paid off / Paid more / Pay at the property / Cancelled). The status is text, never color only.
 function BookingCard({
+  attachmentsTestID,
   booking,
   copyTestID,
   languageTag,
@@ -88,6 +91,21 @@ function BookingCard({
             <Text.BodyStrong value={booking.title} />
             <Text.Caption tone="secondary" value={meta} />
           </View>
+          {booking.attachmentCount ? (
+            <View
+              accessibilityLabel={t("travel.attachments.chip", {
+                count: booking.attachmentCount,
+              })}
+              accessible
+              testID={attachmentsTestID}
+            >
+              <Badge
+                icon="paperclip"
+                label={String(booking.attachmentCount)}
+                tone="neutral"
+              />
+            </View>
+          ) : null}
           {status ? <Badge label={status} tone="neutral" /> : null}
         </View>
         {booking.confirmationCode ? (

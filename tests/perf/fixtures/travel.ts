@@ -171,6 +171,27 @@ const bookingsSummary = {
   preview: [bookingItem],
   totals: bookingTotals,
 };
+// Spec 152: no attachments yet.
+const bookingAttachments = {
+  canWrite: true,
+  items: [
+    {
+      contentType: "application/pdf",
+      createdAt: "2027-01-10T14:02:11Z",
+      extension: "pdf",
+      id: "att-1",
+      name: "Boarding pass",
+      position: 0,
+      sizeBytes: 188416,
+    },
+  ],
+  limits: {
+    imageMaxSide: 2400,
+    maxBytes: 15728640,
+    maxPerBooking: 10,
+    quota: { limitBytes: 1073741824, usedBytes: 188416, warn: false },
+  },
+};
 const bookingDetail = {
   canWrite: true,
   item: bookingItem,
@@ -206,6 +227,7 @@ const bookingCandidates = {
 };
 
 export {
+  bookingAttachments,
   bookingCandidates,
   bookingDetail,
   bookingsPage,

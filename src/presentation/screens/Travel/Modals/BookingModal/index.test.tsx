@@ -6,6 +6,7 @@ import {
 } from "@domain/entities/travel/TripBookingEntities";
 
 import {
+  attachmentsVmFixture,
   bookingDetailFixture,
   bookingFixture,
   tripFixture,
@@ -25,6 +26,7 @@ const detail = bookingDetailFixture();
 
 function setup(overrides: Partial<BookingVM> = {}) {
   const vm = {
+    attachments: attachmentsVmFixture(),
     booking: detail.item,
     canWrite: true,
     confirmingDelete: false,

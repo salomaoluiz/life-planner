@@ -22,6 +22,10 @@ jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@infrastructure/clipboard", () => ({ copyText: jest.fn() }));
 jest.mock("@screens/Travel/hooks/invalidateTravel");
+jest.mock("@screens/Travel/hooks/useBookingAttachments", () => ({
+  __esModule: true,
+  default: () => ({ attachments: [] }),
+}));
 jest.mock("@presentation/i18n", () => ({
   useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
 }));

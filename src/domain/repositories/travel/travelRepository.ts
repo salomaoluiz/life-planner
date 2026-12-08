@@ -1,4 +1,11 @@
 import {
+  AttachmentLink,
+  AttachmentWrite,
+  BookingAttachment,
+  BookingAttachments,
+  UploadFile,
+} from "@domain/entities/travel/TripAttachmentEntities";
+import {
   BookingCandidatesPage,
   BookingDetail,
   BookingKind,
@@ -241,6 +248,11 @@ export interface GetVisitedPlacesParams {
   recommended?: boolean;
 }
 
+export interface LinkBookingAttachmentParams {
+  disposition?: "attachment" | "inline";
+  id: string;
+}
+
 export interface LinkBookingRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
@@ -267,7 +279,14 @@ export interface PlaceFields {
   openingHours?: null | string;
   priority?: PlacePriority;
 }
-
+export interface RenameBookingAttachmentParams {
+  id: string;
+  name: string;
+}
+export interface ReorderBookingAttachmentsParams {
+  bookingId: string;
+  ids: string[];
+}
 export interface ReorderItineraryDayParams {
   date: string;
   itemIds: string[];
@@ -293,10 +312,12 @@ export interface SetPlaceVisitParams {
   recommend?: boolean | null;
   visitedOn: string;
 }
+
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
 }
+
 export type TravelRepository = {
   // Spec 149: places, visits and place categories.
   clearPlaceVisit(id: string): Promise<TripPlace>;
@@ -315,6 +336,8 @@ export type TravelRepository = {
   // Spec 151: bookings of a trip.
   createTripBooking(params: CreateTripBookingParams): Promise<TripBooking>;
   createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
+  // Spec 152: files attached to a booking.
+  deleteBookingAttachment(id: string): Promise<void>;
   deleteItineraryItem(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
@@ -322,6 +345,7 @@ export type TravelRepository = {
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
   deleteTripBudget(id: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  getBookingAttachments(bookingId: string): Promise<BookingAttachments>;
   getBookingCandidates(
     params: GetBookingCandidatesParams,
   ): Promise<BookingCandidatesPage>;
@@ -358,11 +382,20 @@ export type TravelRepository = {
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
   getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
+  linkBookingAttachment(
+    params: LinkBookingAttachmentParams,
+  ): Promise<AttachmentLink>;
   linkBookingRows(
     params: LinkBookingRowsParams,
   ): Promise<{ addedToTrip: number; linked: number }>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;
+  renameBookingAttachment(
+    params: RenameBookingAttachmentParams,
+  ): Promise<BookingAttachment>;
+  reorderBookingAttachments(
+    params: ReorderBookingAttachmentsParams,
+  ): Promise<void>;
   reorderItineraryDay(params: ReorderItineraryDayParams): Promise<DayOrder>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
@@ -383,7 +416,11 @@ export type TravelRepository = {
   updateTrip(params: UpdateTripParams): Promise<Trip>;
   updateTripBooking(params: UpdateTripBookingParams): Promise<TripBooking>;
   updateTripPlace(params: UpdateTripPlaceParams): Promise<PlaceWriteResult>;
+  uploadBookingAttachment(
+    params: UploadBookingAttachmentParams,
+  ): Promise<AttachmentWrite>;
 };
+
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -445,4 +482,13 @@ export interface UpdateTripParams extends Partial<TripFields> {
 
 export interface UpdateTripPlaceParams extends PlaceFields {
   id: string;
+}
+
+export interface UploadBookingAttachmentParams {
+  bookingId: string;
+  file: UploadFile;
+  // The display name without extension (camera photos: "Photo <date>").
+  name?: string;
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
 }

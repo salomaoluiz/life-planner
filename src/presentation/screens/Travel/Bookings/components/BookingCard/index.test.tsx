@@ -105,4 +105,14 @@ describe("BookingCard (spec 151 FR 21)", () => {
     });
     expect(screen.queryByText(/travel\.booking\.left/)).toBeNull();
   });
+
+  it("SHOULD show the paperclip chip with the count (spec 152 FR 23) AND nothing without attachments", () => {
+    setup({ ...bookingFixture(), attachmentCount: 3 });
+
+    expect(screen.getByText("3")).toBeTruthy();
+
+    screen.unmount();
+    setup({ ...bookingFixture(), attachmentCount: undefined });
+    expect(screen.queryByText("3")).toBeNull();
+  });
 });

@@ -72,3 +72,7 @@ Most records belong to an **owner**: `owner: OwnerType.USER | OwnerType.FAMILY` 
 ## Monitoring wrapper (spec 106)
 
 `@infrastructure/monitoring` is the only importer of `@sentry/*`. Everything sent goes through its scrubber (`sentry/scrub.ts`); expected errors (`BusinessError` and subclasses) are never events. Rules and tags: `.claude/context/monitoring.md`.
+
+## Files wrapper and uploads (spec 152)
+
+`@infrastructure/files` is the only importer of `expo-image-picker`, `expo-image-manipulator`, `expo-document-picker` (pickers), `expo-sharing`, `expo-file-system` and `expo-web-browser` for attachments: `pickFromCamera`/`pickFromGallery`/`pickFiles` return `{ status: "ok" | "cancelled" | "denied" }`, `prepareImage` reduces photos, `openFileUrl`/`downloadInBrowser`/`shareFileUrl` handle the signed links, `useDropTarget` the web drop. `api.upload(path, file, options)` in `@infrastructure/api` sends one multipart file with progress (XHR) and shares the refresh and error mapping of the JSON calls.

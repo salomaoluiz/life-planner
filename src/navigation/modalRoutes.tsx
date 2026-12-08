@@ -189,6 +189,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     async () => import("@screens/Stock/modals"),
     "StartPurchaseModal",
   ),
+  travel_attachment_viewer: lazyModal(
+    async () => import("@screens/Travel/Modals/AttachmentViewerModal"),
+  ),
   travel_booking: lazyModal(
     async () => import("@screens/Travel/Modals/BookingModal"),
   ),

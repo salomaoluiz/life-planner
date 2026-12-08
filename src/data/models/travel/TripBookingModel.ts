@@ -23,6 +23,10 @@ class TripBookingModel {
 
     return {
       address: text(data.address),
+      attachmentCount:
+        typeof data.attachmentCount === "number"
+          ? data.attachmentCount
+          : undefined,
       confirmationCode: text(data.confirmationCode),
       destinationId: text(data.destinationId),
       end: toWhen(data.end as Json | undefined),

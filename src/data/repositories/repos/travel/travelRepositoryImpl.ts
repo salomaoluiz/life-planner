@@ -16,6 +16,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     createTrip: async (params) => datasource.createTrip(params),
     createTripBooking: async (params) => datasource.createTripBooking(params),
     createTripPlace: async (params) => datasource.createTripPlace(params),
+    deleteBookingAttachment: async (id) =>
+      datasource.deleteBookingAttachment(id),
     deleteItineraryItem: async (params) =>
       datasource.deleteItineraryItem(params),
     deletePlaceCategory: async (id) => datasource.deletePlaceCategory(id),
@@ -23,6 +25,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     deleteTripBooking: async (id) => datasource.deleteTripBooking(id),
     deleteTripBudget: async (id) => datasource.deleteTripBudget(id),
     deleteTripPlace: async (id) => datasource.deleteTripPlace(id),
+    getBookingAttachments: async (id) => datasource.getBookingAttachments(id),
     getBookingCandidates: async (params) =>
       datasource.getBookingCandidates(params),
     getBudgetMovePreview: async (params) =>
@@ -51,8 +54,14 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripReport: async (params) => datasource.getTripReport(params),
     getTrips: async (params) => datasource.getTrips(params),
     getVisitedPlaces: async (params) => datasource.getVisitedPlaces(params),
+    linkBookingAttachment: async (params) =>
+      datasource.linkBookingAttachment(params),
     linkBookingRows: async (params) => datasource.linkBookingRows(params),
     linkTripRows: async (params) => datasource.linkTripRows(params),
+    renameBookingAttachment: async (params) =>
+      datasource.renameBookingAttachment(params),
+    reorderBookingAttachments: async (params) =>
+      datasource.reorderBookingAttachments(params),
     reorderItineraryDay: async (params) =>
       datasource.reorderItineraryDay(params),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
@@ -68,6 +77,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     updateTrip: async (params) => datasource.updateTrip(params),
     updateTripBooking: async (params) => datasource.updateTripBooking(params),
     updateTripPlace: async (params) => datasource.updateTripPlace(params),
+    uploadBookingAttachment: async (params) =>
+      datasource.uploadBookingAttachment(params),
   };
 }
 

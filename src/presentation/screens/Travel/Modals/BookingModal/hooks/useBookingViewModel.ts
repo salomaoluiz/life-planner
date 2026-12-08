@@ -15,6 +15,7 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import useBookingAttachments from "@screens/Travel/hooks/useBookingAttachments";
 import { localToday } from "@screens/Travel/models/tripDates";
 
 export type BookingVM = ReturnType<typeof useBookingViewModel>;
@@ -79,6 +80,8 @@ function useBookingViewModel() {
     (item) => item.id === booking?.destinationId,
   );
 
+  const attachments = useBookingAttachments({ bookingId, canWrite, tripId });
+
   function onOpenMaps() {
     if (!booking) {
       return;
@@ -94,6 +97,7 @@ function useBookingViewModel() {
   }
 
   return {
+    attachments,
     booking,
     canWrite,
     confirmingDelete,
