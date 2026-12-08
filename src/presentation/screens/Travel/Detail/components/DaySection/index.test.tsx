@@ -8,6 +8,10 @@ import { TripDayVM, useTripDayViewModel } from "../../hooks";
 import DaySection from "./";
 
 jest.mock("../../hooks");
+jest.mock("../ItineraryToday", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 
 const ids = {
   addExpense: "travel.day.addExpense",

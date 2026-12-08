@@ -83,6 +83,9 @@ class TripPlaceModel {
       notes: text(data.notes),
       openingHours: text(data.openingHours),
       priority: data.priority as PlacePriority,
+      scheduledOn: Array.isArray(data.scheduledOn)
+        ? (data.scheduledOn as string[])
+        : undefined,
       visit: data.visit
         ? TripPlaceModel.toVisit(data.visit as Json)
         : undefined,

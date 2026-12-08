@@ -4,6 +4,7 @@ import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
+import { useCases } from "@application/useCases";
 import { TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
 import { Trip } from "@domain/entities/travel/TripEntities";
@@ -13,7 +14,11 @@ import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import useOwners from "@presentation/hooks/useOwners";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
 
-import { owners, tripFixture } from "../../../mocks/fixtures";
+import {
+  itinerarySummaryFixture,
+  owners,
+  tripFixture,
+} from "../../../mocks/fixtures";
 import useTripFormViewModel from "./useTripFormViewModel";
 
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
@@ -29,6 +34,7 @@ jest.mock("@application/useCases", () => ({
     createTripUseCase: { execute: jest.fn(), uniqueName: "create" },
     getBudgetMovePreviewUseCase: { execute: jest.fn(), uniqueName: "preview" },
     getFamilyMembersUseCase: { execute: jest.fn(), uniqueName: "members" },
+    getItinerarySummaryUseCase: { execute: jest.fn(), uniqueName: "itinerary" },
     getTripGuestSuggestionsUseCase: {
       execute: jest.fn(),
       uniqueName: "guests",
@@ -552,6 +558,107 @@ describe("editing a trip", () => {
     expect(useCases.getBudgetMovePreviewUseCase.execute).toHaveBeenCalledWith({
       familyId: expect.any(String),
       id: "trip-1",
+    });
+  });
+
+  describe("the itinerary when the dates change (spec 150 FR 22)", () => {
+    const summary = jest.mocked(useCases.getItinerarySummaryUseCase.execute);
+
+    async function saveWithDates(start: Date, end: Date) {
+      const view = edit();
+
+      act(() => view.result.current.onStartChange(start));
+      act(() => view.result.current.onEndChange(end));
+      await act(async () => view.result.current.onSave());
+
+      return view;
+    }
+
+    it("SHOULD save at once when the dates did not move", () => {
+      const { result } = edit();
+
+      act(() => result.current.onSave());
+
+      expect(summary).not.toHaveBeenCalled();
+      expect(update.value.mutate).toHaveBeenCalledTimes(1);
+    });
+
+    it("SHOULD ask to move the itinerary together when the length is kept AND send the flag", async () => {
+      summary.mockResolvedValue(itinerarySummaryFixture());
+
+      const { result } = await saveWithDates(
+        new Date(2027, 3, 14, 12),
+        new Date(2027, 3, 28, 12),
+      );
+
+      expect(update.value.mutate).not.toHaveBeenCalled();
+      expect(result.current.plan).toEqual({
+        items: 4,
+        keepOutside: 4,
+        kind: "shift",
+      });
+
+      act(() => result.current.onPlanConfirm());
+      expect(update.value.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({ shiftItinerary: true }),
+      );
+      expect(result.current.plan.kind).toBe("none");
+    });
+
+    it("SHOULD keep the item dates when the owner chooses so", async () => {
+      summary.mockResolvedValue(itinerarySummaryFixture());
+
+      const { result } = await saveWithDates(
+        new Date(2027, 3, 14, 12),
+        new Date(2027, 3, 28, 12),
+      );
+
+      act(() => result.current.onShiftChoice("keep"));
+      act(() => result.current.onPlanConfirm());
+      expect(
+        jest.mocked(update.value.mutate).mock.calls[0][0],
+      ).not.toHaveProperty("shiftItinerary");
+    });
+
+    it("SHOULD warn about the days that left the trip, AND cancel", async () => {
+      summary.mockResolvedValue(
+        itinerarySummaryFixture({
+          dayCounts: { "2027-04-22": 2, "2027-04-24": 1 },
+        }),
+      );
+
+      const { result } = await saveWithDates(
+        new Date(2027, 3, 12, 12),
+        new Date(2027, 3, 20, 12),
+      );
+
+      expect(result.current.plan).toEqual({
+        days: 2,
+        items: 3,
+        kind: "shrink",
+      });
+      act(() => result.current.onPlanCancel());
+      expect(result.current.plan.kind).toBe("none");
+      expect(update.value.mutate).not.toHaveBeenCalled();
+    });
+
+    it("SHOULD save without asking when the itinerary has nothing to move", async () => {
+      summary.mockResolvedValue(itinerarySummaryFixture({ dayCounts: {} }));
+
+      await saveWithDates(new Date(2027, 3, 14, 12), new Date(2027, 3, 28, 12));
+
+      expect(update.value.mutate).toHaveBeenCalledTimes(1);
+    });
+
+    it("SHOULD save without the flag when the itinerary could not be read", async () => {
+      summary.mockRejectedValue(new Error("down"));
+
+      await saveWithDates(new Date(2027, 3, 14, 12), new Date(2027, 3, 28, 12));
+
+      expect(update.value.mutate).toHaveBeenCalledTimes(1);
+      expect(
+        jest.mocked(update.value.mutate).mock.calls[0][0],
+      ).not.toHaveProperty("shiftItinerary");
     });
   });
 });

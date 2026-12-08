@@ -4,6 +4,13 @@ import travelRepositoryImpl from "./travelRepositoryImpl";
 
 const methods = [
   "confirmTransactionAmount",
+  "createItineraryItem",
+  "deleteItineraryItem",
+  "getItinerary",
+  "getItinerarySummary",
+  "reorderItineraryDay",
+  "setItineraryDay",
+  "updateItineraryItem",
   "createTrip",
   "deleteTrip",
   "deleteTripBudget",

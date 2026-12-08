@@ -57,6 +57,9 @@ export const travelKeys = {
     date,
   ],
   guests: (ownerId: string, q: string): Key => [ROOT, "guests", ownerId, q],
+  // Spec 150: the itinerary of a trip (full or the summary of the detail and the day panel).
+  itinerary: (id: string, summary = false): Key =>
+    summary ? [ROOT, "itinerary", id, "summary"] : [ROOT, "itinerary", id],
   movePreview: (id: string, familyId: string): Key => [
     ROOT,
     "movePreview",

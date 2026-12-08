@@ -405,6 +405,74 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
       >
         {renderBody()}
       </BottomSheet>
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        footer={
+          <Button.Primary
+            fullWidth
+            label={t("travel.form.shift.confirm")}
+            loading={vm.isSaving}
+            onPress={vm.onPlanConfirm}
+            size="lg"
+            testID={ids.shiftConfirm}
+          />
+        }
+        footerSecondary={
+          <Button.Secondary
+            fullWidth
+            label={t("travel.form.shift.back")}
+            onPress={vm.onPlanCancel}
+            size="lg"
+          />
+        }
+        onClose={vm.onPlanCancel}
+        presentation="inline"
+        size="dialog"
+        title={
+          vm.plan.kind === "shrink"
+            ? t("travel.form.shift.shrinkTitle", { days: vm.plan.days })
+            : t("travel.form.shift.title")
+        }
+        visible={vm.plan.kind !== "none"}
+      >
+        {vm.plan.kind === "shrink" ? (
+          <Text.Body
+            value={t("travel.form.shift.shrinkBody", { items: vm.plan.items })}
+          />
+        ) : null}
+        {vm.plan.kind === "shift" ? (
+          <View style={{ gap: spacing.md }}>
+            <Text.Body
+              value={t("travel.form.shift.body", { items: vm.plan.items })}
+            />
+            <SegmentedControl
+              accessibilityLabel={t("travel.form.shift.title")}
+              onChange={vm.onShiftChoice}
+              options={[
+                {
+                  label: t("travel.form.shift.together"),
+                  value: "together",
+                },
+                { label: t("travel.form.shift.keep"), value: "keep" },
+              ]}
+              testID={ids.shift.together}
+              value={vm.shiftTogether ? "together" : "keep"}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={
+                vm.shiftTogether
+                  ? t("travel.form.shift.togetherHelp", {
+                      date: vm.startDate ?? "",
+                    })
+                  : t("travel.form.shift.keepHelp", {
+                      count: vm.plan.keepOutside,
+                    })
+              }
+            />
+          </View>
+        ) : null}
+      </BottomSheet>
       {vm.iconOpen ? (
         <TripIconPicker
           onClose={vm.onIconClose}

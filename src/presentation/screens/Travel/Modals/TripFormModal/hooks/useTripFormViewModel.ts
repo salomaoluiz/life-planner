@@ -24,6 +24,10 @@ import {
   countryName,
   suggestedCurrency,
 } from "@screens/Travel/models/countries";
+import {
+  DateChangePlan,
+  planDateChange,
+} from "@screens/Travel/models/itineraryModel";
 import { localToday } from "@screens/Travel/models/tripDates";
 import {
   isNewGuest,
@@ -129,6 +133,10 @@ function useTripFormViewModel() {
         id: editingId as string,
       }),
   });
+  // Spec 150 FR 22: the items per date are read only when a save moves the dates (no extra request on open).
+  const [checking, setChecking] = useState(false);
+  const [plan, setPlan] = useState<DateChangePlan>({ kind: "none" });
+  const [shiftTogether, setShiftTogether] = useState(true);
   const save = useMutation({
     cacheKey: [
       isEditing
@@ -281,13 +289,8 @@ function useTripFormViewModel() {
     setGuestText("");
   }
 
-  function onSave() {
-    setTriedSave(true);
-    if (!valid || save.isFetching) {
-      return;
-    }
-
-    save.mutate({
+  function payload(shiftItinerary?: boolean) {
+    return {
       ...coverFields(color, icon),
       currency: currency ?? null,
       destinations: destinations.map((item) => ({
@@ -299,10 +302,57 @@ function useTripFormViewModel() {
       name: normalizeName(name),
       ownerId: effectiveOwnerId,
       ownerType: isFamily ? OwnerType.FAMILY : OwnerType.USER,
+      ...(shiftItinerary ? { shiftItinerary } : {}),
       startDate: startDate as string,
       today,
       travelers: toTravelers(members, guests),
-    });
+    };
+  }
+
+  function onSave() {
+    setTriedSave(true);
+    if (!valid || save.isFetching || checking) {
+      return;
+    }
+
+    const datesMoved =
+      isEditing &&
+      !!trip &&
+      (trip.startDate !== startDate || trip.endDate !== endDate);
+
+    if (!datesMoved || !trip) {
+      save.mutate(payload());
+
+      return;
+    }
+
+    setChecking(true);
+    useCases.getItinerarySummaryUseCase
+      .execute({ id: editingId as string, today })
+      .then((summary) => {
+        const changed = planDateChange(
+          trip,
+          { endDate: endDate as string, startDate: startDate as string },
+          summary.dayCounts,
+        );
+
+        if (changed.kind === "none") {
+          save.mutate(payload());
+        } else {
+          setShiftTogether(true);
+          setPlan(changed);
+        }
+      })
+      // The itinerary could not be read: the dates are saved as they are (nothing moves without the flag).
+      .catch(() => save.mutate(payload()))
+      .finally(() => setChecking(false));
+  }
+
+  function onPlanConfirm() {
+    const together = plan.kind === "shift" && shiftTogether;
+
+    setPlan({ kind: "none" });
+    save.mutate(payload(together));
   }
 
   const failure = save.error;
@@ -340,7 +390,7 @@ function useTripFormViewModel() {
     isEditing,
     isLoading: isEditing && !trip && existing.isFetching,
     isNotFound: isEditing && !trip && !!existing.error,
-    isSaving: save.isFetching,
+    isSaving: save.isFetching || checking,
     languageTag,
     memberChips,
     movingWithLinks:
@@ -378,7 +428,10 @@ function useTripFormViewModel() {
       ),
     onNameChange: setName,
     onOwnerChange,
+    onPlanCancel: () => setPlan({ kind: "none" }),
+    onPlanConfirm,
     onSave,
+    onShiftChoice: (value: string) => setShiftTogether(value === "together"),
     onStartChange,
     onToggleAdding: () => setAdding((current) => !current),
     ownerId: effectiveOwnerId,
@@ -387,7 +440,9 @@ function useTripFormViewModel() {
       isUser: owner.type === OwnerType.USER,
       name: owner.name,
     })),
+    plan,
     selfId,
+    shiftTogether,
     showOwner,
     startDate,
     triedSave,

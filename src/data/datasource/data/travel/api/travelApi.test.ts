@@ -682,3 +682,180 @@ describe("spec 149 routes", () => {
     await expect(travelApi.deletePlaceCategory("c1")).rejects.toBeDefined();
   });
 });
+
+describe("spec 150 routes", () => {
+  const item = { id: "i1", kind: "NOTE", title: "Check-out" };
+
+  it("SHOULD read the itinerary AND its summary with the day of the caller", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      canWrite: true,
+      counts: { days: 2, items: 1, outside: 0, planned: 1, toSchedule: 0 },
+      days: [{ date: "2027-04-12", items: [item], number: 1 }],
+      lookups: { categories: [], places: [] },
+      outside: [],
+      toSchedule: [],
+    });
+
+    const page = await travelApi.getItinerary({
+      id: "t1",
+      today: "2027-04-12",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/itinerary?today=2027-04-12",
+    );
+    expect(page.days[0].items[0].title).toBe("Check-out");
+
+    jest.mocked(api.get).mockResolvedValue({
+      counts: { days: 2, items: 1, outside: 0, planned: 1, toSchedule: 0 },
+      dayCounts: { "2027-04-12": 1 },
+      lookups: { categories: [], places: [] },
+      preview: [],
+      tomorrowFirst: { name: "Train", startTime: "09:00" },
+    });
+
+    const summary = await travelApi.getItinerarySummary({
+      id: "t1",
+      today: "2027-04-12",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/itinerary?summary=true&today=2027-04-12",
+    );
+    expect(summary.dayCounts).toEqual({ "2027-04-12": 1 });
+    expect(summary.tomorrowFirst).toEqual({
+      name: "Train",
+      startTime: "09:00",
+    });
+  });
+
+  it("SHOULD create, update AND delete an item, reorder AND set a day", async () => {
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ day: { date: "2027-04-12", items: ["i1"] }, item });
+    jest.mocked(api.patch).mockResolvedValue({
+      days: [{ date: "2027-04-12", items: ["i1"] }],
+      item,
+    });
+    jest
+      .mocked(api.put)
+      .mockResolvedValue({ date: "2027-04-12", items: ["i1"] });
+
+    const created = await travelApi.createItineraryItem({
+      day: "2027-04-12",
+      kind: "NOTE" as never,
+      title: "Check-out",
+      tripId: "t1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/itinerary/items",
+      {
+        day: "2027-04-12",
+        kind: "NOTE",
+        title: "Check-out",
+      },
+    );
+    expect(created.day.items).toEqual(["i1"]);
+
+    const updated = await travelApi.updateItineraryItem({
+      day: "2027-04-13",
+      id: "i1",
+    });
+
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/itinerary-items/i1", {
+      day: "2027-04-13",
+    });
+    expect(updated.days).toEqual([{ date: "2027-04-12", items: ["i1"] }]);
+
+    await travelApi.deleteItineraryItem("i1");
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/itinerary-items/i1");
+
+    await expect(
+      travelApi.reorderItineraryDay({
+        date: "2027-04-12",
+        itemIds: ["i1"],
+        tripId: "t1",
+      }),
+    ).resolves.toEqual({ date: "2027-04-12", items: ["i1"] });
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/itinerary/days/2027-04-12/order",
+      { itemIds: ["i1"] },
+    );
+
+    jest.mocked(api.put).mockResolvedValue({
+      day: { date: "2027-04-12", id: "d1", title: "Arrival" },
+    });
+    await expect(
+      travelApi.setItineraryDay({
+        date: "2027-04-12",
+        destinationId: null,
+        title: "Arrival",
+        tripId: "t1",
+      }),
+    ).resolves.toEqual({
+      date: "2027-04-12",
+      destinationId: undefined,
+      id: "d1",
+      title: "Arrival",
+    });
+    expect(api.put).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/itinerary/days/2027-04-12",
+      { destinationId: null, title: "Arrival" },
+    );
+
+    jest.mocked(api.put).mockResolvedValue({});
+    await expect(
+      travelApi.setItineraryDay({
+        date: "2027-04-12",
+        destinationId: null,
+        title: null,
+        tripId: "t1",
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("SHOULD turn the itinerary codes into a trip refusal AND wrap the rest", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "ITINERARY_DAY_LIMIT" }),
+      );
+
+    await expect(
+      travelApi.createItineraryItem({
+        day: "2027-04-12",
+        kind: "NOTE" as never,
+        tripId: "t1",
+      }),
+    ).rejects.toBeInstanceOf(TripRefused);
+
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.put).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      travelApi.getItinerary({ id: "t1", today: "2027-04-12" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.getItinerarySummary({ id: "t1", today: "2027-04-12" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.deleteItineraryItem("i1")).rejects.toBeDefined();
+    await expect(
+      travelApi.updateItineraryItem({ id: "i1" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.reorderItineraryDay({ date: "d", itemIds: [], tripId: "t1" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.setItineraryDay({
+        date: "d",
+        destinationId: null,
+        title: null,
+        tripId: "t1",
+      }),
+    ).rejects.toBeDefined();
+  });
+});

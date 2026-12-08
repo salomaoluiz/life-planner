@@ -1,0 +1,102 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-itinerary
+tags:
+  - travel
+  - spec-150
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 150: a trip with no places and no items shows the empty itinerary. "+ Item" opens the form: a free item
+# "Check-out" at 11:00 goes to Day 1 and shows there; "Edit day" gives Day 1 a title; taking the item out of the day
+# brings the empty itinerary back.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Itinerary Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The itinerary section of the trip leads to the screen.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.itinerary.seeAll"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.itinerary.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.itinerary.empty"
+    timeout: 20000
+# A free item at 11:00 on Day 1.
+- tapOn:
+    id: "travel.itinerary.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.itineraryForm.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.itineraryForm.kind-note"
+- tapOn:
+    id: "travel.itineraryForm.title"
+- inputText: "Check-out"
+- tapOn:
+    id: "travel.itineraryForm.start"
+- inputText: "1100"
+- tapOn:
+    id: "travel.itineraryForm.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.itinerary.day.1.item.0"
+    timeout: 20000
+- assertVisible: "Check-out"
+- assertVisible: "11:00"
+# The title of the day.
+- tapOn:
+    id: "travel.itinerary.day.1.edit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.itineraryDay.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.itineraryDay.title"
+- inputText: "Arrival"
+- tapOn:
+    id: "travel.itineraryDay.save"
+- extendedWaitUntil:
+    visible: "Arrival.*"
+    timeout: 20000
+# Taking the item out of the day: the empty itinerary is back.
+- tapOn:
+    id: "travel.itinerary.day.1.item.0.remove"
+- extendedWaitUntil:
+    visible:
+      id: "travel.itinerary.empty"
+    timeout: 20000

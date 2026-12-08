@@ -14,6 +14,11 @@ import {
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
 import {
+  Itinerary,
+  ItineraryItemKind,
+  ItinerarySummary,
+} from "@domain/entities/travel/TripItineraryEntities";
+import {
   PlaceCategoriesResult,
   PlacePriority,
   TripPlace,
@@ -423,6 +428,107 @@ export function expensesVmFixture(
     tripCurrency: undefined,
     ...overrides,
   } as unknown as TripExpensesVM;
+}
+
+// Spec 150: the trip fixture runs from 2027-04-12 to 2027-04-26; Day 1 holds a timed place and a free item, Day 2 a
+// place twice in a row is not used, Day 3 is empty and one item is outside the dates.
+export function itineraryFixture(
+  overrides: Partial<Itinerary> = {},
+): Itinerary {
+  return {
+    canWrite: true,
+    categories: [
+      {
+        archived: false,
+        color: "tone-food",
+        icon: "food",
+        id: "cat-1",
+        name: "Food",
+      },
+    ],
+    counts: { days: 3, items: 3, outside: 1, planned: 2, toSchedule: 1 },
+    days: [
+      {
+        date: "2027-04-12",
+        destinationId: "d-1",
+        items: [
+          {
+            id: "item-1",
+            kind: ItineraryItemKind.PLACE,
+            placeId: "place-1",
+            startTime: "09:30",
+          },
+          {
+            id: "item-2",
+            kind: ItineraryItemKind.NOTE,
+            title: "Check-out",
+          },
+        ],
+        number: 1,
+        title: "Arrival",
+      },
+      {
+        date: "2027-04-13",
+        items: [
+          {
+            id: "item-3",
+            kind: ItineraryItemKind.PLACE,
+            placeId: "place-2",
+          },
+        ],
+        number: 2,
+      },
+      { date: "2027-04-14", items: [], number: 3 },
+    ],
+    outside: [
+      {
+        date: "2027-05-02",
+        items: [
+          { id: "item-4", kind: ItineraryItemKind.NOTE, title: "Late lunch" },
+        ],
+      },
+    ],
+    places: [
+      {
+        categoryId: "cat-1",
+        destinationId: "d-1",
+        id: "place-1",
+        name: "Livraria Lello",
+        priority: PlacePriority.MUST,
+        visitedOn: "2027-04-12",
+      },
+      {
+        destinationId: "d-2",
+        id: "place-2",
+        name: "Torre de Belém",
+        priority: PlacePriority.WANT,
+      },
+      {
+        id: "place-3",
+        name: "Time Out Market",
+        priority: PlacePriority.MAYBE,
+      },
+    ],
+    toSchedule: ["place-3"],
+    ...overrides,
+  };
+}
+
+export function itinerarySummaryFixture(
+  overrides: Partial<ItinerarySummary> = {},
+): ItinerarySummary {
+  const full = itineraryFixture();
+
+  return {
+    canWrite: true,
+    categories: full.categories,
+    counts: full.counts,
+    dayCounts: { "2027-04-12": 2, "2027-04-13": 1, "2027-05-02": 1 },
+    places: full.places,
+    preview: full.days.slice(0, 2),
+    tomorrowFirst: { name: "Torre de Belém", startTime: "09:00" },
+    ...overrides,
+  };
 }
 
 export function modelFixture(

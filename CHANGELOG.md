@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.16.0] - 2026-12-10
+
+### Added
+
+- Day-by-day itinerary of a trip: a screen with every day, the places and free items of each day in order with an optional time, the city and title of the day, a "Route of the day" link to Google Maps and "To schedule" for the places without a day (spec 150).
+- An "Itinerary" section in the trip, "Itinerary today" in the day panel, and "Schedule" plus the "Day N" line on the places screen (spec 150).
+- Changing the dates of a trip asks whether to move the itinerary together (spec 150).
+
 ## [5.15.0] - 2026-12-08
 
 ### Added

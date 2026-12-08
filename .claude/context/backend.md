@@ -156,3 +156,8 @@ Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/da
 ## Trip places (spec 149)
 
 `GET|POST /v1/travel/trips/:id/places[?summary=true&today=]`, `PATCH|DELETE /v1/travel/places/:placeId`, `PUT|DELETE /v1/travel/places/:placeId/visit`, `GET /v1/travel/visited-places`, `GET|POST /v1/travel/place-categories`, `PATCH|DELETE /v1/travel/place-categories/:categoryId` (backend 9.11.0). `destinations[].id` is new on the trip. Codes `TRIP_PLACES_LIMIT`, `PLACE_DESTINATION_INVALID`, `PLACE_COST_CURRENCY_INVALID`, `MAPS_URL_INVALID`, `PLACE_CATEGORY_NOT_ALLOWED`, `PLACE_CATEGORY_ARCHIVED`, `PLACE_CATEGORIES_LIMIT` (422), `PLACE_CATEGORY_NAME_IN_USE`, `PLACE_CATEGORY_IN_USE` (409). The app sends `language` in the place body so a suggested category is named in the language it shows.
+
+## Trip itinerary (spec 150)
+
+`GET /v1/travel/trips/:id/itinerary[?summary=true&today=]`, `POST /v1/travel/trips/:id/itinerary/items`, `PATCH|DELETE /v1/travel/itinerary-items/:itemId`, `PUT /v1/travel/trips/:id/itinerary/days/:date[/order]` (backend 9.12.0); `PATCH /v1/travel/trips/:id` takes `shiftItinerary`, and the places list items carry `scheduledOn`. `PUT .../days/:date` answers `{}` when both the city and the title were cleared. Codes `ITINERARY_PLACE_INVALID`, `ITINERARY_DESTINATION_INVALID`, `ITINERARY_DAY_OUT_OF_RANGE`, `ITINERARY_DAY_LIMIT`, `ITINERARY_TRIP_LIMIT`, `ITINERARY_TIME_INVALID`, `ITINERARY_SHIFT_INVALID` (422), `ITINERARY_ORDER_STALE` (409).
+

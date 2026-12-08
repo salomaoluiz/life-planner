@@ -4,7 +4,10 @@ import { Linking } from "react-native";
 import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
-import { PlacePriority } from "@domain/entities/travel/TripPlaceEntities";
+import {
+  PlacePriority,
+  TripPlace,
+} from "@domain/entities/travel/TripPlaceEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
@@ -171,5 +174,58 @@ describe("usePlacesViewModel (spec 149)", () => {
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.hasPlaces).toBe(false);
+  });
+
+  function byId(groups: { places: TripPlace[] }[], id: string): TripPlace {
+    return groups
+      .flatMap((group) => group.places)
+      .find((place) => place.id === id) as TripPlace;
+  }
+
+  it("SHOULD describe where a place is scheduled AND open the day picker (spec 150 FR 15)", () => {
+    const base = placesPageFixture();
+
+    places.withData(
+      placesPageFixture({
+        items: [
+          { ...base.items[0], scheduledOn: ["2027-04-14"] },
+          { ...base.items[1], scheduledOn: ["2027-04-13", "2027-04-16"] },
+          base.items[2],
+        ],
+      }),
+    );
+
+    const { result } = setup();
+
+    expect(
+      result.current.scheduleLine(
+        byId(result.current.groups, base.items[0].id),
+      ),
+    ).toEqual({
+      key: "dayLine",
+      params: { date: expect.stringContaining("Apr 14"), number: 3 },
+    });
+    expect(
+      result.current.scheduleLine(
+        byId(result.current.groups, base.items[1].id),
+      ),
+    ).toEqual({
+      key: "dayLineMany",
+      params: { list: "2, 5" },
+    });
+    expect(
+      result.current.scheduleLine(
+        byId(result.current.groups, base.items[2].id),
+      ),
+    ).toBeUndefined();
+
+    act(() => result.current.onSchedule(base.items[0]));
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "travel_day_picker",
+      {
+        placeId: base.items[0].id,
+        tripId: "trip-1",
+      },
+    );
   });
 });
