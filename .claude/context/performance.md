@@ -5,6 +5,7 @@ Rule: `.claude/CLAUDE.md` rule 18. Specs: 067 (request budgets and screen covera
 ## Commands
 
 - `yarn perf --changed`: modules touched by the diff (against `origin/main`, plus uncommitted and untracked files). Shared paths (`src/infrastructure/`, `src/application/providers/`, `src/presentation/components/`, `app/_layout.tsx`, `package.json`, `yarn.lock`) select every module.
+- `yarn perf` takes the machine-wide heavy-step lock (`scripts/hooks/run-heavy.mjs`, fix-12): it waits while another heavy command runs in either repo.
 - `yarn perf --all`, `yarn perf --module <name>[,<name>]`, `--dry-run` (shows the selection only; `PERF SKIPPED: no module selected` when nothing matches).
 - `yarn perf --module <m> --update-baseline`: writes the measured numbers into the budgets (the ratchet, see below).
 - Exit codes: `0` passed, `1` a budget failed, `2` could not run (bad arguments or jest produced no report). On `2`, report its one-line reason and never claim the change was checked.

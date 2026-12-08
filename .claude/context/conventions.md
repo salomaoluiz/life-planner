@@ -34,7 +34,8 @@ Module folder names: `financial/accounts`, `stock`, `family`, `familyMember`, `u
 - **Don't run lint/tests/prettier while implementing.** Commit at the end; Husky:
   - `pre-commit`: `yarn lint-staged` (lint + prettier), `yarn type-check`, `yarn test` on staged files.
   - `pre-push`: `yarn lint`, `yarn test --coverage` (90% threshold).
-    Fix what the hooks report, then re-commit.
+- Heavy steps (lint, type-check, tests, perf, E2E) never run side by side: the hooks and `yarn perf` / `yarn perf:check` / `yarn e2e` go through `scripts/hooks/run-heavy.mjs`, which takes one machine-wide lock (`$TMPDIR/life-planner-heavy.lock`, shared by both repos; waiting prints `Waiting for … (pid N)`, a dead holder is taken over, nested calls run directly). Jest uses `JEST_MAX_WORKERS` workers (default 2) and `workerIdleMemoryLimit: 1GB`; raise it for one run with `JEST_MAX_WORKERS=4 yarn test`. There is no switch to skip the lock in the hooks (fix-12).
+  Fix what the hooks report, then re-commit.
 - Versioning (rule 17): `yarn version:check` (`scripts/check-version.mjs`) runs on `pre-push` and in the `version-check` CI workflow; the `release` workflow tags `vX.Y.Z` and creates the GitHub release from the `CHANGELOG.md` section when `main` gets a new version. `app.config.ts` reads the version from `package.json` and derives the Android `versionCode`.
 - **Secrets/personal data check before every commit** (golden rule 10 in `.claude/CLAUDE.md`): stage files by name, review `git diff --cached` for keys, tokens, DSNs, URLs with credentials, and real personal or financial data. Gitignored and never staged: `.env`, `.env*.local`, `*.jks *.p8 *.p12 *.key *.pem *.mobileprovision`.
 - Conventional commits (`feat:`, `fix:`, `style:`, `test:`, `docs:`, scope optional based on the module that was worked e.g. `feat(financial): ...`).
