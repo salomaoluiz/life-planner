@@ -123,6 +123,7 @@ onFlowComplete:
 - assertVisible: "R$70.00"
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
@@ -134,22 +135,32 @@ onFlowComplete:
     id: "travel.budget.form.inDaily.0"
 - tapOn:
     id: "travel.budget.form.save"
+# Spec 151: the Bookings section makes the page longer, so the panel is scrolled back into view.
+- swipe:
+    start: 50%, 25%
+    end: 50%, 85%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 85%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 85%
 - extendedWaitUntil:
     visible:
       id: "travel.day.fallback"
     timeout: 20000
 # Tapping yesterday's bar filters the expenses by that day; the chip clears it.
-- scrollUntilVisible:
-    element:
-      id: "travel.day.pace.${output.YESTERDAY}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.day.pace.${output.YESTERDAY}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.expenses.dateChip"
     timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.expenses.dateChip-remove"
 - assertNotVisible:
