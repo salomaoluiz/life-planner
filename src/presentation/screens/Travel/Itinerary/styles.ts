@@ -8,9 +8,14 @@ function useStyles() {
 
   return {
     styles: StyleSheet.create({
-      aside: { flexBasis: 340, flexGrow: 0, flexShrink: 0, gap: spacing.sm },
-      body: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
-      column: { flex: 1, gap: spacing.md, minWidth: 0 },
+      aside: { flexBasis: 300, flexGrow: 1, flexShrink: 1, gap: spacing.sm },
+      body: {
+        alignItems: "flex-start",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: spacing.md,
+      },
+      column: { flexBasis: 440, flexGrow: 2, flexShrink: 1, gap: spacing.md },
       day: { gap: spacing.sm },
       dayBadge: { alignItems: "center", minWidth: 46 },
       dayHead: {
@@ -26,8 +31,13 @@ function useStyles() {
         flexDirection: "row",
         gap: spacing.xs,
       },
-      itemBody: { flex: 1, gap: 2, minWidth: 0 },
-      itemRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+      itemBody: { flex: 1, gap: 2, minWidth: 140 },
+      itemRow: {
+        alignItems: "center",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: spacing.sm,
+      },
       itemTime: { minWidth: 58 },
       screen: { gap: spacing.md },
       strip: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },

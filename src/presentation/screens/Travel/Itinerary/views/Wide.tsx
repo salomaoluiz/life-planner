@@ -9,7 +9,6 @@ import {
   Chip,
   EmptyState,
   ErrorState,
-  Fab,
   IconButton,
   IconTile,
   Screen,
@@ -429,21 +428,19 @@ function Wide({ vm }: AdaptiveViewProps<ItineraryVM>) {
         <View style={styles.screen}>
           <SectionHeader
             actions={
-              compact ? undefined : (
-                <>
-                  <Button.Secondary
-                    label={t("travel.itinerary.places")}
-                    onPress={vm.onPlaces}
+              <>
+                <Button.Secondary
+                  label={t("travel.itinerary.places")}
+                  onPress={vm.onPlaces}
+                />
+                {vm.canWrite ? (
+                  <Button.Primary
+                    label={`+ ${t("travel.itinerary.add")}`}
+                    onPress={() => vm.onAddItem()}
+                    testID={ids.add}
                   />
-                  {vm.canWrite ? (
-                    <Button.Primary
-                      label={`+ ${t("travel.itinerary.add")}`}
-                      onPress={() => vm.onAddItem()}
-                      testID={ids.add}
-                    />
-                  ) : null}
-                </>
-              )
+                ) : null}
+              </>
             }
             section="trips"
             subtitle={t("travel.itinerary.planned", {
@@ -473,13 +470,6 @@ function Wide({ vm }: AdaptiveViewProps<ItineraryVM>) {
           )}
         </View>
       </Screen>
-      {vm.canWrite && compact && !vm.isEmpty ? (
-        <Fab
-          label={t("travel.itinerary.addShort")}
-          onPress={() => vm.onAddItem()}
-          testID={ids.add}
-        />
-      ) : null}
     </>
   );
 }

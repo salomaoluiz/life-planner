@@ -138,6 +138,8 @@ describe("Itinerary screen (spec 150)", () => {
   it("SHOULD show a day at a time with a strip on the phone", () => {
     setup("compact");
 
+    // No floating button: the header "+ Item" is there on the phone too.
+    expect(screen.getByTestId(ids.add)).toBeTruthy();
     expect(screen.getByTestId(ids.day(1))).toBeTruthy();
     fireEvent.press(screen.getByTestId(ids.dayTab(2)));
     expect(screen.getByText("Torre de Belém")).toBeTruthy();
