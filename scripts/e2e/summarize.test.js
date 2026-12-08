@@ -178,6 +178,46 @@ describe("buildSummary", () => {
   });
 });
 
+describe("users left behind (fix-11)", () => {
+  const log = "e2e-report/artifacts/w0/run/stock_edit-item/logs/maestro.log";
+  function readFlowFile(text) {
+    return (path) => (path === log ? text : null);
+  }
+
+  it("SHOULD print the flows whose teardown could not delete the user AND keep the result", () => {
+    const result = setup({
+      artifactFiles: [log],
+      cases: [{ name: "stock/edit-item" }, { name: "stock/other" }],
+      readFlowFile: readFlowFile("x\nE2E cleanup: DELETE /user/me -> 500\n"),
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.text).toContain("E2E PASSED");
+    expect(result.text).toContain("E2E users left behind: 1 (stock/edit-item)");
+  });
+
+  it("SHOULD print it after the failures too WITHOUT changing the exit code", () => {
+    const result = setup({
+      artifactFiles: [log],
+      cases: [{ failure: "boom", name: "stock/edit-item" }],
+      readFlowFile: readFlowFile("E2E cleanup: DELETE /user/me -> 500"),
+    });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.text).toContain("E2E users left behind: 1");
+  });
+
+  it("SHOULD print nothing WHEN no log carries the line", () => {
+    const result = setup({
+      artifactFiles: [log],
+      cases: [{ name: "stock/edit-item" }],
+      readFlowFile: readFlowFile("all good"),
+    });
+
+    expect(result.text).not.toContain("left behind");
+  });
+});
+
 describe("with the real Maestro output captured on the Mac", () => {
   function read(name) {
     return readFileSync(join(__dirname, "fixtures", name), "utf8");
