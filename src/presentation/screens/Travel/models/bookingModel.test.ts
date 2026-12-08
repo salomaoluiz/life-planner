@@ -13,6 +13,7 @@ import {
   isOutsideTrip,
   itineraryEvents,
   kindFields,
+  normalizeTime,
   paymentLine,
   returnLeg,
   suggestTitle,
@@ -179,5 +180,69 @@ describe("bookingModel", () => {
     expect(eventLabelOf(BookingKind.ACTIVITY, BookingEvent.START)).toBe(
       "START",
     );
+  });
+
+  it("SHOULD cover the remaining kinds AND the cancelled paid line", () => {
+    expect(
+      bookingEvents(
+        bookingFixture({
+          end: { date: "2027-04-17" },
+          kind: BookingKind.CAR_RENTAL,
+        }),
+      ).map((event) => event.label),
+    ).toEqual(["PICK_UP", "RETURN"]);
+    expect(
+      bookingEvents(
+        bookingFixture({
+          end: { date: "2027-04-17" },
+          kind: BookingKind.OTHER,
+        }),
+      ).map((event) => event.label),
+    ).toEqual(["START", "END"]);
+    expect(
+      bookingEvents(
+        bookingFixture({ end: undefined, kind: BookingKind.TRANSPORT }),
+      ),
+    ).toHaveLength(1);
+    expect(eventLabelOf(BookingKind.CAR_RENTAL, BookingEvent.START)).toBe(
+      "PICK_UP",
+    );
+    expect(eventLabelOf(BookingKind.CAR_RENTAL, BookingEvent.END)).toBe(
+      "RETURN",
+    );
+    expect(eventLabelOf(BookingKind.OTHER, BookingEvent.END)).toBe("END");
+    expect(eventLabelOf(BookingKind.TRANSPORT, BookingEvent.END)).toBe(
+      "ARRIVAL",
+    );
+    expect(
+      paymentLine(
+        bookingFixture({
+          payments: { approx: false, count: 1, paid: 10, scheduled: 0 },
+          status: BookingStatus.CANCELLED,
+        }),
+      ),
+    ).toEqual({ amount: 10, kind: "paid" });
+    expect(
+      paymentLine(
+        bookingFixture({
+          payments: { approx: false, count: 1, paid: 10, scheduled: 0 },
+          total: undefined,
+        }),
+      ),
+    ).toEqual({ amount: 10, kind: "paid" });
+    expect(
+      areDatesValid(
+        BookingKind.FLIGHT,
+        { date: "2027-04-13" },
+        { date: "2027-04-13" },
+      ),
+    ).toBe(true);
+    expect(
+      suggestTitle({ from: "A", kind: BookingKind.TRANSPORT, to: "B" }),
+    ).toBe("A → B");
+    expect(suggestTitle({ kind: BookingKind.OTHER })).toBe("");
+    expect(normalizeTime("9")).toBe("9");
+    expect(normalizeTime("09:")).toBe("09:");
+    expect(normalizeTime("0930")).toBe("09:30");
   });
 });

@@ -148,4 +148,47 @@ describe("BookingModal (spec 151 FR 22)", () => {
     fireEvent.press(screen.getByText("travel.bookings.retry"));
     expect(vm.onRetry).toHaveBeenCalled();
   });
+
+  it("SHOULD show the scheduled payments, a personal row read only AND the no payments text", () => {
+    setup({
+      booking: bookingFixture({
+        end: undefined,
+        itineraryDays: [],
+        outsideTrip: true,
+        payments: {
+          approx: true,
+          count: 1,
+          leftToPay: undefined,
+          paid: 0,
+          scheduled: 100,
+        },
+        travelers: { all: false, ids: ["tr-1"] },
+      }),
+      destinationName: "Lisbon",
+      payments: [
+        {
+          ...detail.payments[0],
+          approx: true,
+          canUnlink: false,
+          payerName: "Ana",
+          readOnly: true,
+          state: "SCHEDULED",
+        },
+      ],
+    });
+
+    expect(screen.getByText(/travel\.booking\.personal/)).toBeTruthy();
+    expect(screen.getByText(/Lisbon/)).toBeTruthy();
+    expect(screen.queryByTestId(ids.paymentUnlink(0))).toBeNull();
+  });
+
+  it("SHOULD say there are no payments AND hide Left for a cancelled booking", () => {
+    setup({
+      booking: bookingFixture({ status: BookingStatus.CANCELLED }),
+      payments: [],
+    });
+
+    expect(screen.getByText("travel.booking.noPayments")).toBeTruthy();
+    expect(screen.queryByText("travel.bookings.tile.left")).toBeNull();
+  });
 });

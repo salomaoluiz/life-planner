@@ -181,4 +181,43 @@ describe("BookingFormModal (spec 151 section 8)", () => {
     setup({ isLoading: true });
     expect(screen.queryByTestId(ids.title)).toBeNull();
   });
+
+  it("SHOULD word the car rental AND insurance fields AND show the field errors", () => {
+    setup({
+      datesError: true,
+      fields: kindFields(BookingKind.CAR_RENTAL),
+      kind: BookingKind.CAR_RENTAL,
+      urlError: true,
+    });
+    expect(screen.getByText("travel.bookingForm.pickUpPlace")).toBeTruthy();
+    expect(screen.getByText("travel.bookingForm.returnPlace")).toBeTruthy();
+    expect(screen.getByText("travel.bookingForm.datesInvalid")).toBeTruthy();
+    expect(
+      screen.getByText("travel.booking.errors.BOOKING_URL_INVALID"),
+    ).toBeTruthy();
+  });
+
+  it("SHOULD word the insurance and hide the times", () => {
+    setup({
+      fields: kindFields(BookingKind.INSURANCE),
+      kind: BookingKind.INSURANCE,
+      titleMissing: true,
+    });
+    expect(screen.getByText("travel.bookingForm.policy")).toBeTruthy();
+    expect(screen.getByText("travel.bookingForm.emergencyPhone")).toBeTruthy();
+    expect(screen.queryByTestId(ids.startTime)).toBeNull();
+    expect(screen.getByText("travel.bookingForm.required")).toBeTruthy();
+  });
+
+  it("SHOULD hide the currency choice without a trip currency AND pick travelers", () => {
+    const vm = setup({
+      allTravelers: false,
+      currencyOptions: [],
+      travelerIds: ["tr-1"],
+    });
+
+    expect(screen.queryByTestId(ids.currency)).toBeNull();
+    fireEvent.press(screen.getByText("Ana"));
+    expect(vm.onToggleTraveler).toHaveBeenCalledWith("tr-1");
+  });
 });
