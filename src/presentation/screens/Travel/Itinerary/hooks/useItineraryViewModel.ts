@@ -12,6 +12,7 @@ import {
   ItineraryItemKind,
   ItineraryPlace,
 } from "@domain/entities/travel/TripItineraryEntities";
+import { copyText } from "@infrastructure/clipboard";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -44,6 +45,7 @@ function useItineraryViewModel() {
   const [target, setTarget] = useState<string>();
   const [tab, setTab] = useState<string>();
   const [menu, setMenu] = useState<string>();
+  const [copied, setCopied] = useState(false);
   const [routeCut, setRouteCut] = useState(false);
 
   const tripQuery = useQuery<Trip>({
@@ -135,6 +137,7 @@ function useItineraryViewModel() {
       heading: dayHeading(day.date, languageTag, today),
       isToday: day.date === today,
       items: day.items.map((item) => ({
+        booking: page?.bookings.find((entry) => entry.id === item.bookingId),
         category: page?.categories.find(
           (entry) => entry.id === placeOf(item)?.categoryId,
         ),
@@ -169,6 +172,7 @@ function useItineraryViewModel() {
   return {
     canWrite: !!page?.canWrite && !trip?.readOnly,
     categories: page?.categories ?? [],
+    copied,
     counts: page?.counts ?? {
       days: 0,
       items: 0,
@@ -202,6 +206,11 @@ function useItineraryViewModel() {
         params: { id },
         pathname: "/travel/trip/[id]",
       } as never),
+    onCopied: () => setCopied(false),
+    onCopy: async (code: string) => {
+      await copyText(code);
+      setCopied(true);
+    },
     onEdit: (item: ItineraryItem) => {
       setMenu(undefined);
       openModal("travel_itinerary_item", { itemId: item.id, tripId: id });
@@ -220,6 +229,10 @@ function useItineraryViewModel() {
     onMoveDown: (day: ItineraryDay, item: ItineraryItem) =>
       onMove(day, item, 1),
     onMoveUp: (day: ItineraryDay, item: ItineraryItem) => onMove(day, item, -1),
+    onOpenBooking: (bookingId: string) => {
+      setMenu(undefined);
+      openModal("travel_booking", { bookingId, tripId: id });
+    },
     onPlaces: () =>
       router.push({
         params: { id },

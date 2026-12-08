@@ -1,6 +1,12 @@
+import {
+  BookingEvent,
+  ItineraryBooking,
+  NextBooking,
+} from "./TripBookingEntities";
 import { PlaceCategoryLookup, PlacePriority } from "./TripPlaceEntities";
 
 export enum ItineraryItemKind {
+  BOOKING = "BOOKING",
   NOTE = "NOTE",
   PLACE = "PLACE",
 }
@@ -12,6 +18,8 @@ export interface DayOrder {
 }
 
 export interface Itinerary {
+  // Spec 151: the bookings the booking items point at.
+  bookings: ItineraryBooking[];
   canWrite: boolean;
   categories: PlaceCategoryLookup[];
   counts: ItineraryCounts;
@@ -41,7 +49,10 @@ export interface ItineraryDay {
 }
 
 export interface ItineraryItem {
+  // Spec 151: set on booking items (edited in their booking).
+  bookingId?: string;
   endTime?: string;
+  event?: BookingEvent;
   id: string;
   kind: ItineraryItemKind;
   notes?: string;
@@ -65,11 +76,13 @@ export interface ItineraryPlace {
 
 // `?summary=true`: the trip detail section and the day panel block.
 export interface ItinerarySummary {
+  bookings: ItineraryBooking[];
   canWrite: boolean;
   categories: PlaceCategoryLookup[];
   counts: ItineraryCounts;
   // Items per date, inside and outside the trip dates (the trip form asks before moving the dates).
   dayCounts: Record<string, number>;
+  nextBooking?: NextBooking;
   places: ItineraryPlace[];
   preview: ItineraryDay[];
   tomorrowFirst?: { name: string; startTime?: string };

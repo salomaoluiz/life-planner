@@ -189,6 +189,15 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     async () => import("@screens/Stock/modals"),
     "StartPurchaseModal",
   ),
+  travel_booking: lazyModal(
+    async () => import("@screens/Travel/Modals/BookingModal"),
+  ),
+  travel_booking_form: lazyModal(
+    async () => import("@screens/Travel/Modals/BookingFormModal"),
+  ),
+  travel_booking_link: lazyModal(
+    async () => import("@screens/Travel/Modals/BookingLinkModal"),
+  ),
   travel_bring_existing: lazyModal(
     async () => import("@screens/Travel/Modals/BringExistingModal"),
   ),

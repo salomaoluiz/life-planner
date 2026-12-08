@@ -1,10 +1,12 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { Linking } from "react-native";
 
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { ItinerarySummary } from "@domain/entities/travel/TripItineraryEntities";
+import { copyText } from "@infrastructure/clipboard";
 import { useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -35,8 +37,10 @@ function useItinerarySummaryViewModel(trip: Trip, canWrite: boolean) {
     fetch: async () =>
       useCases.getItinerarySummaryUseCase.execute({ id: trip.id, today }),
   });
+  const [copied, setCopied] = useState(false);
   const page = query.data;
   const places = page?.places ?? [];
+  const bookings = page?.bookings ?? [];
 
   function stopsOf(items: { placeId?: string }[]) {
     return items.flatMap((item) => {
@@ -68,10 +72,12 @@ function useItinerarySummaryViewModel(trip: Trip, canWrite: boolean) {
     heading: dayHeading(day.date, languageTag, today),
     isToday: day.date === today,
     items: day.items.map((item) => ({
+      booking: bookings.find((entry) => entry.id === item.bookingId),
       item,
       name:
         places.find((place) => place.id === item.placeId)?.name ??
         item.title ??
+        bookings.find((entry) => entry.id === item.bookingId)?.title ??
         "",
       place: places.find((place) => place.id === item.placeId),
       time: timeLabel(item),
@@ -82,6 +88,7 @@ function useItinerarySummaryViewModel(trip: Trip, canWrite: boolean) {
 
   return {
     canWrite: canWrite && !!page?.canWrite,
+    copied,
     counts: page?.counts ?? {
       days: 0,
       items: 0,
@@ -94,7 +101,20 @@ function useItinerarySummaryViewModel(trip: Trip, canWrite: boolean) {
       query.error && !page ? ("travel.itinerary.error" as const) : undefined,
     isLoading: query.isFetching && !page,
     languageTag,
+    nextBooking: page?.nextBooking
+      ? {
+          booking: bookings.find(
+            (entry) => entry.id === page.nextBooking?.bookingId,
+          ),
+          ...page.nextBooking,
+        }
+      : undefined,
     onAdd: () => openModal("travel_itinerary_item", { tripId: trip.id }),
+    onCopied: () => setCopied(false),
+    onCopy: async (code: string) => {
+      await copyText(code);
+      setCopied(true);
+    },
     onMaps: (placeId?: string) => {
       const row = todayRow?.items.find(
         (entry) => entry.item.placeId === placeId,
@@ -107,6 +127,8 @@ function useItinerarySummaryViewModel(trip: Trip, canWrite: boolean) {
         );
       }
     },
+    onOpenBooking: (bookingId: string) =>
+      openModal("travel_booking", { bookingId, tripId: trip.id }),
     onPlan: () =>
       router.push({
         params: { id: trip.id },

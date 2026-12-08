@@ -1,4 +1,12 @@
 import {
+  BookingCandidatesPage,
+  BookingDetail,
+  BookingKind,
+  BookingStatus,
+  TripBooking,
+  TripBookingsPage,
+} from "@domain/entities/travel/TripBookingEntities";
+import {
   BudgetSuggestions,
   TripBudgetResult,
 } from "@domain/entities/travel/TripBudgetEntities";
@@ -46,6 +54,28 @@ import {
 } from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
+// Spec 143 section 7. Reads go straight to the API (React Query caches them).
+export interface BookingBody {
+  address?: null | string;
+  confirmationCode?: null | string;
+  destinationId?: null | string;
+  end?: null | { date: string; time?: null | string };
+  flightNumber?: null | string;
+  from?: null | string;
+  kind?: BookingKind;
+  notes?: null | string;
+  payAtProperty?: boolean;
+  phone?: null | string;
+  start?: { date: string; time?: null | string };
+  status?: BookingStatus;
+  supplier?: null | string;
+  title?: string;
+  to?: null | string;
+  total?: null | { amount: number; currency: string };
+  travelers?: { all: false; ids: string[] } | { all: true };
+  url?: null | string;
+}
+
 export interface ConfirmTransactionAmountParams {
   id: string;
   // Cents (BRL) of the real amount, as on the invoice.
@@ -74,6 +104,13 @@ export interface CreatePlaceCategoryParams {
   swatch: string;
 }
 
+export interface CreateTripBookingParams extends BookingBody {
+  kind: BookingKind;
+  start: { date: string; time?: null | string };
+  title: string;
+  tripId: string;
+}
+
 export interface CreateTripParams extends TripFields {
   ownerId: string;
   ownerType: OwnerType;
@@ -83,6 +120,12 @@ export interface CreateTripParams extends TripFields {
 export interface CreateTripPlaceParams extends PlaceFields {
   name: string;
   tripId: string;
+}
+
+export interface GetBookingCandidatesParams {
+  id: string;
+  q?: string;
+  source?: "ALL" | "FAMILY" | "PERSONAL";
 }
 
 export interface GetBudgetMovePreviewParams {
@@ -113,6 +156,14 @@ export interface GetItineraryParams {
 export interface GetPlaceCategoriesParams {
   ownerId: string;
   ownerType: OwnerType;
+}
+
+export interface GetTripBookingsParams {
+  id: string;
+  kind?: BookingKind;
+  status?: BookingStatus;
+  summary?: boolean;
+  today: string;
 }
 
 export interface GetTripBudgetParams {
@@ -190,6 +241,11 @@ export interface GetVisitedPlacesParams {
   recommended?: boolean;
 }
 
+export interface LinkBookingRowsParams {
+  id: string;
+  items: { groupId: string; groupType: TripGroupType }[];
+}
+
 export interface LinkTripRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
@@ -217,7 +273,6 @@ export interface ReorderItineraryDayParams {
   itemIds: string[];
   tripId: string;
 }
-
 export interface SaveTripBudgetParams {
   id: string;
   lines: { amount: number; categoryId: string; inDaily: boolean }[];
@@ -226,27 +281,22 @@ export interface SaveTripBudgetParams {
   otherInDaily: boolean;
   today: string;
 }
-
 export interface SetItineraryDayParams {
   date: string;
   destinationId: null | string;
   title: null | string;
   tripId: string;
 }
-
 export interface SetPlaceVisitParams {
   id: string;
   rating?: null | number;
   recommend?: boolean | null;
   visitedOn: string;
 }
-
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
 }
-
-// Spec 143 section 7. Reads go straight to the API (React Query caches them).
 export type TravelRepository = {
   // Spec 149: places, visits and place categories.
   clearPlaceVisit(id: string): Promise<TripPlace>;
@@ -262,13 +312,19 @@ export type TravelRepository = {
     params: CreatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
   createTrip(params: CreateTripParams): Promise<Trip>;
+  // Spec 151: bookings of a trip.
+  createTripBooking(params: CreateTripBookingParams): Promise<TripBooking>;
   createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
   deleteItineraryItem(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
+  deleteTripBooking(id: string): Promise<void>;
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
   deleteTripBudget(id: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  getBookingCandidates(
+    params: GetBookingCandidatesParams,
+  ): Promise<BookingCandidatesPage>;
   // Spec 145 FR 12: the rate of the day (`404 FX_RATE_UNAVAILABLE` throws `FxRateUnavailable`).
   // Spec 146 FR 6: how many budget lines a move to the family would remove.
   getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
@@ -287,6 +343,8 @@ export type TravelRepository = {
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
   getTravelMode(): Promise<TravelMode>;
   getTrip(params: GetTripParams): Promise<Trip>;
+  getTripBooking(id: string): Promise<BookingDetail>;
+  getTripBookings(params: GetTripBookingsParams): Promise<TripBookingsPage>;
   // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
   getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
   getTripCompare(params: GetTripCompareParams): Promise<TripCompare>;
@@ -300,6 +358,9 @@ export type TravelRepository = {
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
   getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
+  linkBookingRows(
+    params: LinkBookingRowsParams,
+  ): Promise<{ addedToTrip: number; linked: number }>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;
   reorderItineraryDay(params: ReorderItineraryDayParams): Promise<DayOrder>;
@@ -311,6 +372,7 @@ export type TravelRepository = {
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
+  unlinkBookingRow(params: UnlinkBookingRowParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
   updateItineraryItem(
     params: UpdateItineraryItemParams,
@@ -319,9 +381,9 @@ export type TravelRepository = {
     params: UpdatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
   updateTrip(params: UpdateTripParams): Promise<Trip>;
+  updateTripBooking(params: UpdateTripBookingParams): Promise<TripBooking>;
   updateTripPlace(params: UpdateTripPlaceParams): Promise<PlaceWriteResult>;
 };
-
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -333,6 +395,12 @@ export interface TripFields {
   startDate: string;
   status?: TripStatus;
   travelers: TripTravelerInput[];
+}
+
+export interface UnlinkBookingRowParams {
+  groupId: string;
+  groupType: TripGroupType;
+  id: string;
 }
 
 export interface UnlinkTripRowParams {
@@ -359,6 +427,10 @@ export interface UpdatePlaceCategoryParams {
   id: string;
   name?: string;
   swatch?: string;
+}
+
+export interface UpdateTripBookingParams extends BookingBody {
+  id: string;
 }
 
 // Any subset of the fields; `ownerType`/`ownerId` only move a personal trip to a family.

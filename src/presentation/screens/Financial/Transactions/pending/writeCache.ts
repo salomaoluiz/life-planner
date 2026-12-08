@@ -39,6 +39,7 @@ async function invalidateAfterWrite(
     financeKeys.upcoming.all(),
     // Spec 144: the rows of a trip are finance rows.
     travelKeys.allExpenses(),
+    travelKeys.allBookings(),
     // Spec 146: the spent amounts of a trip budget come from the same rows.
     travelKeys.allBudgets(),
     // Spec 147: today's allowance and the banner read the same rows.

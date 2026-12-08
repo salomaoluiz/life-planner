@@ -1,4 +1,11 @@
 import OwnerDTO from "@application/dto/user/OwnerDTO";
+import {
+  BookingDetail,
+  BookingKind,
+  BookingStatus,
+  TripBooking,
+  TripBookingsPage,
+} from "@domain/entities/travel/TripBookingEntities";
 import { TripBudgetResult } from "@domain/entities/travel/TripBudgetEntities";
 import { TripDayAvailable } from "@domain/entities/travel/TripDayEntities";
 import {
@@ -40,6 +47,99 @@ export const owners = [
   new OwnerDTO({ id: "u-1", name: "Ana", type: OwnerType.USER }),
   new OwnerDTO({ id: "f-1", name: "Family Neto", type: OwnerType.FAMILY }),
 ];
+
+export function bookingDetailFixture(
+  overrides: Partial<BookingDetail> = {},
+): BookingDetail {
+  return {
+    canWrite: true,
+    item: bookingFixture(),
+    payments: [
+      {
+        approx: false,
+        canUnlink: true,
+        currency: "BRL",
+        date: "2027-04-02",
+        description: "Hotel deposit",
+        groupId: "tx-1",
+        groupType: TripGroupType.SINGLE,
+        readOnly: false,
+        state: "PAID",
+        value: 228000,
+        valueInBooking: 228000,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+// Spec 151: a lodging booking on the trip fixture (2027-04-12 to 2027-04-26), Paid R$ 2.280 of R$ 3.420.
+export function bookingFixture(
+  overrides: Partial<TripBooking> = {},
+): TripBooking {
+  return {
+    confirmationCode: "HB-55120",
+    end: { date: "2027-04-16", time: "11:00" },
+    id: "book-1",
+    itineraryDays: [2, 5],
+    kind: BookingKind.LODGING,
+    outsideTrip: false,
+    payAtProperty: false,
+    payments: {
+      approx: false,
+      count: 1,
+      leftToPay: 114000,
+      paid: 228000,
+      scheduled: 0,
+    },
+    start: { date: "2027-04-13", time: "15:00" },
+    status: BookingStatus.CONFIRMED,
+    supplier: "Hotel Alfama",
+    title: "Hotel Alfama Lisboa",
+    total: { amount: 342000, currency: "BRL" },
+    travelers: { all: true },
+    ...overrides,
+  };
+}
+
+export function bookingsPageFixture(
+  overrides: Partial<TripBookingsPage> = {},
+): TripBookingsPage {
+  const items = [
+    bookingFixture(),
+    bookingFixture({
+      confirmationCode: "TP 88",
+      end: undefined,
+      flightNumber: "TP 88",
+      from: "GRU",
+      id: "book-2",
+      itineraryDays: [1],
+      kind: BookingKind.FLIGHT,
+      payments: { approx: false, count: 0, paid: 0, scheduled: 0 },
+      start: { date: "2027-04-12", time: "08:10" },
+      status: BookingStatus.TO_BOOK,
+      title: "GRU → LIS · TP 88",
+      to: "LIS",
+      total: undefined,
+    }),
+  ];
+
+  return {
+    canWrite: true,
+    items,
+    preview: items,
+    totals: {
+      approx: false,
+      count: 2,
+      leftToPayBrl: 114000,
+      paidBrl: 228000,
+      payAtProperty: 0,
+      toBook: 1,
+      totalBrl: 342000,
+    },
+    ...overrides,
+  };
+}
 
 // Spec 146: a budget of a trip with two lines and Others.
 export function budgetResultFixture(
@@ -342,6 +442,7 @@ export function expensesPageFixture(
       estimatedBrl: 0,
       estimatedCount: 0,
     },
+    bookings: [],
     categories: [
       {
         color: DEFAULT_TRIP_COLOR,
@@ -436,6 +537,7 @@ export function itineraryFixture(
   overrides: Partial<Itinerary> = {},
 ): Itinerary {
   return {
+    bookings: [],
     canWrite: true,
     categories: [
       {
@@ -520,6 +622,7 @@ export function itinerarySummaryFixture(
   const full = itineraryFixture();
 
   return {
+    bookings: [],
     canWrite: true,
     categories: full.categories,
     counts: full.counts,
@@ -732,7 +835,6 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
     ...overrides,
   };
 }
-
 export function tripFixture(overrides: Partial<Trip> = {}): Trip {
   return {
     color: DEFAULT_TRIP_COLOR,
@@ -768,7 +870,6 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
     ...overrides,
   };
 }
-
 export function visitedPlaceFixture(
   overrides: Partial<VisitedPlace> = {},
 ): VisitedPlace {

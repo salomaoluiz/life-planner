@@ -19,6 +19,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   amountError: undefined,
   amountFixedHint: false,
   amountInputRef: { current: null },
+  bookingTitle: undefined,
   canRefund: false,
   canSaveAndNew: true,
   cardError: undefined,

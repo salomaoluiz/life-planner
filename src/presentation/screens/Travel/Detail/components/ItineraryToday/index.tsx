@@ -1,9 +1,11 @@
 import { View } from "react-native";
 
-import { Badge, Button, Text } from "@components";
+import { Badge, Button, Text, Toast } from "@components";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
 import { useItinerarySummaryViewModel } from "@screens/Travel/Detail/hooks";
+import { eventLabelOf } from "@screens/Travel/models/bookingModel";
 import travelTestIds from "@screens/Travel/testIds";
 
 import useStyles from "./styles";
@@ -54,8 +56,33 @@ function ItineraryToday({ canWrite, trip }: Props) {
           <View key={entry.item.id} style={styles.actions}>
             <Text.BodyStrong value={entry.time} />
             <View style={styles.body}>
-              <Text.Body value={entry.name} />
+              <Text.Body
+                value={
+                  entry.booking && entry.item.event
+                    ? `${t(`travel.booking.event.${eventLabelOf(entry.booking.kind, entry.item.event)}` as TranslationKeys)} · ${entry.name}`
+                    : entry.name
+                }
+              />
             </View>
+            {entry.booking?.confirmationCode ? (
+              <Button.Secondary
+                label={t("travel.booking.copyCode")}
+                onPress={() =>
+                  void vm.onCopy(entry.booking?.confirmationCode ?? "")
+                }
+                testID={travelTestIds.itinerary.dayItemCopy(
+                  row.day.number,
+                  row.items.indexOf(entry),
+                )}
+              />
+            ) : null}
+            {entry.booking ? (
+              <Button.Ghost
+                inline
+                label={t("travel.booking.openBooking")}
+                onPress={() => vm.onOpenBooking(entry.booking?.id ?? "")}
+              />
+            ) : null}
             {entry.place?.visitedOn ? (
               <Badge label={t("travel.itinerary.visited")} tone="income" />
             ) : null}
@@ -83,6 +110,28 @@ function ItineraryToday({ canWrite, trip }: Props) {
             testID={ids.todayRoute}
           />
         ) : null}
+        {vm.nextBooking ? (
+          <Text.Caption
+            testID={travelTestIds.detail.bookings.nextBooking}
+            tone="secondary"
+            value={t("travel.bookings.next", {
+              event: t(
+                `travel.booking.event.${
+                  vm.nextBooking.booking
+                    ? eventLabelOf(
+                        vm.nextBooking.booking.kind,
+                        vm.nextBooking.event,
+                      )
+                    : "START"
+                }` as TranslationKeys,
+              ),
+              title: vm.nextBooking.booking?.title ?? "",
+              when: [vm.nextBooking.date, vm.nextBooking.time]
+                .filter(Boolean)
+                .join(" "),
+            })}
+          />
+        ) : null}
         {vm.tomorrowFirst ? (
           <Text.Caption
             tone="secondary"
@@ -93,6 +142,11 @@ function ItineraryToday({ canWrite, trip }: Props) {
           />
         ) : null}
       </View>
+      <Toast
+        message={t("travel.booking.copied")}
+        onHide={vm.onCopied}
+        visible={vm.copied}
+      />
     </View>
   );
 }

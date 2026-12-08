@@ -1,4 +1,5 @@
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
+import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
@@ -97,6 +98,19 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createTripBooking({ tripId, ...body }) {
+    try {
+      return TripBookingModel.toWrite(
+        await api.post<Json>(`${BASE}/trips/${tripId}/bookings`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createTripBooking", tripId },
+        body,
+      );
+    }
+  },
   async createTripPlace({ tripId, ...body }) {
     try {
       return TripPlaceModel.toWrite(
@@ -137,6 +151,16 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async deleteTripBooking(id) {
+    try {
+      await api.delete(`${BASE}/bookings/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripBooking",
+        id,
+      });
+    }
+  },
   async deleteTripBudget(id) {
     try {
       await api.delete(`${BASE}/trips/${id}/budget`);
@@ -152,6 +176,20 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripPlace",
+      });
+    }
+  },
+  async getBookingCandidates({ id, q, source }) {
+    try {
+      return TripBookingModel.toCandidates(
+        await api.get<Json>(
+          `${BASE}/bookings/${id}/link-candidates${query({ q, source })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getBookingCandidates",
+        id,
       });
     }
   },
@@ -274,6 +312,37 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTrip",
+      });
+    }
+  },
+  async getTripBooking(id) {
+    try {
+      return TripBookingModel.toDetail(
+        await api.get<Json>(`${BASE}/bookings/${id}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripBooking",
+        id,
+      });
+    }
+  },
+  async getTripBookings({ id, kind, status, summary, today }) {
+    try {
+      return TripBookingModel.toPage(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/bookings${query({
+            kind,
+            status,
+            summary: summary ? "true" : undefined,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripBookings",
+        id,
       });
     }
   },
@@ -430,6 +499,21 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async linkBookingRows({ id, items }) {
+    try {
+      const data = await api.post<{ addedToTrip: number; linked: number }>(
+        `${BASE}/bookings/${id}/links`,
+        { items },
+      );
+
+      return { addedToTrip: data.addedToTrip, linked: data.linked };
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - linkBookingRows",
+        id,
+      });
+    }
+  },
   async linkTripRows({ id, items }) {
     try {
       const data = await api.post<{ linked: number }>(
@@ -521,6 +605,16 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async unlinkBookingRow({ groupId, groupType, id }) {
+    try {
+      await api.delete(`${BASE}/bookings/${id}/links/${groupType}/${groupId}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - unlinkBookingRow",
+        id,
+      });
+    }
+  },
   async unlinkTripRow({ id, rowId, scope }) {
     try {
       await api.delete(`${BASE}/trips/${id}/links/${rowId}${query({ scope })}`);
@@ -576,6 +670,19 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - updateTrip" },
+        body,
+      );
+    }
+  },
+  async updateTripBooking({ id, ...body }) {
+    try {
+      return TripBookingModel.toWrite(
+        await api.patch<Json>(`${BASE}/bookings/${id}`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateTripBooking", id },
         body,
       );
     }

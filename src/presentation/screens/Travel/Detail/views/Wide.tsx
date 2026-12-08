@@ -26,6 +26,7 @@ import { countryName } from "@screens/Travel/models/countries";
 import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
+import BookingsSection from "../components/BookingsSection";
 import BudgetSection from "../components/BudgetSection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
@@ -371,6 +372,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               selectedDate={vm.dateFilter}
               trip={model.trip}
             />
+            <BookingsSection canWrite={vm.canWrite} trip={model.trip} />
             <ItinerarySection canWrite={vm.canWrite} trip={model.trip} />
             <BudgetSection
               canWrite={vm.canWrite}

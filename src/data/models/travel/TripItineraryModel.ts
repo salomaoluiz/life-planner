@@ -1,4 +1,10 @@
 import {
+  BookingEvent,
+  BookingKind,
+  BookingStatus,
+  ItineraryBooking,
+} from "@domain/entities/travel/TripBookingEntities";
+import {
   DayOrder,
   Itinerary,
   ItineraryCounts,
@@ -40,7 +46,9 @@ class TripItineraryModel {
 
   static toItem(data: Json): ItineraryItem {
     return {
+      bookingId: text(data.bookingId),
       endTime: text(data.endTime),
+      event: text(data.event) as BookingEvent | undefined,
       id: data.id as string,
       kind: data.kind as ItineraryItemKind,
       notes: text(data.notes),
@@ -54,6 +62,7 @@ class TripItineraryModel {
     const lookups = (data.lookups as Json) ?? {};
 
     return {
+      bookings: TripItineraryModel.toBookings(lookups),
       canWrite: data.canWrite !== false,
       categories: TripItineraryModel.toCategories(lookups),
       counts: data.counts as ItineraryCounts,
@@ -88,11 +97,22 @@ class TripItineraryModel {
     const lookups = (data.lookups as Json) ?? {};
     const tomorrow = data.tomorrowFirst as Json | undefined;
 
+    const next = data.nextBooking as Json | undefined;
+
     return {
+      bookings: TripItineraryModel.toBookings(lookups),
       canWrite: data.canWrite !== false,
       categories: TripItineraryModel.toCategories(lookups),
       counts: data.counts as ItineraryCounts,
       dayCounts: (data.dayCounts as Record<string, number>) ?? {},
+      nextBooking: next
+        ? {
+            bookingId: next.bookingId as string,
+            date: next.date as string,
+            event: next.event as BookingEvent,
+            time: text(next.time),
+          }
+        : undefined,
       places: TripItineraryModel.toPlaces(lookups),
       preview: ((data.preview as Json[]) ?? []).map((day) =>
         TripItineraryModel.toDayRow(day),
@@ -120,6 +140,21 @@ class TripItineraryModel {
       ),
       item: TripItineraryModel.toItem(data.item as Json),
     };
+  }
+
+  private static toBookings(lookups: Json): ItineraryBooking[] {
+    return ((lookups.bookings as Json[]) ?? []).map((item) => ({
+      confirmationCode: text(item.confirmationCode),
+      flightNumber: text(item.flightNumber),
+      from: text(item.from),
+      id: item.id as string,
+      kind: item.kind as BookingKind,
+      leftToPay:
+        typeof item.leftToPay === "number" ? item.leftToPay : undefined,
+      status: item.status as BookingStatus,
+      title: item.title as string,
+      to: text(item.to),
+    }));
   }
 
   private static toCategories(lookups: Json): PlaceCategoryLookup[] {

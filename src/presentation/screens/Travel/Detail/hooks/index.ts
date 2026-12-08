@@ -1,3 +1,4 @@
+export type { BookingsSummaryVM } from "./useBookingsSummaryViewModel";
 export type {
   BudgetFilter,
   BudgetRow,
@@ -12,6 +13,7 @@ export type {
   TripDetailVM,
 } from "./useTripDetailViewModel";
 export type { ExpenseRow, TripExpensesVM } from "./useTripExpensesViewModel";
+export { default as useBookingsSummaryViewModel } from "./useBookingsSummaryViewModel";
 export { default as useBudgetSectionViewModel } from "./useBudgetSectionViewModel";
 export { default as useItinerarySummaryViewModel } from "./useItinerarySummaryViewModel";
 export { default as useTripDayViewModel } from "./useTripDayViewModel";

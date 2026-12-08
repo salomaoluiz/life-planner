@@ -4,6 +4,7 @@ const transactionsTestIds = {
   adjustmentDeleteDialog: "financial.transactions.adjustment-delete-dialog",
   adjustmentRow: "financial.transactions.adjustment-row",
   adjustmentSheet: "financial.transactions.adjustment-sheet",
+  bookingLocked: "financial.transactions.bookingLocked",
   cardInvoiceAmount: "financial.transactions.cardInvoice.amount",
   cardInvoiceError: "financial.transactions.cardInvoice.error",
   cardInvoiceIncludesProjected:

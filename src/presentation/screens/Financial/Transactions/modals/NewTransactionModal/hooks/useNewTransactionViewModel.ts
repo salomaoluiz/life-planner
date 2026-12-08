@@ -280,6 +280,10 @@ function suggestTags(tags: TagDTO[], ownerId?: string) {
 function useNewTransactionViewModel() {
   const { closeModal, openModal, replaceModal } = useModalNavigation();
   const params = useLocalSearchParams<{
+    // Spec 144: opened from a trip, whose id every new row carries (the trip is locked in the form).
+    // Spec 151 FR 15: "Record payment" of a booking: the title is the description and the amount left the value.
+    bookingTitle?: string;
+    bookingValue?: string;
     creditCardId?: string;
     id?: string;
     // A PROJECTED occurrence of a series is opened by series + number + its month (spec 034 FR 16).
@@ -290,13 +294,15 @@ function useNewTransactionViewModel() {
     recurrenceId?: string;
     // Set by "Try again" of a failed change (spec 061): the form starts from the draft the user had typed.
     retry?: string;
-    // Spec 144: opened from a trip, whose id every new row carries (the trip is locked in the form).
+    tripBookingId?: string;
     tripCurrency?: string;
     tripId?: string;
     tripName?: string;
   }>();
   const lockedTripId = isTripParam(params.tripId) ? params.tripId : undefined;
   const lockedTripName = lockedTripId ? params.tripName : undefined;
+  const lockedBookingId = lockedTripId ? params.tripBookingId : undefined;
+  const bookingValue = Number(params.bookingValue);
   const isProjected = !!params.recurrenceId && !params.id;
   const isEditing = !!params.id || isProjected;
   const isFocused = useIsFocused();
@@ -460,7 +466,7 @@ function useNewTransactionViewModel() {
       return stateFromDto(existing, series);
     }
 
-    return createInitialState({
+    const created = createInitialState({
       accounts: accounts.data,
       card: uiModel.card(params.creditCardId),
       now: new Date(),
@@ -469,7 +475,18 @@ function useNewTransactionViewModel() {
         personalOwnerId(owners.data) ??
         owners.data[0].id,
     });
+
+    return lockedBookingId
+      ? {
+          ...created,
+          amountCents: bookingValue > 0 ? bookingValue : 0,
+          description: params.bookingTitle ?? "",
+        }
+      : created;
   }, [
+    lockedBookingId,
+    bookingValue,
+    params.bookingTitle,
     uiModel,
     owners.data,
     accounts.data,
@@ -814,11 +831,13 @@ function useNewTransactionViewModel() {
     } else if (state.payWith === "CARD" && state.installmentsOn) {
       createPlanMutation.mutate({
         ...toCreateInstallmentParams(state, owner, invoiceContextOf(state)),
+        tripBookingId: lockedBookingId,
         tripId: tripField.tripId,
       });
     } else if (state.repeatOn) {
       createRecurrenceMutation.mutate({
         ...toCreateRecurrenceParams(state, owner),
+        tripBookingId: lockedBookingId,
         tripId: tripField.tripId,
       });
     } else {
@@ -878,6 +897,7 @@ function useNewTransactionViewModel() {
       ...toCreateParams(form, owner, categoryName, invoiceContextOf(form)),
       // Spec 145: the local-currency entry rides with the trip (the API recomputes the BRL value from it).
       local: tripField.local.payload,
+      tripBookingId: lockedBookingId,
       tripId: tripField.tripId,
     };
     const resend = saveIntent.current === "next";
@@ -1225,6 +1245,7 @@ function useNewTransactionViewModel() {
     amountError: errors.amount,
     amountFixedHint,
     amountInputRef,
+    bookingTitle: lockedBookingId ? params.bookingTitle : undefined,
     canRefund,
     canSaveAndNew: !isEditing && !isProjected,
     cardError: errors.creditCardId,

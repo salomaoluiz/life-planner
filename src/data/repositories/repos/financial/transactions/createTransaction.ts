@@ -29,6 +29,7 @@ async function createTransaction(params: Params, datasources: Datasources) {
       paid: params.paid,
       projected: params.projected,
       tags: params.tags,
+      tripBookingId: params.tripBookingId,
       tripId: params.tripId,
       type: params.type,
       value: params.value,

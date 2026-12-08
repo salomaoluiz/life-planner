@@ -2,6 +2,7 @@ const transactionFormTestIds = {
   accountSelect: "financial.transaction-form.account-select",
   amountFixedHint: "financial.transactionForm.amountFixedHint",
   amountInput: "financial.transaction-form.amount-input",
+  bookingLocked: "financial.transaction-form.booking-locked",
   cardSelect: "financial.transaction-form.card-select",
   categoryChips: "financial.transaction-form.category",
   dateField: "financial.transaction-form.date-field",

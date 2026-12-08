@@ -859,3 +859,143 @@ describe("spec 150 routes", () => {
     ).rejects.toBeDefined();
   });
 });
+
+describe("spec 151 routes", () => {
+  const item = {
+    id: "b1",
+    kind: "LODGING",
+    start: { date: "2027-04-13" },
+    status: "CONFIRMED",
+    title: "Hotel",
+  };
+
+  it("SHOULD read the bookings with the filters AND the summary flag", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [item], totals: {} });
+
+    await travelApi.getTripBookings({
+      id: "t1",
+      kind: "FLIGHT" as never,
+      status: "TO_BOOK" as never,
+      today: "2027-04-12",
+    });
+    await travelApi.getTripBookings({
+      id: "t1",
+      summary: true,
+      today: "2027-04-12",
+    });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/bookings?kind=FLIGHT&status=TO_BOOK&today=2027-04-12",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/bookings?summary=true&today=2027-04-12",
+    );
+  });
+
+  it("SHOULD read one booking AND the candidates", async () => {
+    jest.mocked(api.get).mockResolvedValue({ item, items: [], payments: [] });
+
+    await travelApi.getTripBooking("b1");
+    await travelApi.getBookingCandidates({
+      id: "b1",
+      q: "taxi",
+      source: "ALL",
+    });
+
+    expect(api.get).toHaveBeenNthCalledWith(1, "/v1/travel/bookings/b1");
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/bookings/b1/link-candidates?q=taxi&source=ALL",
+    );
+  });
+
+  it("SHOULD create, update, delete, link AND unlink", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ addedToTrip: 1, item, linked: 2 });
+    jest.mocked(api.patch).mockResolvedValue({ item });
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await travelApi.createTripBooking({
+      kind: "LODGING" as never,
+      start: { date: "2027-04-13" },
+      title: "Hotel",
+      tripId: "t1",
+    });
+    await travelApi.updateTripBooking({ id: "b1", notes: "x" });
+    await travelApi.deleteTripBooking("b1");
+    const linked = await travelApi.linkBookingRows({
+      id: "b1",
+      items: [{ groupId: "g1", groupType: "SINGLE" as never }],
+    });
+    await travelApi.unlinkBookingRow({
+      groupId: "g1",
+      groupType: "SPLIT" as never,
+      id: "b1",
+    });
+
+    expect(api.post).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/bookings",
+      {
+        kind: "LODGING",
+        start: { date: "2027-04-13" },
+        title: "Hotel",
+      },
+    );
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/bookings/b1", {
+      notes: "x",
+    });
+    expect(api.delete).toHaveBeenNthCalledWith(1, "/v1/travel/bookings/b1");
+    expect(linked).toEqual({ addedToTrip: 1, linked: 2 });
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/bookings/b1/links/SPLIT/g1",
+    );
+  });
+
+  it("SHOULD map the booking rule codes AND report every failure", async () => {
+    const error = new ApiBusinessError(
+      "x",
+      422,
+      {},
+      { code: "BOOKING_DATES_INVALID" },
+    );
+
+    jest.mocked(api.post).mockRejectedValue(error);
+    await expect(
+      travelApi.createTripBooking({
+        kind: "LODGING" as never,
+        start: { date: "2027-04-13" },
+        title: "Hotel",
+        tripId: "t1",
+      }),
+    ).rejects.toBeInstanceOf(TripRefused);
+
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.post).mockRejectedValue(new Error("boom"));
+    await expect(travelApi.getTripBooking("b1")).rejects.toThrow();
+    await expect(
+      travelApi.getTripBookings({ id: "t", today: "x" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.getBookingCandidates({ id: "b1" }),
+    ).rejects.toThrow();
+    await expect(travelApi.deleteTripBooking("b1")).rejects.toThrow();
+    await expect(travelApi.updateTripBooking({ id: "b1" })).rejects.toThrow();
+    await expect(
+      travelApi.linkBookingRows({ id: "b1", items: [] }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.unlinkBookingRow({
+        groupId: "g",
+        groupType: "SINGLE" as never,
+        id: "b1",
+      }),
+    ).rejects.toThrow();
+  });
+});

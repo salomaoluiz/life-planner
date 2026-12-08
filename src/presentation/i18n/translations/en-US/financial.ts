@@ -1407,6 +1407,7 @@ const financial = {
       account: "Account",
       amount: "Amount",
       amountFixedHint: "Same amount the last 3 times",
+      bookingLocked: "Booking: {{name}}",
       card: "Card",
       category: "Category",
       chooseCategory: "Choose category",

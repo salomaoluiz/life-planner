@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-bookings
+tags:
+  - travel
+  - spec-151
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 151: a trip with no bookings shows the empty state. "+ Booking" opens the form: a ticket "Tour Alfama" with the
+# code TA-77 at 15:00 on the first day is saved and shows in the list with its code; opening it shows the code and the
+# payments column; cancelling it keeps it in the list as Cancelled.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Bookings Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The bookings section of the trip leads to the screen.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.bookings.seeAll"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.bookings.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bookings.empty"
+    timeout: 20000
+# A ticket at 15:00 on the first day.
+- tapOn:
+    id: "travel.bookings.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bookingForm.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.bookingForm.kind.ACTIVITY"
+- tapOn:
+    id: "travel.bookingForm.title"
+- inputText: "Tour Alfama"
+- tapOn:
+    id: "travel.bookingForm.code"
+- inputText: "TA-77"
+- tapOn:
+    id: "travel.bookingForm.startTime"
+- inputText: "1500"
+- tapOn:
+    id: "travel.bookingForm.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bookings.card.0"
+    timeout: 20000
+- assertVisible: "Tour Alfama"
+- assertVisible: "TA-77"
+# Opening it shows the code and the payments; cancelling keeps it in the list.
+- tapOn:
+    id: "travel.bookings.card.0"
+- extendedWaitUntil:
+    visible:
+      id: "travel.booking.sheet"
+    timeout: 20000
+- assertVisible:
+    id: "travel.booking.recordPayment"
+- tapOn:
+    id: "travel.booking.cancel"
+- extendedWaitUntil:
+    visible: "Cancelled"
+    timeout: 20000

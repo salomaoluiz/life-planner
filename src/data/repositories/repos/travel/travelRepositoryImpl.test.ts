@@ -3,6 +3,14 @@ import { Datasources } from "@data/datasource";
 import travelRepositoryImpl from "./travelRepositoryImpl";
 
 const methods = [
+  "createTripBooking",
+  "deleteTripBooking",
+  "getBookingCandidates",
+  "getTripBooking",
+  "getTripBookings",
+  "linkBookingRows",
+  "unlinkBookingRow",
+  "updateTripBooking",
   "confirmTransactionAmount",
   "createItineraryItem",
   "deleteItineraryItem",

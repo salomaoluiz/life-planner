@@ -19,6 +19,10 @@ import {
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
+  bookingCandidates,
+  bookingDetail,
+  bookingsPage,
+  bookingsSummary,
   itineraryPage,
   itinerarySummary,
   placeCategories,
@@ -104,6 +108,16 @@ function respond(method: Method, path: string): unknown {
   // Spec 143: the trips of the list, one trip and the guest suggestions.
   if (path.startsWith("/v1/travel/guest-suggestions")) {
     return { items: [] };
+  }
+  // Spec 151: the bookings of a trip, one booking and the candidates of "Link existing".
+  if (/^\/v1\/travel\/trips\/[^/?]+\/bookings/.test(path)) {
+    return path.includes("summary=true") ? bookingsSummary : bookingsPage;
+  }
+  if (/^\/v1\/travel\/bookings\/[^/?]+\/link-candidates/.test(path)) {
+    return bookingCandidates;
+  }
+  if (/^\/v1\/travel\/bookings\/[^/?]+/.test(path)) {
+    return bookingDetail;
   }
   // Spec 150: the itinerary of a trip (full and summary).
   if (/^\/v1\/travel\/trips\/[^/?]+\/itinerary/.test(path)) {
