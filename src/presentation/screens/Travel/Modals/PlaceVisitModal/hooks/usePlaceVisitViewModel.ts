@@ -21,7 +21,8 @@ export default usePlaceVisitViewModel;
 // Spec 149 FR 13: the date (the trip's end date once it ended, else today), 1 to 5 stars (tap the chosen one again to
 // clear) and "recommend" yes / no / no opinion.
 function usePlaceVisitViewModel() {
-  const { placeId, tripId } = useLocalSearchParams<{
+  const { date, placeId, tripId } = useLocalSearchParams<{
+    date?: string;
     placeId: string;
     tripId: string;
   }>();
@@ -54,7 +55,9 @@ function usePlaceVisitViewModel() {
     }
   }, [save.status]);
 
-  const effectiveDay = day ?? (trip ? defaultVisitDate(trip, today) : today);
+  // Spec 150 FR 17: opened from the itinerary, the date proposed is the day of the item.
+  const effectiveDay =
+    day ?? date ?? (trip ? defaultVisitDate(trip, today) : today);
 
   return {
     date: toPickerDate(effectiveDay),

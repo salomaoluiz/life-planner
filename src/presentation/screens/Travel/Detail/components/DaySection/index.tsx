@@ -27,6 +27,7 @@ import {
 import { PaceBar } from "@screens/Travel/models/dayModel";
 import travelTestIds from "@screens/Travel/testIds";
 
+import ItineraryToday from "../ItineraryToday";
 import useStyles from "./styles";
 
 const ids = travelTestIds.day;
@@ -384,6 +385,7 @@ function DaySection({ canWrite, onSelectDate, selectedDate, trip }: Props) {
             {renderOutside(day)}
           </View>
           {renderExpenses(day)}
+          <ItineraryToday canWrite={canWrite} trip={trip} />
         </View>
         {renderPace(day)}
       </View>

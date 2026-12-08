@@ -57,8 +57,9 @@ onFlowComplete:
 # so the list is scrolled into view).
 - extendedWaitUntil:
     visible:
-      id: "travel.expenses.add"
+      id: "travel.detail.screen"
     timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:

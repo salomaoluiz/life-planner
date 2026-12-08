@@ -2,6 +2,7 @@ import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
+import TripItineraryModel from "@data/models/travel/TripItineraryModel";
 import TripModel from "@data/models/travel/TripModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
@@ -51,6 +52,19 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createItineraryItem({ tripId, ...body }) {
+    try {
+      return TripItineraryModel.toWrite(
+        await api.post<Json>(`${BASE}/trips/${tripId}/itinerary/items`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createItineraryItem", tripId },
+        body,
+      );
+    }
+  },
   async createPlaceCategory({ swatch, ...params }) {
     try {
       const data = await api.post<{ item: Json }>(`${BASE}/place-categories`, {
@@ -94,6 +108,15 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - createTripPlace", tripId },
         body,
       );
+    }
+  },
+  async deleteItineraryItem(id) {
+    try {
+      await api.delete(`${BASE}/itinerary-items/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteItineraryItem",
+      });
     }
   },
   async deletePlaceCategory(id) {
@@ -190,6 +213,32 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getGuestSuggestions",
+      });
+    }
+  },
+  async getItinerary({ id, today }) {
+    try {
+      return TripItineraryModel.toItinerary(
+        await api.get<Json>(`${BASE}/trips/${id}/itinerary${query({ today })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getItinerary",
+        id,
+      });
+    }
+  },
+  async getItinerarySummary({ id, today }) {
+    try {
+      return TripItineraryModel.toSummary(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/itinerary${query({ summary: "true", today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getItinerarySummary",
+        id,
       });
     }
   },
@@ -397,6 +446,22 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async reorderItineraryDay({ date, tripId, ...body }) {
+    try {
+      return TripItineraryModel.toDay(
+        await api.put<Json>(
+          `${BASE}/trips/${tripId}/itinerary/days/${date}/order`,
+          body,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - reorderItineraryDay", tripId },
+        body,
+      );
+    }
+  },
   async saveTripBudget({ id, lines, otherAmount, otherInDaily, today }) {
     const body = TripBudgetModel.toSaveBody(lines, otherAmount, otherInDaily);
 
@@ -411,6 +476,22 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - saveTripBudget", id },
+        body,
+      );
+    }
+  },
+  async setItineraryDay({ date, tripId, ...body }) {
+    try {
+      return TripItineraryModel.toSavedDay(
+        await api.put<Json>(
+          `${BASE}/trips/${tripId}/itinerary/days/${date}`,
+          body,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - setItineraryDay", tripId },
         body,
       );
     }
@@ -447,6 +528,19 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - unlinkTripRow",
       });
+    }
+  },
+  async updateItineraryItem({ id, ...body }) {
+    try {
+      return TripItineraryModel.toWriteMove(
+        await api.patch<Json>(`${BASE}/itinerary-items/${id}`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateItineraryItem", id },
+        body,
+      );
     }
   },
   async updatePlaceCategory({ id, swatch, ...rest }) {

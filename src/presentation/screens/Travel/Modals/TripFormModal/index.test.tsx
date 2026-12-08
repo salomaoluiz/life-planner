@@ -63,7 +63,10 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     onMemberToggle: jest.fn(),
     onNameChange: jest.fn(),
     onOwnerChange: jest.fn(),
+    onPlanCancel: jest.fn(),
+    onPlanConfirm: jest.fn(),
     onSave: jest.fn(),
+    onShiftChoice: jest.fn(),
     onStartChange: jest.fn(),
     onToggleAdding: jest.fn(),
     ownerId: "u-1",
@@ -71,7 +74,9 @@ function setup(overrides: Partial<TripFormVM> = {}) {
       { id: "u-1", isUser: true, name: "Ana" },
       { id: "f-1", isUser: false, name: "Family Neto" },
     ],
+    plan: { kind: "none" },
     selfId: "u-1",
+    shiftTogether: true,
     showOwner: true,
     startDate: "2027-04-12",
     triedSave: false,
@@ -101,6 +106,39 @@ describe("TripFormModal", () => {
     fireEvent.press(screen.getByTestId("travel.form.save"));
 
     expect(vm.onSave).toHaveBeenCalled();
+  });
+
+  it("SHOULD ask to move the itinerary together AND let the owner choose (spec 150 FR 22)", () => {
+    const vm = setup({
+      plan: { items: 4, keepOutside: 2, kind: "shift" },
+    } as never);
+
+    expect(screen.getByText("travel.form.shift.title")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.form\.shift\.togetherHelp/),
+    ).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId("travel.tripForm.shift.together-keep"));
+    expect(vm.onShiftChoice).toHaveBeenCalledWith("keep");
+    fireEvent.press(screen.getByTestId("travel.tripForm.shift.confirm"));
+    expect(vm.onPlanConfirm).toHaveBeenCalled();
+    fireEvent.press(screen.getByText("travel.form.shift.back"));
+    expect(vm.onPlanCancel).toHaveBeenCalled();
+  });
+
+  it("SHOULD warn about the days that left the trip AND explain keeping the dates", () => {
+    setup({ plan: { days: 2, items: 5, kind: "shrink" } } as never);
+    expect(
+      screen.getByText(/travel\.form\.shift\.shrinkTitle/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.form\.shift\.shrinkBody/),
+    ).toBeOnTheScreen();
+
+    setup({
+      plan: { items: 4, keepOutside: 2, kind: "shift" },
+      shiftTogether: false,
+    } as never);
+    expect(screen.getByText(/travel\.form\.shift\.keepHelp/)).toBeOnTheScreen();
   });
 
   it("SHOULD edit the name, the travelers AND the guests", () => {

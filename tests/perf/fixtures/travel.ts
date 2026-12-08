@@ -90,4 +90,51 @@ const placeCategories = {
   ],
 };
 
-export { placeCategories, placesPage, tripItem, tripsPage, visitedPage };
+// Spec 150: the itinerary of a trip (full and summary).
+const itineraryPage = {
+  canWrite: true,
+  counts: { days: 2, items: 2, outside: 0, planned: 1, toSchedule: 1 },
+  days: [
+    {
+      date: "2027-04-12",
+      items: [
+        { id: "item-1", kind: "PLACE", placeId: "place-2", startTime: "09:30" },
+        { id: "item-2", kind: "NOTE", title: "Check-out" },
+      ],
+      number: 1,
+    },
+    { date: "2027-04-13", items: [], number: 2 },
+  ],
+  lookups: {
+    categories: [{ color: "#E8590C", icon: "food", id: "cat-1", name: "Food" }],
+    places: [
+      { id: "place-1", name: "Livraria Lello", priority: "MUST" },
+      {
+        id: "place-2",
+        name: "Torre de Belém",
+        priority: "WANT",
+        visit: { visitedOn: "2027-04-14" },
+      },
+    ],
+  },
+  outside: [],
+  toSchedule: ["place-1"],
+};
+
+const itinerarySummary = {
+  canWrite: true,
+  counts: itineraryPage.counts,
+  dayCounts: { "2027-04-12": 2 },
+  lookups: itineraryPage.lookups,
+  preview: itineraryPage.days,
+};
+
+export {
+  itineraryPage,
+  itinerarySummary,
+  placeCategories,
+  placesPage,
+  tripItem,
+  tripsPage,
+  visitedPage,
+};

@@ -27,6 +27,7 @@ import {
   TripPlace,
 } from "@domain/entities/travel/TripPlaceEntities";
 import { useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
 import ActionMenu from "@screens/Travel/Detail/components/ActionMenu";
 import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
 import {
@@ -159,6 +160,12 @@ function Wide({ vm }: AdaptiveViewProps<PlacesVM>) {
                   closeLabel={t("common.actions.close")}
                   items={[
                     {
+                      key: "schedule",
+                      label: t("travel.places.menuSchedule"),
+                      onPress: () => vm.onSchedule(place),
+                      testID: ids.cardSchedule(index),
+                    },
+                    {
                       key: "edit",
                       label: t("travel.places.menu.edit"),
                       onPress: () => vm.onEdit(place),
@@ -178,6 +185,15 @@ function Wide({ vm }: AdaptiveViewProps<PlacesVM>) {
                 />
               ) : null}
             </View>
+            {vm.scheduleLine(place) ? (
+              <Text.Caption
+                tone="secondary"
+                value={t(
+                  `travel.places.${vm.scheduleLine(place)!.key}` as TranslationKeys,
+                  vm.scheduleLine(place)!.params,
+                )}
+              />
+            ) : null}
             {visitedLine ? (
               <Text.Caption
                 tone={place.visit?.recommend === false ? "expense" : "income"}

@@ -195,6 +195,15 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   travel_budget: lazyModal(
     async () => import("@screens/Travel/Modals/TripBudgetModal"),
   ),
+  travel_day_picker: lazyModal(
+    async () => import("@screens/Travel/Modals/DayPickerModal"),
+  ),
+  travel_itinerary_day: lazyModal(
+    async () => import("@screens/Travel/Modals/ItineraryDayModal"),
+  ),
+  travel_itinerary_item: lazyModal(
+    async () => import("@screens/Travel/Modals/ItineraryItemModal"),
+  ),
   travel_place_category: lazyModal(
     async () => import("@screens/Travel/Modals/PlaceCategoryModal"),
   ),

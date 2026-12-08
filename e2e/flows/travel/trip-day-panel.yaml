@@ -122,6 +122,7 @@ onFlowComplete:
     id: "travel.day.addExpense"
 - assertVisible: "R$70.00"
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"

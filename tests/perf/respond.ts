@@ -19,6 +19,8 @@ import {
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
+  itineraryPage,
+  itinerarySummary,
   placeCategories,
   placesPage,
   tripItem,
@@ -102,6 +104,10 @@ function respond(method: Method, path: string): unknown {
   // Spec 143: the trips of the list, one trip and the guest suggestions.
   if (path.startsWith("/v1/travel/guest-suggestions")) {
     return { items: [] };
+  }
+  // Spec 150: the itinerary of a trip (full and summary).
+  if (/^\/v1\/travel\/trips\/[^/?]+\/itinerary/.test(path)) {
+    return path.includes("summary=true") ? itinerarySummary : itineraryPage;
   }
   // Spec 149: the places of a trip, the places visited and the place categories.
   if (/^\/v1\/travel\/trips\/[^/?]+\/places/.test(path)) {

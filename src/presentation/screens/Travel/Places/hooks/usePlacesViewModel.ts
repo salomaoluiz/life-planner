@@ -21,7 +21,11 @@ import {
   groupPlaces,
   PlaceTab,
 } from "@screens/Travel/models/placeModel";
-import { localToday } from "@screens/Travel/models/tripDates";
+import {
+  daysBetween,
+  formatDay,
+  localToday,
+} from "@screens/Travel/models/tripDates";
 
 export type PlacesVM = ReturnType<typeof usePlacesViewModel>;
 
@@ -95,6 +99,35 @@ function usePlacesViewModel() {
     );
   }
 
+  // Spec 150 FR 15: "Day 2 · 15 Apr" for a place on one day, "Days 2 and 5" on several (none: no line).
+  function scheduleLine(place: TripPlace):
+    | undefined
+    | {
+        key: "dayLine" | "dayLineMany";
+        params: Record<string, number | string>;
+      } {
+    const dates = place.scheduledOn ?? [];
+
+    if (!trip || dates.length === 0) {
+      return undefined;
+    }
+
+    const numbers = dates.map((date) => daysBetween(trip.startDate, date) + 1);
+
+    return numbers.length === 1
+      ? {
+          key: "dayLine",
+          params: {
+            date: formatDay(dates[0], languageTag, today),
+            number: numbers[0],
+          },
+        }
+      : {
+          key: "dayLineMany",
+          params: { list: numbers.join(", ") },
+        };
+  }
+
   return {
     canWrite: !!page?.canWrite && !trip?.readOnly,
     categories,
@@ -145,6 +178,10 @@ function usePlacesViewModel() {
     onQuery: setQ,
     onRetry: async () => query.refetch(),
     onRowMenu: setRowMenu,
+    onSchedule: (place: TripPlace) => {
+      setRowMenu(undefined);
+      openModal("travel_day_picker", { placeId: place.id, tripId: id });
+    },
     onTab: (value: string) => setTab(value as PlaceTab),
     onUndo: (place: TripPlace) => undo.mutate(place.id),
     onVisit: (place: TripPlace) =>
@@ -153,6 +190,7 @@ function usePlacesViewModel() {
     priority,
     q,
     rowMenu,
+    scheduleLine,
     tab,
     todoCount: places.length - doneCount,
     trip,

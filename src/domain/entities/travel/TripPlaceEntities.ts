@@ -72,6 +72,8 @@ export interface TripPlace {
   notes?: string;
   openingHours?: string;
   priority: PlacePriority;
+  // Spec 150 FR 15: dates inside the trip where the place has an itinerary item (the full list only).
+  scheduledOn?: string[];
   visit?: PlaceVisit;
 }
 

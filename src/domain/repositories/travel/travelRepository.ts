@@ -20,6 +20,15 @@ import {
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
 import {
+  DayOrder,
+  Itinerary,
+  ItineraryItem,
+  ItineraryItemKind,
+  ItinerarySummary,
+  ItineraryWriteResult,
+  SavedItineraryDay,
+} from "@domain/entities/travel/TripItineraryEntities";
+import {
   PlaceCategoriesResult,
   PlaceCategory,
   PlaceCost,
@@ -41,6 +50,19 @@ export interface ConfirmTransactionAmountParams {
   id: string;
   // Cents (BRL) of the real amount, as on the invoice.
   value: number;
+}
+
+// Spec 150 section 7.
+export interface CreateItineraryItemParams {
+  day: string;
+  endTime?: null | string;
+  kind: ItineraryItemKind;
+  notes?: null | string;
+  placeId?: string;
+  position?: number;
+  startTime?: null | string;
+  title?: string;
+  tripId: string;
 }
 
 export interface CreatePlaceCategoryParams {
@@ -81,6 +103,11 @@ export interface GetFxRateParams {
 export interface GetGuestSuggestionsParams {
   ownerId: string;
   q?: string;
+}
+
+export interface GetItineraryParams {
+  id: string;
+  today: string;
 }
 
 export interface GetPlaceCategoriesParams {
@@ -185,6 +212,12 @@ export interface PlaceFields {
   priority?: PlacePriority;
 }
 
+export interface ReorderItineraryDayParams {
+  date: string;
+  itemIds: string[];
+  tripId: string;
+}
+
 export interface SaveTripBudgetParams {
   id: string;
   lines: { amount: number; categoryId: string; inDaily: boolean }[];
@@ -192,6 +225,13 @@ export interface SaveTripBudgetParams {
   otherAmount: null | number;
   otherInDaily: boolean;
   today: string;
+}
+
+export interface SetItineraryDayParams {
+  date: string;
+  destinationId: null | string;
+  title: null | string;
+  tripId: string;
 }
 
 export interface SetPlaceVisitParams {
@@ -214,11 +254,16 @@ export type TravelRepository = {
   confirmTransactionAmount(
     params: ConfirmTransactionAmountParams,
   ): Promise<void>;
+  // Spec 150: the itinerary of a trip.
+  createItineraryItem(
+    params: CreateItineraryItemParams,
+  ): Promise<{ day: DayOrder; item: ItineraryItem }>;
   createPlaceCategory(
     params: CreatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
   createTrip(params: CreateTripParams): Promise<Trip>;
   createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
+  deleteItineraryItem(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
@@ -234,6 +279,8 @@ export type TravelRepository = {
   ): Promise<TripCompareCandidatesPage>;
   getFxRate(params: GetFxRateParams): Promise<FxRate>;
   getGuestSuggestions(params: GetGuestSuggestionsParams): Promise<string[]>;
+  getItinerary(params: GetItineraryParams): Promise<Itinerary>;
+  getItinerarySummary(params: GetItineraryParams): Promise<ItinerarySummary>;
   getPlaceCategories(
     params: GetPlaceCategoriesParams,
   ): Promise<PlaceCategoriesResult>;
@@ -255,12 +302,19 @@ export type TravelRepository = {
   getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
   // Spec 144: resolves with the number of rows linked.
   linkTripRows(params: LinkTripRowsParams): Promise<number>;
+  reorderItineraryDay(params: ReorderItineraryDayParams): Promise<DayOrder>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
+  setItineraryDay(
+    params: SetItineraryDayParams,
+  ): Promise<null | SavedItineraryDay>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
+  updateItineraryItem(
+    params: UpdateItineraryItemParams,
+  ): Promise<ItineraryWriteResult>;
   updatePlaceCategory(
     params: UpdatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
@@ -288,6 +342,17 @@ export interface UnlinkTripRowParams {
   scope?: TripUnlinkScope;
 }
 
+export interface UpdateItineraryItemParams {
+  day?: string;
+  endTime?: null | string;
+  id: string;
+  notes?: null | string;
+  placeId?: string;
+  position?: number;
+  startTime?: null | string;
+  title?: string;
+}
+
 export interface UpdatePlaceCategoryParams {
   archived?: boolean;
   icon?: string;
@@ -301,6 +366,8 @@ export interface UpdateTripParams extends Partial<TripFields> {
   id: string;
   ownerId?: string;
   ownerType?: OwnerType;
+  // Spec 150 FR 22: move the itinerary together with the dates (same length only).
+  shiftItinerary?: boolean;
   today: string;
 }
 

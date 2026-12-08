@@ -34,6 +34,15 @@
   "travel.compare.render.mount": {
     "maxCommits": 3
   },
+  "travel.day-picker.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_day_picker"
+  },
+  "travel.day-picker.render.mount": {
+    "maxCommits": 4
+  },
   "travel.day-section.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -50,6 +59,41 @@
   },
   "travel.detail.render.mount": {
     "maxCommits": 3
+  },
+  "travel.itinerary-day.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_itinerary_day"
+  },
+  "travel.itinerary-day.render.mount": {
+    "maxCommits": 4
+  },
+  "travel.itinerary-item.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_itinerary_item"
+  },
+  "travel.itinerary-item.render.mount": {
+    "maxCommits": 6
+  },
+  "travel.itinerary-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.itinerary-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.itinerary.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/itinerary.tsx"
+  },
+  "travel.itinerary.render.mount": {
+    "maxCommits": 5
   },
   "travel.place-categories.mount.cold": {
     "maxDepth": 2,

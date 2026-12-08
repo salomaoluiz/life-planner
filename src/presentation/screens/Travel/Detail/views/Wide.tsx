@@ -29,6 +29,7 @@ import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BudgetSection from "../components/BudgetSection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
+import ItinerarySection from "../components/ItinerarySection";
 import PlacesSection from "../components/PlacesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
@@ -370,6 +371,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               selectedDate={vm.dateFilter}
               trip={model.trip}
             />
+            <ItinerarySection canWrite={vm.canWrite} trip={model.trip} />
             <BudgetSection
               canWrite={vm.canWrite}
               onSelect={vm.onBudgetFilterChange}
