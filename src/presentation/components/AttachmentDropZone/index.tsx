@@ -4,7 +4,8 @@ import Icon from "@components/Icon";
 import Text from "@components/Text";
 import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
-import { PickedAttachment, useDropTarget } from "@infrastructure/files";
+import { useDropTarget } from "@infrastructure/files/dropTarget";
+import type { PickedAttachment } from "@infrastructure/files/types";
 
 export interface AttachmentDropZoneProps {
   /** Show only the dashed frame around its children when files already exist */

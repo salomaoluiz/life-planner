@@ -2,20 +2,11 @@ import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { Platform } from "react-native";
 
+import { fromBrowserFile } from "./browserFile";
 import type { PickedAttachment, PickResult } from "./types";
 
 const IMAGE_QUALITY = 0.8;
 const WEB_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif";
-
-function fromBrowserFile(file: File): PickedAttachment {
-  return {
-    blob: file,
-    name: file.name,
-    size: file.size,
-    type: file.type || "application/octet-stream",
-    uri: URL.createObjectURL(file),
-  };
-}
 
 function fromImageAsset(asset: ImagePicker.ImagePickerAsset): PickedAttachment {
   const name = asset.fileName ?? `photo-${Date.now()}.jpg`;
@@ -115,7 +106,6 @@ async function pickFromGallery(): Promise<PickResult> {
 }
 
 export {
-  fromBrowserFile,
   pickDocument,
   pickFiles,
   pickFilesWeb,

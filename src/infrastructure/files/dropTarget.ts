@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { fromBrowserFile } from "./pickers";
+import { fromBrowserFile } from "./browserFile";
 import type { PickedAttachment } from "./types";
 
 // Web only: files dropped on the element handed to `setNode` (`ref={setNode}`). On a device the node is not an
