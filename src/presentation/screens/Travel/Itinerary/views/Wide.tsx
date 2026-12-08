@@ -13,8 +13,10 @@ import {
   IconTile,
   Screen,
   Text,
+  Toast,
   useDensity,
 } from "@components";
+import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import {
   ItineraryItem,
@@ -22,8 +24,13 @@ import {
 } from "@domain/entities/travel/TripItineraryEntities";
 import { PlaceCategoryLookup } from "@domain/entities/travel/TripPlaceEntities";
 import { useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
 import ActionMenu from "@screens/Travel/Detail/components/ActionMenu";
 import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
+import {
+  bookingIcons,
+  eventLabelOf,
+} from "@screens/Travel/models/bookingModel";
 import { timeLabel } from "@screens/Travel/models/itineraryModel";
 import { placeMeta } from "@screens/Travel/models/placeModel";
 import travelTestIds from "@screens/Travel/testIds";
@@ -58,12 +65,128 @@ function Wide({ vm }: AdaptiveViewProps<ItineraryVM>) {
     ]);
   }
 
+  // Spec 151 FR 17, 18: a booking item shows the type icon, "Check-in · title", "Booking · code" (+ Left to pay) and
+  // "Copy code"; it can only be reordered ("Move up / down") or opened ("Open booking").
+  function renderBookingItem(row: Row, index: number) {
+    const entry = row.items[index];
+    const { booking, item } = entry;
+    const number = row.day.number;
+    const last = index === row.items.length - 1;
+
+    if (!booking || !item.event) {
+      return null;
+    }
+
+    return (
+      <Card key={item.id} testID={ids.dayItem(number, index)}>
+        <View style={styles.itemRow}>
+          <View style={styles.itemTime}>
+            <Text.BodyStrong value={timeLabel(item)} />
+          </View>
+          <IconTile name={bookingIcons[booking.kind]} size="md" />
+          <View style={styles.itemBody}>
+            <Text.BodyStrong
+              numberOfLines={2}
+              value={`${t(
+                `travel.booking.event.${eventLabelOf(booking.kind, item.event)}` as TranslationKeys,
+              )} · ${booking.title}`}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={[
+                booking.confirmationCode
+                  ? `${t("travel.bookings.title")} · ${booking.confirmationCode}`
+                  : t("travel.bookings.title"),
+                booking.status === "TO_BOOK"
+                  ? t("travel.booking.status.TO_BOOK")
+                  : undefined,
+                booking.leftToPay
+                  ? t("travel.booking.left", {
+                      amount: formatAmount(
+                        booking.leftToPay,
+                        vm.languageTag,
+                        "BRL",
+                      ),
+                    })
+                  : undefined,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          </View>
+          {booking.confirmationCode ? (
+            <Button.Secondary
+              label={t("travel.booking.copyCode")}
+              onPress={() => void vm.onCopy(booking.confirmationCode ?? "")}
+              testID={ids.dayItemCopy(number, index)}
+            />
+          ) : null}
+          {vm.canWrite ? (
+            <ActionMenu
+              anchor={
+                <IconButton
+                  accessibilityLabel={t("travel.itinerary.menu.open")}
+                  name="dots-vertical"
+                  onPress={() => vm.onMenu(item.id)}
+                  testID={ids.dayItemMenu(number, index)}
+                />
+              }
+              closeLabel={t("common.actions.close")}
+              items={[
+                {
+                  key: "open",
+                  label: t("travel.booking.openBooking"),
+                  onPress: () => vm.onOpenBooking(booking.id),
+                  testID: `${ids.dayItemMenu(number, index)}.open`,
+                },
+                ...(index > 0
+                  ? [
+                      {
+                        key: "up",
+                        label: t("travel.itinerary.menu.moveUp"),
+                        onPress: () => vm.onMoveUp(row.day, item),
+                        testID: `${ids.dayItemMenu(number, index)}.up`,
+                      },
+                    ]
+                  : []),
+                ...(last
+                  ? []
+                  : [
+                      {
+                        key: "down",
+                        label: t("travel.itinerary.menu.moveDown"),
+                        onPress: () => vm.onMoveDown(row.day, item),
+                        testID: `${ids.dayItemMenu(number, index)}.down`,
+                      },
+                    ]),
+              ]}
+              onClose={() => vm.onMenu(undefined)}
+              title={booking.title}
+              visible={vm.menu === item.id}
+            />
+          ) : (
+            <Button.Ghost
+              inline
+              label={t("travel.booking.openBooking")}
+              onPress={() => vm.onOpenBooking(booking.id)}
+            />
+          )}
+        </View>
+      </Card>
+    );
+  }
+
   function renderItem(row: Row, index: number) {
     const entry = row.items[index];
     const { item, place } = entry;
     const number = row.day.number;
     const visited = !!place?.visitedOn;
     const last = index === row.items.length - 1;
+    const booking = entry.booking;
+
+    if (booking && item.event) {
+      return renderBookingItem(row, index);
+    }
 
     return (
       <Card key={item.id} testID={ids.dayItem(number, index)}>
@@ -470,6 +593,11 @@ function Wide({ vm }: AdaptiveViewProps<ItineraryVM>) {
           )}
         </View>
       </Screen>
+      <Toast
+        message={t("travel.booking.copied")}
+        onHide={vm.onCopied}
+        visible={vm.copied}
+      />
     </>
   );
 }

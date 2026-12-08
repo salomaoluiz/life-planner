@@ -93,6 +93,7 @@ function groupByDay(rows: ExpenseRow[], languageTag: string): ExpenseDay[] {
 function toRow(
   item: TripExpense,
   categories: Map<string, TripCategoryLookup>,
+  bookings: Map<string, string> = new Map(),
 ): ExpenseRow {
   const category = categories.get(item.categoryId);
 
@@ -114,7 +115,13 @@ function toRow(
     personal: item.personal,
     projected: item.projected,
     sourceName: item.sourceName,
-    subtitleParts: category ? [category.name] : [],
+    // Spec 151: the booking the row pays is a chip of its subtitle.
+    subtitleParts: [
+      ...(category ? [category.name] : []),
+      ...(item.bookingId && bookings.has(item.bookingId)
+        ? [bookings.get(item.bookingId) as string]
+        : []),
+    ],
     title: item.description,
     valueCents: item.value,
   };
@@ -191,12 +198,21 @@ function useTripExpensesViewModel(
 
     return map;
   }, [pages]);
+  const bookingTitles = useMemo(() => {
+    const map = new Map<string, string>();
+
+    pages.forEach((page) =>
+      page.bookings.forEach((booking) => map.set(booking.id, booking.title)),
+    );
+
+    return map;
+  }, [pages]);
   const rows = useMemo(
     () =>
       pages.flatMap((page) =>
-        page.items.map((item) => toRow(item, categories)),
+        page.items.map((item) => toRow(item, categories, bookingTitles)),
       ),
-    [pages, categories],
+    [pages, categories, bookingTitles],
   );
   const last = pages[pages.length - 1];
   const totals: TripCurrencyTotal[] = first?.totals ?? [];

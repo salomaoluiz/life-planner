@@ -32,6 +32,7 @@ async function createTransaction(params: Params): Response {
     paid: params.paid,
     projected: params.projected,
     tags: params.tags,
+    tripBookingId: params.tripBookingId,
     tripId: params.tripId,
     type: params.type,
     value: decimalStringToCents(params.value),

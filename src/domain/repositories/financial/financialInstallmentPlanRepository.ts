@@ -34,6 +34,8 @@ interface CreateInstallmentPlanRepositoryParams {
   ownerId: string;
   tags?: string[];
   // Spec 144: link the new row (or group) to a trip.
+  // Spec 151: the booking of the trip this row pays.
+  tripBookingId?: string;
   tripId?: string;
   // The TOTAL, decimal string.
   value: string;

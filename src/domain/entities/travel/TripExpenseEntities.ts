@@ -45,6 +45,8 @@ export interface TripCurrencyTotal {
 }
 
 export interface TripExpense {
+  // Spec 151: the booking the row pays.
+  bookingId?: string;
   // Another member's personal row opens nothing and has no menu.
   canOpen: boolean;
   canRemove: boolean;
@@ -73,6 +75,8 @@ export type TripExpenseKind = "EXPENSE" | "INCOME" | "TRANSFER";
 
 export interface TripExpensesPage {
   approx: TripApproxTotals;
+  // Spec 151: the bookings the items pay (chip text).
+  bookings: { id: string; kind: string; title: string }[];
   categories: TripCategoryLookup[];
   count: number;
   items: TripExpense[];

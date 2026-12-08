@@ -106,6 +106,7 @@ const itineraryPage = {
     { date: "2027-04-13", items: [], number: 2 },
   ],
   lookups: {
+    bookings: [],
     categories: [{ color: "#E8590C", icon: "food", id: "cat-1", name: "Food" }],
     places: [
       { id: "place-1", name: "Livraria Lello", priority: "MUST" },
@@ -129,7 +130,86 @@ const itinerarySummary = {
   preview: itineraryPage.days,
 };
 
+// Spec 151: the bookings of a trip (list and summary), one booking and the candidates of "Link existing".
+const bookingItem = {
+  confirmationCode: "HB-55120",
+  end: { date: "2027-04-16", time: "11:00" },
+  id: "book-1",
+  itineraryDays: [2, 5],
+  kind: "LODGING",
+  outsideTrip: false,
+  payAtProperty: false,
+  payments: {
+    approx: false,
+    count: 1,
+    leftToPay: 114000,
+    paid: 228000,
+    scheduled: 0,
+  },
+  start: { date: "2027-04-13", time: "15:00" },
+  status: "CONFIRMED",
+  title: "Hotel Alfama Lisboa",
+  total: { amount: 342000, currency: "BRL" },
+  travelers: { all: true },
+};
+const bookingTotals = {
+  approx: false,
+  count: 1,
+  leftToPayBrl: 114000,
+  paidBrl: 228000,
+  payAtProperty: 0,
+  toBook: 0,
+  totalBrl: 342000,
+};
+const bookingsPage = {
+  canWrite: true,
+  items: [bookingItem],
+  totals: bookingTotals,
+};
+const bookingsSummary = {
+  canWrite: true,
+  preview: [bookingItem],
+  totals: bookingTotals,
+};
+const bookingDetail = {
+  canWrite: true,
+  item: bookingItem,
+  payments: [
+    {
+      approx: false,
+      canUnlink: true,
+      currency: "BRL",
+      date: "2027-04-02",
+      description: "Hotel deposit",
+      groupId: "tx-1",
+      groupType: "SINGLE",
+      readOnly: false,
+      state: "PAID",
+      value: 228000,
+      valueInBooking: 228000,
+    },
+  ],
+};
+const bookingCandidates = {
+  items: [
+    {
+      currency: "BRL",
+      date: "2027-04-03",
+      description: "Taxi",
+      groupId: "tx-2",
+      groupType: "SINGLE",
+      inTrip: true,
+      value: 5000,
+    },
+  ],
+  nextCursor: null,
+};
+
 export {
+  bookingCandidates,
+  bookingDetail,
+  bookingsPage,
+  bookingsSummary,
   itineraryPage,
   itinerarySummary,
   placeCategories,

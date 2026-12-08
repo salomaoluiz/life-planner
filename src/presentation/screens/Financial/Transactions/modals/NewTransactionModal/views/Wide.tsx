@@ -4,6 +4,7 @@ import {
   AdaptiveViewProps,
   AmountInput,
   AutocompleteField,
+  Badge,
   BottomSheet,
   Button,
   CategoryTreeField,
@@ -777,6 +778,16 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
           <TripField field={vm.tripField.field} />
+          {vm.bookingTitle ? (
+            <Badge
+              icon="bookmark-outline"
+              label={t("financial.transactions.form.bookingLocked", {
+                name: vm.bookingTitle,
+              })}
+              testID={transactionFormTestIds.bookingLocked}
+              tone="accent"
+            />
+          ) : null}
           {renderBody()}
         </View>
       </BottomSheet>

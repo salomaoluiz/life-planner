@@ -69,12 +69,14 @@ onFlowComplete:
 # The trip without a budget offers to create one.
 - tapOn:
     id: "travel.list.trip-${output.BARE_TRIP}"
+# Spec 151: the Bookings section sits above the budget, so the page is scrolled to it.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.budget.empty.create"
     timeout: 20000
-- tapOn:
-    id: "travel.detail.back"
+# The page is scrolled past the back button, so the sidebar leads back to the list.
+- tapOn: "My trips"
 - extendedWaitUntil:
     visible:
       id: "travel.list.trip-${output.TRIP}"
@@ -82,7 +84,8 @@ onFlowComplete:
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
 # The line shows its state as text: R$ 420 of R$ 500 is 84% used (spec 147: the per-day tiles of a planning trip push
-# it below the first screen).
+# it below the first screen; spec 151: the Bookings section pushes it one screen further).
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:

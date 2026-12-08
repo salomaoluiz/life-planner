@@ -56,6 +56,7 @@ class TripExpenseModel {
     const payer = data.payer as Json | undefined;
 
     return {
+      bookingId: optionalString(data.bookingId),
       canOpen: data.canOpen === true,
       canRemove: data.canRemove === true,
       categoryId: data.categoryId as string,
@@ -105,6 +106,11 @@ class TripExpenseModel {
         estimatedBrl: Number(approx.estimatedBrl ?? 0),
         estimatedCount: Number(approx.estimatedCount ?? 0),
       } satisfies TripApproxTotals,
+      bookings: ((lookups.bookings as Json[]) ?? []).map((item) => ({
+        id: item.id as string,
+        kind: item.kind as string,
+        title: item.title as string,
+      })),
       categories: ((lookups.categories as Json[]) ?? []).map(
         (item): TripCategoryLookup => ({
           color: item.color as string,

@@ -31,6 +31,7 @@ async function createInstallmentPlan(params: Params): Response {
     ownerId: params.ownerId,
     tags: params.tags,
     today: todayCalendarDate(),
+    tripBookingId: params.tripBookingId,
     tripId: params.tripId,
     value: decimalStringToCents(params.value),
   };

@@ -5,6 +5,8 @@ const ROOT = "travel";
 
 export const travelKeys = {
   all: (): Key => [ROOT],
+  // Spec 151: every booking read (a finance write moves Paid / Left to pay), the list of a trip and one booking.
+  allBookings: (): Key => [ROOT, "bookings"],
   // Every budget: a finance write moves the spent amounts.
   allBudgets: (): Key => [ROOT, "budget"],
   // Spec 147: the day panel of a trip (full or summary) and every one of them, moved by any finance write.
@@ -15,6 +17,24 @@ export const travelKeys = {
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
+  booking: (id: string): Key => [ROOT, "bookings", "one", id],
+  bookingCandidates: (id: string, q: string, source: string): Key => [
+    ROOT,
+    "bookings",
+    "candidates",
+    id,
+    q,
+    source,
+  ],
+  bookings: (id: string, kind = "", status = "", summary = false): Key => [
+    ROOT,
+    "bookings",
+    "list",
+    id,
+    kind,
+    status,
+    summary ? "summary" : "full",
+  ],
   // Spec 146: the budget of a trip, its suggestions and the move preview.
   budget: (id: string): Key => [ROOT, "budget", id],
   // Spec 146: the expense categories of the trip owner (the picker of the budget).

@@ -3,6 +3,18 @@ import { ApiBusinessError, TripRefused } from "@domain/entities/errors";
 import handleFinancialApiError from "../../financial/financialApiError";
 
 const CODES = new Set([
+  // Spec 151: the booking rules and the booking links.
+  "BOOKING_CURRENCY_INVALID",
+  "BOOKING_DATES_INVALID",
+  "BOOKING_DESTINATION_INVALID",
+  "BOOKING_LINK_CONFLICT",
+  "BOOKING_LINK_LIMIT",
+  "BOOKING_LINK_NOT_ALLOWED",
+  "BOOKING_NOT_FOUND",
+  "BOOKING_TRAVELERS_INVALID",
+  "BOOKING_TRIP_LIMIT",
+  "BOOKING_TRIP_MISMATCH",
+  "BOOKING_URL_INVALID",
   // Spec 146: the budget rules.
   "BUDGET_EMPTY",
   "CATEGORY_NOT_ALLOWED",
@@ -12,6 +24,7 @@ const CODES = new Set([
   // Spec 145: the local-currency entry, the confirm and the rate of the day.
   "FX_RATE_UNAVAILABLE",
   "ICON_NOT_FOUND",
+  "ITINERARY_BOOKING_ITEM",
   // Spec 150: the itinerary rules (422) and the stale order (409).
   "ITINERARY_DAY_LIMIT",
   "ITINERARY_DAY_OUT_OF_RANGE",

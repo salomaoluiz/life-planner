@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.17.0] - 2026-12-11
+
+### Added
+
+- Bookings of a trip: flights, lodging, car, transport, tickets and insurance with code, local times, address, link, phone, covered travelers and total; a "Bookings" screen with filters and a "To book" block, and a "Bookings" section in the trip (spec 151).
+- Payments link to a booking ("Record payment", "Link existing") and show Paid, Scheduled and Left to pay; the form of a new expense can be opened from a booking (spec 151).
+- Bookings show up in the itinerary by themselves on their days, with "Copy code", and "Next booking" in the day panel (spec 151).
+
 ## [5.16.0] - 2026-12-10
 
 ### Added

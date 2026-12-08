@@ -1,4 +1,48 @@
 {
+  "travel.booking-form.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_booking_form"
+  },
+  "travel.booking-form.render.mount": {
+    "maxCommits": 6
+  },
+  "travel.booking-link.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "travel_booking_link"
+  },
+  "travel.booking-link.render.mount": {
+    "maxCommits": 4
+  },
+  "travel.booking.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "travel_booking"
+  },
+  "travel.booking.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.bookings-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.bookings-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.bookings.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/bookings.tsx"
+  },
+  "travel.bookings.render.mount": {
+    "maxCommits": 5
+  },
   "travel.bring.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

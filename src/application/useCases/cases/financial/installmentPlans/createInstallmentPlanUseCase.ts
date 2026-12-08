@@ -20,6 +20,7 @@ export interface CreateInstallmentPlanUseCaseParams {
   ownerId: string;
   tags?: string[];
   // Spec 144: link the plan to a trip.
+  tripBookingId?: string;
   tripId?: string;
   // The TOTAL, decimal string.
   value: string;
@@ -61,6 +62,7 @@ function createInstallmentPlanUseCase(
               owner,
               ownerId: params.ownerId,
               tags: params.tags,
+              tripBookingId: params.tripBookingId,
               tripId: params.tripId,
               value: params.value,
             },

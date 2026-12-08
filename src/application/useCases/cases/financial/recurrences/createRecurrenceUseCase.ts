@@ -27,6 +27,7 @@ export interface CreateRecurrenceUseCaseParams {
   projected?: boolean;
   tags?: string[];
   // Spec 144: link the series to a trip.
+  tripBookingId?: string;
   tripId?: string;
   type: string;
   value: string;
@@ -71,6 +72,7 @@ function createRecurrenceUseCase(
             paid: params.paid,
             projected: params.projected,
             tags: params.tags,
+            tripBookingId: params.tripBookingId,
             tripId: params.tripId,
             type,
             value: params.value,
