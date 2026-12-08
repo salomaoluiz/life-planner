@@ -47,6 +47,7 @@ onFlowComplete:
 # No places yet: the section invites to add one.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.detail.places.empty"

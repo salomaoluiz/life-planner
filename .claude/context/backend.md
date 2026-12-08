@@ -160,4 +160,3 @@ Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/da
 ## Trip itinerary (spec 150)
 
 `GET /v1/travel/trips/:id/itinerary[?summary=true&today=]`, `POST /v1/travel/trips/:id/itinerary/items`, `PATCH|DELETE /v1/travel/itinerary-items/:itemId`, `PUT /v1/travel/trips/:id/itinerary/days/:date[/order]` (backend 9.12.0); `PATCH /v1/travel/trips/:id` takes `shiftItinerary`, and the places list items carry `scheduledOn`. `PUT .../days/:date` answers `{}` when both the city and the title were cleared. Codes `ITINERARY_PLACE_INVALID`, `ITINERARY_DESTINATION_INVALID`, `ITINERARY_DAY_OUT_OF_RANGE`, `ITINERARY_DAY_LIMIT`, `ITINERARY_TRIP_LIMIT`, `ITINERARY_TIME_INVALID`, `ITINERARY_SHIFT_INVALID` (422), `ITINERARY_ORDER_STALE` (409).
-
