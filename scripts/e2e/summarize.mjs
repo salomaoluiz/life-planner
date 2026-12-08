@@ -2,6 +2,8 @@ const MAX_ERROR_LENGTH = 300;
 const MAX_BLOCKS = 15;
 const ENVIRONMENT_FAILURE_BLOCKS = 3;
 const FAILED_FILE = "e2e-report/failed.txt";
+// Printed by e2e/scripts/cleanup/delete-e2e-users.js when DELETE /v1/user/me answers a non-2xx (fix-11).
+const CLEANUP_FAILED_MARKER = "E2E cleanup: DELETE /user/me ->";
 
 export function buildSummary(input) {
   const total = input.flows.length;
@@ -13,12 +15,13 @@ export function buildSummary(input) {
     : "";
   const suffix = `${retryText}${input.revisions ? ` · ${input.revisions}` : ""}`;
   const partial = input.partialLabel ? ` (${input.partialLabel})` : "";
+  const leftBehind = cleanupLine(input);
 
   if (failed.length === 0) {
     return {
       exitCode: 0,
       failedFiles: [],
-      text: `E2E PASSED${partial}: ${total}/${total} flows (${duration})${suffix}`,
+      text: `E2E PASSED${partial}: ${total}/${total} flows (${duration})${suffix}${leftBehind}`,
     };
   }
 
@@ -42,7 +45,7 @@ export function buildSummary(input) {
   return {
     exitCode: 1,
     failedFiles: failed.map((flow) => `e2e/flows/${flow.name}.yaml`),
-    text: parts.join("\n\n"),
+    text: `${parts.join("\n\n")}${leftBehind}`,
   };
 }
 
@@ -137,6 +140,22 @@ function buildBlock(index, flow, input) {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+// The teardown never fails a flow, so a user it could not delete only shows in that flow's own Maestro log. The line
+// reports how many users were left behind and in which flows; it never changes the pass/fail result.
+function cleanupLine(input) {
+  const names = input.flows
+    .map((flow) => flow.name)
+    .filter((name) => {
+      const log = pickArtifact(input.artifactFiles, name, ".log");
+      const text = log ? input.readFlowFile(log) : null;
+      return typeof text === "string" && text.includes(CLEANUP_FAILED_MARKER);
+    });
+
+  return names.length === 0
+    ? ""
+    : `\n\nE2E users left behind: ${names.length} (${names.join(", ")})`;
 }
 
 function decodeEntities(text) {

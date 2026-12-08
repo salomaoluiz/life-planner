@@ -2,6 +2,8 @@
 // MEMBER_/OTHER_/STRANGER_ extra users) through DELETE /v1/user/me, which also removes their data.
 // Reads E2E_API_URL and the flow's output (EMAIL, PASSWORD, <PREFIX>EMAIL, <PREFIX>PASSWORD). Never logs
 // credentials, never fails the flow, and only touches emails shaped like e2e+<suffix>@example.com.
+// A non-2xx answer of the delete is recorded in output.CLEANUP_FAILED and logged as one line with the status only
+// (no email, password or body); scripts/e2e/summarize.mjs reads that line to print "E2E users left behind".
 var headers = { "Content-Type": "application/json" };
 var prefixes = ["", "MEMBER_", "OTHER_", "STRANGER_"];
 
@@ -26,7 +28,7 @@ for (var i = 0; i < prefixes.length; i++) {
     });
     // Not ok: the user never existed or the flow already deleted it.
     if (login.ok) {
-      http.request(E2E_API_URL + "/v1/user/me", {
+      var removal = http.request(E2E_API_URL + "/v1/user/me", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -34,6 +36,10 @@ for (var i = 0; i < prefixes.length; i++) {
         },
         body: JSON.stringify({ email: email }),
       });
+      if (!removal.ok) {
+        output.CLEANUP_FAILED = "true";
+        console.log("E2E cleanup: DELETE /user/me -> " + removal.status);
+      }
     }
   } catch (error) {
     // Cleanup is best effort: a failure here must not hide the flow's own result.
