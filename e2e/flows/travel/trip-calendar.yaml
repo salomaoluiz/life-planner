@@ -6,7 +6,9 @@ tags:
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
-# Spec 153: the "Calendar" dialog of the bookings screen. Without a link it offers to create one; with it the dialog
+# Spec 153: the "Add to calendar" dialog, opened from the trip "⋯" menu. Stopping comes before regenerating on purpose:
+# the green notice of a regenerated link pushes "Stop sharing" below the fold of the short E2E window.
+# Without a link it offers to create one; with it the dialog
 # shows the URL, regenerating asks first and confirms the new link, and stopping goes back to "no link".
 - launchApp:
     clearState: true
@@ -48,15 +50,10 @@ onFlowComplete:
     visible:
       id: "travel.detail.screen"
     timeout: 20000
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
-    id: "travel.detail.bookings.seeAll"
-- extendedWaitUntil:
-    visible:
-      id: "travel.bookings.calendar"
-    timeout: 20000
+    id: "travel.detail.more-actions"
 - tapOn:
-    id: "travel.bookings.calendar"
+    id: "travel.detail.calendar"
 - extendedWaitUntil:
     visible:
       id: "travel.calendar.create"
@@ -71,17 +68,6 @@ onFlowComplete:
 - assertVisible:
     id: "travel.calendar.copy"
 - tapOn:
-    id: "travel.calendar.rotate"
-- extendedWaitUntil:
-    visible:
-      id: "travel.calendar.rotateConfirm"
-    timeout: 20000
-- tapOn:
-    id: "travel.calendar.rotateConfirm-confirm"
-- extendedWaitUntil:
-    visible: "New link created. The old one stopped working; subscribe again in the calendar."
-    timeout: 20000
-- tapOn:
     id: "travel.calendar.stop"
 - extendedWaitUntil:
     visible:
@@ -92,4 +78,21 @@ onFlowComplete:
 - extendedWaitUntil:
     visible:
       id: "travel.calendar.create"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.link"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.rotate"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.rotateConfirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.rotateConfirm-confirm"
+- extendedWaitUntil:
+    visible: "New link created. The old one stopped working; subscribe again in the calendar."
     timeout: 20000
