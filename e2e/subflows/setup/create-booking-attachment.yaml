@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Params: TOKEN, BOOKING_ID, FILE_PATH (relative to this file), MEDIA_TYPE; optional NAME (display name).
+- runScript:
+    file: ../../scripts/setup/create-booking-attachment.js
+    env:
+      TOKEN: ${TOKEN}
+      BOOKING_ID: ${BOOKING_ID}
+      FILE_PATH: ${FILE_PATH}
+      MEDIA_TYPE: ${MEDIA_TYPE}

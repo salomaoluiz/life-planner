@@ -177,6 +177,7 @@ function Wide({ vm }: AdaptiveViewProps<BookingsVM>) {
             />
             {group.items.map(({ booking, index }) => (
               <BookingCard
+                attachmentsTestID={ids.cardAttachments(vm.offset + index)}
                 booking={booking}
                 copyTestID={ids.cardCopy(vm.offset + index)}
                 key={booking.id}

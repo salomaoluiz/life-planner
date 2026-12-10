@@ -1,4 +1,5 @@
 import OwnerDTO from "@application/dto/user/OwnerDTO";
+import { BookingAttachment } from "@domain/entities/travel/TripAttachmentEntities";
 import {
   BookingDetail,
   BookingKind,
@@ -38,6 +39,7 @@ import {
 } from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
+import { AttachmentsVM } from "@screens/Travel/hooks/useBookingAttachments";
 
 import { TripDayVM, TripExpensesVM } from "../Detail/hooks";
 import { paceBars } from "../models/dayModel";
@@ -47,6 +49,73 @@ export const owners = [
   new OwnerDTO({ id: "u-1", name: "Ana", type: OwnerType.USER }),
   new OwnerDTO({ id: "f-1", name: "Family Neto", type: OwnerType.FAMILY }),
 ];
+
+export function attachmentsVmFixture(
+  overrides: Partial<AttachmentsVM> = {},
+): AttachmentsVM {
+  return {
+    attachments: [],
+    cameraDenied: false,
+    canAttach: true,
+    canWrite: true,
+    confirming: undefined,
+    errorKey: undefined,
+    isLoading: false,
+    isPhone: false,
+    isRemoving: false,
+    languageTag: "en-US",
+    limitReached: false,
+    limits: {
+      imageMaxSide: 2400,
+      maxBytes: 15728640,
+      maxPerBooking: 10,
+      quota: { limitBytes: 1073741824, usedBytes: 0, warn: false },
+    },
+    maxCount: 10,
+    menuFor: undefined,
+    notices: [],
+    onAdd: jest.fn(),
+    onCamera: jest.fn(),
+    onConfirmDelete: jest.fn(),
+    onDeleteCancel: jest.fn(),
+    onDeleteRequest: jest.fn(),
+    onDismissNotice: jest.fn(),
+    onDismissUpload: jest.fn(),
+    onDropFiles: jest.fn(),
+    onFile: jest.fn(),
+    onGallery: jest.fn(),
+    onMenu: jest.fn(),
+    onMenuClose: jest.fn(),
+    onMoveLeft: jest.fn(),
+    onMoveRight: jest.fn(),
+    onOpen: jest.fn(),
+    onOpenSettings: jest.fn(),
+    onRename: jest.fn(),
+    onRetry: jest.fn(),
+    onSheetClose: jest.fn(),
+    quotaWarn: undefined,
+    sheetOpen: false,
+    uploads: [],
+    ...overrides,
+  };
+}
+
+// Spec 152: one attachment and the view model of the attachments block with nothing happening.
+export function bookingAttachmentFixture(
+  overrides: Partial<BookingAttachment> = {},
+): BookingAttachment {
+  return {
+    contentType: "application/pdf",
+    createdAt: "2027-01-10T14:02:11Z",
+    extension: "pdf",
+    id: "att-1",
+    name: "Boarding pass",
+    position: 0,
+    sizeBytes: 188416,
+    uploadedBy: { id: "user-1", name: "Ana" },
+    ...overrides,
+  };
+}
 
 export function bookingDetailFixture(
   overrides: Partial<BookingDetail> = {},
@@ -684,7 +753,6 @@ export function placeFixture(overrides: Partial<TripPlace> = {}): TripPlace {
     ...overrides,
   };
 }
-
 export function placesPageFixture(
   overrides: Partial<TripPlacesPage> = {},
 ): TripPlacesPage {
@@ -726,7 +794,6 @@ export function placesPageFixture(
     ...overrides,
   };
 }
-
 export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
   return {
     budget: {
@@ -835,6 +902,7 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
     ...overrides,
   };
 }
+
 export function tripFixture(overrides: Partial<Trip> = {}): Trip {
   return {
     color: DEFAULT_TRIP_COLOR,
@@ -870,6 +938,7 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
     ...overrides,
   };
 }
+
 export function visitedPlaceFixture(
   overrides: Partial<VisitedPlace> = {},
 ): VisitedPlace {

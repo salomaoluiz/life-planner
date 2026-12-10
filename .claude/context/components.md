@@ -152,3 +152,11 @@ Spec 121: `CameraViewport` (`children`, `height?`, `showGuide?`, `testID?`): dar
 
 - `Callout` (tinted box, tones `accent|expense|neutral|warning`) and `PaceStrip` (one bar per day with a dashed allowance line; bars are buttons unless `compact`; `onSelect(key)`), spec 147.
 - `ComparisonTable` (spec 148): the trips side by side, a label column and one column per trip, horizontal scroll, cells with `mark: lowest|highest` (tint) and an `accessibilityLabel` that says it (never color alone), `subtext`, `separated`/`muted` rows.
+
+## Attachments (spec 152)
+
+| Component            | Usage                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AttachmentTile`     | a thumbnail (`expo-image`) or the PDF badge, the name, the size and the remove button; `state` uploading (progress bar) / failed (Try again) / done; `layout` grid (fills the cell) or strip (104 px)                                            |
+| `AttachmentDropZone` | web only: a dashed frame with the invitation and a real "choose files" button, or the frame around its children; files dropped on it go to `onFiles` (through `useDropTarget` of `@infrastructure/files`); renders only its children on a device |
+| `ImageViewer`        | the dark viewer: title, meta, header actions, the image scaled by `zoom` (50-300%), previous / next arrows, zoom buttons and the position; `kind="pdf"` shows the hint and an open button                                                        |

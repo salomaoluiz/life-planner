@@ -14,6 +14,7 @@ import { bookingIcons, paymentLine } from "@screens/Travel/models/bookingModel";
 import useStyles from "./styles";
 
 interface Props {
+  attachmentsTestID?: string;
   booking: TripBooking;
   copyTestID?: string;
   languageTag: string;
@@ -22,9 +23,11 @@ interface Props {
   testID?: string;
 }
 
+// Spec 152 FR 23: a paperclip chip with the number of attachments when there are any.
 // Spec 151 FR 21 ("Web · Reservas da viagem"): type icon, title, meta (when and where), the code chip with "Copy" and
 // the amount line (Left / Paid off / Paid more / Pay at the property / Cancelled). The status is text, never color only.
 function BookingCard({
+  attachmentsTestID,
   booking,
   copyTestID,
   languageTag,
@@ -76,7 +79,18 @@ function BookingCard({
       : t(`travel.booking.status.${booking.status}` as TranslationKeys);
 
   return (
-    <Card accessibilityLabel={booking.title} onPress={onPress} testID={testID}>
+    <Card
+      accessibilityLabel={[
+        booking.title,
+        booking.attachmentCount
+          ? t("travel.attachments.chip", { count: booking.attachmentCount })
+          : undefined,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      onPress={onPress}
+      testID={testID}
+    >
       <View style={styles.card}>
         <View style={styles.cardHead}>
           <IconTile
@@ -88,6 +102,17 @@ function BookingCard({
             <Text.BodyStrong value={booking.title} />
             <Text.Caption tone="secondary" value={meta} />
           </View>
+          {booking.attachmentCount ? (
+            <Badge
+              accessibilityLabel={t("travel.attachments.chip", {
+                count: booking.attachmentCount,
+              })}
+              icon="paperclip"
+              label={String(booking.attachmentCount)}
+              testID={attachmentsTestID}
+              tone="neutral"
+            />
+          ) : null}
           {status ? <Badge label={status} tone="neutral" /> : null}
         </View>
         {booking.confirmationCode ? (

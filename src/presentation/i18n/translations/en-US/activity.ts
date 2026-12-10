@@ -55,6 +55,7 @@ const activity = {
     TRANSACTION_IMPORT: "the import",
     TRANSFER: "the transfer",
     TRIP: "the trip",
+    TRIP_BOOKING_ATTACHMENT: "the booking attachment",
     TRIP_ITINERARY_DAY: "the itinerary day",
     TRIP_ITINERARY_ITEM: "the itinerary item",
     TRIP_PLACE: "the trip place",

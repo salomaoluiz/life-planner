@@ -10,6 +10,7 @@ jest.mock("@infrastructure/api", () => ({
     patch: jest.fn(),
     post: jest.fn(),
     put: jest.fn(),
+    upload: jest.fn(),
   },
 }));
 
@@ -997,5 +998,180 @@ describe("spec 151 routes", () => {
         id: "b1",
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("spec 152 attachment routes", () => {
+  const limits = {
+    imageMaxSide: 2400,
+    maxBytes: 15728640,
+    maxPerBooking: 10,
+    quota: { limitBytes: 1000, usedBytes: 10, warn: false },
+  };
+
+  it("SHOULD read, rename, reorder, link AND delete through the attachment routes", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ canWrite: true, items: [{ id: "a1" }], limits });
+    jest.mocked(api.patch).mockResolvedValue({ item: { id: "a1", name: "N" } });
+    jest.mocked(api.post).mockResolvedValue({ expiresAt: "e", url: "/u" });
+    jest.mocked(api.put).mockResolvedValue(undefined);
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    const list = await travelApi.getBookingAttachments("b1");
+    const renamed = await travelApi.renameBookingAttachment({
+      id: "a1",
+      name: "N",
+    });
+    const link = await travelApi.linkBookingAttachment({
+      disposition: "attachment",
+      id: "a1",
+    });
+    await travelApi.reorderBookingAttachments({
+      bookingId: "b1",
+      ids: ["a2", "a1"],
+    });
+    await travelApi.deleteBookingAttachment("a1");
+
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/bookings/b1/attachments");
+    expect(list.items).toHaveLength(1);
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/attachments/a1", {
+      name: "N",
+    });
+    expect(renamed.name).toBe("N");
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/attachments/a1/link", {
+      disposition: "attachment",
+      variant: "original",
+    });
+    expect(link.url).toBe("/u");
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/bookings/b1/attachments/order",
+      {
+        ids: ["a2", "a1"],
+      },
+    );
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/attachments/a1");
+  });
+
+  it("SHOULD upload one file with its optional name AND progress", async () => {
+    jest.mocked(api.upload).mockResolvedValue({ item: { id: "a1" }, limits });
+
+    const onProgress = jest.fn();
+    const file = { name: "a.pdf", type: "application/pdf", uri: "u" };
+    const result = await travelApi.uploadBookingAttachment({
+      bookingId: "b1",
+      file,
+      name: "Voucher",
+      onProgress,
+    });
+    await travelApi.uploadBookingAttachment({ bookingId: "b1", file });
+
+    expect(api.upload).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/bookings/b1/attachments",
+      file,
+      { fields: { name: "Voucher" }, onProgress, signal: undefined },
+    );
+    expect(api.upload).toHaveBeenNthCalledWith(2, expect.any(String), file, {
+      fields: undefined,
+      onProgress: undefined,
+      signal: undefined,
+    });
+    expect(result.item.id).toBe("a1");
+  });
+
+  it("SHOULD map the attachment refusals to TripRefused with their numbers", async () => {
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(
+        new ApiBusinessError(
+          "x",
+          413,
+          { maxBytes: 5 },
+          { code: "ATTACHMENT_TOO_LARGE" },
+        ),
+      );
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(
+        new ApiBusinessError(
+          "x",
+          422,
+          { limitBytes: 10, usedBytes: 9 },
+          { code: "ATTACHMENT_QUOTA_EXCEEDED" },
+        ),
+      );
+
+    const file = { name: "a", type: "a/b", uri: "u" };
+
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.toMatchObject({
+      details: { maxBytes: 5 },
+      tripCode: "ATTACHMENT_TOO_LARGE",
+    });
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.toMatchObject({
+      details: { limitBytes: 10, usedBytes: 9 },
+      tripCode: "ATTACHMENT_QUOTA_EXCEEDED",
+    });
+  });
+
+  it("SHOULD rethrow other failures of every attachment call", async () => {
+    const boom = new Error("boom");
+
+    jest.mocked(api.get).mockRejectedValue(boom);
+    jest.mocked(api.patch).mockRejectedValue(boom);
+    jest.mocked(api.post).mockRejectedValue(boom);
+    jest.mocked(api.put).mockRejectedValue(boom);
+    jest.mocked(api.delete).mockRejectedValue(boom);
+
+    await expect(travelApi.getBookingAttachments("b")).rejects.toThrow();
+    await expect(
+      travelApi.renameBookingAttachment({ id: "a", name: "n" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.linkBookingAttachment({ id: "a" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.reorderBookingAttachments({ bookingId: "b", ids: [] }),
+    ).rejects.toThrow();
+    await expect(travelApi.deleteBookingAttachment("a")).rejects.toThrow();
+  });
+});
+
+describe("attachment error mapping edge cases (spec 152)", () => {
+  const file = { name: "a", type: "a/b", uri: "u" };
+
+  it("SHOULD map a 403 link refusal AND keep an unknown 413 as a generic failure", async () => {
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 403, {}, { code: "ATTACHMENT_LINK_INVALID" }),
+      );
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.toMatchObject({
+      tripCode: "ATTACHMENT_LINK_INVALID",
+    });
+
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(new ApiBusinessError("x", 413, {}, {}));
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.not.toMatchObject({
+      tripCode: expect.anything(),
+    });
+
+    jest
+      .mocked(api.upload)
+      .mockRejectedValueOnce(new ApiBusinessError("x", 403, {}, { code: 5 }));
+    await expect(
+      travelApi.uploadBookingAttachment({ bookingId: "b", file }),
+    ).rejects.not.toMatchObject({
+      tripCode: expect.anything(),
+    });
   });
 });

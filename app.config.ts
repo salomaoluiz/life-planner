@@ -61,6 +61,16 @@ export default {
         },
       ],
       [
+        "expo-image-picker",
+        {
+          cameraPermission:
+            "Allow $(PRODUCT_NAME) to use the camera to photograph booking documents.",
+          microphonePermission: false,
+          photosPermission:
+            "Allow $(PRODUCT_NAME) to read photos you attach to bookings.",
+        },
+      ],
+      [
         "expo-splash-screen",
         {
           backgroundColor: "#ffffff",

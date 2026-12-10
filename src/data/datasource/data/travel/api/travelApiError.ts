@@ -3,6 +3,14 @@ import { ApiBusinessError, TripRefused } from "@domain/entities/errors";
 import handleFinancialApiError from "../../financial/financialApiError";
 
 const CODES = new Set([
+  // Spec 152: the attachment refusals (422), the size (413), the stale order (409) and a broken link (403).
+  "ATTACHMENT_BOOKING_LIMIT",
+  "ATTACHMENT_LINK_INVALID",
+  "ATTACHMENT_ORDER_STALE",
+  "ATTACHMENT_QUOTA_EXCEEDED",
+  "ATTACHMENT_TOO_LARGE",
+  "ATTACHMENT_TYPE_NOT_ALLOWED",
+  "ATTACHMENT_UNREADABLE",
   // Spec 151: the booking rules and the booking links.
   "BOOKING_CURRENCY_INVALID",
   "BOOKING_DATES_INVALID",
@@ -72,7 +80,9 @@ function handleTravelApiError(
     error instanceof ApiBusinessError &&
     (error.statusCode === 422 ||
       error.statusCode === 409 ||
-      error.statusCode === 404)
+      error.statusCode === 404 ||
+      error.statusCode === 413 ||
+      error.statusCode === 403)
   ) {
     const code = error.body?.code;
 
@@ -81,7 +91,7 @@ function handleTravelApiError(
       typeof code === "string" &&
       (CODES.has(code) || code === "TRIP_LINK_CONFLICT")
     ) {
-      throw new TripRefused(code);
+      throw new TripRefused(code, error.details);
     }
   }
 

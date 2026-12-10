@@ -8,6 +8,7 @@ import { tokenStorage } from "@infrastructure/token";
 import * as refresh from "./refresh";
 import * as session from "./session";
 import { getBaseUrl, type Method, send, type SendResult } from "./transport";
+import { sendUpload, type UploadFile, type UploadOptions } from "./upload";
 
 const ID_SEGMENT =
   /^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -26,7 +27,7 @@ async function execute(
     ? null
     : await tokenStorage.getToken();
   const result = await send(method, path, body, token, headers);
-  const { json, status } = result;
+  const { status } = result;
 
   if (status >= 200 && status < 300) {
     return result;
@@ -47,6 +48,13 @@ async function execute(
     throw new UserNotLoggedError();
   }
 
+  throw failure(method, path, result);
+}
+
+// What a non-2xx answer becomes: a `GenericError` for a server failure, an `ApiBusinessError` for a refusal.
+function failure(method: Method, path: string, result: SendResult): Error {
+  const { json, status } = result;
+
   if (status >= 500 || status < 400) {
     const error = new GenericError();
     const route = routeTemplate(path);
@@ -59,12 +67,19 @@ async function execute(
       path: redactPath(path),
       statusCode: status,
     });
-    throw error;
+
+    return error;
   }
 
   const message =
     typeof json?.message === "string" ? json.message : "Request failed";
-  throw new ApiBusinessError(message, status, numericDetails(json), json ?? {});
+
+  return new ApiBusinessError(
+    message,
+    status,
+    numericDetails(json),
+    json ?? {},
+  );
 }
 
 // Only the numeric fields of an error body (counts); text could hold personal data.
@@ -128,6 +143,35 @@ async function sharedGet<T>(path: string): Promise<T> {
   return sent;
 }
 
+// Spec 152: a multipart upload with progress; the same auth refresh and error mapping as the JSON calls.
+async function upload<T>(
+  path: string,
+  file: UploadFile,
+  options?: UploadOptions,
+  retried = false,
+): Promise<T> {
+  getBaseUrl();
+
+  const token = await tokenStorage.getToken();
+  const result = await sendUpload(path, file, token, options);
+
+  if (result.status >= 200 && result.status < 300) {
+    inFlightGets.clear();
+
+    return result.json as T;
+  }
+
+  if (result.status === 401 && token) {
+    if (!retried && (await refresh.refreshAccessToken(token))) {
+      return upload<T>(path, file, options, true);
+    }
+    await session.handleSessionExpired(token);
+    throw new UserNotLoggedError();
+  }
+
+  throw failure("POST", path, result);
+}
+
 const api = {
   delete: async <T>(
     path: string,
@@ -172,6 +216,7 @@ const api = {
     body?: unknown,
     headers?: Record<string, string>,
   ) => request<T>("PUT", path, body, headers),
+  upload,
 };
 
 export { api };

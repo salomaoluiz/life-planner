@@ -11,7 +11,9 @@ import {
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import { pickFiles } from "@infrastructure/files";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import { takePendingAttachments } from "@screens/Travel/models/pendingAttachments";
 
 import {
   bookingDetailFixture,
@@ -22,6 +24,7 @@ import useBookingFormViewModel from "./useBookingFormViewModel";
 
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
+jest.mock("@infrastructure/files", () => ({ pickFiles: jest.fn() }));
 jest.mock("@screens/Travel/hooks/invalidateTravel");
 jest.mock("@application/useCases", () => ({
   useCases: {
@@ -222,5 +225,72 @@ describe("useBookingFormViewModel (spec 151 section 8)", () => {
     act(() => result.current.onDeleteRequest());
     act(() => result.current.onDeleteConfirm());
     expect(remove.value.mutate).toHaveBeenCalledWith("book-1");
+  });
+
+  it("SHOULD keep the picked files, refuse the bad ones AND drop one (spec 152 FR 14)", async () => {
+    jest.mocked(pickFiles).mockResolvedValue({
+      files: [
+        { name: "a.pdf", size: 2048, type: "application/pdf", uri: "u1" },
+        { name: "b.exe", size: 1, type: "", uri: "u2" },
+      ],
+      status: "ok",
+    });
+
+    const { result } = setup();
+
+    await act(async () => result.current.onPickFiles());
+
+    expect(result.current.files).toEqual([{ name: "a.pdf", size: "2 KB" }]);
+    expect(result.current.fileNotice).toBe("travel.attachments.error.type");
+
+    jest.mocked(pickFiles).mockResolvedValue({ status: "cancelled" });
+    await act(async () => result.current.onPickFiles());
+    expect(result.current.files).toHaveLength(1);
+
+    act(() => result.current.onRemoveFile(0));
+    expect(result.current.files).toEqual([]);
+  });
+
+  it("SHOULD stop at 10 files with the limit notice", async () => {
+    jest.mocked(pickFiles).mockResolvedValue({
+      files: Array.from({ length: 11 }, (_, index) => ({
+        name: `${index}.pdf`,
+        size: 1,
+        type: "application/pdf",
+        uri: `u${index}`,
+      })),
+      status: "ok",
+    });
+
+    const { result } = setup();
+
+    await act(async () => result.current.onPickFiles());
+
+    expect(result.current.files).toHaveLength(10);
+    expect(result.current.fileNotice).toBe("travel.attachments.error.limit");
+  });
+
+  it("SHOULD open the detail with the files waiting WHEN the booking is created with files", async () => {
+    jest.mocked(pickFiles).mockResolvedValue({
+      files: [{ name: "a.pdf", size: 10, type: "application/pdf", uri: "u1" }],
+      status: "ok",
+    });
+
+    const { rerender, result } = setup();
+
+    await act(async () => result.current.onPickFiles());
+
+    create.withData({ id: "book-9" }).withStatus("success");
+    rerender({});
+
+    expect(modalNavigation.replaceModal).toHaveBeenCalledWith(
+      "travel_booking",
+      {
+        bookingId: "book-9",
+        tripId: "trip-1",
+      },
+    );
+    expect(takePendingAttachments("book-9")).toHaveLength(1);
+    expect(modalNavigation.closeModal).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,67 @@
+url: ${E2E_WEB_URL}
+name: travel/booking-attachments-empty
+tags:
+  - travel
+  - spec-152
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 152: a booking without files shows the invitation (the drop zone) and the "+ Attach" button, and its card on the
+# bookings list has no paperclip.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Empty Attachments Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-booking.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      TITLE: Tour vazio
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "travel.detail.bookings.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bookings.card.0"
+    timeout: 20000
+- assertVisible: "Tour vazio"
+- assertNotVisible: "Tour vazio, .*"
+- tapOn:
+    id: "travel.bookings.card.0"
+- extendedWaitUntil:
+    visible:
+      id: "travel.booking.attachments.add"
+    timeout: 20000
+- assertVisible:
+    id: "travel.booking.attachments.dropZone"

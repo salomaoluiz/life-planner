@@ -10,6 +10,7 @@ import {
   DateField,
   ErrorState,
   FormColumns,
+  RemovableChip,
   SegmentedControl,
   SelectField,
   SwitchRow,
@@ -340,6 +341,34 @@ function Wide({ vm }: AdaptiveViewProps<BookingFormVM>) {
           testID={ids.notes}
           value={vm.notes}
         />
+        {vm.isEditing ? null : (
+          <View style={styles.column} testID={ids.attachments}>
+            <Text.Overline value={t("travel.attachments.formRow")} />
+            <View style={styles.chips}>
+              {vm.files.map((file, index) => (
+                <RemovableChip
+                  key={`${file.name}-${index}`}
+                  label={`${file.name} · ${file.size}`}
+                  onRemove={() => vm.onRemoveFile(index)}
+                  removeLabel={t("travel.attachments.remove", {
+                    name: file.name,
+                  })}
+                />
+              ))}
+            </View>
+            {vm.fileNotice ? (
+              <Text.Caption tone="expense" value={t(vm.fileNotice)} />
+            ) : null}
+            <Button.Secondary
+              label={`+ ${t("travel.attachments.add")}`}
+              onPress={vm.onPickFiles}
+            />
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.attachments.formHint")}
+            />
+          </View>
+        )}
       </View>
     );
   }

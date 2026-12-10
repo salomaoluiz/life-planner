@@ -17,6 +17,13 @@ export const travelKeys = {
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
+  // Spec 152: the files of one booking.
+  attachments: (bookingId: string): Key => [
+    ROOT,
+    "bookings",
+    "attachments",
+    bookingId,
+  ],
   booking: (id: string): Key => [ROOT, "bookings", "one", id],
   bookingCandidates: (id: string, q: string, source: string): Key => [
     ROOT,

@@ -1,4 +1,5 @@
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
+import TripAttachmentModel from "@data/models/travel/TripAttachmentModel";
 import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
@@ -124,6 +125,16 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async deleteBookingAttachment(id) {
+    try {
+      await api.delete(`${BASE}/attachments/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteBookingAttachment",
+        id,
+      });
+    }
+  },
   async deleteItineraryItem(id) {
     try {
       await api.delete(`${BASE}/itinerary-items/${id}`);
@@ -176,6 +187,18 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripPlace",
+      });
+    }
+  },
+  async getBookingAttachments(bookingId) {
+    try {
+      return TripAttachmentModel.toAttachments(
+        await api.get<Json>(`${BASE}/bookings/${bookingId}/attachments`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getBookingAttachments",
+        id: bookingId,
       });
     }
   },
@@ -499,6 +522,21 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async linkBookingAttachment({ disposition, id }) {
+    try {
+      return TripAttachmentModel.toLink(
+        await api.post<Json>(`${BASE}/attachments/${id}/link`, {
+          disposition,
+          variant: "original",
+        }),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - linkBookingAttachment",
+        id,
+      });
+    }
+  },
   async linkBookingRows({ id, items }) {
     try {
       const data = await api.post<{ addedToTrip: number; linked: number }>(
@@ -528,6 +566,28 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - linkTripRows" },
         { items },
       );
+    }
+  },
+  async renameBookingAttachment({ id, name }) {
+    try {
+      const data = await api.patch<Json>(`${BASE}/attachments/${id}`, { name });
+
+      return TripAttachmentModel.toAttachment(data.item as Json);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - renameBookingAttachment",
+        id,
+      });
+    }
+  },
+  async reorderBookingAttachments({ bookingId, ids }) {
+    try {
+      await api.put(`${BASE}/bookings/${bookingId}/attachments/order`, { ids });
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - reorderBookingAttachments",
+        id: bookingId,
+      });
     }
   },
   async reorderItineraryDay({ date, tripId, ...body }) {
@@ -698,6 +758,22 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - updateTripPlace", id },
         body,
       );
+    }
+  },
+  async uploadBookingAttachment({ bookingId, file, name, onProgress, signal }) {
+    try {
+      return TripAttachmentModel.toWrite(
+        await api.upload<Json>(
+          `${BASE}/bookings/${bookingId}/attachments`,
+          file as Parameters<typeof api.upload>[1],
+          { fields: name ? { name } : undefined, onProgress, signal },
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - uploadBookingAttachment",
+        id: bookingId,
+      });
     }
   },
 };

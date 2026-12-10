@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.18.0] - 2026-12-12
+
+### Added
+
+- Attach PDFs and photos to a booking (camera, gallery, files, drag and drop): thumbnails, open, rename, reorder, download, share and delete (spec 152).
+- Photos are reduced and lose their location; limits and the space used are shown, with a warning near the quota (spec 152).
+- A paperclip with the count on booking cards and "Open attachment" next to "Copy code" in "Itinerary today" (spec 152).
+- Files picked in the new booking form are sent right after it is saved (spec 152).
+
 ## [5.17.0] - 2026-12-11
 
 ### Added

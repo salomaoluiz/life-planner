@@ -1,0 +1,133 @@
+url: ${E2E_WEB_URL}
+name: travel/booking-attachments
+tags:
+  - travel
+  - spec-152
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 152: the picker of the browser cannot be driven by Maestro, so the files are attached through the API (a one-page
+# PDF and a small JPEG made for the tests). A booking without files shows the drop zone and "+ Attach"; the booking with
+# two files shows the paperclip "2" on its card, the two tiles in its detail, opens the image in the viewer and renames
+# it there, and deletes the PDF after a confirmation.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Attachments Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-booking.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      TITLE: Tour com anexos
+- evalScript: ${output.WITH_FILES = output.BOOKING_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-booking.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      TITLE: Tour vazio
+      START_DAYS: "6"
+- evalScript: ${output.EMPTY = output.BOOKING_ID}
+- runFlow:
+    file: ../../subflows/setup/create-booking-attachment.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      BOOKING_ID: ${output.WITH_FILES}
+      FILE_PATH: ../../fixtures/travel/voucher.pdf
+      MEDIA_TYPE: application/pdf
+- runFlow:
+    file: ../../subflows/setup/create-booking-attachment.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      BOOKING_ID: ${output.WITH_FILES}
+      FILE_PATH: ../../fixtures/travel/receipt.jpg
+      MEDIA_TYPE: image/jpeg
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.bookings.seeAll"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.bookings.seeAll"
+# The first card (earliest day) has the two files: the paperclip chip shows on it.
+# The paperclip chip of the first card (earliest day) shows the number of files.
+- extendedWaitUntil:
+    visible: "Tour com anexos"
+    timeout: 20000
+- assertVisible: "2"
+- tapOn:
+    id: "travel.bookings.card.0"
+- extendedWaitUntil:
+    visible:
+      id: "travel.booking.attachments.tile.1"
+    timeout: 20000
+- assertVisible:
+    id: "travel.booking.attachments.tile.0"
+# The image opens in the viewer and is renamed there.
+- tapOn:
+    id: "travel.booking.attachments.tile.1"
+- extendedWaitUntil:
+    visible:
+      id: "travel.viewer.viewer"
+    timeout: 20000
+- tapOn:
+    id: "travel.viewer.rename"
+- tapOn:
+    id: "travel.viewer.nameField"
+- eraseText: 40
+- inputText: "Ingresso Torre"
+- tapOn:
+    id: "travel.viewer.saveName"
+- extendedWaitUntil:
+    visible: "Ingresso Torre.jpg"
+    timeout: 20000
+- tapOn:
+    id: "travel.viewer.viewer-close"
+# The PDF is deleted after a confirmation.
+- extendedWaitUntil:
+    visible:
+      id: "travel.booking.attachments.tile.0"
+    timeout: 20000
+- tapOn:
+    id: "travel.booking.attachments.tile.0.remove"
+- extendedWaitUntil:
+    visible:
+      id: "travel.booking.attachments.confirmDelete"
+    timeout: 20000
+- tapOn:
+    id: "travel.booking.attachments.confirmDelete-confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.booking.attachments.tile.1"
+    timeout: 20000

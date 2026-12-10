@@ -5,6 +5,8 @@ import { getToneColors, Tone } from "@components/utils/tones";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface BadgeProps {
+  /** Spoken instead of the label when the label alone says too little (spec 152: "3 attachments") */
+  accessibilityLabel?: string;
   /** Drawn before the label in the tone colour (the favorite star, spec 094) */
   icon?: string;
   label: string;
@@ -35,7 +37,11 @@ function Badge(props: BadgeProps) {
   });
 
   return (
-    <View style={styles.root} testID={props.testID}>
+    <View
+      accessibilityLabel={props.accessibilityLabel}
+      style={styles.root}
+      testID={props.testID}
+    >
       {props.icon ? (
         <Icon
           color={tone.foreground}

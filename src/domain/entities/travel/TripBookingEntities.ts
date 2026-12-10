@@ -91,6 +91,7 @@ export interface BookingWhen {
 
 // What an itinerary booking item shows (the lookup, so no second read).
 export interface ItineraryBooking {
+  attachmentCount?: number;
   confirmationCode?: string;
   flightNumber?: string;
   from?: string;
@@ -111,6 +112,7 @@ export interface NextBooking {
 
 export interface TripBooking {
   address?: string;
+  attachmentCount?: number;
   confirmationCode?: string;
   destinationId?: string;
   end?: BookingWhen;

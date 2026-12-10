@@ -15,6 +15,14 @@ export {
 export { default as AmountInput, AmountInputProps } from "./AmountInput";
 export { default as AmountText, AmountTextProps } from "./AmountText";
 export {
+  default as AttachmentDropZone,
+  AttachmentDropZoneProps,
+} from "./AttachmentDropZone";
+export {
+  default as AttachmentTile,
+  AttachmentTileProps,
+} from "./AttachmentTile";
+export {
   default as AutocompleteField,
   AutocompleteFieldProps,
   AutocompleteSuggestion,
@@ -119,6 +127,11 @@ export {
   default as IconTileButton,
   IconTileButtonProps,
 } from "./IconTileButton";
+export {
+  default as ImageViewer,
+  ImageViewerLabels,
+  ImageViewerProps,
+} from "./ImageViewer";
 export {
   default as InvoiceField,
   InvoiceFieldOption,

@@ -19,6 +19,7 @@ import {
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
+  bookingAttachments,
   bookingCandidates,
   bookingDetail,
   bookingsPage,
@@ -112,6 +113,16 @@ function respond(method: Method, path: string): unknown {
   // Spec 151: the bookings of a trip, one booking and the candidates of "Link existing".
   if (/^\/v1\/travel\/trips\/[^/?]+\/bookings/.test(path)) {
     return path.includes("summary=true") ? bookingsSummary : bookingsPage;
+  }
+  // Spec 152: the attachments of a booking and a signed link.
+  if (/^\/v1\/travel\/bookings\/[^/?]+\/attachments/.test(path)) {
+    return bookingAttachments;
+  }
+  if (/^\/v1\/travel\/attachments\/[^/?]+\/link/.test(path)) {
+    return {
+      expiresAt: "2027-01-10T14:07:11Z",
+      url: "/api/v1/travel/attachments/att-1/file?sig=x",
+    };
   }
   if (/^\/v1\/travel\/bookings\/[^/?]+\/link-candidates/.test(path)) {
     return bookingCandidates;

@@ -1,4 +1,22 @@
 const travelTestIds = {
+  attachments: {
+    add: "travel.booking.attachments.add",
+    confirmDelete: "travel.booking.attachments.confirmDelete",
+    dropZone: "travel.booking.attachments.dropZone",
+    empty: "travel.booking.attachments.empty",
+    quotaWarning: "travel.booking.attachments.quotaWarning",
+    tile: (index: number) => `travel.booking.attachments.tile.${index}`,
+    tileRemove: (index: number) =>
+      `travel.booking.attachments.tile.${index}.remove`,
+    tileRetry: (index: number) =>
+      `travel.booking.attachments.tile.${index}.retry`,
+  },
+  attachSheet: {
+    camera: "travel.attachSheet.camera",
+    file: "travel.attachSheet.file",
+    gallery: "travel.attachSheet.gallery",
+    sheet: "travel.attachSheet.sheet",
+  },
   booking: {
     call: "travel.booking.call",
     cancel: "travel.booking.cancel",
@@ -17,6 +35,7 @@ const travelTestIds = {
   bookingForm: {
     address: "travel.bookingForm.address",
     amount: "travel.bookingForm.amount",
+    attachments: "travel.bookingForm.attachments",
     cancel: "travel.bookingForm.cancel",
     code: "travel.bookingForm.code",
     currency: "travel.bookingForm.currency",
@@ -53,6 +72,8 @@ const travelTestIds = {
   bookings: {
     add: "travel.bookings.add",
     card: (index: number) => `travel.bookings.card.${index}`,
+    cardAttachments: (index: number) =>
+      `travel.bookings.card.${index}.attachments`,
     cardCopy: (index: number) => `travel.bookings.card.${index}.copy`,
     empty: "travel.bookings.empty",
     error: "travel.bookings.error",
@@ -181,6 +202,8 @@ const travelTestIds = {
     moreActions: "travel.detail.more-actions",
     moveToFamily: "travel.detail.move-to-family",
     name: "travel.detail.name",
+    openAttachment: (index: number) =>
+      `travel.today.item.${index}.openAttachment`,
     owner: "travel.detail.owner",
     places: {
       add: "travel.detail.places.add",
@@ -408,6 +431,20 @@ const travelTestIds = {
       perPersonDay: "travel.report.summary.perPersonDay",
       total: "travel.report.summary.total",
     },
+  },
+  viewer: {
+    close: "travel.viewer.close",
+    confirmDelete: "travel.viewer.confirmDelete",
+    delete: "travel.viewer.delete",
+    download: "travel.viewer.download",
+    nameField: "travel.viewer.nameField",
+    next: "travel.viewer.next",
+    prev: "travel.viewer.prev",
+    rename: "travel.viewer.rename",
+    saveName: "travel.viewer.saveName",
+    share: "travel.viewer.share",
+    sheet: "travel.viewer.sheet",
+    viewer: "travel.viewer.viewer",
   },
   visit: {
     cancel: "travel.visit.cancel",

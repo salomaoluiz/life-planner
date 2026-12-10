@@ -8,6 +8,7 @@ import { useItinerarySummaryViewModel } from "@screens/Travel/Detail/hooks";
 import { eventLabelOf } from "@screens/Travel/models/bookingModel";
 import travelTestIds from "@screens/Travel/testIds";
 
+import AttachmentOpener from "./AttachmentOpener";
 import useStyles from "./styles";
 
 const ids = travelTestIds.detail.itinerary;
@@ -74,6 +75,16 @@ function ItineraryToday({ canWrite, trip }: Props) {
                   row.day.number,
                   row.items.indexOf(entry),
                 )}
+              />
+            ) : null}
+            {entry.booking?.attachmentCount ? (
+              <AttachmentOpener
+                bookingId={entry.booking.id}
+                count={entry.booking.attachmentCount}
+                testID={travelTestIds.detail.openAttachment(
+                  row.items.indexOf(entry),
+                )}
+                tripId={trip.id}
               />
             ) : null}
             {entry.booking ? (
