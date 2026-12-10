@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "@application/providers/user";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
+import { TripCalendarState } from "@domain/entities/travel/TripCalendarEntities";
 import {
   Trip,
   TripStatus,
@@ -113,6 +114,12 @@ function useTripDetailViewModel() {
     cacheKey: travelKeys.trip(id),
     fetch: async () => useCases.getTripUseCase.execute({ id, today }),
   });
+  // Spec 153 FR 17: the menu says "In your calendar" when the user already has a link (read only with the menu open).
+  const calendar = useQuery<TripCalendarState>({
+    cacheKey: travelKeys.calendar(id),
+    enabled: moreOpen,
+    fetch: async () => useCases.getTripCalendarFeedUseCase.execute(id),
+  });
   const update = useMutation({
     cacheKey: [useCases.updateTripUseCase.uniqueName],
     fetch: useCases.updateTripUseCase.execute,
@@ -202,6 +209,7 @@ function useTripDetailViewModel() {
   return {
     banner,
     budgetFilter,
+    calendarActive: !!calendar.data?.feed,
     canMoveToFamily:
       canWrite &&
       trip?.owner.type === OwnerType.USER &&
@@ -234,6 +242,10 @@ function useTripDetailViewModel() {
       }
     },
     onBudgetFilterChange: (filter?: BudgetFilter) => setBudgetFilter(filter),
+    onCalendar: () => {
+      setMoreOpen(false);
+      openModal("travel_calendar", { tripId: id });
+    },
     onCancelRequest: () => setConfirm("cancel"),
     onConfirmCancel: () => {
       if (trip) {

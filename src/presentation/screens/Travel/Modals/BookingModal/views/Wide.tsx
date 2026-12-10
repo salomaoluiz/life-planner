@@ -337,6 +337,17 @@ function Wide({ vm }: AdaptiveViewProps<BookingVM>) {
         .join(" · ")
     : undefined;
 
+  const calendarButton = vm.canCalendar ? (
+    <Button.Secondary
+      fullWidth
+      label={t("travel.booking.addToCalendar")}
+      loading={vm.calendarBusy}
+      onPress={vm.onCalendar}
+      size="lg"
+      testID={ids.calendar}
+    />
+  ) : undefined;
+
   return (
     <>
       <BottomSheet
@@ -350,8 +361,11 @@ function Wide({ vm }: AdaptiveViewProps<BookingVM>) {
               size="lg"
               testID={ids.edit}
             />
-          ) : undefined
+          ) : (
+            calendarButton
+          )
         }
+        footerSecondary={vm.canWrite && booking ? calendarButton : undefined}
         onClose={vm.onClose}
         presentation="inline"
         size="form"

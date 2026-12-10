@@ -1,0 +1,98 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-calendar
+tags:
+  - travel
+  - spec-153
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 153: the "Add to calendar" dialog, opened from the trip "⋯" menu. Stopping comes before regenerating on purpose:
+# the green notice of a regenerated link pushes "Stop sharing" below the fold of the short E2E window.
+# Without a link it offers to create one; with it the dialog
+# shows the URL, regenerating asks first and confirms the new link, and stopping goes back to "no link".
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Calendar Trip
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-booking.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      TITLE: Hotel do calendario
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.more-actions"
+- tapOn:
+    id: "travel.detail.calendar"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.create"
+    timeout: 20000
+- assertVisible: "You don't have a link for this trip yet"
+- tapOn:
+    id: "travel.calendar.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.link"
+    timeout: 20000
+- assertVisible:
+    id: "travel.calendar.copy"
+- tapOn:
+    id: "travel.calendar.stop"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.stopConfirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.stopConfirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.create"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.link"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.rotate"
+- extendedWaitUntil:
+    visible:
+      id: "travel.calendar.rotateConfirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.calendar.rotateConfirm-confirm"
+- extendedWaitUntil:
+    visible: "New link created. The old one stopped working; subscribe again in the calendar."
+    timeout: 20000

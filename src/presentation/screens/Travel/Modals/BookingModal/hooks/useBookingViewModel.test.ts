@@ -4,11 +4,15 @@ import { Linking } from "react-native";
 import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
-import { BookingStatus } from "@domain/entities/travel/TripBookingEntities";
+import {
+  BookingKind,
+  BookingStatus,
+} from "@domain/entities/travel/TripBookingEntities";
 import { copyText } from "@infrastructure/clipboard";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import { saveIcsFile } from "@infrastructure/fileSave";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
 
 import {
@@ -21,6 +25,7 @@ import useBookingViewModel from "./useBookingViewModel";
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@infrastructure/clipboard", () => ({ copyText: jest.fn() }));
+jest.mock("@infrastructure/fileSave", () => ({ saveIcsFile: jest.fn() }));
 jest.mock("@screens/Travel/hooks/invalidateTravel");
 jest.mock("@screens/Travel/hooks/useBookingAttachments", () => ({
   __esModule: true,
@@ -32,6 +37,10 @@ jest.mock("@presentation/i18n", () => ({
 jest.mock("@application/useCases", () => ({
   useCases: {
     deleteTripBookingUseCase: { execute: jest.fn(), uniqueName: "remove" },
+    downloadBookingCalendarUseCase: {
+      execute: jest.fn(),
+      uniqueName: "downloadCalendar",
+    },
     getTripBookingUseCase: { execute: jest.fn(), uniqueName: "booking" },
     getTripUseCase: { execute: jest.fn(), uniqueName: "trip" },
     unlinkBookingRowUseCase: { execute: jest.fn(), uniqueName: "unlink" },
@@ -44,6 +53,7 @@ const detail = new UseQueryFixture<unknown>();
 const update = new UseMutationFixture<unknown, unknown>();
 const remove = new UseMutationFixture<unknown, unknown>();
 const unlink = new UseMutationFixture<unknown, unknown>();
+const downloadCalendar = new UseMutationFixture<unknown, unknown>();
 
 function setup() {
   jest
@@ -53,7 +63,7 @@ function setup() {
   jest
     .mocked(useMutation)
     .mockImplementation(((props: { cacheKey: string[] }) =>
-      ({ remove, unlink, update })[
+      ({ downloadCalendar, remove, unlink, update })[
         props.cacheKey[0] as "remove"
       ].build()) as never);
 
@@ -67,6 +77,7 @@ beforeEach(() => {
   update.reset();
   remove.reset();
   unlink.reset();
+  downloadCalendar.reset();
   jest
     .mocked(useLocalSearchParams)
     .mockReturnValue({ bookingId: "book-1", tripId: "trip-1" });
@@ -208,5 +219,46 @@ describe("useBookingViewModel (spec 151 FR 22)", () => {
 
     detail.reset().withError();
     expect(setup().result.current.errorKey).toBe("travel.bookings.error");
+  });
+});
+
+describe("useBookingViewModel calendar (spec 153 FR 19)", () => {
+  it("SHOULD offer the calendar for a booking with events AND download it in the app language", () => {
+    const { result } = setup();
+
+    expect(result.current.canCalendar).toBe(true);
+
+    act(() => result.current.onCalendar());
+
+    expect(downloadCalendar.value.mutate).toHaveBeenCalledWith({
+      id: "book-1",
+      locale: "en-US",
+    });
+  });
+
+  it.each([
+    bookingFixture({ kind: BookingKind.INSURANCE }),
+    bookingFixture({ status: BookingStatus.CANCELLED }),
+  ])(
+    "SHOULD hide the calendar for an insurance or a cancelled booking (%#)",
+    (item) => {
+      detail.reset().withData(bookingDetailFixture({ item }));
+
+      expect(setup().result.current.canCalendar).toBe(false);
+    },
+  );
+
+  it("SHOULD save the file WHEN the download succeeds", () => {
+    downloadCalendar.withStatus("success").withData({
+      filename: "hotel.ics",
+      text: "BEGIN:VCALENDAR",
+    });
+
+    setup();
+
+    expect(saveIcsFile).toHaveBeenCalledWith({
+      name: "hotel.ics",
+      text: "BEGIN:VCALENDAR",
+    });
   });
 });

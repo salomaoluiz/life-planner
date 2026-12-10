@@ -17,6 +17,12 @@ import {
   BudgetSuggestions,
   TripBudgetResult,
 } from "@domain/entities/travel/TripBudgetEntities";
+import {
+  CalendarFile,
+  CalendarLocale,
+  TripCalendarFeed,
+  TripCalendarState,
+} from "@domain/entities/travel/TripCalendarEntities";
 import { TripDay } from "@domain/entities/travel/TripDayEntities";
 import {
   TravelMode,
@@ -126,6 +132,18 @@ export interface CreateTripParams extends TripFields {
 
 export interface CreateTripPlaceParams extends PlaceFields {
   name: string;
+  tripId: string;
+}
+
+export interface DownloadBookingCalendarParams {
+  id: string;
+  locale: CalendarLocale;
+}
+
+export interface DownloadTripCalendarParams {
+  includeItinerary: boolean;
+  includeTrip: boolean;
+  locale: CalendarLocale;
   tripId: string;
 }
 
@@ -279,6 +297,7 @@ export interface PlaceFields {
   openingHours?: null | string;
   priority?: PlacePriority;
 }
+
 export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
@@ -312,7 +331,6 @@ export interface SetPlaceVisitParams {
   recommend?: boolean | null;
   visitedOn: string;
 }
-
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
@@ -335,8 +353,11 @@ export type TravelRepository = {
   createTrip(params: CreateTripParams): Promise<Trip>;
   // Spec 151: bookings of a trip.
   createTripBooking(params: CreateTripBookingParams): Promise<TripBooking>;
-  createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
   // Spec 152: files attached to a booking.
+  createTripCalendarFeed(
+    params: TripCalendarFeedParams,
+  ): Promise<TripCalendarFeed>;
+  createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
   deleteBookingAttachment(id: string): Promise<void>;
   deleteItineraryItem(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
@@ -344,7 +365,14 @@ export type TravelRepository = {
   deleteTripBooking(id: string): Promise<void>;
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
   deleteTripBudget(id: string): Promise<void>;
+  deleteTripCalendarFeed(tripId: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  downloadBookingCalendar(
+    params: DownloadBookingCalendarParams,
+  ): Promise<CalendarFile>;
+  downloadTripCalendar(
+    params: DownloadTripCalendarParams,
+  ): Promise<CalendarFile>;
   getBookingAttachments(bookingId: string): Promise<BookingAttachments>;
   getBookingCandidates(
     params: GetBookingCandidatesParams,
@@ -371,6 +399,7 @@ export type TravelRepository = {
   getTripBookings(params: GetTripBookingsParams): Promise<TripBookingsPage>;
   // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
   getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
+  getTripCalendarFeed(tripId: string): Promise<TripCalendarState>;
   getTripCompare(params: GetTripCompareParams): Promise<TripCompare>;
   // Spec 147: the day panel (`available: false` outside the trip days).
   getTripDay(params: GetTripDayParams): Promise<TripDay>;
@@ -397,6 +426,7 @@ export type TravelRepository = {
     params: ReorderBookingAttachmentsParams,
   ): Promise<void>;
   reorderItineraryDay(params: ReorderItineraryDayParams): Promise<DayOrder>;
+  rotateTripCalendarFeed(tripId: string): Promise<TripCalendarFeed>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
   setItineraryDay(
@@ -415,11 +445,21 @@ export type TravelRepository = {
   ): Promise<PlaceCategory>;
   updateTrip(params: UpdateTripParams): Promise<Trip>;
   updateTripBooking(params: UpdateTripBookingParams): Promise<TripBooking>;
+  updateTripCalendarFeed(
+    params: TripCalendarFeedParams,
+  ): Promise<TripCalendarFeed>;
   updateTripPlace(params: UpdateTripPlaceParams): Promise<PlaceWriteResult>;
   uploadBookingAttachment(
     params: UploadBookingAttachmentParams,
   ): Promise<AttachmentWrite>;
 };
+
+export interface TripCalendarFeedParams {
+  includeItinerary?: boolean;
+  includeTrip?: boolean;
+  locale?: CalendarLocale;
+  tripId: string;
+}
 
 export interface TripFields {
   color?: string;

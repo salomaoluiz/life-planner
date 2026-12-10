@@ -9,12 +9,14 @@ import {
   TripBooking,
   TripBookingsPage,
 } from "@domain/entities/travel/TripBookingEntities";
+import { TripCalendarState } from "@domain/entities/travel/TripCalendarEntities";
 import { Trip, TripStatus } from "@domain/entities/travel/TripEntities";
 import { copyText } from "@infrastructure/clipboard";
 import { useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import { groupByDate } from "@screens/Travel/models/bookingModel";
+import { formatAgo } from "@screens/Travel/models/calendarModel";
 import { localToday } from "@screens/Travel/models/tripDates";
 
 export type BookingsVM = ReturnType<typeof useBookingsViewModel>;
@@ -54,6 +56,11 @@ function useBookingsViewModel() {
     fetch: async () =>
       useCases.getTripBookingsUseCase.execute({ id, kind, status, today }),
   });
+  // Spec 153 FR 18: "In your calendar · read {{ago}}" when the user has a link that a calendar already read.
+  const calendar = useQuery<TripCalendarState>({
+    cacheKey: travelKeys.calendar(id),
+    fetch: async () => useCases.getTripCalendarFeedUseCase.execute(id),
+  });
   const trip = tripQuery.data;
   const page = query.data;
   const items = useMemo(() => page?.items ?? [], [page]);
@@ -86,6 +93,9 @@ function useBookingsViewModel() {
   }
 
   return {
+    calendarReadAgo: calendar.data?.feed?.lastFetchedAt
+      ? formatAgo(calendar.data.feed.lastFetchedAt, new Date(), languageTag)
+      : undefined,
     canWrite: page?.canWrite !== false && trip?.readOnly !== true,
     copied,
     errorKey:
@@ -104,6 +114,7 @@ function useBookingsViewModel() {
         params: { id },
         pathname: "/travel/trip/[id]",
       } as never),
+    onCalendar: () => openModal("travel_calendar", { tripId: id }),
     onCopied: () => setCopied(false),
     onCopy: async (booking: TripBooking) => {
       if (booking.confirmationCode) {

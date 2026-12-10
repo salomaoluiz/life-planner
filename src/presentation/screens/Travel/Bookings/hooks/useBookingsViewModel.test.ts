@@ -32,12 +32,19 @@ jest.mock("@application/useCases", () => ({
 
 const trip = new UseQueryFixture<unknown>();
 const bookings = new UseQueryFixture<unknown>();
+const calendar = new UseQueryFixture<unknown>();
 
 function setup() {
-  jest
-    .mocked(useQuery)
-    .mockImplementation((({ cacheKey }: { cacheKey: string[] }) =>
-      cacheKey[1] === "trip" ? trip.build() : bookings.build()) as never);
+  jest.mocked(useQuery).mockImplementation((({
+    cacheKey,
+  }: {
+    cacheKey: string[];
+  }) => {
+    if (cacheKey[1] === "trip") return trip.build();
+    if (cacheKey[1] === "calendar") return calendar.build();
+
+    return bookings.build();
+  }) as never);
 
   return renderHook(() => useBookingsViewModel());
 }
@@ -46,6 +53,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   trip.reset().withData(tripFixture());
   bookings.reset().withData(bookingsPageFixture());
+  calendar.reset();
   jest.mocked(useLocalSearchParams).mockReturnValue({ id: "trip-1" });
 });
 
@@ -134,5 +142,35 @@ describe("useBookingsViewModel (spec 151)", () => {
       params: { id: "trip-1" },
       pathname: "/travel/trip/[id]",
     });
+  });
+});
+
+describe("useBookingsViewModel calendar (spec 153 FR 18)", () => {
+  it("SHOULD say when a calendar read the link AND open the dialog", () => {
+    calendar.withData({
+      eventCount: 2,
+      feed: { lastFetchedAt: new Date(Date.now() - 5 * 60_000).toISOString() },
+      subscribeTargets: { google: false },
+    });
+
+    const { result } = setup();
+
+    expect(result.current.calendarReadAgo).toBeDefined();
+
+    act(() => result.current.onCalendar());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_calendar", {
+      tripId: "trip-1",
+    });
+  });
+
+  it("SHOULD say nothing WHEN there is no link or no read", () => {
+    calendar.withData({
+      eventCount: 0,
+      feed: null,
+      subscribeTargets: { google: false },
+    });
+
+    expect(setup().result.current.calendarReadAgo).toBeUndefined();
   });
 });

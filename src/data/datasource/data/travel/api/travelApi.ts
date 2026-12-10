@@ -2,6 +2,7 @@ import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import TripAttachmentModel from "@data/models/travel/TripAttachmentModel";
 import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
+import TripCalendarModel from "@data/models/travel/TripCalendarModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripItineraryModel from "@data/models/travel/TripItineraryModel";
@@ -112,6 +113,21 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createTripCalendarFeed({ tripId, ...body }) {
+    try {
+      const data = await api.post<Json>(
+        `${BASE}/trips/${tripId}/calendar-feed`,
+        body,
+      );
+
+      return TripCalendarModel.toFeed(data.feed as Json);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - createTripCalendarFeed",
+        tripId,
+      });
+    }
+  },
   async createTripPlace({ tripId, ...body }) {
     try {
       return TripPlaceModel.toWrite(
@@ -181,12 +197,59 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async deleteTripCalendarFeed(tripId) {
+    try {
+      await api.delete(`${BASE}/trips/${tripId}/calendar-feed`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripCalendarFeed",
+        tripId,
+      });
+    }
+  },
   async deleteTripPlace(id) {
     try {
       await api.delete(`${BASE}/places/${id}`);
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripPlace",
+      });
+    }
+  },
+  async downloadBookingCalendar({ id, locale }) {
+    try {
+      const { filename, text } = await api.getText(
+        `${BASE}/bookings/${id}/calendar.ics${query({ locale })}`,
+      );
+
+      return { filename: filename ?? "booking.ics", text };
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - downloadBookingCalendar",
+        id,
+      });
+    }
+  },
+  async downloadTripCalendar({
+    includeItinerary,
+    includeTrip,
+    locale,
+    tripId,
+  }) {
+    try {
+      const { filename, text } = await api.getText(
+        `${BASE}/trips/${tripId}/calendar.ics${query({
+          itinerary: String(includeItinerary),
+          locale,
+          trip: String(includeTrip),
+        })}`,
+      );
+
+      return { filename: filename ?? "trip.ics", text };
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - downloadTripCalendar",
+        tripId,
       });
     }
   },
@@ -377,6 +440,18 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTripBudget",
+      });
+    }
+  },
+  async getTripCalendarFeed(tripId) {
+    try {
+      return TripCalendarModel.toState(
+        await api.get<Json>(`${BASE}/trips/${tripId}/calendar-feed`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripCalendarFeed",
+        tripId,
       });
     }
   },
@@ -606,6 +681,20 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async rotateTripCalendarFeed(tripId) {
+    try {
+      const data = await api.post<Json>(
+        `${BASE}/trips/${tripId}/calendar-feed/rotate`,
+      );
+
+      return TripCalendarModel.toFeed(data.feed as Json);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - rotateTripCalendarFeed",
+        tripId,
+      });
+    }
+  },
   async saveTripBudget({ id, lines, otherAmount, otherInDaily, today }) {
     const body = TripBudgetModel.toSaveBody(lines, otherAmount, otherInDaily);
 
@@ -745,6 +834,21 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - updateTripBooking", id },
         body,
       );
+    }
+  },
+  async updateTripCalendarFeed({ tripId, ...body }) {
+    try {
+      const data = await api.patch<Json>(
+        `${BASE}/trips/${tripId}/calendar-feed`,
+        body,
+      );
+
+      return TripCalendarModel.toFeed(data.feed as Json);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - updateTripCalendarFeed",
+        tripId,
+      });
     }
   },
   async updateTripPlace({ id, ...body }) {

@@ -6,12 +6,14 @@ import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import {
   BookingDetail,
+  BookingKind,
   BookingPayment,
   BookingStatus,
 } from "@domain/entities/travel/TripBookingEntities";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { copyText } from "@infrastructure/clipboard";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
+import { saveIcsFile } from "@infrastructure/fileSave";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
@@ -58,6 +60,20 @@ function useBookingViewModel() {
     fetch: useCases.unlinkBookingRowUseCase.execute,
   });
 
+  const downloadCalendar = useMutation({
+    cacheKey: [useCases.downloadBookingCalendarUseCase.uniqueName],
+    fetch: useCases.downloadBookingCalendarUseCase.execute,
+  });
+
+  useEffect(() => {
+    if (downloadCalendar.status === "success" && downloadCalendar.data) {
+      void saveIcsFile({
+        name: downloadCalendar.data.filename,
+        text: downloadCalendar.data.text,
+      });
+    }
+  }, [downloadCalendar.status]);
+
   useEffect(() => {
     if (update.status === "success" || unlink.status === "success") {
       setPendingUnlink(undefined);
@@ -99,6 +115,12 @@ function useBookingViewModel() {
   return {
     attachments,
     booking,
+    // Spec 153 FR 19: an insurance or a cancelled booking has no calendar event.
+    calendarBusy: downloadCalendar.status === "pending",
+    canCalendar:
+      !!booking &&
+      booking.kind !== BookingKind.INSURANCE &&
+      booking.status !== BookingStatus.CANCELLED,
     canWrite,
     confirmingDelete,
     copied,
@@ -111,6 +133,11 @@ function useBookingViewModel() {
     isUnlinking: unlink.status === "pending",
     isWorking: update.status === "pending",
     languageTag,
+    onCalendar: () =>
+      downloadCalendar.mutate({
+        id: bookingId,
+        locale: languageTag === "en-US" ? "en-US" : "pt-BR",
+      }),
     onCall: () =>
       booking?.phone && void Linking.openURL(`tel:${booking.phone}`),
     onClose: closeModal,

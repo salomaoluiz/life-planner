@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.19.0] - 2026-12-13
+
+### Added
+
+- Add a trip to your phone calendar: a private link that updates by itself (Apple Calendar, ICSx⁵ and others), or a one-off `.ics` download (spec 153).
+- Choose whether the itinerary and the trip itself go in; copy, regenerate or stop the link at any time (spec 153).
+- "Add to calendar" on a booking adds only that booking (spec 153).
+
 ## [5.18.0] - 2026-12-12
 
 ### Added

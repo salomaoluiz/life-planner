@@ -18,6 +18,7 @@ const travelTestIds = {
     sheet: "travel.attachSheet.sheet",
   },
   booking: {
+    calendar: "travel.booking.calendar",
     call: "travel.booking.call",
     cancel: "travel.booking.cancel",
     copy: "travel.booking.copy",
@@ -71,6 +72,8 @@ const travelTestIds = {
   },
   bookings: {
     add: "travel.bookings.add",
+    calendar: "travel.bookings.calendar",
+    calendarRead: "travel.bookings.calendar-read",
     card: (index: number) => `travel.bookings.card.${index}`,
     cardAttachments: (index: number) =>
       `travel.bookings.card.${index}.attachments`,
@@ -131,6 +134,23 @@ const travelTestIds = {
     seeAll: "travel.budget.seeAll",
     tiles: "travel.budget.tiles",
   },
+  calendar: {
+    copy: "travel.calendar.copy",
+    create: "travel.calendar.create",
+    download: "travel.calendar.download",
+    error: "travel.calendar.error",
+    google: "travel.calendar.google",
+    itinerary: "travel.calendar.itinerary",
+    link: "travel.calendar.link",
+    loading: "travel.calendar.loading",
+    rotate: "travel.calendar.rotate",
+    rotateConfirm: "travel.calendar.rotateConfirm",
+    sheet: "travel.calendar.sheet",
+    stop: "travel.calendar.stop",
+    stopConfirm: "travel.calendar.stopConfirm",
+    subscribe: "travel.calendar.subscribe",
+    trip: "travel.calendar.trip",
+  },
   categoryPicker: {
     item: (index: number) => `travel.categoryPicker.item.${index}`,
     new: "travel.categoryPicker.new",
@@ -178,6 +198,7 @@ const travelTestIds = {
       section: "travel.detail.bookings.section",
       seeAll: "travel.detail.bookings.seeAll",
     },
+    calendar: "travel.detail.calendar",
     cancel: "travel.detail.cancel",
     cancelConfirm: "travel.detail.cancel-confirm",
     countdown: "travel.detail.countdown",

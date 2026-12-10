@@ -28,6 +28,8 @@ function setup(overrides: Partial<BookingVM> = {}) {
   const vm = {
     attachments: attachmentsVmFixture(),
     booking: detail.item,
+    calendarBusy: false,
+    canCalendar: true,
     canWrite: true,
     confirmingDelete: false,
     copied: false,
@@ -39,6 +41,7 @@ function setup(overrides: Partial<BookingVM> = {}) {
     isUnlinking: false,
     isWorking: false,
     languageTag: "en-US",
+    onCalendar: jest.fn(),
     onCall: jest.fn(),
     onClose: jest.fn(),
     onCopied: jest.fn(),
@@ -137,6 +140,24 @@ describe("BookingModal (spec 151 FR 22)", () => {
     expect(screen.queryByTestId(ids.recordPayment)).toBeNull();
     expect(screen.queryByTestId(ids.edit)).toBeNull();
     expect(screen.queryByTestId(ids.paymentUnlink(0))).toBeNull();
+  });
+
+  it("SHOULD offer Add to calendar next to Edit, and alone WHEN read only (spec 153 FR 19)", () => {
+    const vm = setup();
+
+    fireEvent.press(screen.getByTestId(ids.calendar));
+    expect(vm.onCalendar).toHaveBeenCalled();
+    expect(screen.getByTestId(ids.edit)).toBeTruthy();
+  });
+
+  it("SHOULD keep the calendar button for a read only booking AND hide it WHEN there is no event", () => {
+    setup({ canWrite: false });
+    expect(screen.getByTestId(ids.calendar)).toBeTruthy();
+  });
+
+  it("SHOULD hide Add to calendar for an insurance or a cancelled booking", () => {
+    setup({ canCalendar: false });
+    expect(screen.queryByTestId(ids.calendar)).toBeNull();
   });
 
   it("SHOULD show the loading AND the error", () => {

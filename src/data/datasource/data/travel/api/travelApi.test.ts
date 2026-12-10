@@ -7,6 +7,7 @@ jest.mock("@infrastructure/api", () => ({
   api: {
     delete: jest.fn(),
     get: jest.fn(),
+    getText: jest.fn(),
     patch: jest.fn(),
     post: jest.fn(),
     put: jest.fn(),
@@ -1173,5 +1174,137 @@ describe("attachment error mapping edge cases (spec 152)", () => {
     ).rejects.not.toMatchObject({
       tripCode: expect.anything(),
     });
+  });
+});
+
+describe("spec 153 calendar routes", () => {
+  const feed = {
+    createdAt: "2026-12-02T10:00:00Z",
+    id: "f1",
+    includeItinerary: true,
+    includeTrip: true,
+    lastFetchedAt: null,
+    locale: "pt-BR",
+    path: "/api/v1/travel/calendar/f1.sig.ics",
+    rotatedAt: null,
+  };
+
+  it("SHOULD read the state of the link", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      eventCount: 3,
+      feed,
+      subscribeTargets: { google: false },
+    });
+
+    const state = await travelApi.getTripCalendarFeed("t1");
+
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/trips/t1/calendar-feed");
+    expect(state).toMatchObject({ eventCount: 3, feed: { id: "f1" } });
+  });
+
+  it("SHOULD create, update, rotate and delete the link", async () => {
+    jest.mocked(api.post).mockResolvedValue({ feed });
+    jest.mocked(api.patch).mockResolvedValue({ feed });
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await travelApi.createTripCalendarFeed({
+      includeTrip: false,
+      locale: "en-US",
+      tripId: "t1",
+    });
+    await travelApi.updateTripCalendarFeed({
+      includeItinerary: false,
+      tripId: "t1",
+    });
+    await travelApi.rotateTripCalendarFeed("t1");
+    await travelApi.deleteTripCalendarFeed("t1");
+
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/trips/t1/calendar-feed", {
+      includeTrip: false,
+      locale: "en-US",
+    });
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/calendar-feed",
+      {
+        includeItinerary: false,
+      },
+    );
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/calendar-feed/rotate",
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/calendar-feed",
+    );
+  });
+
+  it("SHOULD download the trip and the booking files with the API file name", async () => {
+    jest
+      .mocked(api.getText)
+      .mockResolvedValueOnce({ filename: "lisboa.ics", text: "BEGIN" })
+      .mockResolvedValueOnce({ filename: undefined, text: "BEGIN" });
+
+    await expect(
+      travelApi.downloadTripCalendar({
+        includeItinerary: false,
+        includeTrip: true,
+        locale: "en-US",
+        tripId: "t1",
+      }),
+    ).resolves.toEqual({ filename: "lisboa.ics", text: "BEGIN" });
+    await expect(
+      travelApi.downloadBookingCalendar({ id: "b1", locale: "pt-BR" }),
+    ).resolves.toEqual({ filename: "booking.ics", text: "BEGIN" });
+    expect(api.getText).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/calendar.ics?itinerary=false&locale=en-US&trip=true",
+    );
+    expect(api.getText).toHaveBeenCalledWith(
+      "/v1/travel/bookings/b1/calendar.ics?locale=pt-BR",
+    );
+  });
+
+  it("SHOULD map the refusals of the calendar", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 409, {}, { code: "CALENDAR_FEED_EXISTS" }),
+      );
+    jest
+      .mocked(api.getText)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 422, {}, { code: "BOOKING_NOT_IN_CALENDAR" }),
+      );
+
+    await expect(
+      travelApi.createTripCalendarFeed({ tripId: "t1" }),
+    ).rejects.toBeInstanceOf(TripRefused);
+    await expect(
+      travelApi.downloadBookingCalendar({ id: "b1", locale: "pt-BR" }),
+    ).rejects.toBeInstanceOf(TripRefused);
+  });
+
+  it("SHOULD rethrow the other failures of every calendar call", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("x"));
+    jest.mocked(api.post).mockRejectedValue(new Error("x"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("x"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("x"));
+    jest.mocked(api.getText).mockRejectedValue(new Error("x"));
+
+    await expect(travelApi.getTripCalendarFeed("t")).rejects.toThrow();
+    await expect(travelApi.rotateTripCalendarFeed("t")).rejects.toThrow();
+    await expect(
+      travelApi.updateTripCalendarFeed({ tripId: "t" }),
+    ).rejects.toThrow();
+    await expect(travelApi.deleteTripCalendarFeed("t")).rejects.toThrow();
+    await expect(
+      travelApi.downloadTripCalendar({
+        includeItinerary: true,
+        includeTrip: true,
+        locale: "pt-BR",
+        tripId: "t",
+      }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.downloadBookingCalendar({ id: "b", locale: "pt-BR" }),
+    ).rejects.toThrow();
   });
 });
