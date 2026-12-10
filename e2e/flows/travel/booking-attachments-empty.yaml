@@ -55,8 +55,8 @@ onFlowComplete:
     visible:
       id: "travel.bookings.card.0"
     timeout: 20000
-- assertNotVisible:
-    id: "travel.bookings.card.0.attachments"
+- assertVisible: "Tour vazio"
+- assertNotVisible: "Tour vazio, .*"
 - tapOn:
     id: "travel.bookings.card.0"
 - extendedWaitUntil:

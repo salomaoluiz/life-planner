@@ -362,6 +362,7 @@ describe("useBookingAttachments (spec 152)", () => {
       "travel_attachment_viewer",
       {
         bookingId: "book-1",
+        from: "booking",
         id: "att-2",
         tripId: "trip-1",
       },

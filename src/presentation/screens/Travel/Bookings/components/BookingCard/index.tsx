@@ -79,7 +79,18 @@ function BookingCard({
       : t(`travel.booking.status.${booking.status}` as TranslationKeys);
 
   return (
-    <Card accessibilityLabel={booking.title} onPress={onPress} testID={testID}>
+    <Card
+      accessibilityLabel={[
+        booking.title,
+        booking.attachmentCount
+          ? t("travel.attachments.chip", { count: booking.attachmentCount })
+          : undefined,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      onPress={onPress}
+      testID={testID}
+    >
       <View style={styles.card}>
         <View style={styles.cardHead}>
           <IconTile
@@ -92,19 +103,15 @@ function BookingCard({
             <Text.Caption tone="secondary" value={meta} />
           </View>
           {booking.attachmentCount ? (
-            <View
+            <Badge
               accessibilityLabel={t("travel.attachments.chip", {
                 count: booking.attachmentCount,
               })}
-              accessible
+              icon="paperclip"
+              label={String(booking.attachmentCount)}
               testID={attachmentsTestID}
-            >
-              <Badge
-                icon="paperclip"
-                label={String(booking.attachmentCount)}
-                tone="neutral"
-              />
-            </View>
+              tone="neutral"
+            />
           ) : null}
           {status ? <Badge label={status} tone="neutral" /> : null}
         </View>

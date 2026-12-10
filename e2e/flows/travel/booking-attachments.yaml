@@ -44,12 +44,14 @@ onFlowComplete:
       TOKEN: ${output.SIGNUP_TOKEN}
       BOOKING_ID: ${output.WITH_FILES}
       FILE_PATH: ../../fixtures/travel/voucher.pdf
+      MEDIA_TYPE: application/pdf
 - runFlow:
     file: ../../subflows/setup/create-booking-attachment.yaml
     env:
       TOKEN: ${output.SIGNUP_TOKEN}
       BOOKING_ID: ${output.WITH_FILES}
       FILE_PATH: ../../fixtures/travel/receipt.jpg
+      MEDIA_TYPE: image/jpeg
 - runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
@@ -79,10 +81,11 @@ onFlowComplete:
 - tapOn:
     id: "travel.detail.bookings.seeAll"
 # The first card (earliest day) has the two files: the paperclip chip shows on it.
+# The paperclip chip of the first card (earliest day) shows the number of files.
 - extendedWaitUntil:
-    visible:
-      id: "travel.bookings.card.0.attachments"
+    visible: "Tour com anexos"
     timeout: 20000
+- assertVisible: "2"
 - tapOn:
     id: "travel.bookings.card.0"
 - extendedWaitUntil:

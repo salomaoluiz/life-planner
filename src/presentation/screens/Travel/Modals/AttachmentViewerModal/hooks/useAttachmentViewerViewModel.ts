@@ -33,12 +33,14 @@ const ZOOM_STEP = 0.25;
 // Spec 152 FR 17/19: the booking's attachments in order, zoom 50-300%, rename with the extension fixed, download (web),
 // share (device) and delete. The full image comes through a signed link of 5 minutes.
 function useAttachmentViewerViewModel() {
-  const { bookingId, id, rename } = useLocalSearchParams<{
+  const { bookingId, from, id, rename, tripId } = useLocalSearchParams<{
     bookingId: string;
+    from?: string;
     id: string;
     rename?: string;
+    tripId: string;
   }>();
-  const { closeModal } = useModalNavigation();
+  const { closeModal, replaceModal } = useModalNavigation();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
   const [currentId, setCurrentId] = useState(id);
@@ -47,6 +49,15 @@ function useAttachmentViewerViewModel() {
   const [draft, setDraft] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  // Modals replace each other: opened from the booking, the viewer goes back to the booking instead of the screen.
+  function leave() {
+    if (from === "booking") {
+      replaceModal("travel_booking", { bookingId, tripId });
+    } else {
+      closeModal();
+    }
+  }
 
   const query = useQuery<BookingAttachments>({
     cacheKey: travelKeys.attachments(bookingId),
@@ -96,7 +107,7 @@ function useAttachmentViewerViewModel() {
     if (remove.status === "success") {
       setConfirmingDelete(false);
       void invalidateTravel();
-      closeModal();
+      leave();
     }
   }, [remove.status]);
 
@@ -156,7 +167,7 @@ function useAttachmentViewerViewModel() {
           size: formatBytes(current.sizeBytes, languageTag),
         }
       : undefined,
-    onClose: closeModal,
+    onClose: leave,
     onDeleteCancel: () => setConfirmingDelete(false),
     onDeleteConfirm: () => current && remove.mutate(current.id),
     onDeleteRequest: () => setConfirmingDelete(true),

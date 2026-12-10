@@ -225,4 +225,26 @@ describe("useAttachmentViewerViewModel (spec 152 FR 17)", () => {
     act(() => result.current.onClose());
     expect(modalNavigation.closeModal).toHaveBeenCalled();
   });
+
+  it("SHOULD go back to the booking WHEN it was opened from the booking", () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      bookingId: "book-1",
+      from: "booking",
+      id: "att-1",
+      tripId: "trip-1",
+    });
+
+    const { result } = setup();
+
+    act(() => result.current.onClose());
+
+    expect(modalNavigation.replaceModal).toHaveBeenCalledWith(
+      "travel_booking",
+      {
+        bookingId: "book-1",
+        tripId: "trip-1",
+      },
+    );
+    expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+  });
 });

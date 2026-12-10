@@ -334,6 +334,7 @@ function useBookingAttachments(params: {
     if (item.extension !== "pdf") {
       openModal("travel_attachment_viewer", {
         bookingId,
+        from: "booking",
         id: item.id,
         tripId,
       });
@@ -419,6 +420,7 @@ function useBookingAttachments(params: {
       setMenuFor(undefined);
       openModal("travel_attachment_viewer", {
         bookingId,
+        from: "booking",
         id: item.id,
         rename: "1",
         tripId,
