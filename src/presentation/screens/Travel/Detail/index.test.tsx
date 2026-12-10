@@ -43,6 +43,7 @@ jest.mock(
 function setup(overrides: Partial<TripDetailVM> = {}) {
   const vm = {
     banner: undefined,
+    calendarActive: false,
     canMoveToFamily: true,
     canWrite: true,
     confirm: undefined,
@@ -59,6 +60,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onBack: jest.fn(),
     onBannerAccept: jest.fn(),
     onBannerDismiss: jest.fn(),
+    onCalendar: jest.fn(),
     onCancelRequest: jest.fn(),
     onConfirmCancel: jest.fn(),
     onConfirmClose: jest.fn(),
@@ -339,4 +341,19 @@ it("SHOULD hide the report button for a trip without dates", () => {
   setup({ model: modelFixture({ status: TripStatus.IDEA }) });
 
   expect(screen.queryByTestId("travel.detail.report")).toBeNull();
+});
+
+it("SHOULD offer Add to calendar in the more menu, also for an archived family (spec 153 FR 17)", () => {
+  const vm = setup({ moreOpen: true });
+
+  fireEvent.press(screen.getByTestId("travel.detail.calendar"));
+
+  expect(vm.onCalendar).toHaveBeenCalled();
+  expect(screen.getByText("travel.calendar.menu")).toBeTruthy();
+});
+
+it("SHOULD say In your calendar WHEN the user already has a link (spec 153 FR 17)", () => {
+  setup({ calendarActive: true, moreOpen: true });
+
+  expect(screen.getByText("travel.calendar.menuActive")).toBeTruthy();
 });

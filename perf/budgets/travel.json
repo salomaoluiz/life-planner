@@ -46,7 +46,7 @@
   "travel.bookings.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
-    "maxRequests": 2,
+    "maxRequests": 3,
     "route": "app/(app)/(tabs)/travel/trip/[id]/bookings.tsx"
   },
   "travel.bookings.render.mount": {
@@ -77,6 +77,15 @@
   },
   "travel.budget.render.mount": {
     "maxCommits": 4
+  },
+  "travel.calendar.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_calendar"
+  },
+  "travel.calendar.render.mount": {
+    "maxCommits": 8
   },
   "travel.compare.mount.cold": {
     "maxDepth": 1,

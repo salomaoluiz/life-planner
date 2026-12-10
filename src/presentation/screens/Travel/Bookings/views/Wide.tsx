@@ -199,13 +199,20 @@ function Wide({ vm }: AdaptiveViewProps<BookingsVM>) {
         <View style={styles.screen}>
           <SectionHeader
             actions={
-              vm.canWrite && !compact ? (
-                <Button.Primary
-                  label={t("travel.bookings.add")}
-                  onPress={vm.onAdd}
-                  testID={ids.add}
+              <>
+                <Button.Secondary
+                  label={t("travel.calendar.button")}
+                  onPress={vm.onCalendar}
+                  testID={ids.calendar}
                 />
-              ) : undefined
+                {vm.canWrite && !compact ? (
+                  <Button.Primary
+                    label={t("travel.bookings.add")}
+                    onPress={vm.onAdd}
+                    testID={ids.add}
+                  />
+                ) : null}
+              </>
             }
             section="trips"
             subtitle={t("travel.bookings.count", {
@@ -219,6 +226,13 @@ function Wide({ vm }: AdaptiveViewProps<BookingsVM>) {
             label={t("travel.detail.back")}
             onPress={vm.onBack}
           />
+          {vm.calendarReadAgo ? (
+            <Text.Caption
+              testID={ids.calendarRead}
+              tone="income"
+              value={t("travel.calendar.readAgo", { ago: vm.calendarReadAgo })}
+            />
+          ) : null}
           {renderBody()}
         </View>
       </Screen>

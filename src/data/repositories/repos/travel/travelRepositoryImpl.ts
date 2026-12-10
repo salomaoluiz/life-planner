@@ -15,6 +15,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.createPlaceCategory(params),
     createTrip: async (params) => datasource.createTrip(params),
     createTripBooking: async (params) => datasource.createTripBooking(params),
+    createTripCalendarFeed: async (params) =>
+      datasource.createTripCalendarFeed(params),
     createTripPlace: async (params) => datasource.createTripPlace(params),
     deleteBookingAttachment: async (id) =>
       datasource.deleteBookingAttachment(id),
@@ -24,7 +26,13 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     deleteTrip: async (id) => datasource.deleteTrip(id),
     deleteTripBooking: async (id) => datasource.deleteTripBooking(id),
     deleteTripBudget: async (id) => datasource.deleteTripBudget(id),
+    deleteTripCalendarFeed: async (tripId) =>
+      datasource.deleteTripCalendarFeed(tripId),
     deleteTripPlace: async (id) => datasource.deleteTripPlace(id),
+    downloadBookingCalendar: async (params) =>
+      datasource.downloadBookingCalendar(params),
+    downloadTripCalendar: async (params) =>
+      datasource.downloadTripCalendar(params),
     getBookingAttachments: async (id) => datasource.getBookingAttachments(id),
     getBookingCandidates: async (params) =>
       datasource.getBookingCandidates(params),
@@ -45,6 +53,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripBooking: async (id) => datasource.getTripBooking(id),
     getTripBookings: async (params) => datasource.getTripBookings(params),
     getTripBudget: async (params) => datasource.getTripBudget(params),
+    getTripCalendarFeed: async (tripId) =>
+      datasource.getTripCalendarFeed(tripId),
     getTripCompare: async (params) => datasource.getTripCompare(params),
     getTripDay: async (params) => datasource.getTripDay(params),
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
@@ -64,6 +74,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.reorderBookingAttachments(params),
     reorderItineraryDay: async (params) =>
       datasource.reorderItineraryDay(params),
+    rotateTripCalendarFeed: async (tripId) =>
+      datasource.rotateTripCalendarFeed(tripId),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
@@ -76,6 +88,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.updatePlaceCategory(params),
     updateTrip: async (params) => datasource.updateTrip(params),
     updateTripBooking: async (params) => datasource.updateTripBooking(params),
+    updateTripCalendarFeed: async (params) =>
+      datasource.updateTripCalendarFeed(params),
     updateTripPlace: async (params) => datasource.updateTripPlace(params),
     uploadBookingAttachment: async (params) =>
       datasource.uploadBookingAttachment(params),

@@ -403,3 +403,35 @@ describe("spec 148", () => {
     });
   });
 });
+
+describe("useTripDetailViewModel calendar (spec 153 FR 17)", () => {
+  it("SHOULD open the calendar dialog AND close the menu", () => {
+    const { result } = setup();
+
+    act(() => result.current.onMoreOpen());
+    act(() => result.current.onCalendar());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_calendar", {
+      tripId: "trip-1",
+    });
+    expect(result.current.moreOpen).toBe(false);
+  });
+
+  it("SHOULD tell whether the user has a link", () => {
+    const calendar = new UseQueryFixture<unknown>().withData({
+      eventCount: 1,
+      feed: { id: "f1" },
+      subscribeTargets: { google: false },
+    });
+
+    trip.reset().withData(tripFixture());
+    jest
+      .mocked(useQuery)
+      .mockImplementation((({ cacheKey }: { cacheKey: string[] }) =>
+        cacheKey[1] === "calendar" ? calendar.build() : trip.build()) as never);
+
+    expect(
+      renderHook(() => useTripDetailViewModel()).result.current.calendarActive,
+    ).toBe(true);
+  });
+});

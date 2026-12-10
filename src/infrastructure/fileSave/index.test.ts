@@ -2,7 +2,7 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
-import { saveCsvFile } from "./";
+import { saveCsvFile, saveIcsFile } from "./";
 
 jest.mock("expo-file-system", () => ({
   cacheDirectory: "file:///cache/",
@@ -55,4 +55,37 @@ it("SHOULD download the file through a link on web", async () => {
   expect(body.removeChild).toHaveBeenCalledWith(link);
   expect(global.URL.revokeObjectURL).toHaveBeenCalledWith("blob:csv");
   expect(FileSystem.writeAsStringAsync).not.toHaveBeenCalled();
+});
+
+it("SHOULD write the calendar file to the cache and share it as text/calendar on mobile (spec 153)", async () => {
+  Platform.OS = "ios";
+
+  await saveIcsFile({ name: "lisboa.ics", text: "BEGIN:VCALENDAR" });
+
+  expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
+    "file:///cache/lisboa.ics",
+    "BEGIN:VCALENDAR",
+  );
+  expect(Sharing.shareAsync).toHaveBeenCalledWith(
+    "file:///cache/lisboa.ics",
+    expect.objectContaining({ mimeType: "text/calendar" }),
+  );
+});
+
+it("SHOULD download the calendar file in the browser (spec 153)", async () => {
+  Platform.OS = "web";
+  const click = jest.fn();
+  const link = { click } as unknown as HTMLAnchorElement;
+
+  global.URL.createObjectURL = jest.fn(() => "blob:x");
+  global.URL.revokeObjectURL = jest.fn();
+  jest.spyOn(document, "createElement").mockReturnValue(link);
+  jest.spyOn(document.body, "appendChild").mockImplementation((node) => node);
+  jest.spyOn(document.body, "removeChild").mockImplementation((node) => node);
+
+  await saveIcsFile({ name: "lisboa.ics", text: "BEGIN:VCALENDAR" });
+
+  expect(click).toHaveBeenCalled();
+  expect(link.download).toBe("lisboa.ics");
+  expect(Sharing.shareAsync).not.toHaveBeenCalled();
 });

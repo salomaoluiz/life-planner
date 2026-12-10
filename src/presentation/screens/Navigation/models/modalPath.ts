@@ -55,6 +55,7 @@ export const MODAL_NAMES = [
   "travel_booking_link",
   "travel_bring_existing",
   "travel_budget",
+  "travel_calendar",
   "travel_day_picker",
   "travel_itinerary_day",
   "travel_itinerary_item",

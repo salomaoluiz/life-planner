@@ -21,6 +21,7 @@ const page = bookingsPageFixture();
 
 function setup(overrides: Partial<BookingsVM> = {}) {
   const vm = {
+    calendarReadAgo: undefined,
     canWrite: true,
     copied: false,
     errorKey: undefined,
@@ -40,6 +41,7 @@ function setup(overrides: Partial<BookingsVM> = {}) {
     offset: 1,
     onAdd: jest.fn(),
     onBack: jest.fn(),
+    onCalendar: jest.fn(),
     onCopied: jest.fn(),
     onCopy: jest.fn(),
     onKind: jest.fn(),
@@ -62,6 +64,28 @@ function setup(overrides: Partial<BookingsVM> = {}) {
 }
 
 beforeEach(() => jest.clearAllMocks());
+
+describe("TravelBookings calendar (spec 153 FR 18)", () => {
+  it("SHOULD open the calendar dialog from the header button", () => {
+    const vm = setup();
+
+    fireEvent.press(screen.getByTestId(ids.calendar));
+
+    expect(vm.onCalendar).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the line with the last read WHEN a calendar read the link", () => {
+    setup({ calendarReadAgo: "5 minutes ago" });
+
+    expect(screen.getByTestId(ids.calendarRead)).toBeTruthy();
+  });
+
+  it("SHOULD not show the line WHEN no calendar read the link", () => {
+    setup();
+
+    expect(screen.queryByTestId(ids.calendarRead)).toBeNull();
+  });
+});
 
 describe("TravelBookings (spec 151 FR 21)", () => {
   it("SHOULD show the tiles, the To book block AND the bookings by date", () => {

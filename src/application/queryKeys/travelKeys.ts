@@ -51,6 +51,8 @@ export const travelKeys = {
     ownerId,
   ],
   budgetSuggestions: (id: string): Key => [ROOT, "budgetSuggestions", id],
+  // Spec 153: the private calendar link of a trip (the caller's own).
+  calendar: (tripId: string): Key => [ROOT, "calendar", tripId],
   // Spec 144: the expenses of a trip and the candidates of "Bring existing".
   candidates: (
     id: string,

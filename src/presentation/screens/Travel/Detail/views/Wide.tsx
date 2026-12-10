@@ -94,6 +94,14 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
             testID: travelTestIds.detail.cancel,
           },
     );
+    items.push({
+      key: "calendar",
+      label: vm.calendarActive
+        ? t("travel.calendar.menuActive")
+        : t("travel.calendar.menu"),
+      onPress: vm.onCalendar,
+      testID: travelTestIds.detail.calendar,
+    });
     if (vm.canMoveToFamily) {
       items.push({
         key: "move",

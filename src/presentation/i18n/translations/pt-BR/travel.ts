@@ -71,6 +71,7 @@ const travel = {
     started: "Começou?",
   },
   booking: {
+    addToCalendar: "Adicionar ao calendário",
     approx: "≈",
     call: "Ligar {{phone}}",
     cancel: "Cancelar reserva",
@@ -92,9 +93,11 @@ const travel = {
       BOOKING_LINK_NOT_ALLOWED:
         "Algumas dessas transações não podem ser ligadas",
       BOOKING_NOT_FOUND: "Reserva não encontrada",
+      BOOKING_NOT_IN_CALENDAR: "Esta reserva não tem evento no calendário",
       BOOKING_TRAVELERS_INVALID: "Escolha pelo menos um viajante",
       BOOKING_TRIP_LIMIT: "Uma viagem aceita até 200 reservas",
       BOOKING_URL_INVALID: "O link precisa começar com http ou https",
+      CALENDAR_FEED_EXISTS: "Você já tem um link do calendário desta viagem",
       generic: "Não foi possível salvar a reserva.",
     },
     event: {
@@ -361,6 +364,59 @@ const travel = {
     title: "Orçamento",
     used: "{{percent}}% usado",
     usedPlanned: "{{percent}}% usado · {{amount}} previsto",
+  },
+  calendar: {
+    always: "Sempre",
+    androidHint: "Instale o ICSx⁵ para assinar no Android.",
+    bookings: "Reservas",
+    bookingsHint:
+      "{{count}} reservas · voo, transporte e atividade = 1 evento; hotel e carro = check-in e check-out. Seguro e canceladas ficam fora.",
+    button: "Calendário",
+    contentHint:
+      "Horários como no voucher (hora local, sem fuso). Vai código, endereço, telefone, viajantes e nota. Valores e pagamentos não vão.",
+    copied: "Copiado",
+    copy: "Copiar",
+    copyLink: "Copiar link",
+    create: "Criar link do calendário",
+    download: "Baixar .ics",
+    downloadHint: "Cópia de agora. Não atualiza depois.",
+    events: "{{count}} eventos",
+    google: "Google Agenda",
+    googleDelay:
+      "O Google Agenda pode levar até 24 h para mostrar mudanças. Apple e Outlook atualizam mais rápido.",
+    googleImport:
+      "Google Agenda: baixe o .ics e importe no Google (cópia única).",
+    inCalendar: "No calendário",
+    itinerary: "Roteiro",
+    itineraryHint:
+      'Itens com horário viram eventos. Os sem horário entram num evento de dia inteiro por dia ("Roteiro · Dia 3 · Lisboa").',
+    loadError: "Não deu para carregar o link do calendário",
+    menu: "Adicionar ao calendário",
+    menuActive: "No seu calendário",
+    meta: "Criado em {{date}} · lido pelo calendário {{ago}}",
+    metaNever: "Criado em {{date}} · ainda não lido por nenhum calendário",
+    noLink: "Você ainda não tem um link desta viagem",
+    noLinkHint:
+      "O link é seu e secreto. Quem tiver o link vê os eventos, então não compartilhe. Cada viajante da família cria o próprio.",
+    offline: "Você está offline",
+    readAgo: "No seu calendário · lido {{ago}}",
+    retry: "Tentar de novo",
+    rotate: "Gerar novo link",
+    rotateConfirm:
+      "O link atual para de funcionar. Calendários que usam ele precisam assinar de novo.",
+    rotated:
+      "Link novo criado. O antigo parou de funcionar; assine de novo no calendário.",
+    stop: "Parar de compartilhar",
+    stopConfirm: "Calendários que usam este link deixam de receber a viagem.",
+    subscribe: "Assinar (atualiza sozinho)",
+    title: "Adicionar ao calendário",
+    trip: "A viagem",
+    tripHint: "Um evento de dia inteiro de {{start}} a {{end}}.",
+    vpnHint: "Atualiza quando o aparelho está na VPN.",
+    webcal: "Apple Calendário / Outlook",
+    webcalAndroid: "Assinar com ICSx⁵",
+    webcalIos: "Assinar no Calendário",
+    whatGoesIn: "O que entra",
   },
   categoryPicker: {
     create: 'Criar "{{name}}"',
