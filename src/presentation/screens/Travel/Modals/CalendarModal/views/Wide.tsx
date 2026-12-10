@@ -35,53 +35,62 @@ function Wide({ vm }: AdaptiveViewProps<CalendarVM>) {
     return (
       <View style={styles.column}>
         <Text.Overline value={t("travel.calendar.whatGoesIn")} />
-        <View style={styles.switchRow}>
-          <View style={styles.switchText}>
-            <Text.BodyStrong value={t("travel.calendar.bookings")} />
+        <Card padding="sm">
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text.BodyStrong value={t("travel.calendar.bookings")} />
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.calendar.bookingsHint", {
+                  count: vm.bookingCount,
+                })}
+              />
+            </View>
             <Text.Caption
               tone="secondary"
-              value={t("travel.calendar.bookingsHint", {
-                count: vm.bookingCount,
-              })}
+              value={t("travel.calendar.always")}
             />
           </View>
-          <Text.Caption tone="secondary" value={t("travel.calendar.always")} />
-        </View>
-        <View style={styles.switchRow}>
-          <View style={styles.switchText}>
-            <Text.BodyStrong value={t("travel.calendar.itinerary")} />
-            <Text.Caption
-              tone="secondary"
-              value={t("travel.calendar.itineraryHint")}
+        </Card>
+        <Card padding="sm">
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text.BodyStrong value={t("travel.calendar.itinerary")} />
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.calendar.itineraryHint")}
+              />
+            </View>
+            <Switch
+              initialStatus={vm.includeItinerary}
+              onToggle={vm.onItinerary}
+              testID={ids.itinerary}
             />
           </View>
-          <Switch
-            initialStatus={vm.includeItinerary}
-            onToggle={vm.onItinerary}
-            testID={ids.itinerary}
-          />
-        </View>
-        <View style={styles.switchRow}>
-          <View style={styles.switchText}>
-            <Text.BodyStrong value={t("travel.calendar.trip")} />
-            <Text.Caption
-              tone="secondary"
-              value={
-                trip
-                  ? t("travel.calendar.tripHint", {
-                      end: formatDay(trip.endDate, vm.languageTag, ""),
-                      start: formatDay(trip.startDate, vm.languageTag, ""),
-                    })
-                  : ""
-              }
+        </Card>
+        <Card padding="sm">
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text.BodyStrong value={t("travel.calendar.trip")} />
+              <Text.Caption
+                tone="secondary"
+                value={
+                  trip
+                    ? t("travel.calendar.tripHint", {
+                        end: formatDay(trip.endDate, vm.languageTag, ""),
+                        start: formatDay(trip.startDate, vm.languageTag, ""),
+                      })
+                    : ""
+                }
+              />
+            </View>
+            <Switch
+              initialStatus={vm.includeTrip}
+              onToggle={vm.onTrip}
+              testID={ids.trip}
             />
           </View>
-          <Switch
-            initialStatus={vm.includeTrip}
-            onToggle={vm.onTrip}
-            testID={ids.trip}
-          />
-        </View>
+        </Card>
         <StatTile
           label={t("travel.calendar.inCalendar")}
           value={t("travel.calendar.events", { count: vm.count })}
@@ -120,7 +129,6 @@ function Wide({ vm }: AdaptiveViewProps<CalendarVM>) {
 
     return (
       <>
-        <Text.Overline value={t("travel.calendar.subscribe")} />
         <Button.Primary
           fullWidth
           label={subscribeLabel()}
@@ -208,23 +216,26 @@ function Wide({ vm }: AdaptiveViewProps<CalendarVM>) {
 
     return (
       <View style={styles.column}>
+        <Text.Overline value={t("travel.calendar.subscribe")} />
         {vm.feed ? (
           renderSubscribe()
         ) : (
-          <View style={styles.group}>
-            <Text.BodyStrong value={t("travel.calendar.noLink")} />
-            <Text.Caption
-              tone="secondary"
-              value={t("travel.calendar.noLinkHint")}
-            />
-            <Button.Primary
-              fullWidth
-              label={t("travel.calendar.create")}
-              loading={vm.isCreating}
-              onPress={vm.onCreate}
-              testID={ids.create}
-            />
-          </View>
+          <Card padding="md" variant="dashed">
+            <View style={styles.group}>
+              <Text.BodyStrong value={t("travel.calendar.noLink")} />
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.calendar.noLinkHint")}
+              />
+              <Button.Primary
+                fullWidth
+                label={t("travel.calendar.create")}
+                loading={vm.isCreating}
+                onPress={vm.onCreate}
+                testID={ids.create}
+              />
+            </View>
+          </Card>
         )}
         <Button.Secondary
           fullWidth
