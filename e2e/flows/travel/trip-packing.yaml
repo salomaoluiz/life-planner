@@ -1,0 +1,140 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-packing
+tags:
+  - travel
+  - spec-156
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 156: a trip with no packing items invites to "Pack your bag". "Basic bag" starts selected and creates its 48
+# items; ticking one on the packing screen raises "N of 48 packed"; a new item marked "to buy" shows under the To buy
+# filter; a quick add on Enter adds an item to a category; "Save as packing template" stores the list and applying that
+# template again skips every item.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Packing Trip
+      COUNTRY: PT
+      DESTINATION: Lisboa
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# No packing list yet: the section invites to pack the bag.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.packing.empty"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.packing.apply"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packingApply.sheet"
+    timeout: 20000
+- assertVisible: "Will create 48 items"
+- tapOn:
+    id: "travel.packingApply.confirm"
+- extendedWaitUntil:
+    visible: "0 of 48 packed"
+    timeout: 20000
+# The packing screen lists the categories; ticking an item raises the count.
+- tapOn:
+    id: "travel.detail.packing.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packing.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.packing.item.0.toggle"
+- extendedWaitUntil:
+    visible: "1 of 48 packed"
+    timeout: 20000
+# A new item to buy before the trip.
+- tapOn:
+    id: "travel.packing.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packingForm.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.packingForm.name"
+- inputText: "Sunscreen"
+- tapOn:
+    id: "travel.packingForm.category"
+- inputText: "Beach"
+- tapOn:
+    id: "travel.packingForm.toBuy"
+- tapOn:
+    id: "travel.packingForm.save"
+- extendedWaitUntil:
+    visible: "1 of 49 packed"
+    timeout: 20000
+# The To buy filter lists it.
+- tapOn:
+    id: "travel.packing.person.toBuy"
+- tapOn:
+    id: "travel.packing.tab-all"
+- assertVisible: "Sunscreen"
+- tapOn:
+    id: "travel.packing.person.all"
+# Quick add on Enter into the first category.
+- tapOn:
+    id: "travel.packing.category.0.quickAdd"
+- inputText: "Scarf"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Scarf"
+    timeout: 20000
+# Save as a packing template, then apply it again: every item is a repeat and is skipped.
+- tapOn:
+    id: "travel.packing.saveAsTemplate"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packingTemplate.saveAs.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.packingTemplate.saveAs.name"
+- inputText: "My bag"
+- tapOn:
+    id: "travel.packingTemplate.saveAs.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packing.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.packing.apply"
+- extendedWaitUntil:
+    visible:
+      id: "travel.packingApply.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.packingApply.template.0"
+- assertVisible: "repeated items will be skipped"

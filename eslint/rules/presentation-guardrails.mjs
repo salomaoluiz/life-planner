@@ -64,6 +64,8 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/placeColors.ts",
   // the fixed color of each checklist group (spec 155 FR 2)
   "src/presentation/constants/checklistColors.ts",
+  // the fixed color of each suggested packing category (spec 156 FR 6)
+  "src/presentation/constants/packingColors.ts",
   "src/presentation/constants/tripCover.ts",
 ];
 

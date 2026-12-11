@@ -8,7 +8,10 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
   return {
     applyChecklistTemplates: async (params) =>
       datasource.applyChecklistTemplates(params),
+    applyPackingTemplates: async (params) =>
+      datasource.applyPackingTemplates(params),
     clearChecklistItemDone: async (id) => datasource.clearChecklistItemDone(id),
+    clearPackingItemPacked: async (id) => datasource.clearPackingItemPacked(id),
     clearPlaceVisit: async (id) => datasource.clearPlaceVisit(id),
     confirmTransactionAmount: async (params) =>
       datasource.confirmTransactionAmount(params),
@@ -18,6 +21,9 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.createChecklistTemplate(params),
     createItineraryItem: async (params) =>
       datasource.createItineraryItem(params),
+    createPackingItems: async (params) => datasource.createPackingItems(params),
+    createPackingTemplate: async (params) =>
+      datasource.createPackingTemplate(params),
     createPlaceCategory: async (params) =>
       datasource.createPlaceCategory(params),
     createTrip: async (params) => datasource.createTrip(params),
@@ -32,6 +38,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.deleteChecklistTemplate(id),
     deleteItineraryItem: async (params) =>
       datasource.deleteItineraryItem(params),
+    deletePackingItem: async (id) => datasource.deletePackingItem(id),
+    deletePackingTemplate: async (id) => datasource.deletePackingTemplate(id),
     deletePlaceCategory: async (id) => datasource.deletePlaceCategory(id),
     deleteTrip: async (id) => datasource.deleteTrip(id),
     deleteTripBooking: async (id) => datasource.deleteTripBooking(id),
@@ -63,6 +71,9 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getItinerary: async (params) => datasource.getItinerary(params),
     getItinerarySummary: async (params) =>
       datasource.getItinerarySummary(params),
+    getPackingTemplate: async (id) => datasource.getPackingTemplate(id),
+    getPackingTemplates: async (locale) =>
+      datasource.getPackingTemplates(locale),
     getPlaceCategories: async (params) => datasource.getPlaceCategories(params),
     getTravelMode: async () => datasource.getTravelMode(),
     getTrip: async (params) => datasource.getTrip(params),
@@ -77,6 +88,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
     getTripLinkCandidates: async (params) =>
       datasource.getTripLinkCandidates(params),
+    getTripPacking: async (params) => datasource.getTripPacking(params),
     getTripPlaces: async (params) => datasource.getTripPlaces(params),
     getTripReport: async (params) => datasource.getTripReport(params),
     getTrips: async (params) => datasource.getTrips(params),
@@ -87,6 +99,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     linkTripRows: async (params) => datasource.linkTripRows(params),
     renameBookingAttachment: async (params) =>
       datasource.renameBookingAttachment(params),
+    renamePackingCategory: async (params) =>
+      datasource.renamePackingCategory(params),
     reorderBookingAttachments: async (params) =>
       datasource.reorderBookingAttachments(params),
     reorderItineraryDay: async (params) =>
@@ -96,18 +110,25 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
     saveTripChecklistAsTemplate: async (params) =>
       datasource.saveTripChecklistAsTemplate(params),
+    saveTripPackingAsTemplate: async (params) =>
+      datasource.saveTripPackingAsTemplate(params),
     setChecklistItemDone: async (id) => datasource.setChecklistItemDone(id),
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
+    setPackingItemPacked: async (id) => datasource.setPackingItemPacked(id),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
     setTravelMode: async (params) => datasource.setTravelMode(params),
     unlinkBookingRow: async (params) => datasource.unlinkBookingRow(params),
     unlinkTripRow: async (params) => datasource.unlinkTripRow(params),
+    unpackTripItems: async (params) => datasource.unpackTripItems(params),
     updateChecklistItem: async (params) =>
       datasource.updateChecklistItem(params),
     updateChecklistTemplate: async (params) =>
       datasource.updateChecklistTemplate(params),
     updateItineraryItem: async (params) =>
       datasource.updateItineraryItem(params),
+    updatePackingItem: async (params) => datasource.updatePackingItem(params),
+    updatePackingTemplate: async (params) =>
+      datasource.updatePackingTemplate(params),
     updatePlaceCategory: async (params) =>
       datasource.updatePlaceCategory(params),
     updateTrip: async (params) => datasource.updateTrip(params),

@@ -171,3 +171,7 @@ Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/da
 ## Preparation checklist (spec 155)
 
 New routes under `/api/v1/travel`: `GET trips/:id/checklist?today=&summary=`, `POST trips/:id/checklist/items|apply|save-as-template`, `PATCH|DELETE checklist-items/:itemId`, `PUT|DELETE checklist-items/:itemId/done`, `GET|POST checklist-templates`, `GET|PATCH|DELETE checklist-templates/:id`. `GET /travel/home` BEFORE `lines` may carry `{ kind: 'CHECKLIST', total, done, late, nextDue? }` first. The client sends its local day as `today` and the app language as `locale`; write responses carry the state against the server's UTC day, so the client reads the checklist again after a write.
+
+## Packing list (spec 156)
+
+Routes under `/api/v1/travel`: `GET trips/:id/packing[?summary=true]`, `POST trips/:id/packing/items|apply|unpack|save-as-template`, `PATCH trips/:id/packing/categories` (`{ updated, itemIds }`), `PATCH|DELETE packing-items/:itemId`, `PUT|DELETE packing-items/:itemId/packed`, `packing-templates[...]`. Codes: `TRIP_PACKING_LIMIT`, `PACKING_TRAVELER_INVALID`, `PACKING_TEMPLATE_*`, `PACKING_TEMPLATES_LIMIT`. `effectiveQuantity` is computed by the server from the trip dates. See the back repo `api.md`.

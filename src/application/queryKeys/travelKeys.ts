@@ -18,6 +18,8 @@ export const travelKeys = {
   // Spec 154: the trip cards of the Home, moved by any finance, itinerary or booking write.
   allHome: (): Key => [ROOT, "home"],
   // Spec 149: every place read (a place write moves the list, the detail preview and the visited list).
+  // Spec 156: every packing read (a packing write moves the section, the screen and the templates).
+  allPackings: (): Key => [ROOT, "packing"],
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
@@ -65,7 +67,6 @@ export const travelKeys = {
     to: string,
     source: string,
   ): Key => [ROOT, "candidates", id, q, from, to, source],
-  // Spec 155: the checklist of a trip (full or summary), the templates and one template.
   checklist: (id: string, summary = false): Key => [
     ROOT,
     "checklist",
@@ -115,6 +116,22 @@ export const travelKeys = {
     "movePreview",
     id,
     familyId,
+  ],
+  // Spec 155: the checklist of a trip (full or summary), the templates and one template.
+  // Spec 156: the packing list of a trip (full or summary), the templates and one template.
+  packing: (id: string, summary = false): Key => [
+    ROOT,
+    "packing",
+    "trip",
+    id,
+    summary ? "summary" : "full",
+  ],
+  packingTemplate: (id: string): Key => [ROOT, "packing", "template", id],
+  packingTemplates: (locale = ""): Key => [
+    ROOT,
+    "packing",
+    "templates",
+    locale,
   ],
   // Spec 149: the places of a trip (full or the detail preview), the visited places and the place categories.
   placeCategories: (ownerType: string, ownerId: string): Key => [

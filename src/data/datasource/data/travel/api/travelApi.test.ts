@@ -1522,3 +1522,194 @@ describe("spec 155 routes", () => {
     }
   });
 });
+
+describe("spec 156 routes", () => {
+  const item = {
+    category: "Clothes",
+    categoryKey: "clothes",
+    id: "p-1",
+    name: "Socks",
+    quantityMode: "NONE",
+  };
+
+  it("SHOULD read the packing list with the summary flag", async () => {
+    jest.mocked(api.get).mockResolvedValue({ counts: {}, items: [item] });
+
+    await travelApi.getTripPacking({ summary: true, tripId: "t1" });
+    await travelApi.getTripPacking({ tripId: "t1" });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/packing?summary=true",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(2, "/v1/travel/trips/t1/packing");
+  });
+  it("SHOULD create, update, delete, tick AND untick items", async () => {
+    jest.mocked(api.post).mockResolvedValue({ items: [item] });
+    jest.mocked(api.patch).mockResolvedValue({ item });
+    jest.mocked(api.put).mockResolvedValue({ item });
+    jest.mocked(api.delete).mockResolvedValue({ item });
+
+    await travelApi.createPackingItems({
+      category: "Clothes",
+      name: "Socks",
+      tripId: "t1",
+    });
+    await travelApi.updatePackingItem({ id: "p-1", toBuy: true });
+    await travelApi.setPackingItemPacked("p-1");
+    await travelApi.clearPackingItemPacked("p-1");
+    await travelApi.deletePackingItem("p-1");
+
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/trips/t1/packing/items", {
+      category: "Clothes",
+      name: "Socks",
+    });
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/packing-items/p-1", {
+      toBuy: true,
+    });
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/packing-items/p-1/packed",
+      {},
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/packing-items/p-1/packed",
+    );
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/packing-items/p-1");
+  });
+  it("SHOULD unpack, rename a category, apply templates AND save as a template", async () => {
+    jest.mocked(api.post).mockResolvedValue({ unpacked: 3 });
+    await expect(
+      travelApi.unpackTripItems({ scope: "ALL", tripId: "t1" }),
+    ).resolves.toEqual({ unpacked: 3 });
+    jest.mocked(api.patch).mockResolvedValue({ updated: 2 });
+    await expect(
+      travelApi.renamePackingCategory({ from: "a", to: "b", tripId: "t1" }),
+    ).resolves.toEqual({ updated: 2 });
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ created: 1, items: [], lookups: {}, skipped: 0 });
+    await travelApi.applyPackingTemplates({
+      locale: "pt-BR",
+      templates: [{ preset: "BASIC" }],
+      travelerId: "tr-1",
+      tripId: "t1",
+    });
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.saveTripPackingAsTemplate({
+      name: "My bag",
+      ownerId: "u-1",
+      ownerType: "USER" as never,
+      tripId: "t1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/packing/unpack",
+      { scope: "ALL" },
+    );
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/packing/categories",
+      { from: "a", to: "b" },
+    );
+    expect(api.post).toHaveBeenCalledWith("/v1/travel/trips/t1/packing/apply", {
+      locale: "pt-BR",
+      templates: [{ preset: "BASIC" }],
+      travelerId: "tr-1",
+    });
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/packing/save-as-template",
+      { name: "My bag", ownerId: "u-1", ownerType: "USER" },
+    );
+  });
+  it("SHOULD list, read, create, update AND delete templates", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [], presets: [] });
+    await travelApi.getPackingTemplates("pt-BR");
+    jest.mocked(api.get).mockResolvedValue({
+      canWrite: true,
+      template: { id: "tp-1", items: [] },
+    });
+    await travelApi.getPackingTemplate("tp-1");
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.createPackingTemplate({
+      items: [],
+      name: "x",
+      ownerId: "u-1",
+      ownerType: "USER" as never,
+    });
+    jest
+      .mocked(api.patch)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.updatePackingTemplate({ id: "tp-1", name: "y" });
+    await travelApi.deletePackingTemplate("tp-1");
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/packing-templates?locale=pt-BR",
+    );
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/packing-templates/tp-1");
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/travel/packing-templates/tp-1",
+      {
+        name: "y",
+      },
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/packing-templates/tp-1",
+    );
+  });
+  it("SHOULD translate a failure of each packing route into a travel error", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.post).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.put).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("boom"));
+
+    const calls = [
+      travelApi.getTripPacking({ tripId: "t1" }),
+      travelApi.createPackingItems({ category: "c", name: "n", tripId: "t1" }),
+      travelApi.updatePackingItem({ id: "p-1" }),
+      travelApi.setPackingItemPacked("p-1"),
+      travelApi.clearPackingItemPacked("p-1"),
+      travelApi.deletePackingItem("p-1"),
+      travelApi.unpackTripItems({ scope: "ALL", tripId: "t1" }),
+      travelApi.renamePackingCategory({ from: "a", to: "b", tripId: "t1" }),
+      travelApi.applyPackingTemplates({
+        templates: [{ preset: "BASIC" }],
+        tripId: "t1",
+      }),
+      travelApi.saveTripPackingAsTemplate({
+        name: "x",
+        ownerId: "u-1",
+        ownerType: "USER" as never,
+        tripId: "t1",
+      }),
+      travelApi.getPackingTemplates(),
+      travelApi.getPackingTemplate("tp-1"),
+      travelApi.createPackingTemplate({
+        items: [],
+        name: "x",
+        ownerId: "u-1",
+        ownerType: "USER" as never,
+      }),
+      travelApi.updatePackingTemplate({ id: "tp-1" }),
+      travelApi.deletePackingTemplate("tp-1"),
+    ];
+
+    for (const call of calls) {
+      await expect(call).rejects.toThrow();
+    }
+  });
+  it("SHOULD keep the packing refusals as a trip refusal with its code", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "TRIP_PACKING_LIMIT" }),
+      );
+
+    await expect(
+      travelApi.createPackingItems({ category: "c", name: "n", tripId: "t1" }),
+    ).rejects.toBeInstanceOf(TripRefused);
+  });
+});

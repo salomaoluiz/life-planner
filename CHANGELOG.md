@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.22.0] - 2026-12-14
+
+### Added
+
+- Packing list on each trip: items in free categories with a fixed or per-day quantity that follows the trip dates, shared or for one traveler, a "to buy" flag, a packed tick and "Repack for the return", plus a "Packing" section on the trip detail and a packing screen with Missing / All / Packed (spec 156).
+- "Basic bag" and your own packing templates: apply them for yourself or for a traveler without repeating items, save a trip's packing list as a template and manage templates on their own screen (spec 156).
+
 ## [5.21.0] - 2026-12-14
 
 ### Added

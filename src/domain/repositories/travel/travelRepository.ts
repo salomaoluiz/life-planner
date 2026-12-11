@@ -62,6 +62,18 @@ import {
   SavedItineraryDay,
 } from "@domain/entities/travel/TripItineraryEntities";
 import {
+  PackingApplyResult,
+  PackingItem,
+  PackingPresetKey,
+  PackingQuantityMode,
+  PackingTemplate,
+  PackingTemplateItem,
+  PackingTemplateRead,
+  PackingTemplatesResult,
+  PackingUnpackScope,
+  TripPacking,
+} from "@domain/entities/travel/TripPackingEntities";
+import {
   PlaceCategoriesResult,
   PlaceCategory,
   PlaceCost,
@@ -83,6 +95,14 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 export interface ApplyChecklistTemplatesParams {
   locale?: "en-US" | "pt-BR";
   templates: ({ preset: ChecklistPresetKey } | { templateId: string })[];
+  tripId: string;
+}
+
+// Spec 156 section 7.
+export interface ApplyPackingTemplatesParams {
+  locale?: "en-US" | "pt-BR";
+  templates: ({ preset: PackingPresetKey } | { templateId: string })[];
+  travelerId?: null | string;
   tripId: string;
 }
 
@@ -145,6 +165,20 @@ export interface CreateItineraryItemParams {
   startTime?: null | string;
   title?: string;
   tripId: string;
+}
+
+export interface CreatePackingItemsParams extends PackingItemBody {
+  category: string;
+  name: string;
+  perTraveler?: boolean;
+  tripId: string;
+}
+
+export interface CreatePackingTemplateParams {
+  items: PackingTemplateItem[];
+  name: string;
+  ownerId: string;
+  ownerType: OwnerType;
 }
 
 export interface CreatePlaceCategoryParams {
@@ -286,6 +320,11 @@ export interface GetTripLinkCandidatesParams {
   to?: string;
 }
 
+export interface GetTripPackingParams {
+  summary?: boolean;
+  tripId: string;
+}
+
 export interface GetTripParams {
   id: string;
   today: string;
@@ -335,6 +374,16 @@ export interface LinkTripRowsParams {
   items: { groupId: string; groupType: TripGroupType }[];
 }
 
+export interface PackingItemBody {
+  category?: string;
+  name?: string;
+  notes?: null | string;
+  quantity?: null | number;
+  quantityMax?: null | number;
+  quantityMode?: PackingQuantityMode;
+  toBuy?: boolean;
+  travelerId?: null | string;
+}
 // Spec 149: every field of a place; `null` clears an optional one on update.
 export interface PlaceFields {
   address?: null | string;
@@ -351,24 +400,31 @@ export interface PlaceFields {
   openingHours?: null | string;
   priority?: PlacePriority;
 }
-
 export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
 }
-
+export interface RenamePackingCategoryParams {
+  from: string;
+  to: string;
+  tripId: string;
+}
 export interface ReorderBookingAttachmentsParams {
   bookingId: string;
   ids: string[];
 }
-
 export interface ReorderItineraryDayParams {
   date: string;
   itemIds: string[];
   tripId: string;
 }
-
 export interface SaveChecklistAsTemplateParams {
+  name: string;
+  ownerId: string;
+  ownerType: OwnerType;
+  tripId: string;
+}
+export interface SavePackingAsTemplateParams {
   name: string;
   ownerId: string;
   ownerType: OwnerType;
@@ -403,7 +459,12 @@ export type TravelRepository = {
   applyChecklistTemplates(
     params: ApplyChecklistTemplatesParams,
   ): Promise<ChecklistApplyResult>;
+  // Spec 156: the packing list of a trip and its templates.
+  applyPackingTemplates(
+    params: ApplyPackingTemplatesParams,
+  ): Promise<PackingApplyResult>;
   clearChecklistItemDone(id: string): Promise<ChecklistItem>;
+  clearPackingItemPacked(id: string): Promise<PackingItem>;
   // Spec 149: places, visits and place categories.
   clearPlaceVisit(id: string): Promise<TripPlace>;
   // Spec 145 rule 17: the real BRL amount of an estimated row.
@@ -420,6 +481,12 @@ export type TravelRepository = {
   createItineraryItem(
     params: CreateItineraryItemParams,
   ): Promise<{ day: DayOrder; item: ItineraryItem }>;
+  createPackingItems(
+    params: CreatePackingItemsParams,
+  ): Promise<{ items: PackingItem[] }>;
+  createPackingTemplate(
+    params: CreatePackingTemplateParams,
+  ): Promise<PackingTemplate>;
   createPlaceCategory(
     params: CreatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
@@ -435,6 +502,8 @@ export type TravelRepository = {
   deleteChecklistItem(id: string): Promise<void>;
   deleteChecklistTemplate(id: string): Promise<void>;
   deleteItineraryItem(id: string): Promise<void>;
+  deletePackingItem(id: string): Promise<void>;
+  deletePackingTemplate(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
   deleteTripBooking(id: string): Promise<void>;
@@ -470,6 +539,8 @@ export type TravelRepository = {
   getHomeTrips(params: GetHomeTripsParams): Promise<TripHome>;
   getItinerary(params: GetItineraryParams): Promise<Itinerary>;
   getItinerarySummary(params: GetItineraryParams): Promise<ItinerarySummary>;
+  getPackingTemplate(id: string): Promise<PackingTemplateRead>;
+  getPackingTemplates(locale?: string): Promise<PackingTemplatesResult>;
   getPlaceCategories(
     params: GetPlaceCategoriesParams,
   ): Promise<PlaceCategoriesResult>;
@@ -489,6 +560,7 @@ export type TravelRepository = {
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,
   ): Promise<TripLinkCandidatesPage>;
+  getTripPacking(params: GetTripPackingParams): Promise<TripPacking>;
   getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
@@ -504,6 +576,9 @@ export type TravelRepository = {
   renameBookingAttachment(
     params: RenameBookingAttachmentParams,
   ): Promise<BookingAttachment>;
+  renamePackingCategory(
+    params: RenamePackingCategoryParams,
+  ): Promise<{ updated: number }>;
   reorderBookingAttachments(
     params: ReorderBookingAttachmentsParams,
   ): Promise<void>;
@@ -514,15 +589,20 @@ export type TravelRepository = {
   saveTripChecklistAsTemplate(
     params: SaveChecklistAsTemplateParams,
   ): Promise<ChecklistTemplate>;
+  saveTripPackingAsTemplate(
+    params: SavePackingAsTemplateParams,
+  ): Promise<PackingTemplate>;
   setChecklistItemDone(id: string): Promise<ChecklistItem>;
   setItineraryDay(
     params: SetItineraryDayParams,
   ): Promise<null | SavedItineraryDay>;
+  setPackingItemPacked(id: string): Promise<PackingItem>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   unlinkBookingRow(params: UnlinkBookingRowParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
+  unpackTripItems(params: UnpackTripItemsParams): Promise<{ unpacked: number }>;
   updateChecklistItem(
     params: UpdateChecklistItemParams,
   ): Promise<ChecklistItem>;
@@ -532,6 +612,10 @@ export type TravelRepository = {
   updateItineraryItem(
     params: UpdateItineraryItemParams,
   ): Promise<ItineraryWriteResult>;
+  updatePackingItem(params: UpdatePackingItemParams): Promise<PackingItem>;
+  updatePackingTemplate(
+    params: UpdatePackingTemplateParams,
+  ): Promise<PackingTemplate>;
   updatePlaceCategory(
     params: UpdatePlaceCategoryParams,
   ): Promise<PlaceCategory>;
@@ -551,7 +635,6 @@ export interface TripCalendarFeedParams {
   locale?: CalendarLocale;
   tripId: string;
 }
-
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -564,18 +647,22 @@ export interface TripFields {
   status?: TripStatus;
   travelers: TripTravelerInput[];
 }
-
 export interface UnlinkBookingRowParams {
   groupId: string;
   groupType: TripGroupType;
   id: string;
 }
-
 export interface UnlinkTripRowParams {
   id: string;
   rowId: string;
   // Required for a row of an installment plan or a series.
   scope?: TripUnlinkScope;
+}
+
+export interface UnpackTripItemsParams {
+  scope: PackingUnpackScope;
+  travelerId?: string;
+  tripId: string;
 }
 
 export interface UpdateChecklistItemParams extends ChecklistItemBody {
@@ -597,6 +684,16 @@ export interface UpdateItineraryItemParams {
   position?: number;
   startTime?: null | string;
   title?: string;
+}
+
+export interface UpdatePackingItemParams extends PackingItemBody {
+  id: string;
+}
+
+export interface UpdatePackingTemplateParams {
+  id: string;
+  items?: PackingTemplateItem[];
+  name?: string;
 }
 
 export interface UpdatePlaceCategoryParams {
