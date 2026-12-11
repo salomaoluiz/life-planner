@@ -23,6 +23,17 @@ import {
   TripCalendarFeed,
   TripCalendarState,
 } from "@domain/entities/travel/TripCalendarEntities";
+import {
+  ChecklistApplyResult,
+  ChecklistGroup,
+  ChecklistItem,
+  ChecklistPresetKey,
+  ChecklistTemplate,
+  ChecklistTemplateItem,
+  ChecklistTemplateRead,
+  ChecklistTemplatesResult,
+  TripChecklist,
+} from "@domain/entities/travel/TripChecklistEntities";
 import { TripDay } from "@domain/entities/travel/TripDayEntities";
 import {
   TravelMode,
@@ -68,6 +79,13 @@ import {
 } from "@domain/entities/travel/TripReportEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
+// Spec 150 section 7.
+export interface ApplyChecklistTemplatesParams {
+  locale?: "en-US" | "pt-BR";
+  templates: ({ preset: ChecklistPresetKey } | { templateId: string })[];
+  tripId: string;
+}
+
 // Spec 143 section 7. Reads go straight to the API (React Query caches them).
 export interface BookingBody {
   address?: null | string;
@@ -90,13 +108,33 @@ export interface BookingBody {
   url?: null | string;
 }
 
+export interface ChecklistItemBody {
+  daysBefore?: null | number;
+  group?: ChecklistGroup;
+  notes?: null | string;
+  title?: string;
+  travelerId?: null | string;
+}
+
 export interface ConfirmTransactionAmountParams {
   id: string;
   // Cents (BRL) of the real amount, as on the invoice.
   value: number;
 }
 
-// Spec 150 section 7.
+export interface CreateChecklistItemsParams extends ChecklistItemBody {
+  perTraveler?: boolean;
+  title: string;
+  tripId: string;
+}
+
+export interface CreateChecklistTemplateParams {
+  items: ChecklistTemplateItem[];
+  name: string;
+  ownerId: string;
+  ownerType: OwnerType;
+}
+
 export interface CreateItineraryItemParams {
   day: string;
   endTime?: null | string;
@@ -206,6 +244,12 @@ export interface GetTripBudgetParams {
   today: string;
 }
 
+export interface GetTripChecklistParams {
+  summary?: boolean;
+  today: string;
+  tripId: string;
+}
+
 // Spec 148: 2 to 4 trips, the same ids in the same order as the columns.
 export interface GetTripCompareParams {
   ids: string[];
@@ -312,13 +356,22 @@ export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
 }
+
 export interface ReorderBookingAttachmentsParams {
   bookingId: string;
   ids: string[];
 }
+
 export interface ReorderItineraryDayParams {
   date: string;
   itemIds: string[];
+  tripId: string;
+}
+
+export interface SaveChecklistAsTemplateParams {
+  name: string;
+  ownerId: string;
+  ownerType: OwnerType;
   tripId: string;
 }
 export interface SaveTripBudgetParams {
@@ -345,14 +398,24 @@ export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
 }
-
 export type TravelRepository = {
+  // Spec 155: the preparation checklist of a trip and its templates.
+  applyChecklistTemplates(
+    params: ApplyChecklistTemplatesParams,
+  ): Promise<ChecklistApplyResult>;
+  clearChecklistItemDone(id: string): Promise<ChecklistItem>;
   // Spec 149: places, visits and place categories.
   clearPlaceVisit(id: string): Promise<TripPlace>;
   // Spec 145 rule 17: the real BRL amount of an estimated row.
   confirmTransactionAmount(
     params: ConfirmTransactionAmountParams,
   ): Promise<void>;
+  createChecklistItems(
+    params: CreateChecklistItemsParams,
+  ): Promise<{ items: ChecklistItem[] }>;
+  createChecklistTemplate(
+    params: CreateChecklistTemplateParams,
+  ): Promise<ChecklistTemplate>;
   // Spec 150: the itinerary of a trip.
   createItineraryItem(
     params: CreateItineraryItemParams,
@@ -369,6 +432,8 @@ export type TravelRepository = {
   ): Promise<TripCalendarFeed>;
   createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
   deleteBookingAttachment(id: string): Promise<void>;
+  deleteChecklistItem(id: string): Promise<void>;
+  deleteChecklistTemplate(id: string): Promise<void>;
   deleteItineraryItem(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
@@ -394,6 +459,8 @@ export type TravelRepository = {
   getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
   // Spec 146 FR 13: categories to start a budget from.
   getBudgetSuggestions(id: string): Promise<BudgetSuggestions>;
+  getChecklistTemplate(id: string): Promise<ChecklistTemplateRead>;
+  getChecklistTemplates(locale?: string): Promise<ChecklistTemplatesResult>;
   getCompareCandidates(
     params: GetCompareCandidatesParams,
   ): Promise<TripCompareCandidatesPage>;
@@ -414,6 +481,7 @@ export type TravelRepository = {
   // Spec 146: the budget with spent and planned per line (`budget` is null when there is none).
   getTripBudget(params: GetTripBudgetParams): Promise<TripBudgetResult>;
   getTripCalendarFeed(tripId: string): Promise<TripCalendarState>;
+  getTripChecklist(params: GetTripChecklistParams): Promise<TripChecklist>;
   getTripCompare(params: GetTripCompareParams): Promise<TripCompare>;
   // Spec 147: the day panel (`available: false` outside the trip days).
   getTripDay(params: GetTripDayParams): Promise<TripDay>;
@@ -443,6 +511,10 @@ export type TravelRepository = {
   rotateTripCalendarFeed(tripId: string): Promise<TripCalendarFeed>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
+  saveTripChecklistAsTemplate(
+    params: SaveChecklistAsTemplateParams,
+  ): Promise<ChecklistTemplate>;
+  setChecklistItemDone(id: string): Promise<ChecklistItem>;
   setItineraryDay(
     params: SetItineraryDayParams,
   ): Promise<null | SavedItineraryDay>;
@@ -451,6 +523,12 @@ export type TravelRepository = {
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   unlinkBookingRow(params: UnlinkBookingRowParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
+  updateChecklistItem(
+    params: UpdateChecklistItemParams,
+  ): Promise<ChecklistItem>;
+  updateChecklistTemplate(
+    params: UpdateChecklistTemplateParams,
+  ): Promise<ChecklistTemplate>;
   updateItineraryItem(
     params: UpdateItineraryItemParams,
   ): Promise<ItineraryWriteResult>;
@@ -467,7 +545,6 @@ export type TravelRepository = {
     params: UploadBookingAttachmentParams,
   ): Promise<AttachmentWrite>;
 };
-
 export interface TripCalendarFeedParams {
   includeItinerary?: boolean;
   includeTrip?: boolean;
@@ -499,6 +576,16 @@ export interface UnlinkTripRowParams {
   rowId: string;
   // Required for a row of an installment plan or a series.
   scope?: TripUnlinkScope;
+}
+
+export interface UpdateChecklistItemParams extends ChecklistItemBody {
+  id: string;
+}
+
+export interface UpdateChecklistTemplateParams {
+  id: string;
+  items?: ChecklistTemplateItem[];
+  name?: string;
 }
 
 export interface UpdateItineraryItemParams {

@@ -56,6 +56,9 @@ export const MODAL_NAMES = [
   "travel_bring_existing",
   "travel_budget",
   "travel_calendar",
+  "travel_checklist_apply",
+  "travel_checklist_item",
+  "travel_checklist_save_template",
   "travel_day_picker",
   "travel_itinerary_day",
   "travel_itinerary_item",
@@ -91,6 +94,8 @@ const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 // And over its report (spec 148: "Create budget").
 const TRAVEL_TRIP_REPORT = /^\/travel\/trip\/[^/]+\/report$/;
+// And over its checklist (spec 155: the item form and the template modals).
+const TRAVEL_TRIP_CHECKLIST = /^\/travel\/trip\/[^/]+\/checklist$/;
 
 export const VALID_BASES: readonly string[] = [
   ...new Set([
@@ -137,6 +142,7 @@ export function isValidBase(base: string): boolean {
     STOCK_LIST_DETAIL.test(normalized) ||
     TRAVEL_TRIP_DETAIL.test(normalized) ||
     TRAVEL_TRIP_REPORT.test(normalized) ||
+    TRAVEL_TRIP_CHECKLIST.test(normalized) ||
     STOCK_PURCHASE.test(normalized)
   );
 }

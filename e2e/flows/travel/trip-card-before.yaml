@@ -44,12 +44,15 @@ onFlowComplete:
 # The section sits below Finance and Investments: scroll the Home down to it.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "home.travel.card-before"
     timeout: 20000
 - assertVisible:
     id: "home.travel.countdown"
+- assertVisible:
+    id: "home.travel.line-CHECKLIST"
 - assertVisible:
     id: "home.travel.line-BOOKINGS"
 - assertVisible:
@@ -59,4 +62,25 @@ onFlowComplete:
 - extendedWaitUntil:
     visible:
       id: "travel.bookings.screen"
+    timeout: 20000
+# Back on the Home, "Create checklist" opens the checklist screen with the template modal (spec 155).
+- openLink: ${E2E_WEB_URL}/
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "home.travel.line-CHECKLIST"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklistApply.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.checklistApply.empty"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklist.screen"
     timeout: 20000

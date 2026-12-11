@@ -34,6 +34,7 @@ interface Params {
 const LINE_ROUTES: Record<TripHomeLineKind, string> = {
   BOOKINGS: "/travel/trip/[id]/bookings",
   BUDGET: "/travel/trip/[id]",
+  CHECKLIST: "/travel/trip/[id]/checklist",
   ITINERARY: "/travel/trip/[id]/itinerary",
   PLACES: "/travel/trip/[id]/places",
 };
@@ -123,7 +124,8 @@ function useTravelHomeViewModel(params: Params) {
     onEstimated: (id: string) => router.push(`/travel/trip/${id}` as never),
     onLine: (id: string, kind: TripHomeLineKind) =>
       router.push({
-        params: { id },
+        // Spec 155: the checklist opens the template modal when it has no item yet.
+        params: kind === "CHECKLIST" ? { id, template: "open" } : { id },
         pathname: LINE_ROUTES[kind],
       } as never),
     onOpen: (id: string) => router.push(`/travel/trip/${id}` as never),

@@ -3,6 +3,19 @@ import { Datasources } from "@data/datasource";
 import travelRepositoryImpl from "./travelRepositoryImpl";
 
 const methods = [
+  "applyChecklistTemplates",
+  "clearChecklistItemDone",
+  "createChecklistItems",
+  "createChecklistTemplate",
+  "deleteChecklistItem",
+  "deleteChecklistTemplate",
+  "getChecklistTemplate",
+  "getChecklistTemplates",
+  "getTripChecklist",
+  "saveTripChecklistAsTemplate",
+  "setChecklistItemDone",
+  "updateChecklistItem",
+  "updateChecklistTemplate",
   "createTripBooking",
   "deleteTripBooking",
   "createTripCalendarFeed",

@@ -61,8 +61,16 @@ export interface TripHomeDuring {
   totalDays: number;
 }
 
+// Spec 155: `total` 0 asks to create the checklist; `late` and `nextDue` follow the pending items.
 export type TripHomeLine =
   | { count: number; kind: "PLACES"; mustCount: number }
+  | {
+      done: number;
+      kind: "CHECKLIST";
+      late: number;
+      nextDue?: string;
+      total: number;
+    }
   | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
   | { kind: "BUDGET"; total: null }
   | { kind: "BUDGET"; total: number; usedBp: number }

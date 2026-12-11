@@ -24,6 +24,9 @@ import {
   bookingDetail,
   bookingsPage,
   bookingsSummary,
+  checklistPage,
+  checklistTemplate,
+  checklistTemplates,
   itineraryPage,
   itinerarySummary,
   placeCategories,
@@ -137,6 +140,16 @@ function respond(method: Method, path: string): unknown {
   // Spec 150: the itinerary of a trip (full and summary).
   if (/^\/v1\/travel\/trips\/[^/?]+\/itinerary/.test(path)) {
     return path.includes("summary=true") ? itinerarySummary : itineraryPage;
+  }
+  // Spec 155: the checklist of a trip and the checklist templates.
+  if (/^\/v1\/travel\/trips\/[^/?]+\/checklist/.test(path)) {
+    return checklistPage;
+  }
+  if (/^\/v1\/travel\/checklist-templates\/[^/?]+/.test(path)) {
+    return checklistTemplate;
+  }
+  if (path.startsWith("/v1/travel/checklist-templates")) {
+    return checklistTemplates;
   }
   // Spec 149: the places of a trip, the places visited and the place categories.
   if (/^\/v1\/travel\/trips\/[^/?]+\/places/.test(path)) {

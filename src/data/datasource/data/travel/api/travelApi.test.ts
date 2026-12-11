@@ -1357,3 +1357,168 @@ describe("spec 154 routes", () => {
     await expect(travelApi.dismissTripFromHome({ id: "t1" })).rejects.toThrow();
   });
 });
+
+describe("spec 155 routes", () => {
+  const item = {
+    group: "OTHER",
+    id: "i-1",
+    state: "NO_DEADLINE",
+    title: "Keys",
+  };
+
+  it("SHOULD read the checklist with the day AND the summary flag", async () => {
+    jest.mocked(api.get).mockResolvedValue({ counts: {}, items: [item] });
+
+    await travelApi.getTripChecklist({
+      summary: true,
+      today: "2026-12-08",
+      tripId: "t1",
+    });
+    await travelApi.getTripChecklist({ today: "2026-12-08", tripId: "t1" });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/checklist?summary=true&today=2026-12-08",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/checklist?today=2026-12-08",
+    );
+  });
+  it("SHOULD create, update, delete, tick AND untick items", async () => {
+    jest.mocked(api.post).mockResolvedValue({ items: [item] });
+    jest.mocked(api.patch).mockResolvedValue({ item });
+    jest.mocked(api.put).mockResolvedValue({ item });
+    jest.mocked(api.delete).mockResolvedValue({ item });
+
+    await travelApi.createChecklistItems({ title: "Keys", tripId: "t1" });
+    await travelApi.updateChecklistItem({ id: "i-1", title: "Key" });
+    await travelApi.setChecklistItemDone("i-1");
+    await travelApi.clearChecklistItemDone("i-1");
+    await travelApi.deleteChecklistItem("i-1");
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/checklist/items",
+      { title: "Keys" },
+    );
+    expect(api.patch).toHaveBeenCalledWith("/v1/travel/checklist-items/i-1", {
+      title: "Key",
+    });
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/checklist-items/i-1/done",
+      {},
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/checklist-items/i-1/done",
+    );
+    expect(api.delete).toHaveBeenCalledWith("/v1/travel/checklist-items/i-1");
+  });
+  it("SHOULD apply templates AND save the checklist as a template", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ created: 1, items: [], lookups: {}, skipped: 0 });
+
+    await travelApi.applyChecklistTemplates({
+      locale: "pt-BR",
+      templates: [{ preset: "HOME" }],
+      tripId: "t1",
+    });
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.saveTripChecklistAsTemplate({
+      name: "Europe",
+      ownerId: "u-1",
+      ownerType: "USER" as never,
+      tripId: "t1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/checklist/apply",
+      {
+        locale: "pt-BR",
+        templates: [{ preset: "HOME" }],
+      },
+    );
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/checklist/save-as-template",
+      {
+        name: "Europe",
+        ownerId: "u-1",
+        ownerType: "USER",
+      },
+    );
+  });
+  it("SHOULD list, read, create, update AND delete templates", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [], presets: [] });
+    await travelApi.getChecklistTemplates("pt-BR");
+    jest.mocked(api.get).mockResolvedValue({
+      canWrite: true,
+      template: { id: "tp-1", items: [] },
+    });
+    await travelApi.getChecklistTemplate("tp-1");
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.createChecklistTemplate({
+      items: [],
+      name: "x",
+      ownerId: "u-1",
+      ownerType: "USER" as never,
+    });
+    jest
+      .mocked(api.patch)
+      .mockResolvedValue({ template: { id: "tp-1", items: [] } });
+    await travelApi.updateChecklistTemplate({ id: "tp-1", name: "y" });
+    await travelApi.deleteChecklistTemplate("tp-1");
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/checklist-templates?locale=pt-BR",
+    );
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/checklist-templates/tp-1");
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/travel/checklist-templates/tp-1",
+      { name: "y" },
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/checklist-templates/tp-1",
+    );
+  });
+  it("SHOULD translate a failure of each checklist route into a travel error", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.post).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.put).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("boom"));
+
+    const calls = [
+      travelApi.getTripChecklist({ today: "2026-12-08", tripId: "t1" }),
+      travelApi.createChecklistItems({ title: "k", tripId: "t1" }),
+      travelApi.updateChecklistItem({ id: "i-1" }),
+      travelApi.setChecklistItemDone("i-1"),
+      travelApi.clearChecklistItemDone("i-1"),
+      travelApi.deleteChecklistItem("i-1"),
+      travelApi.applyChecklistTemplates({ templates: [], tripId: "t1" }),
+      travelApi.saveTripChecklistAsTemplate({
+        name: "n",
+        ownerId: "u",
+        ownerType: "USER" as never,
+        tripId: "t1",
+      }),
+      travelApi.getChecklistTemplates(),
+      travelApi.getChecklistTemplate("tp-1"),
+      travelApi.createChecklistTemplate({
+        items: [],
+        name: "n",
+        ownerId: "u",
+        ownerType: "USER" as never,
+      }),
+      travelApi.updateChecklistTemplate({ id: "tp-1" }),
+      travelApi.deleteChecklistTemplate("tp-1"),
+    ];
+
+    for (const call of calls) {
+      await expect(call).rejects.toBeDefined();
+    }
+  });
+});

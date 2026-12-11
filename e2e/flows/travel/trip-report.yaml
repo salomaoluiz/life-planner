@@ -156,6 +156,7 @@ onFlowComplete:
     timeout: 20000
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.expenses.phaseChip"

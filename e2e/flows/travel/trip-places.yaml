@@ -44,7 +44,8 @@ onFlowComplete:
     visible:
       id: "travel.detail.screen"
     timeout: 20000
-# No places yet: the section invites to add one.
+# No places yet: the section invites to add one (the checklist section of spec 155 sits above it).
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml

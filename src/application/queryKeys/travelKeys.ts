@@ -9,6 +9,8 @@ export const travelKeys = {
   allBookings: (): Key => [ROOT, "bookings"],
   // Every budget: a finance write moves the spent amounts.
   allBudgets: (): Key => [ROOT, "budget"],
+  // Spec 155: every checklist read (a checklist write moves the section, the screen and the Home card).
+  allChecklists: (): Key => [ROOT, "checklist"],
   // Spec 147: the day panel of a trip (full or summary) and every one of them, moved by any finance write.
   allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
@@ -63,6 +65,21 @@ export const travelKeys = {
     to: string,
     source: string,
   ): Key => [ROOT, "candidates", id, q, from, to, source],
+  // Spec 155: the checklist of a trip (full or summary), the templates and one template.
+  checklist: (id: string, summary = false): Key => [
+    ROOT,
+    "checklist",
+    "trip",
+    id,
+    summary ? "summary" : "full",
+  ],
+  checklistTemplate: (id: string): Key => [ROOT, "checklist", "template", id],
+  checklistTemplates: (locale = ""): Key => [
+    ROOT,
+    "checklist",
+    "templates",
+    locale,
+  ],
   // Spec 148: the comparison of 2 to 4 trips, its candidates and the report of one trip (computed on read, so every
   // finance write moves them).
   compare: (ids: string[]): Key => [ROOT, "report", "compare", ...ids],

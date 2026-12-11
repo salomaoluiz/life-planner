@@ -1,0 +1,151 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-checklist
+tags:
+  - travel
+  - spec-155
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 155: a trip with a destination outside Brazil and no checklist invites to start with a template. The "International"
+# preset is suggested and preselected; applying it creates its 10 items (one traveler). Ticking an item on the detail
+# raises "N of M done"; "+ Item" adds one; the checklist screen lists the groups; "Save as template" stores the checklist
+# and applying that template again skips every item.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Checklist Trip
+      COUNTRY: PT
+      DESTINATION: Lisboa
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# No checklist yet: the section invites to start with a template.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.checklist.empty"
+    timeout: 20000
+- tapOn: "Start with a template"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklistApply.sheet"
+    timeout: 20000
+- assertVisible: "Suggested: destination outside Brazil"
+- assertVisible: "Will create 10 items"
+- tapOn:
+    id: "travel.checklistApply.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.checklist.row.0"
+    timeout: 20000
+- assertVisible: "0 of 10 done"
+# Tick the first item on the detail.
+- tapOn:
+    id: "travel.detail.checklist.row.0.toggle"
+- extendedWaitUntil:
+    visible: "1 of 10 done"
+    timeout: 20000
+# A new item.
+- tapOn:
+    id: "travel.detail.checklist.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklistForm.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.checklistForm.title"
+- inputText: "Leave the house ready"
+- tapOn:
+    id: "travel.checklistForm.save"
+- extendedWaitUntil:
+    visible: "1 of 11 done"
+    timeout: 20000
+# The checklist screen groups the items.
+- tapOn:
+    id: "travel.detail.checklist.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklist.screen"
+    timeout: 20000
+- assertVisible:
+    id: "travel.checklist.group.DOCUMENTS"
+- tapOn:
+    id: "travel.checklist.tab-all"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible: "Leave the house ready"
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+# Save as a template, then apply it again: the items without a responsible are repeated and skipped (an item with a
+# responsible of a one-traveler trip is saved without it, so it is not the same item).
+- tapOn:
+    id: "travel.checklist.saveAsTemplate"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklistTemplate.saveAs.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.checklistTemplate.saveAs.name"
+- inputText: "My Europe trip"
+- tapOn:
+    id: "travel.checklistTemplate.saveAs.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklist.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.checklist.apply"
+- extendedWaitUntil:
+    visible:
+      id: "travel.checklistApply.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.checklistApply.preset.INTERNATIONAL"
+- tapOn:
+    id: "travel.checklistApply.template.0"
+- assertVisible: "8 repeated items will be skipped"

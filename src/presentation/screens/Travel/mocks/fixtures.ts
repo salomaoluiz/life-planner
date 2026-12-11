@@ -8,6 +8,13 @@ import {
   TripBookingsPage,
 } from "@domain/entities/travel/TripBookingEntities";
 import { TripBudgetResult } from "@domain/entities/travel/TripBudgetEntities";
+import {
+  ChecklistGroup,
+  ChecklistItem,
+  ChecklistState,
+  ChecklistTemplatesResult,
+  TripChecklist,
+} from "@domain/entities/travel/TripChecklistEntities";
 import { TripDayAvailable } from "@domain/entities/travel/TripDayEntities";
 import {
   Trip,
@@ -340,6 +347,108 @@ export function candidatesPageFixture(
       },
     ],
     nextCursor: null,
+    ...overrides,
+  };
+}
+
+export function checklistFixture(
+  overrides: Partial<TripChecklist> = {},
+): TripChecklist {
+  return {
+    canWrite: true,
+    counts: { done: 1, dueSoon: 1, late: 1, noDeadline: 1, total: 4 },
+    items: [
+      checklistItemFixture({
+        daysBefore: 90,
+        dueDate: "2026-11-12",
+        id: "ci-1",
+        state: ChecklistState.LATE,
+        title: "Passport valid for 6 months",
+        travelerId: "tr-1",
+      }),
+      checklistItemFixture({
+        daysBefore: 60,
+        dueDate: "2026-12-12",
+        group: ChecklistGroup.HEALTH,
+        id: "ci-2",
+        state: ChecklistState.DUE_SOON,
+        title: "Travel insurance",
+      }),
+      checklistItemFixture({
+        group: ChecklistGroup.MONEY,
+        id: "ci-3",
+        title: "Set the budget",
+      }),
+      checklistItemFixture({
+        daysBefore: 7,
+        doneAt: "2026-12-05T13:10:00.000Z",
+        doneBy: "u-1",
+        group: ChecklistGroup.CONNECTIVITY,
+        id: "ci-4",
+        state: ChecklistState.DONE,
+        title: "eSIM",
+      }),
+    ],
+    lookups: {
+      travelers: [
+        { id: "tr-1", kind: "MEMBER", name: "Ana" },
+        { id: "tr-2", kind: "GUEST", name: "João" },
+      ],
+      users: [{ id: "u-1", name: "Ana" }],
+    },
+    nextDue: "2026-11-12",
+    suggestedPreset: "INTERNATIONAL",
+    ...overrides,
+  };
+}
+
+export function checklistItemFixture(
+  overrides: Partial<ChecklistItem> = {},
+): ChecklistItem {
+  return {
+    group: ChecklistGroup.DOCUMENTS,
+    id: "ci-0",
+    state: ChecklistState.NO_DEADLINE,
+    title: "Item",
+    ...overrides,
+  };
+}
+
+export function checklistTemplatesFixture(
+  overrides: Partial<ChecklistTemplatesResult> = {},
+): ChecklistTemplatesResult {
+  return {
+    items: [
+      {
+        canWrite: true,
+        id: "tp-1",
+        itemCount: 3,
+        name: "Europe with kids",
+        ownerId: "u-1",
+        ownerType: OwnerType.USER,
+      },
+    ],
+    presets: [
+      {
+        items: [
+          {
+            daysBefore: 90,
+            group: ChecklistGroup.DOCUMENTS,
+            perTraveler: true,
+            title: "Passport valid for 6 months",
+          },
+          {
+            daysBefore: 7,
+            group: ChecklistGroup.MONEY,
+            perTraveler: false,
+            title: "Tell the bank about the trip",
+          },
+        ],
+        key: "INTERNATIONAL",
+        name: "International",
+      },
+      { items: [], key: "DOMESTIC", name: "Domestic" },
+    ],
     ...overrides,
   };
 }
@@ -702,7 +811,6 @@ export function itinerarySummaryFixture(
     ...overrides,
   };
 }
-
 export function modelFixture(
   overrides: Partial<Trip> = {},
   today = "2026-12-04",
@@ -713,7 +821,6 @@ export function modelFixture(
     today,
   });
 }
-
 export function placeCategoriesFixture(
   overrides: Partial<PlaceCategoriesResult> = {},
 ): PlaceCategoriesResult {
@@ -753,6 +860,7 @@ export function placeFixture(overrides: Partial<TripPlace> = {}): TripPlace {
     ...overrides,
   };
 }
+
 export function placesPageFixture(
   overrides: Partial<TripPlacesPage> = {},
 ): TripPlacesPage {
@@ -794,6 +902,7 @@ export function placesPageFixture(
     ...overrides,
   };
 }
+
 export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
   return {
     budget: {

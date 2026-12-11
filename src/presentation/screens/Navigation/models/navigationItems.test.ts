@@ -49,6 +49,7 @@ it("SHOULD give the Finances, Investments, Stock AND Trips items their section c
     "navigation-rail-travel-compare",
     "navigation-rail-travel-visited-places",
     "navigation-rail-travel-place-categories",
+    "navigation-rail-travel-checklist-templates",
   ]);
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-investment-overview",

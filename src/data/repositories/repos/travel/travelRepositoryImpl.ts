@@ -6,9 +6,16 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
   const datasource = datasources.travelDatasource;
 
   return {
+    applyChecklistTemplates: async (params) =>
+      datasource.applyChecklistTemplates(params),
+    clearChecklistItemDone: async (id) => datasource.clearChecklistItemDone(id),
     clearPlaceVisit: async (id) => datasource.clearPlaceVisit(id),
     confirmTransactionAmount: async (params) =>
       datasource.confirmTransactionAmount(params),
+    createChecklistItems: async (params) =>
+      datasource.createChecklistItems(params),
+    createChecklistTemplate: async (params) =>
+      datasource.createChecklistTemplate(params),
     createItineraryItem: async (params) =>
       datasource.createItineraryItem(params),
     createPlaceCategory: async (params) =>
@@ -20,6 +27,9 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     createTripPlace: async (params) => datasource.createTripPlace(params),
     deleteBookingAttachment: async (id) =>
       datasource.deleteBookingAttachment(id),
+    deleteChecklistItem: async (id) => datasource.deleteChecklistItem(id),
+    deleteChecklistTemplate: async (id) =>
+      datasource.deleteChecklistTemplate(id),
     deleteItineraryItem: async (params) =>
       datasource.deleteItineraryItem(params),
     deletePlaceCategory: async (id) => datasource.deletePlaceCategory(id),
@@ -41,6 +51,9 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getBudgetMovePreview: async (params) =>
       datasource.getBudgetMovePreview(params),
     getBudgetSuggestions: async (id) => datasource.getBudgetSuggestions(id),
+    getChecklistTemplate: async (id) => datasource.getChecklistTemplate(id),
+    getChecklistTemplates: async (locale) =>
+      datasource.getChecklistTemplates(locale),
     getCompareCandidates: async (params) =>
       datasource.getCompareCandidates(params),
     getFxRate: async (params) => datasource.getFxRate(params),
@@ -58,6 +71,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripBudget: async (params) => datasource.getTripBudget(params),
     getTripCalendarFeed: async (tripId) =>
       datasource.getTripCalendarFeed(tripId),
+    getTripChecklist: async (params) => datasource.getTripChecklist(params),
     getTripCompare: async (params) => datasource.getTripCompare(params),
     getTripDay: async (params) => datasource.getTripDay(params),
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
@@ -80,11 +94,18 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     rotateTripCalendarFeed: async (tripId) =>
       datasource.rotateTripCalendarFeed(tripId),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
+    saveTripChecklistAsTemplate: async (params) =>
+      datasource.saveTripChecklistAsTemplate(params),
+    setChecklistItemDone: async (id) => datasource.setChecklistItemDone(id),
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
     setTravelMode: async (params) => datasource.setTravelMode(params),
     unlinkBookingRow: async (params) => datasource.unlinkBookingRow(params),
     unlinkTripRow: async (params) => datasource.unlinkTripRow(params),
+    updateChecklistItem: async (params) =>
+      datasource.updateChecklistItem(params),
+    updateChecklistTemplate: async (params) =>
+      datasource.updateChecklistTemplate(params),
     updateItineraryItem: async (params) =>
       datasource.updateItineraryItem(params),
     updatePlaceCategory: async (params) =>

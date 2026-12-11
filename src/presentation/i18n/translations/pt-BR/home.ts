@@ -130,6 +130,11 @@ const home = {
     leftToPayBookings: "A pagar nas reservas {{amount}}",
     line: {
       budget: "{{total}} · {{percent}}% comprometido",
+      checklistCreate: "Criar checklist",
+      checklistLate: "{{count}} atrasados",
+      checklistNext: "próximo {{date}}",
+      checklistProgress: "{{done}} de {{total}}",
+      checklistTitle: "Checklist",
       createBudget: "Criar orçamento",
       itinerary: "{{planned}} de {{total}} dias planejados",
       leftToPay: "A pagar {{amount}}",

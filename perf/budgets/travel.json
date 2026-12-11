@@ -87,6 +87,59 @@
   "travel.calendar.render.mount": {
     "maxCommits": 8
   },
+  "travel.checklist-apply.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_checklist_apply"
+  },
+  "travel.checklist-apply.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.checklist-item.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_checklist_item"
+  },
+  "travel.checklist-item.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.checklist-save-template.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_checklist_save_template"
+  },
+  "travel.checklist-save-template.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.checklist-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2
+  },
+  "travel.checklist-section.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.checklist-templates.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/travel/checklist-templates.tsx"
+  },
+  "travel.checklist-templates.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.checklist.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/checklist.tsx"
+  },
+  "travel.checklist.render.mount": {
+    "maxCommits": 5
+  },
   "travel.compare.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

@@ -81,6 +81,60 @@ describe("TravelBeforeCardUIModel", () => {
     });
   });
 
+  it("SHOULD build the checklist line: create, late in red, next date AND progress only", () => {
+    const card = beforeCard();
+    function model(lines: unknown[]) {
+      return new TravelBeforeCardUIModel(
+        card,
+        { daysToStart: 46, lines: lines as never, started: false },
+        context,
+      ).lines[0];
+    }
+
+    expect(model([{ done: 0, kind: "CHECKLIST", late: 0, total: 0 }])).toEqual({
+      kind: "CHECKLIST",
+      texts: [
+        { key: "home.travel.line.checklistTitle" },
+        { key: "home.travel.line.checklistCreate" },
+      ],
+      tone: "accent",
+    });
+    expect(
+      model([{ done: 5, kind: "CHECKLIST", late: 2, total: 12 }]),
+    ).toMatchObject({
+      texts: [
+        { key: "home.travel.line.checklistTitle" },
+        {
+          key: "home.travel.line.checklistProgress",
+          params: { done: 5, total: 12 },
+        },
+        { key: "home.travel.line.checklistLate", params: { count: 2 } },
+      ],
+      tone: "error",
+    });
+    expect(
+      model([
+        {
+          done: 5,
+          kind: "CHECKLIST",
+          late: 0,
+          nextDue: "2027-04-20",
+          total: 12,
+        },
+      ]),
+    ).toMatchObject({
+      texts: [
+        { key: "home.travel.line.checklistTitle" },
+        { key: "home.travel.line.checklistProgress" },
+        { key: "home.travel.line.checklistNext", params: { date: "Apr 20" } },
+      ],
+      tone: "neutral",
+    });
+    expect(
+      model([{ done: 5, kind: "CHECKLIST", late: 0, total: 12 }]).texts,
+    ).toHaveLength(2);
+  });
+
   it("SHOULD say Tomorrow, ask for the budget in the accent color AND carry the started flag", () => {
     const card = beforeCard();
     const model = new TravelBeforeCardUIModel(

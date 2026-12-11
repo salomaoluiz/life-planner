@@ -28,6 +28,7 @@ import travelTestIds from "@screens/Travel/testIds";
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BookingsSection from "../components/BookingsSection";
 import BudgetSection from "../components/BudgetSection";
+import ChecklistSection from "../components/ChecklistSection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
 import ItinerarySection from "../components/ItinerarySection";
@@ -381,6 +382,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               trip={model.trip}
             />
             <BookingsSection canWrite={vm.canWrite} trip={model.trip} />
+            <ChecklistSection canWrite={vm.canWrite} trip={model.trip} />
             <ItinerarySection canWrite={vm.canWrite} trip={model.trip} />
             <BudgetSection
               canWrite={vm.canWrite}

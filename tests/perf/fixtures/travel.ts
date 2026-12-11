@@ -26,6 +26,69 @@ const tripsPage = {
   nextCursor: null,
 };
 
+// Spec 155: the checklist of a trip, the templates and one template.
+const checklistPage = {
+  canWrite: true,
+  counts: { done: 1, dueSoon: 0, late: 1, noDeadline: 0, total: 2 },
+  items: [
+    {
+      daysBefore: 90,
+      dueDate: "2026-11-12",
+      group: "DOCUMENTS",
+      id: "ci-1",
+      state: "LATE",
+      title: "Passport valid for 6 months",
+    },
+    {
+      doneAt: "2026-12-05T13:10:00.000Z",
+      doneBy: "user-1",
+      group: "MONEY",
+      id: "ci-2",
+      state: "DONE",
+      title: "Tell the bank about the trip",
+    },
+  ],
+  lookups: {
+    travelers: [{ id: "tr-1", kind: "MEMBER", name: "Ana" }],
+    users: [{ id: "user-1", name: "Ana" }],
+  },
+  nextDue: "2026-11-12",
+  suggestedPreset: "INTERNATIONAL",
+};
+const checklistTemplates = {
+  items: [
+    {
+      canWrite: true,
+      id: "tp-1",
+      itemCount: 2,
+      name: "Europe with kids",
+      ownerId: "user-1",
+      ownerType: "USER",
+    },
+  ],
+  presets: [
+    {
+      items: [
+        { daysBefore: 7, group: "MONEY", perTraveler: false, title: "Bank" },
+      ],
+      key: "INTERNATIONAL",
+      name: "International",
+    },
+  ],
+};
+const checklistTemplate = {
+  canWrite: true,
+  template: {
+    id: "tp-1",
+    items: [
+      { daysBefore: 7, group: "MONEY", perTraveler: false, title: "Bank" },
+    ],
+    name: "Europe with kids",
+    ownerId: "user-1",
+    ownerType: "USER",
+  },
+};
+
 // Spec 149: the places of a trip, the places visited and the place categories.
 const placesPage = {
   canWrite: true,
@@ -232,6 +295,9 @@ export {
   bookingDetail,
   bookingsPage,
   bookingsSummary,
+  checklistPage,
+  checklistTemplate,
+  checklistTemplates,
   itineraryPage,
   itinerarySummary,
   placeCategories,
