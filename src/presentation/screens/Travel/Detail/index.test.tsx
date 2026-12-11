@@ -35,6 +35,10 @@ jest.mock("./components/ChecklistSection", () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock("./components/PackingSection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock("./components/ItinerarySection", () => ({
   __esModule: true,
   default: () => null,

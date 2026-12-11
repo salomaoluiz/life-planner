@@ -9,6 +9,7 @@ import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripHomeModel from "@data/models/travel/TripHomeModel";
 import TripItineraryModel from "@data/models/travel/TripItineraryModel";
 import TripModel from "@data/models/travel/TripModel";
+import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
@@ -43,6 +44,19 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async applyPackingTemplates({ tripId, ...body }) {
+    try {
+      return TripPackingModel.toApply(
+        await api.post<Json>(`${BASE}/trips/${tripId}/packing/apply`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - applyPackingTemplates", tripId },
+        body,
+      );
+    }
+  },
   async clearChecklistItemDone(id) {
     try {
       const data = await api.delete<{ item: Json }>(
@@ -53,6 +67,20 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - clearChecklistItemDone",
+        id,
+      });
+    }
+  },
+  async clearPackingItemPacked(id) {
+    try {
+      const data = await api.delete<{ item: Json }>(
+        `${BASE}/packing-items/${id}/packed`,
+      );
+
+      return TripPackingModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - clearPackingItemPacked",
         id,
       });
     }
@@ -126,6 +154,38 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - createItineraryItem", tripId },
         body,
+      );
+    }
+  },
+  async createPackingItems({ tripId, ...body }) {
+    try {
+      const data = await api.post<{ items: Json[] }>(
+        `${BASE}/trips/${tripId}/packing/items`,
+        body,
+      );
+
+      return { items: TripPackingModel.toItems(data.items) };
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createPackingItems", tripId },
+        body,
+      );
+    }
+  },
+  async createPackingTemplate(params) {
+    try {
+      const data = await api.post<{ template: Json }>(
+        `${BASE}/packing-templates`,
+        params,
+      );
+
+      return TripPackingModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createPackingTemplate" },
+        { ...params },
       );
     }
   },
@@ -238,6 +298,26 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteItineraryItem",
+      });
+    }
+  },
+  async deletePackingItem(id) {
+    try {
+      await api.delete(`${BASE}/packing-items/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deletePackingItem",
+        id,
+      });
+    }
+  },
+  async deletePackingTemplate(id) {
+    try {
+      await api.delete(`${BASE}/packing-templates/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deletePackingTemplate",
+        id,
       });
     }
   },
@@ -496,6 +576,29 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getPackingTemplate(id) {
+    try {
+      return TripPackingModel.toTemplateRead(
+        await api.get<Json>(`${BASE}/packing-templates/${id}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getPackingTemplate",
+        id,
+      });
+    }
+  },
+  async getPackingTemplates(locale) {
+    try {
+      return TripPackingModel.toTemplates(
+        await api.get<Json>(`${BASE}/packing-templates${query({ locale })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getPackingTemplates",
+      });
+    }
+  },
   async getPlaceCategories({ ownerId, ownerType }) {
     try {
       return TripPlaceModel.toCategories(
@@ -678,6 +781,22 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripPacking({ summary, tripId }) {
+    try {
+      return TripPackingModel.toPacking(
+        await api.get<Json>(
+          `${BASE}/trips/${tripId}/packing${query({
+            summary: summary ? "true" : undefined,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripPacking",
+        tripId,
+      });
+    }
+  },
   async getTripPlaces({ id, summary, today }) {
     try {
       return TripPlaceModel.toPage(
@@ -802,6 +921,22 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async renamePackingCategory({ tripId, ...body }) {
+    try {
+      const data = await api.patch<{ updated: number }>(
+        `${BASE}/trips/${tripId}/packing/categories`,
+        body,
+      );
+
+      return { updated: data.updated };
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - renamePackingCategory", tripId },
+        body,
+      );
+    }
+  },
   async reorderBookingAttachments({ bookingId, ids }) {
     try {
       await api.put(`${BASE}/bookings/${bookingId}/attachments/order`, { ids });
@@ -879,6 +1014,22 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async saveTripPackingAsTemplate({ tripId, ...body }) {
+    try {
+      const data = await api.post<{ template: Json }>(
+        `${BASE}/trips/${tripId}/packing/save-as-template`,
+        body,
+      );
+
+      return TripPackingModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - saveTripPackingAsTemplate", tripId },
+        body,
+      );
+    }
+  },
   async setChecklistItemDone(id) {
     try {
       const data = await api.put<{ item: Json }>(
@@ -908,6 +1059,21 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - setItineraryDay", tripId },
         body,
       );
+    }
+  },
+  async setPackingItemPacked(id) {
+    try {
+      const data = await api.put<{ item: Json }>(
+        `${BASE}/packing-items/${id}/packed`,
+        {},
+      );
+
+      return TripPackingModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setPackingItemPacked",
+        id,
+      });
     }
   },
   async setPlaceVisit({ id, ...body }) {
@@ -954,6 +1120,22 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async unpackTripItems({ tripId, ...body }) {
+    try {
+      const data = await api.post<{ unpacked: number }>(
+        `${BASE}/trips/${tripId}/packing/unpack`,
+        body,
+      );
+
+      return { unpacked: data.unpacked };
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - unpackTripItems", tripId },
+        body,
+      );
+    }
+  },
   async updateChecklistItem({ id, ...body }) {
     try {
       const data = await api.patch<{ item: Json }>(
@@ -995,6 +1177,38 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - updateItineraryItem", id },
+        body,
+      );
+    }
+  },
+  async updatePackingItem({ id, ...body }) {
+    try {
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/packing-items/${id}`,
+        body,
+      );
+
+      return TripPackingModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updatePackingItem", id },
+        body,
+      );
+    }
+  },
+  async updatePackingTemplate({ id, ...body }) {
+    try {
+      const data = await api.patch<{ template: Json }>(
+        `${BASE}/packing-templates/${id}`,
+        body,
+      );
+
+      return TripPackingModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updatePackingTemplate", id },
         body,
       );
     }
