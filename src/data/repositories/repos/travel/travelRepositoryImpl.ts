@@ -29,6 +29,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     deleteTripCalendarFeed: async (tripId) =>
       datasource.deleteTripCalendarFeed(tripId),
     deleteTripPlace: async (id) => datasource.deleteTripPlace(id),
+    dismissTripFromHome: async (params) =>
+      datasource.dismissTripFromHome(params),
     downloadBookingCalendar: async (params) =>
       datasource.downloadBookingCalendar(params),
     downloadTripCalendar: async (params) =>
@@ -44,6 +46,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getFxRate: async (params) => datasource.getFxRate(params),
     getGuestSuggestions: async (params) =>
       datasource.getGuestSuggestions(params),
+    getHomeTrips: async (params) => datasource.getHomeTrips(params),
     getItinerary: async (params) => datasource.getItinerary(params),
     getItinerarySummary: async (params) =>
       datasource.getItinerarySummary(params),

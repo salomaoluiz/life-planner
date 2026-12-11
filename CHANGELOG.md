@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.20.0] - 2026-12-14
+
+### Added
+
+- The Home shows a "Trip" section: a countdown and what is still missing before the trip, today's money, itinerary and "+ Expense" during it, and the total spent with "Complete trip" and the report after it (spec 154).
+- The section sits at the top of the Home while a trip is in progress, and below Investments otherwise; a finished trip's card can be dismissed (spec 154).
+
 ## [5.19.0] - 2026-12-13
 
 ### Added

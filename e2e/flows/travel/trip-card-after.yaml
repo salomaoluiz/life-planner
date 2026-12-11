@@ -1,0 +1,61 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-card-after
+tags:
+  - travel
+  - home
+  - spec-154
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 154: a trip still in progress that ended yesterday shows the AFTER card; "Complete trip" turns it DONE and the
+# card stays with the report; dismissing it hides the card.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Home After Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-5"
+      END_DAYS: "-1"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.travel.card-after"
+    timeout: 20000
+- assertVisible:
+    id: "home.travel.total"
+- tapOn:
+    id: "home.travel.complete"
+# Done: the trip is no longer in progress, so the section moves below Investments: scroll down to it. Complete trip
+# is gone, the card stays with the report.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "home.travel.card-after"
+    timeout: 20000
+- assertNotVisible:
+    id: "home.travel.complete"
+- assertVisible:
+    id: "home.travel.report"
+- tapOn:
+    id: "home.travel.dismiss"
+- extendedWaitUntil:
+    notVisible:
+      id: "home.travel.card-after"
+    timeout: 20000

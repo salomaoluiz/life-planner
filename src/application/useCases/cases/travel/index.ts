@@ -14,6 +14,7 @@ export { default as deleteTripBudgetUseCase } from "./deleteTripBudgetUseCase";
 export { default as deleteTripCalendarFeedUseCase } from "./deleteTripCalendarFeedUseCase";
 export { default as deleteTripPlaceUseCase } from "./deleteTripPlaceUseCase";
 export { default as deleteTripUseCase } from "./deleteTripUseCase";
+export { default as dismissTripFromHomeUseCase } from "./dismissTripFromHomeUseCase";
 export { default as downloadBookingCalendarUseCase } from "./downloadBookingCalendarUseCase";
 export { default as downloadTripCalendarUseCase } from "./downloadTripCalendarUseCase";
 export { default as getBookingAttachmentsUseCase } from "./getBookingAttachmentsUseCase";

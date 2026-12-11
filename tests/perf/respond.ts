@@ -95,6 +95,10 @@ function respond(method: Method, path: string): unknown {
   if (path.startsWith("/v1/investments/dashboard")) {
     return investmentsDashboard;
   }
+  // Spec 154: no trip qualifies for the Home card.
+  if (path.startsWith("/v1/travel/home")) {
+    return { cards: [], moreCount: 0, placement: null };
+  }
   // Spec 109: the home section.
   if (path.startsWith("/v1/investments/summary")) {
     return investmentsSummary;

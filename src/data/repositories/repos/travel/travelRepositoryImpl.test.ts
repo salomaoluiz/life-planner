@@ -47,6 +47,8 @@ const methods = [
   "linkTripRows",
   "saveTripBudget",
   "setTravelMode",
+  "dismissTripFromHome",
+  "getHomeTrips",
   "unlinkTripRow",
   "updateTrip",
 ] as const;

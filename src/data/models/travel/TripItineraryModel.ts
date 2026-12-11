@@ -25,6 +25,25 @@ type Json = Record<string, unknown>;
 
 // Spec 150 section 7: absent optional fields are omitted by the API (spec 079 style).
 class TripItineraryModel {
+  static toBookings(lookups: Json): ItineraryBooking[] {
+    return ((lookups.bookings as Json[]) ?? []).map((item) => ({
+      attachmentCount:
+        typeof item.attachmentCount === "number"
+          ? item.attachmentCount
+          : undefined,
+      confirmationCode: text(item.confirmationCode),
+      flightNumber: text(item.flightNumber),
+      from: text(item.from),
+      id: item.id as string,
+      kind: item.kind as BookingKind,
+      leftToPay:
+        typeof item.leftToPay === "number" ? item.leftToPay : undefined,
+      status: item.status as BookingStatus,
+      title: item.title as string,
+      to: text(item.to),
+    }));
+  }
+
   static toDay(data: Json): DayOrder {
     return {
       date: data.date as string,
@@ -78,6 +97,20 @@ class TripItineraryModel {
       places: TripItineraryModel.toPlaces(lookups),
       toSchedule: (data.toSchedule as string[]) ?? [],
     };
+  }
+
+  static toPlaces(lookups: Json): ItineraryPlace[] {
+    return ((lookups.places as Json[]) ?? []).map((item) => ({
+      address: text(item.address),
+      categoryId: text(item.categoryId),
+      destinationId: text(item.destinationId),
+      id: item.id as string,
+      mapsUrl: text(item.mapsUrl),
+      name: item.name as string,
+      openingHours: text(item.openingHours),
+      priority: item.priority as PlacePriority,
+      visitedOn: text((item.visit as Json | undefined)?.visitedOn),
+    }));
   }
 
   static toSavedDay(data: Json): null | SavedItineraryDay {
@@ -142,25 +175,6 @@ class TripItineraryModel {
     };
   }
 
-  private static toBookings(lookups: Json): ItineraryBooking[] {
-    return ((lookups.bookings as Json[]) ?? []).map((item) => ({
-      attachmentCount:
-        typeof item.attachmentCount === "number"
-          ? item.attachmentCount
-          : undefined,
-      confirmationCode: text(item.confirmationCode),
-      flightNumber: text(item.flightNumber),
-      from: text(item.from),
-      id: item.id as string,
-      kind: item.kind as BookingKind,
-      leftToPay:
-        typeof item.leftToPay === "number" ? item.leftToPay : undefined,
-      status: item.status as BookingStatus,
-      title: item.title as string,
-      to: text(item.to),
-    }));
-  }
-
   private static toCategories(lookups: Json): PlaceCategoryLookup[] {
     return ((lookups.categories as Json[]) ?? []).map((item) => ({
       archived: false,
@@ -168,20 +182,6 @@ class TripItineraryModel {
       icon: item.icon as string,
       id: item.id as string,
       name: item.name as string,
-    }));
-  }
-
-  private static toPlaces(lookups: Json): ItineraryPlace[] {
-    return ((lookups.places as Json[]) ?? []).map((item) => ({
-      address: text(item.address),
-      categoryId: text(item.categoryId),
-      destinationId: text(item.destinationId),
-      id: item.id as string,
-      mapsUrl: text(item.mapsUrl),
-      name: item.name as string,
-      openingHours: text(item.openingHours),
-      priority: item.priority as PlacePriority,
-      visitedOn: text((item.visit as Json | undefined)?.visitedOn),
     }));
   }
 }

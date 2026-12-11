@@ -1,0 +1,39 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-card-not-traveler
+tags:
+  - travel
+  - home
+  - spec-154
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 154: a trip in progress where the user is not a traveler (only a guest travels) shows no trip section on the Home.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Home Guest Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-1"
+      END_DAYS: "5"
+      GUEST_ONLY: "true"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- assertVisible:
+    id: "home.finance.section"
+- assertNotVisible:
+    id: "home.travel.section"

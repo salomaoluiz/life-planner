@@ -2,7 +2,7 @@
 // Reads E2E_API_URL, TOKEN, USER_ID (the creator, the only member traveler) and NAME from env, plus the optional
 // caller-scoped params OWNER (undefined = USER, or FAMILY), OWNER_ID (undefined = USER_ID), START_DAYS and END_DAYS
 // (days from today, device local day; undefined = 5 and 9), STATUS (undefined = PLANNING), CURRENCY (undefined = none),
-// COUNTRY (undefined = BR) and DESTINATION (undefined = "Recife").
+// COUNTRY (undefined = BR), DESTINATION (undefined = "Recife") and GUEST_ONLY ("true" = a guest is the only traveler).
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -22,6 +22,10 @@ function day(offset) {
     pad(date.getDate())
   );
 }
+// Spec 154: GUEST_ONLY = "true" makes the creator NOT a traveler (the Home card only shows trips the user travels on).
+var guestOnly =
+  param(typeof GUEST_ONLY === "undefined" ? undefined : GUEST_ONLY, "") ===
+  "true";
 var owner = param(typeof OWNER === "undefined" ? undefined : OWNER, "USER");
 var body = {
   destinations: [
@@ -51,7 +55,9 @@ var body = {
     ),
   ),
   status: param(typeof STATUS === "undefined" ? undefined : STATUS, "PLANNING"),
-  travelers: [{ kind: "MEMBER", userId: USER_ID }],
+  travelers: guestOnly
+    ? [{ kind: "GUEST", name: "E2E Guest" }]
+    : [{ kind: "MEMBER", userId: USER_ID }],
 };
 var currency = param(
   typeof CURRENCY === "undefined" ? undefined : CURRENCY,

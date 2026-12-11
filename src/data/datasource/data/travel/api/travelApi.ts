@@ -5,6 +5,7 @@ import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripCalendarModel from "@data/models/travel/TripCalendarModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
+import TripHomeModel from "@data/models/travel/TripHomeModel";
 import TripItineraryModel from "@data/models/travel/TripItineraryModel";
 import TripModel from "@data/models/travel/TripModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
@@ -216,6 +217,16 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async dismissTripFromHome({ id }) {
+    try {
+      await api.put(`${BASE}/trips/${id}/home-dismissal`, {});
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - dismissTripFromHome",
+        id,
+      });
+    }
+  },
   async downloadBookingCalendar({ id, locale }) {
     try {
       const { filename, text } = await api.getText(
@@ -337,6 +348,22 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getGuestSuggestions",
+      });
+    }
+  },
+  async getHomeTrips({ ownerIds, today }) {
+    try {
+      return TripHomeModel.toHome(
+        await api.get<Json>(
+          `${BASE}/home${query({
+            ownerIds: ownerIds.length > 0 ? ownerIds.join(",") : undefined,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getHomeTrips",
       });
     }
   },
