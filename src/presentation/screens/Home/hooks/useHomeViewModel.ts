@@ -12,6 +12,7 @@ import UpcomingDTO, {
 import UserDTO from "@application/dto/user/UserDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { investmentKeys } from "@application/queryKeys/investmentKeys";
+import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { resolveFavoriteAccount } from "@domain/entities/financial/resolveFavoriteAccount";
@@ -39,6 +40,7 @@ import ShoppingListSummaryUIModel from "../models/ShoppingListSummaryUIModel";
 import StockAttentionUIModel from "../models/StockAttentionUIModel";
 import UpcomingUIModel from "../models/UpcomingUIModel";
 import { useHomeOwnerFilter } from "./homeOwnerFilterStore";
+import useTravelHomeViewModel from "./useTravelHomeViewModel";
 
 export interface BlockState<T> {
   data?: T;
@@ -247,6 +249,15 @@ function useHomeViewModel() {
     fetch: async () => fetchUpcoming(ownerIds),
   });
 
+  // Spec 154: the trip cards (own request, own states; the section hides on error).
+  const travel = useTravelHomeViewModel({
+    enabled: ownersReady,
+    languageTag,
+    ownerIds,
+    ownersKey,
+    today: localDateKey(now),
+  });
+
   async function refetchAll() {
     await Promise.all([
       owners.refetch(),
@@ -261,6 +272,7 @@ function useHomeViewModel() {
             balancesNow.refetch(),
             balancesNext.refetch(),
             upcoming.refetch(),
+            travel.refetch(),
           ]
         : []),
     ]);
@@ -278,6 +290,7 @@ function useHomeViewModel() {
         financeKeys.accounts.all(),
         financeKeys.dailyBalances.all(),
         financeKeys.upcoming.all(),
+        travelKeys.allHome(),
       ]);
     }
   }, [isFocused]);
@@ -447,6 +460,7 @@ function useHomeViewModel() {
     onUpcomingSeeAllPress: () => push("/financial/transaction"),
     shoppingList: shoppingListState,
     stock: stockState,
+    travel,
     upcoming: upcomingState,
   };
 }

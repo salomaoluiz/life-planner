@@ -40,6 +40,7 @@ import {
   TripLinkCandidatesPage,
   TripUnlinkScope,
 } from "@domain/entities/travel/TripExpenseEntities";
+import { TripHome } from "@domain/entities/travel/TripHomeEntities";
 import {
   DayOrder,
   Itinerary,
@@ -135,6 +136,10 @@ export interface CreateTripPlaceParams extends PlaceFields {
   tripId: string;
 }
 
+export interface DismissTripFromHomeParams {
+  id: string;
+}
+
 export interface DownloadBookingCalendarParams {
   id: string;
   locale: CalendarLocale;
@@ -171,6 +176,11 @@ export interface GetFxRateParams {
 export interface GetGuestSuggestionsParams {
   ownerId: string;
   q?: string;
+}
+
+export interface GetHomeTripsParams {
+  ownerIds: string[];
+  today: string;
 }
 
 export interface GetItineraryParams {
@@ -367,6 +377,8 @@ export type TravelRepository = {
   deleteTripBudget(id: string): Promise<void>;
   deleteTripCalendarFeed(tripId: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  // Spec 154 FR 16: hides the AFTER card of a trip from the Home of the caller.
+  dismissTripFromHome(params: DismissTripFromHomeParams): Promise<void>;
   downloadBookingCalendar(
     params: DownloadBookingCalendarParams,
   ): Promise<CalendarFile>;
@@ -387,6 +399,8 @@ export type TravelRepository = {
   ): Promise<TripCompareCandidatesPage>;
   getFxRate(params: GetFxRateParams): Promise<FxRate>;
   getGuestSuggestions(params: GetGuestSuggestionsParams): Promise<string[]>;
+  // Spec 154: the trip cards of the Home, in one request.
+  getHomeTrips(params: GetHomeTripsParams): Promise<TripHome>;
   getItinerary(params: GetItineraryParams): Promise<Itinerary>;
   getItinerarySummary(params: GetItineraryParams): Promise<ItinerarySummary>;
   getPlaceCategories(

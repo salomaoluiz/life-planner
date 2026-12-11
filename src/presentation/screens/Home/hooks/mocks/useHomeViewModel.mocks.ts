@@ -26,6 +26,16 @@ import useHomeViewModel from "../useHomeViewModel";
 jest.mock("@react-navigation/native", () => ({ useIsFocused: jest.fn() }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@infrastructure/fetcher");
+jest.mock("../useTravelHomeViewModel", () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    lastPlacement: null,
+    placement: null,
+    refetch: jest.fn(),
+  })),
+}));
 jest.mock("@presentation/theme", () => ({ useBreakpoint: jest.fn() }));
 jest.mock(
   "@screens/Financial/Transactions/hooks/useTransactionFilters",

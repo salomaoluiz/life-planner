@@ -1,0 +1,59 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-card-before
+tags:
+  - travel
+  - home
+  - spec-154
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 154: a PLANNING trip starting in 40 days shows the BEFORE card on the Home (the section sits below Investments)
+# with the countdown, a "to book" line that opens the bookings and the "Create budget" prompt.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Home Before Trip
+      STATUS: PLANNING
+      START_DAYS: "40"
+      END_DAYS: "45"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-booking.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      TITLE: Hotel por reservar
+      STATUS: TO_BOOK
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "home.travel.card-before"
+    timeout: 20000
+- assertVisible:
+    id: "home.travel.countdown"
+- assertVisible:
+    id: "home.travel.line-BOOKINGS"
+- assertVisible:
+    id: "home.travel.line-BUDGET"
+- tapOn:
+    id: "home.travel.line-BOOKINGS"
+- extendedWaitUntil:
+    visible:
+      id: "travel.bookings.screen"
+    timeout: 20000

@@ -1308,3 +1308,52 @@ describe("spec 153 calendar routes", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("spec 154 routes", () => {
+  it("SHOULD read the Home trips with the owners and the day", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ cards: [], moreCount: 0, placement: null });
+
+    const home = await travelApi.getHomeTrips({
+      ownerIds: ["a", "b"],
+      today: "2027-04-14",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/home?ownerIds=a%2Cb&today=2027-04-14",
+    );
+    expect(home).toEqual({ cards: [], moreCount: 0, placement: null });
+  });
+
+  it("SHOULD leave the owners out WHEN there are none", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ cards: [], moreCount: 0, placement: null });
+
+    await travelApi.getHomeTrips({ ownerIds: [], today: "2027-04-14" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/home?today=2027-04-14");
+  });
+
+  it("SHOULD dismiss a trip with a PUT", async () => {
+    jest.mocked(api.put).mockResolvedValue(undefined);
+
+    await travelApi.dismissTripFromHome({ id: "t1" });
+
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/home-dismissal",
+      {},
+    );
+  });
+
+  it("SHOULD report the failure of the Home read and of the dismissal", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+    jest.mocked(api.put).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      travelApi.getHomeTrips({ ownerIds: [], today: "2027-04-14" }),
+    ).rejects.toThrow();
+    await expect(travelApi.dismissTripFromHome({ id: "t1" })).rejects.toThrow();
+  });
+});

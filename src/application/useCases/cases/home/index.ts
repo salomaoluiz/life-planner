@@ -1,3 +1,4 @@
+export { default as getHomeTripsUseCase } from "./getHomeTripsUseCase";
 export { default as getInvestmentsSummaryUseCase } from "./getInvestmentsSummaryUseCase";
 export { default as getMonthSummaryUseCase } from "./getMonthSummaryUseCase";
 export { default as getStockAttentionUseCase } from "./getStockAttentionUseCase";

@@ -1,5 +1,5 @@
 // Maestro runScript (GraalJS). Creates a booking of a trip through the API (spec 151, used by spec 152).
-// Reads E2E_API_URL, TOKEN, TRIP_ID and TITLE from env, plus the optional KIND (undefined = ACTIVITY) and START_DAYS
+// Reads E2E_API_URL, TOKEN, TRIP_ID and TITLE from env, plus the optional KIND (undefined = ACTIVITY), STATUS (undefined = the API default) and START_DAYS
 // (days from today, undefined = 5). Output: BOOKING_ID. Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -38,6 +38,10 @@ var response = http.post(
           ),
         ),
       },
+      status: param(
+        typeof STATUS === "undefined" ? undefined : STATUS,
+        undefined,
+      ),
       title: TITLE,
     }),
   },

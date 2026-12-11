@@ -1,0 +1,61 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-card-during
+tags:
+  - travel
+  - home
+  - financial
+  - spec-154
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 154: a trip in progress puts the DURING card at the top of the Home with what is left today (the 147 number of
+# the same trip); "+ Expense" opens the finance form with the trip locked.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Home During Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-1"
+      END_DAYS: "5"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      LINE_CENTS: "100000"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.travel.card-during"
+    timeout: 20000
+- assertVisible:
+    id: "home.travel.leftToday"
+- tapOn:
+    id: "home.travel.addExpense"
+- extendedWaitUntil:
+    visible:
+      id: "finance.form.tripLocked"
+    timeout: 20000

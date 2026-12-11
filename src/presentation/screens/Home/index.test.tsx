@@ -80,6 +80,16 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
     onUpcomingSeeAllPress: jest.fn(),
     shoppingList: state,
     stock: state,
+    travel: {
+      copied: false,
+      data: undefined,
+      isError: false,
+      isLoading: false,
+      lastPlacement: null,
+      onCopied: jest.fn(),
+      onSeeAll: jest.fn(),
+      placement: null,
+    },
     upcoming: state,
     ...overrides,
   } as never);
@@ -248,4 +258,99 @@ it("SHOULD show the currency dropdown only WHEN there are accounts in more than 
   fireEvent.press(screen.getByText("USD"));
 
   expect(onChange).toHaveBeenCalledWith("USD");
+});
+
+function givenTravel(placement: "AFTER_INVESTMENTS" | "TOP", hasMore = false) {
+  givenViewModel({
+    travel: {
+      copied: false,
+      data: {
+        cards: [],
+        hasMore,
+        isEmpty: false,
+        placement,
+        seeAllCount: 3,
+      },
+      isError: false,
+      isLoading: false,
+      lastPlacement: placement,
+      onCopied: jest.fn(),
+      onSeeAll: jest.fn(),
+      placement,
+    },
+  });
+}
+
+it("SHOULD put the trip section above Finance WHEN the server says TOP (spec 154)", () => {
+  givenTravel("TOP");
+
+  render(<Home />);
+
+  const ids = testIdsInOrder(screen.toJSON());
+
+  expect(ids.indexOf(homeTestIds.travelSection)).toBeGreaterThanOrEqual(0);
+  expect(ids.indexOf(homeTestIds.travelSection)).toBeLessThan(
+    ids.indexOf(homeTestIds.financeSection),
+  );
+});
+
+it("SHOULD put the trip section between Investments and Stock WHEN the server says AFTER_INVESTMENTS (spec 154)", () => {
+  givenTravel("AFTER_INVESTMENTS", true);
+
+  render(<Home />);
+
+  const ids = testIdsInOrder(screen.toJSON());
+
+  expect(ids.indexOf(homeTestIds.travelSection)).toBeGreaterThan(
+    ids.indexOf(homeTestIds.investmentsSection),
+  );
+  expect(ids.indexOf(homeTestIds.travelSection)).toBeLessThan(
+    ids.indexOf(homeTestIds.stockSection),
+  );
+  expect(
+    screen.getByText('home.travel.seeAllCount {"count":3}'),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD keep the place of the section with a skeleton WHILE it loads AND show nothing without a place (spec 154 FR 23)", () => {
+  givenViewModel({
+    travel: {
+      copied: false,
+      data: undefined,
+      isError: false,
+      isLoading: true,
+      lastPlacement: "TOP",
+      onCopied: jest.fn(),
+      onSeeAll: jest.fn(),
+      placement: null,
+    },
+  });
+
+  const { rerender } = render(<Home />);
+
+  expect(screen.getByTestId(homeTestIds.travelSection)).toBeOnTheScreen();
+
+  givenViewModel({
+    travel: {
+      copied: false,
+      data: undefined,
+      isError: false,
+      isLoading: true,
+      lastPlacement: null,
+      onCopied: jest.fn(),
+      onSeeAll: jest.fn(),
+      placement: null,
+    },
+  });
+  rerender(<Home />);
+
+  expect(screen.queryByTestId(homeTestIds.travelSection)).toBeNull();
+});
+
+it("SHOULD show no trip section WHEN there is no trip or the read failed (spec 154)", () => {
+  givenViewModel();
+
+  render(<Home />);
+
+  expect(screen.queryByTestId(homeTestIds.travelSection)).toBeNull();
 });

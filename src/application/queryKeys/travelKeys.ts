@@ -13,6 +13,8 @@ export const travelKeys = {
   allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
   allExpenses: (): Key => [ROOT, "expenses"],
+  // Spec 154: the trip cards of the Home, moved by any finance, itinerary or booking write.
+  allHome: (): Key => [ROOT, "home"],
   // Spec 149: every place read (a place write moves the list, the detail preview and the visited list).
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
@@ -86,6 +88,8 @@ export const travelKeys = {
     date,
   ],
   guests: (ownerId: string, q: string): Key => [ROOT, "guests", ownerId, q],
+  // Spec 154: the trip cards of the Home (under the root, so every trip, finance, itinerary or booking write moves it).
+  home: (ownersKey: string): Key => [ROOT, "home", ownersKey],
   // Spec 150: the itinerary of a trip (full or the summary of the detail and the day panel).
   itinerary: (id: string, summary = false): Key =>
     summary ? [ROOT, "itinerary", id, "summary"] : [ROOT, "itinerary", id],

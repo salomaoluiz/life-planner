@@ -21,6 +21,7 @@ import PendingPurchaseBanner from "../components/PendingPurchaseBanner";
 import StockAttentionListCard from "../components/StockAttentionListCard";
 import StockShoppingListCard from "../components/StockShoppingListCard";
 import StockSummaryCard from "../components/StockSummaryCard";
+import TravelSection from "../components/TravelSection";
 import UpcomingList from "../components/UpcomingList";
 import { HomeVM } from "../hooks";
 import useStyles from "../styles";
@@ -34,6 +35,25 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
   const { t } = useTranslation();
   const rowStyle = vm.isSplitLayout ? styles.split : styles.stack;
   const columnStyle = vm.isSplitLayout ? styles.column : undefined;
+  // Spec 154 FR 3, 22, 23: the server says where the trip section goes; while it loads it keeps the last place.
+  const { travel } = vm;
+  const travelPlacement = travel.placement ?? travel.lastPlacement;
+  const travelSection =
+    travel.data || (travel.isLoading && travel.lastPlacement) ? (
+      <Section
+        actionInset
+        actionLabel={
+          travel.data?.hasMore
+            ? t("home.travel.seeAllCount", { count: travel.data.seeAllCount })
+            : t("home.travel.seeAll")
+        }
+        onActionPress={travel.onSeeAll}
+        testID={homeTestIds.travelSection}
+        title={t("home.travel.title")}
+      >
+        <TravelSection isSplitLayout={vm.isSplitLayout} travel={travel} />
+      </Section>
+    ) : null;
 
   return (
     <Screen
@@ -69,6 +89,7 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
         testID="home-filter"
         value={vm.filter.value}
       />
+      {travelPlacement === "TOP" ? travelSection : null}
       <Section
         actionInset
         actionLabel={t("home.finance.overview")}
@@ -140,6 +161,7 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
           state={vm.investments}
         />
       </Section>
+      {travelPlacement === "TOP" ? null : travelSection}
       <Section
         actionInset
         actionLabel={t("home.stock.seeAll")}

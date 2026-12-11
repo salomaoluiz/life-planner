@@ -46,6 +46,8 @@ async function invalidateAfterWrite(
     travelKeys.allDays(),
     // Spec 148: the trip report and the comparison are computed from the same rows.
     travelKeys.allReports(),
+    // Spec 154: the trip cards of the Home.
+    travelKeys.allHome(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

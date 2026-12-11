@@ -3,6 +3,7 @@ import { modalNavigation } from "@tests/modalNavigation";
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
+import { travelKeys } from "@application/queryKeys/travelKeys";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import InvestmentsSummaryUIModel from "../models/InvestmentsSummaryUIModel";
@@ -254,6 +255,7 @@ describe("refresh", () => {
       financeKeys.accounts.all(),
       financeKeys.dailyBalances.all(),
       financeKeys.upcoming.all(),
+      travelKeys.allHome(),
     ]);
     expect(queries.stock.value.refetch).not.toHaveBeenCalled();
     expect(queries.user.value.refetch).not.toHaveBeenCalled();
@@ -592,5 +594,30 @@ describe("shopping list block (spec 118)", () => {
 
     expect(result.current.shoppingList.isError).toBe(true);
     expect(result.current.stock.isError).toBe(false);
+  });
+});
+
+describe("travel block (spec 154)", () => {
+  it("SHOULD hand the owners, the language and today to the trip cards AND return them", () => {
+    const { result } = setup(loaded);
+    const travelHook = jest.requireMock("./useTravelHomeViewModel").default;
+
+    expect(travelHook).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enabled: true,
+        ownerIds: expect.any(Array),
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
+    );
+    expect(result.current.travel).toBeDefined();
+  });
+
+  it("SHOULD refetch the trip cards WHEN the Home is refreshed", async () => {
+    const { result } = setup(loaded);
+    const travel = result.current.travel as unknown as { refetch: jest.Mock };
+
+    await act(async () => result.current.onRefresh());
+
+    expect(travel.refetch).toHaveBeenCalled();
   });
 });

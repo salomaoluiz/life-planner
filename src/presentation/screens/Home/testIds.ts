@@ -59,6 +59,22 @@ const homeTestIds = {
   stockAttentionScan: "home.stock-attention.scan",
   stockSection: "home.stock.section",
   stockSummary: "home.stock.summary",
+  travelAddExpense: "home.travel.addExpense",
+  travelCard: (moment: string) => `home.travel.card-${moment}`,
+  travelCollapsed: "home.travel.collapsed",
+  travelComplete: "home.travel.complete",
+  travelCopyCode: "home.travel.copyCode",
+  travelCountdown: "home.travel.countdown",
+  travelDismiss: "home.travel.dismiss",
+  travelItineraryItem: "home.travel.itineraryItem",
+  travelLeftToday: "home.travel.leftToday",
+  travelLine: (kind: string) => `home.travel.line-${kind}`,
+  travelOpen: "home.travel.open",
+  travelReport: "home.travel.report",
+  travelSection: "home.travel.section",
+  travelSeeAll: "home.travel.seeAll",
+  travelStart: "home.travel.start",
+  travelTotal: "home.travel.total",
 } as const;
 
 export default homeTestIds;

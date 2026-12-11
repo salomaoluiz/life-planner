@@ -1,0 +1,84 @@
+import {
+  ItineraryBooking,
+  NextBooking,
+} from "@domain/entities/travel/TripBookingEntities";
+import { TripDay } from "@domain/entities/travel/TripDayEntities";
+import { TripStatus } from "@domain/entities/travel/TripEntities";
+import {
+  ItineraryItem,
+  ItineraryPlace,
+} from "@domain/entities/travel/TripItineraryEntities";
+
+// Spec 154: the trip cards of the Home, from `GET /travel/home`. Amounts are BRL cents, shares are basis points.
+export type HomeMoment = "AFTER" | "BEFORE" | "DURING";
+
+export type HomePlacement = "AFTER_INVESTMENTS" | "TOP";
+
+export interface TripHome {
+  cards: TripHomeCard[];
+  // Qualifying trips beyond the cards shown.
+  moreCount: number;
+  // The server decides; the client never recomputes it.
+  placement: HomePlacement | null;
+}
+
+export interface TripHomeAfter {
+  approxMissing: number;
+  bookingsLeftToPay: number;
+  budget: null | { total: number; usedBp: number };
+  daysSinceEnd: number;
+  estimatedCount: number;
+  totalApproxBrl: number;
+}
+
+export interface TripHomeBefore {
+  daysToStart: number;
+  // Only the kinds this client knows, in the order the server sent.
+  lines: TripHomeLine[];
+  started: boolean;
+}
+
+export interface TripHomeCard {
+  after?: TripHomeAfter;
+  before?: TripHomeBefore;
+  during?: TripHomeDuring;
+  moment: HomeMoment;
+  trip: TripHomeTrip;
+}
+
+export interface TripHomeDuring {
+  bookings: ItineraryBooking[];
+  cityDestinationId: string;
+  day: TripDay;
+  dayNumber: number;
+  itinerary: {
+    items: ItineraryItem[];
+    moreCount: number;
+    nextBooking?: NextBooking;
+    tomorrowFirst?: { name: string; startTime?: string };
+  };
+  places: ItineraryPlace[];
+  totalDays: number;
+}
+
+export type TripHomeLine =
+  | { count: number; kind: "PLACES"; mustCount: number }
+  | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
+  | { kind: "BUDGET"; total: null }
+  | { kind: "BUDGET"; total: number; usedBp: number }
+  | { kind: "ITINERARY"; plannedDays: number; totalDays: number };
+
+export type TripHomeLineKind = TripHomeLine["kind"];
+
+export interface TripHomeTrip {
+  canWrite: boolean;
+  color: string;
+  currency?: string;
+  destinations: { countryCode: string; id: string; name: string }[];
+  endDate: string;
+  icon: string;
+  id: string;
+  name: string;
+  startDate: string;
+  status: TripStatus;
+}

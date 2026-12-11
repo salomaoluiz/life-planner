@@ -1,6 +1,6 @@
 url: ${E2E_WEB_URL}
 ---
-# Params: TOKEN, TRIP_ID, TITLE; optional KIND (ACTIVITY) and START_DAYS (5). Output: BOOKING_ID.
+# Params: TOKEN, TRIP_ID, TITLE; optional KIND (ACTIVITY), STATUS (the API default) and START_DAYS (5). Output: BOOKING_ID.
 - runScript:
     file: ../../scripts/setup/create-trip-booking.js
     env:
