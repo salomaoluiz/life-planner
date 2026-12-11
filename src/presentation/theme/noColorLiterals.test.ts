@@ -42,6 +42,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
     .filter(
       (file) => !file.endsWith(`${path.sep}constants${path.sep}placeColors.ts`),
     )
+    // Fixed checklist group colors (spec 155), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}checklistColors.ts`),
+    )
     .filter(
       (file) => !/\.test\.tsx?$|\.mocks\.tsx?$|\.fixture\.tsx?$/.test(file),
     )
