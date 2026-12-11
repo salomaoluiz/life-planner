@@ -41,13 +41,16 @@ onFlowComplete:
     id: "home.travel.total"
 - tapOn:
     id: "home.travel.complete"
-# Done: Complete trip is gone, the card stays with the report.
+# Done: the trip is no longer in progress, so the section moves below Investments: scroll down to it. Complete trip
+# is gone, the card stays with the report.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
-    notVisible:
-      id: "home.travel.complete"
+    visible:
+      id: "home.travel.card-after"
     timeout: 20000
-- assertVisible:
-    id: "home.travel.card-after"
+- assertNotVisible:
+    id: "home.travel.complete"
 - assertVisible:
     id: "home.travel.report"
 - tapOn:
