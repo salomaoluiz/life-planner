@@ -32,7 +32,6 @@ function setup(overrides: Partial<ChecklistApplyVM> = {}) {
       rows: [{ date: "Feb 3, 2027", title: "Bank" }, { title: "Keys" }],
       skipped: 1,
     },
-    result: undefined,
     selectedCount: 1,
     suggested: "INTERNATIONAL",
     travelerCount: 2,
@@ -74,21 +73,14 @@ describe("ChecklistApplyModal (spec 155 section 8)", () => {
     expect(vm.onApply).toHaveBeenCalled();
     expect(vm.onClose).toHaveBeenCalled();
   });
-  it("SHOULD say there are no templates, show the error AND the toast of the result", () => {
+  it("SHOULD say there are no templates, show the error", () => {
     setup({
       failureKey: "travel.checklistApply.error" as never,
       mine: [],
-      result: {
-        created: 3,
-        items: [],
-        lookups: { travelers: [], users: [] },
-        skipped: 1,
-      },
     });
 
     expect(screen.getByText("travel.checklistApply.noTemplates")).toBeTruthy();
     expect(screen.getByText("travel.checklistApply.error")).toBeTruthy();
-    expect(screen.getByText(/travel\.checklistApply\.done/)).toBeTruthy();
   });
   it("SHOULD show the loading state AND hide 'Start empty' WHEN there are items", () => {
     setup({ canStartEmpty: false, isLoading: true });

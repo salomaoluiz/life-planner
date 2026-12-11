@@ -8,7 +8,9 @@ function useStyles() {
 
   return {
     styles: StyleSheet.create({
+      body: { flex: 1, minWidth: 0 },
       leading: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+      row: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
     }),
     theme,
   };

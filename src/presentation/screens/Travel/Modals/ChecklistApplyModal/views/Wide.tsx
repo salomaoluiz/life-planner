@@ -8,7 +8,6 @@ import {
   Checkbox,
   FormColumns,
   Text,
-  Toast,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
@@ -165,16 +164,6 @@ function Wide({ vm }: AdaptiveViewProps<ChecklistApplyVM>) {
           <FormColumns left={renderLeft()} right={renderRight()} />
         )}
       </BottomSheet>
-      {vm.result ? (
-        <Toast
-          message={t("travel.checklistApply.done", {
-            created: vm.result.created,
-            skipped: vm.result.skipped,
-          })}
-          onHide={vm.onClose}
-          visible
-        />
-      ) : null}
     </>
   );
 }

@@ -95,8 +95,10 @@ function useChecklistApplyViewModel() {
   useEffect(() => {
     if (apply.status === "success") {
       void invalidateTravel();
+      // Closed at once: the modal would otherwise cover the list for the time of a toast.
+      closeModal();
     }
-  }, [apply.status]);
+  }, [apply.status, closeModal]);
 
   const sources = useMemo(
     () =>
@@ -171,7 +173,6 @@ function useChecklistApplyViewModel() {
     onToggle,
     presets: templates?.presets ?? [],
     preview,
-    result: apply.data,
     selectedCount: selected.length,
     suggested: checklist?.suggestedPreset,
     travelerCount: (checklist?.lookups?.travelers ?? trip?.travelers ?? [])

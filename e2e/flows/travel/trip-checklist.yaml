@@ -98,8 +98,20 @@ onFlowComplete:
     id: "travel.checklist.group.DOCUMENTS"
 - tapOn:
     id: "travel.checklist.tab-all"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible: "Leave the house ready"
-# Save as a template, then apply it again: every item is repeated, so none is created.
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+# Save as a template, then apply it again: the items without a responsible are repeated and skipped (an item with a
+# responsible of a one-traveler trip is saved without it, so it is not the same item).
 - tapOn:
     id: "travel.checklist.saveAsTemplate"
 - extendedWaitUntil:
@@ -125,4 +137,4 @@ onFlowComplete:
     id: "travel.checklistApply.preset.INTERNATIONAL"
 - tapOn:
     id: "travel.checklistApply.template.0"
-- assertVisible: "Will create 0 items"
+- assertVisible: "8 repeated items will be skipped"

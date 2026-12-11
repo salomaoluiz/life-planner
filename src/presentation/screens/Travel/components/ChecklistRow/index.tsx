@@ -78,36 +78,36 @@ function ChecklistRow(props: ChecklistRowProps) {
     return <Badge label={label} tone={badge.tone} />;
   }
 
+  // The tick box sits beside the row, not inside its pressable: a press on the box never reaches the row.
   return (
-    <ListItem
-      divider
-      leading={
-        <View style={styles.leading}>
-          <Checkbox
-            checked={done}
-            disabled={!props.canWrite}
-            hideLabel
-            label={t(
-              done ? "travel.checklist.unmark" : "travel.checklist.mark",
-              {
-                title: item.title,
-              },
-            )}
-            onChange={props.onToggle}
-            testID={props.toggleTestID}
-          />
-          {props.showGroup ? (
-            <ColorDot color={CHECKLIST_GROUP_META[item.group].color} />
-          ) : null}
-        </View>
-      }
-      onPress={props.onPress}
-      strikethrough={done}
-      subtitle={done ? t(doneKey, doneLine.params) : pending}
-      testID={props.testID}
-      title={item.title}
-      trailing={renderBadge()}
-    />
+    <View style={styles.row}>
+      <View style={styles.leading}>
+        <Checkbox
+          checked={done}
+          disabled={!props.canWrite}
+          hideLabel
+          label={t(done ? "travel.checklist.unmark" : "travel.checklist.mark", {
+            title: item.title,
+          })}
+          onChange={props.onToggle}
+          testID={props.toggleTestID}
+        />
+        {props.showGroup ? (
+          <ColorDot color={CHECKLIST_GROUP_META[item.group].color} />
+        ) : null}
+      </View>
+      <View style={styles.body}>
+        <ListItem
+          divider
+          onPress={props.onPress}
+          strikethrough={done}
+          subtitle={done ? t(doneKey, doneLine.params) : pending}
+          testID={props.testID}
+          title={item.title}
+          trailing={renderBadge()}
+        />
+      </View>
+    </View>
   );
 }
 

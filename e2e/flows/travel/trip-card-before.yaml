@@ -44,12 +44,15 @@ onFlowComplete:
 # The section sits below Finance and Investments: scroll the Home down to it.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "home.travel.card-before"
     timeout: 20000
 - assertVisible:
     id: "home.travel.countdown"
+- assertVisible:
+    id: "home.travel.line-CHECKLIST"
 - assertVisible:
     id: "home.travel.line-BOOKINGS"
 - assertVisible:

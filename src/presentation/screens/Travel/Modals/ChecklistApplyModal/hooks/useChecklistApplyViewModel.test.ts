@@ -138,14 +138,11 @@ describe("useChecklistApplyViewModel (spec 155 FR 15)", () => {
       tripId: "trip-1",
     });
   });
-  it("SHOULD read the lists again WHEN the apply succeeded", () => {
+  it("SHOULD read the lists again AND close at once WHEN the apply succeeded", () => {
     apply.value.status = "success";
-    apply.value.data = { created: 3, skipped: 1 };
-    const { result } = setup();
+    setup();
 
     expect(invalidateTravel).toHaveBeenCalled();
-    expect(result.current.result).toEqual({ created: 3, skipped: 1 });
-    act(() => result.current.onClose());
     expect(modalNavigation.closeModal).toHaveBeenCalled();
   });
   it("SHOULD map the limit AND any other failure", () => {

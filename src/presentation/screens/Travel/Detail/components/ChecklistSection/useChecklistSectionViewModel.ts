@@ -3,7 +3,10 @@ import { useMemo } from "react";
 
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
-import { TripChecklist } from "@domain/entities/travel/TripChecklistEntities";
+import {
+  ChecklistState,
+  TripChecklist,
+} from "@domain/entities/travel/TripChecklistEntities";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useQuery } from "@infrastructure/fetcher";
 import { useTranslationLocale } from "@presentation/i18n";
@@ -48,8 +51,16 @@ function useChecklistSectionViewModel(trip: Trip, canWrite: boolean) {
     noDeadline: 0,
     total: 0,
   };
-  const tickedHere = Object.values(toggle.overlay).filter(Boolean).length;
-  const untickedHere = Object.values(toggle.overlay).filter((v) => !v).length;
+  // Only a row the server still lists as it was before the tick moves the count (after the read it is counted).
+  const shown = checklist?.items ?? [];
+  const tickedHere = shown.filter(
+    (item) =>
+      toggle.overlay[item.id] === true && item.state !== ChecklistState.DONE,
+  ).length;
+  const untickedHere = shown.filter(
+    (item) =>
+      toggle.overlay[item.id] === false && item.state === ChecklistState.DONE,
+  ).length;
   const done = counts.done + tickedHere - untickedHere;
 
   return {
