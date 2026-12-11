@@ -10,7 +10,7 @@ import { checklistFixture, tripFixture } from "../../mocks/fixtures";
 import useChecklistViewModel from "./useChecklistViewModel";
 
 jest.mock("expo-router", () => ({
-  router: { replace: jest.fn() },
+  router: { replace: jest.fn(), setParams: jest.fn() },
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
@@ -128,6 +128,7 @@ describe("useChecklistViewModel (spec 155 FR 18)", () => {
         .mocked(modalNavigation.openModal)
         .mock.calls.filter(([name]) => name === "travel_checklist_apply"),
     ).toHaveLength(1);
+    expect(router.setParams).toHaveBeenCalledWith({ template: undefined });
   });
   it("SHOULD NOT open the template modal WHEN the checklist has items", () => {
     setup({ template: "open" });

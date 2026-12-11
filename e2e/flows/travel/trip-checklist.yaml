@@ -100,7 +100,18 @@ onFlowComplete:
     id: "travel.checklist.tab-all"
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible: "Leave the house ready"
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
 - swipe:
     start: 50%, 20%
     end: 50%, 80%

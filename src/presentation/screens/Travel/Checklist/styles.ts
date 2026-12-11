@@ -16,7 +16,7 @@ function useStyles() {
         gap: spacing.sm,
       },
       groupTitle: { flex: 1 },
-      item: { flexBasis: 320, flexGrow: 1, flexShrink: 1 },
+      item: { flexBasis: 560, flexGrow: 1, flexShrink: 1 },
       screen: { gap: spacing.md },
       tile: { flexBasis: 150, flexGrow: 1, flexShrink: 1 },
       tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

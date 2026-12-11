@@ -10,13 +10,9 @@ function useStyles() {
     styles: StyleSheet.create({
       column: { gap: spacing.md },
       pane: { gap: spacing.sm },
-      row: {
-        alignItems: "center",
-        flexDirection: "row",
-        flexWrap: "wrap",
-        gap: spacing.sm,
-      },
-      rowBody: { flex: 1 },
+      // The name takes the whole line; the "Suggested" badge sits under it so nothing is cut.
+      row: { alignItems: "flex-start", gap: spacing.xs },
+      rowBody: { alignSelf: "stretch" },
     }),
     theme,
   };

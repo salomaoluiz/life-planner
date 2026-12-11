@@ -73,6 +73,8 @@ function useChecklistViewModel() {
       checklist.items.length === 0
     ) {
       setOpened(true);
+      // The request is consumed: a remount of the screen behind the modal must not open it again.
+      router.setParams({ template: undefined });
       openModal("travel_checklist_apply", { tripId: id });
     }
   }, [opened, template, checklist, id, openModal]);
