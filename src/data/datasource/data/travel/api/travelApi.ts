@@ -3,6 +3,7 @@ import TripAttachmentModel from "@data/models/travel/TripAttachmentModel";
 import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripCalendarModel from "@data/models/travel/TripCalendarModel";
+import TripChecklistModel from "@data/models/travel/TripChecklistModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripHomeModel from "@data/models/travel/TripHomeModel";
@@ -29,6 +30,33 @@ function query(values: Record<string, string | undefined>): string {
 
 // Spec 143 section 7. The `today` of a write rides in the query: it only shapes the status suggestion.
 export const travelApi: TravelDatasource = {
+  async applyChecklistTemplates({ tripId, ...body }) {
+    try {
+      return TripChecklistModel.toApply(
+        await api.post<Json>(`${BASE}/trips/${tripId}/checklist/apply`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - applyChecklistTemplates", tripId },
+        body,
+      );
+    }
+  },
+  async clearChecklistItemDone(id) {
+    try {
+      const data = await api.delete<{ item: Json }>(
+        `${BASE}/checklist-items/${id}/done`,
+      );
+
+      return TripChecklistModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - clearChecklistItemDone",
+        id,
+      });
+    }
+  },
   async clearPlaceVisit(id) {
     try {
       const data = await api.delete<{ item: Json }>(
@@ -53,6 +81,38 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - confirmTransactionAmount", id },
         { value },
+      );
+    }
+  },
+  async createChecklistItems({ tripId, ...body }) {
+    try {
+      const data = await api.post<{ items: Json[] }>(
+        `${BASE}/trips/${tripId}/checklist/items`,
+        body,
+      );
+
+      return { items: TripChecklistModel.toItems(data.items) };
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createChecklistItems", tripId },
+        body,
+      );
+    }
+  },
+  async createChecklistTemplate(params) {
+    try {
+      const data = await api.post<{ template: Json }>(
+        `${BASE}/checklist-templates`,
+        params,
+      );
+
+      return TripChecklistModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createChecklistTemplate" },
+        { ...params },
       );
     }
   },
@@ -148,6 +208,26 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteBookingAttachment",
+        id,
+      });
+    }
+  },
+  async deleteChecklistItem(id) {
+    try {
+      await api.delete(`${BASE}/checklist-items/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteChecklistItem",
+        id,
+      });
+    }
+  },
+  async deleteChecklistTemplate(id) {
+    try {
+      await api.delete(`${BASE}/checklist-templates/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteChecklistTemplate",
         id,
       });
     }
@@ -311,6 +391,29 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getBudgetSuggestions",
+      });
+    }
+  },
+  async getChecklistTemplate(id) {
+    try {
+      return TripChecklistModel.toTemplateRead(
+        await api.get<Json>(`${BASE}/checklist-templates/${id}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getChecklistTemplate",
+        id,
+      });
+    }
+  },
+  async getChecklistTemplates(locale) {
+    try {
+      return TripChecklistModel.toTemplates(
+        await api.get<Json>(`${BASE}/checklist-templates${query({ locale })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getChecklistTemplates",
       });
     }
   },
@@ -478,6 +581,23 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTripCalendarFeed",
+        tripId,
+      });
+    }
+  },
+  async getTripChecklist({ summary, today, tripId }) {
+    try {
+      return TripChecklistModel.toChecklist(
+        await api.get<Json>(
+          `${BASE}/trips/${tripId}/checklist${query({
+            summary: summary ? "true" : undefined,
+            today,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripChecklist",
         tripId,
       });
     }
@@ -740,6 +860,40 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async saveTripChecklistAsTemplate({ tripId, ...body }) {
+    try {
+      const data = await api.post<{ template: Json }>(
+        `${BASE}/trips/${tripId}/checklist/save-as-template`,
+        body,
+      );
+
+      return TripChecklistModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        {
+          datasource: "TravelDatasource - saveTripChecklistAsTemplate",
+          tripId,
+        },
+        body,
+      );
+    }
+  },
+  async setChecklistItemDone(id) {
+    try {
+      const data = await api.put<{ item: Json }>(
+        `${BASE}/checklist-items/${id}/done`,
+        {},
+      );
+
+      return TripChecklistModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setChecklistItemDone",
+        id,
+      });
+    }
+  },
   async setItineraryDay({ date, tripId, ...body }) {
     try {
       return TripItineraryModel.toSavedDay(
@@ -798,6 +952,38 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - unlinkTripRow",
       });
+    }
+  },
+  async updateChecklistItem({ id, ...body }) {
+    try {
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/checklist-items/${id}`,
+        body,
+      );
+
+      return TripChecklistModel.toItem(data.item);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateChecklistItem", id },
+        body,
+      );
+    }
+  },
+  async updateChecklistTemplate({ id, ...body }) {
+    try {
+      const data = await api.patch<{ template: Json }>(
+        `${BASE}/checklist-templates/${id}`,
+        body,
+      );
+
+      return TripChecklistModel.toTemplate(data.template);
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateChecklistTemplate", id },
+        body,
+      );
     }
   },
   async updateItineraryItem({ id, ...body }) {

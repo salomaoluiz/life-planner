@@ -109,7 +109,15 @@ describe("TripHomeModel", () => {
           { kind: "BUDGET", total: null },
           { kind: "ITINERARY", plannedDays: 5, totalDays: 11 },
           { count: 12, kind: "PLACES", mustCount: 4 },
-          { done: 1, kind: "CHECKLIST" },
+          { kind: "FUTURE_KIND" },
+          {
+            done: 5,
+            kind: "CHECKLIST",
+            late: 2,
+            nextDue: "2027-04-20",
+            total: 12,
+          },
+          { kind: "CHECKLIST" },
         ],
         started: false,
       },
@@ -124,6 +132,8 @@ describe("TripHomeModel", () => {
       { kind: "BUDGET", total: null },
       { kind: "ITINERARY", plannedDays: 5, totalDays: 11 },
       { count: 12, kind: "PLACES", mustCount: 4 },
+      { done: 5, kind: "CHECKLIST", late: 2, nextDue: "2027-04-20", total: 12 },
+      { done: 0, kind: "CHECKLIST", late: 0, nextDue: undefined, total: 0 },
     ]);
   });
 

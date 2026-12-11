@@ -167,3 +167,7 @@ Trip day panel (spec 147, additive, backend 9.9.0): `GET /v1/travel/trips/:id/da
 ## Home trip card (spec 154)
 
 `GET /v1/travel/home?today=&ownerIds=a,b` returns `{ placement: "TOP" | "AFTER_INVESTMENTS" | null, moreCount, cards: [{ moment, trip, during? | before? | after? }] }`; the client never recomputes moment or placement and ignores line kinds it does not know. `PUT|DELETE /v1/travel/trips/:id/home-dismissal` hides the AFTER card for the caller. A trip status change to `IN_PROGRESS`/`PLANNING` clears the dismissal on the server.
+
+## Preparation checklist (spec 155)
+
+New routes under `/api/v1/travel`: `GET trips/:id/checklist?today=&summary=`, `POST trips/:id/checklist/items|apply|save-as-template`, `PATCH|DELETE checklist-items/:itemId`, `PUT|DELETE checklist-items/:itemId/done`, `GET|POST checklist-templates`, `GET|PATCH|DELETE checklist-templates/:id`. `GET /travel/home` BEFORE `lines` may carry `{ kind: 'CHECKLIST', total, done, late, nextDue? }` first. The client sends its local day as `today` and the app language as `locale`; write responses carry the state against the server's UTC day, so the client reads the checklist again after a write.

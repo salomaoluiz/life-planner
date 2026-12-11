@@ -9,6 +9,8 @@ export interface CheckboxProps {
   /** `mixed` is a parent with only some children chosen */
   checked: "mixed" | boolean;
   disabled?: boolean;
+  /** The label is only the accessibility label (a tick box in a row that has its own text, spec 155) */
+  hideLabel?: boolean;
   /** Left padding for a child row of a tree */
   indent?: number;
   label: string;
@@ -69,11 +71,13 @@ function Checkbox(props: CheckboxProps) {
           />
         ) : null}
       </View>
-      <Text.Body
-        color={props.disabled ? colors.textSecondary : undefined}
-        numberOfLines={1}
-        value={props.label}
-      />
+      {props.hideLabel ? null : (
+        <Text.Body
+          color={props.disabled ? colors.textSecondary : undefined}
+          numberOfLines={1}
+          value={props.label}
+        />
+      )}
     </Touchable>
   );
 }

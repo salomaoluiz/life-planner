@@ -62,6 +62,8 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/stockCatalogAppearance.ts",
   // stored trip cover colors are user data (spec 143)
   "src/presentation/constants/placeColors.ts",
+  // the fixed color of each checklist group (spec 155 FR 2)
+  "src/presentation/constants/checklistColors.ts",
   "src/presentation/constants/tripCover.ts",
 ];
 

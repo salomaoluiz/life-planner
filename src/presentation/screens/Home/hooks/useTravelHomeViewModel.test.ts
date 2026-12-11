@@ -196,6 +196,7 @@ describe("useTravelHomeViewModel (spec 154)", () => {
     result.current.onLine("t1", "BUDGET");
     result.current.onLine("t1", "ITINERARY");
     result.current.onLine("t1", "PLACES");
+    result.current.onLine("t1", "CHECKLIST");
     result.current.onEstimated("t1");
 
     expect(jest.mocked(router.push).mock.calls.map((call) => call[0])).toEqual([
@@ -206,6 +207,10 @@ describe("useTravelHomeViewModel (spec 154)", () => {
       { params: { id: "t1" }, pathname: "/travel/trip/[id]" },
       { params: { id: "t1" }, pathname: "/travel/trip/[id]/itinerary" },
       { params: { id: "t1" }, pathname: "/travel/trip/[id]/places" },
+      {
+        params: { id: "t1", template: "open" },
+        pathname: "/travel/trip/[id]/checklist",
+      },
       "/travel/trip/t1",
     ]);
   });

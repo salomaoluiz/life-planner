@@ -4,12 +4,13 @@ import {
   TRAVEL_SECTIONS,
 } from "./travelSections";
 
-it("SHOULD have My trips, Compare trips, Places visited AND Place categories, in that order", () => {
+it("SHOULD have My trips, Compare trips, Places visited, Place categories AND Checklist templates, in that order", () => {
   expect(TRAVEL_SECTIONS.map((item) => [item.section, item.path])).toEqual([
     ["trips", "/travel"],
     ["compare", "/travel/compare"],
     ["visitedPlaces", "/travel/visited-places"],
     ["placeCategories", "/travel/place-categories"],
+    ["checklistTemplates", "/travel/checklist-templates"],
   ]);
 });
 
@@ -27,6 +28,13 @@ it("SHOULD read the places of a trip as My trips AND the other place screens as 
   expect(getTravelSection("/travel/trip/abc/places")).toBe("trips");
   expect(getTravelSection("/travel/visited-places")).toBe("visitedPlaces");
   expect(getTravelSection("/travel/place-categories")).toBe("placeCategories");
+});
+
+it("SHOULD read the checklist of a trip as My trips AND the templates as their own section", () => {
+  expect(getTravelSection("/travel/trip/abc/checklist")).toBe("trips");
+  expect(getTravelSection("/travel/checklist-templates")).toBe(
+    "checklistTemplates",
+  );
 });
 
 it("SHOULD give the path of a section", () => {

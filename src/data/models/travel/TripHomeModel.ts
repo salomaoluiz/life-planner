@@ -126,6 +126,17 @@ class TripHomeModel {
               }
             : { kind: "BUDGET", total: null },
         ];
+      case "CHECKLIST":
+        return [
+          {
+            done: Number(line.done ?? 0),
+            kind: "CHECKLIST",
+            late: Number(line.late ?? 0),
+            nextDue:
+              typeof line.nextDue === "string" ? line.nextDue : undefined,
+            total: Number(line.total ?? 0),
+          },
+        ];
       case "ITINERARY":
         return [
           {

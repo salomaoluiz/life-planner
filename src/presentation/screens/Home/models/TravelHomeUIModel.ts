@@ -15,7 +15,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { eventLabelOf } from "@screens/Travel/models/bookingModel";
 import { toneOfState } from "@screens/Travel/models/dayModel";
-import { formatRange } from "@screens/Travel/models/tripDates";
+import { formatDay, formatRange } from "@screens/Travel/models/tripDates";
 
 export interface TravelHomeContext {
   languageTag: string;
@@ -309,6 +309,66 @@ function budgetTone(usedBp: number): TravelTone {
   return usedBp >= WARNING_BP ? "warning" : "accent";
 }
 
+// Spec 155 FR 21: "Create checklist" with no item; "N of M · K late" (red) or "N of M · next <date>"; a line with
+// every item done is not sent.
+function checklistLine(
+  line: Extract<TripHomeLine, { kind: "CHECKLIST" }>,
+  context: TravelHomeContext,
+): TravelLineUI {
+  const title = { key: "home.travel.line.checklistTitle" as const };
+
+  if (line.total === 0) {
+    return {
+      kind: line.kind,
+      texts: [title, { key: "home.travel.line.checklistCreate" }],
+      tone: "accent",
+    };
+  }
+
+  const progress = {
+    key: "home.travel.line.checklistProgress" as const,
+    params: { done: line.done, total: line.total },
+  };
+
+  if (line.late > 0) {
+    return {
+      kind: line.kind,
+      texts: [
+        title,
+        progress,
+        {
+          key: "home.travel.line.checklistLate",
+          params: { count: line.late },
+        },
+      ],
+      tone: "error",
+    };
+  }
+
+  return {
+    kind: line.kind,
+    texts: [
+      title,
+      progress,
+      ...(line.nextDue
+        ? [
+            {
+              key: "home.travel.line.checklistNext" as const,
+              params: {
+                date: formatDay(
+                  line.nextDue,
+                  context.languageTag,
+                  context.today,
+                ),
+              },
+            },
+          ]
+        : []),
+    ],
+    tone: "neutral",
+  };
+}
+
 function money(context: TravelHomeContext, cents: number): string {
   return formatAmount(cents, context.languageTag, "BRL");
 }
@@ -408,6 +468,8 @@ function toLine(line: TripHomeLine, context: TravelHomeContext): TravelLineUI {
             ],
             tone: "neutral",
           };
+    case "CHECKLIST":
+      return checklistLine(line, context);
     case "ITINERARY":
       return {
         kind: line.kind,

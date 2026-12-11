@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.21.0] - 2026-12-14
+
+### Added
+
+- Preparation checklist on each trip: items in fixed groups with a deadline counted back from the departure, a responsible traveler and who ticked each one, a "Preparation" section on the trip detail and a checklist screen with Pending / All / Done (spec 155).
+- Ready templates (international, domestic, leave the house ready) and your own templates: "Start with a template" previews what is created and skips repeated items; "Save as template" and a templates screen (spec 155).
+- The Home card before the trip gets a "Checklist" line first (5 of 12 · 2 late, or "Create checklist"), and shows at most four lines (spec 155).
+
 ## [5.20.0] - 2026-12-14
 
 ### Added
