@@ -51,6 +51,7 @@ onFlowComplete:
     timeout: 20000
 - assertNotVisible:
     id: "home.travel.complete"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "home.travel.report"
 - tapOn:

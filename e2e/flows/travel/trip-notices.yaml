@@ -74,13 +74,22 @@ onFlowComplete:
 # Settings › Notifications › Trips: five switches, turn Budget off.
 - openLink: ${E2E_WEB_URL}/notification-settings
 - extendedWaitUntil:
+    visible: "Notice types"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
     visible:
       id: "notifications.settings.travel"
     timeout: 20000
 - assertVisible: "Trips"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-TRAVEL_BUDGET"
 - openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible: "Notice types"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.travel"
