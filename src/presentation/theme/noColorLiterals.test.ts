@@ -47,6 +47,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}checklistColors.ts`),
     )
+    // Fixed packing category colors (spec 156), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}packingColors.ts`),
+    )
     .filter(
       (file) => !/\.test\.tsx?$|\.mocks\.tsx?$|\.fixture\.tsx?$/.test(file),
     )

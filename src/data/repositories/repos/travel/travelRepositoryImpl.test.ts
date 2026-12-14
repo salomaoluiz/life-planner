@@ -3,6 +3,21 @@ import { Datasources } from "@data/datasource";
 import travelRepositoryImpl from "./travelRepositoryImpl";
 
 const methods = [
+  "applyPackingTemplates",
+  "clearPackingItemPacked",
+  "createPackingItems",
+  "createPackingTemplate",
+  "deletePackingItem",
+  "deletePackingTemplate",
+  "getPackingTemplate",
+  "getPackingTemplates",
+  "getTripPacking",
+  "renamePackingCategory",
+  "saveTripPackingAsTemplate",
+  "setPackingItemPacked",
+  "unpackTripItems",
+  "updatePackingItem",
+  "updatePackingTemplate",
   "applyChecklistTemplates",
   "clearChecklistItemDone",
   "createChecklistItems",

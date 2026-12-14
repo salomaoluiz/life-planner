@@ -34,6 +34,12 @@ import {
   ItinerarySummary,
 } from "@domain/entities/travel/TripItineraryEntities";
 import {
+  PackingItem,
+  PackingQuantityMode,
+  PackingTemplatesResult,
+  TripPacking,
+} from "@domain/entities/travel/TripPackingEntities";
+import {
   PlaceCategoriesResult,
   PlacePriority,
   TripPlace,
@@ -821,6 +827,112 @@ export function modelFixture(
     today,
   });
 }
+export function packingFixture(
+  overrides: Partial<TripPacking> = {},
+): TripPacking {
+  return {
+    canWrite: true,
+    categories: [
+      {
+        key: "clothes",
+        name: "Clothes",
+        packed: 1,
+        preset: "CLOTHES",
+        total: 2,
+      },
+      {
+        key: "toiletries",
+        name: "Toiletries",
+        packed: 0,
+        preset: "TOILETRIES",
+        total: 1,
+      },
+    ],
+    counts: { packed: 1, toBuy: 1, total: 3 },
+    items: [
+      packingItemFixture({
+        effectiveQuantity: 7,
+        id: "pk-1",
+        name: "Socks",
+        packedAt: "2026-12-05T13:10:00.000Z",
+        packedBy: "u-1",
+        quantity: 1,
+        quantityMax: 7,
+        quantityMode: PackingQuantityMode.PER_DAY,
+        travelerId: "tr-1",
+      }),
+      packingItemFixture({ id: "pk-2", name: "Belt" }),
+      packingItemFixture({
+        category: "Toiletries",
+        categoryKey: "toiletries",
+        id: "pk-3",
+        name: "Sunscreen",
+        toBuy: true,
+      }),
+    ],
+    lookups: {
+      travelers: [
+        { id: "tr-1", isMe: true, kind: "MEMBER", name: "Ana" },
+        { id: "tr-2", isMe: false, kind: "GUEST", name: "João" },
+      ],
+      users: [{ id: "u-1", name: "Ana" }],
+    },
+    tripDays: 15,
+    ...overrides,
+  };
+}
+
+export function packingItemFixture(
+  overrides: Partial<PackingItem> = {},
+): PackingItem {
+  return {
+    category: "Clothes",
+    categoryKey: "clothes",
+    id: "pk-0",
+    name: "Item",
+    quantityMode: PackingQuantityMode.NONE,
+    toBuy: false,
+    ...overrides,
+  };
+}
+
+export function packingTemplatesFixture(): PackingTemplatesResult {
+  return {
+    items: [
+      {
+        canWrite: true,
+        categoryCount: 2,
+        id: "pt-1",
+        itemCount: 5,
+        name: "My bag",
+        ownerId: "u-1",
+        ownerType: OwnerType.USER,
+      },
+    ],
+    presets: [
+      {
+        items: [
+          {
+            category: "Clothes",
+            name: "Socks",
+            perTraveler: false,
+            quantity: 4,
+            quantityMode: PackingQuantityMode.FIXED,
+          },
+          {
+            category: "Toiletries",
+            name: "Toothbrush",
+            perTraveler: false,
+            quantityMode: PackingQuantityMode.NONE,
+          },
+        ],
+        key: "BASIC",
+        name: "Basic bag",
+      },
+    ],
+  };
+}
+
 export function placeCategoriesFixture(
   overrides: Partial<PlaceCategoriesResult> = {},
 ): PlaceCategoriesResult {

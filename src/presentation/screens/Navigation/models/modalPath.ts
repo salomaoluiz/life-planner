@@ -62,6 +62,9 @@ export const MODAL_NAMES = [
   "travel_day_picker",
   "travel_itinerary_day",
   "travel_itinerary_item",
+  "travel_packing_apply",
+  "travel_packing_item",
+  "travel_packing_save_template",
   "travel_place_category",
   "travel_place_form",
   "travel_place_visit",
@@ -96,6 +99,8 @@ const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 const TRAVEL_TRIP_REPORT = /^\/travel\/trip\/[^/]+\/report$/;
 // And over its checklist (spec 155: the item form and the template modals).
 const TRAVEL_TRIP_CHECKLIST = /^\/travel\/trip\/[^/]+\/checklist$/;
+// And over its packing list (spec 156: the item form and the template modals).
+const TRAVEL_TRIP_PACKING = /^\/travel\/trip\/[^/]+\/packing$/;
 
 export const VALID_BASES: readonly string[] = [
   ...new Set([
@@ -143,6 +148,7 @@ export function isValidBase(base: string): boolean {
     TRAVEL_TRIP_DETAIL.test(normalized) ||
     TRAVEL_TRIP_REPORT.test(normalized) ||
     TRAVEL_TRIP_CHECKLIST.test(normalized) ||
+    TRAVEL_TRIP_PACKING.test(normalized) ||
     STOCK_PURCHASE.test(normalized)
   );
 }

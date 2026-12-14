@@ -89,6 +89,87 @@ const checklistTemplate = {
   },
 };
 
+// Spec 156: the packing list of a trip, the packing templates and one template.
+const packingPage = {
+  canWrite: true,
+  categories: [
+    { key: "clothes", name: "Clothes", packed: 1, preset: "CLOTHES", total: 2 },
+  ],
+  counts: { packed: 1, toBuy: 1, total: 2 },
+  items: [
+    {
+      category: "Clothes",
+      categoryKey: "clothes",
+      effectiveQuantity: 7,
+      id: "pk-1",
+      name: "Socks",
+      packedAt: "2026-12-05T13:10:00.000Z",
+      packedBy: "user-1",
+      quantity: 1,
+      quantityMax: 7,
+      quantityMode: "PER_DAY",
+      travelerId: "tr-1",
+    },
+    {
+      category: "Clothes",
+      categoryKey: "clothes",
+      id: "pk-2",
+      name: "Sunscreen",
+      quantityMode: "NONE",
+      toBuy: true,
+    },
+  ],
+  lookups: {
+    travelers: [{ id: "tr-1", isMe: true, kind: "MEMBER", name: "Ana" }],
+    users: [{ id: "user-1", name: "Ana" }],
+  },
+  tripDays: 15,
+};
+const packingTemplates = {
+  items: [
+    {
+      canWrite: true,
+      categoryCount: 1,
+      id: "pt-1",
+      itemCount: 2,
+      name: "My bag",
+      ownerId: "user-1",
+      ownerType: "USER",
+    },
+  ],
+  presets: [
+    {
+      items: [
+        {
+          category: "Clothes",
+          name: "Socks",
+          quantity: 4,
+          quantityMode: "FIXED",
+        },
+      ],
+      key: "BASIC",
+      name: "Basic bag",
+    },
+  ],
+};
+const packingTemplate = {
+  canWrite: true,
+  template: {
+    id: "pt-1",
+    items: [
+      {
+        category: "Clothes",
+        name: "Socks",
+        perTraveler: true,
+        quantityMode: "NONE",
+      },
+    ],
+    name: "My bag",
+    ownerId: "user-1",
+    ownerType: "USER",
+  },
+};
+
 // Spec 149: the places of a trip, the places visited and the place categories.
 const placesPage = {
   canWrite: true,
@@ -300,6 +381,9 @@ export {
   checklistTemplates,
   itineraryPage,
   itinerarySummary,
+  packingPage,
+  packingTemplate,
+  packingTemplates,
   placeCategories,
   placesPage,
   tripItem,

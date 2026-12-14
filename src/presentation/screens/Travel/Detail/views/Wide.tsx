@@ -32,6 +32,7 @@ import ChecklistSection from "../components/ChecklistSection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
 import ItinerarySection from "../components/ItinerarySection";
+import PackingSection from "../components/PackingSection";
 import PlacesSection from "../components/PlacesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
 import { TripDetailVM } from "../hooks";
@@ -383,6 +384,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
             />
             <BookingsSection canWrite={vm.canWrite} trip={model.trip} />
             <ChecklistSection canWrite={vm.canWrite} trip={model.trip} />
+            <PackingSection canWrite={vm.canWrite} trip={model.trip} />
             <ItinerarySection canWrite={vm.canWrite} trip={model.trip} />
             <BudgetSection
               canWrite={vm.canWrite}

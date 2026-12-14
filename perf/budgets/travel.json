@@ -210,6 +210,59 @@
   "travel.itinerary.render.mount": {
     "maxCommits": 5
   },
+  "travel.packing-apply.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_packing_apply"
+  },
+  "travel.packing-apply.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.packing-item.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_packing_item"
+  },
+  "travel.packing-item.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.packing-save-template.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_packing_save_template"
+  },
+  "travel.packing-save-template.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.packing-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2
+  },
+  "travel.packing-section.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.packing-templates.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/travel/packing-templates.tsx"
+  },
+  "travel.packing-templates.render.mount": {
+    "maxCommits": 5
+  },
+  "travel.packing.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/packing.tsx"
+  },
+  "travel.packing.render.mount": {
+    "maxCommits": 5
+  },
   "travel.place-categories.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,

@@ -35,7 +35,7 @@ describe("splitModalPath", () => {
 
 describe("isValidBase", () => {
   it("SHOULD accept exactly the twenty-four bases (Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(27);
+    expect(VALID_BASES).toHaveLength(28);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -61,6 +61,8 @@ describe("isValidBase", () => {
     expect(isValidBase("/travel/compare")).toBe(true);
     expect(isValidBase("/travel/trip/trip-1/checklist")).toBe(true);
     expect(isValidBase("/travel/checklist-templates")).toBe(true);
+    expect(isValidBase("/travel/trip/trip-1/packing")).toBe(true);
+    expect(isValidBase("/travel/packing-templates")).toBe(true);
     expect(isValidBase("/travel/travel_trip_form")).toBe(false);
     expect(
       splitModalPath("/travel/trip/trip-1/travel_trip_form"),
@@ -98,9 +100,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 68 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(68);
-  expect(new Set(MODAL_NAMES).size).toBe(68);
+it("SHOULD have 71 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(71);
+  expect(new Set(MODAL_NAMES).size).toBe(71);
 });
 
 describe("screenPath", () => {

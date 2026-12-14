@@ -3,6 +3,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 export type TravelSection =
   | "checklistTemplates"
   | "compare"
+  | "packingTemplates"
   | "placeCategories"
   | "trips"
   | "visitedPlaces";
@@ -54,6 +55,14 @@ export const TRAVEL_SECTIONS: readonly TravelSectionItem[] = [
     path: "/travel/checklist-templates",
     section: "checklistTemplates",
     testID: "navigation-rail-travel-checklist-templates",
+  },
+  // Spec 156: the owner's packing templates.
+  {
+    icon: "bag-suitcase",
+    labelKey: "travel.sections.packingTemplates",
+    path: "/travel/packing-templates",
+    section: "packingTemplates",
+    testID: "navigation-rail-travel-packing-templates",
   },
 ];
 
