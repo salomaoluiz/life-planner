@@ -14,9 +14,13 @@ import {
   SwitchRow,
   Text,
 } from "@components";
-import { NOTIFICATION_TYPES } from "@domain/entities/notification/NotificationEntity";
+import {
+  NOTIFICATION_TYPES,
+  TRAVEL_TYPES,
+} from "@domain/entities/notification/NotificationEntity";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
+import { TranslationKeys } from "@presentation/i18n/types";
 import { notificationSettingsTestIds } from "@screens/Notifications/testIds";
 
 import DeviceDeliveryStatus from "../components/DeviceDeliveryStatus";
@@ -39,7 +43,9 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
       <Card padding="lg">
         <View style={styles.section}>
           <Text.BodyStrong value={t("notifications.settings.types")} />
-          {NOTIFICATION_TYPES.map((type) => {
+          {NOTIFICATION_TYPES.filter(
+            (type) => !TRAVEL_TYPES.includes(type),
+          ).map((type) => {
             const isFinance = type.startsWith("FINANCE");
 
             return (
@@ -82,6 +88,33 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
               </View>
             );
           })}
+        </View>
+      </Card>
+    );
+  }
+
+  // Spec 157 section 8: the "Trips" card (one row per type, how it arrives, a switch).
+  function renderTravel() {
+    return (
+      <Card padding="lg" testID={notificationSettingsTestIds.travel}>
+        <View style={styles.section}>
+          <Text.BodyStrong value={t("notifications.settings.travelGroup")} />
+          {TRAVEL_TYPES.map((type) => (
+            <SwitchRow
+              hint={t(
+                `notifications.settings.travelHint.${type}` as TranslationKeys,
+              )}
+              key={type}
+              label={t(`notifications.type.${type}`)}
+              onToggle={(value) => vm.onTypeToggle(type, value)}
+              testID={`${notificationSettingsTestIds.typeSwitch}-${type}`}
+              value={data?.types[type] ?? true}
+            />
+          ))}
+          <Text.Caption
+            tone="secondary"
+            value={t("notifications.settings.travelHelp")}
+          />
         </View>
       </Card>
     );
@@ -267,6 +300,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
       <View style={styles.columns}>
         <View style={styles.column}>
           {renderTypes()}
+          {renderTravel()}
           {renderFamilies()}
         </View>
         <View style={styles.column}>

@@ -72,6 +72,11 @@ describe("preferencesFromJSON", () => {
       MARKET_DATA_SOURCE: true,
       STOCK_EXPIRING: true,
       STOCK_OPENED_EXPIRING: true,
+      TRAVEL_BOOKING: true,
+      TRAVEL_BUDGET: true,
+      TRAVEL_DAY_EXPENSES: true,
+      TRAVEL_PREPARATION: true,
+      TRAVEL_STATUS: true,
     });
     expect(preferences.families).toEqual([
       { enabled: false, familyId: "f1", name: "Casa" },
@@ -145,5 +150,40 @@ describe("deviceFromJSON", () => {
         provider: "WEB_PUSH",
       }),
     );
+  });
+});
+
+describe("travel notices (spec 157)", () => {
+  it("SHOULD read a REMINDER notice and a travel item with its snapshot", () => {
+    const page = NotificationModels.pageFromJSON({
+      items: [
+        {
+          createdAt: "2027-02-10T20:10:00Z",
+          id: "n1",
+          items: [
+            {
+              dueDate: "2027-02-10",
+              route: "/travel/trip/t1/bookings?bookingId=b1",
+              snapshot: {
+                code: "ABC",
+                description: "TAP 123",
+                offsetKey: "FLIGHT_3H",
+              },
+              state: "DUE_TODAY",
+              type: "TRAVEL_BOOKING",
+            },
+          ],
+          kind: "REMINDER",
+          localDate: "2027-02-10",
+          title: "Voo em 3 horas",
+        },
+      ],
+    });
+
+    expect(page.items[0].kind).toBe("REMINDER");
+    expect(page.items[0].items[0]).toMatchObject({
+      snapshot: { code: "ABC", offsetKey: "FLIGHT_3H" },
+      type: "TRAVEL_BOOKING",
+    });
   });
 });

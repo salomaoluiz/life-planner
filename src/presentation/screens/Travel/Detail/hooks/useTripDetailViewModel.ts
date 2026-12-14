@@ -82,7 +82,8 @@ function toTravelerRow(
 // overflow menu (Cancel / Reopen, Move to family, Delete).
 function useTripDetailViewModel() {
   // Spec 148: the report sends the reader here with a day or a phase to filter the expenses by.
-  const { date, id, phase } = useLocalSearchParams<{
+  const { add, date, id, phase } = useLocalSearchParams<{
+    add?: string;
     date?: string;
     id: string;
     phase?: TripPhase;
@@ -172,6 +173,26 @@ function useTripDetailViewModel() {
     [trip, languageTag, owners, today],
   );
   const canWrite = !!trip && !trip.readOnly;
+  const isTraveler =
+    canWrite &&
+    !!userId &&
+    trip.travelers.some(
+      (traveler) =>
+        traveler.kind === TripTravelerKind.MEMBER && traveler.userId === userId,
+    );
+  const addFromNotice = useRef(false);
+
+  // Spec 157 FR 22: the "no expenses today" notice opens the expense form with the trip locked (`?add=expense`).
+  useEffect(() => {
+    if (add === "expense" && trip && canWrite && !addFromNotice.current) {
+      addFromNotice.current = true;
+      openModal("add_new_transaction", {
+        ...(trip.currency ? { tripCurrency: trip.currency } : {}),
+        tripId: trip.id,
+        tripName: trip.name,
+      });
+    }
+  }, [add, canWrite, openModal, trip]);
   const activeFamilies = owners.filter(
     (owner) => owner.type === OwnerType.FAMILY && !owner.archived,
   );
@@ -228,6 +249,8 @@ function useTripDetailViewModel() {
     model,
     modeToastOpen: isModeToastOpen,
     moreOpen,
+    // Spec 157 FR 21: the bell is for the MEMBER travelers of a trip the user can write.
+    noticesVisible: isTraveler,
     onBack: () => router.replace("/travel" as never),
     onBannerAccept: () => {
       if (banner && trip) {
@@ -269,6 +292,7 @@ function useTripDetailViewModel() {
     onMoreClose: () => setMoreOpen(false),
     onMoreOpen: () => setMoreOpen(true),
     onMoveToFamily: () => openModal("travel_trip_form", { focus: "owner", id }),
+    onNotices: () => openModal("travel_notices", { tripId: id }),
     onPhaseFilterChange: (value?: TripPhase) => setPhaseFilter(value),
     onReopen: () => {
       if (trip) {

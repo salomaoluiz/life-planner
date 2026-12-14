@@ -291,6 +291,7 @@ const travelTestIds = {
     moreActions: "travel.detail.more-actions",
     moveToFamily: "travel.detail.move-to-family",
     name: "travel.detail.name",
+    noticesButton: "travel.detail.noticesButton",
     openAttachment: (index: number) =>
       `travel.today.item.${index}.openAttachment`,
     owner: "travel.detail.owner",
@@ -446,6 +447,15 @@ const travelTestIds = {
     tabs: "travel.list.tabs",
     tabUpcoming: "travel.list.tab-upcoming",
     trip: (id: string) => `travel.list.trip-${id}`,
+  },
+  notices: {
+    done: "travel.notices.done",
+    error: "travel.notices.error",
+    loading: "travel.notices.loading",
+    mute: "travel.notices.mute",
+    settings: "travel.notices.settings",
+    sheet: "travel.notices.sheet",
+    upcoming: "travel.notices.upcoming",
   },
   packing: {
     add: "travel.packing.add",

@@ -40,3 +40,22 @@ it("SHOULD open the Data sources section for a data source warning (spec 132)", 
     pathname: "/investments/data-sources",
   });
 });
+
+it("SHOULD open the trip, its checklist or its bookings for a travel notice (spec 157)", () => {
+  expect(resolveNoticeTarget("/travel/trip/t1")).toEqual({
+    params: { id: "t1" },
+    pathname: "/travel/trip/[id]",
+  });
+  expect(resolveNoticeTarget("/travel/trip/t1/checklist")).toEqual({
+    params: { id: "t1" },
+    pathname: "/travel/trip/[id]/checklist",
+  });
+  expect(resolveNoticeTarget("/travel/trip/t1/bookings?bookingId=b1")).toEqual({
+    params: { bookingId: "b1", id: "t1" },
+    pathname: "/travel/trip/[id]/bookings",
+  });
+  expect(resolveNoticeTarget("/travel/trip/t1?add=expense")).toEqual({
+    params: { add: "expense", id: "t1" },
+    pathname: "/travel/trip/[id]",
+  });
+});

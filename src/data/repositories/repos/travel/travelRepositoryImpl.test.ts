@@ -38,6 +38,8 @@ const methods = [
   "downloadBookingCalendar",
   "downloadTripCalendar",
   "getTripCalendarFeed",
+  "getTripNotices",
+  "setTripNoticesMuted",
   "rotateTripCalendarFeed",
   "updateTripCalendarFeed",
   "deleteBookingAttachment",

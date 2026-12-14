@@ -21,6 +21,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import NotificationPermissionCard from "../containers/NotificationPermissionCard";
 import { NotificationsVM } from "../hooks";
 import { NoticeItemRow, NoticeRow } from "../models/NoticeUIModel";
+import { travelItemLabel } from "../models/travelNoticeLabel";
 import useStyles from "../styles";
 import notificationsTestIds from "../testIds";
 
@@ -36,6 +37,10 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
 
   // Spec 132: a data source warning reads from its reason; every other item keeps its stored name.
   function itemLabel(item: NoticeItemRow): string {
+    if (item.type.startsWith("TRAVEL_")) {
+      return travelItemLabel(item, t);
+    }
+
     return item.reason
       ? t(`notifications.marketData.${item.reason}`, {
           count: item.count,
@@ -67,6 +72,12 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
           </View>
           {row.isUrgent ? (
             <Badge label={t("notifications.group.dueToday")} tone="expense" />
+          ) : null}
+          {row.isReminder ? (
+            <Badge
+              label={t("notifications.reminderBadge", { time: row.time })}
+              tone="accent"
+            />
           ) : null}
         </View>
         {open ? (
@@ -192,6 +203,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
           },
           { label: t("notifications.filter.stock"), value: "STOCK" },
           { label: t("notifications.filter.finance"), value: "FINANCE" },
+          { label: t("notifications.filter.travel"), value: "TRAVEL" },
         ]}
         testID={notificationsTestIds.filter}
         value={vm.filter}

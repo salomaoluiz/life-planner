@@ -18,7 +18,12 @@ import invalidateNotifications from "./invalidateNotifications";
 import usePushDevice from "./usePushDevice";
 import useUnreadCount from "./useUnreadCount";
 
-export type NotificationFilter = "all" | "FINANCE" | "STOCK" | "unread";
+export type NotificationFilter =
+  | "all"
+  | "FINANCE"
+  | "STOCK"
+  | "TRAVEL"
+  | "unread";
 export type NotificationsVM = ReturnType<typeof useNotificationsViewModel>;
 
 export const NOTIFICATION_SETTINGS_PATH = "/notification-settings";

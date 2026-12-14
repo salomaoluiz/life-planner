@@ -173,4 +173,20 @@ describe("useBookingsViewModel calendar (spec 153 FR 18)", () => {
 
     expect(setup().result.current.calendarReadAgo).toBeUndefined();
   });
+
+  it("SHOULD open the booking of a notice once (spec 157 FR 22)", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ bookingId: "book-1", id: "trip-1" });
+
+    const { rerender } = setup();
+
+    rerender({});
+
+    expect(modalNavigation.openModal).toHaveBeenCalledTimes(1);
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_booking", {
+      bookingId: "book-1",
+      tripId: "trip-1",
+    });
+  });
 });

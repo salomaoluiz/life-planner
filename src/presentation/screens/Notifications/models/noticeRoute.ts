@@ -10,6 +10,7 @@ const TRANSACTION = /^\/finance\/transactions\/([^/?]+)$/;
 const INVOICE = /^\/credit-cards\/([^/]+)\/invoices\/(\d{4}-\d{2})$/;
 const OCCURRENCE = /^\/finance\/recurrences\//;
 const DATA_SOURCES = "/investments/data-sources";
+const TRAVEL_TRIP = /^\/travel\/trip\/([^/?]+)(\/[a-z]+)?(?:\?(.*))?$/;
 
 // Spec 124 FR 20: the `route` of a notice item is a stable backend path; the app opens its own screen for it.
 // The stock item and the transaction open their modal over their section, an invoice its detail, and a projected
@@ -42,6 +43,19 @@ export function resolveNoticeTarget(route: string): NoticeTarget {
     return {
       params: { cardId: invoice[1], month: invoice[2] },
       pathname: buildModalPath("/financial/cards", "invoice_detail"),
+    };
+  }
+
+  // Spec 157: a travel notice opens the trip, its checklist or its bookings; the query tells the screen what to show
+  // (`bookingId`, `add=expense`, `focus=today|budget`).
+  const trip = TRAVEL_TRIP.exec(route);
+
+  if (trip) {
+    const params = Object.fromEntries(new URLSearchParams(trip[3] ?? ""));
+
+    return {
+      params: { id: trip[1], ...params },
+      pathname: `/travel/trip/[id]${trip[2] ?? ""}`,
     };
   }
 

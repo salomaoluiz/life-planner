@@ -30,6 +30,7 @@ const notifications = {
     all: "Todos",
     finance: "Finanças",
     stock: "Estoque",
+    travel: "Viagens",
     unread: "Não lidos · {{count}}",
   },
   footer: "Mostra os últimos 30 dias",
@@ -59,6 +60,7 @@ const notifications = {
     later: "Agora não",
     title: "Receba avisos de validade e contas",
   },
+  reminderBadge: "LEMBRETE · {{time}}",
   settings: {
     daysBefore_one: "{{count}} dia antes",
     daysBefore_other: "{{count}} dias antes",
@@ -89,6 +91,18 @@ const notifications = {
     thisDevice: "este",
     timeZone: "Fuso horário (deste aparelho)",
     title: "Notificações",
+    travelGroup: "Viagens",
+    travelHelp:
+      "Aviso com hora marcada só para reservas. O resto vem no resumo diário, menos dois avisos urgentes durante a viagem. Abra o app ao chegar para os avisos seguirem o fuso de lá.",
+    travelHint: {
+      TRAVEL_BOOKING:
+        "Push com hora marcada antes de voo, check-in, retirada do carro e mais",
+      TRAVEL_BUDGET: "Aviso urgente, 1 por estado",
+      TRAVEL_DAY_EXPENSES: "Aviso urgente, 1 por dia às 20:00",
+      TRAVEL_PREPARATION:
+        "Só no resumo diário: checklist, reservas a fazer ou pagar",
+      TRAVEL_STATUS: "Só no resumo diário: sugestão de iniciar e concluir",
+    },
     types: "Tipos de aviso",
     when: "Quando avisar",
   },
@@ -97,6 +111,26 @@ const notifications = {
     titleUrgent: "Hoje: {{urgent}} vencem, {{upcoming}} nos próximos dias",
   },
   title: "Avisos",
+  travel: {
+    bookingLine: "{{event}}{{time}}: {{title}}",
+    budgetDay: "{{trip}}: gastos de hoje passaram do valor do dia",
+    budgetOver: "{{trip}}: orçamento estourado",
+    budgetWarning: "{{trip}}: orçamento em 80%",
+    dayExpenses: "{{trip}}: nenhum gasto lançado hoje",
+    event: {
+      CAR_PICKUP: "Retirada do carro",
+      CAR_RETURN: "Devolução do carro",
+      CHECK_IN: "Check-in",
+      CHECK_OUT: "Check-out",
+      FLIGHT: "Voo",
+    },
+    late: "atrasado",
+    leftToPay: "{{booking}}: falta pagar",
+    preparation: "Preparação: {{items}}",
+    statusEnd: "Viagem a {{trip}} terminou ontem: Concluir",
+    statusStart: "Viagem a {{trip}} começa hoje: Iniciar",
+    toBook: "{{booking}}: a reservar",
+  },
   type: {
     FINANCE_BILL_DUE: "Conta a pagar",
     FINANCE_INVOICE_DUE: "Fatura vencendo",
@@ -104,6 +138,11 @@ const notifications = {
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",
+    TRAVEL_BOOKING: "Reservas",
+    TRAVEL_BUDGET: "Orçamento",
+    TRAVEL_DAY_EXPENSES: "Gastos do dia",
+    TRAVEL_PREPARATION: "Preparação",
+    TRAVEL_STATUS: "Iniciar e concluir viagem",
   },
   urgent: {
     bill: "Conta vence hoje: {{name}}",

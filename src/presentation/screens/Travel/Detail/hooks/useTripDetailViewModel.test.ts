@@ -434,4 +434,47 @@ describe("useTripDetailViewModel calendar (spec 153 FR 17)", () => {
       renderHook(() => useTripDetailViewModel()).result.current.calendarActive,
     ).toBe(true);
   });
+
+  it("SHOULD show the notices bell to a member traveler who can write AND open the modal (spec 157)", () => {
+    const { result } = setup();
+
+    expect(result.current.noticesVisible).toBe(true);
+
+    act(() => result.current.onNotices());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_notices", {
+      tripId: "trip-1",
+    });
+  });
+
+  it("SHOULD hide the bell WHEN the user is not a member traveler or the family is archived", () => {
+    jest
+      .mocked(useUser)
+      .mockReturnValue({ data: { profile: { id: "someone-else" } } } as never);
+
+    expect(setup().result.current.noticesVisible).toBe(false);
+
+    jest
+      .mocked(useUser)
+      .mockReturnValue({ data: { profile: { id: "u-1" } } } as never);
+
+    expect(setup({ readOnly: true }).result.current.noticesVisible).toBe(false);
+  });
+
+  it("SHOULD open the expense form of a notice once (spec 157 FR 22)", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ add: "expense", id: "trip-1" });
+
+    const { rerender } = setup();
+
+    rerender({});
+
+    const calls = modalNavigation.openModal.mock.calls.filter(
+      ([name]) => name === "add_new_transaction",
+    );
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1]).toMatchObject({ tripId: "trip-1" });
+  });
 });

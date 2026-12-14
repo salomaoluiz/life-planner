@@ -101,3 +101,35 @@ it("SHOULD show the real item count WHEN the API cut the items of a notice", () 
 
   expect(day.rows[0].itemCount).toBe(698);
 });
+
+describe("travel reminders (spec 157)", () => {
+  it("SHOULD flag a reminder, keep the snapshot and show the booking code in the detail", () => {
+    const reminder = notice({
+      items: [
+        {
+          dueDate: "2027-02-10",
+          route: "/travel/trip/t1/bookings?bookingId=b1",
+          snapshot: {
+            bookingKind: "FLIGHT",
+            code: "ABC123",
+            description: "TAP 123",
+            eventLocal: "2027-02-10T20:10",
+            location: "GRU → LIS",
+            offsetKey: "FLIGHT_3H",
+          },
+          state: "DUE_TODAY",
+          type: "TRAVEL_BOOKING",
+        },
+      ],
+      kind: "REMINDER",
+      localDate: "2027-02-10",
+    });
+    const [day] = toNoticeDays([reminder], "pt-BR", "2027-02-10", labels);
+    const row = day.rows[0];
+
+    expect(row.isReminder).toBe(true);
+    expect(row.isUrgent).toBe(false);
+    expect(row.groups[0].items[0].detail).toBe("GRU → LIS · ABC123");
+    expect(row.groups[0].items[0].snapshot.offsetKey).toBe("FLIGHT_3H");
+  });
+});

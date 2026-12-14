@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.23.0] - 2026-12-14
+
+### Added
+
+- "Trips" card in Settings › Notifications with the five travel notice types (bookings, preparation, start and complete trip, daily expenses, budget) (spec 157).
+- Bell on the trip detail opens "Trip notices": mute the trip for yourself and see the next timed reminders with the time zone in use (spec 157).
+- Notice center: reminders with the "Reminder · time" badge, trip lines and the booking code; opening a notice goes to the trip, its bookings or the expense form (spec 157).
+
 ## [5.22.0] - 2026-12-14
 
 ### Added

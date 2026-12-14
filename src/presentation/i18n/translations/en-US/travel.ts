@@ -975,6 +975,22 @@ const travel = {
     personalVisible:
       "Your personal expenses in this trip will be visible to the family members.",
   },
+  notices: {
+    anticipated: "Sent early because of your quiet hours",
+    changeInSettings: "Change in Settings › Notifications ›",
+    done: "Done",
+    empty: "No timed reminders in the next 30 days.",
+    mutedWarning:
+      "Notices for this trip are off for you. Bookings, preparation, expenses and budget will not arrive, not even in the daily summary.",
+    onlyMe: "Only for you. Other travelers keep receiving them.",
+    receive: "Receive notices for this trip",
+    timeZone: "Notices in time zone: {{zone}}",
+    timeZoneHint:
+      "Booking times are local. Open the app when you arrive so reminders follow the local time zone.",
+    title: "Trip notices",
+    typesOn: "Enabled types",
+    upcoming: "Next timed reminders",
+  },
   packing: {
     add: "Item",
     allPacked: "All packed",

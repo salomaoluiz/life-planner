@@ -175,3 +175,5 @@ New routes under `/api/v1/travel`: `GET trips/:id/checklist?today=&summary=`, `P
 ## Packing list (spec 156)
 
 Routes under `/api/v1/travel`: `GET trips/:id/packing[?summary=true]`, `POST trips/:id/packing/items|apply|unpack|save-as-template`, `PATCH trips/:id/packing/categories` (`{ updated, itemIds }`), `PATCH|DELETE packing-items/:itemId`, `PUT|DELETE packing-items/:itemId/packed`, `packing-templates[...]`. Codes: `TRIP_PACKING_LIMIT`, `PACKING_TRAVELER_INVALID`, `PACKING_TEMPLATE_*`, `PACKING_TEMPLATES_LIMIT`. `effectiveQuantity` is computed by the server from the trip dates. See the back repo `api.md`.
+
+- **Travel push reminders (spec 157):** `GET|PUT /v1/travel/trips/:id/notices` (mute + next timed reminders), five travel types and `kind: REMINDER` in `/v1/notifications`; see `docs/ai/modules/travel.md` and `notifications.md`.

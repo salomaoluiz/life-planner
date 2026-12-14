@@ -231,6 +231,15 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
           ) : null}
           {vm.canWrite ? (
             <View style={styles.actions}>
+              {vm.noticesVisible ? (
+                <IconButton
+                  accessibilityLabel={t("travel.notices.title")}
+                  name="bell-outline"
+                  onPress={vm.onNotices}
+                  testID={travelTestIds.detail.noticesButton}
+                  variant="raised"
+                />
+              ) : null}
               <Button.Secondary
                 label={t("travel.detail.edit")}
                 onPress={vm.onEdit}
