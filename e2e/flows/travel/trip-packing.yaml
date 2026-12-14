@@ -106,6 +106,8 @@ onFlowComplete:
 - tapOn:
     id: "travel.packing.person.all"
 # Quick add on Enter into the first category.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.packing.category.0.quickAdd"
 - inputText: "Scarf"
@@ -113,6 +115,15 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: "Scarf"
     timeout: 20000
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
 # Save as a packing template, then apply it again: every item is a repeat and is skipped.
 - tapOn:
     id: "travel.packing.saveAsTemplate"
@@ -137,4 +148,4 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.packingApply.template.0"
-- assertVisible: "repeated items will be skipped"
+- assertVisible: ".*repeated items will be skipped"
