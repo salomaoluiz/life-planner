@@ -10,6 +10,8 @@ import {
 } from "@domain/entities/travel/TripEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
+import TripWeatherModel from "./TripWeatherModel";
+
 type Json = Record<string, unknown>;
 
 // Spec 143 section 7: the API shape is the model; the optional fields are normalized.
@@ -69,6 +71,8 @@ class TripModel {
       currency: typeof data.currency === "string" ? data.currency : undefined,
       destinations: ((data.destinations as Json[]) ?? []).map((item) => ({
         countryCode: item.countryCode as string,
+        geoLabel: typeof item.geoLabel === "string" ? item.geoLabel : undefined,
+        geoStatus: TripWeatherModel.toGeoStatus(item.geoStatus),
         id: typeof item.id === "string" ? item.id : undefined,
         name: item.name as string,
       })),

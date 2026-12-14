@@ -37,6 +37,7 @@ const LINE_ROUTES: Record<TripHomeLineKind, string> = {
   CHECKLIST: "/travel/trip/[id]/checklist",
   ITINERARY: "/travel/trip/[id]/itinerary",
   PLACES: "/travel/trip/[id]/places",
+  WEATHER: "/travel/trip/[id]",
 };
 
 // Spec 154: the trip cards of the Home. ONE request; the server decides the cards, the order and the placement.

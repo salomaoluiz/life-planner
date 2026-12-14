@@ -1,0 +1,90 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-weather
+tags:
+  - travel
+  - spec-158
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 158 (the API runs with WEATHER_PROVIDER=fake): the trip detail shows the "Weather" section with forecast and typical
+# days; "See the day" opens the day modal and it closes; an ambiguous destination ("Santiago", Chile) shows its weather city
+# in the trip form, "Change" opens "Which Santiago?" and "Use this city" saves the choice.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Weather Trip
+      COUNTRY: CL
+      DESTINATION: Santiago
+      START_DAYS: 10
+      END_DAYS: 24
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The section reads the weather: forecast days first, typical ones after the 16th day.
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.section"
+    timeout: 20000
+- assertVisible: "Weather"
+- assertVisible: "Forecast (up to 16 days)"
+- assertVisible: "Typical (10-year average)"
+# Open the selected day and close the modal.
+- tapOn:
+    id: "travel.weather.seeDay"
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.dayModal"
+    timeout: 20000
+- tapOn:
+    id: "travel.weather.dayModal.close"
+- assertNotVisible:
+    id: "travel.weather.dayModal"
+# The ambiguous destination: its weather city in the trip form and the chooser.
+- tapOn:
+    id: "travel.detail.edit"
+- extendedWaitUntil:
+    visible:
+      id: "travel.tripForm.destination.0.cityChange"
+    timeout: 20000
+- tapOn:
+    id: "travel.tripForm.destination.0.cityChange"
+- extendedWaitUntil:
+    visible:
+      id: "travel.cityModal.modal"
+    timeout: 20000
+- assertVisible: "Which Santiago?"
+- tapOn:
+    id: "travel.cityModal.candidate.1"
+- tapOn:
+    id: "travel.cityModal.save"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.cityModal.modal"
+    timeout: 20000

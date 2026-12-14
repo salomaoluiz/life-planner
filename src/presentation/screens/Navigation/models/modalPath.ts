@@ -70,6 +70,8 @@ export const MODAL_NAMES = [
   "travel_place_form",
   "travel_place_visit",
   "travel_trip_form",
+  "travel_weather_day",
+  "travel_destination_city",
   "add_new_family",
   "add_new_family_member",
   "invite",

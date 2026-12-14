@@ -222,6 +222,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   travel_day_picker: lazyModal(
     async () => import("@screens/Travel/Modals/DayPickerModal"),
   ),
+  travel_destination_city: lazyModal(
+    async () => import("@screens/Travel/Modals/DestinationCityModal"),
+  ),
   travel_itinerary_day: lazyModal(
     async () => import("@screens/Travel/Modals/ItineraryDayModal"),
   ),
@@ -251,6 +254,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   ),
   travel_trip_form: lazyModal(
     async () => import("@screens/Travel/Modals/TripFormModal"),
+  ),
+  travel_weather_day: lazyModal(
+    async () => import("@screens/Travel/Modals/TripWeatherDayModal"),
   ),
   versions: lazyModal(
     async () => import("@screens/Config/modals"),

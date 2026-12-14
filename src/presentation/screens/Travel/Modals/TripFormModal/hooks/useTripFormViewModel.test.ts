@@ -436,6 +436,32 @@ describe("editing a trip", () => {
     expect(result.current.showOwner).toBe(false);
   });
 
+  it("SHOULD keep the weather city of each destination AND open the chooser for one (spec 158)", () => {
+    const { result } = edit({
+      destinations: [
+        {
+          countryCode: "PT",
+          geoLabel: "Lisboa, Lisboa, Portugal",
+          geoStatus: "RESOLVED",
+          id: "d-1",
+          name: "Lisbon",
+        },
+      ],
+    });
+
+    expect(result.current.destinations[0]).toMatchObject({
+      geoLabel: "Lisboa, Lisboa, Portugal",
+      geoStatus: "RESOLVED",
+    });
+
+    act(() => result.current.onChangeCity("d-1"));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "travel_destination_city",
+      { destinationId: "d-1", tripId: "trip-1" },
+    );
+  });
+
   it("SHOULD update the trip without moving it when the owner stays", () => {
     const { result } = edit();
 

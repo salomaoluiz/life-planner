@@ -7,6 +7,7 @@ import { useCases } from "@application/useCases";
 import { TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
 import { Trip, TripTravelerKind } from "@domain/entities/travel/TripEntities";
+import { GeoStatus } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import {
@@ -39,6 +40,9 @@ import {
 
 export interface DestinationDraft {
   countryCode: string;
+  // Spec 158: the weather city of a stored destination (read only; the API looks it up on save).
+  geoLabel?: string;
+  geoStatus?: GeoStatus;
   // Spec 149: the id of a stored destination; absent on a new one.
   id?: string;
   name: string;
@@ -57,7 +61,7 @@ export default useTripFormViewModel;
 // Spec 143 section 8 and the "Nova viagem" artboards: name, owner, dates and cover on the left; destinations,
 // destination currency and travelers on the right (one column in a bottom sheet on the phone).
 function useTripFormViewModel() {
-  const { closeModal } = useModalNavigation();
+  const { closeModal, openModal } = useModalNavigation();
   const params = useLocalSearchParams<{ focus?: string; id?: string }>();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
@@ -185,6 +189,8 @@ function useTripFormViewModel() {
     setDestinations(
       trip.destinations.map((item) => ({
         countryCode: item.countryCode,
+        geoLabel: item.geoLabel,
+        geoStatus: item.geoStatus,
         id: item.id,
         name: item.name,
       })),
@@ -401,6 +407,11 @@ function useTripFormViewModel() {
     name,
     onAddDestination,
     onAddGuest,
+    onChangeCity: (destinationId: string) =>
+      openModal("travel_destination_city", {
+        destinationId,
+        tripId: editingId as string,
+      }),
     onClose: closeModal,
     onColorChange: setColor,
     onCurrencyChange: (value: string) => {

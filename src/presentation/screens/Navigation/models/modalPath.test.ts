@@ -100,9 +100,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 72 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(72);
-  expect(new Set(MODAL_NAMES).size).toBe(72);
+it("SHOULD have 74 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(74);
+  expect(new Set(MODAL_NAMES).size).toBe(74);
 });
 
 describe("screenPath", () => {

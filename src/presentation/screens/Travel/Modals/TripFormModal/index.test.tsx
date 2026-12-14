@@ -48,6 +48,7 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     name: "Portugal",
     onAddDestination: jest.fn(),
     onAddGuest: jest.fn(),
+    onChangeCity: jest.fn(),
     onClose: jest.fn(),
     onColorChange: jest.fn(),
     onCurrencyChange: jest.fn(),
@@ -106,6 +107,48 @@ describe("TripFormModal", () => {
     fireEvent.press(screen.getByTestId("travel.form.save"));
 
     expect(vm.onSave).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the weather city of each destination: change, search, pending AND on save (spec 158)", () => {
+    const vm = setup({
+      destinations: [
+        {
+          countryCode: "PT",
+          geoLabel: "Lisboa, Lisboa, Portugal",
+          geoStatus: "RESOLVED",
+          id: "d-1",
+          name: "Lisbon",
+        },
+        {
+          countryCode: "CL",
+          geoLabel: "Santiago, Chile",
+          geoStatus: "AMBIGUOUS",
+          id: "d-2",
+          name: "Santiago",
+        },
+        { countryCode: "PT", geoStatus: "NOT_FOUND", id: "d-3", name: "Vila" },
+        { countryCode: "PT", geoStatus: "PENDING", id: "d-4", name: "Faro" },
+        { countryCode: "PT", name: "New" },
+      ],
+    } as never);
+
+    expect(screen.getByText(/travel\.weather\.form\.city/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.weather\.form\.ambiguous/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.weather\.form\.notFound/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.weather\.form\.pending/),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/travel\.weather\.form\.onSave/)).toBeOnTheScreen();
+
+    fireEvent.press(
+      screen.getByTestId("travel.tripForm.destination.1.cityChange"),
+    );
+
+    expect(vm.onChangeCity).toHaveBeenCalledWith("d-2");
   });
 
   it("SHOULD ask to move the itinerary together AND let the owner choose (spec 150 FR 22)", () => {

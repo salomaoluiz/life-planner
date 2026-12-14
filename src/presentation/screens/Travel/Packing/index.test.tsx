@@ -6,6 +6,10 @@ import TravelPacking from "./";
 import { PackingVM, usePackingViewModel } from "./hooks";
 
 jest.mock("./hooks");
+jest.mock("@screens/Travel/components/WeatherHint", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

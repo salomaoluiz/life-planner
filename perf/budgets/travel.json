@@ -166,6 +166,15 @@
   "travel.day-section.render.mount": {
     "maxCommits": 3
   },
+  "travel.destination-city.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_destination_city"
+  },
+  "travel.destination-city.render.mount": {
+    "maxCommits": 8
+  },
   "travel.detail.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -360,5 +369,22 @@
   },
   "travel.visited-places.render.mount": {
     "maxCommits": 4
+  },
+  "travel.weather-day.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_weather_day"
+  },
+  "travel.weather-day.render.mount": {
+    "maxCommits": 8
+  },
+  "travel.weather-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2
+  },
+  "travel.weather-section.render.mount": {
+    "maxCommits": 8
   }
 }

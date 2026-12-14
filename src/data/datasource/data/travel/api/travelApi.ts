@@ -13,6 +13,7 @@ import TripNoticeModel from "@data/models/travel/TripNoticeModel";
 import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
+import TripWeatherModel from "@data/models/travel/TripWeatherModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
 import { api } from "@infrastructure/api";
 
@@ -498,6 +499,20 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getCityCandidates({ destinationId, id, q }) {
+    try {
+      return TripWeatherModel.toCandidates(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/destinations/${destinationId}/city-candidates${query({ q })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getCityCandidates",
+        id,
+      });
+    }
+  },
   async getCompareCandidates({ cursor }) {
     try {
       return TripReportModel.toCandidates(
@@ -857,6 +872,20 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripWeather({ destinationId, id }) {
+    try {
+      return TripWeatherModel.toWeather(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/weather${query({ destinationId })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripWeather",
+        id,
+      });
+    }
+  },
   async getVisitedPlaces({ categoryKey, cursor, minRating, q, recommended }) {
     try {
       return TripPlaceModel.toVisitedPage(
@@ -1054,6 +1083,21 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - setChecklistItemDone",
+        id,
+      });
+    }
+  },
+  async setDestinationCity({ destinationId, id, q, sourceId }) {
+    try {
+      return TripWeatherModel.toDestination(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/destinations/${destinationId}/city`,
+          { q, sourceId },
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setDestinationCity",
         id,
       });
     }

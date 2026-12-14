@@ -25,6 +25,7 @@ import Skeleton from "@components/Skeleton";
 import { packingCategoryMeta } from "@presentation/constants/packingColors";
 import { useTranslation } from "@presentation/i18n";
 import PackingRow from "@screens/Travel/components/PackingRow";
+import WeatherHint from "@screens/Travel/components/WeatherHint";
 import ActionMenu from "@screens/Travel/Detail/components/ActionMenu";
 import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
 import { startIndexes } from "@screens/Travel/models/placeModel";
@@ -321,6 +322,7 @@ function Wide({ vm }: AdaptiveViewProps<PackingVM>) {
             label={t("travel.packing.back")}
             onPress={vm.onBack}
           />
+          {vm.trip ? <WeatherHint tripId={vm.trip.id} /> : null}
           {renderBody()}
         </View>
       </Screen>

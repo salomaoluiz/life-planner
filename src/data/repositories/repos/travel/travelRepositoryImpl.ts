@@ -62,6 +62,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getChecklistTemplate: async (id) => datasource.getChecklistTemplate(id),
     getChecklistTemplates: async (locale) =>
       datasource.getChecklistTemplates(locale),
+    getCityCandidates: async (params) => datasource.getCityCandidates(params),
     getCompareCandidates: async (params) =>
       datasource.getCompareCandidates(params),
     getFxRate: async (params) => datasource.getFxRate(params),
@@ -93,6 +94,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripPlaces: async (params) => datasource.getTripPlaces(params),
     getTripReport: async (params) => datasource.getTripReport(params),
     getTrips: async (params) => datasource.getTrips(params),
+    getTripWeather: async (params) => datasource.getTripWeather(params),
     getVisitedPlaces: async (params) => datasource.getVisitedPlaces(params),
     linkBookingAttachment: async (params) =>
       datasource.linkBookingAttachment(params),
@@ -114,6 +116,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     saveTripPackingAsTemplate: async (params) =>
       datasource.saveTripPackingAsTemplate(params),
     setChecklistItemDone: async (id) => datasource.setChecklistItemDone(id),
+    setDestinationCity: async (params) => datasource.setDestinationCity(params),
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
     setPackingItemPacked: async (id) => datasource.setPackingItemPacked(id),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),

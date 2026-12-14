@@ -25,6 +25,7 @@ import {
 import { PlaceCategoryLookup } from "@domain/entities/travel/TripPlaceEntities";
 import { useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
+import WeatherDayChip from "@screens/Travel/components/WeatherDayChip";
 import ActionMenu from "@screens/Travel/Detail/components/ActionMenu";
 import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
 import {
@@ -323,6 +324,9 @@ function Wide({ vm }: AdaptiveViewProps<ItineraryVM>) {
             />
             <Text.Caption tone="secondary" value={sub} />
           </View>
+          {vm.trip ? (
+            <WeatherDayChip date={row.day.date} tripId={vm.trip.id} />
+          ) : null}
           {row.isToday ? (
             <Badge label={t("travel.itinerary.today")} tone="accent" />
           ) : null}
