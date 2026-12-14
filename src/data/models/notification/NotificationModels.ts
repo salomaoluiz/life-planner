@@ -21,7 +21,7 @@ const ITEM_STATES: NotificationItemState[] = [
   "OVERDUE",
   "UPCOMING",
 ];
-const KINDS: NotificationKind[] = ["SUMMARY", "URGENT"];
+const KINDS: NotificationKind[] = ["SUMMARY", "URGENT", "REMINDER"];
 const PLATFORMS: DevicePlatform[] = ["ANDROID", "IOS", "WEB"];
 const PROVIDERS: PushProvider[] = ["EXPO", "WEB_PUSH"];
 

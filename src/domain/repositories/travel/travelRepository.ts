@@ -61,6 +61,7 @@ import {
   ItineraryWriteResult,
   SavedItineraryDay,
 } from "@domain/entities/travel/TripItineraryEntities";
+import { TripNotices } from "@domain/entities/travel/TripNoticeEntities";
 import {
   PackingApplyResult,
   PackingItem,
@@ -560,6 +561,8 @@ export type TravelRepository = {
   getTripLinkCandidates(
     params: GetTripLinkCandidatesParams,
   ): Promise<TripLinkCandidatesPage>;
+  // Spec 157: the requester's mute and next timed reminders on a trip.
+  getTripNotices(tripId: string): Promise<TripNotices>;
   getTripPacking(params: GetTripPackingParams): Promise<TripPacking>;
   getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
@@ -600,6 +603,10 @@ export type TravelRepository = {
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
+  setTripNoticesMuted(params: {
+    id: string;
+    muted: boolean;
+  }): Promise<TripNotices>;
   unlinkBookingRow(params: UnlinkBookingRowParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
   unpackTripItems(params: UnpackTripItemsParams): Promise<{ unpacked: number }>;

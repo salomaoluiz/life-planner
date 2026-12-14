@@ -62,6 +62,7 @@ export const MODAL_NAMES = [
   "travel_day_picker",
   "travel_itinerary_day",
   "travel_itinerary_item",
+  "travel_notices",
   "travel_packing_apply",
   "travel_packing_item",
   "travel_packing_save_template",

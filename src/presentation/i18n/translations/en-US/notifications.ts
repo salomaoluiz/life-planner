@@ -30,6 +30,7 @@ const notifications = {
     all: "All",
     finance: "Finances",
     stock: "Stock",
+    travel: "Trips",
     unread: "Unread · {{count}}",
   },
   footer: "Showing the last 30 days",
@@ -58,6 +59,7 @@ const notifications = {
     later: "Not now",
     title: "Get expiry and bill notices",
   },
+  reminderBadge: "REMINDER · {{time}}",
   settings: {
     daysBefore_one: "{{count}} day before",
     daysBefore_other: "{{count}} days before",
@@ -88,6 +90,18 @@ const notifications = {
     thisDevice: "this one",
     timeZone: "Time zone (this device)",
     title: "Notifications",
+    travelGroup: "Trips",
+    travelHelp:
+      "Timed pushes only for bookings. Everything else comes in the daily summary, except two urgent notices during the trip. Open the app when you arrive so reminders follow the local time.",
+    travelHint: {
+      TRAVEL_BOOKING:
+        "Timed push before flights, check-in, car pickup and more",
+      TRAVEL_BUDGET: "Urgent notice, once per budget state",
+      TRAVEL_DAY_EXPENSES: "Urgent notice, once a day at 20:00",
+      TRAVEL_PREPARATION:
+        "Daily summary only: checklist, bookings to book or pay",
+      TRAVEL_STATUS: "Daily summary only: start and complete suggestions",
+    },
     types: "Notice types",
     when: "When to notify",
   },
@@ -96,6 +110,26 @@ const notifications = {
     titleUrgent: "Today: {{urgent}} due, {{upcoming}} in the next days",
   },
   title: "Notices",
+  travel: {
+    bookingLine: "{{event}}{{time}}: {{title}}",
+    budgetDay: "{{trip}}: today's spending passed the day amount",
+    budgetOver: "{{trip}}: budget exceeded",
+    budgetWarning: "{{trip}}: budget at 80%",
+    dayExpenses: "{{trip}}: no expenses logged today",
+    event: {
+      CAR_PICKUP: "Car pickup",
+      CAR_RETURN: "Car return",
+      CHECK_IN: "Check-in",
+      CHECK_OUT: "Check-out",
+      FLIGHT: "Flight",
+    },
+    late: "late",
+    leftToPay: "{{booking}}: left to pay",
+    preparation: "Preparation: {{items}}",
+    statusEnd: "Trip to {{trip}} ended yesterday: Complete",
+    statusStart: "Trip to {{trip}} starts today: Start",
+    toBook: "{{booking}}: to book",
+  },
   type: {
     FINANCE_BILL_DUE: "Bill to pay",
     FINANCE_INVOICE_DUE: "Invoice due",
@@ -103,6 +137,11 @@ const notifications = {
     MARKET_DATA_SOURCE: "Market data sources",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",
+    TRAVEL_BOOKING: "Bookings",
+    TRAVEL_BUDGET: "Budget",
+    TRAVEL_DAY_EXPENSES: "Daily expenses",
+    TRAVEL_PREPARATION: "Preparation",
+    TRAVEL_STATUS: "Start and complete trip",
   },
   urgent: {
     bill: "Bill due today: {{name}}",

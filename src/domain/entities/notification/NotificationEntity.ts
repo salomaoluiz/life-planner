@@ -1,8 +1,8 @@
 type DevicePlatform = "ANDROID" | "IOS" | "WEB";
 type NotificationItemState = "DUE_TODAY" | "OVERDUE" | "UPCOMING";
-type NotificationKind = "SUMMARY" | "URGENT";
+type NotificationKind = "REMINDER" | "SUMMARY" | "URGENT";
 type NotificationLocale = "en-US" | "pt-BR";
-type NotificationModule = "FINANCE" | "INVESTMENT" | "STOCK";
+type NotificationModule = "FINANCE" | "INVESTMENT" | "STOCK" | "TRAVEL";
 // Spec 124: the notice center, the preferences and the devices. Same enum values as the API.
 type NotificationType =
   | "FINANCE_BILL_DUE"
@@ -10,7 +10,12 @@ type NotificationType =
   | "INVESTMENT_REVIEW_DUE"
   | "MARKET_DATA_SOURCE"
   | "STOCK_EXPIRING"
-  | "STOCK_OPENED_EXPIRING";
+  | "STOCK_OPENED_EXPIRING"
+  | "TRAVEL_BOOKING"
+  | "TRAVEL_BUDGET"
+  | "TRAVEL_DAY_EXPENSES"
+  | "TRAVEL_PREPARATION"
+  | "TRAVEL_STATUS";
 type PushProvider = "EXPO" | "WEB_PUSH";
 
 const NOTIFICATION_TYPES: NotificationType[] = [
@@ -20,6 +25,20 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "FINANCE_INVOICE_DUE",
   "MARKET_DATA_SOURCE",
   "INVESTMENT_REVIEW_DUE",
+  "TRAVEL_BOOKING",
+  "TRAVEL_PREPARATION",
+  "TRAVEL_STATUS",
+  "TRAVEL_DAY_EXPENSES",
+  "TRAVEL_BUDGET",
+];
+
+// Spec 157: the types of the "Trips" card of the settings.
+const TRAVEL_TYPES: NotificationType[] = [
+  "TRAVEL_BOOKING",
+  "TRAVEL_PREPARATION",
+  "TRAVEL_STATUS",
+  "TRAVEL_DAY_EXPENSES",
+  "TRAVEL_BUDGET",
 ];
 
 interface NotificationDeviceEntity {
@@ -91,17 +110,30 @@ interface NotificationPreferencesPatch {
 
 interface NotificationSnapshot {
   accountName?: string;
+  // Spec 157: what a travel notice shows without reading the trip again.
+  anticipated?: boolean;
+  bookingId?: string;
+  bookingKind?: string;
   cardName?: string;
+  code?: string;
   // Spec 132: `MARKET_DATA_SOURCE` notices carry the reason and its numbers.
   count?: number;
   currency?: string;
   description: string;
+  event?: "END" | "START";
+  eventLocal?: string;
+  labels?: string[];
+  labelsLate?: number[];
   location?: string;
+  more?: number;
+  offsetKey?: string;
   ownerName?: string;
   percent?: number;
   quantity?: number;
   reason?: "BRAPI_EXHAUSTED" | "BRAPI_RESERVED" | "CLOSE_MISSING";
   resetsOn?: string;
+  tripId?: string;
+  tripName?: string;
   unit?: string;
   valueCents?: number;
 }
@@ -128,7 +160,7 @@ interface RegisterNotificationDeviceInput {
   webKeys?: { auth: string; p256dh: string };
 }
 
-export { NOTIFICATION_TYPES };
+export { NOTIFICATION_TYPES, TRAVEL_TYPES };
 export type {
   DevicePlatform,
   NotificationDeviceEntity,

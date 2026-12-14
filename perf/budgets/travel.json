@@ -210,6 +210,15 @@
   "travel.itinerary.render.mount": {
     "maxCommits": 5
   },
+  "travel.notices.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_notices"
+  },
+  "travel.notices.render.mount": {
+    "maxCommits": 8
+  },
   "travel.packing-apply.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

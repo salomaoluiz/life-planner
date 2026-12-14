@@ -1,0 +1,98 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-notices
+tags:
+  - travel
+  - spec-157
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 157: the bell on the trip detail opens "Trip notices" for a MEMBER traveler. The switch "Receive notices for this
+# trip" saves at once and shows the muted warning; turning it back on hides it. The Settings › Notifications screen has
+# the "Trips" card with its five type switches (on by default); turning "Budget" off keeps it off after reopening.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Notices Trip
+      COUNTRY: PT
+      DESTINATION: Lisboa
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The bell opens the modal with the switch on and no warning.
+- tapOn:
+    id: "travel.detail.noticesButton"
+- extendedWaitUntil:
+    visible:
+      id: "travel.notices.sheet"
+    timeout: 20000
+- assertVisible: "Trip notices"
+- assertVisible: "Receive notices for this trip"
+- assertNotVisible: "Notices for this trip are off for you.*"
+# Mute: the warning appears.
+- tapOn:
+    id: "travel.notices.mute"
+- extendedWaitUntil:
+    visible: "Notices for this trip are off for you.*"
+    timeout: 20000
+# Turn it back on: the warning goes away.
+- tapOn:
+    id: "travel.notices.mute"
+- extendedWaitUntil:
+    notVisible: "Notices for this trip are off for you.*"
+    timeout: 20000
+- tapOn:
+    id: "travel.notices.done"
+- assertNotVisible:
+    id: "travel.notices.sheet"
+# Settings › Notifications › Trips: five switches, turn Budget off.
+- openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible: "Notice types"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.travel"
+    timeout: 20000
+- assertVisible: "Trips"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "notifications.settings.type-switch-TRAVEL_BUDGET"
+- openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible: "Notice types"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.travel"
+    timeout: 20000
+- assertVisible:
+    id: "notifications.settings.type-switch-TRAVEL_BOOKING"

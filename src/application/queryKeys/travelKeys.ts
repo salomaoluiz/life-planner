@@ -117,6 +117,8 @@ export const travelKeys = {
     id,
     familyId,
   ],
+  // Spec 157: the requester's notices of a trip (mute and next reminders).
+  notices: (tripId: string): Key => [ROOT, "notices", tripId],
   // Spec 155: the checklist of a trip (full or summary), the templates and one template.
   // Spec 156: the packing list of a trip (full or summary), the templates and one template.
   packing: (id: string, summary = false): Key => [

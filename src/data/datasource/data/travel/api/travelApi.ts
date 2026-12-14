@@ -9,6 +9,7 @@ import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripHomeModel from "@data/models/travel/TripHomeModel";
 import TripItineraryModel from "@data/models/travel/TripItineraryModel";
 import TripModel from "@data/models/travel/TripModel";
+import TripNoticeModel from "@data/models/travel/TripNoticeModel";
 import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
@@ -781,6 +782,18 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getTripNotices(tripId) {
+    try {
+      return TripNoticeModel.toNotices(
+        await api.get<Json>(`${BASE}/trips/${tripId}/notices`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripNotices",
+        tripId,
+      });
+    }
+  },
   async getTripPacking({ summary, tripId }) {
     try {
       return TripPackingModel.toPacking(
@@ -1098,6 +1111,18 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - setTravelMode",
+      });
+    }
+  },
+  async setTripNoticesMuted({ id, muted }) {
+    try {
+      return TripNoticeModel.toNotices(
+        await api.put<Json>(`${BASE}/trips/${id}/notices`, { muted }),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setTripNoticesMuted",
+        id,
       });
     }
   },

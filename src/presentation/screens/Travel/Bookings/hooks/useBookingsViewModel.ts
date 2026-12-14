@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
@@ -34,6 +34,7 @@ function isStatus(value?: string): value is BookingStatus {
 // cover the whole trip); "To book" first while the trip is being planned.
 function useBookingsViewModel() {
   const params = useLocalSearchParams<{
+    bookingId?: string;
     id: string;
     kind?: string;
     status?: string;
@@ -46,6 +47,15 @@ function useBookingsViewModel() {
   const languageTag = getLocale().languageTag;
   const today = localToday();
   const [copied, setCopied] = useState(false);
+  const openedFromNotice = useRef(false);
+
+  // Spec 157 FR 22: a booking notice opens the booking detail (`?bookingId=`), once.
+  useEffect(() => {
+    if (params.bookingId && !openedFromNotice.current) {
+      openedFromNotice.current = true;
+      openModal("travel_booking", { bookingId: params.bookingId, tripId: id });
+    }
+  }, [id, openModal, params.bookingId]);
 
   const tripQuery = useQuery<Trip>({
     cacheKey: travelKeys.trip(id),

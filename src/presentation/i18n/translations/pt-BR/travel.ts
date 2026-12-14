@@ -978,6 +978,22 @@ const travel = {
     personalVisible:
       "Seus gastos pessoais nesta viagem ficarão visíveis para os membros da família.",
   },
+  notices: {
+    anticipated: "Aviso antecipado por causa do horário silencioso",
+    changeInSettings: "Mudar em Configurações › Notificações ›",
+    done: "Pronto",
+    empty: "Nenhum aviso com hora marcada nos próximos 30 dias.",
+    mutedWarning:
+      "Avisos desta viagem desligados para você. Reservas, preparação, gastos e orçamento não vão chegar, nem no resumo diário.",
+    onlyMe: "Só para você. Os outros viajantes continuam recebendo.",
+    receive: "Receber avisos desta viagem",
+    timeZone: "Avisos no fuso: {{zone}}",
+    timeZoneHint:
+      "Os horários das reservas são locais. Abra o app ao chegar para os avisos seguirem o fuso de lá.",
+    title: "Avisos desta viagem",
+    typesOn: "Tipos ativados",
+    upcoming: "Próximos avisos com hora",
+  },
   packing: {
     add: "Item",
     allPacked: "Tudo na mala",

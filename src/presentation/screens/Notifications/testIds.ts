@@ -38,6 +38,7 @@ export const notificationSettingsTestIds = {
   screen: "notifications.settings.screen",
   summaryTime: "notifications.settings.summary-time",
   test: "notifications.settings.test",
+  travel: "notifications.settings.travel",
   typeSwitch: "notifications.settings.type-switch",
 };
 

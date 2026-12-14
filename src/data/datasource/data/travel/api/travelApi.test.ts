@@ -1282,6 +1282,32 @@ describe("spec 153 calendar routes", () => {
     ).rejects.toBeInstanceOf(TripRefused);
   });
 
+  it("SHOULD read and mute the notices of a trip (spec 157)", async () => {
+    const body = { muted: true, timeZone: "UTC", types: {}, upcoming: [] };
+
+    jest.mocked(api.get).mockResolvedValue(body);
+    jest.mocked(api.put).mockResolvedValue(body);
+
+    expect(await travelApi.getTripNotices("t1")).toMatchObject({ muted: true });
+    expect(api.get).toHaveBeenCalledWith("/v1/travel/trips/t1/notices");
+    expect(
+      await travelApi.setTripNoticesMuted({ id: "t1", muted: false }),
+    ).toMatchObject({ muted: true });
+    expect(api.put).toHaveBeenCalledWith("/v1/travel/trips/t1/notices", {
+      muted: false,
+    });
+  });
+
+  it("SHOULD rethrow the failures of the notices calls (spec 157)", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("x"));
+    jest.mocked(api.put).mockRejectedValue(new Error("x"));
+
+    await expect(travelApi.getTripNotices("t")).rejects.toThrow();
+    await expect(
+      travelApi.setTripNoticesMuted({ id: "t", muted: true }),
+    ).rejects.toThrow();
+  });
+
   it("SHOULD rethrow the other failures of every calendar call", async () => {
     jest.mocked(api.get).mockRejectedValue(new Error("x"));
     jest.mocked(api.post).mockRejectedValue(new Error("x"));

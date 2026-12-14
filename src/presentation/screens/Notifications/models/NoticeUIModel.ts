@@ -25,6 +25,8 @@ export interface NoticeItemRow {
   // Spec 132: a data source warning is told from its reason, not from a name.
   reason?: NotificationItemEntity["snapshot"]["reason"];
   route: string;
+  // Spec 157: a travel item reads its label from the snapshot (the view has the translations).
+  snapshot: NotificationItemEntity["snapshot"];
   state: NotificationItemState;
   type: NotificationItemEntity["type"];
 }
@@ -32,6 +34,7 @@ export interface NoticeItemRow {
 export interface NoticeRow {
   groups: NoticeGroup[];
   id: string;
+  isReminder: boolean;
   isUnread: boolean;
   isUrgent: boolean;
   itemCount: number;
@@ -129,6 +132,8 @@ function detailOf(item: NotificationItemEntity, languageTag: string): string {
     snapshot.location,
     snapshot.accountName ?? snapshot.cardName,
     snapshot.ownerName,
+    // Spec 157: the confirmation code is shown in the center only (never in the push).
+    snapshot.code,
   ].filter(Boolean) as string[];
 
   if (snapshot.valueCents !== undefined) {
@@ -155,6 +160,7 @@ function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
         percent: item.snapshot.percent,
         reason: item.snapshot.reason,
         route: item.route,
+        snapshot: item.snapshot,
         state,
         type: item.type,
       })),
@@ -164,6 +170,7 @@ function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
   return {
     groups,
     id: notice.id,
+    isReminder: notice.kind === "REMINDER",
     isUnread: notice.readAt === null,
     isUrgent: notice.kind === "URGENT",
     itemCount: notice.itemCount,

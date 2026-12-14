@@ -88,6 +88,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getTripExpenses: async (params) => datasource.getTripExpenses(params),
     getTripLinkCandidates: async (params) =>
       datasource.getTripLinkCandidates(params),
+    getTripNotices: async (tripId) => datasource.getTripNotices(tripId),
     getTripPacking: async (params) => datasource.getTripPacking(params),
     getTripPlaces: async (params) => datasource.getTripPlaces(params),
     getTripReport: async (params) => datasource.getTripReport(params),
@@ -117,6 +118,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     setPackingItemPacked: async (id) => datasource.setPackingItemPacked(id),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
     setTravelMode: async (params) => datasource.setTravelMode(params),
+    setTripNoticesMuted: async (params) =>
+      datasource.setTripNoticesMuted(params),
     unlinkBookingRow: async (params) => datasource.unlinkBookingRow(params),
     unlinkTripRow: async (params) => datasource.unlinkTripRow(params),
     unpackTripItems: async (params) => datasource.unpackTripItems(params),

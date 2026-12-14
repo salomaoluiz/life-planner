@@ -88,6 +88,7 @@ onFlowComplete:
     visible: "1 of 11 done"
     timeout: 20000
 # The checklist screen groups the items.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.detail.checklist.seeAll"
 - extendedWaitUntil:

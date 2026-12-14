@@ -24,6 +24,11 @@ const base = {
       MARKET_DATA_SOURCE: true,
       STOCK_EXPIRING: true,
       STOCK_OPENED_EXPIRING: true,
+      TRAVEL_BOOKING: true,
+      TRAVEL_BUDGET: false,
+      TRAVEL_DAY_EXPENSES: true,
+      TRAVEL_PREPARATION: true,
+      TRAVEL_STATUS: true,
     },
   },
   device: {
@@ -143,4 +148,27 @@ it("SHOULD render before the preferences load", () => {
   setup({ data: undefined });
 
   expect(screen.getByTestId(ids.screen)).toBeOnTheScreen();
+});
+
+it("SHOULD render the Trips card with its five switches AND save a toggle (spec 157)", () => {
+  setup();
+
+  expect(screen.getByTestId(ids.travel)).toBeOnTheScreen();
+  [
+    "TRAVEL_BOOKING",
+    "TRAVEL_PREPARATION",
+    "TRAVEL_STATUS",
+    "TRAVEL_DAY_EXPENSES",
+    "TRAVEL_BUDGET",
+  ].forEach((type) =>
+    expect(screen.getByTestId(`${ids.typeSwitch}-${type}`)).toBeOnTheScreen(),
+  );
+
+  fireEvent(
+    screen.getByTestId(`${ids.typeSwitch}-TRAVEL_BUDGET`),
+    "valueChange",
+    true,
+  );
+
+  expect(base.onTypeToggle).toHaveBeenCalledWith("TRAVEL_BUDGET", true);
 });
