@@ -44,9 +44,16 @@ onFlowComplete:
       id: "travel.detail.screen"
     timeout: 20000
 # The split is off: the section offers it; the setup modal turns it on with the default rule.
-- scrollUntilVisible:
-    element:
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
       id: "travel.split.enable"
+    timeout: 20000
 - tapOn:
     id: "travel.split.enable"
 - extendedWaitUntil:
@@ -61,9 +68,16 @@ onFlowComplete:
     timeout: 20000
 - assertVisible: "No one owes anyone"
 # An expense paid by the guest: saving it empty keeps the modal open (the error state), then typed it closes.
-- scrollUntilVisible:
-    element:
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
       id: "travel.split.guestExpense.add"
+    timeout: 20000
 - tapOn:
     id: "travel.split.guestExpense.add"
 - extendedWaitUntil:
@@ -85,7 +99,14 @@ onFlowComplete:
 - assertNotVisible:
     id: "travel.split.guest.save"
 # The guest paid R$ 120.00 and the cost is shared by two: the household owes its half.
-- scrollUntilVisible:
-    element:
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
       id: "travel.split.section"
+    timeout: 20000
 - assertVisible: "owes"
