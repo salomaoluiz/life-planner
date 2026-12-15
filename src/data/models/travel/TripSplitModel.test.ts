@@ -142,4 +142,21 @@ describe("TripSplitModel", () => {
     ).toEqual([{ id: "a", name: "Ana", paidCount: 1, shareCount: 2 }]);
     expect(TripSplitModel.toConflicts({})).toEqual([]);
   });
+
+  it("SHOULD default the optional fields of conflicts AND groups", () => {
+    expect(TripSplitModel.toConflicts({})).toEqual([]);
+    expect(TripSplitModel.toConflicts({ travelers: [{ id: "t" }] })).toEqual([
+      { id: "t", name: "", paidCount: 0, shareCount: 0 },
+    ]);
+    expect(
+      TripSplitModel.toGroup({ key: "HOUSEHOLD", net: 0, paid: 0, share: 0 }),
+    ).toEqual({
+      key: "HOUSEHOLD",
+      name: null,
+      net: 0,
+      paid: 0,
+      share: 0,
+      travelerIds: [],
+    });
+  });
 });

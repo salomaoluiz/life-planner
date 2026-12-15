@@ -115,3 +115,46 @@ describe("distribution", () => {
     });
   });
 });
+
+describe("allocate and distribution fallbacks (spec 159)", () => {
+  it("SHOULD default a missing weight to 1 AND a missing amount to 0", () => {
+    expect(
+      allocate({
+        amount: 100,
+        mode: "WEIGHTS",
+        payerGroupTravelerIds: [],
+        people: people(["a", "b"]),
+      }).map((row) => row.part),
+    ).toEqual([50, 50]);
+    expect(
+      allocate({
+        amount: 100,
+        mode: "AMOUNTS",
+        payerGroupTravelerIds: [],
+        people: [
+          { amount: 100, position: 0, travelerId: "a" },
+          { position: 1, travelerId: "b" },
+        ],
+      }).map((row) => row.part),
+    ).toEqual([100, 0]);
+  });
+
+  it("SHOULD tell a typed amount without value is zero in the distribution", () => {
+    expect(distribution(100, "AMOUNTS", [{}])).toEqual({
+      done: 0,
+      left: 100,
+      state: "left",
+    });
+  });
+
+  it("SHOULD prefer the payer's group on a tie of fractions", () => {
+    expect(
+      allocate({
+        amount: 1,
+        mode: "EQUAL",
+        payerGroupTravelerIds: ["b"],
+        people: people(["a", "b"]),
+      }).map((row) => row.part),
+    ).toEqual([0, 1]);
+  });
+});
