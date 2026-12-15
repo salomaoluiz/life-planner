@@ -125,6 +125,8 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
@@ -151,9 +153,18 @@ onFlowComplete:
       id: "travel.day.fallback"
     timeout: 20000
 # Tapping yesterday's bar filters the expenses by that day; the chip clears it.
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+# A short scroll: the weather lines above the panel made the page taller and a full scroll hides the bars.
+- runFlow: ../../subflows/financial/scroll-form-nudge.yaml
+# The weather of the trip loads after the panel and moves the bars: wait for the page to settle before tapping.
+- extendedWaitUntil:
+    visible:
+      id: "travel.day.pace.${output.YESTERDAY}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: "travel.day.pace.${output.YESTERDAY}"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml

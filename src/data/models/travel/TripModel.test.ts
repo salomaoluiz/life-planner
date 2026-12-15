@@ -8,7 +8,14 @@ import TripModel from "./TripModel";
 const api = {
   color: "#4F5BD5",
   currency: "EUR",
-  destinations: [{ countryCode: "PT", name: "Lisbon" }],
+  destinations: [
+    {
+      countryCode: "PT",
+      geoLabel: "Lisboa, Lisboa, Portugal",
+      geoStatus: "RESOLVED",
+      name: "Lisbon",
+    },
+  ],
   endDate: "2027-04-26",
   icon: "airplane",
   id: "t-1",

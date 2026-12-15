@@ -63,6 +63,14 @@ export interface TripHomeDuring {
 
 // Spec 155: `total` 0 asks to create the checklist; `late` and `nextDue` follow the pending items.
 export type TripHomeLine =
+  | {
+      cities: number;
+      destinationId: string;
+      kind: "WEATHER";
+      max: number;
+      min: number;
+      rainDays: number;
+    }
   | { count: number; kind: "PLACES"; mustCount: number }
   | {
       done: number;
@@ -74,6 +82,7 @@ export type TripHomeLine =
   | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
   | { kind: "BUDGET"; total: null }
   | { kind: "BUDGET"; total: number; usedBp: number }
+  // Spec 158 FR 24: the stored forecast of the next 16 days (`cities` > 1: several cities folded together).
   | { kind: "ITINERARY"; plannedDays: number; totalDays: number };
 
 export type TripHomeLineKind = TripHomeLine["kind"];

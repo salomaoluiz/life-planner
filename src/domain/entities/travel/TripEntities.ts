@@ -1,3 +1,4 @@
+import { GeoStatus } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // FR 19: CURRENT = in progress then upcoming; PAST = done (and cancelled when asked).
@@ -75,6 +76,9 @@ export interface TripCounts {
 
 export interface TripDestination {
   countryCode: string;
+  // Spec 158: the city looked up for the weather ("Lisboa, Lisboa, Portugal"); read only, the API ignores it on writes.
+  geoLabel?: string;
+  geoStatus?: GeoStatus;
   // Spec 149: stable id; sending it back on edit keeps the places that point at the destination.
   id?: string;
   name: string;

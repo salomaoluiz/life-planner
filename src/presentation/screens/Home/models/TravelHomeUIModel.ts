@@ -492,5 +492,31 @@ function toLine(line: TripHomeLine, context: TravelHomeContext): TravelLineUI {
         ],
         tone: "neutral",
       };
+    case "WEATHER":
+      return {
+        kind: line.kind,
+        texts: [
+          {
+            key:
+              line.cities > 1
+                ? ("home.travel.line.weatherCities" as const)
+                : ("home.travel.line.weather" as const),
+            params: {
+              cities: line.cities,
+              max: line.max,
+              min: line.min,
+            },
+          },
+          ...(line.rainDays > 0
+            ? [
+                {
+                  key: pluralKey("home.travel.line.weatherRain", line.rainDays),
+                  params: { count: line.rainDays },
+                },
+              ]
+            : []),
+        ],
+        tone: "neutral",
+      };
   }
 }

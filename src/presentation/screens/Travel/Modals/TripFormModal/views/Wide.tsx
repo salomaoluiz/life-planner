@@ -31,7 +31,7 @@ import { isNewGuest } from "@screens/Travel/models/tripForm";
 import travelTestIds from "@screens/Travel/testIds";
 
 import TripIconPicker from "../components/TripIconPicker";
-import { TripFormVM } from "../hooks";
+import { DestinationDraft, TripFormVM } from "../hooks";
 
 const ids = travelTestIds.form;
 
@@ -40,6 +40,12 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
   const { spacing } = useKitTheme();
   const styles = StyleSheet.create({
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+    cityLine: {
+      alignItems: "center",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.xs,
+    },
     column: { gap: spacing.md },
     cover: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
     dateField: { flex: 1 },
@@ -185,6 +191,77 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
     </View>
   );
 
+  // Spec 158 section 8: "Weather city: Lisboa, Lisboa, Portugal · Change"; ambiguous in amber, not found in red.
+  function renderCityLine(destination: DestinationDraft, index: number) {
+    if (!destination.id) {
+      return (
+        <Text.Caption
+          tone="secondary"
+          value={t("travel.weather.form.onSave")}
+        />
+      );
+    }
+
+    function change(label: string) {
+      return (
+        <Button.Ghost
+          inline
+          label={label}
+          onPress={() => vm.onChangeCity(destination.id as string)}
+          testID={ids.cityChange(index)}
+        />
+      );
+    }
+
+    switch (destination.geoStatus) {
+      case "AMBIGUOUS":
+        return (
+          <View style={styles.cityLine}>
+            <Text.Caption
+              tone="warning"
+              value={t("travel.weather.form.ambiguous", {
+                label: destination.geoLabel ?? "",
+              })}
+            />
+            {change(t("travel.weather.form.change"))}
+          </View>
+        );
+      case "MANUAL":
+      case "RESOLVED":
+        return (
+          <View style={styles.cityLine}>
+            <Text.Caption
+              tone="secondary"
+              value={t("travel.weather.form.city", {
+                label: destination.geoLabel ?? "",
+              })}
+            />
+            {change(t("travel.weather.form.change"))}
+          </View>
+        );
+      case "NOT_FOUND":
+        return (
+          <View style={styles.cityLine}>
+            <Text.Caption
+              tone="expense"
+              value={t("travel.weather.form.notFound")}
+            />
+            {change(t("travel.weather.form.search"))}
+          </View>
+        );
+      default:
+        return (
+          <View style={styles.cityLine}>
+            <Text.Caption
+              tone="warning"
+              value={t("travel.weather.form.pending")}
+            />
+            {change(t("travel.weather.form.search"))}
+          </View>
+        );
+    }
+  }
+
   const right = (
     <View style={styles.column}>
       <View style={{ gap: spacing.xs }}>
@@ -205,6 +282,7 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
                   )?.label ?? destination.countryCode
                 }
               />
+              {renderCityLine(destination, index)}
             </View>
             <IconButton
               accessibilityLabel={t("travel.form.moveUp", {

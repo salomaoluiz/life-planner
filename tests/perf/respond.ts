@@ -27,6 +27,7 @@ import {
   checklistPage,
   checklistTemplate,
   checklistTemplates,
+  cityCandidates,
   itineraryPage,
   itinerarySummary,
   packingPage,
@@ -37,6 +38,7 @@ import {
   tripItem,
   tripsPage,
   visitedPage,
+  weatherPage,
 } from "./fixtures/travel";
 import { me } from "./fixtures/user";
 import type { Method } from "./networkHarness";
@@ -163,6 +165,17 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/travel/packing-templates")) {
     return packingTemplates;
+  }
+  // Spec 158: the weather of a trip and the candidate cities of a destination.
+  if (/^\/v1\/travel\/trips\/[^/?]+\/weather/.test(path)) {
+    return weatherPage;
+  }
+  if (
+    /^\/v1\/travel\/trips\/[^/?]+\/destinations\/[^/?]+\/city-candidates/.test(
+      path,
+    )
+  ) {
+    return cityCandidates;
   }
   // Spec 149: the places of a trip, the places visited and the place categories.
   if (/^\/v1\/travel\/trips\/[^/?]+\/places/.test(path)) {

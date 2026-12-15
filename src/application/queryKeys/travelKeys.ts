@@ -23,6 +23,9 @@ export const travelKeys = {
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
+  // Spec 158: the weather of a trip (and of one destination), shared by the section, the day panel, the itinerary and the
+  // packing hint; the city candidates of a destination.
+  allWeather: (): Key => [ROOT, "weather"],
   // Spec 152: the files of one booking.
   attachments: (bookingId: string): Key => [
     ROOT,
@@ -80,6 +83,14 @@ export const travelKeys = {
     "checklist",
     "templates",
     locale,
+  ],
+  cityCandidates: (tripId: string, destinationId: string, q: string): Key => [
+    ROOT,
+    "weather",
+    "cities",
+    tripId,
+    destinationId,
+    q,
   ],
   // Spec 148: the comparison of 2 to 4 trips, its candidates and the report of one trip (computed on read, so every
   // finance write moves them).
@@ -167,5 +178,12 @@ export const travelKeys = {
     String(minRating),
     String(recommended),
     q,
+  ],
+  weather: (tripId: string, destinationId?: string): Key => [
+    ROOT,
+    "weather",
+    "trip",
+    tripId,
+    destinationId ?? "",
   ],
 };

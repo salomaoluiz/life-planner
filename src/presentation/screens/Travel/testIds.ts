@@ -215,6 +215,15 @@ const travelTestIds = {
     row: (index: number) => `travel.checklistTemplates.row.${index}`,
     screen: "travel.checklistTemplates.screen",
   },
+  // Spec 158: choose the weather city of a destination.
+  cityModal: {
+    cancel: "travel.cityModal.cancel",
+    candidate: (index: number) => `travel.cityModal.candidate.${index}`,
+    error: "travel.cityModal.error",
+    modal: "travel.cityModal.modal",
+    save: "travel.cityModal.save",
+    search: "travel.cityModal.search",
+  },
   compare: {
     cell: (row: string, column: number) =>
       `travel.compare.cell.${row}.${column}`,
@@ -354,6 +363,8 @@ const travelTestIds = {
     addDestinationConfirm: "travel.form.add-destination-confirm",
     addGuest: "travel.form.add-guest",
     changeIcon: "travel.form.change-icon",
+    cityChange: (index: number) =>
+      `travel.tripForm.destination.${index}.cityChange`,
     country: "travel.form.country",
     currency: "travel.form.currency",
     currencyHint: "travel.form.currency-hint",
@@ -644,6 +655,25 @@ const travelTestIds = {
     row: (index: number) => `travel.visited.row.${index}`,
     screen: "travel.visited.screen",
     search: "travel.visited.search",
+  },
+  // Spec 158 section 8: the weather section, its day modal and the hint of the packing list.
+  weather: {
+    cell: (date: string) => `travel.weather.day.${date}`,
+    chooseCity: "travel.weather.chooseCity",
+    cityRetry: (id: string) => `travel.weather.cityRetry.${id}`,
+    citySelector: "travel.weather.citySelector",
+    dayModal: "travel.weather.dayModal",
+    dayModalClose: "travel.weather.dayModal.close",
+    dayModalNext: "travel.weather.dayModal.next",
+    dayModalPrev: "travel.weather.dayModal.prev",
+    error: "travel.weather.error",
+    noCity: "travel.weather.noCity",
+    packingHint: "travel.packing.weatherHint",
+    panelLines: "travel.weather.panelLines",
+    section: "travel.weather.section",
+    seeDay: "travel.weather.seeDay",
+    stale: "travel.weather.stale",
+    unavailable: "travel.weather.unavailable",
   },
 } as const;
 

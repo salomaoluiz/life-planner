@@ -153,6 +153,17 @@ class TripHomeModel {
             mustCount: Number(line.mustCount ?? 0),
           },
         ];
+      case "WEATHER":
+        return [
+          {
+            cities: Number(line.cities ?? 1),
+            destinationId: String(line.destinationId ?? ""),
+            kind: "WEATHER",
+            max: Number(line.max ?? 0),
+            min: Number(line.min ?? 0),
+            rainDays: Number(line.rainDays ?? 0),
+          },
+        ];
       default:
         return [];
     }

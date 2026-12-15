@@ -370,6 +370,77 @@ const bookingCandidates = {
   nextCursor: null,
 };
 
+// Spec 158: the weather of a trip and the candidate cities of a destination.
+const weatherPage = {
+  cityMode: "DESTINATION",
+  days: [
+    {
+      condition: "RAIN",
+      date: "2027-02-12",
+      destinationId: "d-1",
+      kind: "FORECAST",
+      max: 15,
+      min: 10,
+      periods: [{ key: "MORNING", rainChance: 60, temp: 11 }],
+      rainChance: 80,
+    },
+    {
+      condition: "CLOUDY",
+      date: "2027-02-21",
+      destinationId: "d-1",
+      forecastFrom: "2027-02-05",
+      kind: "TYPICAL",
+      max: 14,
+      maxRange: [11, 18],
+      min: 7,
+      precipitationMm: 2.8,
+      rainChance: 45,
+      windMaxKmh: 22,
+      years: [2016, 2025],
+    },
+  ],
+  destinations: [
+    {
+      countryCode: "PT",
+      geoLabel: "Lisboa, Lisboa, Portugal",
+      geoStatus: "RESOLVED",
+      id: "d-1",
+      name: "Lisbon",
+    },
+  ],
+  fetchedAt: "2027-02-01T11:00:00.000Z",
+  stale: false,
+  summaries: [
+    {
+      days: 1,
+      destinationId: "d-1",
+      kind: "FORECAST",
+      max: 15,
+      min: 10,
+      rainDays: 1,
+    },
+  ],
+  truncated: false,
+  unavailable: false,
+};
+const cityCandidates = {
+  items: [
+    {
+      name: "Santiago",
+      region: "Metropolitana",
+      sourceId: 1,
+      timezone: "America/Santiago",
+    },
+    {
+      name: "Santiago",
+      region: "Coquimbo",
+      sourceId: 2,
+      timezone: "America/Santiago",
+    },
+  ],
+  selectedSourceId: 1,
+};
+
 export {
   bookingAttachments,
   bookingCandidates,
@@ -379,6 +450,7 @@ export {
   checklistPage,
   checklistTemplate,
   checklistTemplates,
+  cityCandidates,
   itineraryPage,
   itinerarySummary,
   packingPage,
@@ -389,4 +461,5 @@ export {
   tripItem,
   tripsPage,
   visitedPage,
+  weatherPage,
 };

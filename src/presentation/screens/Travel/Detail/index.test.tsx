@@ -39,6 +39,14 @@ jest.mock("./components/PackingSection", () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock("./components/WeatherSection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock("@screens/Travel/components/WeatherDayLines", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock("./components/ItinerarySection", () => ({
   __esModule: true,
   default: () => null,

@@ -50,6 +50,7 @@ import {
   TripCompare,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
+import { TripWeather } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
 import { AttachmentsVM } from "@screens/Travel/hooks/useBookingAttachments";
@@ -1172,6 +1173,102 @@ export function visitedPlaceFixture(
     tripId: "trip-1",
     tripName: "Portugal trip",
     visit: { rating: 5, recommend: true, visitedOn: "2027-04-20" },
+    ...overrides,
+  };
+}
+
+// Spec 158: the weather of a trip: two forecast days and a typical one, a day without a city.
+export function weatherFixture(
+  overrides: Partial<TripWeather> = {},
+): TripWeather {
+  return {
+    cityMode: "ITINERARY",
+    days: [
+      {
+        apparentMax: 13,
+        condition: "RAIN",
+        date: "2027-04-12",
+        destinationId: "d-1",
+        kind: "FORECAST",
+        max: 15,
+        min: 10,
+        periods: [
+          { key: "MORNING", rainChance: 60, temp: 11 },
+          { key: "AFTERNOON", rainChance: 80, temp: 15 },
+          { key: "NIGHT", rainChance: 40, temp: 12 },
+        ],
+        precipitationMm: 4.2,
+        rainChance: 80,
+        sunrise: "07:31",
+        sunset: "18:12",
+        uvMax: 2,
+        windMaxKmh: 28,
+      },
+      {
+        condition: "CLEAR",
+        date: "2027-04-13",
+        destinationId: "d-2",
+        kind: "FORECAST",
+        max: 18,
+        min: 11,
+        periods: [],
+        rainChance: 10,
+      },
+      {
+        condition: "CLOUDY",
+        date: "2027-04-14",
+        destinationId: "d-2",
+        forecastFrom: "2027-03-30",
+        kind: "TYPICAL",
+        max: 14,
+        maxRange: [11, 18],
+        min: 7,
+        precipitationMm: 2.8,
+        rainChance: 45,
+        sunrise: "07:38",
+        sunset: "18:20",
+        windMaxKmh: 22,
+        years: [2016, 2025],
+      },
+    ],
+    destinations: [
+      {
+        countryCode: "PT",
+        geoLabel: "Lisboa, Lisboa, Portugal",
+        geoStatus: "RESOLVED",
+        id: "d-1",
+        name: "Lisbon",
+      },
+      {
+        countryCode: "PT",
+        geoLabel: "Porto, Porto, Portugal",
+        geoStatus: "RESOLVED",
+        id: "d-2",
+        name: "Porto",
+      },
+    ],
+    fetchedAt: "2027-04-01T11:00:00.000Z",
+    stale: false,
+    summaries: [
+      {
+        days: 2,
+        destinationId: "d-1",
+        kind: "FORECAST",
+        max: 15,
+        min: 10,
+        rainDays: 1,
+      },
+      {
+        days: 1,
+        destinationId: "d-2",
+        kind: "TYPICAL",
+        max: 14,
+        min: 7,
+        rainDays: 0,
+      },
+    ],
+    truncated: false,
+    unavailable: false,
     ...overrides,
   };
 }

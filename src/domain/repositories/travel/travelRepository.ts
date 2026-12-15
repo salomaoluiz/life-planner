@@ -90,6 +90,11 @@ import {
   TripPhase,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
+import {
+  CityCandidates,
+  TripWeather,
+  WeatherDestination,
+} from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 150 section 7.
@@ -236,6 +241,12 @@ export interface GetBudgetMovePreviewParams {
   id: string;
 }
 
+export interface GetCityCandidatesParams {
+  destinationId: string;
+  id: string;
+  q?: string;
+}
+
 export interface GetCompareCandidatesParams {
   cursor?: string;
 }
@@ -352,6 +363,11 @@ export interface GetTripsParams {
   today: string;
 }
 
+export interface GetTripWeatherParams {
+  destinationId?: string;
+  id: string;
+}
+
 export interface GetVisitedPlacesParams {
   categoryKey?: string;
   cursor?: string;
@@ -369,12 +385,10 @@ export interface LinkBookingRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
-
 export interface LinkTripRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
-
 export interface PackingItemBody {
   category?: string;
   name?: string;
@@ -438,6 +452,12 @@ export interface SaveTripBudgetParams {
   otherAmount: null | number;
   otherInDaily: boolean;
   today: string;
+}
+export interface SetDestinationCityParams {
+  destinationId: string;
+  id: string;
+  q?: string;
+  sourceId: number;
 }
 export interface SetItineraryDayParams {
   date: string;
@@ -531,6 +551,7 @@ export type TravelRepository = {
   getBudgetSuggestions(id: string): Promise<BudgetSuggestions>;
   getChecklistTemplate(id: string): Promise<ChecklistTemplateRead>;
   getChecklistTemplates(locale?: string): Promise<ChecklistTemplatesResult>;
+  getCityCandidates(params: GetCityCandidatesParams): Promise<CityCandidates>;
   getCompareCandidates(
     params: GetCompareCandidatesParams,
   ): Promise<TripCompareCandidatesPage>;
@@ -567,6 +588,8 @@ export type TravelRepository = {
   getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
+  // Spec 158: the weather of a trip (optionally forced to one destination) and the candidate cities of a destination.
+  getTripWeather(params: GetTripWeatherParams): Promise<TripWeather>;
   getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
   linkBookingAttachment(
     params: LinkBookingAttachmentParams,
@@ -596,12 +619,15 @@ export type TravelRepository = {
     params: SavePackingAsTemplateParams,
   ): Promise<PackingTemplate>;
   setChecklistItemDone(id: string): Promise<ChecklistItem>;
+  // Spec 145 FR 2: turns the caller's mode on a trip on or off.
+  setDestinationCity(
+    params: SetDestinationCityParams,
+  ): Promise<WeatherDestination>;
   setItineraryDay(
     params: SetItineraryDayParams,
   ): Promise<null | SavedItineraryDay>;
   setPackingItemPacked(id: string): Promise<PackingItem>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
-  // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   setTripNoticesMuted(params: {
     id: string;
@@ -642,6 +668,7 @@ export interface TripCalendarFeedParams {
   locale?: CalendarLocale;
   tripId: string;
 }
+
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -654,11 +681,13 @@ export interface TripFields {
   status?: TripStatus;
   travelers: TripTravelerInput[];
 }
+
 export interface UnlinkBookingRowParams {
   groupId: string;
   groupType: TripGroupType;
   id: string;
 }
+
 export interface UnlinkTripRowParams {
   id: string;
   rowId: string;
@@ -724,11 +753,9 @@ export interface UpdateTripParams extends Partial<TripFields> {
   shiftItinerary?: boolean;
   today: string;
 }
-
 export interface UpdateTripPlaceParams extends PlaceFields {
   id: string;
 }
-
 export interface UploadBookingAttachmentParams {
   bookingId: string;
   file: UploadFile;

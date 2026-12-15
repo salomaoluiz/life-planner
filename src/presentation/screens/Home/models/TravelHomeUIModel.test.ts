@@ -81,6 +81,52 @@ describe("TravelBeforeCardUIModel", () => {
     });
   });
 
+  it("SHOULD build the weather line: range, rain days AND several cities (spec 158)", () => {
+    const card = beforeCard();
+    function line(over: object) {
+      return new TravelBeforeCardUIModel(
+        card,
+        {
+          daysToStart: 9,
+          lines: [
+            {
+              cities: 1,
+              destinationId: "d1",
+              kind: "WEATHER",
+              max: 18,
+              min: 15,
+              rainDays: 2,
+              ...over,
+            },
+          ],
+          started: false,
+        },
+        context,
+      ).lines[0];
+    }
+
+    expect(line({})).toEqual({
+      kind: "WEATHER",
+      texts: [
+        {
+          key: "home.travel.line.weather",
+          params: { cities: 1, max: 18, min: 15 },
+        },
+        { key: "home.travel.line.weatherRain_other", params: { count: 2 } },
+      ],
+      tone: "neutral",
+    });
+    expect(line({ cities: 2, rainDays: 0 }).texts).toEqual([
+      {
+        key: "home.travel.line.weatherCities",
+        params: { cities: 2, max: 18, min: 15 },
+      },
+    ]);
+    expect(line({ rainDays: 1 }).texts[1].key).toBe(
+      "home.travel.line.weatherRain_one",
+    );
+  });
+
   it("SHOULD build the checklist line: create, late in red, next date AND progress only", () => {
     const card = beforeCard();
     function model(lines: unknown[]) {

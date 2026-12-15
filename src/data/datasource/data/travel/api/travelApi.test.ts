@@ -333,6 +333,40 @@ describe("spec 146 routes", () => {
     );
   });
 
+  it("SHOULD turn the weather refusals (422) into a TripRefused, never a GenericError (spec 158)", async () => {
+    for (const code of [
+      "WEATHER_UNAVAILABLE",
+      "WEATHER_CITY_INVALID",
+      "WEATHER_DESTINATION_INVALID",
+    ]) {
+      jest
+        .mocked(api.get)
+        .mockRejectedValue(new ApiBusinessError("x", 422, {}, { code }));
+      jest
+        .mocked(api.put)
+        .mockRejectedValue(new ApiBusinessError("x", 422, {}, { code }));
+
+      const read = { destinationId: "d", id: "t" };
+
+      await expect(travelApi.getCityCandidates(read)).rejects.toBeInstanceOf(
+        TripRefused,
+      );
+      await expect(
+        travelApi.setDestinationCity({
+          destinationId: "d",
+          id: "t",
+          sourceId: 1,
+        }),
+      ).rejects.toBeInstanceOf(TripRefused);
+      await expect(
+        travelApi.getTripWeather({ id: "t" }),
+      ).rejects.toBeInstanceOf(TripRefused);
+      await expect(travelApi.getCityCandidates(read)).rejects.toMatchObject({
+        tripCode: code,
+      });
+    }
+  });
+
   it("SHOULD turn a budget rule into a TripRefused", async () => {
     jest
       .mocked(api.put)
@@ -1737,5 +1771,72 @@ describe("spec 156 routes", () => {
     await expect(
       travelApi.createPackingItems({ category: "c", name: "n", tripId: "t1" }),
     ).rejects.toBeInstanceOf(TripRefused);
+  });
+});
+
+describe("weather calls (spec 158)", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("SHOULD read the weather of a trip WITH and WITHOUT a forced destination", async () => {
+    jest.mocked(api.get).mockResolvedValue({ days: [], stale: true });
+
+    expect(await travelApi.getTripWeather({ id: "t1" })).toMatchObject({
+      stale: true,
+    });
+    expect(api.get).toHaveBeenLastCalledWith("/v1/travel/trips/t1/weather");
+
+    await travelApi.getTripWeather({ destinationId: "d1", id: "t1" });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/weather?destinationId=d1",
+    );
+  });
+
+  it("SHOULD search the candidate cities of a destination AND set the chosen one", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [] });
+    jest.mocked(api.put).mockResolvedValue({
+      countryCode: "CL",
+      geoStatus: "MANUAL",
+      id: "d1",
+      name: "Santiago",
+    });
+
+    await travelApi.getCityCandidates({
+      destinationId: "d1",
+      id: "t1",
+      q: "San Tiago",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/destinations/d1/city-candidates?q=San%20Tiago",
+    );
+    expect(
+      await travelApi.setDestinationCity({
+        destinationId: "d1",
+        id: "t1",
+        sourceId: 7,
+      }),
+    ).toMatchObject({ geoStatus: "MANUAL", id: "d1" });
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/destinations/d1/city",
+      { q: undefined, sourceId: 7 },
+    );
+  });
+
+  it("SHOULD rethrow the failures of the weather calls", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("x"));
+    jest.mocked(api.put).mockRejectedValue(new Error("x"));
+
+    await expect(travelApi.getTripWeather({ id: "t" })).rejects.toThrow();
+    await expect(
+      travelApi.getCityCandidates({ destinationId: "d", id: "t" }),
+    ).rejects.toThrow();
+    await expect(
+      travelApi.setDestinationCity({
+        destinationId: "d",
+        id: "t",
+        sourceId: 1,
+      }),
+    ).rejects.toThrow();
   });
 });

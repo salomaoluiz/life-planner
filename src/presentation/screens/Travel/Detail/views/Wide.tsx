@@ -21,6 +21,7 @@ import Skeleton from "@components/Skeleton";
 import { TripStatus } from "@domain/entities/travel/TripEntities";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
+import WeatherDayLines from "@screens/Travel/components/WeatherDayLines";
 import countdownText from "@screens/Travel/models/countdownText";
 import { countryName } from "@screens/Travel/models/countries";
 import travelTestIds from "@screens/Travel/testIds";
@@ -35,6 +36,7 @@ import ItinerarySection from "../components/ItinerarySection";
 import PackingSection from "../components/PackingSection";
 import PlacesSection from "../components/PlacesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
+import WeatherSection from "../components/WeatherSection";
 import { TripDetailVM } from "../hooks";
 import useStyles from "../styles";
 
@@ -385,12 +387,14 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         ) : null}
         {model.trip.status === TripStatus.IDEA ? null : (
           <>
+            <WeatherDayLines trip={model.trip} />
             <DaySection
               canWrite={vm.canWrite}
               onSelectDate={vm.onDateFilterChange}
               selectedDate={vm.dateFilter}
               trip={model.trip}
             />
+            <WeatherSection trip={model.trip} />
             <BookingsSection canWrite={vm.canWrite} trip={model.trip} />
             <ChecklistSection canWrite={vm.canWrite} trip={model.trip} />
             <PackingSection canWrite={vm.canWrite} trip={model.trip} />

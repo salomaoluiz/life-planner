@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.24.0] - 2026-12-14
+
+### Added
+
+- "Weather" section on the trip detail: the real forecast for the next 16 days and, further away, the typical climate of the same dates (10-year average), day by day and in the right city, with a day modal (spec 158).
+- Weather city of each destination in the trip form, with a chooser for names shared by several cities (spec 158).
+- Weather on the Home trip card before the trip, in the day panel during the trip, in the itinerary day headers and as a discreet hint on the packing list (spec 158).
+
 ## [5.23.0] - 2026-12-14
 
 ### Added
