@@ -44,14 +44,25 @@ describe("useWeatherSectionViewModel (spec 158 FR 21)", () => {
       "2027-04-13",
       "2027-04-14",
     ]);
+    // More than one city in the days: EVERY cell says its city.
     expect(result.current.cells.map((cell) => cell.city)).toEqual([
       "Lisbon",
       "Porto",
-      "",
+      "Porto",
     ]);
     expect(result.current.current?.date).toBe("2027-04-12");
     expect(result.current.hidden).toBe(false);
     expect(result.current.summaries[0].city).toBe("Lisbon");
+  });
+
+  it("SHOULD leave the city out of the cells WHEN every day is in the same city", () => {
+    const base = weatherFixture();
+    const { result } = setup({
+      ...base,
+      days: base.days.map((day) => ({ ...day, destinationId: "d-1" })),
+    });
+
+    expect(result.current.cells.map((cell) => cell.city)).toEqual(["", "", ""]);
   });
 
   it("SHOULD select a day AND open its modal with the forced destination", () => {
@@ -149,6 +160,47 @@ describe("useWeatherSectionViewModel (spec 158 FR 21)", () => {
         .unavailable,
     ).toBe(true);
     expect(setup(weatherFixture()).result.current.unavailable).toBe(false);
+  });
+
+  it("SHOULD list the cities that have no weather WHEN the others do (one city failed in a trip with several)", () => {
+    const base = weatherFixture();
+    const { result } = setup({
+      ...base,
+      days: [
+        base.days[0],
+        {
+          date: "2027-04-13",
+          destinationId: "d-2",
+          kind: "NONE",
+          reason: "UNAVAILABLE",
+        },
+      ],
+      error: "FAILED",
+    });
+
+    expect(result.current.failedCities.map((city) => city.name)).toEqual([
+      "Porto",
+    ]);
+    expect(result.current.unavailable).toBe(false);
+  });
+
+  it("SHOULD NOT list failed cities WHEN no city has weather (the whole section is unavailable)", () => {
+    const base = weatherFixture();
+    const { result } = setup({
+      ...base,
+      days: [
+        {
+          date: "2027-04-13",
+          destinationId: "d-2",
+          kind: "NONE",
+          reason: "UNAVAILABLE",
+        },
+      ],
+      unavailable: true,
+    });
+
+    expect(result.current.failedCities).toEqual([]);
+    expect(result.current.unavailable).toBe(true);
   });
 
   it("SHOULD give the reason of the failure: the one of the API OR FAILED WHEN the request itself failed", () => {

@@ -251,10 +251,13 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         );
       default:
         return (
-          <Text.Caption
-            tone="secondary"
-            value={t("travel.weather.form.pending")}
-          />
+          <View style={styles.cityLine}>
+            <Text.Caption
+              tone="warning"
+              value={t("travel.weather.form.pending")}
+            />
+            {change(t("travel.weather.form.search"))}
+          </View>
         );
     }
   }

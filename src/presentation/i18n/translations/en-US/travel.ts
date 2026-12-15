@@ -1452,6 +1452,7 @@ const travel = {
     cellAriaTypical:
       "{{date}}, typical, {{condition}}, max {{max}}, min {{min}}",
     chooseCity: "Choose the city",
+    cityFailed: "No weather for {{name}} right now.",
     cityModal: {
       altitude: "Altitude: {{meters}} m",
       cancel: "Cancel",
@@ -1532,7 +1533,7 @@ const travel = {
       city: "Weather city: {{label}}",
       notFound: "We couldn\u2019t find this city",
       onSave: "The weather city is looked up when you save.",
-      pending: "Looking up the city…",
+      pending: "We could not look up the city yet",
       search: "Search",
     },
     hint: {

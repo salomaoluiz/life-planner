@@ -27,6 +27,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     current: weather.days[0],
     currentCity: "Lisbon",
     error: undefined,
+    failedCities: [],
     hidden: false,
     hours: 1,
     isLoading: false,
@@ -116,6 +117,29 @@ describe("WeatherSection (spec 158 FR 21)", () => {
     expect(screen.getByTestId(ids.unavailable)).toBeTruthy();
 
     fireEvent.press(screen.getByText(/travel\.weather\.retry/));
+
+    expect(vm.onRetry).toHaveBeenCalled();
+  });
+
+  it("SHOULD say which city has no weather AND give a retry WHEN the others do", () => {
+    const vm = setup({
+      error: "CIRCUIT_OPEN",
+      failedCities: [
+        {
+          countryCode: "BR",
+          geoStatus: "PENDING",
+          id: "d-9",
+          name: "Paranavai",
+        },
+      ],
+    });
+
+    expect(screen.getByText(/travel\.weather\.cityFailed/)).toBeTruthy();
+    expect(
+      screen.getByText(/travel\.weather\.error\.CIRCUIT_OPEN/),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(ids.cityRetry("d-9")));
 
     expect(vm.onRetry).toHaveBeenCalled();
   });

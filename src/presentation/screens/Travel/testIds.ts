@@ -660,6 +660,7 @@ const travelTestIds = {
   weather: {
     cell: (date: string) => `travel.weather.day.${date}`,
     chooseCity: "travel.weather.chooseCity",
+    cityRetry: (id: string) => `travel.weather.cityRetry.${id}`,
     citySelector: "travel.weather.citySelector",
     dayModal: "travel.weather.dayModal",
     dayModalClose: "travel.weather.dayModal.close",

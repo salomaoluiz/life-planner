@@ -65,27 +65,37 @@ function useWeatherSectionViewModel(trip: Trip) {
     ? ITINERARY
     : (firstCity ?? options[0]?.key ?? "");
   const value = selected === AUTO ? automatic : selected;
-  const cells: WeatherCell[] = days.map((day, index) => {
-    const previous = days[index - 1];
-    const showCity =
-      weather?.cityMode === "ITINERARY" &&
-      day.kind !== "NONE" &&
-      (previous?.kind === "NONE" ||
-        previous === undefined ||
-        previous.destinationId !== day.destinationId);
-
-    return {
-      city: showCity ? cityName(day.destinationId, weather.destinations) : "",
-      date: day.date,
-      day,
-      label: formatDay(day.date, languageTag, today),
-      weekday: weekdayShort(day.date, languageTag),
-    };
-  });
+  // Spec 158 FR 21: with more than one city among the days, every cell says its own city.
+  const severalCities =
+    new Set(
+      days.flatMap((day) => (day.kind === "NONE" ? [] : [day.destinationId])),
+    ).size > 1;
+  const cells: WeatherCell[] = days.map((day) => ({
+    city:
+      severalCities && day.kind !== "NONE"
+        ? cityName(day.destinationId, weather?.destinations ?? [])
+        : "",
+    date: day.date,
+    day,
+    label: formatDay(day.date, languageTag, today),
+    weekday: weekdayShort(day.date, languageTag),
+  }));
   const current = days.find((day) => day.date === selectedDate) ?? days[0];
   const noCity =
     days.length > 0 &&
     days.every((day) => day.kind === "NONE" && day.reason === "NO_CITY");
+  const answered = days.some((day) => day.kind !== "NONE");
+  // A trip with several cities: the ones that could not be read are named (the others keep their weather).
+  const failedCities = answered
+    ? (weather?.destinations ?? []).filter((item) =>
+        days.some(
+          (day) =>
+            day.kind === "NONE" &&
+            day.reason === "UNAVAILABLE" &&
+            day.destinationId === item.id,
+        ),
+      )
+    : [];
   const unavailable =
     (query.error !== null && query.error !== undefined && !weather) ||
     weather?.unavailable === true;
@@ -100,6 +110,7 @@ function useWeatherSectionViewModel(trip: Trip) {
     error:
       weather?.error ??
       (query.error && !weather ? ("FAILED" as const) : undefined),
+    failedCities,
     hidden: over || (!!weather && days.length === 0 && !unavailable),
     hours: hoursSince(weather?.fetchedAt, new Date()),
     isLoading: query.isFetching && !weather,

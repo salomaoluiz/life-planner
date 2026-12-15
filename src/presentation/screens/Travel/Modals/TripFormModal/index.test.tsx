@@ -143,6 +143,10 @@ describe("TripFormModal", () => {
       screen.getByText(/travel\.weather\.form\.pending/),
     ).toBeOnTheScreen();
     expect(screen.getByText(/travel\.weather\.form\.onSave/)).toBeOnTheScreen();
+    // A destination whose lookup has not answered can be searched by hand (it never stays stuck).
+    expect(
+      screen.getByTestId("travel.tripForm.destination.3.cityChange"),
+    ).toBeOnTheScreen();
 
     fireEvent.press(
       screen.getByTestId("travel.tripForm.destination.1.cityChange"),

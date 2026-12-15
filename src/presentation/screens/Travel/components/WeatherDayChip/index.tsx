@@ -1,6 +1,10 @@
 import { Text } from "@components";
 import useTripWeather from "@screens/Travel/hooks/useTripWeather";
-import { dayOf, forecastText } from "@screens/Travel/models/weatherModel";
+import {
+  cityName,
+  dayOf,
+  forecastText,
+} from "@screens/Travel/models/weatherModel";
 
 interface Props {
   date: string;
@@ -18,11 +22,22 @@ function WeatherDayChip({ date, tripId }: Props) {
   }
 
   const rain = day.rainChance ?? 0;
+  // With more than one city among the days, the chip says which city its weather is from.
+  const severalCities =
+    new Set(
+      (query.data?.days ?? []).flatMap((item) =>
+        item.kind === "NONE" ? [] : [item.destinationId],
+      ),
+    ).size > 1;
+  const city = severalCities
+    ? cityName(day.destinationId, query.data?.destinations ?? [])
+    : "";
+  const text = `${forecastText(day)}${day.kind === "FORECAST" && rain > 0 ? ` · ${rain}%` : ""}`;
 
   return (
     <Text.Caption
       tone={day.kind === "FORECAST" ? "accent" : "secondary"}
-      value={`${forecastText(day)}${day.kind === "FORECAST" && rain > 0 ? ` · ${rain}%` : ""}`}
+      value={city ? `${city} · ${text}` : text}
     />
   );
 }

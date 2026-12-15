@@ -292,6 +292,25 @@ function WeatherSection({ trip }: Props) {
             />
           </Callout>
         ))}
+        {vm.failedCities.map((destination) => (
+          <Callout key={destination.id} tone="warning">
+            <Text.BodyStrong
+              value={t("travel.weather.cityFailed", { name: destination.name })}
+            />
+            {vm.error ? (
+              <Text.Caption
+                tone="secondary"
+                value={t(`travel.weather.error.${vm.error}`)}
+              />
+            ) : null}
+            <Button.Ghost
+              inline
+              label={t("travel.weather.retry")}
+              onPress={vm.onRetry}
+              testID={ids.cityRetry(destination.id)}
+            />
+          </Callout>
+        ))}
         {renderCurrent()}
       </View>
     );
