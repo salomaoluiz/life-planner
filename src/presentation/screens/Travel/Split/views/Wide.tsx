@@ -26,7 +26,6 @@ import {
   groupName,
   netTone,
   owesVerbKey,
-  peopleNames,
 } from "@screens/Travel/models/splitModel";
 import travelTestIds from "@screens/Travel/testIds";
 
@@ -135,23 +134,25 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
                     <View style={styles.line}>
                       <Text.Caption
                         tone="secondary"
-                        value={peopleNames(group, nameOf)}
+                        value={t("travel.split.groupShare")}
                       />
                       <Text.Caption value={money(group.share)} />
                     </View>
-                    {split.people
-                      .filter((person) =>
-                        group.travelerIds.includes(person.travelerId),
-                      )
-                      .map((person) => (
-                        <View key={person.travelerId} style={styles.line}>
-                          <Text.Caption value={nameOf(person.travelerId)} />
-                          <Text.Caption
-                            tone="secondary"
-                            value={money(person.share)}
-                          />
-                        </View>
-                      ))}
+                    {group.travelerIds.length > 1
+                      ? split.people
+                          .filter((person) =>
+                            group.travelerIds.includes(person.travelerId),
+                          )
+                          .map((person) => (
+                            <View key={person.travelerId} style={styles.line}>
+                              <Text.Caption value={nameOf(person.travelerId)} />
+                              <Text.Caption
+                                tone="secondary"
+                                value={money(person.share)}
+                              />
+                            </View>
+                          ))
+                      : null}
                   </View>
                 </Card>
               </View>

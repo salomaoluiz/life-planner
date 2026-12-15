@@ -1403,6 +1403,7 @@ const travel = {
       householdCost: "Custo da casa",
       paidByOthers: "Pago por outros (fora do Finanças)",
     },
+    groupShare: "Parte do grupo",
     guest: {
       amount: "Valor",
       category: "Categoria",
