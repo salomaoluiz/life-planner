@@ -43,7 +43,14 @@ onFlowComplete:
     visible:
       id: "travel.detail.screen"
     timeout: 20000
+# The weather section loads at its own pace and changes the height of the page: wait for its final state before scrolling.
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.(day\\..*|unavailable|noCity)"
+    timeout: 40000
 # The itinerary section of the trip leads to the screen.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:

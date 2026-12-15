@@ -70,6 +70,13 @@ onFlowComplete:
 - tapOn:
     id: "travel.list.trip-${output.BARE_TRIP}"
 # Spec 151: the Bookings section sits above the budget, so the page is scrolled to it.
+# The weather section loads at its own pace and changes the height of the page: wait for its final state before scrolling.
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.(day\\..*|unavailable|noCity)"
+    timeout: 40000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
@@ -87,6 +94,9 @@ onFlowComplete:
 # The line shows its state as text: R$ 420 of R$ 500 is 84% used (spec 147: the per-day tiles of a planning trip push
 # it below the first screen; spec 151: the Bookings section pushes it one screen further).
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+# Spec 158: the Weather section pushes it one more screen.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
@@ -117,6 +127,9 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
+# Spec 158: the Weather section pushes the budget two screens further.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
