@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
   ColorSwatchGroup,
+  ConfirmDialog,
   DateField,
   ErrorState,
   FormColumns,
@@ -551,6 +552,35 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
           </View>
         ) : null}
       </BottomSheet>
+      {vm.sharesConflict ? (
+        <ConfirmDialog
+          cancelLabel={t("travel.form.shift.back")}
+          closeLabel={t("travel.form.shift.back")}
+          confirmLabel={t("travel.split.removeTraveler.action")}
+          message={vm.sharesConflict
+            .map((item) =>
+              [
+                t("travel.split.removeTraveler.body", {
+                  count: item.shareCount,
+                  name: item.name,
+                }),
+                item.paidCount > 0
+                  ? t("travel.split.removeTraveler.guestExpenses", {
+                      count: item.paidCount,
+                    })
+                  : undefined,
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            )
+            .join("\n")}
+          onCancel={vm.onSharesCancel}
+          onConfirm={vm.onSharesConfirm}
+          testID={ids.sharesConfirm}
+          title={t("travel.split.removeTraveler.title")}
+          visible
+        />
+      ) : null}
       {vm.iconOpen ? (
         <TripIconPicker
           onClose={vm.onIconClose}

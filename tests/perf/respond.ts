@@ -35,6 +35,8 @@ import {
   packingTemplates,
   placeCategories,
   placesPage,
+  splitItems,
+  splitPage,
   tripItem,
   tripsPage,
   visitedPage,
@@ -165,6 +167,13 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/travel/packing-templates")) {
     return packingTemplates;
+  }
+  // Spec 159: the split of a trip and its items.
+  if (/^\/v1\/travel\/trips\/[^/?]+\/split\/items/.test(path)) {
+    return splitItems;
+  }
+  if (/^\/v1\/travel\/trips\/[^/?]+\/split/.test(path)) {
+    return splitPage;
   }
   // Spec 158: the weather of a trip and the candidate cities of a destination.
   if (/^\/v1\/travel\/trips\/[^/?]+\/weather/.test(path)) {

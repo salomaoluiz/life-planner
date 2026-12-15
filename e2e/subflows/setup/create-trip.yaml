@@ -2,7 +2,8 @@ url: ${E2E_WEB_URL}
 ---
 # Caller-scoped params read by the script (never header defaults): OWNER (USER default, or FAMILY), OWNER_ID (the user
 # by default), START_DAYS / END_DAYS (days from today, 5 and 9 by default), STATUS (PLANNING), CURRENCY (none),
-# COUNTRY (BR) and DESTINATION (Recife). Output: TRIP_ID.
+# COUNTRY (BR) and DESTINATION (Recife), GUEST_ONLY and WITH_GUEST ("true": the creator and a guest travel, spec 159).
+# Output: TRIP_ID.
 - runScript:
     file: ../../scripts/setup/create-trip.js
     env:

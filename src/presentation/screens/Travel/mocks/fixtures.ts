@@ -50,6 +50,10 @@ import {
   TripCompare,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
+import {
+  SplitItem,
+  TripSplit,
+} from "@domain/entities/travel/TripSplitEntities";
 import { TripWeather } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { DEFAULT_TRIP_COLOR } from "@presentation/constants/tripCover";
@@ -1125,6 +1129,72 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
   };
 }
 
+// Spec 159: a split with the household (Ana) and one guest (João), and one item of each state.
+export function splitFixture(overrides: Partial<TripSplit> = {}): TripSplit {
+  return {
+    available: true,
+    counts: { guestExpenses: 1, ours: 1, shared: 2, undecided: 2 },
+    defaultRule: "EQUAL_ALL",
+    enabled: true,
+    groups: [
+      {
+        key: "HOUSEHOLD",
+        name: null,
+        net: 183000,
+        paid: 385000,
+        share: 202000,
+        travelerIds: ["tr-1"],
+      },
+      {
+        key: "TRAVELER:tr-2",
+        name: null,
+        net: -94000,
+        paid: 100000,
+        share: 194000,
+        travelerIds: ["tr-2"],
+      },
+    ],
+    missingRate: [],
+    people: [
+      { paid: 385000, share: 202000, travelerId: "tr-1" },
+      { paid: 100000, share: 194000, travelerId: "tr-2" },
+    ],
+    totals: {
+      divided: 497000,
+      estimatedCount: 1,
+      householdCost: 636700,
+      paidByOthers: 112000,
+      projectedShared: 0,
+    },
+    ...overrides,
+  };
+}
+
+export function splitItemFixture(
+  overrides: Partial<SplitItem> = {},
+): SplitItem {
+  return {
+    amountBrl: 75000,
+    amountsAdjusted: false,
+    categoryId: null,
+    date: "2027-03-14",
+    description: "Jantar",
+    estimated: false,
+    mode: "EQUAL",
+    ourShare: 37500,
+    parts: null,
+    payer: "HOUSEHOLD",
+    people: [
+      { amount: null, part: 37500, travelerId: "tr-1", weight: null },
+      { amount: null, part: 37500, travelerId: "tr-2", weight: null },
+    ],
+    projected: false,
+    state: "SHARED",
+    target: { id: "tx-1", kind: "TRANSACTION" },
+    ...overrides,
+  };
+}
+
 export function tripFixture(overrides: Partial<Trip> = {}): Trip {
   return {
     color: DEFAULT_TRIP_COLOR,
@@ -1176,7 +1246,6 @@ export function visitedPlaceFixture(
     ...overrides,
   };
 }
-
 // Spec 158: the weather of a trip: two forecast days and a typical one, a day without a city.
 export function weatherFixture(
   overrides: Partial<TripWeather> = {},

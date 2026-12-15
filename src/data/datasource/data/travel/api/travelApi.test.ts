@@ -1840,3 +1840,168 @@ describe("weather calls (spec 158)", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("spec 159 split routes", () => {
+  beforeEach(() => jest.resetAllMocks());
+
+  const item = {
+    amountBrl: 10000,
+    amountsAdjusted: false,
+    categoryId: null,
+    date: "2027-04-13",
+    description: "Dinner",
+    estimated: false,
+    mode: null,
+    ourShare: 10000,
+    parts: null,
+    payer: "HOUSEHOLD",
+    people: [],
+    projected: false,
+    state: "UNDECIDED",
+    target: { id: "tx-1", kind: "TRANSACTION" },
+  };
+
+  it("SHOULD read the split WITH and WITHOUT the summary flag", async () => {
+    jest.mocked(api.get).mockResolvedValue({ available: true, enabled: true });
+
+    expect(await travelApi.getTripSplit({ id: "t1" })).toMatchObject({
+      available: true,
+    });
+    expect(api.get).toHaveBeenLastCalledWith("/v1/travel/trips/t1/split");
+
+    await travelApi.getTripSplit({ id: "t1", summary: true });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/split?summary=true",
+    );
+  });
+
+  it("SHOULD read the items of a state with the cursor", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [item], nextCursor: "c" });
+
+    const page = await travelApi.getSplitItems({
+      cursor: "x",
+      id: "t1",
+      state: "UNDECIDED",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/split/items?cursor=x&state=UNDECIDED",
+    );
+    expect(page.nextCursor).toBe("c");
+    expect(page.items[0].target.id).toBe("tx-1");
+  });
+
+  it("SHOULD put the settings, the groups AND a share", async () => {
+    jest.mocked(api.put).mockResolvedValue({ available: true, enabled: true });
+
+    await travelApi.setSplitSettings({
+      defaultRule: "EQUAL_ALL",
+      enabled: true,
+      id: "t1",
+    });
+    expect(api.put).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/split/settings",
+      { defaultRule: "EQUAL_ALL", enabled: true },
+    );
+
+    await travelApi.setSplitGroups({ groups: [], id: "t1" });
+    expect(api.put).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/split/groups",
+      { groups: [] },
+    );
+
+    jest.mocked(api.put).mockResolvedValue({ item, shareId: "s1" });
+
+    const result = await travelApi.setTripShare({
+      id: "t1",
+      state: "OURS",
+      target: { id: "tx-1", kind: "TRANSACTION" },
+    });
+
+    expect(result.shareId).toBe("s1");
+  });
+
+  it("SHOULD delete a share by kind and id, AND bulk change", async () => {
+    await travelApi.deleteTripShare({
+      id: "t1",
+      target: { id: "tx-1", kind: "TRANSACTION" },
+    });
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/split/shares?id=tx-1&kind=TRANSACTION",
+    );
+
+    jest.mocked(api.post).mockResolvedValue({ changed: 3 });
+
+    expect(
+      await travelApi.bulkTripShares({
+        action: "OURS",
+        filter: "UNDECIDED",
+        id: "t1",
+      }),
+    ).toEqual({ changed: 3 });
+  });
+
+  it("SHOULD create, edit AND delete a guest expense", async () => {
+    jest.mocked(api.post).mockResolvedValue({ expenseId: "g1", item });
+    jest.mocked(api.patch).mockResolvedValue({ expenseId: "g1", item });
+
+    const created = await travelApi.createGuestExpense({
+      amount: 1000,
+      currency: "BRL",
+      date: "2027-04-13",
+      description: "Tour",
+      paidByTravelerId: "tr-2",
+      share: { mode: "EQUAL", people: [{ travelerId: "tr-1" }] },
+      tripId: "t1",
+    });
+
+    expect(created.expenseId).toBe("g1");
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/guest-expenses",
+      expect.objectContaining({ description: "Tour" }),
+    );
+
+    await travelApi.updateGuestExpense({ description: "Winery", id: "g1" });
+    expect(api.patch).toHaveBeenLastCalledWith("/v1/travel/guest-expenses/g1", {
+      description: "Winery",
+    });
+
+    await travelApi.deleteGuestExpense("g1");
+    expect(api.delete).toHaveBeenLastCalledWith("/v1/travel/guest-expenses/g1");
+  });
+
+  it("SHOULD turn a split rule into a TripRefused AND the 409 into TravelerHasShares", async () => {
+    jest
+      .mocked(api.put)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "SHARE_NO_PARTICIPANTS" }),
+      );
+
+    await expect(
+      travelApi.setTripShare({
+        id: "t1",
+        state: "SHARED",
+        target: { id: "tx-1", kind: "TRANSACTION" },
+      }),
+    ).rejects.toMatchObject({ tripCode: "SHARE_NO_PARTICIPANTS" });
+
+    jest.mocked(api.patch).mockRejectedValue(
+      new ApiBusinessError(
+        "x",
+        409,
+        {},
+        {
+          code: "TRAVELER_HAS_SHARES",
+          travelers: [{ id: "tr-2", name: "Ana", paidCount: 1, shareCount: 2 }],
+        },
+      ),
+    );
+
+    await expect(
+      travelApi.updateTrip({ id: "t1", today: "2027-04-13" }),
+    ).rejects.toMatchObject({
+      travelers: [{ id: "tr-2", name: "Ana", paidCount: 1, shareCount: 2 }],
+    });
+  });
+});

@@ -441,6 +441,68 @@ const cityCandidates = {
   selectedSourceId: 1,
 };
 
+// Spec 159: the split of a trip and its items.
+const splitPage = {
+  available: true,
+  counts: { guestExpenses: 0, ours: 0, shared: 1, undecided: 1 },
+  defaultRule: "EQUAL_ALL",
+  enabled: true,
+  groups: [
+    {
+      key: "HOUSEHOLD",
+      name: null,
+      net: 5000,
+      paid: 10000,
+      share: 5000,
+      travelerIds: ["tr-1"],
+    },
+    {
+      key: "TRAVELER:tr-2",
+      name: null,
+      net: -5000,
+      paid: 0,
+      share: 5000,
+      travelerIds: ["tr-2"],
+    },
+  ],
+  missingRate: [],
+  people: [
+    { paid: 10000, share: 5000, travelerId: "tr-1" },
+    { paid: 0, share: 5000, travelerId: "tr-2" },
+  ],
+  totals: {
+    divided: 10000,
+    estimatedCount: 0,
+    householdCost: 5000,
+    paidByOthers: 0,
+    projectedShared: 0,
+  },
+};
+const splitItems = {
+  items: [
+    {
+      amountBrl: 10000,
+      amountsAdjusted: false,
+      categoryId: null,
+      date: "2027-04-13",
+      description: "Dinner",
+      estimated: false,
+      mode: "EQUAL",
+      ourShare: 5000,
+      parts: null,
+      payer: "HOUSEHOLD",
+      people: [
+        { amount: null, part: 5000, travelerId: "tr-1", weight: null },
+        { amount: null, part: 5000, travelerId: "tr-2", weight: null },
+      ],
+      projected: false,
+      state: "SHARED",
+      target: { id: "tx-1", kind: "TRANSACTION" },
+    },
+  ],
+  nextCursor: null,
+};
+
 export {
   bookingAttachments,
   bookingCandidates,
@@ -458,6 +520,8 @@ export {
   packingTemplates,
   placeCategories,
   placesPage,
+  splitItems,
+  splitPage,
   tripItem,
   tripsPage,
   visitedPage,

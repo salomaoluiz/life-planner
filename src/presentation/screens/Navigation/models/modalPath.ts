@@ -69,6 +69,9 @@ export const MODAL_NAMES = [
   "travel_place_category",
   "travel_place_form",
   "travel_place_visit",
+  "travel_split_guest",
+  "travel_split_setup",
+  "travel_split_share",
   "travel_trip_form",
   "travel_weather_day",
   "travel_destination_city",
@@ -104,6 +107,9 @@ const TRAVEL_TRIP_REPORT = /^\/travel\/trip\/[^/]+\/report$/;
 const TRAVEL_TRIP_CHECKLIST = /^\/travel\/trip\/[^/]+\/checklist$/;
 // And over its packing list (spec 156: the item form and the template modals).
 const TRAVEL_TRIP_PACKING = /^\/travel\/trip\/[^/]+\/packing$/;
+
+// And over its split (spec 159: the share, guest expense and setup modals).
+const TRAVEL_TRIP_SPLIT = /^\/travel\/trip\/[^/]+\/split$/;
 
 export const VALID_BASES: readonly string[] = [
   ...new Set([
@@ -152,6 +158,7 @@ export function isValidBase(base: string): boolean {
     TRAVEL_TRIP_REPORT.test(normalized) ||
     TRAVEL_TRIP_CHECKLIST.test(normalized) ||
     TRAVEL_TRIP_PACKING.test(normalized) ||
+    TRAVEL_TRIP_SPLIT.test(normalized) ||
     STOCK_PURCHASE.test(normalized)
   );
 }

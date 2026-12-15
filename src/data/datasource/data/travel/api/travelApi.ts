@@ -13,8 +13,10 @@ import TripNoticeModel from "@data/models/travel/TripNoticeModel";
 import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
+import TripSplitModel from "@data/models/travel/TripSplitModel";
 import TripWeatherModel from "@data/models/travel/TripWeatherModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
+import { ApiBusinessError, TravelerHasShares } from "@domain/entities/errors";
 import { api } from "@infrastructure/api";
 
 import handleTravelApiError from "./travelApiError";
@@ -55,6 +57,19 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - applyPackingTemplates", tripId },
+        body,
+      );
+    }
+  },
+  async bulkTripShares({ id, ...body }) {
+    try {
+      return TripSplitModel.toBulk(
+        await api.post<Json>(`${BASE}/trips/${id}/split/shares/bulk`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - bulkTripShares", id },
         body,
       );
     }
@@ -143,6 +158,19 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - createChecklistTemplate" },
         { ...params },
+      );
+    }
+  },
+  async createGuestExpense({ tripId, ...body }) {
+    try {
+      return TripSplitModel.toGuest(
+        await api.post<Json>(`${BASE}/trips/${tripId}/guest-expenses`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createGuestExpense", tripId },
+        body,
       );
     }
   },
@@ -294,6 +322,16 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async deleteGuestExpense(id) {
+    try {
+      await api.delete(`${BASE}/guest-expenses/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteGuestExpense",
+        id,
+      });
+    }
+  },
   async deleteItineraryItem(id) {
     try {
       await api.delete(`${BASE}/itinerary-items/${id}`);
@@ -376,6 +414,18 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripPlace",
+      });
+    }
+  },
+  async deleteTripShare({ id, target }) {
+    try {
+      await api.delete(
+        `${BASE}/trips/${id}/split/shares${query({ id: target.id, kind: target.kind })}`,
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripShare",
+        id,
       });
     }
   },
@@ -628,6 +678,20 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getSplitItems({ cursor, id, state }) {
+    try {
+      return TripSplitModel.toItems(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/split/items${query({ cursor, state })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getSplitItems",
+        id,
+      });
+    }
+  },
   async getTravelMode() {
     try {
       return TripModel.toTravelMode(await api.get<Json>(`${BASE}/travel-mode`));
@@ -869,6 +933,20 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTrips",
+      });
+    }
+  },
+  async getTripSplit({ id, summary }) {
+    try {
+      return TripSplitModel.toSplit(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/split${query({ summary: summary ? "true" : undefined })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripSplit",
+        id,
       });
     }
   },
@@ -1149,6 +1227,32 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async setSplitGroups({ id, ...body }) {
+    try {
+      return TripSplitModel.toSplit(
+        await api.put<Json>(`${BASE}/trips/${id}/split/groups`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - setSplitGroups", id },
+        body,
+      );
+    }
+  },
+  async setSplitSettings({ id, ...body }) {
+    try {
+      return TripSplitModel.toSplit(
+        await api.put<Json>(`${BASE}/trips/${id}/split/settings`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - setSplitSettings", id },
+        body,
+      );
+    }
+  },
   async setTravelMode({ enabled, id }) {
     try {
       await api.put(`${BASE}/trips/${id}/travel-mode`, { enabled });
@@ -1168,6 +1272,19 @@ export const travelApi: TravelDatasource = {
         datasource: "TravelDatasource - setTripNoticesMuted",
         id,
       });
+    }
+  },
+  async setTripShare({ id, ...body }) {
+    try {
+      return TripSplitModel.toShare(
+        await api.put<Json>(`${BASE}/trips/${id}/split/shares`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - setTripShare", id },
+        body,
+      );
     }
   },
   async unlinkBookingRow({ groupId, groupType, id }) {
@@ -1233,6 +1350,19 @@ export const travelApi: TravelDatasource = {
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - updateChecklistTemplate", id },
+        body,
+      );
+    }
+  },
+  async updateGuestExpense({ id, ...body }) {
+    try {
+      return TripSplitModel.toGuest(
+        await api.patch<Json>(`${BASE}/guest-expenses/${id}`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateGuestExpense", id },
         body,
       );
     }
@@ -1312,6 +1442,15 @@ export const travelApi: TravelDatasource = {
 
       return TripModel.toTrip(data.item);
     } catch (error) {
+      // Spec 159 FR 27: the travelers being removed are in the split (the form asks to redistribute).
+      if (
+        error instanceof ApiBusinessError &&
+        error.statusCode === 409 &&
+        error.body?.code === "TRAVELER_HAS_SHARES"
+      ) {
+        throw new TravelerHasShares(TripSplitModel.toConflicts(error.body));
+      }
+
       return handleTravelApiError(
         error,
         { datasource: "TravelDatasource - updateTrip" },

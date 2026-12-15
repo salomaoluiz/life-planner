@@ -343,6 +343,50 @@
   "travel.report.render.mount": {
     "maxCommits": 3
   },
+  "travel.split-guest.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_split_guest"
+  },
+  "travel.split-guest.render.mount": {
+    "maxCommits": 10
+  },
+  "travel.split-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2
+  },
+  "travel.split-section.render.mount": {
+    "maxCommits": 8
+  },
+  "travel.split-setup.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_split_setup"
+  },
+  "travel.split-setup.render.mount": {
+    "maxCommits": 10
+  },
+  "travel.split-share.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_split_share"
+  },
+  "travel.split-share.render.mount": {
+    "maxCommits": 10
+  },
+  "travel.split.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/split.tsx"
+  },
+  "travel.split.render.mount": {
+    "maxCommits": 8
+  },
   "travel.trip-form.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

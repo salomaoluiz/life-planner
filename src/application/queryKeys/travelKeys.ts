@@ -23,6 +23,8 @@ export const travelKeys = {
   allPlaces: (): Key => [ROOT, "places"],
   // Spec 148: every report and comparison, moved by any finance write.
   allReports: (): Key => [ROOT, "report"],
+  // Spec 159: the split of a trip (balances) and its items by state; every split write moves both.
+  allSplit: (): Key => [ROOT, "split"],
   // Spec 158: the weather of a trip (and of one destination), shared by the section, the day panel, the itinerary and the
   // packing hint; the city candidates of a destination.
   allWeather: (): Key => [ROOT, "weather"],
@@ -156,6 +158,14 @@ export const travelKeys = {
   places: (id: string, summary = false): Key =>
     summary ? [ROOT, "places", id, "summary"] : [ROOT, "places", id],
   report: (id: string): Key => [ROOT, "report", id],
+  split: (tripId: string): Key => [ROOT, "split", "trip", tripId],
+  splitItems: (tripId: string, state: string): Key => [
+    ROOT,
+    "split",
+    "items",
+    tripId,
+    state,
+  ],
   travelMode: (): Key => [ROOT, "travelMode"],
   trip: (id: string): Key => [ROOT, "trip", id],
   trips: (group: string, ownerId: string, cancelled: boolean): Key => [

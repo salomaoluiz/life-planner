@@ -91,6 +91,17 @@ import {
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
 import {
+  BulkSharesResult,
+  GuestExpenseResult,
+  SharePersonInput,
+  ShareResult,
+  ShareTarget,
+  SplitDefaultRule,
+  SplitItemsPage,
+  SplitItemsState,
+  TripSplit,
+} from "@domain/entities/travel/TripSplitEntities";
+import {
   CityCandidates,
   TripWeather,
   WeatherDestination,
@@ -134,6 +145,14 @@ export interface BookingBody {
   url?: null | string;
 }
 
+// Spec 159 section 7.
+export interface BulkTripSharesParams {
+  action: "EQUAL_ALL" | "OURS" | "UNDECIDED";
+  filter?: "UNDECIDED";
+  id: string;
+  targets?: ShareTarget[];
+}
+
 export interface ChecklistItemBody {
   daysBefore?: null | number;
   group?: ChecklistGroup;
@@ -159,6 +178,10 @@ export interface CreateChecklistTemplateParams {
   name: string;
   ownerId: string;
   ownerType: OwnerType;
+}
+
+export interface CreateGuestExpenseParams extends GuestExpenseFields {
+  tripId: string;
 }
 
 export interface CreateItineraryItemParams {
@@ -212,6 +235,11 @@ export interface CreateTripParams extends TripFields {
 export interface CreateTripPlaceParams extends PlaceFields {
   name: string;
   tripId: string;
+}
+
+export interface DeleteTripShareParams {
+  id: string;
+  target: ShareTarget;
 }
 
 export interface DismissTripFromHomeParams {
@@ -275,6 +303,12 @@ export interface GetItineraryParams {
 export interface GetPlaceCategoriesParams {
   ownerId: string;
   ownerType: OwnerType;
+}
+
+export interface GetSplitItemsParams {
+  cursor?: string;
+  id: string;
+  state: SplitItemsState;
 }
 
 export interface GetTripBookingsParams {
@@ -341,19 +375,16 @@ export interface GetTripParams {
   id: string;
   today: string;
 }
-
 export interface GetTripPlacesParams {
   id: string;
   // Only the first five and the counts (the trip detail).
   summary?: boolean;
   today: string;
 }
-
 export interface GetTripReportParams {
   id: string;
   today: string;
 }
-
 export interface GetTripsParams {
   cursor?: string;
   group: TripGroup;
@@ -362,12 +393,14 @@ export interface GetTripsParams {
   // The caller's local day (`YYYY-MM-DD`), for the status suggestion.
   today: string;
 }
-
+export interface GetTripSplitParams {
+  id: string;
+  summary?: boolean;
+}
 export interface GetTripWeatherParams {
   destinationId?: string;
   id: string;
 }
-
 export interface GetVisitedPlacesParams {
   categoryKey?: string;
   cursor?: string;
@@ -375,20 +408,31 @@ export interface GetVisitedPlacesParams {
   q?: string;
   recommended?: boolean;
 }
-
+export interface GuestExpenseFields {
+  amount: number;
+  categoryId?: null | string;
+  currency: string;
+  date: string;
+  description: string;
+  fxRate?: string;
+  notes?: null | string;
+  paidByTravelerId: string;
+  share: { mode: "AMOUNTS" | "EQUAL" | "WEIGHTS"; people: SharePersonInput[] };
+}
 export interface LinkBookingAttachmentParams {
   disposition?: "attachment" | "inline";
   id: string;
 }
-
 export interface LinkBookingRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
+
 export interface LinkTripRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
+
 export interface PackingItemBody {
   category?: string;
   name?: string;
@@ -399,6 +443,7 @@ export interface PackingItemBody {
   toBuy?: boolean;
   travelerId?: null | string;
 }
+
 // Spec 149: every field of a place; `null` clears an optional one on update.
 export interface PlaceFields {
   address?: null | string;
@@ -415,6 +460,7 @@ export interface PlaceFields {
   openingHours?: null | string;
   priority?: PlacePriority;
 }
+
 export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
@@ -471,9 +517,25 @@ export interface SetPlaceVisitParams {
   recommend?: boolean | null;
   visitedOn: string;
 }
+export interface SetSplitGroupsParams {
+  groups: { id?: string; name?: string; travelerIds: string[] }[];
+  id: string;
+}
+export interface SetSplitSettingsParams {
+  defaultRule: SplitDefaultRule;
+  enabled: boolean;
+  id: string;
+}
 export interface SetTravelModeParams {
   enabled: boolean;
   id: string;
+}
+export interface SetTripShareParams {
+  id: string;
+  mode?: "AMOUNTS" | "EQUAL" | "WEIGHTS";
+  people?: SharePersonInput[];
+  state: "OURS" | "SHARED";
+  target: ShareTarget;
 }
 export type TravelRepository = {
   // Spec 155: the preparation checklist of a trip and its templates.
@@ -484,6 +546,8 @@ export type TravelRepository = {
   applyPackingTemplates(
     params: ApplyPackingTemplatesParams,
   ): Promise<PackingApplyResult>;
+  // Spec 159: the split of a trip's expenses, its items, its writes and the expenses paid by guests.
+  bulkTripShares(params: BulkTripSharesParams): Promise<BulkSharesResult>;
   clearChecklistItemDone(id: string): Promise<ChecklistItem>;
   clearPackingItemPacked(id: string): Promise<PackingItem>;
   // Spec 149: places, visits and place categories.
@@ -498,6 +562,9 @@ export type TravelRepository = {
   createChecklistTemplate(
     params: CreateChecklistTemplateParams,
   ): Promise<ChecklistTemplate>;
+  createGuestExpense(
+    params: CreateGuestExpenseParams,
+  ): Promise<GuestExpenseResult>;
   // Spec 150: the itinerary of a trip.
   createItineraryItem(
     params: CreateItineraryItemParams,
@@ -522,6 +589,7 @@ export type TravelRepository = {
   deleteBookingAttachment(id: string): Promise<void>;
   deleteChecklistItem(id: string): Promise<void>;
   deleteChecklistTemplate(id: string): Promise<void>;
+  deleteGuestExpense(id: string): Promise<void>;
   deleteItineraryItem(id: string): Promise<void>;
   deletePackingItem(id: string): Promise<void>;
   deletePackingTemplate(id: string): Promise<void>;
@@ -532,6 +600,7 @@ export type TravelRepository = {
   deleteTripBudget(id: string): Promise<void>;
   deleteTripCalendarFeed(tripId: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  deleteTripShare(params: DeleteTripShareParams): Promise<void>;
   // Spec 154 FR 16: hides the AFTER card of a trip from the Home of the caller.
   dismissTripFromHome(params: DismissTripFromHomeParams): Promise<void>;
   downloadBookingCalendar(
@@ -566,6 +635,7 @@ export type TravelRepository = {
   getPlaceCategories(
     params: GetPlaceCategoriesParams,
   ): Promise<PlaceCategoriesResult>;
+  getSplitItems(params: GetSplitItemsParams): Promise<SplitItemsPage>;
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
   getTravelMode(): Promise<TravelMode>;
   getTrip(params: GetTripParams): Promise<Trip>;
@@ -588,6 +658,7 @@ export type TravelRepository = {
   getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
+  getTripSplit(params: GetTripSplitParams): Promise<TripSplit>;
   // Spec 158: the weather of a trip (optionally forced to one destination) and the candidate cities of a destination.
   getTripWeather(params: GetTripWeatherParams): Promise<TripWeather>;
   getVisitedPlaces(params: GetVisitedPlacesParams): Promise<VisitedPlacesPage>;
@@ -628,11 +699,14 @@ export type TravelRepository = {
   ): Promise<null | SavedItineraryDay>;
   setPackingItemPacked(id: string): Promise<PackingItem>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
+  setSplitGroups(params: SetSplitGroupsParams): Promise<TripSplit>;
+  setSplitSettings(params: SetSplitSettingsParams): Promise<TripSplit>;
   setTravelMode(params: SetTravelModeParams): Promise<void>;
   setTripNoticesMuted(params: {
     id: string;
     muted: boolean;
   }): Promise<TripNotices>;
+  setTripShare(params: SetTripShareParams): Promise<ShareResult>;
   unlinkBookingRow(params: UnlinkBookingRowParams): Promise<void>;
   unlinkTripRow(params: UnlinkTripRowParams): Promise<void>;
   unpackTripItems(params: UnpackTripItemsParams): Promise<{ unpacked: number }>;
@@ -642,6 +716,9 @@ export type TravelRepository = {
   updateChecklistTemplate(
     params: UpdateChecklistTemplateParams,
   ): Promise<ChecklistTemplate>;
+  updateGuestExpense(
+    params: UpdateGuestExpenseParams,
+  ): Promise<GuestExpenseResult>;
   updateItineraryItem(
     params: UpdateItineraryItemParams,
   ): Promise<ItineraryWriteResult>;
@@ -668,7 +745,6 @@ export interface TripCalendarFeedParams {
   locale?: CalendarLocale;
   tripId: string;
 }
-
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -711,6 +787,10 @@ export interface UpdateChecklistTemplateParams {
   name?: string;
 }
 
+export interface UpdateGuestExpenseParams extends Partial<GuestExpenseFields> {
+  id: string;
+}
+
 export interface UpdateItineraryItemParams {
   day?: string;
   endTime?: null | string;
@@ -750,6 +830,8 @@ export interface UpdateTripParams extends Partial<TripFields> {
   ownerId?: string;
   ownerType?: OwnerType;
   // Spec 150 FR 22: move the itinerary together with the dates (same length only).
+  // Spec 159 FR 27: the user confirmed removing travelers who are in the split.
+  redistributeShares?: boolean;
   shiftItinerary?: boolean;
   today: string;
 }
