@@ -48,6 +48,8 @@ async function invalidateAfterWrite(
     travelKeys.allReports(),
     // Spec 154: the trip cards of the Home.
     travelKeys.allHome(),
+    // Spec 159: the split of a trip reads the same rows (amounts, shares, balances).
+    travelKeys.allSplit(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

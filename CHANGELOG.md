@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.25.0] - 2026-12-15
+
+### Added
+
+- "Split" section on the trip detail and a split screen: balances per group ("to receive" / "owes", in R$), the expenses with their state and bulk actions, for trips with people outside the household (spec 159).
+- Share an expense equally, by weights or by amounts (or mark it as ours), group guests, and record expenses paid by someone else with the rate of the day (spec 159).
+- Removing a traveler who is in the split asks to redistribute their parts first (spec 159).
+
 ## [5.24.0] - 2026-12-14
 
 ### Added

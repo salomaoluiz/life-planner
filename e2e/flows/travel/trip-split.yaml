@@ -1,0 +1,112 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-split
+tags:
+  - travel
+  - spec-159
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 159: a trip with a guest offers the split; turning it on shows the balances; an expense paid by the guest
+# (no finance row) makes the household owe its half. A guest expense with nothing typed keeps Save from closing the modal.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Split Trip
+      WITH_GUEST: "true"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The split is off: the section offers it; the setup modal turns it on with the default rule.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.enable"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.enable"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.setup.save"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.setup.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.section"
+    timeout: 20000
+- assertVisible: "No one owes anyone"
+# An expense paid by the guest: saving it empty keeps the modal open (the error state), then typed it closes.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.guestExpense.add"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.guestExpense.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.guest.save"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.guest.save"
+- assertVisible:
+    id: "travel.split.guest.save"
+- tapOn:
+    id: "travel.split.guest.description"
+- inputText: Winery tour
+- tapOn:
+    id: "travel.split.guest.amount"
+- inputText: "12000"
+- tapOn:
+    id: "travel.split.guest.save"
+- assertNotVisible:
+    id: "travel.split.guest.save"
+# The guest paid R$ 120.00 and the cost is shared by two: the household owes its half.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.section"
+    timeout: 20000
+- assertVisible: "owes"

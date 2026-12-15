@@ -5,7 +5,7 @@ import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
 import { useCases } from "@application/useCases";
-import { TripRefused } from "@domain/entities/errors";
+import { TravelerHasShares, TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
@@ -394,6 +394,28 @@ describe("creating a trip", () => {
 
     create.reset().withError();
     expect(setup().result.current.failureKey).toBe("travel.errors.generic");
+  });
+
+  it("SHOULD ask to redistribute WHEN the removed travelers are in the split (spec 159 FR 27)", () => {
+    const usage = [{ id: "tr-2", name: "João", paidCount: 1, shareCount: 3 }];
+
+    create.withError(new TravelerHasShares(usage) as never);
+
+    const { result } = setup();
+
+    expect(result.current.sharesConflict).toEqual(usage);
+    expect(result.current.failureKey).toBeUndefined();
+
+    fill(result);
+    act(() => result.current.onSharesConfirm());
+
+    expect(create.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ redistributeShares: true }),
+    );
+
+    act(() => result.current.onSharesCancel());
+
+    expect(create.value.reset).toHaveBeenCalledTimes(1);
   });
 
   it("SHOULD open, select in AND close the icon picker AND the destination form", () => {

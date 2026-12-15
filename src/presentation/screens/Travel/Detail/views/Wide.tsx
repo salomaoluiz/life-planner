@@ -36,6 +36,7 @@ import ItinerarySection from "../components/ItinerarySection";
 import PackingSection from "../components/PackingSection";
 import PlacesSection from "../components/PlacesSection";
 import SuggestionBanner from "../components/SuggestionBanner";
+import TripSplitSection from "../components/TripSplitSection";
 import WeatherSection from "../components/WeatherSection";
 import { TripDetailVM } from "../hooks";
 import useStyles from "../styles";
@@ -415,6 +416,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               phaseFilter={vm.phaseFilter}
               trip={model.trip}
             />
+            <TripSplitSection canWrite={vm.canWrite} trip={model.trip} />
           </>
         )}
         {renderCards()}

@@ -39,6 +39,10 @@ jest.mock("./components/PackingSection", () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock("./components/TripSplitSection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock("./components/WeatherSection", () => ({
   __esModule: true,
   default: () => null,

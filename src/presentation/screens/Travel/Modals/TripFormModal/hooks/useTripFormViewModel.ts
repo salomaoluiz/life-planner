@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useUser } from "@application/providers/user";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
-import { TripRefused } from "@domain/entities/errors";
+import { TravelerHasShares, TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
 import { Trip, TripTravelerKind } from "@domain/entities/travel/TripEntities";
 import { GeoStatus } from "@domain/entities/travel/TripWeatherEntities";
@@ -148,7 +148,9 @@ function useTripFormViewModel() {
         : useCases.createTripUseCase.uniqueName,
     ],
     fetch: async (
-      payload: Parameters<typeof useCases.createTripUseCase.execute>[0],
+      payload: Parameters<typeof useCases.createTripUseCase.execute>[0] & {
+        redistributeShares?: boolean;
+      },
     ) =>
       isEditing
         ? useCases.updateTripUseCase.execute({
@@ -362,9 +364,12 @@ function useTripFormViewModel() {
   }
 
   const failure = save.error;
+  // Spec 159 FR 27: the travelers being removed are in the split; the dialog asks to redistribute and resends.
+  const sharesConflict =
+    failure instanceof TravelerHasShares ? failure.travelers : undefined;
   let failureKey: TranslationKeys | undefined;
 
-  if (failure) {
+  if (failure && !sharesConflict) {
     failureKey =
       failure instanceof TripRefused
         ? (`travel.errors.${failure.tripCode}` as TranslationKeys)
@@ -442,6 +447,9 @@ function useTripFormViewModel() {
     onPlanCancel: () => setPlan({ kind: "none" }),
     onPlanConfirm,
     onSave,
+    onSharesCancel: () => save.reset(),
+    onSharesConfirm: () =>
+      save.mutate({ ...payload(), redistributeShares: true }),
     onShiftChoice: (value: string) => setShiftTogether(value === "together"),
     onStartChange,
     onToggleAdding: () => setAdding((current) => !current),
@@ -453,6 +461,7 @@ function useTripFormViewModel() {
     })),
     plan,
     selfId,
+    sharesConflict,
     shiftTogether,
     showOwner,
     startDate,

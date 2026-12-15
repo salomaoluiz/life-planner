@@ -96,10 +96,26 @@ onFlowComplete:
     id: "travel.list.trip-${output.BARE_TRIP}"
 - extendedWaitUntil:
     visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# Spec 148: the Report button and the weather lines make the header taller, so the panel may start below the fold of a short
+# window: scroll only while the fallback and its Create budget action are out of view.
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.day.fallback"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
       id: "travel.day.fallback"
     timeout: 20000
-# Spec 148: the Report button makes the header taller, so the panel is scrolled into view.
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.day.editBudget"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "travel.day.editBudget"
 - openLink: ${E2E_WEB_URL}/travel
@@ -109,7 +125,18 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
-# The allowance and what is left today are shown; today's expense is listed.
+# The allowance and what is left today are shown; today's expense is listed. The weather lines above the panel can push it
+# below the fold of a short window: scroll only while the allowance is out of view.
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.day.allowance"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.day.allowance"
@@ -125,8 +152,19 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+# The page height depends on the window and on the weather card: scroll on only while the budget edit is out of view.
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.budget.edit"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.budget.edit"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
