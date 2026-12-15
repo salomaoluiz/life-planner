@@ -125,8 +125,19 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+# The page height depends on the window and on the weather card: scroll on only while the budget edit is out of view.
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.budget.edit"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.budget.edit"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
