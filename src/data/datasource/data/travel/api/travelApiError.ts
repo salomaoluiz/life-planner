@@ -87,6 +87,10 @@ const CODES = new Set([
   "TRIP_STATUS_NOT_ALLOWED",
   "TRIP_TOO_LONG",
   "USE_CONFIRM_AMOUNT",
+  // Spec 158: the weather refusals (422): the provider cannot answer, the city is not a candidate, the destination has no city.
+  "WEATHER_CITY_INVALID",
+  "WEATHER_DESTINATION_INVALID",
+  "WEATHER_UNAVAILABLE",
 ]);
 
 // Spec 143 section 7: the trip rules answer 422 with a code; everything else is the common handling.
