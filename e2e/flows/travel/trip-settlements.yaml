@@ -50,6 +50,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.split.enable"
@@ -90,6 +94,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.split.guestExpense.add"
@@ -117,6 +125,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.settle.suggestion.0.record"
@@ -133,16 +145,11 @@ onFlowComplete:
     id: "travel.settle.modal.save"
 - assertNotVisible:
     id: "travel.settle.modal.save"
-# Everything is settled: the badge shows and the suggestion is gone.
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+# Everything is settled: the payment is counted, the last settlement shows and the suggestion is gone.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
-    visible:
-      id: "travel.settle.allSettled"
+    visible: "See settlements (1)"
     timeout: 20000
+- assertVisible: "Settled ✓"
 - assertNotVisible:
     id: "travel.settle.suggestion"
