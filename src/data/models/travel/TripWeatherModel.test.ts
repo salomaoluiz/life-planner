@@ -93,11 +93,21 @@ describe("TripWeatherModel.toWeather", () => {
     expect(weather.summaries[0]).toMatchObject({ rainDays: 2 });
   });
 
+  it("SHOULD read the error reason AND ignore an unknown one", () => {
+    expect(TripWeatherModel.toWeather({ error: "CIRCUIT_OPEN" }).error).toBe(
+      "CIRCUIT_OPEN",
+    );
+    expect(
+      TripWeatherModel.toWeather({ error: "weird" }).error,
+    ).toBeUndefined();
+  });
+
   it("SHOULD be tolerant WITH an empty body", () => {
     expect(TripWeatherModel.toWeather({})).toEqual({
       cityMode: "DESTINATION",
       days: [],
       destinations: [],
+      error: undefined,
       fetchedAt: undefined,
       stale: false,
       summaries: [],

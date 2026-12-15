@@ -212,6 +212,13 @@ function WeatherSection({ trip }: Props) {
             tone="secondary"
             value={t("travel.weather.unavailableBody")}
           />
+          {vm.error ? (
+            <Text.Caption
+              testID={ids.error}
+              tone="expense"
+              value={t(`travel.weather.error.${vm.error}`)}
+            />
+          ) : null}
           <Button.Ghost
             inline
             label={t("travel.weather.retry")}

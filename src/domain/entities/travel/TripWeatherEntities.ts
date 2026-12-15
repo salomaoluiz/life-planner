@@ -45,6 +45,8 @@ export interface TripWeather {
   cityMode: WeatherCityMode;
   days: WeatherDay[];
   destinations: WeatherDestination[];
+  // Why the weather service could not answer in this read.
+  error?: WeatherError;
   // ISO instant of the oldest forecast used.
   fetchedAt?: string;
   stale: boolean;
@@ -97,6 +99,12 @@ export interface WeatherDestination {
   id: string;
   name: string;
 }
+
+export type WeatherError =
+  | "CIRCUIT_OPEN"
+  | "DAILY_LIMIT"
+  | "DISABLED"
+  | "FAILED";
 
 export interface WeatherPeriod {
   key: WeatherPeriodKey;

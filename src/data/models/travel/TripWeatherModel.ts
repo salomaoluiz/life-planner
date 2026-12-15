@@ -10,6 +10,7 @@ import {
   WeatherCondition,
   WeatherDay,
   WeatherDestination,
+  WeatherError,
   WeatherPeriod,
   WeatherPeriodKey,
   WeatherSummary,
@@ -35,6 +36,12 @@ const CONDITIONS: WeatherCondition[] = [
   "RAIN",
   "SNOW",
   "THUNDERSTORM",
+];
+const ERRORS: WeatherError[] = [
+  "CIRCUIT_OPEN",
+  "DAILY_LIMIT",
+  "DISABLED",
+  "FAILED",
 ];
 const PERIODS: WeatherPeriodKey[] = ["MORNING", "AFTERNOON", "NIGHT"];
 
@@ -94,6 +101,9 @@ class TripWeatherModel {
       destinations: list(data.destinations).map((item) =>
         TripWeatherModel.toDestination(item),
       ),
+      error: ERRORS.includes(data.error as WeatherError)
+        ? (data.error as WeatherError)
+        : undefined,
       fetchedAt: text(data.fetchedAt),
       stale: data.stale === true,
       summaries: list(data.summaries).map(

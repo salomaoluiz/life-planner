@@ -26,6 +26,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     chooseCity: jest.fn(),
     current: weather.days[0],
     currentCity: "Lisbon",
+    error: undefined,
     hidden: false,
     hours: 1,
     isLoading: false,
@@ -117,6 +118,14 @@ describe("WeatherSection (spec 158 FR 21)", () => {
     fireEvent.press(screen.getByText(/travel\.weather\.retry/));
 
     expect(vm.onRetry).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the reason WHEN the weather failed, instead of asking for a city", () => {
+    setup({ error: "FAILED", unavailable: true });
+
+    expect(screen.getByTestId(ids.error)).toBeTruthy();
+    expect(screen.getByText(/travel\.weather\.error\.FAILED/)).toBeTruthy();
+    expect(screen.queryByTestId(ids.noCity)).toBeNull();
   });
 
   it("SHOULD ask to choose the city WHEN no day has one", () => {

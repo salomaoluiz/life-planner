@@ -665,6 +665,7 @@ const travelTestIds = {
     dayModalClose: "travel.weather.dayModal.close",
     dayModalNext: "travel.weather.dayModal.next",
     dayModalPrev: "travel.weather.dayModal.prev",
+    error: "travel.weather.error",
     noCity: "travel.weather.noCity",
     packingHint: "travel.packing.weatherHint",
     panelLines: "travel.weather.panelLines",

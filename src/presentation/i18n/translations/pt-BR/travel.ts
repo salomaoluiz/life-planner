@@ -1523,6 +1523,15 @@ const travel = {
       windAverage: "Vento médio máx.",
       windValue: "{{kmh}} km/h",
     },
+    error: {
+      CIRCUIT_OPEN:
+        "O serviço de clima pausou após falhas seguidas. Ele tenta de novo em alguns minutos.",
+      DAILY_LIMIT:
+        "O limite diário de consultas de clima foi atingido. Volta amanhã.",
+      DISABLED: "O clima está desligado no servidor.",
+      FAILED:
+        "O serviço de clima não respondeu (tempo esgotado ou erro). Tente de novo.",
+    },
     form: {
       ambiguous: "Cidade do clima: {{label}} (outras cidades têm esse nome)",
       change: "Trocar",

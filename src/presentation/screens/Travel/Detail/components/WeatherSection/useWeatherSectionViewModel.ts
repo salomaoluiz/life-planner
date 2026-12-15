@@ -96,6 +96,10 @@ function useWeatherSectionViewModel(trip: Trip) {
       openModal("travel_trip_form", { focus: "destinations", id: trip.id }),
     current,
     currentCity: cityName(current?.destinationId, weather?.destinations ?? []),
+    // A request that failed before any answer reads as FAILED (the API reason is in `weather.error`).
+    error:
+      weather?.error ??
+      (query.error && !weather ? ("FAILED" as const) : undefined),
     hidden: over || (!!weather && days.length === 0 && !unavailable),
     hours: hoursSince(weather?.fetchedAt, new Date()),
     isLoading: query.isFetching && !weather,

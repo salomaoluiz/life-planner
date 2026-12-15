@@ -1517,6 +1517,15 @@ const travel = {
       windAverage: "Average max wind",
       windValue: "{{kmh}} km/h",
     },
+    error: {
+      CIRCUIT_OPEN:
+        "The weather service paused after repeated failures. It tries again in a few minutes.",
+      DAILY_LIMIT:
+        "The daily limit of weather lookups was reached. It resets tomorrow.",
+      DISABLED: "Weather is turned off on the server.",
+      FAILED:
+        "The weather service did not answer (timeout or error). Try again.",
+    },
     form: {
       ambiguous: "Weather city: {{label}} (other cities share this name)",
       change: "Change",

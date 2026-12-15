@@ -151,6 +151,18 @@ describe("useWeatherSectionViewModel (spec 158 FR 21)", () => {
     expect(setup(weatherFixture()).result.current.unavailable).toBe(false);
   });
 
+  it("SHOULD give the reason of the failure: the one of the API OR FAILED WHEN the request itself failed", () => {
+    expect(
+      setup({ ...weatherFixture(), error: "CIRCUIT_OPEN", unavailable: true })
+        .result.current.error,
+    ).toBe("CIRCUIT_OPEN");
+    expect(
+      setup(undefined, tripFixture(), { error: new Error("x") }).result.current
+        .error,
+    ).toBe("FAILED");
+    expect(setup(weatherFixture()).result.current.error).toBeUndefined();
+  });
+
   it("SHOULD hide the section for a finished, cancelled or ended trip AND for an answer without days", () => {
     expect(
       setup(weatherFixture(), tripFixture({ status: TripStatus.DONE })).result
