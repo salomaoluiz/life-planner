@@ -168,7 +168,7 @@ describe("TripHomeModel", () => {
         moment: "AFTER",
         trip,
       }).after,
-    ).toEqual({ ...after, budget: { total: 700000, usedBp: 9171 } });
+    ).toEqual({ ...after, budget: { total: 700000, usedBp: 9171 }, lines: [] });
     expect(
       TripHomeModel.toCard({
         after: { ...after, budget: null },
@@ -176,6 +176,38 @@ describe("TripHomeModel", () => {
         trip,
       }).after?.budget,
     ).toBeNull();
+  });
+
+  it("SHOULD map the settlement line of an AFTER card AND ignore unknown kinds (spec 160 FR 24)", () => {
+    const after = TripHomeModel.toAfter({
+      lines: [
+        {
+          amount: 89000,
+          debtor: "TRAVELER:t5",
+          debtorName: "Bia",
+          householdOwes: false,
+          kind: "SETTLEMENT",
+          moreCount: 1,
+        },
+        { kind: "SOMETHING_NEW" },
+      ],
+    });
+
+    expect(after.lines).toEqual([
+      {
+        amount: 89000,
+        debtor: "TRAVELER:t5",
+        debtorName: "Bia",
+        householdOwes: false,
+        kind: "SETTLEMENT",
+        moreCount: 1,
+      },
+    ]);
+    expect(
+      TripHomeModel.toAfter({
+        lines: [{ amount: 1, debtor: "g", kind: "SETTLEMENT" }],
+      }).lines[0],
+    ).toMatchObject({ debtorName: "", householdOwes: false, moreCount: 0 });
   });
 
   it("SHOULD default missing numbers to zero", () => {

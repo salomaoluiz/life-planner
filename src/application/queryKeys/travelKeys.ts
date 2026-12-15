@@ -158,6 +158,21 @@ export const travelKeys = {
   places: (id: string, summary = false): Key =>
     summary ? [ROOT, "places", id, "summary"] : [ROOT, "places", id],
   report: (id: string): Key => [ROOT, "report", id],
+  settlementCandidates: (
+    tripId: string,
+    direction: string,
+    currency: string,
+    date: string,
+  ): Key => [
+    ROOT,
+    "settlements",
+    "candidates",
+    tripId,
+    direction,
+    currency,
+    date,
+  ],
+  settlements: (tripId: string): Key => [ROOT, "settlements", tripId],
   split: (tripId: string): Key => [ROOT, "split", "trip", tripId],
   splitItems: (tripId: string, state: string): Key => [
     ROOT,

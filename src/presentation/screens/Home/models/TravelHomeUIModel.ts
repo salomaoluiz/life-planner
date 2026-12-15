@@ -65,6 +65,8 @@ export class TravelAfterCardUIModel {
   readonly head: TravelCardHead;
   readonly leftToPayText?: string;
   readonly reportIsPrimary: boolean;
+  // Spec 160 FR 24: "Left to settle: Bia owes R$ 890 and 1 more", only while something is open.
+  readonly settlement?: { more?: TravelText; text: TravelText };
   readonly totalText: string;
 
   // The line under the title of the collapsed row.
@@ -94,6 +96,29 @@ export class TravelAfterCardUIModel {
       after.bookingsLeftToPay > 0
         ? money(context, after.bookingsLeftToPay)
         : undefined;
+
+    const line = after.lines[0];
+
+    if (line) {
+      this.settlement = {
+        more:
+          line.moreCount > 0
+            ? {
+                key: "home.travel.settlementMore",
+                params: { count: line.moreCount },
+              }
+            : undefined,
+        text: {
+          key: line.householdOwes
+            ? "home.travel.settlementOwe"
+            : "home.travel.settlement",
+          params: {
+            amount: money(context, line.amount),
+            name: line.debtorName,
+          },
+        },
+      };
+    }
 
     if (after.budget) {
       this.budget = {

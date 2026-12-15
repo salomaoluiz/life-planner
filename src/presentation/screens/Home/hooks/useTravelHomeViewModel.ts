@@ -136,6 +136,9 @@ function useTravelHomeViewModel(params: Params) {
         pathname: "/travel/trip/[id]/report",
       } as never),
     onSeeAll: () => router.push("/travel" as never),
+    // Spec 160 FR 24: the line opens the Settlements tab of the split.
+    onSettlement: (id: string) =>
+      router.push(`/travel/trip/${id}/split?tab=settlements` as never),
     onStart: (id: string) =>
       update.mutate({ id, status: TripStatus.IN_PROGRESS, today }),
     placement: (model?.placement ?? null) as HomePlacement | null,

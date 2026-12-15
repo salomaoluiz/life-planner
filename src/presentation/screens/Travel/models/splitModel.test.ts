@@ -23,7 +23,11 @@ const solo = {
   name: null,
   net: -890,
   paid: 120,
+  paidOut: 0,
+  received: 0,
+  settled: false,
   share: 1010,
+  splitNet: -890,
   travelerIds: ["b"],
 };
 

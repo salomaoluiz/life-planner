@@ -28,6 +28,8 @@ export interface TripHomeAfter {
   budget: null | { total: number; usedBp: number };
   daysSinceEnd: number;
   estimatedCount: number;
+  // Spec 160 FR 24: "Left to settle", first, only while something is open.
+  lines: TripHomeSettlementLine[];
   totalApproxBrl: number;
 }
 
@@ -86,6 +88,15 @@ export type TripHomeLine =
   | { kind: "ITINERARY"; plannedDays: number; totalDays: number };
 
 export type TripHomeLineKind = TripHomeLine["kind"];
+
+export interface TripHomeSettlementLine {
+  amount: number;
+  debtor: string;
+  debtorName: string;
+  householdOwes: boolean;
+  kind: "SETTLEMENT";
+  moreCount: number;
+}
 
 export interface TripHomeTrip {
   canWrite: boolean;

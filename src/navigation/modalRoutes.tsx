@@ -252,6 +252,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   travel_place_visit: lazyModal(
     async () => import("@screens/Travel/Modals/PlaceVisitModal"),
   ),
+  travel_settlement: lazyModal(
+    async () => import("@screens/Travel/Modals/SettlementModal"),
+  ),
   travel_split_guest: lazyModal(
     async () => import("@screens/Travel/Modals/GuestExpenseModal"),
   ),

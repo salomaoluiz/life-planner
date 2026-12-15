@@ -35,6 +35,7 @@ class TransactionUIModel {
     return (
       !this.dto.paid &&
       !this.isInvestmentIncome &&
+      !this.isTripSettlement &&
       !this.dto.creditCardId &&
       (!this.dto.systemKey ||
         this.transferSide === "IN" ||
@@ -190,6 +191,11 @@ class TransactionUIModel {
   // The caller reads only one side of the transfer: the row is read-only ("Conta de outro dono").
   get isTransferReadOnly() {
     return this.dto.transfer?.counterpartHidden === true;
+  }
+
+  // Spec 160: the row a trip settlement manages; it changes only through the trip ("Edit in the trip").
+  get isTripSettlement() {
+    return this.dto.externalLock === "TRIP_SETTLEMENT";
   }
 
   // `YYYY-MM` of the day the row is shown on.

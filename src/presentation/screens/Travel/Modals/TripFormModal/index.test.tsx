@@ -67,6 +67,9 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     onPlanCancel: jest.fn(),
     onPlanConfirm: jest.fn(),
     onSave: jest.fn(),
+    onSettlementsOpen: jest.fn(),
+    onSharesCancel: jest.fn(),
+    onSharesConfirm: jest.fn(),
     onShiftChoice: jest.fn(),
     onStartChange: jest.fn(),
     onToggleAdding: jest.fn(),
@@ -77,6 +80,7 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     ],
     plan: { kind: "none" },
     selfId: "u-1",
+    settlementBlocked: false,
     shiftTogether: true,
     showOwner: true,
     startDate: "2027-04-12",
@@ -312,5 +316,47 @@ describe("TripFormModal", () => {
     const vm = setup({ isEditing: true, isNotFound: true });
     fireEvent.press(screen.getByText("common.actions.close", { exact: true }));
     expect(vm.onClose).toHaveBeenCalled();
+  });
+
+  it("SHOULD ask to redistribute the shares of the removed travelers (spec 159 FR 27)", () => {
+    const vm = setup({
+      sharesConflict: [
+        {
+          id: "t",
+          name: "Ana",
+          paidCount: 1,
+          settlementCount: 0,
+          shareCount: 3,
+        },
+      ],
+    } as never);
+
+    fireEvent.press(screen.getByText("travel.split.removeTraveler.action"));
+
+    expect(vm.onSharesConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD send the user to the settlements WHEN a removed traveler is on one (spec 160 FR 28)", () => {
+    const vm = setup({
+      settlementBlocked: true,
+      sharesConflict: [
+        {
+          id: "t",
+          name: "Bia",
+          paidCount: 0,
+          settlementCount: 2,
+          shareCount: 0,
+        },
+      ],
+    } as never);
+
+    expect(
+      screen.getByText(/travel\.settle\.removeTraveler\.body/),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByText("travel.settle.removeTraveler.action"));
+
+    expect(vm.onSettlementsOpen).toHaveBeenCalledTimes(1);
+    expect(vm.onSharesConfirm).not.toHaveBeenCalled();
   });
 });

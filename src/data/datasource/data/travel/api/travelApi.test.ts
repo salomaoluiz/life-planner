@@ -2005,3 +2005,121 @@ describe("spec 159 split routes", () => {
     });
   });
 });
+
+describe("spec 160 settlement routes", () => {
+  const item = {
+    amount: 50000,
+    amountBrl: 50000,
+    currency: "BRL",
+    date: "2027-03-22",
+    financeMode: "NONE",
+    id: "s1",
+    kind: "PAYMENT",
+  };
+  const split = { available: true, enabled: true };
+
+  it("SHOULD read the settlements AND the link candidates with their query", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [item], nextCursor: null });
+
+    const page = await travelApi.getTripSettlements({
+      cursor: "c",
+      id: "t1",
+      travelerId: "tr-2",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/settlements?cursor=c&travelerId=tr-2",
+    );
+    expect(page.items[0].id).toBe("s1");
+
+    jest.mocked(api.get).mockResolvedValue({ items: [], lookups: {} });
+    await travelApi.getSettlementCandidates({
+      currency: "BRL",
+      date: "2027-03-24",
+      direction: "IN",
+      id: "t1",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/settlements/link-candidates?currency=BRL&date=2027-03-24&direction=IN",
+    );
+  });
+
+  it("SHOULD create, edit, waive AND delete a settlement", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item, split });
+    jest.mocked(api.patch).mockResolvedValue({ item, split });
+
+    const created = await travelApi.createTripSettlement({
+      amount: 50000,
+      date: "2027-03-22",
+      financeMode: "NONE",
+      from: "GROUP:g",
+      to: "HOUSEHOLD",
+      tripId: "t1",
+    });
+
+    expect(created.item.id).toBe("s1");
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/settlements",
+      expect.objectContaining({ from: "GROUP:g", to: "HOUSEHOLD" }),
+    );
+
+    await travelApi.updateTripSettlement({ amount: 1, id: "s1" });
+    expect(api.patch).toHaveBeenLastCalledWith("/v1/travel/settlements/s1", {
+      amount: 1,
+    });
+
+    jest.mocked(api.post).mockResolvedValue({ items: [item], split });
+    await travelApi.waiveTripDebt({ group: "TRAVELER:t5", id: "t1" });
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/travel/trips/t1/settlements/waive",
+      { group: "TRAVELER:t5" },
+    );
+
+    await travelApi.deleteTripSettlement("s1");
+    expect(api.delete).toHaveBeenLastCalledWith("/v1/travel/settlements/s1");
+  });
+
+  it("SHOULD turn a settlement business error into the trip refusal", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "SETTLEMENT_SAME_GROUP" }),
+      );
+
+    await expect(
+      travelApi.createTripSettlement({
+        financeMode: "NONE",
+        from: "a",
+        to: "a",
+        tripId: "t1",
+      }),
+    ).rejects.toMatchObject({ tripCode: "SETTLEMENT_SAME_GROUP" });
+  });
+
+  it("SHOULD wrap the other settlement failures with their datasource", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("down"));
+    jest.mocked(api.patch).mockRejectedValue(new Error("down"));
+    jest.mocked(api.post).mockRejectedValue(new Error("down"));
+    jest.mocked(api.delete).mockRejectedValue(new Error("down"));
+
+    await expect(
+      travelApi.getTripSettlements({ id: "t1" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.getSettlementCandidates({
+        currency: "BRL",
+        date: "d",
+        direction: "IN",
+        id: "t1",
+      }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.updateTripSettlement({ id: "s1" }),
+    ).rejects.toBeDefined();
+    await expect(
+      travelApi.waiveTripDebt({ group: "g", id: "t1" }),
+    ).rejects.toBeDefined();
+    await expect(travelApi.deleteTripSettlement("s1")).rejects.toBeDefined();
+  });
+});

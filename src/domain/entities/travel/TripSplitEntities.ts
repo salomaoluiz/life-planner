@@ -1,3 +1,5 @@
+import { SettlementSummary } from "@domain/entities/travel/TripSettlementEntities";
+
 export interface BulkSharesResult {
   changed: number;
 }
@@ -38,9 +40,14 @@ export type SplitDefaultRule = "EQUAL_ALL" | "NONE";
 export interface SplitGroup {
   key: string;
   name: null | string;
+  // Spec 160: `net` is the balance after settlements, `splitNet` the one of the split alone.
   net: number;
   paid: number;
+  paidOut: number;
+  received: number;
+  settled: boolean;
   share: number;
+  splitNet: number;
   travelerIds: string[];
 }
 export interface SplitItem {
@@ -84,6 +91,8 @@ export interface TravelerSharesUsage {
   id: string;
   name: string;
   paidCount: number;
+  // Spec 160 FR 28: settlements the traveler is on; any blocks the removal.
+  settlementCount: number;
   shareCount: number;
 }
 export interface TripSplit {
@@ -99,5 +108,6 @@ export interface TripSplit {
   groups: SplitGroup[];
   missingRate: string[];
   people: SplitPerson[];
+  settlement?: SettlementSummary;
   totals?: SplitTotals;
 }

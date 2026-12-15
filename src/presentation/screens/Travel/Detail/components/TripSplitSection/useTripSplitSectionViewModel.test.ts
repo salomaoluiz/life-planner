@@ -92,3 +92,58 @@ describe("useTripSplitSectionViewModel (spec 159 FR 22)", () => {
     expect(setup().result.current.ruleKey).toBe("none");
   });
 });
+
+describe("useTripSplitSectionViewModel settlements (spec 160)", () => {
+  it("SHOULD expose the settlement summary AND the groups", () => {
+    split.withData(
+      splitFixture({
+        settlement: {
+          allSettled: false,
+          count: 1,
+          last: null,
+          leftToSettle: 5,
+          paid: 0,
+          received: 5,
+          suggestion: [],
+        },
+      }),
+    );
+
+    const { result } = setup();
+
+    expect(result.current.settlement?.count).toBe(1);
+    expect(result.current.groups).toHaveLength(2);
+  });
+
+  it("SHOULD open the payment modal, with or without a suggestion, AND the settlements tab", () => {
+    const { result } = setup();
+
+    result.current.onRecord();
+    result.current.onRecord({
+      amount: 44000,
+      from: "TRAVELER:tr-2",
+      to: "HOUSEHOLD",
+    });
+    result.current.onOpenSettlements();
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "travel_settlement",
+      {
+        tripId: "trip-1",
+      },
+    );
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "travel_settlement",
+      {
+        amount: "44000",
+        from: "TRAVELER:tr-2",
+        to: "HOUSEHOLD",
+        tripId: "trip-1",
+      },
+    );
+    expect(router.push).toHaveBeenCalledWith({
+      params: { id: "trip-1", tab: "settlements" },
+      pathname: "/travel/trip/[id]/split",
+    });
+  });
+});

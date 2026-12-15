@@ -433,3 +433,60 @@ describe("TravelAfterCardUIModel", () => {
     expect(model.budget?.tone).toBe("accent");
   });
 });
+
+describe("TravelAfterCardUIModel settlement line (spec 160 FR 24)", () => {
+  it('SHOULD build "left to settle" with the name, the amount AND how many more', () => {
+    const card = afterCard();
+    const model = new TravelAfterCardUIModel(
+      card,
+      {
+        ...card.after!,
+        lines: [
+          {
+            amount: 89000,
+            debtor: "TRAVELER:t5",
+            debtorName: "Bia",
+            householdOwes: false,
+            kind: "SETTLEMENT",
+            moreCount: 1,
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(model.settlement?.text.key).toBe("home.travel.settlement");
+    expect(model.settlement?.text.params).toMatchObject({ name: "Bia" });
+    expect(model.settlement?.more).toEqual({
+      key: "home.travel.settlementMore",
+      params: { count: 1 },
+    });
+  });
+
+  it("SHOULD say we owe WHEN the household is the only debtor AND show nothing without the line", () => {
+    const card = afterCard();
+    const owing = new TravelAfterCardUIModel(
+      card,
+      {
+        ...card.after!,
+        lines: [
+          {
+            amount: 7000,
+            debtor: "GROUP:g",
+            debtorName: "Ana e Pedro",
+            householdOwes: true,
+            kind: "SETTLEMENT",
+            moreCount: 0,
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(owing.settlement?.text.key).toBe("home.travel.settlementOwe");
+    expect(owing.settlement?.more).toBeUndefined();
+    expect(
+      new TravelAfterCardUIModel(card, card.after!, context).settlement,
+    ).toBeUndefined();
+  });
+});

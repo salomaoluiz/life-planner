@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
@@ -21,7 +21,10 @@ import {
 } from "../../../mocks/fixtures";
 import useTripFormViewModel from "./useTripFormViewModel";
 
-jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn() },
+  useLocalSearchParams: jest.fn(),
+}));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
@@ -397,7 +400,15 @@ describe("creating a trip", () => {
   });
 
   it("SHOULD ask to redistribute WHEN the removed travelers are in the split (spec 159 FR 27)", () => {
-    const usage = [{ id: "tr-2", name: "João", paidCount: 1, shareCount: 3 }];
+    const usage = [
+      {
+        id: "tr-2",
+        name: "João",
+        paidCount: 1,
+        settlementCount: 0,
+        shareCount: 3,
+      },
+    ];
 
     create.withError(new TravelerHasShares(usage) as never);
 
@@ -416,6 +427,37 @@ describe("creating a trip", () => {
     act(() => result.current.onSharesCancel());
 
     expect(create.value.reset).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD block the removal of a traveler on a settlement AND open the settlements (spec 160 FR 28)", () => {
+    const usage = [
+      {
+        id: "tr-2",
+        name: "Bia",
+        paidCount: 0,
+        settlementCount: 2,
+        shareCount: 0,
+      },
+    ];
+
+    update.withError(new TravelerHasShares(usage) as never);
+
+    const { result } = setup({ id: "trip-1" });
+
+    expect(result.current.settlementBlocked).toBe(true);
+
+    act(() => result.current.onSettlementsOpen());
+
+    expect(update.value.reset).toHaveBeenCalledTimes(1);
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith({
+      params: { id: "trip-1", tab: "settlements" },
+      pathname: "/travel/trip/[id]/split",
+    });
+  });
+
+  it("SHOULD not block WHEN no removed traveler is on a settlement", () => {
+    expect(setup().result.current.settlementBlocked).toBe(false);
   });
 
   it("SHOULD open, select in AND close the icon picker AND the destination form", () => {

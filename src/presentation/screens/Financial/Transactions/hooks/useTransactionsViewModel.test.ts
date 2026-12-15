@@ -1338,3 +1338,19 @@ describe("month-scoped list (spec 075)", () => {
     expect(result.current.errorMessage).toBeDefined();
   });
 });
+
+it("SHOULD open the settlements of the trip from a settlement row (spec 160 FR 23)", () => {
+  givenData([]);
+
+  const { result } = setup();
+
+  act(() => {
+    result.current.onSettlementPress({ dto: { tripId: "trip-9" } } as never);
+    result.current.onSettlementPress({ dto: {} } as never);
+  });
+
+  expect(spies.push).toHaveBeenCalledTimes(1);
+  expect(spies.push).toHaveBeenCalledWith(
+    "/travel/trip/trip-9/split?tab=settlements",
+  );
+});

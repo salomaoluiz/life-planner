@@ -623,6 +623,32 @@ const travelTestIds = {
     },
   },
   // Spec 158 section 8: the weather section, its day modal and the hint of the packing list.
+  settle: {
+    allSettled: "travel.settle.allSettled",
+    deleteConfirm: "travel.settle.delete.confirm",
+    groupSettled: (key: string) => `travel.settle.group.${key}.settled`,
+    groupWaive: (key: string) => `travel.settle.group.${key}.waive`,
+    item: (index: number) => `travel.settle.item.${index}`,
+    itemMenu: (index: number) => `travel.settle.item.${index}.menu`,
+    modalAccount: "travel.settle.modal.account",
+    modalAmount: "travel.settle.modal.amount",
+    // The kit radio and segmented controls add `-<value>` to their test id.
+    modalCandidate: "travel.settle.modal.candidate",
+    modalCurrency: "travel.settle.modal.currency",
+    modalDate: "travel.settle.modal.date",
+    modalEffect: "travel.settle.modal.effect",
+    modalFinance: "travel.settle.modal.finance",
+    modalFrom: "travel.settle.modal.from",
+    modalKindWaived: "travel.settle.modal.kind.waived",
+    modalNote: "travel.settle.modal.note",
+    modalRateEdit: "travel.settle.modal.rate.edit",
+    modalSave: "travel.settle.modal.save",
+    modalTo: "travel.settle.modal.to",
+    record: "travel.settle.record",
+    suggestion: "travel.settle.suggestion",
+    suggestionRecord: (index: number) =>
+      `travel.settle.suggestion.${index}.record`,
+  },
   split: {
     back: "travel.split.back",
     bulk: (action: string) => `travel.split.bulk.${action}`,

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { useUser } from "@application/providers/user";
@@ -447,6 +447,14 @@ function useTripFormViewModel() {
     onPlanCancel: () => setPlan({ kind: "none" }),
     onPlanConfirm,
     onSave,
+    onSettlementsOpen: () => {
+      save.reset();
+      closeModal();
+      router.push({
+        params: { id: editingId, tab: "settlements" },
+        pathname: "/travel/trip/[id]/split",
+      } as never);
+    },
     onSharesCancel: () => save.reset(),
     onSharesConfirm: () =>
       save.mutate({ ...payload(), redistributeShares: true }),
@@ -461,6 +469,10 @@ function useTripFormViewModel() {
     })),
     plan,
     selfId,
+    // Spec 160 FR 28: a traveler on a settlement can only be removed after those are deleted.
+    settlementBlocked: !!sharesConflict?.some(
+      (item) => item.settlementCount > 0,
+    ),
     sharesConflict,
     shiftTogether,
     showOwner,

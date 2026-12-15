@@ -14,6 +14,7 @@ export function afterCard(over: Partial<TripHomeCard> = {}): TripHomeCard {
       budget: { total: 700000, usedBp: 9171 },
       daysSinceEnd: 2,
       estimatedCount: 3,
+      lines: [],
       totalApproxBrl: 642000,
     },
     moment: "AFTER",

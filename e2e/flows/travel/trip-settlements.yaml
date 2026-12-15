@@ -1,0 +1,148 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-settlements
+tags:
+  - travel
+  - spec-160
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 160: with the split on and nothing recorded the Settlements tab is empty; a guest expense makes the household owe
+# its half, the suggestion fills the payment, recording it (trip only) settles the group and the whole trip.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Split Trip
+      WITH_GUEST: "true"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The split is off: the section offers it; the setup modal turns it on with the default rule.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.enable"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.enable"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.setup.save"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.setup.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.section"
+    timeout: 20000
+- assertVisible: "No one owes anyone"
+# Empty state: nothing recorded yet.
+- tapOn:
+    id: "travel.split.open"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.tab.balances-settlements"
+- assertVisible: "No payments recorded yet."
+- tapOn:
+    id: "travel.split.back"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+# The guest paid R$ 120.00 shared by two: the household owes its half.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.guestExpense.add"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.guestExpense.add"
+- extendedWaitUntil:
+    visible:
+      id: "travel.split.guest.save"
+    timeout: 20000
+- tapOn:
+    id: "travel.split.guest.description"
+- inputText: Winery tour
+- tapOn:
+    id: "travel.split.guest.amount"
+- inputText: "12000"
+- tapOn:
+    id: "travel.split.guest.save"
+- assertNotVisible:
+    id: "travel.split.guest.save"
+# The suggestion "Us -> guest" opens the payment filled in; "Trip only" keeps Finances out of it.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.settle.suggestion.0.record"
+    timeout: 20000
+- tapOn:
+    id: "travel.settle.suggestion.0.record"
+- extendedWaitUntil:
+    visible:
+      id: "travel.settle.modal.save"
+    timeout: 20000
+- tapOn:
+    id: "travel.settle.modal.finance-NONE"
+- tapOn:
+    id: "travel.settle.modal.save"
+- assertNotVisible:
+    id: "travel.settle.modal.save"
+# Everything is settled: the badge shows and the suggestion is gone.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.settle.allSettled"
+    timeout: 20000
+- assertNotVisible:
+    id: "travel.settle.suggestion"

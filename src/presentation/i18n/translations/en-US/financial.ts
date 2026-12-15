@@ -1309,6 +1309,7 @@ const financial = {
     },
     delete: "Delete transaction",
     deleteTitle: "Delete this transaction?",
+    editInTrip: "Edit in the trip",
     emptyMessage: "Add an income or expense for this month.",
     emptyTitle: "No transactions in {{month}}",
     error: {
@@ -1526,6 +1527,7 @@ const financial = {
       updating: "Updating",
     },
     tripChip: "Open trip {{name}}",
+    tripSettlement: "Trip settlement",
     typeFilter: {
       label: "Transaction type",
     },

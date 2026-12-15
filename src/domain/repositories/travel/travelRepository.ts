@@ -91,6 +91,16 @@ import {
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
 import {
+  SettlementCandidates,
+  SettlementFinanceMode,
+  SettlementKind,
+  SettlementsPage,
+} from "@domain/entities/travel/TripSettlementEntities";
+import {
+  SettlementWaiveResult,
+  SettlementWriteResult,
+} from "@domain/entities/travel/TripSettlementResults";
+import {
   BulkSharesResult,
   GuestExpenseResult,
   SharePersonInput,
@@ -183,7 +193,6 @@ export interface CreateChecklistTemplateParams {
 export interface CreateGuestExpenseParams extends GuestExpenseFields {
   tripId: string;
 }
-
 export interface CreateItineraryItemParams {
   day: string;
   endTime?: null | string;
@@ -217,6 +226,21 @@ export interface CreatePlaceCategoryParams {
   ownerType: OwnerType;
   // The color the category stores (a swatch of the editor).
   swatch: string;
+}
+
+export interface CreateSettlementParams {
+  accountId?: string;
+  amount?: number;
+  currency?: string;
+  date?: string;
+  financeMode: SettlementFinanceMode;
+  from: string;
+  fxRate?: string;
+  kind?: SettlementKind;
+  note?: null | string;
+  to: string;
+  transactionId?: string;
+  tripId: string;
 }
 
 export interface CreateTripBookingParams extends BookingBody {
@@ -305,6 +329,17 @@ export interface GetPlaceCategoriesParams {
   ownerType: OwnerType;
 }
 
+export interface GetSettlementCandidatesParams {
+  currency: string;
+  date: string;
+  direction: "IN" | "OUT";
+  id: string;
+}
+export interface GetSettlementsParams {
+  cursor?: string;
+  id: string;
+  travelerId?: string;
+}
 export interface GetSplitItemsParams {
   cursor?: string;
   id: string;
@@ -586,6 +621,10 @@ export type TravelRepository = {
     params: TripCalendarFeedParams,
   ): Promise<TripCalendarFeed>;
   createTripPlace(params: CreateTripPlaceParams): Promise<PlaceWriteResult>;
+  // Spec 160: payments between the split groups of a trip.
+  createTripSettlement(
+    params: CreateSettlementParams,
+  ): Promise<SettlementWriteResult>;
   deleteBookingAttachment(id: string): Promise<void>;
   deleteChecklistItem(id: string): Promise<void>;
   deleteChecklistTemplate(id: string): Promise<void>;
@@ -600,6 +639,7 @@ export type TravelRepository = {
   deleteTripBudget(id: string): Promise<void>;
   deleteTripCalendarFeed(tripId: string): Promise<void>;
   deleteTripPlace(id: string): Promise<void>;
+  deleteTripSettlement(id: string): Promise<void>;
   deleteTripShare(params: DeleteTripShareParams): Promise<void>;
   // Spec 154 FR 16: hides the AFTER card of a trip from the Home of the caller.
   dismissTripFromHome(params: DismissTripFromHomeParams): Promise<void>;
@@ -635,6 +675,9 @@ export type TravelRepository = {
   getPlaceCategories(
     params: GetPlaceCategoriesParams,
   ): Promise<PlaceCategoriesResult>;
+  getSettlementCandidates(
+    params: GetSettlementCandidatesParams,
+  ): Promise<SettlementCandidates>;
   getSplitItems(params: GetSplitItemsParams): Promise<SplitItemsPage>;
   // Spec 145 FR 4: the trips whose travel mode is on for the caller.
   getTravelMode(): Promise<TravelMode>;
@@ -658,6 +701,7 @@ export type TravelRepository = {
   getTripPlaces(params: GetTripPlacesParams): Promise<TripPlacesPage>;
   getTripReport(params: GetTripReportParams): Promise<TripReport>;
   getTrips(params: GetTripsParams): Promise<TripPage>;
+  getTripSettlements(params: GetSettlementsParams): Promise<SettlementsPage>;
   getTripSplit(params: GetTripSplitParams): Promise<TripSplit>;
   // Spec 158: the weather of a trip (optionally forced to one destination) and the candidate cities of a destination.
   getTripWeather(params: GetTripWeatherParams): Promise<TripWeather>;
@@ -735,9 +779,13 @@ export type TravelRepository = {
     params: TripCalendarFeedParams,
   ): Promise<TripCalendarFeed>;
   updateTripPlace(params: UpdateTripPlaceParams): Promise<PlaceWriteResult>;
+  updateTripSettlement(
+    params: UpdateSettlementParams,
+  ): Promise<SettlementWriteResult>;
   uploadBookingAttachment(
     params: UploadBookingAttachmentParams,
   ): Promise<AttachmentWrite>;
+  waiveTripDebt(params: WaiveDebtParams): Promise<SettlementWaiveResult>;
 };
 export interface TripCalendarFeedParams {
   includeItinerary?: boolean;
@@ -790,7 +838,6 @@ export interface UpdateChecklistTemplateParams {
 export interface UpdateGuestExpenseParams extends Partial<GuestExpenseFields> {
   id: string;
 }
-
 export interface UpdateItineraryItemParams {
   day?: string;
   endTime?: null | string;
@@ -801,7 +848,6 @@ export interface UpdateItineraryItemParams {
   startTime?: null | string;
   title?: string;
 }
-
 export interface UpdatePackingItemParams extends PackingItemBody {
   id: string;
 }
@@ -820,6 +866,20 @@ export interface UpdatePlaceCategoryParams {
   swatch?: string;
 }
 
+export interface UpdateSettlementParams {
+  accountId?: string;
+  amount?: number;
+  currency?: string;
+  date?: string;
+  financeMode?: SettlementFinanceMode;
+  from?: string;
+  fxRate?: string;
+  id: string;
+  note?: null | string;
+  to?: string;
+  transactionId?: string;
+}
+
 export interface UpdateTripBookingParams extends BookingBody {
   id: string;
 }
@@ -835,6 +895,7 @@ export interface UpdateTripParams extends Partial<TripFields> {
   shiftItinerary?: boolean;
   today: string;
 }
+
 export interface UpdateTripPlaceParams extends PlaceFields {
   id: string;
 }
@@ -845,4 +906,8 @@ export interface UploadBookingAttachmentParams {
   name?: string;
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
+}
+export interface WaiveDebtParams {
+  group: string;
+  id: string;
 }

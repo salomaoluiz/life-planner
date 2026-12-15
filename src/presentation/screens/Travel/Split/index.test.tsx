@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from "@tests";
 
-import { splitFixture, splitItemFixture, tripFixture } from "../mocks/fixtures";
+import {
+  settlementFixture,
+  splitFixture,
+  splitItemFixture,
+  tripFixture,
+} from "../mocks/fixtures";
 import travelTestIds from "../testIds";
 import TravelSplit from "./";
 import { useSplitViewModel } from "./hooks";
@@ -26,6 +31,7 @@ function setup(overrides: Record<string, unknown> = {}) {
     errorKey: undefined,
     filter: "all",
     hasMore: true,
+    hasMoreSettlements: false,
     isLoading: false,
     items: [
       splitItemFixture(),
@@ -48,12 +54,23 @@ function setup(overrides: Record<string, unknown> = {}) {
     onAddGuestExpense: jest.fn(),
     onBack: jest.fn(),
     onBulk: jest.fn(),
+    onDeleteCancel: jest.fn(),
+    onDeleteConfirm: jest.fn(),
+    onDeleteRequest: jest.fn(),
+    onEditSettlement: jest.fn(),
     onFilter: jest.fn(),
     onItem: jest.fn(),
     onLoadMore: jest.fn(),
+    onLoadMoreSettlements: jest.fn(),
+    onRecord: jest.fn(),
     onRetry: jest.fn(),
+    onRowMenu: jest.fn(),
     onSetup: jest.fn(),
     onTab: jest.fn(),
+    onWaive: jest.fn(),
+    pendingDelete: undefined,
+    rowMenu: undefined,
+    settlements: [],
     split: splitFixture(),
     tab: "balances",
     trip: tripFixture(),
@@ -125,5 +142,156 @@ describe("TravelSplit (spec 159 FR 23)", () => {
     fireEvent.press(screen.getAllByText("travel.split.back")[1]);
 
     expect(vm.onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+const settleIds = travelTestIds.settle;
+function settledSplit(overrides: Record<string, unknown> = {}) {
+  const base = splitFixture();
+
+  return {
+    ...base,
+    groups: [
+      { ...base.groups[0], net: 133000, received: 50000, splitNet: 183000 },
+      { ...base.groups[1], net: -40 },
+    ],
+    settlement: {
+      allSettled: false,
+      count: 1,
+      last: null,
+      leftToSettle: 133000,
+      paid: 0,
+      received: 50000,
+      suggestion: [{ amount: 40, from: "TRAVELER:tr-2", to: "HOUSEHOLD" }],
+    },
+    ...overrides,
+  };
+}
+
+describe("TravelSplit settlements (spec 160 FR 20, 21)", () => {
+  it("SHOULD show the suggestion, the recorded payments AND the balances now", () => {
+    const vm = setup({
+      settlements: [
+        settlementFixture({
+          financeMode: "CREATE",
+          transaction: {
+            accountId: "a",
+            accountName: "Checking",
+            id: "row-1",
+            redacted: false,
+          },
+        }),
+        settlementFixture({ id: "s-2", internal: true, kind: "WAIVED" }),
+        settlementFixture({
+          amount: 2000,
+          amountBrl: 11200,
+          currency: "USD",
+          financeMode: "LINK",
+          id: "s-3",
+        }),
+        settlementFixture({ canEdit: false, id: "s-4" }),
+      ],
+      split: settledSplit(),
+      tab: "settlements",
+    });
+
+    expect(screen.getByTestId(settleIds.suggestion)).toBeTruthy();
+    expect(screen.getByTestId(settleIds.item(0))).toBeTruthy();
+    expect(screen.getByText(/travel\.settle\.chip\.finance/)).toBeTruthy();
+    expect(screen.getByText("travel.settle.internal")).toBeTruthy();
+    expect(screen.getByText("travel.settle.chip.linked")).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(settleIds.suggestionRecord(0)));
+
+    expect(vm.onRecord).toHaveBeenCalledWith({
+      amount: 40,
+      from: "TRAVELER:tr-2",
+      to: "HOUSEHOLD",
+    });
+
+    fireEvent.press(screen.getByTestId(settleIds.itemMenu(0)));
+
+    expect(vm.onRowMenu).toHaveBeenCalledWith("s-1");
+  });
+
+  it("SHOULD say there is nothing recorded AND show the all settled badge", () => {
+    setup({
+      settlements: [],
+      split: settledSplit({
+        settlement: {
+          allSettled: true,
+          count: 0,
+          last: null,
+          leftToSettle: 0,
+          paid: 0,
+          received: 0,
+          suggestion: [],
+        },
+      }),
+      tab: "settlements",
+    });
+
+    expect(screen.getByText("travel.settle.noSettlements")).toBeTruthy();
+    expect(screen.getByTestId(settleIds.allSettled)).toBeTruthy();
+    expect(screen.queryByTestId(settleIds.suggestion)).toBeNull();
+  });
+
+  it("SHOULD page the settlements AND record from the header", () => {
+    const vm = setup({
+      hasMoreSettlements: true,
+      split: settledSplit(),
+      tab: "settlements",
+    });
+
+    fireEvent.press(screen.getByText("travel.settle.loadMore"));
+    fireEvent.press(screen.getByTestId(settleIds.record));
+
+    expect(vm.onLoadMoreSettlements).toHaveBeenCalledTimes(1);
+    expect(vm.onRecord).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD offer to waive a small debt AND show a settled group on the balances", () => {
+    const base = splitFixture();
+    const vm = setup({
+      split: {
+        ...base,
+        groups: [
+          { ...base.groups[0], net: 0, settled: true },
+          { ...base.groups[1], net: -40, paidOut: 10, received: 0 },
+        ],
+      },
+    });
+
+    expect(
+      screen.getByTestId(settleIds.groupSettled("HOUSEHOLD")),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(settleIds.groupWaive("TRAVELER:tr-2")));
+
+    expect(vm.onWaive).toHaveBeenCalledWith("TRAVELER:tr-2");
+  });
+
+  it.each([
+    ["CREATE" as const, "travel.settle.delete.create"],
+    ["LINK" as const, "travel.settle.delete.link"],
+    ["NONE" as const, "travel.settle.delete.none"],
+  ])("SHOULD explain what deleting a %s payment does", (financeMode, text) => {
+    setup({
+      pendingDelete: settlementFixture({
+        financeMode,
+        transaction: {
+          accountId: "a",
+          accountName: "Checking",
+          id: "row-1",
+          redacted: false,
+        },
+      }),
+      split: settledSplit(),
+      tab: "settlements",
+    });
+
+    expect(
+      screen.getByText(new RegExp(text.replace(/\./g, "\\."))),
+    ).toBeTruthy();
   });
 });

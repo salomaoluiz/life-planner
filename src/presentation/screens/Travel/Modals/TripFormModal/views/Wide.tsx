@@ -556,26 +556,37 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         <ConfirmDialog
           cancelLabel={t("travel.form.shift.back")}
           closeLabel={t("travel.form.shift.back")}
-          confirmLabel={t("travel.split.removeTraveler.action")}
+          confirmLabel={
+            vm.settlementBlocked
+              ? t("travel.settle.removeTraveler.action")
+              : t("travel.split.removeTraveler.action")
+          }
           message={vm.sharesConflict
             .map((item) =>
-              [
-                t("travel.split.removeTraveler.body", {
-                  count: item.shareCount,
-                  name: item.name,
-                }),
-                item.paidCount > 0
-                  ? t("travel.split.removeTraveler.guestExpenses", {
-                      count: item.paidCount,
-                    })
-                  : undefined,
-              ]
-                .filter(Boolean)
-                .join(" · "),
+              item.settlementCount > 0
+                ? t("travel.settle.removeTraveler.body", {
+                    count: item.settlementCount,
+                    name: item.name,
+                  })
+                : [
+                    t("travel.split.removeTraveler.body", {
+                      count: item.shareCount,
+                      name: item.name,
+                    }),
+                    item.paidCount > 0
+                      ? t("travel.split.removeTraveler.guestExpenses", {
+                          count: item.paidCount,
+                        })
+                      : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
             )
             .join("\n")}
           onCancel={vm.onSharesCancel}
-          onConfirm={vm.onSharesConfirm}
+          onConfirm={
+            vm.settlementBlocked ? vm.onSettlementsOpen : vm.onSharesConfirm
+          }
           testID={ids.sharesConfirm}
           title={t("travel.split.removeTraveler.title")}
           visible

@@ -757,6 +757,14 @@ function useTransactionsViewModel() {
       }
     }),
   );
+  // Spec 160 FR 23: a settlement row is read only in Finances; "Edit in the trip" opens the settlements of its trip.
+  const onSettlementPress = useStableCallback((item: TransactionUIModel) => {
+    if (item.dto.tripId) {
+      router.push(
+        `/travel/trip/${item.dto.tripId}/split?tab=settlements` as never,
+      );
+    }
+  });
   // Spec 107 FR 16: a locked income row opens the income modal (or, from its check, the receive modal).
   const onIncomePress = useStableCallback(
     scope.guard(async (item: TransactionUIModel) => {
@@ -925,6 +933,7 @@ function useTransactionsViewModel() {
     onRetry: async () => monthQuery.refetch(),
     onRowPress,
     onSearchChange: filterStore.setSearch,
+    onSettlementPress,
     onStoredProjectedConfirm,
     onSummaryRetry: async () => monthQuery.refetch(),
     onToastHide: scope.onToastHide,

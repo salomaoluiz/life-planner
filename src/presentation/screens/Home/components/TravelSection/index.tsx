@@ -81,6 +81,7 @@ function TravelSectionBody({ isSplitLayout, travel }: Props) {
         onDismiss={travel.onDismiss}
         onEstimated={travel.onEstimated}
         onReport={travel.onReport}
+        onSettlement={travel.onSettlement}
       />
     );
   }

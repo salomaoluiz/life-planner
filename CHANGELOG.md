@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.26.0] - 2026-12-15
+
+### Added
+
+- Settle up a trip: a "Settlements" tab in the split with the shortest list of payments, recording a payment between two groups (in or out of Finances) and the balance after each one (spec 160).
+- "Settled ✓" per group, "All settled" for the whole trip and "Waive" for small leftovers (spec 160).
+- Settlement entries in Finances are read only ("Edit in the trip") and the Home card of a finished trip shows what is left to settle (spec 160).
+
 ## [5.25.0] - 2026-12-15
 
 ### Added
