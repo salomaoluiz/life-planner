@@ -41,6 +41,7 @@ function useTripSplitSectionViewModel(trip: Trip, canWrite: boolean) {
       }),
     ),
     counts: split?.counts,
+    groups: split?.groups ?? [],
     guestNames: guests.map((traveler) => traveler.name),
     isLoading: query.isFetching && !split,
     mode: splitMode(split),
@@ -51,8 +52,26 @@ function useTripSplitSectionViewModel(trip: Trip, canWrite: boolean) {
         params: { id: trip.id },
         pathname: "/travel/trip/[id]/split",
       } as never),
+    onOpenSettlements: () =>
+      router.push({
+        params: { id: trip.id, tab: "settlements" },
+        pathname: "/travel/trip/[id]/split",
+      } as never),
+    onRecord: (payment?: { amount: number; from: string; to: string }) =>
+      openModal(
+        "travel_settlement",
+        payment
+          ? {
+              amount: String(payment.amount),
+              from: payment.from,
+              to: payment.to,
+              tripId: trip.id,
+            }
+          : { tripId: trip.id },
+      ),
     onSetup: () => openModal("travel_split_setup", { tripId: trip.id }),
     ruleKey: split?.defaultRule === "NONE" ? "none" : "equalAll",
+    settlement: split?.settlement,
     totals: split?.totals,
   };
 }

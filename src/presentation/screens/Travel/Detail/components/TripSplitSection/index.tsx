@@ -1,10 +1,11 @@
 import { View } from "react-native";
 
-import { Avatar, Button, Callout, Card, Text } from "@components";
+import { Avatar, Badge, Button, Callout, Card, Text } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import { labelOfKey } from "@screens/Travel/models/settlementModel";
 import {
   groupName,
   netTone,
@@ -29,6 +30,11 @@ function TripSplitSection({ canWrite, trip }: Props) {
   const localeTag = useLocaleTag();
   const { styles } = useStyles();
   const vm = useTripSplitSectionViewModel(trip, canWrite);
+  function nameOf(travelerId: string): string {
+    return (
+      trip.travelers.find((traveler) => traveler.id === travelerId)?.name ?? ""
+    );
+  }
   function money(cents: number): string {
     return formatAmount(cents, localeTag, "BRL");
   }
@@ -70,7 +76,17 @@ function TripSplitSection({ canWrite, trip }: Props) {
         <View style={styles.header}>
           <View style={styles.body}>
             <Text.Heading value={t("travel.split.title")} />
-            {vm.totals ? (
+            {vm.totals && vm.settlement && vm.settlement.count > 0 ? (
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.settle.summary", {
+                  divided: money(vm.totals.divided),
+                  left: money(vm.settlement.leftToSettle),
+                  paid: money(vm.settlement.received + vm.settlement.paid),
+                })}
+              />
+            ) : null}
+            {vm.totals && !(vm.settlement && vm.settlement.count > 0) ? (
               <Text.Caption
                 tone="secondary"
                 value={t("travel.split.summary", {
@@ -91,7 +107,14 @@ function TripSplitSection({ canWrite, trip }: Props) {
             testID={ids.open}
           />
         </View>
-        {vm.allZero ? (
+        {vm.settlement?.allSettled ? (
+          <Badge
+            label={t("travel.settle.allSettled")}
+            testID={travelTestIds.settle.allSettled}
+            tone="income"
+          />
+        ) : null}
+        {vm.allZero && !vm.settlement?.allSettled ? (
           <Text.BodyStrong value={t("travel.split.allZero")} />
         ) : null}
         <View style={styles.cards}>
@@ -117,15 +140,30 @@ function TripSplitSection({ canWrite, trip }: Props) {
                     <Text.BodyStrong value={name} />
                     <Text.Caption
                       tone="secondary"
-                      value={`${people.join(", ")} · ${t("travel.split.paid")} ${money(group.paid)} · ${money(group.share)}`}
+                      value={
+                        group.received > 0 || group.paidOut > 0
+                          ? t("travel.settle.groupLine", {
+                              received: money(group.received),
+                              split: `${group.splitNet > 0 ? "+ " : ""}${money(group.splitNet)}`,
+                            })
+                          : `${people.join(", ")} · ${t("travel.split.paid")} ${money(group.paid)} · ${money(group.share)}`
+                      }
                     />
                   </View>
                   <View style={styles.net}>
-                    <Text.Heading
-                      testID={ids.groupNet(group.key)}
-                      tone={tone === "receive" ? "income" : "warning"}
-                      value={`${group.net > 0 ? "+" : ""}${money(group.net)}`}
-                    />
+                    {group.settled ? (
+                      <Text.Heading
+                        testID={travelTestIds.settle.groupSettled(group.key)}
+                        tone="income"
+                        value={t("travel.settle.settled")}
+                      />
+                    ) : (
+                      <Text.Heading
+                        testID={ids.groupNet(group.key)}
+                        tone={tone === "receive" ? "income" : "warning"}
+                        value={`${group.net > 0 ? "+" : ""}${money(group.net)}`}
+                      />
+                    )}
                     {tone === "zero" ? null : (
                       <Text.Caption tone="secondary" value={word} />
                     )}
@@ -135,6 +173,40 @@ function TripSplitSection({ canWrite, trip }: Props) {
             );
           })}
         </View>
+        {vm.settlement && vm.settlement.suggestion.length > 0 ? (
+          <Card testID={travelTestIds.settle.suggestion}>
+            <View style={styles.section}>
+              <Text.Heading value={t("travel.settle.suggestion")} />
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.settle.suggestionHelp")}
+              />
+              {vm.settlement.suggestion.map((item, index) => (
+                <View key={`${item.from}:${item.to}`} style={styles.card}>
+                  <View style={styles.body}>
+                    <Text.BodyStrong
+                      value={`${labelOfKey(item.from, vm.groups, nameOf, t("travel.split.household"))} → ${labelOfKey(item.to, vm.groups, nameOf, t("travel.split.household"))}`}
+                    />
+                  </View>
+                  <Text.BodyStrong value={money(item.amount)} />
+                  {vm.canWrite ? (
+                    <Button.Secondary
+                      label={t("travel.settle.record")}
+                      onPress={() => vm.onRecord(item)}
+                      testID={travelTestIds.settle.suggestionRecord(index)}
+                    />
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          </Card>
+        ) : null}
+        {vm.settlement?.last ? (
+          <Text.Caption
+            tone="secondary"
+            value={`${t("travel.settle.last")}: ${labelOfKey(vm.settlement.last.from, vm.groups, nameOf, t("travel.split.household"))} → ${labelOfKey(vm.settlement.last.to, vm.groups, nameOf, t("travel.split.household"))} · ${vm.settlement.last.date} · ${money(vm.settlement.last.amountBrl)}`}
+          />
+        ) : null}
         {(vm.counts?.undecided ?? 0) > 0 ? (
           <Callout testID={ids.review} tone="warning">
             <Text.BodyStrong
@@ -147,6 +219,21 @@ function TripSplitSection({ canWrite, trip }: Props) {
             />
           </Callout>
         ) : null}
+        <View style={styles.actions}>
+          {vm.canWrite ? (
+            <Button.Primary
+              label={`+ ${t("travel.settle.record")}`}
+              onPress={() => vm.onRecord()}
+              testID={travelTestIds.settle.record}
+            />
+          ) : null}
+          <Button.Secondary
+            label={t("travel.settle.open", {
+              count: vm.settlement?.count ?? 0,
+            })}
+            onPress={vm.onOpenSettlements}
+          />
+        </View>
         {vm.canWrite ? (
           <View style={styles.actions}>
             <Button.Secondary
@@ -160,7 +247,6 @@ function TripSplitSection({ canWrite, trip }: Props) {
             />
           </View>
         ) : null}
-        <Text.Caption tone="secondary" value={t("travel.split.readOnlyNote")} />
       </View>
     </Card>
   );

@@ -69,6 +69,7 @@ export const MODAL_NAMES = [
   "travel_place_category",
   "travel_place_form",
   "travel_place_visit",
+  "travel_settlement",
   "travel_split_guest",
   "travel_split_setup",
   "travel_split_share",

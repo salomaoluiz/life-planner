@@ -14,6 +14,7 @@ interface Props {
   onDismiss: (id: string) => void;
   onEstimated: (id: string) => void;
   onReport: (id: string) => void;
+  onSettlement: (id: string) => void;
 }
 
 const BAR_TONES = {
@@ -30,6 +31,7 @@ function TripAfterCard({
   onDismiss,
   onEstimated,
   onReport,
+  onSettlement,
 }: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
@@ -52,6 +54,27 @@ function TripAfterCard({
           testIDs={{ dismiss: homeTestIds.travelDismiss }}
         />
         <View style={styles.lines}>
+          {model.settlement ? (
+            <Touchable
+              accessibilityRole="button"
+              onPress={() => onSettlement(head.id)}
+              testID={homeTestIds.travelSettlement}
+            >
+              <View style={styles.line}>
+                <Text.BodyStrong
+                  tone="warning"
+                  value={`${t(model.settlement.text.key, model.settlement.text.params)}${
+                    model.settlement.more
+                      ? t(
+                          model.settlement.more.key,
+                          model.settlement.more.params,
+                        )
+                      : ""
+                  }`}
+                />
+              </View>
+            </Touchable>
+          ) : null}
           <View testID={homeTestIds.travelTotal}>
             <Text.Heading
               value={t("home.travel.totalSpent", { amount: model.totalText })}

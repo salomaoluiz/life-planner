@@ -1312,6 +1312,7 @@ const financial = {
     },
     delete: "Excluir transação",
     deleteTitle: "Excluir esta transação?",
+    editInTrip: "Editar na viagem",
     emptyMessage: "Adicione uma receita ou despesa para este mês.",
     emptyTitle: "Nenhuma transação em {{month}}",
     error: {
@@ -1530,6 +1531,7 @@ const financial = {
       updating: "Atualizando",
     },
     tripChip: "Abrir a viagem {{name}}",
+    tripSettlement: "Acerto de viagem",
     typeFilter: {
       label: "Tipo de transação",
     },

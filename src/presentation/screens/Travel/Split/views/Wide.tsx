@@ -6,7 +6,9 @@ import {
   Button,
   Card,
   Chip,
+  ConfirmDialog,
   ErrorState,
+  IconButton,
   Screen,
   SegmentedControl,
   Text,
@@ -14,12 +16,19 @@ import {
 } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
+import { TripSettlement } from "@domain/entities/travel/TripSettlementEntities";
 import {
   SplitGroup,
   SplitItem,
 } from "@domain/entities/travel/TripSplitEntities";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import ActionMenu from "@screens/Travel/Detail/components/ActionMenu";
 import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
+import {
+  chipsOf,
+  isSmallDebt,
+  labelOfKey,
+} from "@screens/Travel/models/settlementModel";
 import {
   actionOf,
   chipKind,
@@ -29,7 +38,7 @@ import {
 } from "@screens/Travel/models/splitModel";
 import travelTestIds from "@screens/Travel/testIds";
 
-import { SplitFilter, SplitVM } from "../hooks";
+import { SplitFilter, SplitTab, SplitVM } from "../hooks";
 import useStyles from "../styles";
 
 const ids = travelTestIds.split;
@@ -119,11 +128,38 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
                         />
                       )}
                     </View>
-                    <Text.Title
-                      testID={ids.groupNet(group.key)}
-                      tone={tone === "receive" ? "income" : "warning"}
-                      value={`${group.net > 0 ? "+ " : ""}${money(group.net)}`}
-                    />
+                    {group.settled ? (
+                      <Text.BodyStrong
+                        testID={travelTestIds.settle.groupSettled(group.key)}
+                        tone="income"
+                        value={t("travel.settle.settled")}
+                      />
+                    ) : (
+                      <Text.Title
+                        testID={ids.groupNet(group.key)}
+                        tone={tone === "receive" ? "income" : "warning"}
+                        value={`${group.net > 0 ? "+ " : ""}${money(group.net)}`}
+                      />
+                    )}
+                    {group.received > 0 || group.paidOut > 0 ? (
+                      <Text.Caption
+                        tone="secondary"
+                        value={t("travel.settle.groupLine", {
+                          received: money(group.received),
+                          split: `${group.splitNet > 0 ? "+ " : ""}${money(group.splitNet)}`,
+                        })}
+                      />
+                    ) : null}
+                    {vm.canWrite && tone === "owe" && isSmallDebt(group) ? (
+                      <Button.Ghost
+                        inline
+                        label={t("travel.settle.waive", {
+                          amount: money(-group.net),
+                        })}
+                        onPress={async () => vm.onWaive(group.key)}
+                        testID={travelTestIds.settle.groupWaive(group.key)}
+                      />
+                    ) : null}
                     <View style={styles.line}>
                       <Text.Caption
                         tone="secondary"
@@ -180,6 +216,207 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
             </View>
           </Card>
         ) : null}
+      </>
+    );
+  }
+
+  function chipText(settlement: TripSettlement, chip: string): string {
+    switch (chip) {
+      case "finance":
+        return t("travel.settle.chip.finance", {
+          account: settlement.transaction?.accountName ?? "",
+        });
+      case "internal":
+        return t("travel.settle.internal");
+      case "linked":
+        return t("travel.settle.chip.linked");
+      case "waived":
+        return t("travel.settle.waived");
+      default:
+        return t("travel.settle.chip.tripOnly");
+    }
+  }
+  function settlementTitle(settlement: TripSettlement): string {
+    const groups = vm.split?.groups ?? [];
+    const household = t("travel.split.household");
+
+    return `${labelOfKey(settlement.from, groups, nameOf, household)} → ${labelOfKey(settlement.to, groups, nameOf, household)}`;
+  }
+
+  function renderSettlements() {
+    const split = vm.split;
+    const summary = split?.settlement;
+    const suggestion = summary?.suggestion ?? [];
+    const groups = split?.groups ?? [];
+    const household = t("travel.split.household");
+
+    return (
+      <>
+        {summary?.allSettled ? (
+          <Badge
+            label={t("travel.settle.allSettled")}
+            testID={travelTestIds.settle.allSettled}
+            tone="income"
+          />
+        ) : null}
+        {suggestion.length > 0 ? (
+          <Card testID={travelTestIds.settle.suggestion}>
+            <View style={styles.rows}>
+              <Text.BodyStrong
+                value={t("travel.settle.suggestionCount", {
+                  count: suggestion.length,
+                })}
+              />
+              {suggestion.map((item, index) => (
+                <View key={`${item.from}:${item.to}`} style={styles.row}>
+                  <View style={styles.body}>
+                    <Text.Body
+                      value={`${labelOfKey(item.from, groups, nameOf, household)} → ${labelOfKey(item.to, groups, nameOf, household)}`}
+                    />
+                  </View>
+                  <Text.BodyStrong value={money(item.amount)} />
+                  {vm.canWrite ? (
+                    <Button.Ghost
+                      inline
+                      label={t("travel.settle.record")}
+                      onPress={() => vm.onRecord(item)}
+                      testID={travelTestIds.settle.suggestionRecord(index)}
+                    />
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          </Card>
+        ) : null}
+        <View style={styles.settleColumns}>
+          <View style={styles.settleMain}>
+            <Text.Heading value={t("travel.settle.recorded")} />
+            {vm.settlements.length === 0 ? (
+              <Text.Body
+                tone="secondary"
+                value={t("travel.settle.noSettlements")}
+              />
+            ) : (
+              <Card>
+                <View style={styles.rows}>
+                  {vm.settlements.map((settlement, index) => (
+                    <View
+                      key={settlement.id}
+                      style={styles.row}
+                      testID={travelTestIds.settle.item(index)}
+                    >
+                      <View style={styles.body}>
+                        <Text.BodyStrong
+                          strikethrough={settlement.kind === "WAIVED"}
+                          value={settlementTitle(settlement)}
+                        />
+                        <View style={styles.row}>
+                          <Text.Caption
+                            tone="secondary"
+                            value={
+                              settlement.currency === "BRL"
+                                ? settlement.date
+                                : `${settlement.date} · ≈ ${money(settlement.amountBrl)}`
+                            }
+                          />
+                          {chipsOf(settlement).map((chip) => (
+                            <Badge
+                              key={chip}
+                              label={chipText(settlement, chip)}
+                              tone={chip === "waived" ? "warning" : "neutral"}
+                            />
+                          ))}
+                        </View>
+                      </View>
+                      <Text.BodyStrong
+                        tone="income"
+                        value={formatAmount(
+                          settlement.amount,
+                          localeTag,
+                          settlement.currency as never,
+                        )}
+                      />
+                      {vm.canWrite && settlement.canEdit ? (
+                        <ActionMenu
+                          anchor={
+                            <IconButton
+                              accessibilityLabel={t("travel.settle.menu")}
+                              name="dots-vertical"
+                              onPress={() => vm.onRowMenu(settlement.id)}
+                              testID={travelTestIds.settle.itemMenu(index)}
+                            />
+                          }
+                          closeLabel={t("common.actions.close")}
+                          items={[
+                            {
+                              key: "edit",
+                              label: t("travel.split.item.edit"),
+                              onPress: () => vm.onEditSettlement(settlement),
+                              testID: `${travelTestIds.settle.itemMenu(index)}.edit`,
+                            },
+                            {
+                              destructive: true,
+                              key: "delete",
+                              label: t("travel.settle.delete.confirm"),
+                              onPress: () => vm.onDeleteRequest(settlement),
+                              testID: `${travelTestIds.settle.itemMenu(index)}.delete`,
+                            },
+                          ]}
+                          onClose={() => vm.onRowMenu(undefined)}
+                          title={settlementTitle(settlement)}
+                          visible={vm.rowMenu === settlement.id}
+                        />
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              </Card>
+            )}
+            {vm.hasMoreSettlements ? (
+              <Button.Secondary
+                label={t("travel.settle.loadMore")}
+                onPress={vm.onLoadMoreSettlements}
+              />
+            ) : null}
+          </View>
+          <View style={styles.settleSide}>
+            <Card>
+              <View style={styles.rows}>
+                <Text.Heading value={t("travel.settle.balancesNow")} />
+                {groups.map((group) => (
+                  <View key={group.key} style={styles.line}>
+                    <Text.Caption value={labelOf(group)} />
+                    <Text.Caption
+                      tone={group.net >= 0 ? "income" : "warning"}
+                      value={
+                        group.settled
+                          ? t("travel.settle.settled")
+                          : `${group.net > 0 ? "+ " : ""}${money(group.net)}`
+                      }
+                    />
+                  </View>
+                ))}
+                {summary ? (
+                  <>
+                    <Text.Caption
+                      tone="secondary"
+                      value={t("travel.settle.receivedPaid", {
+                        paid: money(summary.paid),
+                        received: money(summary.received),
+                      })}
+                    />
+                    <Text.Caption
+                      tone="secondary"
+                      value={t("travel.settle.leftToSettle", {
+                        amount: money(summary.leftToSettle),
+                      })}
+                    />
+                  </>
+                ) : null}
+              </View>
+            </Card>
+          </View>
+        </View>
       </>
     );
   }
@@ -281,6 +518,28 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
     );
   }
 
+  function deleteMessage(): string {
+    const pending = vm.pendingDelete;
+
+    if (!pending) {
+      return "";
+    }
+    if (pending.financeMode === "CREATE") {
+      return t("travel.settle.delete.create", {
+        account: pending.transaction?.accountName ?? "",
+        amount: formatAmount(
+          pending.amount,
+          localeTag,
+          pending.currency as never,
+        ),
+      });
+    }
+
+    return pending.financeMode === "LINK"
+      ? t("travel.settle.delete.link")
+      : t("travel.settle.delete.none");
+  }
+
   function renderBody() {
     if (vm.errorKey) {
       return (
@@ -299,15 +558,18 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
       <>
         <SegmentedControl
           accessibilityLabel={t("travel.split.title")}
-          onChange={(value) => vm.onTab(value as "balances" | "expenses")}
+          onChange={(value) => vm.onTab(value as SplitTab)}
           options={[
             { label: t("travel.split.balances"), value: "balances" },
             { label: t("travel.split.expenses"), value: "expenses" },
+            { label: t("travel.settle.title"), value: "settlements" },
           ]}
           testID={ids.tab(vm.tab)}
           value={vm.tab}
         />
-        {vm.tab === "balances" ? renderBalances() : renderExpenses()}
+        {vm.tab === "balances" ? renderBalances() : null}
+        {vm.tab === "expenses" ? renderExpenses() : null}
+        {vm.tab === "settlements" ? renderSettlements() : null}
       </>
     );
   }
@@ -320,6 +582,11 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
             actions={
               vm.canWrite ? (
                 <View style={styles.actions}>
+                  <Button.Primary
+                    label={t("travel.settle.record")}
+                    onPress={() => vm.onRecord()}
+                    testID={travelTestIds.settle.record}
+                  />
                   <Button.Secondary
                     label={t("travel.split.guest.new")}
                     onPress={vm.onAddGuestExpense}
@@ -345,6 +612,17 @@ function Wide({ vm }: AdaptiveViewProps<SplitVM>) {
           {renderBody()}
         </View>
       </Screen>
+      <ConfirmDialog
+        cancelLabel={t("common.actions.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("travel.settle.delete.confirm")}
+        message={deleteMessage()}
+        onCancel={vm.onDeleteCancel}
+        onConfirm={vm.onDeleteConfirm}
+        testID={travelTestIds.settle.deleteConfirm}
+        title={t("travel.settle.delete.title")}
+        visible={!!vm.pendingDelete}
+      />
       <Toast
         message={t("travel.split.unavailable")}
         onHide={() => undefined}

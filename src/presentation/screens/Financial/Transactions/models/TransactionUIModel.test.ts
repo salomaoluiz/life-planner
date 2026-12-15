@@ -385,3 +385,17 @@ it("SHOULD show the rising chart icon on an investment row (spec 102)", () => {
       .categoryIcon,
   ).toBe("trending-up");
 });
+
+describe("trip settlement rows (spec 160)", () => {
+  it("SHOULD flag a row locked by a trip settlement AND keep the pay button away", () => {
+    const locked = new TransactionUIModel(
+      dto({ externalLock: "TRIP_SETTLEMENT", paid: false, type: "INCOME" }),
+    );
+
+    expect(locked.isTripSettlement).toBe(true);
+    expect(locked.canPay).toBe(false);
+    expect(new TransactionUIModel(dto({ paid: false })).isTripSettlement).toBe(
+      false,
+    );
+  });
+});

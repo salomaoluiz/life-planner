@@ -195,6 +195,7 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
           onPay={onPayRow}
           onPress={vm.onRowPress}
           onProjectedPress={vm.onProjectedPress}
+          onSettlementPress={vm.onSettlementPress}
           onTransferPress={vm.onTransferPress}
         />
       );

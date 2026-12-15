@@ -1,3 +1,8 @@
+import TripSettlementModel from "@data/models/travel/TripSettlementModel";
+import {
+  SettlementWaiveResult,
+  SettlementWriteResult,
+} from "@domain/entities/travel/TripSettlementResults";
 import {
   BulkSharesResult,
   GuestExpenseResult,
@@ -29,6 +34,7 @@ class TripSplitModel {
       id: String(item.id),
       name: String(item.name ?? ""),
       paidCount: Number(item.paidCount ?? 0),
+      settlementCount: Number(item.settlementCount ?? 0),
       shareCount: Number(item.shareCount ?? 0),
     }));
   }
@@ -39,7 +45,11 @@ class TripSplitModel {
       name: (data.name as null | string) ?? null,
       net: Number(data.net),
       paid: Number(data.paid),
+      paidOut: Number(data.paidOut ?? 0),
+      received: Number(data.received ?? 0),
+      settled: data.settled === true,
       share: Number(data.share),
+      splitNet: Number(data.splitNet ?? data.net),
       travelerIds: (data.travelerIds as string[]) ?? [],
     };
   }
@@ -106,6 +116,21 @@ class TripSplitModel {
     };
   }
 
+  // Spec 160: a settlement write answers the settlement(s) AND the split summary after it.
+  static toSettlementWaive(data: Json): SettlementWaiveResult {
+    return {
+      items: ((data.items as Json[]) ?? []).map(TripSettlementModel.toItem),
+      split: TripSplitModel.toSplit(data.split as Json),
+    };
+  }
+
+  static toSettlementWrite(data: Json): SettlementWriteResult {
+    return {
+      item: TripSettlementModel.toItem(data.item as Json),
+      split: TripSplitModel.toSplit(data.split as Json),
+    };
+  }
+
   static toShare(data: Json): ShareResult {
     return {
       item: TripSplitModel.toItem(data.item as Json),
@@ -130,6 +155,9 @@ class TripSplitModel {
           travelerId: String(item.travelerId),
         }),
       ),
+      settlement: data.settlement
+        ? TripSettlementModel.toSummary(data.settlement as Json)
+        : undefined,
       totals: totals
         ? ({
             divided: Number(totals.divided),

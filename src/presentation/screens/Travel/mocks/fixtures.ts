@@ -50,6 +50,7 @@ import {
   TripCompare,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
+import { TripSettlement } from "@domain/entities/travel/TripSettlementEntities";
 import {
   SplitItem,
   TripSplit,
@@ -1129,6 +1130,31 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
   };
 }
 
+export function settlementFixture(
+  overrides: Partial<TripSettlement> = {},
+): TripSettlement {
+  return {
+    amount: 50000,
+    amountBrl: 50000,
+    canEdit: true,
+    currency: "BRL",
+    date: "2027-03-22",
+    financeMode: "NONE",
+    from: "TRAVELER:tr-2",
+    fromTravelerIds: ["tr-2"],
+    fxRate: null,
+    fxRateSource: null,
+    id: "s-1",
+    internal: false,
+    kind: "PAYMENT",
+    note: null,
+    to: "HOUSEHOLD",
+    toTravelerIds: ["tr-1"],
+    transaction: null,
+    ...overrides,
+  };
+}
+
 // Spec 159: a split with the household (Ana) and one guest (João), and one item of each state.
 export function splitFixture(overrides: Partial<TripSplit> = {}): TripSplit {
   return {
@@ -1142,7 +1168,11 @@ export function splitFixture(overrides: Partial<TripSplit> = {}): TripSplit {
         name: null,
         net: 183000,
         paid: 385000,
+        paidOut: 0,
+        received: 0,
+        settled: false,
         share: 202000,
+        splitNet: 183000,
         travelerIds: ["tr-1"],
       },
       {
@@ -1150,7 +1180,11 @@ export function splitFixture(overrides: Partial<TripSplit> = {}): TripSplit {
         name: null,
         net: -94000,
         paid: 100000,
+        paidOut: 0,
+        received: 0,
+        settled: false,
         share: 194000,
+        splitNet: -94000,
         travelerIds: ["tr-2"],
       },
     ],

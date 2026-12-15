@@ -13,6 +13,7 @@ import TripNoticeModel from "@data/models/travel/TripNoticeModel";
 import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
+import TripSettlementModel from "@data/models/travel/TripSettlementModel";
 import TripSplitModel from "@data/models/travel/TripSplitModel";
 import TripWeatherModel from "@data/models/travel/TripWeatherModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
@@ -292,6 +293,19 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createTripSettlement({ tripId, ...body }) {
+    try {
+      return TripSplitModel.toSettlementWrite(
+        await api.post<Json>(`${BASE}/trips/${tripId}/settlements`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createTripSettlement", tripId },
+        body,
+      );
+    }
+  },
   async deleteBookingAttachment(id) {
     try {
       await api.delete(`${BASE}/attachments/${id}`);
@@ -414,6 +428,16 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteTripPlace",
+      });
+    }
+  },
+  async deleteTripSettlement(id) {
+    try {
+      await api.delete(`${BASE}/settlements/${id}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteTripSettlement",
+        id,
       });
     }
   },
@@ -678,6 +702,20 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getSettlementCandidates({ currency, date, direction, id }) {
+    try {
+      return TripSettlementModel.toCandidates(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/settlements/link-candidates${query({ currency, date, direction })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getSettlementCandidates",
+        id,
+      });
+    }
+  },
   async getSplitItems({ cursor, id, state }) {
     try {
       return TripSplitModel.toItems(
@@ -933,6 +971,20 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getTrips",
+      });
+    }
+  },
+  async getTripSettlements({ cursor, id, travelerId }) {
+    try {
+      return TripSettlementModel.toPage(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/settlements${query({ cursor, travelerId })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getTripSettlements",
+        id,
       });
     }
   },
@@ -1499,6 +1551,19 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async updateTripSettlement({ id, ...body }) {
+    try {
+      return TripSplitModel.toSettlementWrite(
+        await api.patch<Json>(`${BASE}/settlements/${id}`, body),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - updateTripSettlement", id },
+        body,
+      );
+    }
+  },
   async uploadBookingAttachment({ bookingId, file, name, onProgress, signal }) {
     try {
       return TripAttachmentModel.toWrite(
@@ -1513,6 +1578,21 @@ export const travelApi: TravelDatasource = {
         datasource: "TravelDatasource - uploadBookingAttachment",
         id: bookingId,
       });
+    }
+  },
+  async waiveTripDebt({ group, id }) {
+    try {
+      return TripSplitModel.toSettlementWaive(
+        await api.post<Json>(`${BASE}/trips/${id}/settlements/waive`, {
+          group,
+        }),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - waiveTripDebt", id },
+        { group },
+      );
     }
   },
 };

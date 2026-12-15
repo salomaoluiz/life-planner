@@ -41,6 +41,7 @@ function travelOf(
     onOpen: jest.fn(),
     onReport: jest.fn(),
     onSeeAll: jest.fn(),
+    onSettlement: jest.fn(),
     onStart: jest.fn(),
     placement: "TOP",
     refetch: jest.fn(),
@@ -296,5 +297,40 @@ describe("TravelSection (spec 154)", () => {
     setup(travelOf([beforeCard()], { copied: true }));
 
     expect(screen.getByText("travel.booking.copied")).toBeOnTheScreen();
+  });
+});
+
+describe("TravelSection settlement line (spec 160 FR 24)", () => {
+  const line = {
+    amount: 89000,
+    debtor: "TRAVELER:t5",
+    debtorName: "Bia",
+    householdOwes: false,
+    kind: "SETTLEMENT" as const,
+    moreCount: 1,
+  };
+
+  it("SHOULD show the line first on the AFTER card AND open the settlements on press", () => {
+    const card = afterCard();
+    const travel = travelOf([
+      { ...card, after: { ...card.after!, lines: [line] } },
+    ]) as never as Record<string, jest.Mock>;
+
+    setup(travel as never);
+
+    fireEvent.press(
+      screen.getByText(
+        /home\.travel\.settlement \{"amount":"[^"]*","name":"Bia"\}.*/,
+      ),
+    );
+
+    expect(travel.onSettlement).toHaveBeenCalledWith("trip-1");
+    expect(screen.getByTestId(homeTestIds.travelSettlement)).toBeOnTheScreen();
+  });
+
+  it("SHOULD not show the line WHEN there is nothing left to settle", () => {
+    setup(travelOf([afterCard()]));
+
+    expect(screen.queryByTestId(homeTestIds.travelSettlement)).toBeNull();
   });
 });

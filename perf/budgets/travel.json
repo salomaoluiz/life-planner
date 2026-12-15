@@ -343,6 +343,15 @@
   "travel.report.render.mount": {
     "maxCommits": 3
   },
+  "travel.settlement.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_settlement"
+  },
+  "travel.settlement.render.mount": {
+    "maxCommits": 12
+  },
   "travel.split-guest.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

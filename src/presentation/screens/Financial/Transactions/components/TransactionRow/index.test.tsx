@@ -720,3 +720,51 @@ describe("estimated trip expense (spec 145 rule 16, 18)", () => {
     ).toBeNull();
   });
 });
+
+describe("trip settlement row (spec 160 FR 23)", () => {
+  const settlement = new TransactionUIModel(
+    makeTransactionDTO({
+      accountName: "Checking",
+      externalLock: "TRIP_SETTLEMENT",
+      id: "settle-tx",
+      paid: true,
+      tripId: "trip-1",
+      type: "INCOME",
+      value: "500.00",
+    }),
+  );
+
+  it("SHOULD be read only: open the trip from the row AND from Edit in the trip, never the form", () => {
+    const onPress = jest.fn();
+    const onSettlementPress = jest.fn();
+
+    render(
+      <TransactionRow
+        item={settlement}
+        onPress={onPress}
+        onSettlementPress={onSettlementPress}
+      />,
+    );
+    fireEvent.press(screen.getByTestId(transactionsTestIds.rowSettlement));
+    fireEvent.press(screen.getByTestId(transactionsTestIds.rowSettlementEdit));
+
+    expect(onSettlementPress).toHaveBeenCalledTimes(2);
+    expect(onSettlementPress).toHaveBeenCalledWith(settlement);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("financial.transactions.tripSettlement · Checking"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD fall back to onPress WHEN there is no settlement handler", () => {
+    const onPress = jest.fn();
+
+    render(<TransactionRow item={settlement} onPress={onPress} />);
+    fireEvent.press(screen.getByTestId(transactionsTestIds.rowSettlement));
+
+    expect(onPress).toHaveBeenCalledWith("settle-tx");
+    expect(
+      screen.queryByTestId(transactionsTestIds.rowSettlementEdit),
+    ).toBeNull();
+  });
+});

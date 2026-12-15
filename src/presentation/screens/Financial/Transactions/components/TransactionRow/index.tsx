@@ -37,6 +37,8 @@ interface Props {
   onPay?: (item: TransactionUIModel) => void;
   onPress: (id: string) => void;
   onProjectedPress?: (item: TransactionUIModel) => void;
+  // Spec 160: a settlement row is read only here; "Edit in the trip" opens its settlements.
+  onSettlementPress?: (item: TransactionUIModel) => void;
   // Spec 098: a transfer row opens the transfer (both sides), not the single row.
   onTransferPress?: (item: TransactionUIModel) => void;
 }
@@ -51,6 +53,7 @@ function sameRowProps(prev: Props, next: Props) {
     prev.onPay === next.onPay &&
     prev.onPress === next.onPress &&
     prev.onProjectedPress === next.onProjectedPress &&
+    prev.onSettlementPress === next.onSettlementPress &&
     prev.onTransferPress === next.onTransferPress &&
     sameTransaction(prev.item, next.item)
   );
@@ -90,6 +93,11 @@ function investmentSubtitle(
   item: TransactionUIModel,
   t: ReturnType<typeof useTranslation>["t"],
 ) {
+  if (item.isTripSettlement) {
+    return [t("financial.transactions.tripSettlement"), item.accountName]
+      .filter(Boolean)
+      .join(" · ");
+  }
   if (!item.isInvestment) {
     return undefined;
   }
@@ -169,6 +177,8 @@ function TransactionRow(props: Props) {
 
   if (item.isAdjustment) {
     rowTestID = transactionsTestIds.adjustmentRow;
+  } else if (item.isTripSettlement) {
+    rowTestID = transactionsTestIds.rowSettlement;
   } else if (item.isInvestment) {
     rowTestID = transactionsTestIds.rowInvestment;
   } else if (item.isTransfer) {
@@ -260,6 +270,8 @@ function TransactionRow(props: Props) {
         }
         if (item.isAdjustment && props.onAdjustmentPress) {
           props.onAdjustmentPress(item);
+        } else if (item.isTripSettlement && props.onSettlementPress) {
+          props.onSettlementPress(item);
         } else if (item.isInvestmentIncome && props.onIncomePress) {
           props.onIncomePress(item);
         } else if (item.isInvestment && props.onInvestmentPress) {
@@ -312,6 +324,17 @@ function TransactionRow(props: Props) {
               name={"check-circle-outline"}
               onPress={() => props.onIncomeReceive?.(item)}
               testID={transactionsTestIds.rowPay}
+              variant={"plain"}
+            />
+          ) : null}
+          {item.isTripSettlement &&
+          props.onSettlementPress &&
+          !item.isPending ? (
+            <IconButton
+              accessibilityLabel={t("financial.transactions.editInTrip")}
+              name={"airplane"}
+              onPress={() => props.onSettlementPress?.(item)}
+              testID={transactionsTestIds.rowSettlementEdit}
               variant={"plain"}
             />
           ) : null}

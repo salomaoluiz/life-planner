@@ -198,6 +198,7 @@ describe("useTravelHomeViewModel (spec 154)", () => {
     result.current.onLine("t1", "PLACES");
     result.current.onLine("t1", "CHECKLIST");
     result.current.onEstimated("t1");
+    result.current.onSettlement("t1");
 
     expect(jest.mocked(router.push).mock.calls.map((call) => call[0])).toEqual([
       "/travel/trip/t1",
@@ -212,6 +213,7 @@ describe("useTravelHomeViewModel (spec 154)", () => {
         pathname: "/travel/trip/[id]/checklist",
       },
       "/travel/trip/t1",
+      "/travel/trip/t1/split?tab=settlements",
     ]);
   });
 

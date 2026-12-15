@@ -73,6 +73,7 @@ const homeTestIds = {
   travelReport: "home.travel.report",
   travelSection: "home.travel.section",
   travelSeeAll: "home.travel.seeAll",
+  travelSettlement: "travel.home.line.settlement",
   travelStart: "home.travel.start",
   travelTotal: "home.travel.total",
 } as const;

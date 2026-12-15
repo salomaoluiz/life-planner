@@ -171,6 +171,8 @@ const transactionsTestIds = {
   rowProjectedBadge: "financial.transactions.row.projected",
   rowRecurring: "financial.transactions.row-recurring",
   rowRepeat: "financial.transactions.row.repeat",
+  rowSettlement: "financial.transactions.row-settlement",
+  rowSettlementEdit: "finance.transaction.editInTrip",
   rowTransfer: "financial.transactions.row-transfer",
   rowTransferOutside: "financial.transactions.row.transfer-outside",
   rowTransferPending: "financial.transactions.row.transfer-pending",

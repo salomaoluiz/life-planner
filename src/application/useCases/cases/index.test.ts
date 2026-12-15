@@ -64,6 +64,7 @@ const useCases = {
   createTripBookingUseCase: expect.any(Function),
   createTripCalendarFeedUseCase: expect.any(Function),
   createTripPlaceUseCase: expect.any(Function),
+  createTripSettlementUseCase: expect.any(Function),
   createTripUseCase: expect.any(Function),
   deleteAccountUseCase: expect.any(Function),
   deleteBookingAttachmentUseCase: expect.any(Function),
@@ -107,6 +108,7 @@ const useCases = {
   deleteTripBudgetUseCase: expect.any(Function),
   deleteTripCalendarFeedUseCase: expect.any(Function),
   deleteTripPlaceUseCase: expect.any(Function),
+  deleteTripSettlementUseCase: expect.any(Function),
   deleteTripShareUseCase: expect.any(Function),
   deleteTripUseCase: expect.any(Function),
   dismissLeftoverUseCase: expect.any(Function),
@@ -205,6 +207,7 @@ const useCases = {
   getPlaceCategoriesUseCase: expect.any(Function),
   getPurchaseUseCase: expect.any(Function),
   getRestockSummaryUseCase: expect.any(Function),
+  getSettlementCandidatesUseCase: expect.any(Function),
   getShoppingListsUseCase: expect.any(Function),
   getShoppingListUseCase: expect.any(Function),
   getSplitItemsUseCase: expect.any(Function),
@@ -232,6 +235,7 @@ const useCases = {
   getTripPackingUseCase: expect.any(Function),
   getTripPlacesUseCase: expect.any(Function),
   getTripReportUseCase: expect.any(Function),
+  getTripSettlementsUseCase: expect.any(Function),
   getTripSplitUseCase: expect.any(Function),
   getTripsUseCase: expect.any(Function),
   getTripUseCase: expect.any(Function),
@@ -363,6 +367,7 @@ const useCases = {
   updateTripBookingUseCase: expect.any(Function),
   updateTripCalendarFeedUseCase: expect.any(Function),
   updateTripPlaceUseCase: expect.any(Function),
+  updateTripSettlementUseCase: expect.any(Function),
   updateTripUseCase: expect.any(Function),
   uploadBookingAttachmentUseCase: expect.any(Function),
   upsertInvestmentFixedIncomeAdjustmentUseCase: expect.any(Function),
@@ -370,6 +375,7 @@ const useCases = {
   upsertInvestmentValuationUseCase: expect.any(Function),
   upsertPurchaseRowUseCase: expect.any(Function),
   validateFinancialImportUseCase: expect.any(Function),
+  waiveTripDebtUseCase: expect.any(Function),
 };
 
 it("SHOULD return a list of use cases", () => {

@@ -35,6 +35,18 @@ function useStyles() {
       },
       rows: { gap: spacing.xs },
       screen: { gap: spacing.lg },
+      settleColumns: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: spacing.lg,
+      },
+      settleMain: {
+        flexBasis: 480,
+        flexGrow: 2,
+        flexShrink: 1,
+        gap: spacing.md,
+      },
+      settleSide: { flexBasis: 260, flexGrow: 1, flexShrink: 1 },
       title: {
         alignItems: "center",
         flexDirection: "row",
