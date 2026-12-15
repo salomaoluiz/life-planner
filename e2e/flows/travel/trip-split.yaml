@@ -109,4 +109,5 @@ onFlowComplete:
     visible:
       id: "travel.split.section"
     timeout: 20000
-- assertVisible: "owes"
+# Spec 160: the section also lists who pays whom ("Us → guest"), which is how the debt reads now.
+- assertVisible: "Us → E2E Guest"
