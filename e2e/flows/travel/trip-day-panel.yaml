@@ -125,7 +125,18 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "travel.list.trip-${output.TRIP}"
-# The allowance and what is left today are shown; today's expense is listed.
+# The allowance and what is left today are shown; today's expense is listed. The weather lines above the panel can push it
+# below the fold of a short window: scroll only while the allowance is out of view.
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.screen"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.day.allowance"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.day.allowance"
