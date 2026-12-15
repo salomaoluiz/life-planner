@@ -108,3 +108,8 @@ Reference implementation for any new CRUD work: **financial accounts** (smallest
     - Version and changelog (rule 17): compute the bump from the latest `origin/<integration>`; re-bump after a rebase if it moved.
     - CI may not run on the integration branch, so the PR "Verification" section (rule 19) is the evidence: run and report every check in the PR's last state.
     - The integration → `main` PR is opened by the owner or the AI, but **only the owner merges it**. When it is merged into `main`, move the specs that were `In Develop Branch` to `Done` (after checking every repo in scope) and run the redeploy of the personal rules once per spec.
+
+21. **Push with hooks only after E2E and perf pass.** The Husky `pre-push` (full suites) runs on the final push, once E2E and `yarn perf` (and `perf:check`) of the PR's last state are green.
+    - While the migration of the spec is not applied and the owner has not authorized the E2E and perf runs, push with `git push --no-verify` **only to keep the branch on the remote** so the code is never lost. This is the one allowed use of `--no-verify`; it never replaces the checks.
+    - A `--no-verify` push never means the PR is ready: do not open the PR as approved, mark the "Verification" rows that were not run as `NOT RUN` with the reason (migration not applied / E2E and perf not authorized), and say it in the final report.
+    - When the owner applies the migration and authorizes E2E and perf: run them (one repo at a time), fix what fails, then push again WITH the hooks and update the PR "Verification" section.
