@@ -16,7 +16,7 @@ import {
 import { Trip } from "@domain/entities/travel/TripEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
-import { useTranslationLocale } from "@presentation/i18n";
+import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import invalidateFinanceData from "@screens/Financial/hooks/invalidateFinanceData";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -60,6 +60,7 @@ function useTripCurrencyViewModel() {
   const { id } = params;
   const { closeModal } = useModalNavigation();
   const { getLocale } = useTranslationLocale();
+  const { t } = useTranslation();
   const today = localToday();
   const [attempted, setAttempted] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -260,7 +261,9 @@ function useTripCurrencyViewModel() {
     if (mode === "buy") {
       buy.mutate({
         date: day,
-        description: undefined,
+        description: t("travel.currency.buy.description", {
+          trip: trip?.name ?? "",
+        }),
         fee: fee > 0 ? fee : null,
         fromAccountId: fromId,
         id,
@@ -273,6 +276,9 @@ function useTripCurrencyViewModel() {
       exchange.mutate({
         amountOut: paid,
         date: day,
+        description: t("travel.currency.buy.description", {
+          trip: trip?.name ?? "",
+        }),
         fee: fee > 0 ? fee : null,
         id,
         received,
@@ -294,6 +300,7 @@ function useTripCurrencyViewModel() {
         accountId: walletId,
         categoryId,
         counted: counted ?? 0,
+        description: t("travel.currency.count.description"),
         id,
         today,
       });

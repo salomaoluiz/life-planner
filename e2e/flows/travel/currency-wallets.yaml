@@ -82,6 +82,8 @@ onFlowComplete:
       id: "travel.currency.tile.plan"
     timeout: 20000
 # A cash wallet in dollars.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.currency.wallet.create"
 - extendedWaitUntil:
@@ -98,6 +100,9 @@ onFlowComplete:
       id: "travel.currency.wallet.0"
     timeout: 20000
 # Buy USD 500 for R$ 2,810: the first account in R$ and the only wallet are already chosen.
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-form-nudge.yaml
+- runFlow: ../../subflows/financial/scroll-form-nudge.yaml
 - tapOn:
     id: "travel.currency.buy"
 - extendedWaitUntil:
@@ -114,6 +119,8 @@ onFlowComplete:
 - inputText: "50000"
 - tapOn:
     id: "travel.currency.buy.save"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.currency.purchase.0"
@@ -123,6 +130,7 @@ onFlowComplete:
 - assertVisible:
     id: "travel.currency.tile.plan"
 # Count the cash: USD 400 in hand against USD 500 in the app records a USD 100 unnoted spending.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "travel.currency.count"
 - extendedWaitUntil:
@@ -155,8 +163,7 @@ onFlowComplete:
       id: "travel.currency.section"
     timeout: 20000
 # The difference is an expense of the trip.
-- scrollUntilVisible:
-    element:
-      id: "travel.expenses.list"
-    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible: "Unnoted spending"
