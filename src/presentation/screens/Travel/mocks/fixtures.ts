@@ -50,6 +50,10 @@ import {
   TripCompare,
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
+import {
+  SavingsGoal,
+  SavingsGoalResult,
+} from "@domain/entities/travel/TripSavingsEntities";
 import { TripSettlement } from "@domain/entities/travel/TripSettlementEntities";
 import {
   SplitItem,
@@ -321,7 +325,6 @@ export function budgetResultFixture(
     ...overrides,
   };
 }
-
 export function candidatesPageFixture(
   overrides: Partial<TripLinkCandidatesPage> = {},
 ): TripLinkCandidatesPage {
@@ -823,6 +826,7 @@ export function itinerarySummaryFixture(
     ...overrides,
   };
 }
+
 export function modelFixture(
   overrides: Partial<Trip> = {},
   today = "2026-12-04",
@@ -833,6 +837,7 @@ export function modelFixture(
     today,
   });
 }
+
 export function packingFixture(
   overrides: Partial<TripPacking> = {},
 ): TripPacking {
@@ -887,7 +892,6 @@ export function packingFixture(
     ...overrides,
   };
 }
-
 export function packingItemFixture(
   overrides: Partial<PackingItem> = {},
 ): PackingItem {
@@ -901,7 +905,6 @@ export function packingItemFixture(
     ...overrides,
   };
 }
-
 export function packingTemplatesFixture(): PackingTemplatesResult {
   return {
     items: [
@@ -1126,6 +1129,80 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
       status: TripStatus.DONE,
       travelerCount: 4,
     },
+    ...overrides,
+  };
+}
+
+// Spec 161: a goal following the budget with a savings account and a CDB (the numbers of the spec example).
+export function savingsGoalFixture(
+  overrides: Partial<SavingsGoal> = {},
+): SavingsGoal {
+  return {
+    alreadyPaid: 380000,
+    deadline: "2027-10-09",
+    followBudget: true,
+    id: "goal-1",
+    left: 880000,
+    monthsLeft: 11,
+    percentBp: 4133,
+    perMonth: 80000,
+    previousMonth: null,
+    readOnly: false,
+    result: null,
+    saved: 240000,
+    sources: [
+      {
+        accountId: "acc-1",
+        accountType: "SAVINGS",
+        archived: false,
+        cap: null,
+        counted: 160000,
+        currency: "BRL",
+        id: "src-1",
+        kind: "ACCOUNT",
+        name: "Trip piggy bank",
+        rateMissing: false,
+        value: 160000,
+      },
+      {
+        archived: false,
+        assetClass: "FIXED_INCOME",
+        assetId: "ast-1",
+        cap: null,
+        counted: 80000,
+        id: "src-2",
+        kind: "ASSET",
+        name: "Trip CDB",
+        rateMissing: false,
+        value: 80000,
+        valueKind: "NET_ESTIMATE",
+      },
+    ],
+    state: "ON_TRACK",
+    target: 1500000,
+    targetSource: "BUDGET",
+    thisMonth: 45000,
+    transfer: {
+      amount: 60000,
+      belowNeed: true,
+      dayOfMonth: 5,
+      endDate: "2027-10-05",
+      fromAccountName: "Checking",
+      nextTransferId: "tr-1",
+      recurrenceId: "rec-1",
+      toAccountName: "Trip piggy bank",
+    },
+    ...overrides,
+  };
+}
+
+export function savingsResultFixture(
+  overrides: Partial<SavingsGoalResult> = {},
+): SavingsGoalResult {
+  return {
+    goal: savingsGoalFixture(),
+    readOnly: false,
+    transferUnlinked: false,
     ...overrides,
   };
 }

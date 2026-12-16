@@ -9,6 +9,7 @@ import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEn
 import { Trip, TripTravelerKind } from "@domain/entities/travel/TripEntities";
 import { GeoStatus } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { BudgetMovePreview } from "@domain/repositories/travel";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import {
   coverFields,
@@ -128,7 +129,7 @@ function useTripFormViewModel() {
   // Spec 146 FR 6: moving a personal trip to a family removes the budget lines its categories cannot serve.
   const movingToFamily =
     !!trip && isFamily && trip.owner.id !== effectiveOwnerId && !!editingId;
-  const movePreview = useQuery<number>({
+  const movePreview = useQuery<BudgetMovePreview>({
     cacheKey: travelKeys.movePreview(editingId ?? "", effectiveOwnerId),
     enabled: movingToFamily,
     fetch: async () =>
@@ -379,7 +380,9 @@ function useTripFormViewModel() {
   return {
     adding,
     // Spec 144: moving a personal trip to a family shows its linked personal expenses to the members.
-    budgetLinesRemoved: movingToFamily ? (movePreview.data ?? 0) : 0,
+    budgetLinesRemoved: movingToFamily
+      ? (movePreview.data?.budgetLinesRemoved ?? 0)
+      : 0,
     coverColor: color,
     currency: currency === undefined ? null : currency,
     currencyHint: suggestedBy
@@ -468,6 +471,12 @@ function useTripFormViewModel() {
       name: owner.name,
     })),
     plan,
+    savingsSourcesRemoved: movingToFamily
+      ? (movePreview.data?.savingsSourcesRemoved ?? 0)
+      : 0,
+    savingsTransferUnlinked: movingToFamily
+      ? movePreview.data?.savingsTransferUnlinked === true
+      : false,
     selfId,
     // Spec 160 FR 28: a traveler on a settlement can only be removed after those are deleted.
     settlementBlocked: !!sharesConflict?.some(

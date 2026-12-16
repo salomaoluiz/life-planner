@@ -1,12 +1,18 @@
 import { IUseCaseFactoryWithParamResponse } from "@application/useCases/types";
 import { DefaultError } from "@domain/entities/errors";
 import Repositories from "@domain/repositories";
-import { GetBudgetMovePreviewParams } from "@domain/repositories/travel";
+import {
+  BudgetMovePreview,
+  GetBudgetMovePreviewParams,
+} from "@domain/repositories/travel";
 
-// Spec 146 FR 6: how many budget lines a move to the family would remove.
+// Spec 146 FR 6 and spec 161: what a move to the family would remove (budget lines, goal sources, the transfer link).
 function getBudgetMovePreviewUseCase(
   repositories: Repositories,
-): IUseCaseFactoryWithParamResponse<GetBudgetMovePreviewParams, number> {
+): IUseCaseFactoryWithParamResponse<
+  GetBudgetMovePreviewParams,
+  BudgetMovePreview
+> {
   return {
     execute: async (params: GetBudgetMovePreviewParams) => {
       try {

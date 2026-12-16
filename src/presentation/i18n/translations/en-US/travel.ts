@@ -727,11 +727,23 @@ const travel = {
     LOCAL_CURRENCY_SOURCE_NOT_BRL:
       "Local currency needs a BRL account or card.",
     NOT_ESTIMATED: "This amount is not an estimate.",
+    SAVINGS_DEADLINE_AFTER_START:
+      "The deadline must be on or before the departure date.",
+    SAVINGS_SOURCE_ARCHIVED:
+      "An archived account or investment can't be added.",
+    SAVINGS_SOURCE_DUPLICATE: "Each account or investment counts once.",
+    SAVINGS_SOURCE_NOT_OWNER:
+      "Only accounts and investments of the trip owner can be used.",
+    SAVINGS_TARGET_REQUIRED: "Enter the target amount.",
+    SAVINGS_TOO_MANY_SOURCES: "A goal has at most 10 sources.",
+    SAVINGS_TRANSFER_INVALID: "That transfer can't be the monthly transfer.",
     TRAVELER_DUPLICATED: "A traveler is listed twice.",
     TRAVELER_NOT_MEMBER:
       "Only members of the family can travel on a family trip.",
     TRAVELERS_REQUIRED: "Add at least one traveler.",
+    TRIP_CANCELLED_READ_ONLY: "A cancelled trip is read only.",
     TRIP_DATES_INVALID: "The return can't be before the departure.",
+    TRIP_DONE_READ_ONLY: "The savings goal of a finished trip is read only.",
     TRIP_NOT_IN_PROGRESS:
       "Travel mode only exists while the trip is in progress.",
     TRIP_OWNER_CHANGE_NOT_ALLOWED:
@@ -974,6 +986,12 @@ const travel = {
       "{{count}} budget lines use your personal categories and will be removed.",
     personalVisible:
       "Your personal expenses in this trip will be visible to the family members.",
+    savingsSourcesRemoved_one:
+      "{{count}} account or investment of the savings goal is personal and will be removed.",
+    savingsSourcesRemoved_other:
+      "{{count}} accounts or investments of the savings goal are personal and will be removed.",
+    savingsTransferUnlinked:
+      "The monthly transfer of the savings goal will be unlinked, not deleted.",
   },
   notices: {
     anticipated: "Sent early because of your quiet hours",
@@ -1357,6 +1375,94 @@ const travel = {
     travelersCount_one: "{{count}} traveler",
     travelersCount_other: "{{count}} travelers",
     whoPaid: "Who paid",
+  },
+  savings: {
+    addAccount: "+ Account",
+    addAsset: "+ Investment",
+    alreadyPaid: "Already paid {{amount}}",
+    barLabel: "Already paid {{paid}}%, saved {{saved}}%, left {{left}}%",
+    cancel: "Cancel",
+    cap: "Count at most",
+    capped: "capped at {{amount}}",
+    create: "+ Create savings goal",
+    createHint: "It starts with the budget total and the day before departure.",
+    deadline: "Deadline",
+    deadlineHint: "Day before departure by default; any date up to departure.",
+    delete: "Delete goal",
+    deleteConfirm:
+      "Delete the goal? Accounts, investments and the monthly transfer stay as they are.",
+    edit: "Edit",
+    error: "Couldn't load the savings goal.",
+    errors: {
+      generic: "Couldn't save the goal. Try again.",
+      SAVINGS_DEADLINE_AFTER_START:
+        "The deadline must be on or before the departure date.",
+      SAVINGS_SOURCE_ARCHIVED:
+        "An archived account or investment can't be added.",
+      SAVINGS_SOURCE_DUPLICATE: "Each account or investment counts once.",
+      SAVINGS_SOURCE_NOT_OWNER:
+        "Only accounts and investments of the trip owner can be used.",
+      SAVINGS_TARGET_REQUIRED: "Enter the target amount.",
+      SAVINGS_TOO_MANY_SOURCES: "A goal has at most 10 sources.",
+      SAVINGS_TRANSFER_INVALID: "That transfer can't be the monthly transfer.",
+    },
+    followBudget: "Follow the budget",
+    followBudgetHint: "Budget total today: {{amount}}. Follows budget changes.",
+    investmentsHint:
+      "Investments have no recurring contribution: only the suggested amount.",
+    left: "Left {{amount}}",
+    leftToSave: "Left to save",
+    monthsLeft_one: "{{count}} month to the deadline",
+    monthsLeft_other: "{{count}} months to the deadline",
+    netEstimate: "net estimate",
+    noRate: "No rate",
+    ofTarget: "{{saved}} of {{target}}",
+    perMonth: "Save per month",
+    picker: {
+      accounts: "Accounts",
+      empty: "Nothing left to add.",
+      investments: "Investments",
+      title: "Where the money is",
+    },
+    planOnly: "Plan only: add an account or investment to track progress",
+    planRange: "{{count}} months, counting this one · until {{date}}",
+    preview: "Plan preview",
+    previewPaid: "Already paid (paid trip expenses)",
+    previewSaved: "Saved in the sources",
+    previousMonth: "Last month you saved {{saved}} of {{needed}}",
+    removeSource: "Remove {{name}}",
+    result: "Saved {{total}} of {{target}} ({{percent}}%)",
+    resultDetail:
+      "At the deadline ({{date}}): already paid {{paid}} + saved {{saved}}.",
+    save: "Save goal",
+    saved: "Saved {{amount}}",
+    sources: "Where the money is",
+    sourcesEmpty: "No account or investment yet.",
+    sourcesHint:
+      'Only accounts and investments of the trip owner. Savings accounts come first. "Count at most" is optional, for an account that is not only for the trip.',
+    state: {
+      BEHIND: "Behind",
+      DONE: "Done ✓",
+      FINISHED: "Result",
+      ON_TRACK: "On track",
+    },
+    subtitle: "Target {{amount}} · {{mode}} · until {{date}}",
+    subtitleBudget: "follows the budget",
+    subtitleFixed: "fixed amount",
+    target: "Target amount",
+    thisMonth: "This month: {{saved}} of {{needed}}",
+    title: "Savings goal",
+    transfer: {
+      adjust: "Adjust to {{amount}}",
+      belowNeed: "The monthly transfer is below what is needed ({{amount}}).",
+      create: "Create monthly transfer",
+      description: "Goal · {{trip}}",
+      hint: "Uses the recurring transfer of Finances.",
+      line: "{{from}} → {{to}}",
+      schedule: "every day {{day}} · until {{date}}",
+      title: "Monthly transfer",
+      unlinkWarning: "The monthly transfer will be unlinked, not deleted.",
+    },
   },
   sections: {
     checklistTemplates: "Checklist templates",

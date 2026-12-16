@@ -140,6 +140,8 @@ const home = {
       leftToPay: "A pagar {{amount}}",
       places_one: "{{count}} lugar · {{must}} imperdíveis",
       places_other: "{{count}} lugares · {{must}} imperdíveis",
+      savings: "Guardar {{amount}} este mês · {{percent}}%",
+      savingsBehind: "Atrasada: guardar {{amount}} este mês",
       toBook_one: "{{count}} para reservar",
       toBook_other: "{{count}} para reservar",
       weather: "Previsão: {{min}}–{{max}} °C",

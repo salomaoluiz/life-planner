@@ -5,6 +5,7 @@ export type {
   BudgetSectionVM,
 } from "./useBudgetSectionViewModel";
 export type { ItinerarySummaryVM } from "./useItinerarySummaryViewModel";
+export type { SavingsSectionVM } from "./useSavingsSectionViewModel";
 export type { DayExpenseRow, TripDayVM } from "./useTripDayViewModel";
 export type {
   SuggestionBanner,
@@ -16,6 +17,7 @@ export type { ExpenseRow, TripExpensesVM } from "./useTripExpensesViewModel";
 export { default as useBookingsSummaryViewModel } from "./useBookingsSummaryViewModel";
 export { default as useBudgetSectionViewModel } from "./useBudgetSectionViewModel";
 export { default as useItinerarySummaryViewModel } from "./useItinerarySummaryViewModel";
+export { default as useSavingsSectionViewModel } from "./useSavingsSectionViewModel";
 export { default as useTripDayViewModel } from "./useTripDayViewModel";
 export { default as useTripDetailViewModel } from "./useTripDetailViewModel";
 export { default as useTripExpensesViewModel } from "./useTripExpensesViewModel";

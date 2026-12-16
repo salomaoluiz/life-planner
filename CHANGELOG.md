@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.27.0] - 2026-12-15
+
+### Added
+
+- Savings goal for a trip: a target (by default the budget total), a deadline, the accounts and investments where the money is, the amount to save per month and an "on track / behind / done" state (spec 161).
+- Create the monthly transfer from the goal in one tap, with a warning and "Adjust" when it is below what is needed (spec 161).
+- The Home card of a trip still to come shows how much to save this month; after departure the goal shows its result (spec 161).
+- Moving a personal trip to a family tells which accounts of the goal will be removed (spec 161).
+
 ## [5.26.0] - 2026-12-15
 
 ### Added

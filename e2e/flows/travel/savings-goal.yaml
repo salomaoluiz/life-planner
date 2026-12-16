@@ -1,0 +1,183 @@
+url: ${E2E_WEB_URL}
+name: travel/savings-goal
+tags:
+  - travel
+  - financial
+  - spec-161
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 161: a trip without a budget asks for the target (the validation shows in the modal); a trip with a budget of
+# R$ 500 starts a goal that follows it, counts one savings account, shows the amount per month, creates the monthly
+# transfer through the transfer form and shows the "save this month" line on the Home card of the trip.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- evalScript: ${output.CHECKING_ID = output.ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+      NAME: A Trip Piggy
+- evalScript: ${output.PIGGY_ID = output.ACCOUNT_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Savings Trip
+      STATUS: PLANNING
+      START_DAYS: "120"
+      END_DAYS: "126"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Bare Savings Trip
+      STATUS: PLANNING
+      START_DAYS: "120"
+      END_DAYS: "126"
+- evalScript: ${output.BARE_TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.TRIP}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+# Error state: no budget to follow and no typed target is refused with its message.
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.BARE_TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.BARE_TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.(day\\..*|unavailable|noCity)"
+    timeout: 40000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.create"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.modal.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.modal.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.modal.error"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.modal.cancel"
+# Happy path: the goal follows the budget (R$ 500) and counts the savings account.
+- tapOn: "My trips"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.(day\\..*|unavailable|noCity)"
+    timeout: 40000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.create"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.modal.sheet"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.modal.addAccount"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.modal.candidate.${output.PIGGY_ID}"
+    timeout: 20000
+- tapOn:
+    id: "travel.savings.modal.candidate.${output.PIGGY_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.modal.source.0"
+    timeout: 20000
+- assertVisible:
+    id: "travel.savings.modal.previewPerMonth"
+- tapOn:
+    id: "travel.savings.modal.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.perMonth"
+    timeout: 20000
+- assertVisible:
+    id: "travel.savings.state"
+# The monthly transfer: the transfer form opens prefilled and linked to the goal when it is saved.
+- tapOn:
+    id: "travel.savings.transfer.create"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transfer-form.save-button"
+    timeout: 20000
+# No favorite account: the origin is chosen in the form.
+- tapOn:
+    id: "financial.transfer-form.from"
+- tapOn:
+    id: "financial.transfer-form.from-option-${output.CHECKING_ID}"
+- tapOn:
+    id: "financial.transfer-form.save-button"
+- extendedWaitUntil:
+    visible:
+      id: "travel.savings.transfer.line"
+    timeout: 20000
+# The Home card of the trip shows the line right after the checklist.
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "home.travel.line-SAVINGS"
+    timeout: 20000
