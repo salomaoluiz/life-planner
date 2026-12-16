@@ -161,6 +161,7 @@ describe("useTripSavingsViewModel (spec 161)", () => {
     ]);
 
     act(() => result.current.onAddAccount("acc-2"));
+    expect(result.current.picking).toBeUndefined();
     act(() => result.current.onAddAccount("acc-2"));
     act(() => result.current.onAddAccount("acc-3"));
     act(() => result.current.onPick("ASSET"));

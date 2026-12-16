@@ -21,12 +21,13 @@ onFlowComplete:
     env:
       TOKEN: ${output.SIGNUP_TOKEN}
       OWNER_ID: ${output.SIGNUP_USER_ID}
+- evalScript: ${output.CHECKING_ID = output.ACCOUNT_ID}
 - runFlow:
     file: ../../subflows/setup/create-account.yaml
     env:
       TOKEN: ${output.SIGNUP_TOKEN}
       OWNER_ID: ${output.SIGNUP_USER_ID}
-      NAME: E2E Trip Piggy
+      NAME: A Trip Piggy
 - evalScript: ${output.PIGGY_ID = output.ACCOUNT_ID}
 - runFlow:
     file: ../../subflows/setup/create-trip.yaml
@@ -79,6 +80,8 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.savings.create"
@@ -109,6 +112,8 @@ onFlowComplete:
     visible:
       id: "travel.weather.(day\\..*|unavailable|noCity)"
     timeout: 40000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
@@ -151,6 +156,11 @@ onFlowComplete:
     visible:
       id: "financial.transfer-form.save-button"
     timeout: 20000
+# No favorite account: the origin is chosen in the form.
+- tapOn:
+    id: "financial.transfer-form.from"
+- tapOn:
+    id: "financial.transfer-form.from-option-${output.CHECKING_ID}"
 - tapOn:
     id: "financial.transfer-form.save-button"
 - extendedWaitUntil:

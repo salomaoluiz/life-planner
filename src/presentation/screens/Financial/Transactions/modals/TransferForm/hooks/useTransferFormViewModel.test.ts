@@ -9,7 +9,7 @@ import { useCases } from "@application/useCases";
 import { BusinessError } from "@domain/entities/errors";
 import TransferEntity from "@domain/entities/financial/TransferEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
-import { useQuery } from "@infrastructure/fetcher";
+import { invalidateFetcherData, useQuery } from "@infrastructure/fetcher";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/writeCache";
 
@@ -428,6 +428,7 @@ describe("monthly transfer of a trip savings goal (spec 161)", () => {
       recurrenceId: "rec-1",
       today: expect.any(String),
     });
+    expect(invalidateFetcherData).toHaveBeenCalledWith(["travel", "savings"]);
     expect(mockCloseModal).toHaveBeenCalled();
   });
 

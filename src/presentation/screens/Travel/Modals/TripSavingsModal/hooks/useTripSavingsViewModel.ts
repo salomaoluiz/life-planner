@@ -139,6 +139,8 @@ function useTripSavingsViewModel() {
     }
 
     update({ ...state, sources: [...state.sources, source] });
+    // The list of sources comes back with the new one in it.
+    setPicking(undefined);
   }
 
   const used = new Set(state.sources.map((source) => source.id));

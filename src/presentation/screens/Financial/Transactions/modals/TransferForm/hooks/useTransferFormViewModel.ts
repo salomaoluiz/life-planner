@@ -8,7 +8,11 @@ import { useCases } from "@application/useCases";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { InstallmentScope } from "@domain/entities/financial/InstallmentPlanEntity";
 import { RecurrenceFrequency } from "@domain/entities/financial/RecurrenceEntity";
-import { markFetcherDataStale, useQuery } from "@infrastructure/fetcher";
+import {
+  invalidateFetcherData,
+  markFetcherDataStale,
+  useQuery,
+} from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
@@ -289,7 +293,7 @@ function useTransferFormViewModel() {
             recurrenceId: created.transfer.recurrenceId,
             today: localToday(),
           });
-          markFetcherDataStale(travelKeys.allSavings());
+          await invalidateFetcherData(travelKeys.allSavings());
         }
       }
       await finish(next);
