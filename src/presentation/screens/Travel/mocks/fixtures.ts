@@ -15,6 +15,7 @@ import {
   ChecklistTemplatesResult,
   TripChecklist,
 } from "@domain/entities/travel/TripChecklistEntities";
+import { CurrencyView } from "@domain/entities/travel/TripCurrencyEntities";
 import { TripDayAvailable } from "@domain/entities/travel/TripDayEntities";
 import {
   Trip,
@@ -521,6 +522,64 @@ export function compareFixture(
   };
 }
 
+// Spec 162: USD 500 bought for R$ 2,810 into one cash wallet, a plan of USD 1,500 (the numbers of the spec example).
+export function currencyViewFixture(
+  overrides: Partial<CurrencyView> = {},
+): CurrencyView {
+  return {
+    average: "5.620000",
+    currency: "USD",
+    diffBp: -157,
+    exchangeResult: null,
+    held: 50000,
+    heldBrl: 281000,
+    leftover: null,
+    plan: {
+      alertRate: "5.500000",
+      bought: 50000,
+      finished: false,
+      left: 100000,
+      monthsLeft: 5,
+      perMonth: 20000,
+      target: 150000,
+    },
+    purchases: [
+      {
+        date: "2026-10-15",
+        fee: 0,
+        fromAccountName: "Checking",
+        paid: 281000,
+        rate: "5.620000",
+        received: 50000,
+        toAccountId: "wallet-1",
+        transferId: "tr-1",
+        waitingAmount: false,
+      },
+    ],
+    readOnly: false,
+    todayRate: "5.710000",
+    todayRateDate: "2026-12-15",
+    unmarkedTripTransfers: 0,
+    wallets: [
+      {
+        accountId: "wallet-1",
+        archived: false,
+        average: "5.620000",
+        balance: 50000,
+        name: "Dólares",
+        openingBalance: 0,
+        openingRate: null,
+        openingRateManual: false,
+        owner: "USER",
+        ownerName: null,
+        purchaseCount: 1,
+        type: "CASH",
+      },
+    ],
+    ...overrides,
+  };
+}
+
 // Spec 147: a trip in progress on day 3 of 15, 305.40 spent today out of an allowance of 625.38.
 export function dayFixture(
   overrides: Partial<TripDayAvailable> = {},
@@ -558,6 +617,7 @@ export function dayFixture(
     state: "OK",
     today: { count: 1, rows: [expenseFixture({ date: "2027-04-14" })] },
     totalDays: 15,
+    wallets: [],
     ...overrides,
   };
 }
@@ -570,6 +630,7 @@ export function dayVmFixture(overrides: Partial<TripDayVM> = {}): TripDayVM {
     bars: paceBars(day, "2027-04-12", "2027-04-26"),
     canAdd: true,
     canEditBudget: true,
+    currency: "EUR",
     day,
     errorKey: undefined,
     hasBudget: true,
@@ -577,6 +638,7 @@ export function dayVmFixture(overrides: Partial<TripDayVM> = {}): TripDayVM {
     isLoading: false,
     languageTag: "en-US",
     onAdd: jest.fn(),
+    onCountCash: jest.fn(),
     onEditBudget: jest.fn(),
     onRetry: jest.fn(),
     outsideNames: [],
@@ -837,7 +899,6 @@ export function modelFixture(
     today,
   });
 }
-
 export function packingFixture(
   overrides: Partial<TripPacking> = {},
 ): TripPacking {
@@ -905,6 +966,7 @@ export function packingItemFixture(
     ...overrides,
   };
 }
+
 export function packingTemplatesFixture(): PackingTemplatesResult {
   return {
     items: [
@@ -1072,6 +1134,7 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
       { amount: 98000, date: "2027-04-12" },
       { amount: 56000, date: "2027-04-13" },
     ],
+    exchangeResult: null,
     lookups: {
       categories: [
         {
@@ -1341,7 +1404,6 @@ export function tripFixture(overrides: Partial<Trip> = {}): Trip {
     ...overrides,
   };
 }
-
 export function visitedPlaceFixture(
   overrides: Partial<VisitedPlace> = {},
 ): VisitedPlace {
@@ -1357,6 +1419,7 @@ export function visitedPlaceFixture(
     ...overrides,
   };
 }
+
 // Spec 158: the weather of a trip: two forecast days and a typical one, a day without a city.
 export function weatherFixture(
   overrides: Partial<TripWeather> = {},

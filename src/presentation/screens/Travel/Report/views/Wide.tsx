@@ -469,7 +469,7 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
   }
 
   function renderCurrencies() {
-    if (!report || report.currencies.length === 0) {
+    if (!report || (report.currencies.length === 0 && !report.exchangeResult)) {
       return null;
     }
 
@@ -487,6 +487,14 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
               trailing={<Text.BodyStrong value={brl(money.brl)} />}
             />
           ))}
+          {report.exchangeResult ? (
+            <Text.BodyStrong
+              testID={ids.exchangeResult}
+              value={t("travel.currency.exchangeResult", {
+                brl: brl(report.exchangeResult.brl),
+              })}
+            />
+          ) : null}
         </View>
       </Card>
     );

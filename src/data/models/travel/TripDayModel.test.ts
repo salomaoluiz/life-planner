@@ -1,5 +1,40 @@
 import TripDayModel from "./TripDayModel";
 
+describe("TripDayModel wallets (spec 162)", () => {
+  it("SHOULD map the wallets of the day, none by default", () => {
+    const base = {
+      available: true,
+      date: "2027-04-14",
+      dayNumber: 3,
+      daysLeft: 13,
+      readOnly: false,
+      state: "OK",
+      totalDays: 15,
+    };
+
+    expect(
+      (
+        TripDayModel.toTripDay({
+          ...base,
+          wallets: [
+            {
+              accountId: "w1",
+              approxBrl: 281000,
+              balance: 50000,
+              name: "Dólares",
+            },
+          ],
+        }) as { wallets: unknown[] }
+      ).wallets,
+    ).toEqual([
+      { accountId: "w1", approxBrl: 281000, balance: 50000, name: "Dólares" },
+    ]);
+    expect(
+      (TripDayModel.toTripDay(base) as { wallets: unknown[] }).wallets,
+    ).toEqual([]);
+  });
+});
+
 describe("TripDayModel", () => {
   it("SHOULD map an unavailable day to its reason only", () => {
     expect(

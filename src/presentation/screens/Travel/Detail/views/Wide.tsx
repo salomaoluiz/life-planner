@@ -30,6 +30,7 @@ import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BookingsSection from "../components/BookingsSection";
 import BudgetSection from "../components/BudgetSection";
 import ChecklistSection from "../components/ChecklistSection";
+import CurrencySection from "../components/CurrencySection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
 import ItinerarySection from "../components/ItinerarySection";
@@ -408,6 +409,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               selectedId={vm.budgetFilter?.id}
               trip={model.trip}
             />
+            <CurrencySection canWrite={vm.canWrite} trip={model.trip} />
             <ExpensesSection
               budgetFilter={vm.budgetFilter}
               canWrite={vm.canWrite}

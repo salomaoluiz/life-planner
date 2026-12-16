@@ -37,6 +37,8 @@ export interface TripDayAvailable {
   state: TripDayState;
   today: { count: number; rows: TripExpense[] };
   totalDays: number;
+  // Spec 162 FR 19: the wallets of the trip the caller reads, with their balance and the value at the average cost.
+  wallets: TripDayWallet[];
 }
 
 export interface TripDayPace {
@@ -51,4 +53,11 @@ export type TripDayState = "EXHAUSTED" | "NO_DAILY" | "OK" | "OVER" | "WARNING";
 export interface TripDayUnavailable {
   available: false;
   reason: TripDayReason;
+}
+
+export interface TripDayWallet {
+  accountId: string;
+  approxBrl: number;
+  balance: number;
+  name: string;
 }

@@ -66,6 +66,7 @@ export const MODAL_NAMES = [
   "travel_packing_apply",
   "travel_packing_item",
   "travel_packing_save_template",
+  "travel_currency",
   "travel_place_category",
   "travel_place_form",
   "travel_place_visit",

@@ -99,6 +99,8 @@ const notifications = {
         "Push com hora marcada antes de voo, check-in, retirada do carro e mais",
       TRAVEL_BUDGET: "Aviso urgente, 1 por estado",
       TRAVEL_DAY_EXPENSES: "Aviso urgente, 1 por dia às 20:00",
+      TRAVEL_FX_ALERT:
+        "Aviso urgente quando a cotação chega no seu alerta, 1 por dia",
       TRAVEL_PREPARATION:
         "Só no resumo diário: checklist, reservas a fazer ou pagar",
       TRAVEL_STATUS: "Só no resumo diário: sugestão de iniciar e concluir",
@@ -124,6 +126,7 @@ const notifications = {
       CHECK_OUT: "Check-out",
       FLIGHT: "Voo",
     },
+    fxAlert: "{{trip}}: {{currency}} a {{rate}}, faltam {{left}}",
     late: "atrasado",
     leftToPay: "{{booking}}: falta pagar",
     preparation: "Preparação: {{items}}",
@@ -141,6 +144,7 @@ const notifications = {
     TRAVEL_BOOKING: "Reservas",
     TRAVEL_BUDGET: "Orçamento",
     TRAVEL_DAY_EXPENSES: "Gastos do dia",
+    TRAVEL_FX_ALERT: "Alerta de câmbio",
     TRAVEL_PREPARATION: "Preparação",
     TRAVEL_STATUS: "Iniciar e concluir viagem",
   },

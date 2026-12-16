@@ -84,6 +84,12 @@ class TripDayModel {
         ),
       },
       totalDays: Number(data.totalDays),
+      wallets: ((data.wallets as Json[]) ?? []).map((item) => ({
+        accountId: item.accountId as string,
+        approxBrl: Number(item.approxBrl),
+        balance: Number(item.balance),
+        name: item.name as string,
+      })),
     };
   }
 }

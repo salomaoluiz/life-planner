@@ -106,6 +106,12 @@ class TripReportModel {
           date: String(day.date),
         }),
       ),
+      exchangeResult: data.exchangeResult
+        ? {
+            brl: Number((data.exchangeResult as Json).brl),
+            exchanges: Number((data.exchangeResult as Json).exchanges),
+          }
+        : null,
       lookups: {
         categories: ((lookups.categories as Json[]) ?? []).map(
           (category): TripReportCategoryLookup => ({

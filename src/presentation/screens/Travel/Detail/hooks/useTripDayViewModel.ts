@@ -96,6 +96,7 @@ function useTripDayViewModel(trip: Trip, canWrite: boolean) {
     bars,
     canAdd: canWrite && !readOnly,
     canEditBudget: canWrite && !readOnly,
+    currency: trip.currency,
     day,
     errorKey:
       query.error && !result ? ("travel.expenses.error" as const) : undefined,
@@ -108,6 +109,13 @@ function useTripDayViewModel(trip: Trip, canWrite: boolean) {
         ...(trip.currency ? { tripCurrency: trip.currency } : {}),
         tripId: trip.id,
         tripName: trip.name,
+      }),
+    onCountCash: (accountId: string) =>
+      openModal("travel_currency", {
+        accountId,
+        id: trip.id,
+        mode: "count",
+        ownerId: trip.owner.id,
       }),
     onEditBudget: () =>
       openModal("travel_budget", { id: trip.id, ownerId: trip.owner.id }),

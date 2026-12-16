@@ -395,6 +395,148 @@ describe("spec 146 routes", () => {
     );
   });
 
+  it("SHOULD read the currency view, register, exchange, plan, mark, count AND unmark through the wallet routes (spec 162)", async () => {
+    const view = { currency: "USD", held: 0, heldBrl: 0 };
+
+    jest.mocked(api.get).mockReset().mockResolvedValue(view);
+    jest
+      .mocked(api.post)
+      .mockReset()
+      .mockResolvedValue({ ...view, difference: 3500 });
+    jest.mocked(api.put).mockReset().mockResolvedValue(view);
+    jest.mocked(api.delete).mockReset().mockResolvedValue(undefined);
+
+    const today = "2026-12-15";
+
+    await travelApi.getCurrency({ id: "t1", today });
+    await travelApi.getWalletCandidates({ id: "t1", today });
+    await travelApi.registerPurchase({
+      date: today,
+      fee: 3000,
+      fromAccountId: "a1",
+      id: "t1",
+      paid: 278000,
+      received: 50000,
+      today,
+      walletAccountId: "w1",
+    });
+    await travelApi.exchangeBack({
+      amountOut: 12000,
+      date: today,
+      fee: null,
+      id: "t1",
+      received: 63000,
+      toAccountId: "a1",
+      today,
+      walletAccountId: "w1",
+    });
+    await travelApi.saveCurrencyPlan({
+      alertRate: "5.50",
+      id: "t1",
+      target: 150000,
+      today,
+    });
+    await travelApi.createWallet({
+      id: "t1",
+      name: "Dólares",
+      owner: "USER",
+      today,
+    });
+    await travelApi.markWallet({
+      accountId: "w1",
+      id: "t1",
+      openingRate: "5.40",
+      today,
+    });
+    await travelApi.markWallet({ accountId: "w1", id: "t1", today });
+    await travelApi.countCash({
+      accountId: "w1",
+      categoryId: "c1",
+      counted: 17500,
+      id: "t1",
+      today,
+    });
+    await travelApi.deleteCurrencyPlan("t1");
+    await travelApi.unmarkWallet({ accountId: "w1", id: "t1" });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/currency?today=2026-12-15",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/wallets/candidates?today=2026-12-15",
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/currency/purchases?today=2026-12-15",
+      {
+        date: today,
+        fee: 3000,
+        fromAccountId: "a1",
+        paid: 278000,
+        received: 50000,
+        walletAccountId: "w1",
+      },
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/currency/exchange-back?today=2026-12-15",
+      expect.objectContaining({ amountOut: 12000, toAccountId: "a1" }),
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/currency/plan?today=2026-12-15",
+      { alertRate: "5.50", target: 150000 },
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      3,
+      "/v1/travel/trips/t1/wallets?today=2026-12-15",
+      { name: "Dólares", owner: "USER" },
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/wallets/w1?today=2026-12-15",
+      { openingRate: "5.40" },
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      3,
+      "/v1/travel/trips/t1/wallets/w1?today=2026-12-15",
+      {},
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      4,
+      "/v1/travel/trips/t1/wallets/w1/count?today=2026-12-15",
+      { categoryId: "c1", counted: 17500 },
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/currency/plan",
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/wallets/w1",
+    );
+  });
+
+  it("SHOULD turn the currency refusals (422) into a TripRefused (spec 162)", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "COUNT_ABOVE_BALANCE" }),
+      );
+
+    await expect(
+      travelApi.countCash({
+        accountId: "w1",
+        categoryId: "c1",
+        counted: 99999,
+        id: "t1",
+        today: "2026-12-15",
+      }),
+    ).rejects.toMatchObject({ tripCode: "COUNT_ABOVE_BALANCE" });
+  });
+
   it("SHOULD turn the savings refusals (422) into a TripRefused (spec 161)", async () => {
     jest
       .mocked(api.put)

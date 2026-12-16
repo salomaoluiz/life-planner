@@ -74,6 +74,7 @@ export type TripHomeLine =
       rainDays: number;
     }
   | { count: number; kind: "PLACES"; mustCount: number }
+  | { currency: string; kind: "CURRENCY"; left: number; todayRate: string }
   | {
       done: number;
       kind: "CHECKLIST";
@@ -81,12 +82,13 @@ export type TripHomeLine =
       nextDue?: string;
       total: number;
     }
-  | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
   // Spec 161 FR 22: right after the checklist; `BEHIND` warns.
+  | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
   | { kind: "BUDGET"; total: null }
   | { kind: "BUDGET"; total: number; usedBp: number }
-  | { kind: "ITINERARY"; plannedDays: number; totalDays: number }
   // Spec 158 FR 24: the stored forecast of the next 16 days (`cities` > 1: several cities folded together).
+  // Spec 162 FR 27: what is still to buy of the currency plan, right after the savings line.
+  | { kind: "ITINERARY"; plannedDays: number; totalDays: number }
   | {
       kind: "SAVINGS";
       percentBp: number;

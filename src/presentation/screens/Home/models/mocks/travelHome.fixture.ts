@@ -84,6 +84,7 @@ export function duringCard(over: Partial<TripHomeCard> = {}): TripHomeCard {
         state: "OK",
         today: { count: 0, rows: [] },
         totalDays: 10,
+        wallets: [],
       },
       dayNumber: 3,
       itinerary: {

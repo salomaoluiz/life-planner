@@ -62,6 +62,8 @@ export interface TripReport {
   categories: TripReportCategory[];
   currencies: TripReportCurrency[];
   days: TripReportDay[];
+  // Spec 162 FR 23: gain positive, loss negative; not part of the trip total.
+  exchangeResult: null | { brl: number; exchanges: number };
   lookups: {
     categories: TripReportCategoryLookup[];
     users: { id: string; name: string }[];

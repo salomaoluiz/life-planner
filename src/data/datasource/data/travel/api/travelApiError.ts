@@ -35,9 +35,13 @@ const CODES = new Set([
   "CHECKLIST_TEMPLATE_TOO_LARGE",
   "CHECKLIST_TEMPLATES_LIMIT",
   "CHECKLIST_TRAVELER_INVALID",
+  // Spec 161: the savings goal rules (422).
+  // Spec 162: the currency, wallet and cash count refusals.
+  "COUNT_ABOVE_BALANCE",
   "COUNTRY_INVALID",
   "CURRENCY_NOT_SUPPORTED",
   "DUPLICATE_CATEGORY",
+  "EXCHANGE_TO_NOT_BRL",
   // Spec 159: the split rules (422) and the limits.
   "FX_RATE_REQUIRED",
   // Spec 145: the local-currency entry, the confirm and the rate of the day.
@@ -77,7 +81,7 @@ const CODES = new Set([
   "PLACE_CATEGORY_NOT_ALLOWED",
   "PLACE_COST_CURRENCY_INVALID",
   "PLACE_DESTINATION_INVALID",
-  // Spec 161: the savings goal rules (422).
+  "PURCHASE_FROM_NOT_BRL",
   "SAVINGS_DEADLINE_AFTER_START",
   "SAVINGS_SOURCE_ARCHIVED",
   "SAVINGS_SOURCE_DUPLICATE",
@@ -113,6 +117,7 @@ const CODES = new Set([
   "TRIP_CHECKLIST_LIMIT",
   "TRIP_DATES_INVALID",
   "TRIP_DONE_READ_ONLY",
+  "TRIP_HAS_NO_CURRENCY",
   "TRIP_LINK_NOT_ALLOWED",
   "TRIP_NOT_IN_PROGRESS",
   "TRIP_OWNER_CHANGE_NOT_ALLOWED",
@@ -121,6 +126,11 @@ const CODES = new Set([
   "TRIP_STATUS_NOT_ALLOWED",
   "TRIP_TOO_LONG",
   "USE_CONFIRM_AMOUNT",
+  "WALLET_ACCOUNT_ARCHIVED",
+  "WALLET_CURRENCY_MISMATCH",
+  "WALLET_LIMIT",
+  "WALLET_NOT_FOUND",
+  "WALLET_OWNER_INVALID",
   // Spec 158: the weather refusals (422): the provider cannot answer, the city is not a candidate, the destination has no city.
   "WEATHER_CITY_INVALID",
   "WEATHER_DESTINATION_INVALID",

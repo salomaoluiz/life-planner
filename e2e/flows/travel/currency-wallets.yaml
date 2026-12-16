@@ -1,0 +1,169 @@
+url: ${E2E_WEB_URL}
+name: travel/currency-wallets
+tags:
+  - travel
+  - financial
+  - spec-162
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 162: on a USD trip, set a plan of USD 1,500, create a cash wallet, register a purchase (USD 500 for R$ 2,810),
+# see the average cost and what is left to buy, then count the cash with a difference (it becomes an expense of the
+# trip) and count above the balance (the validation message shows).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Currency Trip
+      STATUS: PLANNING
+      CURRENCY: USD
+      COUNTRY: US
+      DESTINATION: New York
+      START_DAYS: "120"
+      END_DAYS: "126"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.weather.(day\\..*|unavailable|noCity)"
+    timeout: 40000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.section"
+    timeout: 20000
+# The plan: USD 1,500 to take.
+- tapOn:
+    id: "travel.currency.plan"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.plan.amount"
+    timeout: 20000
+- tapOn:
+    id: "travel.currency.plan.amount"
+- eraseText
+- inputText: "150000"
+- tapOn:
+    id: "travel.currency.plan.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.tile.plan"
+    timeout: 20000
+# A cash wallet in dollars.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "travel.currency.wallet.create"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.wallet.name"
+    timeout: 20000
+- tapOn:
+    id: "travel.currency.wallet.name"
+- inputText: "E2E Dollars"
+- tapOn:
+    id: "travel.currency.wallet.create.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.wallet.0"
+    timeout: 20000
+# Buy USD 500 for R$ 2,810: the first account in R$ and the only wallet are already chosen.
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-form-nudge.yaml
+- runFlow: ../../subflows/financial/scroll-form-nudge.yaml
+- tapOn:
+    id: "travel.currency.buy"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.buy.paid"
+    timeout: 20000
+- tapOn:
+    id: "travel.currency.buy.paid"
+- eraseText
+- inputText: "281000"
+- tapOn:
+    id: "travel.currency.buy.received"
+- eraseText
+- inputText: "50000"
+- tapOn:
+    id: "travel.currency.buy.save"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.purchase.0"
+    timeout: 20000
+- assertVisible:
+    id: "travel.currency.tile.average"
+- assertVisible:
+    id: "travel.currency.tile.plan"
+# Count the cash: USD 400 in hand against USD 500 in the app records a USD 100 unnoted spending.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "travel.currency.count"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.count.counted"
+    timeout: 20000
+# Error state: more than the balance is refused with its message.
+- tapOn:
+    id: "travel.currency.count.counted"
+- eraseText
+- inputText: "60000"
+- tapOn:
+    id: "travel.currency.count.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.modal.error"
+    timeout: 20000
+- tapOn:
+    id: "travel.currency.count.counted"
+- eraseText
+- inputText: "40000"
+- tapOn:
+    id: "travel.currency.count.category"
+- tapOn:
+    id: "travel.currency.count.category-option-${output.EXPENSE_CATEGORY_ID}"
+- tapOn:
+    id: "travel.currency.count.save"
+- extendedWaitUntil:
+    visible:
+      id: "travel.currency.section"
+    timeout: 20000
+# The difference is an expense of the trip.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible: "Unnoted spending"

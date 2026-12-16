@@ -46,7 +46,7 @@ describe("useTravelMode (spec 145 FR 4)", () => {
   });
 
   it("SHOULD answer what the use case answers", async () => {
-    const mode = { defaultTripId: "t1", trips: [] };
+    const mode = { defaultTripId: "t1", trips: [], walletAccountIds: [] };
     jest.mocked(useCases.getTravelModeUseCase.execute).mockResolvedValue(mode);
     setup();
 

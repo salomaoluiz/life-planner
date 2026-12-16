@@ -182,6 +182,11 @@ function useTripFieldViewModel(params: Params) {
     tripCurrency: trip?.currency,
     tripId: trip?.id,
     tripName: trip?.name,
+    // Spec 162 FR 20: the wallets of the trip of a new row, only while the travel mode picks it.
+    walletAccountIds:
+      !locked && trip && trip.id === mode.data?.defaultTripId
+        ? (mode.data?.walletAccountIds ?? [])
+        : [],
   };
 }
 

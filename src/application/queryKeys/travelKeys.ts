@@ -11,6 +11,8 @@ export const travelKeys = {
   allBudgets: (): Key => [ROOT, "budget"],
   // Spec 155: every checklist read (a checklist write moves the section, the screen and the Home card).
   allChecklists: (): Key => [ROOT, "checklist"],
+  // Spec 162: every exchange and wallets read (a finance write moves the balances and the averages).
+  allCurrency: (): Key => [ROOT, "currency"],
   // Spec 147: the day panel of a trip (full or summary) and every one of them, moved by any finance write.
   allDays: (): Key => [ROOT, "day"],
   // Every expenses list: a finance write can move the rows linked to a trip.
@@ -100,6 +102,9 @@ export const travelKeys = {
   // finance write moves them).
   compare: (ids: string[]): Key => [ROOT, "report", "compare", ...ids],
   compareCandidates: (): Key => [ROOT, "compareCandidates"],
+  // Spec 162: the wallets view of a trip (with the client's day) and the accounts that can become a wallet.
+  currency: (id: string, today = ""): Key => [ROOT, "currency", id, today],
+  currencyCandidates: (id: string): Key => [ROOT, "currency", "candidates", id],
   day: (id: string, summary = false): Key =>
     summary ? [ROOT, "day", id, "summary"] : [ROOT, "day", id],
   // Spec 145: the trips whose travel mode is on, the rate of a day and the estimated rows of a trip.

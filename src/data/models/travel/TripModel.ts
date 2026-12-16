@@ -60,6 +60,7 @@ class TripModel {
           startDate: item.startDate as string,
         }),
       ),
+      walletAccountIds: ((data.walletAccountIds as string[]) ?? []).map(String),
     };
   }
 

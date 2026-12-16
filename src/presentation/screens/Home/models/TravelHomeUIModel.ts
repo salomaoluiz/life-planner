@@ -495,6 +495,24 @@ function toLine(line: TripHomeLine, context: TravelHomeContext): TravelLineUI {
           };
     case "CHECKLIST":
       return checklistLine(line, context);
+    case "CURRENCY":
+      return {
+        kind: line.kind,
+        texts: [
+          {
+            key: "home.travel.line.currency" as const,
+            params: {
+              amount: formatAmount(
+                line.left,
+                context.languageTag,
+                line.currency as CurrencyCode,
+              ),
+              rate: money(context, Math.round(Number(line.todayRate) * 100)),
+            },
+          },
+        ],
+        tone: "neutral",
+      };
     case "ITINERARY":
       return {
         kind: line.kind,

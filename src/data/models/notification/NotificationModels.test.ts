@@ -75,6 +75,7 @@ describe("preferencesFromJSON", () => {
       TRAVEL_BOOKING: true,
       TRAVEL_BUDGET: true,
       TRAVEL_DAY_EXPENSES: true,
+      TRAVEL_FX_ALERT: true,
       TRAVEL_PREPARATION: true,
       TRAVEL_STATUS: true,
     });

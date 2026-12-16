@@ -36,6 +36,7 @@ import {
   tx,
   useCases,
 } from "./mocks/useNewTransactionViewModel.mocks";
+import { withWalletsFirst } from "./useNewTransactionViewModel";
 
 it("SHOULD be loading until owners, accounts and categories are loaded", () => {
   expect(setup().result.current.isLoading).toBe(true);
@@ -2298,5 +2299,30 @@ describe("travel mode and local currency (spec 145)", () => {
     const { result } = setup();
 
     expect(result.current.isAmountEstimated).toBe(true);
+  });
+});
+
+describe("withWalletsFirst (spec 162 FR 20)", () => {
+  const options = [
+    { label: "Checking", value: "a-1" },
+    { label: "Dollars", value: "wallet-1" },
+    { label: "Savings", value: "a-2" },
+  ];
+
+  it("SHOULD list the wallets of the trip first, marked as such", () => {
+    const result = withWalletsFirst(options, ["wallet-1"]);
+
+    expect(result.map((option) => option.value)).toEqual([
+      "wallet-1",
+      "a-1",
+      "a-2",
+    ]);
+    expect(result[0]).toMatchObject({
+      descriptionKey: "travel.currency.wallets",
+    });
+  });
+
+  it("SHOULD leave the options as they are without wallets", () => {
+    expect(withWalletsFirst(options, [])).toBe(options);
   });
 });
