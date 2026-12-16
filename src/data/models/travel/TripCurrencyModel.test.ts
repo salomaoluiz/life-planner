@@ -135,4 +135,54 @@ describe("TripCurrencyModel", () => {
       view: { currency: "USD" },
     });
   });
+
+  it("SHOULD default the optional fields of a wallet, a purchase AND a plan", () => {
+    expect(
+      TripCurrencyModel.toWallet({
+        accountId: "w1",
+        balance: 1,
+        name: "x",
+        owner: "FAMILY",
+        ownerName: "Casa",
+        type: "CASH",
+      }),
+    ).toMatchObject({
+      archived: false,
+      average: null,
+      openingBalance: 0,
+      owner: "FAMILY",
+      ownerName: "Casa",
+      purchaseCount: 0,
+    });
+    expect(
+      TripCurrencyModel.toPurchase({
+        date: "2026-10-15",
+        paid: 1,
+        toAccountId: "w1",
+        transferId: "t",
+      }),
+    ).toMatchObject({
+      fee: 0,
+      fromAccountName: null,
+      rate: null,
+      received: null,
+    });
+    expect(
+      TripCurrencyModel.toPlan({
+        bought: 1,
+        left: 1,
+        monthsLeft: 1,
+        perMonth: 1,
+        target: 2,
+      }),
+    ).toMatchObject({ alertRate: null, finished: false });
+    expect(
+      TripCurrencyModel.toCandidates({
+        accounts: [{ balance: 1, id: "a", name: "n", type: "CASH" }],
+      })[0],
+    ).toMatchObject({
+      owner: "USER",
+      receivedTripPurchase: false,
+    });
+  });
 });

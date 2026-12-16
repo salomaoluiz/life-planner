@@ -93,6 +93,21 @@ describe("useTripDayViewModel (spec 147)", () => {
     expect(result.current.hasBudget).toBe(true);
   });
 
+  it("SHOULD open the cash count of a wallet in the currency modal (spec 162)", () => {
+    const { result } = setup(dayFixture());
+
+    result.current.onCountCash("wallet-1");
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "travel_currency",
+      expect.objectContaining({
+        accountId: "wallet-1",
+        id: "trip-1",
+        mode: "count",
+      }),
+    );
+  });
+
   it("SHOULD not let a read only trip add or edit", () => {
     const { result } = setup(dayFixture({ readOnly: true }));
 
