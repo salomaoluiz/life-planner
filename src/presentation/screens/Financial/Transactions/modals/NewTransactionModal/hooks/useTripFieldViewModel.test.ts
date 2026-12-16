@@ -23,7 +23,11 @@ function setup(
   trips: unknown[] = [portugal],
 ) {
   jest.mocked(useTravelMode).mockReturnValue({
-    data: { defaultTripId: (trips[0] as { id: string })?.id ?? null, trips },
+    data: {
+      defaultTripId: (trips[0] as { id: string })?.id ?? null,
+      trips,
+      walletAccountIds: ["wallet-1"],
+    },
   } as never);
   jest.mocked(useQuery).mockImplementation((() => rate.build()) as never);
 
@@ -60,6 +64,14 @@ describe("the Trip field (spec 145 FR 5, 6)", () => {
       showBadge: true,
       visible: true,
     });
+  });
+
+  it("SHOULD hand over the wallets of the default trip, none for a locked trip (spec 162 FR 20)", () => {
+    expect(setup().result.current.walletAccountIds).toEqual(["wallet-1"]);
+    expect(
+      setup({ lockedTrip: { currency: "EUR", id: "t1", name: "Portugal" } })
+        .result.current.walletAccountIds,
+    ).toEqual([]);
   });
 
   it("SHOULD clear the trip AND restore it, keeping the name for the button", () => {

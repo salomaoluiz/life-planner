@@ -187,6 +187,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
     tripCurrency: undefined,
     tripId: undefined,
     tripName: undefined,
+    walletAccountIds: [],
   },
   tripName: undefined,
   type: TransactionType.EXPENSE,

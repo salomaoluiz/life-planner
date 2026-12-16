@@ -23,6 +23,19 @@ describe("travelItemLabel (spec 157)", () => {
     ).toContain("statusEnd");
   });
 
+  it("SHOULD read the rate alert with the trip, the rate and what is left (spec 162)", () => {
+    expect(
+      label("TRAVEL_FX_ALERT", {
+        currency: "USD",
+        left: "USD 600",
+        rate: "5.480000",
+        tripName: "Nova York",
+      }),
+    ).toBe(
+      'notifications.travel.fxAlert{"currency":"USD","left":"USD 600","rate":"R$ 5.48","trip":"Nova York"}',
+    );
+  });
+
   it("SHOULD read the urgent travel lines", () => {
     expect(label("TRAVEL_DAY_EXPENSES", { tripName: "Lisbon" })).toContain(
       "dayExpenses",

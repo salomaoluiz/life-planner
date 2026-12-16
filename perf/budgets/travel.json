@@ -149,6 +149,23 @@
   "travel.compare.render.mount": {
     "maxCommits": 3
   },
+  "travel.currency-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.currency-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.currency.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "travel_currency"
+  },
+  "travel.currency.render.mount": {
+    "maxCommits": 5
+  },
   "travel.day-picker.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

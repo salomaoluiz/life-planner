@@ -147,6 +147,15 @@ class TripHomeModel {
             total: Number(line.total ?? 0),
           },
         ];
+      case "CURRENCY":
+        return [
+          {
+            currency: String(line.currency ?? ""),
+            kind: "CURRENCY",
+            left: Number(line.left ?? 0),
+            todayRate: String(line.todayRate ?? ""),
+          },
+        ];
       case "ITINERARY":
         return [
           {

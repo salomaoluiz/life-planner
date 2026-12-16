@@ -59,6 +59,10 @@ jest.mock("./components/SavingsSection", () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock("./components/CurrencySection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

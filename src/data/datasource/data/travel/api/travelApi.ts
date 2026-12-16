@@ -4,6 +4,7 @@ import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripCalendarModel from "@data/models/travel/TripCalendarModel";
 import TripChecklistModel from "@data/models/travel/TripChecklistModel";
+import TripCurrencyModel from "@data/models/travel/TripCurrencyModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
 import TripHomeModel from "@data/models/travel/TripHomeModel";
@@ -138,6 +139,22 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - confirmTransactionAmount", id },
         { value },
+      );
+    }
+  },
+  async countCash({ accountId, id, today, ...params }) {
+    try {
+      return TripCurrencyModel.toCount(
+        await api.post<Json>(
+          `${BASE}/trips/${id}/wallets/${accountId}/count${query({ today })}`,
+          params,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - countCash", id },
+        params,
       );
     }
   },
@@ -317,6 +334,22 @@ export const travelApi: TravelDatasource = {
       );
     }
   },
+  async createWallet({ id, today, ...params }) {
+    try {
+      return TripCurrencyModel.toView(
+        await api.post<Json>(
+          `${BASE}/trips/${id}/wallets${query({ today })}`,
+          params,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - createWallet", id },
+        params,
+      );
+    }
+  },
   async deleteBookingAttachment(id) {
     try {
       await api.delete(`${BASE}/attachments/${id}`);
@@ -343,6 +376,16 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - deleteChecklistTemplate",
+        id,
+      });
+    }
+  },
+  async deleteCurrencyPlan(id) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/currency/plan`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteCurrencyPlan",
         id,
       });
     }
@@ -521,6 +564,22 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async exchangeBack({ id, today, ...params }) {
+    try {
+      return TripCurrencyModel.toView(
+        await api.post<Json>(
+          `${BASE}/trips/${id}/currency/exchange-back${query({ today })}`,
+          params,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - exchangeBack", id },
+        params,
+      );
+    }
+  },
   async getBookingAttachments(bookingId) {
     try {
       return TripAttachmentModel.toAttachments(
@@ -622,6 +681,18 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getCompareCandidates",
+      });
+    }
+  },
+  async getCurrency({ id, today }) {
+    try {
+      return TripCurrencyModel.toView(
+        await api.get<Json>(`${BASE}/trips/${id}/currency${query({ today })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getCurrency",
+        id,
       });
     }
   },
@@ -1090,6 +1161,20 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async getWalletCandidates({ id, today }) {
+    try {
+      return TripCurrencyModel.toCandidates(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/wallets/candidates${query({ today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getWalletCandidates",
+        id,
+      });
+    }
+  },
   async linkBookingAttachment({ disposition, id }) {
     try {
       return TripAttachmentModel.toLink(
@@ -1133,6 +1218,40 @@ export const travelApi: TravelDatasource = {
         error,
         { datasource: "TravelDatasource - linkTripRows" },
         { items },
+      );
+    }
+  },
+  async markWallet({ accountId, id, openingRate, today }) {
+    const body = openingRate === undefined ? {} : { openingRate };
+
+    try {
+      return TripCurrencyModel.toView(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/wallets/${accountId}${query({ today })}`,
+          body,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - markWallet", id },
+        body,
+      );
+    }
+  },
+  async registerPurchase({ id, today, ...params }) {
+    try {
+      return TripCurrencyModel.toView(
+        await api.post<Json>(
+          `${BASE}/trips/${id}/currency/purchases${query({ today })}`,
+          params,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - registerPurchase", id },
+        params,
       );
     }
   },
@@ -1202,6 +1321,22 @@ export const travelApi: TravelDatasource = {
         datasource: "TravelDatasource - rotateTripCalendarFeed",
         tripId,
       });
+    }
+  },
+  async saveCurrencyPlan({ id, today, ...params }) {
+    try {
+      return TripCurrencyModel.toView(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/currency/plan${query({ today })}`,
+          params,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - saveCurrencyPlan", id },
+        params,
+      );
     }
   },
   async saveSavingsGoal({ id, today, ...params }) {
@@ -1443,6 +1578,16 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - unlinkTripRow",
+      });
+    }
+  },
+  async unmarkWallet({ accountId, id }) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/wallets/${accountId}`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - unmarkWallet",
+        id,
       });
     }
   },

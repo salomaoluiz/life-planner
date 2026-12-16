@@ -29,6 +29,14 @@ export function travelItemLabel(
       { trip },
     );
   }
+  if (item.type === "TRAVEL_FX_ALERT") {
+    return t("notifications.travel.fxAlert", {
+      currency: snapshot.currency ?? "",
+      left: snapshot.left ?? "",
+      rate: `R$ ${(snapshot.rate ?? "").slice(0, 4)}`,
+      trip,
+    });
+  }
   if (item.type === "TRAVEL_DAY_EXPENSES") {
     return t("notifications.travel.dayExpenses", { trip });
   }

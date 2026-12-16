@@ -156,6 +156,35 @@ describe("TravelBeforeCardUIModel", () => {
     });
   });
 
+  it("SHOULD build the buy-currency line with the amount left and today's rate (spec 162)", () => {
+    const [line] = new TravelBeforeCardUIModel(
+      beforeCard(),
+      {
+        daysToStart: 46,
+        lines: [
+          {
+            currency: "USD",
+            kind: "CURRENCY",
+            left: 60000,
+            todayRate: "5.710000",
+          },
+        ],
+        started: false,
+      },
+      context,
+    ).lines;
+
+    expect(line).toMatchObject({
+      kind: "CURRENCY",
+      texts: [{ key: "home.travel.line.currency" }],
+      tone: "neutral",
+    });
+    expect(line.texts[0].params).toMatchObject({
+      amount: expect.stringMatching(/600/),
+      rate: expect.stringMatching(/5[.,]71/),
+    });
+  });
+
   it("SHOULD build the checklist line: create, late in red, next date AND progress only", () => {
     const card = beforeCard();
     function model(lines: unknown[]) {

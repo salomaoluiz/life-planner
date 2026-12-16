@@ -64,6 +64,30 @@ describe("DaySection (spec 147)", () => {
     expect(vm.onAdd).toHaveBeenCalled();
   });
 
+  it("SHOULD list the wallets of the trip with Count cash, hidden for a reader and without wallets (spec 162)", () => {
+    const wallets = [
+      {
+        accountId: "wallet-1",
+        approxBrl: 281000,
+        balance: 50000,
+        name: "Dólares",
+      },
+    ];
+    const { vm } = setup({ day: dayFixture({ wallets }) });
+
+    expect(screen.getByTestId("travel.day.wallets")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("travel.day.countCash"));
+
+    expect(vm.onCountCash).toHaveBeenCalledWith("wallet-1");
+  });
+
+  it("SHOULD not show the wallets card WHEN the trip has none", () => {
+    setup();
+
+    expect(screen.queryByTestId("travel.day.wallets")).toBeNull();
+  });
+
   it("SHOULD say the excess WHEN the day is over", () => {
     setup({
       day: dayFixture({

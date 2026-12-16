@@ -14,6 +14,7 @@ type NotificationType =
   | "TRAVEL_BOOKING"
   | "TRAVEL_BUDGET"
   | "TRAVEL_DAY_EXPENSES"
+  | "TRAVEL_FX_ALERT"
   | "TRAVEL_PREPARATION"
   | "TRAVEL_STATUS";
 type PushProvider = "EXPO" | "WEB_PUSH";
@@ -30,6 +31,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "TRAVEL_STATUS",
   "TRAVEL_DAY_EXPENSES",
   "TRAVEL_BUDGET",
+  "TRAVEL_FX_ALERT",
 ];
 
 // Spec 157: the types of the "Trips" card of the settings.
@@ -39,6 +41,7 @@ const TRAVEL_TYPES: NotificationType[] = [
   "TRAVEL_STATUS",
   "TRAVEL_DAY_EXPENSES",
   "TRAVEL_BUDGET",
+  "TRAVEL_FX_ALERT",
 ];
 
 interface NotificationDeviceEntity {
@@ -122,14 +125,17 @@ interface NotificationSnapshot {
   description: string;
   event?: "END" | "START";
   eventLocal?: string;
+  // Spec 162: the rate alert says what is left of the plan and the rate that triggered it.
   labels?: string[];
   labelsLate?: number[];
+  left?: string;
   location?: string;
   more?: number;
   offsetKey?: string;
   ownerName?: string;
   percent?: number;
   quantity?: number;
+  rate?: string;
   reason?: "BRAPI_EXHAUSTED" | "BRAPI_RESERVED" | "CLOSE_MISSING";
   resetsOn?: string;
   tripId?: string;

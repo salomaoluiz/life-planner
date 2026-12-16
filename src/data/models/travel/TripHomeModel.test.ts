@@ -133,6 +133,12 @@ describe("TripHomeModel", () => {
             state: "BEHIND",
           },
           { kind: "SAVINGS", percentBp: 100, perMonth: 5000, state: "X" },
+          {
+            currency: "USD",
+            kind: "CURRENCY",
+            left: 60000,
+            todayRate: "5.710000",
+          },
         ],
         started: false,
       },
@@ -159,6 +165,7 @@ describe("TripHomeModel", () => {
       { done: 0, kind: "CHECKLIST", late: 0, nextDue: undefined, total: 0 },
       { kind: "SAVINGS", percentBp: 4133, perMonth: 80000, state: "BEHIND" },
       { kind: "SAVINGS", percentBp: 100, perMonth: 5000, state: "ON_TRACK" },
+      { currency: "USD", kind: "CURRENCY", left: 60000, todayRate: "5.710000" },
     ]);
   });
 

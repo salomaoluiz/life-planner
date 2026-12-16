@@ -137,6 +137,7 @@ const home = {
       checklistProgress: "{{done}} of {{total}}",
       checklistTitle: "Checklist",
       createBudget: "Create budget",
+      currency: "Buy {{amount}} · today {{rate}}",
       itinerary: "{{planned}} of {{total}} days planned",
       leftToPay: "Left to pay {{amount}}",
       places_one: "{{count}} place · {{must}} must-see",

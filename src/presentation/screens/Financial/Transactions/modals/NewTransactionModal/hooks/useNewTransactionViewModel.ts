@@ -114,6 +114,27 @@ export type NewTransactionVM = ReturnType<typeof useNewTransactionViewModel> & {
   onTransferType: () => void;
 };
 
+// Spec 162 FR 20: the wallets of the trip come first in the account picker, marked as such.
+export function withWalletsFirst<
+  T extends { descriptionKey?: TranslationKeys; value: string },
+>(options: T[], walletIds: string[]): T[] {
+  if (walletIds.length === 0) {
+    return options;
+  }
+
+  const wallets = options
+    .filter((option) => walletIds.includes(option.value))
+    .map((option) => ({
+      ...option,
+      descriptionKey: "travel.currency.wallets" as TranslationKeys,
+    }));
+
+  return [
+    ...wallets,
+    ...options.filter((option) => !walletIds.includes(option.value)),
+  ];
+}
+
 function cachedMonthLists() {
   return getCachedFetcherData<TransactionsData>(
     financeKeys.transactions.list(),
@@ -1240,7 +1261,10 @@ function useNewTransactionViewModel() {
 
   return {
     accountError: errors.accountId,
-    accountOptions: uiModel?.accountOptions(ownerId, state?.accountId) ?? [],
+    accountOptions: withWalletsFirst(
+      uiModel?.accountOptions(ownerId, state?.accountId) ?? [],
+      tripField.walletAccountIds,
+    ),
     amountCents: state?.amountCents ?? 0,
     amountError: errors.amount,
     amountFixedHint,

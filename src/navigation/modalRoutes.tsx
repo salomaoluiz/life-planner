@@ -219,6 +219,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   travel_checklist_save_template: lazyModal(
     async () => import("@screens/Travel/Modals/ChecklistSaveTemplateModal"),
   ),
+  travel_currency: lazyModal(
+    async () => import("@screens/Travel/Modals/TripCurrencyModal"),
+  ),
   travel_day_picker: lazyModal(
     async () => import("@screens/Travel/Modals/DayPickerModal"),
   ),

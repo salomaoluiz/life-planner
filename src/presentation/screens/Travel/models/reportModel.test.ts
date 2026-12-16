@@ -22,6 +22,7 @@ function report(overrides: Partial<TripReport> = {}): TripReport {
       { amount: 100, date: "2027-04-12" },
       { amount: 300, date: "2027-04-13" },
     ],
+    exchangeResult: null,
     lookups: {
       categories: [
         {

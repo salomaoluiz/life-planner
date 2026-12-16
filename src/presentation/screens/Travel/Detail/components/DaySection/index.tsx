@@ -291,6 +291,45 @@ function DaySection({ canWrite, onSelectDate, selectedDate, trip }: Props) {
     );
   }
 
+  // Spec 162 FR 19: the wallets of the trip with their balance, "Add expense" and "Count cash".
+  function renderWallets(available: TripDayAvailable) {
+    if (available.wallets.length === 0) {
+      return null;
+    }
+
+    return (
+      <View style={styles.column} testID={ids.wallets}>
+        <Text.Overline value={t("travel.currency.wallets")} />
+        {available.wallets.map((wallet) => (
+          <ListItem
+            divider
+            key={wallet.accountId}
+            subtitle={t("travel.currency.heldBrl", {
+              brl: brl(wallet.approxBrl),
+            })}
+            title={wallet.name}
+            trailing={
+              <View>
+                <AmountText
+                  currency={(vm.currency ?? "USD") as CurrencyCode}
+                  value={wallet.balance}
+                />
+                {vm.canAdd ? (
+                  <Button.Ghost
+                    inline
+                    label={t("travel.currency.count.title")}
+                    onPress={() => vm.onCountCash(wallet.accountId)}
+                    testID={ids.countCash}
+                  />
+                ) : null}
+              </View>
+            }
+          />
+        ))}
+      </View>
+    );
+  }
+
   function renderPace(available: TripDayAvailable) {
     const allowance = available.allowance?.amount;
 
@@ -385,6 +424,7 @@ function DaySection({ canWrite, onSelectDate, selectedDate, trip }: Props) {
             {renderOutside(day)}
           </View>
           {renderExpenses(day)}
+          {renderWallets(day)}
           <ItineraryToday canWrite={canWrite} trip={trip} />
         </View>
         {renderPace(day)}

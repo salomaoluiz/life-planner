@@ -136,9 +136,11 @@ it("SHOULD map the active travel mode trips with the default one (spec 145)", ()
       expect.objectContaining({ currency: "EUR", id: "t-1" }),
       expect.objectContaining({ currency: null, id: "t-2" }),
     ],
+    walletAccountIds: [],
   });
   expect(TripModel.toTravelMode({})).toEqual({
     defaultTripId: null,
     trips: [],
+    walletAccountIds: [],
   });
 });

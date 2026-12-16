@@ -95,6 +95,7 @@ describe("TripReportModel.toReport", () => {
       { amount: 864000, categoryId: "c1" },
     ]);
     expect(result.currencies[1].rate).toBe("6.1230");
+    expect(result.exchangeResult).toBeNull();
     expect(result.phases.duringPerDay).toBe(77000);
     expect(result.payers[0].kind).toBe("FAMILY");
     expect(result.lookups.users).toEqual([{ id: "u1", name: "Ana" }]);

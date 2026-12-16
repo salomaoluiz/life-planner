@@ -52,6 +52,8 @@ async function invalidateAfterWrite(
     travelKeys.allSplit(),
     // Spec 161: the saved amount and the paid part of a savings goal read the same rows and balances.
     travelKeys.allSavings(),
+    // Spec 162: the wallets (balances, average cost) and the purchases are finance transfers and rows.
+    travelKeys.allCurrency(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

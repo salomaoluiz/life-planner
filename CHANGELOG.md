@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.28.0] - 2026-12-16
+
+### Added
+
+- Exchange and wallets on a trip with a destination currency: buy currency into cash or global-account wallets, the average cost of each wallet against today's rate, a plan with what is left to buy and the amount per month, and a rate alert (spec 162).
+- Spending paid from a wallet counts at the wallet's average cost in the trip total, budget, day panel and report (spec 162).
+- Count the cash in hand during the trip and record the difference as an expense, and exchange the leftover back to reais with its result in the report (spec 162).
+- The Home card of a trip still to come shows how much currency is left to buy; the expense form lists the trip wallets first (spec 162).
+
 ## [5.27.0] - 2026-12-15
 
 ### Added

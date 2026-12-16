@@ -25,6 +25,8 @@ export enum TripTravelerKind {
 export interface TravelMode {
   defaultTripId: null | string;
   trips: TravelModeTrip[];
+  // Spec 162 FR 20: the wallets of the default trip (the expense form lists them first).
+  walletAccountIds: string[];
 }
 
 export interface TravelModeState {
