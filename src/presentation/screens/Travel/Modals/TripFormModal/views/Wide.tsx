@@ -109,6 +109,24 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
             )}
           />
         ) : null}
+        {vm.savingsSourcesRemoved > 0 ? (
+          <Text.Caption
+            tone="secondary"
+            value={t(
+              pluralKey(
+                "travel.move.savingsSourcesRemoved",
+                vm.savingsSourcesRemoved,
+              ),
+              { count: vm.savingsSourcesRemoved },
+            )}
+          />
+        ) : null}
+        {vm.savingsTransferUnlinked ? (
+          <Text.Caption
+            tone="secondary"
+            value={t("travel.move.savingsTransferUnlinked")}
+          />
+        ) : null}
         {vm.movingWithLinks ? (
           <Text.Caption
             tone="secondary"

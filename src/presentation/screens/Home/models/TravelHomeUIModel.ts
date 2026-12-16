@@ -517,6 +517,23 @@ function toLine(line: TripHomeLine, context: TravelHomeContext): TravelLineUI {
         ],
         tone: "neutral",
       };
+    case "SAVINGS":
+      return {
+        kind: line.kind,
+        texts: [
+          {
+            key:
+              line.state === "BEHIND"
+                ? ("home.travel.line.savingsBehind" as const)
+                : ("home.travel.line.savings" as const),
+            params: {
+              amount: money(context, line.perMonth),
+              percent: Math.round(line.percentBp / BP_PER_PERCENT),
+            },
+          },
+        ],
+        tone: line.state === "BEHIND" ? "warning" : "accent",
+      };
     case "WEATHER":
       return {
         kind: line.kind,

@@ -141,6 +141,8 @@ const home = {
       leftToPay: "Left to pay {{amount}}",
       places_one: "{{count}} place · {{must}} must-see",
       places_other: "{{count}} places · {{must}} must-see",
+      savings: "Save {{amount}} this month · {{percent}}%",
+      savingsBehind: "Behind: save {{amount}} this month",
       toBook_one: "{{count}} to book",
       toBook_other: "{{count}} to book",
       weather: "Forecast: {{min}}–{{max}} °C",

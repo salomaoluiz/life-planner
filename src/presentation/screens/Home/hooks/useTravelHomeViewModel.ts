@@ -37,6 +37,7 @@ const LINE_ROUTES: Record<TripHomeLineKind, string> = {
   CHECKLIST: "/travel/trip/[id]/checklist",
   ITINERARY: "/travel/trip/[id]/itinerary",
   PLACES: "/travel/trip/[id]/places",
+  SAVINGS: "/travel/trip/[id]",
   WEATHER: "/travel/trip/[id]",
 };
 

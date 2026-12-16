@@ -327,10 +327,91 @@ describe("spec 146 routes", () => {
       pastTrips: ["c2"],
       usedInTrip: ["c1"],
     });
-    expect(removed).toBe(2);
+    expect(removed).toEqual({
+      budgetLinesRemoved: 2,
+      savingsSourcesRemoved: 0,
+      savingsTransferUnlinked: false,
+    });
     expect(api.get).toHaveBeenLastCalledWith(
       "/v1/travel/trips/t1/expenses?budgetLineId=OTHER&today=2027-04-14",
     );
+  });
+
+  it("SHOULD read, save, delete the savings goal AND link or unlink its transfer (spec 161)", async () => {
+    const body = { goal: null, readOnly: false };
+
+    jest.mocked(api.get).mockReset().mockResolvedValue(body);
+    jest.mocked(api.put).mockReset().mockResolvedValue(body);
+    jest.mocked(api.delete).mockReset().mockResolvedValue(undefined);
+
+    await travelApi.getSavingsGoal({ id: "t1", today: "2026-12-11" });
+    await travelApi.saveSavingsGoal({
+      deadline: "2027-10-09",
+      followBudget: false,
+      id: "t1",
+      sources: [{ capAmount: null, id: "acc-1", kind: "ACCOUNT" }],
+      targetAmount: 1200000,
+      today: "2026-12-11",
+    });
+    await travelApi.setSavingsTransfer({
+      id: "t1",
+      recurrenceId: "rec-1",
+      today: "2026-12-11",
+    });
+    await travelApi.clearSavingsTransfer("t1");
+    await travelApi.deleteSavingsGoal("t1");
+    await travelApi.getSavingsCandidates({ id: "t1", today: "2026-12-11" });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/savings-goal?today=2026-12-11",
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/savings-goal?today=2026-12-11",
+      {
+        deadline: "2027-10-09",
+        followBudget: false,
+        sources: [{ accountId: "acc-1", capAmount: null, kind: "ACCOUNT" }],
+        targetAmount: 1200000,
+      },
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/savings-goal/transfer?today=2026-12-11",
+      { recurrenceId: "rec-1" },
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      1,
+      "/v1/travel/trips/t1/savings-goal/transfer",
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/savings-goal",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/travel/trips/t1/savings-goal/source-candidates?today=2026-12-11",
+    );
+  });
+
+  it("SHOULD turn the savings refusals (422) into a TripRefused (spec 161)", async () => {
+    jest
+      .mocked(api.put)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 422, {}, { code: "SAVINGS_TARGET_REQUIRED" }),
+      );
+
+    await expect(
+      travelApi.saveSavingsGoal({
+        deadline: "2027-10-09",
+        followBudget: false,
+        id: "t1",
+        sources: [],
+        targetAmount: null,
+        today: "2026-12-11",
+      }),
+    ).rejects.toMatchObject({ tripCode: "SAVINGS_TARGET_REQUIRED" });
   });
 
   it("SHOULD turn the weather refusals (422) into a TripRefused, never a GenericError (spec 158)", async () => {

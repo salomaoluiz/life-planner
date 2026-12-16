@@ -733,11 +733,24 @@ const travel = {
     LOCAL_CURRENCY_SOURCE_NOT_BRL:
       "Moeda local precisa de conta ou cartão em BRL.",
     NOT_ESTIMATED: "Este valor não é uma estimativa.",
+    SAVINGS_DEADLINE_AFTER_START: "O prazo precisa ser até a data da ida.",
+    SAVINGS_SOURCE_ARCHIVED:
+      "Uma conta ou um investimento arquivado não pode ser adicionado.",
+    SAVINGS_SOURCE_DUPLICATE: "Cada conta ou investimento conta uma vez.",
+    SAVINGS_SOURCE_NOT_OWNER:
+      "Só contas e investimentos do dono da viagem podem ser usados.",
+    SAVINGS_TARGET_REQUIRED: "Informe o valor alvo.",
+    SAVINGS_TOO_MANY_SOURCES: "Uma meta tem no máximo 10 fontes.",
+    SAVINGS_TRANSFER_INVALID:
+      "Essa transferência não pode ser a transferência mensal.",
     TRAVELER_DUPLICATED: "Um viajante aparece duas vezes.",
     TRAVELER_NOT_MEMBER:
       "Só membros da família podem viajar numa viagem da família.",
     TRAVELERS_REQUIRED: "Adicione ao menos um viajante.",
+    TRIP_CANCELLED_READ_ONLY: "Uma viagem cancelada é só de leitura.",
     TRIP_DATES_INVALID: "A volta não pode ser antes da ida.",
+    TRIP_DONE_READ_ONLY:
+      "A meta de economia de uma viagem concluída é só de leitura.",
     TRIP_NOT_IN_PROGRESS: "O modo viagem só existe com a viagem em andamento.",
     TRIP_OWNER_CHANGE_NOT_ALLOWED:
       "Só uma viagem pessoal pode mudar, e apenas para uma família.",
@@ -977,6 +990,12 @@ const travel = {
       "{{count}} linhas do orçamento usam suas categorias pessoais e serão removidas.",
     personalVisible:
       "Seus gastos pessoais nesta viagem ficarão visíveis para os membros da família.",
+    savingsSourcesRemoved_one:
+      "{{count}} conta ou investimento da meta de economia é pessoal e será removido.",
+    savingsSourcesRemoved_other:
+      "{{count}} contas ou investimentos da meta de economia são pessoais e serão removidos.",
+    savingsTransferUnlinked:
+      "A transferência mensal da meta de economia será desligada, não excluída.",
   },
   notices: {
     anticipated: "Aviso antecipado por causa do horário silencioso",
@@ -1362,6 +1381,95 @@ const travel = {
     travelersCount_one: "{{count}} viajante",
     travelersCount_other: "{{count}} viajantes",
     whoPaid: "Quem pagou",
+  },
+  savings: {
+    addAccount: "+ Conta",
+    addAsset: "+ Investimento",
+    alreadyPaid: "Já pago {{amount}}",
+    barLabel: "Já pago {{paid}}%, guardado {{saved}}%, falta {{left}}%",
+    cancel: "Cancelar",
+    cap: "Contar no máximo",
+    capped: "limitado a {{amount}}",
+    create: "+ Criar meta de economia",
+    createHint: "Vem com o total do orçamento e a véspera da ida.",
+    deadline: "Prazo",
+    deadlineHint: "Véspera da ida por padrão; qualquer data até a ida.",
+    delete: "Excluir meta",
+    deleteConfirm:
+      "Excluir a meta? Contas, investimentos e a transferência mensal continuam como estão.",
+    edit: "Editar",
+    error: "Não foi possível carregar a meta de economia.",
+    errors: {
+      generic: "Não foi possível salvar a meta. Tente de novo.",
+      SAVINGS_DEADLINE_AFTER_START: "O prazo precisa ser até a data da ida.",
+      SAVINGS_SOURCE_ARCHIVED:
+        "Uma conta ou um investimento arquivado não pode ser adicionado.",
+      SAVINGS_SOURCE_DUPLICATE: "Cada conta ou investimento conta uma vez.",
+      SAVINGS_SOURCE_NOT_OWNER:
+        "Só contas e investimentos do dono da viagem podem ser usados.",
+      SAVINGS_TARGET_REQUIRED: "Informe o valor alvo.",
+      SAVINGS_TOO_MANY_SOURCES: "Uma meta tem no máximo 10 fontes.",
+      SAVINGS_TRANSFER_INVALID:
+        "Essa transferência não pode ser a transferência mensal.",
+    },
+    followBudget: "Seguir o orçamento",
+    followBudgetHint:
+      "Total do orçamento hoje: {{amount}}. Acompanha as mudanças do orçamento.",
+    investmentsHint: "Investimentos não têm recorrência: só o valor sugerido.",
+    left: "Falta {{amount}}",
+    leftToSave: "Falta guardar",
+    monthsLeft_one: "{{count}} mês até o prazo",
+    monthsLeft_other: "{{count}} meses até o prazo",
+    netEstimate: "líquido estimado",
+    noRate: "Sem cotação",
+    ofTarget: "{{saved}} de {{target}}",
+    perMonth: "Guardar por mês",
+    picker: {
+      accounts: "Contas",
+      empty: "Não há mais nada para adicionar.",
+      investments: "Investimentos",
+      title: "Onde o dinheiro fica",
+    },
+    planOnly:
+      "Só o plano: adicione uma conta ou investimento para ver o progresso",
+    planRange: "{{count}} meses, contando este · até {{date}}",
+    preview: "Prévia do plano",
+    previewPaid: "Já pago (gastos da viagem pagos)",
+    previewSaved: "Guardado nas fontes",
+    previousMonth: "No mês passado guardou {{saved}} de {{needed}}",
+    removeSource: "Remover {{name}}",
+    result: "Guardou {{total}} de {{target}} ({{percent}}%)",
+    resultDetail: "No prazo ({{date}}): já pago {{paid}} + guardado {{saved}}.",
+    save: "Salvar meta",
+    saved: "Guardado {{amount}}",
+    sources: "Onde o dinheiro fica",
+    sourcesEmpty: "Nenhuma conta ou investimento ainda.",
+    sourcesHint:
+      'Só contas e investimentos do dono da viagem. Poupança aparece primeiro. "Contar no máximo" é opcional, para conta que não é só da viagem.',
+    state: {
+      BEHIND: "Atrasada",
+      DONE: "Concluída ✓",
+      FINISHED: "Resultado",
+      ON_TRACK: "Em dia",
+    },
+    subtitle: "Alvo {{amount}} · {{mode}} · até {{date}}",
+    subtitleBudget: "segue o orçamento",
+    subtitleFixed: "valor fixo",
+    target: "Valor alvo",
+    thisMonth: "Este mês: {{saved}} de {{needed}}",
+    title: "Meta de economia",
+    transfer: {
+      adjust: "Ajustar para {{amount}}",
+      belowNeed:
+        "A transferência mensal está abaixo do necessário ({{amount}}).",
+      create: "Criar transferência mensal",
+      description: "Meta · {{trip}}",
+      hint: "Usa a transferência recorrente do Finanças.",
+      line: "{{from}} → {{to}}",
+      schedule: "todo dia {{day}} · até {{date}}",
+      title: "Transferência mensal",
+      unlinkWarning: "A transferência mensal será desligada, não excluída.",
+    },
   },
   sections: {
     checklistTemplates: "Modelos de checklist",

@@ -91,6 +91,11 @@ import {
   TripReport,
 } from "@domain/entities/travel/TripReportEntities";
 import {
+  SavingsGoalResult,
+  SavingsSourceCandidates,
+  SavingsSourceKind,
+} from "@domain/entities/travel/TripSavingsEntities";
+import {
   SettlementCandidates,
   SettlementFinanceMode,
   SettlementKind,
@@ -155,6 +160,13 @@ export interface BookingBody {
   url?: null | string;
 }
 
+// Spec 146 FR 6 and spec 161: what a move to the family removes.
+export interface BudgetMovePreview {
+  budgetLinesRemoved: number;
+  savingsSourcesRemoved: number;
+  savingsTransferUnlinked: boolean;
+}
+
 // Spec 159 section 7.
 export interface BulkTripSharesParams {
   action: "EQUAL_ALL" | "OURS" | "UNDECIDED";
@@ -189,10 +201,10 @@ export interface CreateChecklistTemplateParams {
   ownerId: string;
   ownerType: OwnerType;
 }
-
 export interface CreateGuestExpenseParams extends GuestExpenseFields {
   tripId: string;
 }
+
 export interface CreateItineraryItemParams {
   day: string;
   endTime?: null | string;
@@ -287,18 +299,15 @@ export interface GetBookingCandidatesParams {
   q?: string;
   source?: "ALL" | "FAMILY" | "PERSONAL";
 }
-
 export interface GetBudgetMovePreviewParams {
   familyId: string;
   id: string;
 }
-
 export interface GetCityCandidatesParams {
   destinationId: string;
   id: string;
   q?: string;
 }
-
 export interface GetCompareCandidatesParams {
   cursor?: string;
 }
@@ -329,23 +338,30 @@ export interface GetPlaceCategoriesParams {
   ownerType: OwnerType;
 }
 
+// Spec 161: the goal of a trip, read and written with the client's `today`.
+export interface GetSavingsGoalParams {
+  id: string;
+  today: string;
+}
+
 export interface GetSettlementCandidatesParams {
   currency: string;
   date: string;
   direction: "IN" | "OUT";
   id: string;
 }
+
 export interface GetSettlementsParams {
   cursor?: string;
   id: string;
   travelerId?: string;
 }
+
 export interface GetSplitItemsParams {
   cursor?: string;
   id: string;
   state: SplitItemsState;
 }
-
 export interface GetTripBookingsParams {
   id: string;
   kind?: BookingKind;
@@ -353,7 +369,6 @@ export interface GetTripBookingsParams {
   summary?: boolean;
   today: string;
 }
-
 export interface GetTripBudgetParams {
   id: string;
   today: string;
@@ -410,12 +425,14 @@ export interface GetTripParams {
   id: string;
   today: string;
 }
+
 export interface GetTripPlacesParams {
   id: string;
   // Only the first five and the counts (the trip detail).
   summary?: boolean;
   today: string;
 }
+
 export interface GetTripReportParams {
   id: string;
   today: string;
@@ -462,12 +479,10 @@ export interface LinkBookingRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
-
 export interface LinkTripRowsParams {
   id: string;
   items: { groupId: string; groupType: TripGroupType }[];
 }
-
 export interface PackingItemBody {
   category?: string;
   name?: string;
@@ -500,11 +515,13 @@ export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
 }
+
 export interface RenamePackingCategoryParams {
   from: string;
   to: string;
   tripId: string;
 }
+
 export interface ReorderBookingAttachmentsParams {
   bookingId: string;
   ids: string[];
@@ -525,6 +542,14 @@ export interface SavePackingAsTemplateParams {
   ownerId: string;
   ownerType: OwnerType;
   tripId: string;
+}
+export interface SaveSavingsGoalParams {
+  deadline: string;
+  followBudget: boolean;
+  id: string;
+  sources: { capAmount: null | number; id: string; kind: SavingsSourceKind }[];
+  targetAmount: null | number;
+  today: string;
 }
 export interface SaveTripBudgetParams {
   id: string;
@@ -551,6 +576,11 @@ export interface SetPlaceVisitParams {
   rating?: null | number;
   recommend?: boolean | null;
   visitedOn: string;
+}
+export interface SetSavingsTransferParams {
+  id: string;
+  recurrenceId: string;
+  today: string;
 }
 export interface SetSplitGroupsParams {
   groups: { id?: string; name?: string; travelerIds: string[] }[];
@@ -587,6 +617,8 @@ export type TravelRepository = {
   clearPackingItemPacked(id: string): Promise<PackingItem>;
   // Spec 149: places, visits and place categories.
   clearPlaceVisit(id: string): Promise<TripPlace>;
+  // Spec 161: the goal (with its sources and the monthly transfer) and what feeds it.
+  clearSavingsTransfer(id: string): Promise<void>;
   // Spec 145 rule 17: the real BRL amount of an estimated row.
   confirmTransactionAmount(
     params: ConfirmTransactionAmountParams,
@@ -633,6 +665,7 @@ export type TravelRepository = {
   deletePackingItem(id: string): Promise<void>;
   deletePackingTemplate(id: string): Promise<void>;
   deletePlaceCategory(id: string): Promise<void>;
+  deleteSavingsGoal(id: string): Promise<void>;
   deleteTrip(id: string): Promise<void>;
   deleteTripBooking(id: string): Promise<void>;
   // Spec 146 FR 14: removes the budget of the trip (its expenses stay).
@@ -655,7 +688,9 @@ export type TravelRepository = {
   ): Promise<BookingCandidatesPage>;
   // Spec 145 FR 12: the rate of the day (`404 FX_RATE_UNAVAILABLE` throws `FxRateUnavailable`).
   // Spec 146 FR 6: how many budget lines a move to the family would remove.
-  getBudgetMovePreview(params: GetBudgetMovePreviewParams): Promise<number>;
+  getBudgetMovePreview(
+    params: GetBudgetMovePreviewParams,
+  ): Promise<BudgetMovePreview>;
   // Spec 146 FR 13: categories to start a budget from.
   getBudgetSuggestions(id: string): Promise<BudgetSuggestions>;
   getChecklistTemplate(id: string): Promise<ChecklistTemplateRead>;
@@ -675,6 +710,10 @@ export type TravelRepository = {
   getPlaceCategories(
     params: GetPlaceCategoriesParams,
   ): Promise<PlaceCategoriesResult>;
+  getSavingsCandidates(
+    params: GetSavingsGoalParams,
+  ): Promise<SavingsSourceCandidates>;
+  getSavingsGoal(params: GetSavingsGoalParams): Promise<SavingsGoalResult>;
   getSettlementCandidates(
     params: GetSettlementCandidatesParams,
   ): Promise<SettlementCandidates>;
@@ -725,6 +764,7 @@ export type TravelRepository = {
   ): Promise<void>;
   reorderItineraryDay(params: ReorderItineraryDayParams): Promise<DayOrder>;
   rotateTripCalendarFeed(tripId: string): Promise<TripCalendarFeed>;
+  saveSavingsGoal(params: SaveSavingsGoalParams): Promise<SavingsGoalResult>;
   // Spec 146 FR 14: replaces the whole budget.
   saveTripBudget(params: SaveTripBudgetParams): Promise<TripBudgetResult>;
   saveTripChecklistAsTemplate(
@@ -743,6 +783,9 @@ export type TravelRepository = {
   ): Promise<null | SavedItineraryDay>;
   setPackingItemPacked(id: string): Promise<PackingItem>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
+  setSavingsTransfer(
+    params: SetSavingsTransferParams,
+  ): Promise<SavingsGoalResult>;
   setSplitGroups(params: SetSplitGroupsParams): Promise<TripSplit>;
   setSplitSettings(params: SetSplitSettingsParams): Promise<TripSplit>;
   setTravelMode(params: SetTravelModeParams): Promise<void>;

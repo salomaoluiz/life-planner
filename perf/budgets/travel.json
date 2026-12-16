@@ -343,6 +343,23 @@
   "travel.report.render.mount": {
     "maxCommits": 3
   },
+  "travel.savings-section.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1
+  },
+  "travel.savings-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.savings.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "travel_savings"
+  },
+  "travel.savings.render.mount": {
+    "maxCommits": 4
+  },
   "travel.settlement.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,

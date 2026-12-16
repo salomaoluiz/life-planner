@@ -14,6 +14,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     clearChecklistItemDone: async (id) => datasource.clearChecklistItemDone(id),
     clearPackingItemPacked: async (id) => datasource.clearPackingItemPacked(id),
     clearPlaceVisit: async (id) => datasource.clearPlaceVisit(id),
+    clearSavingsTransfer: async (id) => datasource.clearSavingsTransfer(id),
     confirmTransactionAmount: async (params) =>
       datasource.confirmTransactionAmount(params),
     createChecklistItems: async (params) =>
@@ -46,6 +47,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     deletePackingItem: async (id) => datasource.deletePackingItem(id),
     deletePackingTemplate: async (id) => datasource.deletePackingTemplate(id),
     deletePlaceCategory: async (id) => datasource.deletePlaceCategory(id),
+    deleteSavingsGoal: async (id) => datasource.deleteSavingsGoal(id),
     deleteTrip: async (id) => datasource.deleteTrip(id),
     deleteTripBooking: async (id) => datasource.deleteTripBooking(id),
     deleteTripBudget: async (id) => datasource.deleteTripBudget(id),
@@ -83,6 +85,9 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getPackingTemplates: async (locale) =>
       datasource.getPackingTemplates(locale),
     getPlaceCategories: async (params) => datasource.getPlaceCategories(params),
+    getSavingsCandidates: async (params) =>
+      datasource.getSavingsCandidates(params),
+    getSavingsGoal: async (params) => datasource.getSavingsGoal(params),
     getSettlementCandidates: async (params) =>
       datasource.getSettlementCandidates(params),
     getSplitItems: async (params) => datasource.getSplitItems(params),
@@ -122,6 +127,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
       datasource.reorderItineraryDay(params),
     rotateTripCalendarFeed: async (tripId) =>
       datasource.rotateTripCalendarFeed(tripId),
+    saveSavingsGoal: async (params) => datasource.saveSavingsGoal(params),
     saveTripBudget: async (params) => datasource.saveTripBudget(params),
     saveTripChecklistAsTemplate: async (params) =>
       datasource.saveTripChecklistAsTemplate(params),
@@ -132,6 +138,7 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
     setPackingItemPacked: async (id) => datasource.setPackingItemPacked(id),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
+    setSavingsTransfer: async (params) => datasource.setSavingsTransfer(params),
     setSplitGroups: async (params) => datasource.setSplitGroups(params),
     setSplitSettings: async (params) => datasource.setSplitSettings(params),
     setTravelMode: async (params) => datasource.setTravelMode(params),

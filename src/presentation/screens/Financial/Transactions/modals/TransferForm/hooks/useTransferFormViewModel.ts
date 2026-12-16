@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
+import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { InstallmentScope } from "@domain/entities/financial/InstallmentPlanEntity";
@@ -14,6 +15,7 @@ import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
 import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/writeCache";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import { localToday } from "@screens/Travel/models/tripDates";
 import { centsToDecimalString } from "@utils/money";
 import { computeRate } from "@utils/transferRate";
 
@@ -72,9 +74,57 @@ function buildAccountOptions(
     }));
 }
 
+function dayToDate(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Date(year, month - 1, date);
+}
+
+// Spec 161 FR 16: amount = per month, destination = the savings account, monthly from the first date to the deadline.
+function savingsInitialState(
+  initial: TransferFormState,
+  params: {
+    savingsAmount?: string;
+    savingsDescription?: string;
+    savingsEnd?: string;
+    savingsFirstDate?: string;
+    savingsToAccountId?: string;
+    savingsTripId?: string;
+  },
+): TransferFormState {
+  if (!params.savingsTripId || !params.savingsToAccountId) {
+    return initial;
+  }
+
+  const first = params.savingsFirstDate
+    ? changeDateOut(initial, dayToDate(params.savingsFirstDate))
+    : initial;
+
+  return {
+    ...first,
+    amountOutCents: Number(params.savingsAmount) || 0,
+    description: params.savingsDescription ?? "",
+    // A first date in the future is a scheduled transfer.
+    paid: !params.savingsFirstDate,
+    repeatEnd: params.savingsEnd ? dayToDate(params.savingsEnd) : undefined,
+    repeatFrequency: { interval: 1, unit: "MONTH" },
+    repeatOn: true,
+    toAccountId: params.savingsToAccountId,
+  };
+}
+
 function useTransferFormViewModel() {
   const { closeModal } = useModalNavigation();
   const params = useLocalSearchParams<{
+    // Spec 161: the monthly transfer of a trip savings goal: new (amount, destination, first and last date, description)
+    // or the edit of the next occurrence (the new amount, the series scope).
+    savingsAmount?: string;
+    savingsDescription?: string;
+    savingsEnd?: string;
+    savingsFirstDate?: string;
+    savingsScope?: string;
+    savingsToAccountId?: string;
+    savingsTripId?: string;
     transferId?: string;
     // Spec 144: opened from a trip (locked in the form); the new transfer belongs to it.
     tripId?: string;
@@ -103,7 +153,9 @@ function useTransferFormViewModel() {
 
   const [state, setState] = useState<TransferFormState>();
   const [baseline, setBaseline] = useState<TransferFormState>();
-  const [scope, setScope] = useState<InstallmentScope>("ONLY_THIS");
+  const [scope, setScope] = useState<InstallmentScope>(
+    params.savingsScope === "THIS_AND_NEXT" ? "THIS_AND_NEXT" : "ONLY_THIS",
+  );
   const [submitted, setSubmitted] = useState(false);
   const [isBlocking, setBlocking] = useState(false);
   const [isSavingNext, setSavingNext] = useState(false);
@@ -120,8 +172,14 @@ function useTransferFormViewModel() {
     if (isEditing) {
       if (existing.data) {
         const loaded = stateFromTransfer(existing.data.transfer);
+        const amount = Number(params.savingsAmount);
 
-        setState(loaded);
+        // Spec 161 FR 17: "Adjust to R$ X" opens the next occurrence with the new amount typed.
+        setState(
+          params.savingsTripId && amount > 0
+            ? { ...loaded, amountOutCents: amount }
+            : loaded,
+        );
         setBaseline(loaded);
       }
 
@@ -134,9 +192,10 @@ function useTransferFormViewModel() {
         writable.has(account.ownerId) &&
         account.status !== "ARCHIVED",
     );
-    const initial = createInitialState(new Date(), {
-      fromAccountId: favorite?.id,
-    });
+    const initial = savingsInitialState(
+      createInitialState(new Date(), { fromAccountId: favorite?.id }),
+      params,
+    );
 
     setState(initial);
     setBaseline(initial);
@@ -218,10 +277,20 @@ function useTransferFormViewModel() {
           ...toUpdateParams(state, baseline, ctx),
         });
       } else {
-        await useCases.createFinancialTransferUseCase.execute({
+        const created = await useCases.createFinancialTransferUseCase.execute({
           ...toCreateParams(state, ctx),
           tripId,
         });
+
+        // Spec 161 FR 16: the new series becomes the monthly transfer of the goal.
+        if (params.savingsTripId && created.transfer.recurrenceId) {
+          await useCases.setSavingsTransferUseCase.execute({
+            id: params.savingsTripId,
+            recurrenceId: created.transfer.recurrenceId,
+            today: localToday(),
+          });
+          markFetcherDataStale(travelKeys.allSavings());
+        }
       }
       await finish(next);
     } catch (error) {

@@ -82,10 +82,17 @@ export type TripHomeLine =
       total: number;
     }
   | { kind: "BOOKINGS"; leftToPay: number; toBook: number }
+  // Spec 161 FR 22: right after the checklist; `BEHIND` warns.
   | { kind: "BUDGET"; total: null }
   | { kind: "BUDGET"; total: number; usedBp: number }
+  | { kind: "ITINERARY"; plannedDays: number; totalDays: number }
   // Spec 158 FR 24: the stored forecast of the next 16 days (`cities` > 1: several cities folded together).
-  | { kind: "ITINERARY"; plannedDays: number; totalDays: number };
+  | {
+      kind: "SAVINGS";
+      percentBp: number;
+      perMonth: number;
+      state: "BEHIND" | "ON_TRACK";
+    };
 
 export type TripHomeLineKind = TripHomeLine["kind"];
 

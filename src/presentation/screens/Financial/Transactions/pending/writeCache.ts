@@ -50,6 +50,8 @@ async function invalidateAfterWrite(
     travelKeys.allHome(),
     // Spec 159: the split of a trip reads the same rows (amounts, shares, balances).
     travelKeys.allSplit(),
+    // Spec 161: the saved amount and the paid part of a savings goal read the same rows and balances.
+    travelKeys.allSavings(),
   ];
   const months = new Set<string>();
   let everyMonth = false;

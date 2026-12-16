@@ -127,6 +127,35 @@ describe("TravelBeforeCardUIModel", () => {
     );
   });
 
+  it("SHOULD build the savings line: the amount this month and the percent, a behind goal in the warning tone (spec 161)", () => {
+    function model(state: "BEHIND" | "ON_TRACK") {
+      return new TravelBeforeCardUIModel(
+        beforeCard(),
+        {
+          daysToStart: 46,
+          lines: [{ kind: "SAVINGS", percentBp: 4133, perMonth: 80000, state }],
+          started: false,
+        },
+        context,
+      ).lines[0];
+    }
+
+    expect(model("ON_TRACK")).toMatchObject({
+      kind: "SAVINGS",
+      texts: [
+        {
+          key: "home.travel.line.savings",
+          params: { percent: 41 },
+        },
+      ],
+      tone: "accent",
+    });
+    expect(model("BEHIND")).toMatchObject({
+      texts: [{ key: "home.travel.line.savingsBehind" }],
+      tone: "warning",
+    });
+  });
+
   it("SHOULD build the checklist line: create, late in red, next date AND progress only", () => {
     const card = beforeCard();
     function model(lines: unknown[]) {

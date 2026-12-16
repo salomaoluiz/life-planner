@@ -37,6 +37,7 @@ jest.mock("@application/useCases", () => ({
     getFinancialAccountsUseCase: { execute: jest.fn(), uniqueName: "accounts" },
     getFinancialTransferUseCase: { execute: jest.fn(), uniqueName: "transfer" },
     getOwnersUseCase: { execute: jest.fn(), uniqueName: "owners" },
+    setSavingsTransferUseCase: { execute: jest.fn(), uniqueName: "savings" },
     updateFinancialTransferUseCase: {
       execute: jest.fn(),
       uniqueName: "update",
@@ -378,5 +379,91 @@ describe("edit transfer", () => {
     const { result } = renderHook(() => useTransferFormViewModel());
 
     expect(result.current.isNotFound).toBe(true);
+  });
+});
+
+describe("monthly transfer of a trip savings goal (spec 161)", () => {
+  const savings = {
+    savingsAmount: "80000",
+    savingsDescription: "Goal · Portugal",
+    savingsEnd: "2027-10-09",
+    savingsFirstDate: "2027-01-05",
+    savingsToAccountId: "brl-savings",
+    savingsTripId: "trip-1",
+  };
+
+  it("SHOULD start prefilled: the amount per month, the savings account, monthly until the deadline", () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue(savings);
+
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    expect(result.current.state).toMatchObject({
+      amountOutCents: 80000,
+      description: "Goal · Portugal",
+      fromAccountId: "brl-checking",
+      paid: false,
+      repeatFrequency: { interval: 1, unit: "MONTH" },
+      repeatOn: true,
+      toAccountId: "brl-savings",
+    });
+    expect(result.current.state?.dateOut.getDate()).toBe(5);
+    expect(result.current.state?.repeatEnd?.getFullYear()).toBe(2027);
+  });
+
+  it("SHOULD link the new series to the goal after the transfer is created", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue(savings);
+    jest
+      .mocked(useCases.createFinancialTransferUseCase.execute)
+      .mockResolvedValue({
+        rows: [],
+        transfer: { recurrenceId: "rec-1" },
+      } as never);
+
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    await act(async () => result.current.onSave());
+
+    expect(useCases.setSavingsTransferUseCase.execute).toHaveBeenCalledWith({
+      id: "trip-1",
+      recurrenceId: "rec-1",
+      today: expect.any(String),
+    });
+    expect(mockCloseModal).toHaveBeenCalled();
+  });
+
+  it("SHOULD not link anything WHEN the transfer has no series", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue(savings);
+    jest
+      .mocked(useCases.createFinancialTransferUseCase.execute)
+      .mockResolvedValue({ rows: [], transfer: {} } as never);
+
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    await act(async () => result.current.onSave());
+
+    expect(useCases.setSavingsTransferUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD open the occurrence with the new amount typed AND the scope from this one on (Adjust)", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      savingsAmount: "90000",
+      savingsScope: "THIS_AND_NEXT",
+      savingsTripId: "trip-1",
+      transferId: "transfer-1",
+    });
+    useFixtures({
+      transfers: new UseQueryFixture()
+        .withData({
+          rows: [],
+          transfer: new TransferEntity({ ...stored, recurrenceId: "series-1" }),
+        } as never)
+        .build(),
+    });
+
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    expect(result.current.state?.amountOutCents).toBe(90000);
+    expect(result.current.scope).toBe("THIS_AND_NEXT");
+    expect(result.current.isDirty).toBe(true);
   });
 });

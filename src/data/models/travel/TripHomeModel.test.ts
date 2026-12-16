@@ -126,6 +126,13 @@ describe("TripHomeModel", () => {
             total: 12,
           },
           { kind: "CHECKLIST" },
+          {
+            kind: "SAVINGS",
+            percentBp: 4133,
+            perMonth: 80000,
+            state: "BEHIND",
+          },
+          { kind: "SAVINGS", percentBp: 100, perMonth: 5000, state: "X" },
         ],
         started: false,
       },
@@ -150,6 +157,8 @@ describe("TripHomeModel", () => {
       },
       { done: 5, kind: "CHECKLIST", late: 2, nextDue: "2027-04-20", total: 12 },
       { done: 0, kind: "CHECKLIST", late: 0, nextDue: undefined, total: 0 },
+      { kind: "SAVINGS", percentBp: 4133, perMonth: 80000, state: "BEHIND" },
+      { kind: "SAVINGS", percentBp: 100, perMonth: 5000, state: "ON_TRACK" },
     ]);
   });
 

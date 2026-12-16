@@ -13,6 +13,7 @@ import TripNoticeModel from "@data/models/travel/TripNoticeModel";
 import TripPackingModel from "@data/models/travel/TripPackingModel";
 import TripPlaceModel from "@data/models/travel/TripPlaceModel";
 import TripReportModel from "@data/models/travel/TripReportModel";
+import TripSavingsModel from "@data/models/travel/TripSavingsModel";
 import TripSettlementModel from "@data/models/travel/TripSettlementModel";
 import TripSplitModel from "@data/models/travel/TripSplitModel";
 import TripWeatherModel from "@data/models/travel/TripWeatherModel";
@@ -113,6 +114,16 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - clearPlaceVisit",
+      });
+    }
+  },
+  async clearSavingsTransfer(id) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/savings-goal/transfer`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - clearSavingsTransfer",
+        id,
       });
     }
   },
@@ -384,6 +395,16 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async deleteSavingsGoal(id) {
+    try {
+      await api.delete(`${BASE}/trips/${id}/savings-goal`);
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - deleteSavingsGoal",
+        id,
+      });
+    }
+  },
   async deleteTrip(id) {
     try {
       await api.delete(`${BASE}/trips/${id}`);
@@ -528,11 +549,17 @@ export const travelApi: TravelDatasource = {
   },
   async getBudgetMovePreview({ familyId, id }) {
     try {
-      const data = await api.get<{ budgetLinesRemoved: number }>(
-        `${BASE}/trips/${id}/budget/move-preview${query({ familyId })}`,
-      );
+      const data = await api.get<{
+        budgetLinesRemoved: number;
+        savingsSourcesRemoved?: number;
+        savingsTransferUnlinked?: boolean;
+      }>(`${BASE}/trips/${id}/budget/move-preview${query({ familyId })}`);
 
-      return data.budgetLinesRemoved;
+      return {
+        budgetLinesRemoved: data.budgetLinesRemoved,
+        savingsSourcesRemoved: data.savingsSourcesRemoved ?? 0,
+        savingsTransferUnlinked: data.savingsTransferUnlinked === true,
+      };
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getBudgetMovePreview",
@@ -699,6 +726,34 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getPlaceCategories",
+      });
+    }
+  },
+  async getSavingsCandidates({ id, today }) {
+    try {
+      return TripSavingsModel.toCandidates(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/savings-goal/source-candidates${query({ today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getSavingsCandidates",
+        id,
+      });
+    }
+  },
+  async getSavingsGoal({ id, today }) {
+    try {
+      return TripSavingsModel.toResult(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/savings-goal${query({ today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getSavingsGoal",
+        id,
       });
     }
   },
@@ -1149,6 +1204,24 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async saveSavingsGoal({ id, today, ...params }) {
+    const body = TripSavingsModel.toSaveBody(params);
+
+    try {
+      return TripSavingsModel.toResult(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/savings-goal${query({ today })}`,
+          body,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(
+        error,
+        { datasource: "TravelDatasource - saveSavingsGoal", id },
+        body,
+      );
+    }
+  },
   async saveTripBudget({ id, lines, otherAmount, otherInDaily, today }) {
     const body = TripBudgetModel.toSaveBody(lines, otherAmount, otherInDaily);
 
@@ -1277,6 +1350,21 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - setPlaceVisit", id },
         body,
       );
+    }
+  },
+  async setSavingsTransfer({ id, recurrenceId, today }) {
+    try {
+      return TripSavingsModel.toResult(
+        await api.put<Json>(
+          `${BASE}/trips/${id}/savings-goal/transfer${query({ today })}`,
+          { recurrenceId },
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setSavingsTransfer",
+        id,
+      });
     }
   },
   async setSplitGroups({ id, ...body }) {

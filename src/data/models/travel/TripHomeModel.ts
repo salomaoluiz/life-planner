@@ -163,6 +163,15 @@ class TripHomeModel {
             mustCount: Number(line.mustCount ?? 0),
           },
         ];
+      case "SAVINGS":
+        return [
+          {
+            kind: "SAVINGS",
+            percentBp: Number(line.percentBp ?? 0),
+            perMonth: Number(line.perMonth ?? 0),
+            state: line.state === "BEHIND" ? "BEHIND" : "ON_TRACK",
+          },
+        ];
       case "WEATHER":
         return [
           {
