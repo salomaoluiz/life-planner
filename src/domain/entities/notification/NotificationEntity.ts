@@ -13,6 +13,7 @@ type NotificationType =
   | "STOCK_OPENED_EXPIRING"
   | "TRAVEL_BOOKING"
   | "TRAVEL_BUDGET"
+  | "TRAVEL_CLOSING"
   | "TRAVEL_DAY_EXPENSES"
   | "TRAVEL_FX_ALERT"
   | "TRAVEL_PREPARATION"
@@ -32,6 +33,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "TRAVEL_DAY_EXPENSES",
   "TRAVEL_BUDGET",
   "TRAVEL_FX_ALERT",
+  "TRAVEL_CLOSING",
 ];
 
 // Spec 157: the types of the "Trips" card of the settings.
@@ -42,6 +44,7 @@ const TRAVEL_TYPES: NotificationType[] = [
   "TRAVEL_DAY_EXPENSES",
   "TRAVEL_BUDGET",
   "TRAVEL_FX_ALERT",
+  "TRAVEL_CLOSING",
 ];
 
 interface NotificationDeviceEntity {
@@ -123,6 +126,8 @@ interface NotificationSnapshot {
   count?: number;
   currency?: string;
   description: string;
+  // Spec 163: the due day of the invoice in a `TRAVEL_CLOSING` notice.
+  dueDay?: string;
   event?: "END" | "START";
   eventLocal?: string;
   // Spec 162: the rate alert says what is left of the plan and the rate that triggered it.

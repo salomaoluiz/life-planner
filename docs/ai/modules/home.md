@@ -135,3 +135,5 @@ Spec 131: `TodaySummaryCard` (`@screens/Notifications/containers/TodaySummaryCar
 ## Checklist line (spec 155)
 
 `TripHomeLine` gains `CHECKLIST` (`TripHomeModel.toLine`); `TravelHomeUIModel` builds it first on the BEFORE card: "Checklist · Create checklist" (accent) with no item, "Checklist · N of M · K late" (error tone) or "· next <date>"; all done: the server omits the line. The card shows at most four lines (the server cuts Places, then Itinerary). Pressing it opens `/travel/trip/[id]/checklist?template=open`.
+
+- Spec 163: the AFTER card gets a first line `CLOSING` ("Closing: N items left", test id `home.trip.line.closing`) while the closing has pending items; it and "Complete trip" open `/travel/trip/[id]/closing` instead of patching the status.

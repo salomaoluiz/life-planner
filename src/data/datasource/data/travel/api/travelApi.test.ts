@@ -2346,3 +2346,117 @@ describe("spec 160 settlement routes", () => {
     await expect(travelApi.deleteTripSettlement("s1")).rejects.toBeDefined();
   });
 });
+
+describe("spec 163 routes", () => {
+  it("SHOULD read the closing, a group and write the leftover and the preference", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ estimated: {}, group: { key: "k" }, rows: [] });
+    jest.mocked(api.put).mockResolvedValue({});
+    jest.mocked(api.delete).mockResolvedValue({});
+
+    await travelApi.getClosing({ id: "t1", today: "2027-03-05" });
+    await travelApi.getClosingGroup({
+      id: "t1",
+      key: "CARD:c:2027-03",
+      today: "2027-03-05",
+    });
+    await travelApi.setLeftoverKept({
+      accountId: "w1",
+      id: "t1",
+      kept: true,
+      today: "2027-03-05",
+    });
+    await travelApi.setLeftoverKept({
+      accountId: "w1",
+      id: "t1",
+      kept: false,
+      today: "2027-03-05",
+    });
+    await travelApi.setClosingPreference(438);
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/closing?today=2027-03-05",
+    );
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/closing/groups/CARD%3Ac%3A2027-03?today=2027-03-05",
+    );
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/wallets/w1/leftover-kept?today=2027-03-05",
+      {},
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1/wallets/w1/leftover-kept?today=2027-03-05",
+    );
+    expect(api.put).toHaveBeenCalledWith("/v1/travel/closing-preferences", {
+      iofBp: 438,
+    });
+  });
+
+  it("SHOULD confirm in bulk AND turn the all-or-nothing refusal into its rows", async () => {
+    jest.mocked(api.post).mockResolvedValueOnce({
+      items: [{ id: "r1", iofAmount: 5, value: 105 }],
+    });
+
+    await expect(
+      travelApi.confirmEstimatedAmounts({
+        iofBp: 350,
+        items: [{ base: 100, id: "r1" }],
+      }),
+    ).resolves.toEqual([{ id: "r1", iofAmount: 5, value: 105 }]);
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/finance/transactions/confirm-amounts",
+      {
+        iofBp: 350,
+        items: [{ base: 100, id: "r1" }],
+      },
+    );
+
+    jest.mocked(api.post).mockRejectedValueOnce(
+      new ApiBusinessError(
+        "x",
+        422,
+        {},
+        {
+          code: "CONFIRM_ITEMS_INVALID",
+          errors: [{ code: "INVOICE_PAID", id: "r1" }],
+        },
+      ),
+    );
+
+    await expect(
+      travelApi.confirmEstimatedAmounts({
+        iofBp: 350,
+        items: [{ base: 100, id: "r1" }],
+      }),
+    ).rejects.toMatchObject({ errors: [{ code: "INVOICE_PAID", id: "r1" }] });
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("x", 422, {}, { code: "IOF_REQUIRED" }),
+      );
+
+    await expect(
+      travelApi.confirmEstimatedAmounts({ items: [{ id: "r1", rate: "6.2" }] }),
+    ).rejects.toBeInstanceOf(TripRefused);
+  });
+
+  it("SHOULD send the IOF of a single confirm only when there is one", async () => {
+    jest.mocked(api.post).mockReset();
+    await travelApi.confirmTransactionAmount({
+      id: "x",
+      iofAmount: 35,
+      value: 1035,
+    });
+    await travelApi.confirmTransactionAmount({ id: "x", value: 1000 });
+
+    expect(jest.mocked(api.post).mock.calls.at(-2)?.[1]).toEqual({
+      iofAmount: 35,
+      value: 1035,
+    });
+    expect(jest.mocked(api.post).mock.calls.at(-1)?.[1]).toEqual({
+      value: 1000,
+    });
+  });
+});

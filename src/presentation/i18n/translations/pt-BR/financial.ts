@@ -343,6 +343,7 @@ const financial = {
     },
     estimatedBrl: "Estimado em BRL",
     hint: "Use o valor da fatura, já com IOF.",
+    iofLine: "IOF {{iof}} · Real {{real}}",
     keepsOriginal: "O valor original ({{amount}}) continua guardado.",
     originalAmount: "Valor original",
     rateUsed: "Cotação usada",

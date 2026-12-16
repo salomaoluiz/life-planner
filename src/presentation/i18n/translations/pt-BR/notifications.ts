@@ -98,6 +98,8 @@ const notifications = {
       TRAVEL_BOOKING:
         "Push com hora marcada antes de voo, check-in, retirada do carro e mais",
       TRAVEL_BUDGET: "Aviso urgente, 1 por estado",
+      TRAVEL_CLOSING:
+        "Só no resumo diário: fatura fechou ou vence com gastos estimados",
       TRAVEL_DAY_EXPENSES: "Aviso urgente, 1 por dia às 20:00",
       TRAVEL_FX_ALERT:
         "Aviso urgente quando a cotação chega no seu alerta, 1 por dia",
@@ -118,6 +120,10 @@ const notifications = {
     budgetDay: "{{trip}}: gastos de hoje passaram do valor do dia",
     budgetOver: "{{trip}}: orçamento estourado",
     budgetWarning: "{{trip}}: orçamento em 80%",
+    closingClosed:
+      "Fatura do {{card}} fechou: confira {{count}} gastos da viagem {{trip}}",
+    closingDue:
+      "Fatura do {{card}} vence dia {{day}}: {{count}} gastos de {{trip}} ainda estimados",
     dayExpenses: "{{trip}}: nenhum gasto lançado hoje",
     event: {
       CAR_PICKUP: "Retirada do carro",
@@ -143,6 +149,7 @@ const notifications = {
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",
     TRAVEL_BOOKING: "Reservas",
     TRAVEL_BUDGET: "Orçamento",
+    TRAVEL_CLOSING: "Conferir fatura",
     TRAVEL_DAY_EXPENSES: "Gastos do dia",
     TRAVEL_FX_ALERT: "Alerta de câmbio",
     TRAVEL_PREPARATION: "Preparação",

@@ -61,6 +61,7 @@ const homeTestIds = {
   stockSummary: "home.stock.summary",
   travelAddExpense: "home.travel.addExpense",
   travelCard: (moment: string) => `home.travel.card-${moment}`,
+  travelClosing: "home.trip.line.closing",
   travelCollapsed: "home.travel.collapsed",
   travelComplete: "home.travel.complete",
   travelCopyCode: "home.travel.copyCode",

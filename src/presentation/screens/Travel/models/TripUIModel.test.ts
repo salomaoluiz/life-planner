@@ -14,6 +14,7 @@ const owners = [
 ];
 const context = { languageTag: "en-US", owners, today: "2026-12-04" };
 const trip: Trip = {
+  closingAvailable: false,
   color: "#4F5BD5",
   currency: "EUR",
   destinations: [

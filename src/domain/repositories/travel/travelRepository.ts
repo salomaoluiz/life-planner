@@ -35,6 +35,12 @@ import {
   TripChecklist,
 } from "@domain/entities/travel/TripChecklistEntities";
 import {
+  ClosingGroupRows,
+  ConfirmedAmount,
+  ConfirmItem,
+  TripClosing,
+} from "@domain/entities/travel/TripClosingEntities";
+import {
   CountResult,
   CurrencyView,
   WalletCandidate,
@@ -188,8 +194,15 @@ export interface ChecklistItemBody {
   travelerId?: null | string;
 }
 
+export interface ConfirmEstimatedParams {
+  iofBp?: number;
+  items: ConfirmItem[];
+}
+
 export interface ConfirmTransactionAmountParams {
   id: string;
+  // Spec 163 FR 10: the IOF embedded in `value` (BRL cents), stored apart.
+  iofAmount?: number;
   // Cents (BRL) of the real amount, as on the invoice.
   value: number;
 }
@@ -204,12 +217,12 @@ export interface CountCashParams {
   id: string;
   today: string;
 }
-
 export interface CreateChecklistItemsParams extends ChecklistItemBody {
   perTraveler?: boolean;
   title: string;
   tripId: string;
 }
+
 export interface CreateChecklistTemplateParams {
   items: ChecklistTemplateItem[];
   name: string;
@@ -304,7 +317,6 @@ export interface DeleteTripShareParams {
 export interface DismissTripFromHomeParams {
   id: string;
 }
-
 export interface DownloadBookingCalendarParams {
   id: string;
   locale: CalendarLocale;
@@ -326,6 +338,7 @@ export interface ExchangeBackParams {
   today: string;
   walletAccountId: string;
 }
+
 export interface GetBookingCandidatesParams {
   id: string;
   q?: string;
@@ -343,21 +356,29 @@ export interface GetCityCandidatesParams {
   q?: string;
 }
 
-export interface GetCompareCandidatesParams {
-  cursor?: string;
+export interface GetClosingGroupParams {
+  id: string;
+  key: string;
+  today: string;
 }
 
-export interface GetCurrencyParams {
+export interface GetClosingParams {
   id: string;
   today: string;
 }
 
+export interface GetCompareCandidatesParams {
+  cursor?: string;
+}
+export interface GetCurrencyParams {
+  id: string;
+  today: string;
+}
 export interface GetFxRateParams {
   currency: string;
   // `YYYY-MM-DD`
   date: string;
 }
-
 export interface GetGuestSuggestionsParams {
   ownerId: string;
   q?: string;
@@ -379,17 +400,20 @@ export interface GetSavingsGoalParams {
   id: string;
   today: string;
 }
+
 export interface GetSettlementCandidatesParams {
   currency: string;
   date: string;
   direction: "IN" | "OUT";
   id: string;
 }
+
 export interface GetSettlementsParams {
   cursor?: string;
   id: string;
   travelerId?: string;
 }
+
 export interface GetSplitItemsParams {
   cursor?: string;
   id: string;
@@ -403,12 +427,10 @@ export interface GetTripBookingsParams {
   summary?: boolean;
   today: string;
 }
-
 export interface GetTripBudgetParams {
   id: string;
   today: string;
 }
-
 export interface GetTripChecklistParams {
   summary?: boolean;
   today: string;
@@ -420,12 +442,14 @@ export interface GetTripCompareParams {
   ids: string[];
   today: string;
 }
+
 export interface GetTripDayParams {
   id: string;
   // Spec 147 FR 21: only the numbers the Finances banner needs.
   summary?: boolean;
   today: string;
 }
+
 export interface GetTripExpensesParams {
   // Spec 146: a budget line id, or `OTHER` for the rows in no line.
   budgetLineId?: string;
@@ -479,17 +503,14 @@ export interface GetTripsParams {
   // The caller's local day (`YYYY-MM-DD`), for the status suggestion.
   today: string;
 }
-
 export interface GetTripSplitParams {
   id: string;
   summary?: boolean;
 }
-
 export interface GetTripWeatherParams {
   destinationId?: string;
   id: string;
 }
-
 export interface GetVisitedPlacesParams {
   categoryKey?: string;
   cursor?: string;
@@ -537,6 +558,7 @@ export interface PackingItemBody {
   toBuy?: boolean;
   travelerId?: null | string;
 }
+
 // Spec 149: every field of a place; `null` clears an optional one on update.
 export interface PlaceFields {
   address?: null | string;
@@ -553,6 +575,7 @@ export interface PlaceFields {
   openingHours?: null | string;
   priority?: PlacePriority;
 }
+
 export interface RegisterPurchaseParams {
   date: string;
   description?: string;
@@ -565,6 +588,7 @@ export interface RegisterPurchaseParams {
   today: string;
   walletAccountId: string;
 }
+
 export interface RenameBookingAttachmentParams {
   id: string;
   name: string;
@@ -575,18 +599,15 @@ export interface RenamePackingCategoryParams {
   to: string;
   tripId: string;
 }
-
 export interface ReorderBookingAttachmentsParams {
   bookingId: string;
   ids: string[];
 }
-
 export interface ReorderItineraryDayParams {
   date: string;
   itemIds: string[];
   tripId: string;
 }
-
 export interface SaveChecklistAsTemplateParams {
   name: string;
   ownerId: string;
@@ -633,6 +654,12 @@ export interface SetItineraryDayParams {
   title: null | string;
   tripId: string;
 }
+export interface SetLeftoverKeptParams {
+  accountId: string;
+  id: string;
+  kept: boolean;
+  today: string;
+}
 export interface SetPlaceVisitParams {
   id: string;
   rating?: null | number;
@@ -664,6 +691,7 @@ export interface SetTripShareParams {
   state: "OURS" | "SHARED";
   target: ShareTarget;
 }
+
 export type TravelRepository = {
   // Spec 155: the preparation checklist of a trip and its templates.
   applyChecklistTemplates(
@@ -681,6 +709,9 @@ export type TravelRepository = {
   clearPlaceVisit(id: string): Promise<TripPlace>;
   // Spec 161: the goal (with its sources and the monthly transfer) and what feeds it.
   clearSavingsTransfer(id: string): Promise<void>;
+  confirmEstimatedAmounts(
+    params: ConfirmEstimatedParams,
+  ): Promise<ConfirmedAmount[]>;
   // Spec 145 rule 17: the real BRL amount of an estimated row.
   confirmTransactionAmount(
     params: ConfirmTransactionAmountParams,
@@ -763,6 +794,8 @@ export type TravelRepository = {
   getChecklistTemplate(id: string): Promise<ChecklistTemplateRead>;
   getChecklistTemplates(locale?: string): Promise<ChecklistTemplatesResult>;
   getCityCandidates(params: GetCityCandidatesParams): Promise<CityCandidates>;
+  getClosing(params: GetClosingParams): Promise<TripClosing>;
+  getClosingGroup(params: GetClosingGroupParams): Promise<ClosingGroupRows>;
   getCompareCandidates(
     params: GetCompareCandidatesParams,
   ): Promise<TripCompareCandidatesPage>;
@@ -846,6 +879,7 @@ export type TravelRepository = {
     params: SavePackingAsTemplateParams,
   ): Promise<PackingTemplate>;
   setChecklistItemDone(id: string): Promise<ChecklistItem>;
+  setClosingPreference(iofBp: number): Promise<void>;
   // Spec 145 FR 2: turns the caller's mode on a trip on or off.
   setDestinationCity(
     params: SetDestinationCityParams,
@@ -853,6 +887,7 @@ export type TravelRepository = {
   setItineraryDay(
     params: SetItineraryDayParams,
   ): Promise<null | SavedItineraryDay>;
+  setLeftoverKept(params: SetLeftoverKeptParams): Promise<TripClosing>;
   setPackingItemPacked(id: string): Promise<PackingItem>;
   setPlaceVisit(params: SetPlaceVisitParams): Promise<TripPlace>;
   setSavingsTransfer(
@@ -903,12 +938,14 @@ export type TravelRepository = {
   ): Promise<AttachmentWrite>;
   waiveTripDebt(params: WaiveDebtParams): Promise<SettlementWaiveResult>;
 };
+
 export interface TripCalendarFeedParams {
   includeItinerary?: boolean;
   includeTrip?: boolean;
   locale?: CalendarLocale;
   tripId: string;
 }
+
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
@@ -921,6 +958,7 @@ export interface TripFields {
   status?: TripStatus;
   travelers: TripTravelerInput[];
 }
+
 export interface UnlinkBookingRowParams {
   groupId: string;
   groupType: TripGroupType;
@@ -938,13 +976,11 @@ export interface UnmarkWalletParams {
   accountId: string;
   id: string;
 }
-
 export interface UnpackTripItemsParams {
   scope: PackingUnpackScope;
   travelerId?: string;
   tripId: string;
 }
-
 export interface UpdateChecklistItemParams extends ChecklistItemBody {
   id: string;
 }
@@ -958,6 +994,7 @@ export interface UpdateChecklistTemplateParams {
 export interface UpdateGuestExpenseParams extends Partial<GuestExpenseFields> {
   id: string;
 }
+
 export interface UpdateItineraryItemParams {
   day?: string;
   endTime?: null | string;
@@ -968,6 +1005,7 @@ export interface UpdateItineraryItemParams {
   startTime?: null | string;
   title?: string;
 }
+
 export interface UpdatePackingItemParams extends PackingItemBody {
   id: string;
 }

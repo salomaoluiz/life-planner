@@ -1126,6 +1126,7 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
       { amount: 561000, bp: 1973, categoryId: "food", children: [] },
       { amount: 26000, bp: 91, categoryId: null, children: [] },
     ],
+    closedAt: null,
     currencies: [
       { brl: 1788000, currency: "BRL", original: 1788000, rate: null },
       { brl: 1055000, currency: "EUR", original: 172300, rate: "6.1230" },
@@ -1135,6 +1136,7 @@ export function reportFixture(overrides: Partial<TripReport> = {}): TripReport {
       { amount: 56000, date: "2027-04-13" },
     ],
     exchangeResult: null,
+    iofPaid: 0,
     lookups: {
       categories: [
         {
@@ -1371,6 +1373,7 @@ export function splitItemFixture(
 
 export function tripFixture(overrides: Partial<Trip> = {}): Trip {
   return {
+    closingAvailable: false,
     color: DEFAULT_TRIP_COLOR,
     currency: "EUR",
     destinations: [

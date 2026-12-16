@@ -324,6 +324,7 @@ const financial = {
     },
     estimatedBrl: "Estimated in BRL",
     hint: "Use the invoice amount, IOF included.",
+    iofLine: "IOF {{iof}} · Real {{real}}",
     keepsOriginal: "The original amount ({{amount}}) stays saved.",
     originalAmount: "Original amount",
     rateUsed: "Rate used",

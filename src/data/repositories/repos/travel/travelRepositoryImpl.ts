@@ -15,6 +15,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     clearPackingItemPacked: async (id) => datasource.clearPackingItemPacked(id),
     clearPlaceVisit: async (id) => datasource.clearPlaceVisit(id),
     clearSavingsTransfer: async (id) => datasource.clearSavingsTransfer(id),
+    confirmEstimatedAmounts: async (params) =>
+      datasource.confirmEstimatedAmounts(params),
     confirmTransactionAmount: async (params) =>
       datasource.confirmTransactionAmount(params),
     countCash: async (params) => datasource.countCash(params),
@@ -76,6 +78,8 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     getChecklistTemplates: async (locale) =>
       datasource.getChecklistTemplates(locale),
     getCityCandidates: async (params) => datasource.getCityCandidates(params),
+    getClosing: async (params) => datasource.getClosing(params),
+    getClosingGroup: async (params) => datasource.getClosingGroup(params),
     getCompareCandidates: async (params) =>
       datasource.getCompareCandidates(params),
     getCurrency: async (params) => datasource.getCurrency(params),
@@ -144,8 +148,11 @@ function travelRepositoryImpl(datasources: Datasources): TravelRepository {
     saveTripPackingAsTemplate: async (params) =>
       datasource.saveTripPackingAsTemplate(params),
     setChecklistItemDone: async (id) => datasource.setChecklistItemDone(id),
+    setClosingPreference: async (iofBp) =>
+      datasource.setClosingPreference(iofBp),
     setDestinationCity: async (params) => datasource.setDestinationCity(params),
     setItineraryDay: async (params) => datasource.setItineraryDay(params),
+    setLeftoverKept: async (params) => datasource.setLeftoverKept(params),
     setPackingItemPacked: async (id) => datasource.setPackingItemPacked(id),
     setPlaceVisit: async (params) => datasource.setPlaceVisit(params),
     setSavingsTransfer: async (params) => datasource.setSavingsTransfer(params),

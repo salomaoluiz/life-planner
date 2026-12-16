@@ -97,6 +97,8 @@ const notifications = {
       TRAVEL_BOOKING:
         "Timed push before flights, check-in, car pickup and more",
       TRAVEL_BUDGET: "Urgent notice, once per budget state",
+      TRAVEL_CLOSING:
+        "Daily summary only: invoice closed or due with estimated expenses",
       TRAVEL_DAY_EXPENSES: "Urgent notice, once a day at 20:00",
       TRAVEL_FX_ALERT:
         "Urgent notice when the rate reaches your alert, once a day",
@@ -117,6 +119,10 @@ const notifications = {
     budgetDay: "{{trip}}: today's spending passed the day amount",
     budgetOver: "{{trip}}: budget exceeded",
     budgetWarning: "{{trip}}: budget at 80%",
+    closingClosed:
+      "{{card}} invoice closed: check {{count}} expenses of the trip {{trip}}",
+    closingDue:
+      "{{card}} invoice is due on {{day}}: {{count}} expenses of {{trip}} still estimated",
     dayExpenses: "{{trip}}: no expenses logged today",
     event: {
       CAR_PICKUP: "Car pickup",
@@ -142,6 +148,7 @@ const notifications = {
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",
     TRAVEL_BOOKING: "Bookings",
     TRAVEL_BUDGET: "Budget",
+    TRAVEL_CLOSING: "Invoice check",
     TRAVEL_DAY_EXPENSES: "Daily expenses",
     TRAVEL_FX_ALERT: "Rate alert",
     TRAVEL_PREPARATION: "Preparation",

@@ -17,12 +17,14 @@ function report(overrides: Partial<TripReport> = {}): TripReport {
       },
       { amount: 500, bp: 4000, categoryId: null, children: [] },
     ],
+    closedAt: null,
     currencies: [],
     days: [
       { amount: 100, date: "2027-04-12" },
       { amount: 300, date: "2027-04-13" },
     ],
     exchangeResult: null,
+    iofPaid: 0,
     lookups: {
       categories: [
         {

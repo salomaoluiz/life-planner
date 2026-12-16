@@ -5,6 +5,7 @@ const confirmAmountTestIds = {
   effectiveRate: "finance.confirmAmount.effectiveRate",
   entered: "finance.confirmAmount.entered",
   formError: "finance.confirmAmount.formError",
+  iof: "finance.confirmAmount.iof",
   sheet: "finance.confirmAmount.sheet",
 } as const;
 

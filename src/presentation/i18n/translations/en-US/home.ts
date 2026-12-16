@@ -117,6 +117,8 @@ const home = {
     backToday: "Back today",
     budgeted: "Budgeted {{amount}} · {{percent}}%",
     budgetUsedUp: "Budget used up",
+    closing_one: "Closing: {{count}} item left",
+    closing_other: "Closing: {{count}} items left",
     complete: "Complete trip",
     copyCode: "Copy code",
     dayAmount: "Day amount",

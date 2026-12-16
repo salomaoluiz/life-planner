@@ -168,6 +168,12 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
             />
           </View>
         </View>
+        {report.iofPaid > 0 ? (
+          <Text.Caption
+            tone="secondary"
+            value={`${t("travel.report.iofPaid")}: ${brl(report.iofPaid)}`}
+          />
+        ) : null}
         {summary.approxMissing > 0 ? (
           <Text.Caption
             tone="secondary"
@@ -619,6 +625,18 @@ function Wide({ vm }: AdaptiveViewProps<TripReportVM>) {
                 ),
               })}
             />
+            {report.closedAt ? (
+              <Text.Caption
+                tone="secondary"
+                value={t("travel.report.closedOn", {
+                  date: report.closedAt
+                    .slice(0, 10)
+                    .split("-")
+                    .reverse()
+                    .join("/"),
+                })}
+              />
+            ) : null}
           </View>
           {report.partial ? (
             <Badge label={t("travel.report.partial")} tone="warning" />

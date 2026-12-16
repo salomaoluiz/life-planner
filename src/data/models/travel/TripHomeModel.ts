@@ -29,16 +29,31 @@ class TripHomeModel {
         : null,
       daysSinceEnd: Number(data.daysSinceEnd ?? 0),
       estimatedCount: Number(data.estimatedCount ?? 0),
-      lines: ((data.lines as Json[]) ?? [])
-        .filter((line) => line.kind === "SETTLEMENT")
-        .map((line) => ({
-          amount: Number(line.amount),
-          debtor: String(line.debtor),
-          debtorName: String(line.debtorName ?? ""),
-          householdOwes: line.householdOwes === true,
-          kind: "SETTLEMENT" as const,
-          moreCount: Number(line.moreCount ?? 0),
-        })),
+      lines: ((data.lines as Json[]) ?? []).flatMap(
+        (line): TripHomeAfter["lines"] => {
+          if (line.kind === "CLOSING") {
+            return [
+              {
+                kind: "CLOSING" as const,
+                pendingTotal: Number(line.pendingTotal ?? 0),
+              },
+            ];
+          }
+
+          return line.kind === "SETTLEMENT"
+            ? [
+                {
+                  amount: Number(line.amount),
+                  debtor: String(line.debtor),
+                  debtorName: String(line.debtorName ?? ""),
+                  householdOwes: line.householdOwes === true,
+                  kind: "SETTLEMENT" as const,
+                  moreCount: Number(line.moreCount ?? 0),
+                },
+              ]
+            : [];
+        },
+      ),
       totalApproxBrl: Number(data.totalApproxBrl ?? 0),
     };
   }

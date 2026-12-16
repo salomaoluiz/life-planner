@@ -30,6 +30,7 @@ import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
 import BookingsSection from "../components/BookingsSection";
 import BudgetSection from "../components/BudgetSection";
 import ChecklistSection from "../components/ChecklistSection";
+import ClosingSection from "../components/ClosingSection";
 import CurrencySection from "../components/CurrencySection";
 import DaySection from "../components/DaySection";
 import ExpensesSection from "../components/ExpensesSection";
@@ -390,6 +391,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         ) : null}
         {model.trip.status === TripStatus.IDEA ? null : (
           <>
+            <ClosingSection trip={model.trip} />
             <WeatherDayLines trip={model.trip} />
             <DaySection
               canWrite={vm.canWrite}

@@ -29,7 +29,7 @@ export interface TripHomeAfter {
   daysSinceEnd: number;
   estimatedCount: number;
   // Spec 160 FR 24: "Left to settle", first, only while something is open.
-  lines: TripHomeSettlementLine[];
+  lines: (TripHomeClosingLine | TripHomeSettlementLine)[];
   totalApproxBrl: number;
 }
 
@@ -46,6 +46,12 @@ export interface TripHomeCard {
   during?: TripHomeDuring;
   moment: HomeMoment;
   trip: TripHomeTrip;
+}
+
+// Spec 163 FR 21: "Closing: N items left", first while the closing has pending items.
+export interface TripHomeClosingLine {
+  kind: "CLOSING";
+  pendingTotal: number;
 }
 
 export interface TripHomeDuring {

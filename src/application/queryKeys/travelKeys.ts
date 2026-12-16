@@ -98,11 +98,14 @@ export const travelKeys = {
     destinationId,
     q,
   ],
+  // Spec 162: the wallets view of a trip (with the client's day) and the accounts that can become a wallet.
+  // Spec 163: the closing view of a trip and the rows of one invoice group.
+  closing: (id: string): Key => [ROOT, "closing", id],
+  closingGroup: (id: string, key: string): Key => [ROOT, "closing", id, key],
   // Spec 148: the comparison of 2 to 4 trips, its candidates and the report of one trip (computed on read, so every
   // finance write moves them).
   compare: (ids: string[]): Key => [ROOT, "report", "compare", ...ids],
   compareCandidates: (): Key => [ROOT, "compareCandidates"],
-  // Spec 162: the wallets view of a trip (with the client's day) and the accounts that can become a wallet.
   currency: (id: string, today = ""): Key => [ROOT, "currency", id, today],
   currencyCandidates: (id: string): Key => [ROOT, "currency", "candidates", id],
   day: (id: string, summary = false): Key =>

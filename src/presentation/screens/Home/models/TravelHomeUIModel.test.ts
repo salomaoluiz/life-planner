@@ -548,3 +548,34 @@ describe("TravelAfterCardUIModel settlement line (spec 160 FR 24)", () => {
     ).toBeUndefined();
   });
 });
+
+describe("TravelAfterCardUIModel closing line (spec 163 FR 21)", () => {
+  it("SHOULD carry the pending count AND keep the settlement line after it", () => {
+    const card = afterCard();
+    const model = new TravelAfterCardUIModel(
+      card,
+      {
+        ...card.after!,
+        lines: [
+          { kind: "CLOSING", pendingTotal: 3 },
+          {
+            amount: 89000,
+            debtor: "TRAVELER:t5",
+            debtorName: "Bia",
+            householdOwes: false,
+            kind: "SETTLEMENT",
+            moreCount: 0,
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(model.closing).toEqual({ pendingTotal: 3 });
+    expect(model.settlement?.text.params).toMatchObject({ name: "Bia" });
+    expect(
+      new TravelAfterCardUIModel(card, { ...card.after!, lines: [] }, context)
+        .closing,
+    ).toBeUndefined();
+  });
+});

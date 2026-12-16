@@ -206,6 +206,12 @@ function useTripDetailViewModel() {
 
       return;
     }
+    // Spec 163 FR 2: completing a trip goes through the closing screen.
+    if (status === TripStatus.DONE && trip.closingAvailable) {
+      router.push(`/travel/trip/${trip.id}/closing` as never);
+
+      return;
+    }
     if (status !== trip.status) {
       update.mutate({ id: trip.id, status, today });
     }
@@ -254,6 +260,11 @@ function useTripDetailViewModel() {
     onBack: () => router.replace("/travel" as never),
     onBannerAccept: () => {
       if (banner && trip) {
+        if (banner.status === TripStatus.DONE && trip.closingAvailable) {
+          router.push(`/travel/trip/${trip.id}/closing` as never);
+
+          return;
+        }
         startedFromBanner.current = banner.status === TripStatus.IN_PROGRESS;
         update.mutate({ id: trip.id, status: banner.status, today });
       }

@@ -4,6 +4,7 @@ import TripBookingModel from "@data/models/travel/TripBookingModel";
 import TripBudgetModel from "@data/models/travel/TripBudgetModel";
 import TripCalendarModel from "@data/models/travel/TripCalendarModel";
 import TripChecklistModel from "@data/models/travel/TripChecklistModel";
+import TripClosingModel from "@data/models/travel/TripClosingModel";
 import TripCurrencyModel from "@data/models/travel/TripCurrencyModel";
 import TripDayModel from "@data/models/travel/TripDayModel";
 import TripExpenseModel from "@data/models/travel/TripExpenseModel";
@@ -19,7 +20,12 @@ import TripSettlementModel from "@data/models/travel/TripSettlementModel";
 import TripSplitModel from "@data/models/travel/TripSplitModel";
 import TripWeatherModel from "@data/models/travel/TripWeatherModel";
 import { TravelDatasource } from "@data/repositories/repos/travel/travelDatasource";
-import { ApiBusinessError, TravelerHasShares } from "@domain/entities/errors";
+import {
+  ApiBusinessError,
+  ConfirmItemsInvalid,
+  TravelerHasShares,
+} from "@domain/entities/errors";
+import { ConfirmErrorCode } from "@domain/entities/travel/TripClosingEntities";
 import { api } from "@infrastructure/api";
 
 import handleTravelApiError from "./travelApiError";
@@ -128,11 +134,35 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
-  async confirmTransactionAmount({ id, value }) {
+  async confirmEstimatedAmounts(params) {
+    try {
+      return TripClosingModel.toConfirmed(
+        await api.post<Json>(
+          "/v1/finance/transactions/confirm-amounts",
+          params as unknown as Json,
+        ),
+      );
+    } catch (error) {
+      if (
+        error instanceof ApiBusinessError &&
+        error.statusCode === 422 &&
+        error.body?.code === "CONFIRM_ITEMS_INVALID"
+      ) {
+        throw new ConfirmItemsInvalid(
+          (error.body.errors as { code: ConfirmErrorCode; id: string }[]) ?? [],
+        );
+      }
+
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - confirmEstimatedAmounts",
+      });
+    }
+  },
+  async confirmTransactionAmount({ id, iofAmount, value }) {
     try {
       await api.post(
         `/v1/finance/transactions/${id}/confirm-amount?today=${todayCalendarDate()}`,
-        { value },
+        iofAmount === undefined ? { value } : { iofAmount, value },
       );
     } catch (error) {
       return handleTravelApiError(
@@ -669,6 +699,32 @@ export const travelApi: TravelDatasource = {
     } catch (error) {
       return handleTravelApiError(error, {
         datasource: "TravelDatasource - getCityCandidates",
+        id,
+      });
+    }
+  },
+  async getClosing({ id, today }) {
+    try {
+      return TripClosingModel.toView(
+        await api.get<Json>(`${BASE}/trips/${id}/closing${query({ today })}`),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getClosing",
+        id,
+      });
+    }
+  },
+  async getClosingGroup({ id, key, today }) {
+    try {
+      return TripClosingModel.toGroupRows(
+        await api.get<Json>(
+          `${BASE}/trips/${id}/closing/groups/${encodeURIComponent(key)}${query({ today })}`,
+        ),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - getClosingGroup",
         id,
       });
     }
@@ -1425,6 +1481,15 @@ export const travelApi: TravelDatasource = {
       });
     }
   },
+  async setClosingPreference(iofBp) {
+    try {
+      await api.put(`${BASE}/closing-preferences`, { iofBp });
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setClosingPreference",
+      });
+    }
+  },
   async setDestinationCity({ destinationId, id, q, sourceId }) {
     try {
       return TripWeatherModel.toDestination(
@@ -1454,6 +1519,20 @@ export const travelApi: TravelDatasource = {
         { datasource: "TravelDatasource - setItineraryDay", tripId },
         body,
       );
+    }
+  },
+  async setLeftoverKept({ accountId, id, kept, today }) {
+    try {
+      const path = `${BASE}/trips/${id}/wallets/${accountId}/leftover-kept${query({ today })}`;
+
+      return TripClosingModel.toView(
+        kept ? await api.put<Json>(path, {}) : await api.delete<Json>(path),
+      );
+    } catch (error) {
+      return handleTravelApiError(error, {
+        datasource: "TravelDatasource - setLeftoverKept",
+        id,
+      });
     }
   },
   async setPackingItemPacked(id) {

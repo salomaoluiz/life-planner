@@ -60,10 +60,14 @@ export interface TripCompareTrip {
 export interface TripReport {
   budget: null | TripReportBudget;
   categories: TripReportCategory[];
+  // Spec 163 FR 22: "Closed on" under the title.
+  closedAt: null | string;
   currencies: TripReportCurrency[];
   days: TripReportDay[];
   // Spec 162 FR 23: gain positive, loss negative; not part of the trip total.
   exchangeResult: null | { brl: number; exchanges: number };
+  // Spec 163 FR 22: the IOF paid on confirmed estimates (BRL cents), 0 when none.
+  iofPaid: number;
   lookups: {
     categories: TripReportCategoryLookup[];
     users: { id: string; name: string }[];

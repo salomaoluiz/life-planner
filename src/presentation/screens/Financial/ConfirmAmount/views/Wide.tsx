@@ -9,6 +9,7 @@ import {
   FormColumns,
   HelperText,
   Text,
+  TextField,
 } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
@@ -110,6 +111,27 @@ function Wide({ vm }: AdaptiveViewProps<ConfirmAmountVM>) {
                 tone="expense"
                 value={vm.amountCents}
               />
+              <TextField
+                error={
+                  vm.iofInvalid
+                    ? t("financial.confirmAmount.errors.amount")
+                    : undefined
+                }
+                keyboardType="decimal-pad"
+                label={t("travel.invoiceCheck.iof")}
+                onChangeText={vm.onIofChange}
+                testID={confirmAmountTestIds.iof}
+                value={vm.iofText}
+              />
+              {vm.iof > 0 ? (
+                <Text.Caption
+                  tone="secondary"
+                  value={t("financial.confirmAmount.iofLine", {
+                    iof: formatAmount(vm.iof, localeTag, DEFAULT_CURRENCY),
+                    real: formatAmount(vm.real, localeTag, DEFAULT_CURRENCY),
+                  })}
+                />
+              ) : null}
               <Text.Caption
                 tone="secondary"
                 value={t("financial.confirmAmount.hint")}

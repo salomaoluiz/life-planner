@@ -36,6 +36,28 @@ describe("travelItemLabel (spec 157)", () => {
     );
   });
 
+  it("SHOULD read the invoice notices of a trip, closed and due (spec 163)", () => {
+    expect(
+      label("TRAVEL_CLOSING", {
+        cardName: "Visa",
+        count: 5,
+        offsetKey: "CLOSED",
+        tripName: "Lisbon",
+      }),
+    ).toBe(
+      'notifications.travel.closingClosed{"card":"Visa","count":5,"day":"","trip":"Lisbon"}',
+    );
+    expect(
+      label("TRAVEL_CLOSING", {
+        cardName: "Visa",
+        count: 2,
+        dueDay: "12",
+        offsetKey: "DUE",
+        tripName: "Lisbon",
+      }),
+    ).toContain("closingDue");
+  });
+
   it("SHOULD read the urgent travel lines", () => {
     expect(label("TRAVEL_DAY_EXPENSES", { tripName: "Lisbon" })).toContain(
       "dayExpenses",
