@@ -15,7 +15,7 @@ import { tripFixture } from "../../../mocks/fixtures";
 import useTripPlanViewModel from "./useTripPlanViewModel";
 
 jest.mock("expo-router", () => ({
-  router: { replace: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
@@ -183,12 +183,19 @@ describe("useTripPlanViewModel (spec 164 FR 14)", () => {
     );
   });
 
-  it("SHOULD go to the trip detail AND refresh the travel data after planning", () => {
+  it("SHOULD close the modal, go to the trip detail AND refresh the travel data after planning", () => {
+    jest.useFakeTimers();
     update.withStatus("success");
     setup();
 
     expect(invalidateTravel).toHaveBeenCalled();
-    expect(router.replace).toHaveBeenCalledWith("/travel/trip/idea-1");
+    expect(modalNavigation.closeModal).toHaveBeenCalled();
+    jest.runAllTimers();
+    expect(router.push).toHaveBeenCalledWith({
+      params: { id: "idea-1" },
+      pathname: "/travel/trip/[id]",
+    });
+    jest.useRealTimers();
   });
 
   it("SHOULD expose loading, an error with retry AND close", async () => {

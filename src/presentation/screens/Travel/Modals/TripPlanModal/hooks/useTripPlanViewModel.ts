@@ -66,9 +66,14 @@ function useTripPlanViewModel() {
   useEffect(() => {
     if (save.status === "success") {
       void invalidateTravel();
-      router.replace(`/travel/trip/${id}` as never);
+      // Close the catch-all modal first, then open the detail on the next tick: navigating while `(modals)` is
+      // still focused would match the catch-all again and render "Unmatched Route".
+      closeModal();
+      setTimeout(() => {
+        router.push({ params: { id }, pathname: "/travel/trip/[id]" } as never);
+      }, 0);
     }
-  }, [id, save.status]);
+  }, [save.status]);
 
   const problem = planDatesProblem(startDate, endDate);
   const days = planDurationDays(startDate, endDate);
