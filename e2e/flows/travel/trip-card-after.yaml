@@ -41,6 +41,23 @@ onFlowComplete:
     id: "home.travel.total"
 - tapOn:
     id: "home.travel.complete"
+# Spec 163: "Complete trip" opens the closing screen; with nothing pending it completes at once, then back to the Home.
+- extendedWaitUntil:
+    visible:
+      id: "travel.closing.screen"
+    timeout: 20000
+- tapOn:
+    id: "travel.closing.complete"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.closing.complete"
+    timeout: 20000
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
 # Done: the trip is no longer in progress, so the section moves below Investments: scroll down to it. Complete trip
 # is gone, the card stays with the report.
 - runFlow: ../../subflows/financial/scroll-list-down.yaml

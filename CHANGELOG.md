@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.29.0] - 2026-12-16
+
+### Added
+
+- Close a trip: a closing screen lists what is still open after the trip (estimated expenses by card invoice, bookings with an amount left to pay, pending settlements, wallet leftover, unpaid expenses) with a short summary, and "Complete trip" goes through it; a finished trip with nothing pending shows "Closed on" (spec 163).
+- Check invoice: confirm all the estimates of one card invoice together, typing the invoice values or one bank rate, with the IOF added to each expense and shown apart (spec 163).
+- "Keep for the next trip" for the cash left in a wallet, "IOF paid" and "Closed on" in the trip report, a "Closing" line on the Home card of a finished trip and a summary notice when a card invoice with estimated trip expenses closes or is about to be due (spec 163).
+
 ## [5.28.0] - 2026-12-16
 
 ### Added

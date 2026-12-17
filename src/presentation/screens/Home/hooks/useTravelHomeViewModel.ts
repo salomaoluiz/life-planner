@@ -112,8 +112,11 @@ function useTravelHomeViewModel(params: Params) {
         tripName: trip?.name ?? "",
       });
     },
+    // Spec 163 FR 2: "Complete trip" and the closing line open the closing screen.
+    onClosing: (id: string) =>
+      router.push(`/travel/trip/${id}/closing` as never),
     onComplete: (id: string) =>
-      update.mutate({ id, status: TripStatus.DONE, today }),
+      router.push(`/travel/trip/${id}/closing` as never),
     onCopied: () => setCopied(false),
     onCopyCode: async (code: string) => {
       await copyText(code);

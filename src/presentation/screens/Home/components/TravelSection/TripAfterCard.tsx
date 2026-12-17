@@ -2,6 +2,7 @@ import { View } from "react-native";
 
 import { Button, Card, LimitBar, Text, Touchable } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import { TravelAfterCardUIModel } from "@screens/Home/models/TravelHomeUIModel";
 import homeTestIds from "@screens/Home/testIds";
 
@@ -10,6 +11,7 @@ import useStyles from "./styles";
 
 interface Props {
   model: TravelAfterCardUIModel;
+  onClosing: (id: string) => void;
   onComplete: (id: string) => void;
   onDismiss: (id: string) => void;
   onEstimated: (id: string) => void;
@@ -27,6 +29,7 @@ const BAR_TONES = {
 // Spec 154 FR 15-16: the total spent against the budget, what is left to confirm or pay, "Complete trip" and the report.
 function TripAfterCard({
   model,
+  onClosing,
   onComplete,
   onDismiss,
   onEstimated,
@@ -54,6 +57,26 @@ function TripAfterCard({
           testIDs={{ dismiss: homeTestIds.travelDismiss }}
         />
         <View style={styles.lines}>
+          {model.closing ? (
+            <Touchable
+              accessibilityRole="button"
+              onPress={() => onClosing(head.id)}
+              testID={homeTestIds.travelClosing}
+            >
+              <View style={styles.line}>
+                <Text.BodyStrong
+                  tone="warning"
+                  value={t(
+                    pluralKey(
+                      "home.travel.closing",
+                      model.closing.pendingTotal,
+                    ),
+                    { count: model.closing.pendingTotal },
+                  )}
+                />
+              </View>
+            </Touchable>
+          ) : null}
           {model.settlement ? (
             <Touchable
               accessibilityRole="button"

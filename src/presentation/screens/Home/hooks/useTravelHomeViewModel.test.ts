@@ -135,11 +135,9 @@ describe("useTravelHomeViewModel (spec 154)", () => {
       status: TripStatus.IN_PROGRESS,
       today: "2027-04-14",
     });
-    expect(spies.updateMutate).toHaveBeenNthCalledWith(2, {
-      id: "trip-1",
-      status: TripStatus.DONE,
-      today: "2027-04-14",
-    });
+    // Spec 163 FR 2: completing opens the closing screen instead of patching the status.
+    expect(spies.updateMutate).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith("/travel/trip/trip-1/closing");
   });
 
   it("SHOULD refresh the travel queries after a trip write or a dismissal", () => {

@@ -29,6 +29,21 @@ export function travelItemLabel(
       { trip },
     );
   }
+  if (item.type === "TRAVEL_CLOSING") {
+    const params = {
+      card: snapshot.cardName ?? "",
+      count: snapshot.count ?? 0,
+      day: snapshot.dueDay ?? "",
+      trip,
+    };
+
+    return t(
+      snapshot.offsetKey === "DUE"
+        ? "notifications.travel.closingDue"
+        : "notifications.travel.closingClosed",
+      params,
+    );
+  }
   if (item.type === "TRAVEL_FX_ALERT") {
     return t("notifications.travel.fxAlert", {
       currency: snapshot.currency ?? "",

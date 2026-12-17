@@ -77,6 +77,7 @@ function TravelSectionBody({ isSplitLayout, travel }: Props) {
     return (
       <TripAfterCard
         model={card.after}
+        onClosing={travel.onClosing}
         onComplete={travel.onComplete}
         onDismiss={travel.onDismiss}
         onEstimated={travel.onEstimated}

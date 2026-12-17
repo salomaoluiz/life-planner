@@ -49,6 +49,9 @@ const CODES = new Set([
   "GUEST_EXPENSE_LIMIT",
   "GUEST_EXPENSE_PAYER_NOT_GUEST",
   "ICON_NOT_FOUND",
+  // Spec 163: the closing refusals (422).
+  "IOF_REQUIRED",
+  "IOF_TOO_LARGE",
   "ITINERARY_BOOKING_ITEM",
   // Spec 150: the itinerary rules (422) and the stale order (409).
   "ITINERARY_DAY_LIMIT",
@@ -115,6 +118,7 @@ const CODES = new Set([
   "TRAVELERS_REQUIRED",
   "TRIP_CANCELLED_READ_ONLY",
   "TRIP_CHECKLIST_LIMIT",
+  "TRIP_CLOSING_NOT_AVAILABLE",
   "TRIP_DATES_INVALID",
   "TRIP_DONE_READ_ONLY",
   "TRIP_HAS_NO_CURRENCY",

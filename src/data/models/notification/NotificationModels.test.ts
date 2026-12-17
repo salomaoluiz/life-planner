@@ -74,6 +74,7 @@ describe("preferencesFromJSON", () => {
       STOCK_OPENED_EXPIRING: true,
       TRAVEL_BOOKING: true,
       TRAVEL_BUDGET: true,
+      TRAVEL_CLOSING: true,
       TRAVEL_DAY_EXPENSES: true,
       TRAVEL_FX_ALERT: true,
       TRAVEL_PREPARATION: true,

@@ -47,6 +47,10 @@ export interface TravelModeTrip {
 
 // Dates are ISO days (`YYYY-MM-DD`): a trip has no time of day.
 export interface Trip {
+  // Spec 163: when the trip was DONE with nothing pending ("Closed on").
+  closedAt?: string;
+  // Spec 163 FR 1: the closing exists today (from the last day, or a DONE trip).
+  closingAvailable: boolean;
   color: string;
   // Only when the trip has a destination currency (USD, EUR); undefined means BRL only.
   currency?: string;

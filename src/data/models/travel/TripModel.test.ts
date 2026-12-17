@@ -35,6 +35,8 @@ const api = {
 it("SHOULD map a trip with its optional fields", () => {
   expect(TripModel.toTrip(api)).toEqual({
     ...api,
+    closedAt: undefined,
+    closingAvailable: false,
     linkedCount: undefined,
     suggestedStatus: TripStatus.IN_PROGRESS,
     travelers: [

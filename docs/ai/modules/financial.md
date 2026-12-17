@@ -655,3 +655,5 @@ Section "Histórico" (`FINANCIAL_SECTIONS`, `/financial/history`, after Categori
 - Spec 147: `TravelModeBanner` also shows `Today: R$ X left|over` (badge `finance.banner.travelModeToday`, tone by state) when exactly one trip has the travel mode on and an allowance today (`GET /travel/trips/:id/day?summary=true`, key `travelKeys.day(id, true)`, refreshed by `invalidateAfterWrite`).
 
 - Spec 160: rows locked by a trip settlement (`externalLock: "TRIP_SETTLEMENT"`, system category `TRIP_SETTLEMENT_IN|OUT`, outside every total) are read only: `TransactionUIModel.isTripSettlement`, the row shows "Trip settlement · <account>" and "Edit in the trip" (`onSettlementPress` opens `/travel/trip/<id>/split?tab=settlements`), no pay button.
+
+- Spec 163: `ConfirmAmount` has an IOF % field; with IOF the request sends `value = base + IOF` and `iofAmount`, and the API stores the IOF apart (`TransactionItem.iofAmount`).

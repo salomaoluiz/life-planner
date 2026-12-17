@@ -61,6 +61,8 @@ export class TravelAfterCardUIModel {
   };
   readonly canComplete: boolean;
   readonly canDismiss: boolean;
+  // Spec 163 FR 21: "Closing: N items left", first line while the closing has pending items.
+  readonly closing?: { pendingTotal: number };
   readonly estimatedCount: number;
   readonly head: TravelCardHead;
   readonly leftToPayText?: string;
@@ -97,7 +99,12 @@ export class TravelAfterCardUIModel {
         ? money(context, after.bookingsLeftToPay)
         : undefined;
 
-    const line = after.lines[0];
+    const line = after.lines.find((item) => item.kind === "SETTLEMENT");
+    const closing = after.lines.find((item) => item.kind === "CLOSING");
+
+    if (closing) {
+      this.closing = { pendingTotal: closing.pendingTotal };
+    }
 
     if (line) {
       this.settlement = {

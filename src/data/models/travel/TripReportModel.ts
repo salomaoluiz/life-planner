@@ -92,6 +92,7 @@ class TripReportModel {
           })),
         }),
       ),
+      closedAt: typeof data.closedAt === "string" ? data.closedAt : null,
       currencies: ((data.currencies as Json[]) ?? []).map(
         (currency): TripReportCurrency => ({
           brl: Number(currency.brl),
@@ -112,6 +113,7 @@ class TripReportModel {
             exchanges: Number((data.exchangeResult as Json).exchanges),
           }
         : null,
+      iofPaid: Number(data.iofPaid ?? 0),
       lookups: {
         categories: ((lookups.categories as Json[]) ?? []).map(
           (category): TripReportCategoryLookup => ({

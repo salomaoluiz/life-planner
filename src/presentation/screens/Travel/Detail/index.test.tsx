@@ -59,6 +59,10 @@ jest.mock("./components/SavingsSection", () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock("./components/ClosingSection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock("./components/CurrencySection", () => ({
   __esModule: true,
   default: () => null,

@@ -224,6 +224,24 @@ const travelTestIds = {
     save: "travel.cityModal.save",
     search: "travel.cityModal.search",
   },
+  // Spec 162: the exchange and wallets section, its modal (buy, plan, wallet, exchange back, count) and the Home line.
+  closing: {
+    check: (key: string) => `travel.closing.group.${key}.check`,
+    closedOn: "travel.closing.closedOn",
+    complete: "travel.closing.complete",
+    completeConfirm: "travel.closing.completeConfirm",
+    error: "travel.closing.error",
+    exchangeBack: (accountId: string) =>
+      `travel.closing.exchangeBack.${accountId}`,
+    group: (key: string) => `travel.closing.group.${key}`,
+    keepLeftover: (accountId: string) =>
+      `travel.closing.keepLeftover.${accountId}`,
+    markPaid: "travel.closing.markPaid",
+    pendingChip: "travel.closing.pendingChip",
+    screen: "travel.closing.screen",
+    section: "travel.detail.closingSection",
+    sectionOpen: "travel.detail.closingSection.open",
+  },
   compare: {
     cell: (row: string, column: number) =>
       `travel.compare.cell.${row}.${column}`,
@@ -235,7 +253,6 @@ const travelTestIds = {
     screen: "travel.compare.screen",
     table: "travel.compare.table",
   },
-  // Spec 162: the exchange and wallets section, its modal (buy, plan, wallet, exchange back, count) and the Home line.
   currency: {
     alert: "travel.currency.alert",
     buy: "travel.currency.buy",
@@ -436,6 +453,17 @@ const travelTestIds = {
     swatches: "travel.form.swatches",
     traveler: (name: string) => `travel.form.traveler-${name}`,
     travelerRemove: (name: string) => `travel.form.traveler-remove-${name}`,
+  },
+  invoiceCheck: {
+    acceptAll: "travel.invoiceCheck.acceptAll",
+    confirm: "travel.invoiceCheck.confirm",
+    error: "travel.invoiceCheck.error",
+    iof: "travel.invoiceCheck.iof",
+    modal: "travel.invoiceCheck.modal",
+    mode: "travel.invoiceCheck.mode",
+    rate: "travel.invoiceCheck.rate",
+    real: "travel.invoiceCheck.real",
+    row: (id: string) => `travel.invoiceCheck.row.${id}`,
   },
   itinerary: {
     add: "travel.itinerary.add",

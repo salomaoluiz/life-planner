@@ -68,6 +68,8 @@ class TripModel {
     const owner = data.owner as { id: string; type: string };
 
     return {
+      closedAt: typeof data.closedAt === "string" ? data.closedAt : undefined,
+      closingAvailable: data.closingAvailable === true,
       color: data.color as string,
       currency: typeof data.currency === "string" ? data.currency : undefined,
       destinations: ((data.destinations as Json[]) ?? []).map((item) => ({

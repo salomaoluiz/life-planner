@@ -140,6 +140,15 @@
   "travel.checklist.render.mount": {
     "maxCommits": 5
   },
+  "travel.closing.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/travel/trip/[id]/closing.tsx"
+  },
+  "travel.closing.render.mount": {
+    "maxCommits": 3
+  },
   "travel.compare.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -199,6 +208,15 @@
     "route": "app/(app)/(tabs)/travel/trip/[id].tsx"
   },
   "travel.detail.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.invoice-check.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "travel_invoice_check"
+  },
+  "travel.invoice-check.render.mount": {
     "maxCommits": 3
   },
   "travel.itinerary-day.mount.cold": {

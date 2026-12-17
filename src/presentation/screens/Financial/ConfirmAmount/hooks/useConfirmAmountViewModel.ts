@@ -17,6 +17,7 @@ import {
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import { iofFor, parseIofBp } from "@screens/Travel/models/invoiceCheck";
 
 export type ConfirmAmountVM = ReturnType<typeof useConfirmAmountViewModel>;
 
@@ -47,6 +48,8 @@ function useConfirmAmountViewModel() {
     DEFAULT_CURRENCY) as CurrencyCode;
   const [amountCents, setAmountCents] = useState(estimatedCents);
   const [submitted, setSubmitted] = useState(false);
+  // Spec 163 FR 10: the invoice amount is without IOF; the IOF % adds it and the server stores it apart.
+  const [iofText, setIofText] = useState("0");
   const confirmMutation = useMutation({
     cacheKey: [useCases.confirmTransactionAmountUseCase.uniqueName],
     fetch: useCases.confirmTransactionAmountUseCase.execute,
@@ -60,7 +63,9 @@ function useConfirmAmountViewModel() {
     }
   }, [confirmMutation.status]);
 
-  const isValid = amountCents > 0;
+  const iofBp = parseIofBp(iofText);
+  const iof = iofBp === null ? 0 : iofFor(amountCents, iofBp);
+  const isValid = amountCents > 0 && iofBp !== null;
 
   function onConfirm() {
     setSubmitted(true);
@@ -69,7 +74,11 @@ function useConfirmAmountViewModel() {
       return;
     }
 
-    confirmMutation.mutate({ id: params.id, value: amountCents });
+    confirmMutation.mutate(
+      iof > 0
+        ? { id: params.id, iofAmount: iof, value: amountCents + iof }
+        : { id: params.id, value: amountCents },
+    );
   }
 
   return {
@@ -80,19 +89,24 @@ function useConfirmAmountViewModel() {
         : undefined,
     date: params.date,
     description: params.description ?? "",
-    difference: amountDifference(estimatedCents, amountCents),
+    difference: amountDifference(estimatedCents, amountCents + iof),
     effectiveRate: isValid
       ? effectiveRate(amountCents, originalAmount, originalCurrency)
       : undefined,
     estimatedCents,
     formErrorKey: getFinancialErrorMessageKey(confirmMutation.error),
+    iof,
+    iofInvalid: submitted && iofBp === null,
+    iofText,
     isSaving: confirmMutation.isFetching,
     onAmountChange: setAmountCents,
     onClose: () => closeModal(),
     onConfirm,
+    onIofChange: setIofText,
     originalAmount,
     originalCurrency,
     rate: rateText(params.fxRate ?? "", localeTag),
+    real: amountCents + iof,
     sourceName: params.sourceName ?? "",
   };
 }

@@ -1,0 +1,63 @@
+url: ${E2E_WEB_URL}
+name: travel/trip-closing
+tags:
+  - travel
+  - spec-163
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 163: a trip that ended yesterday shows the "Closing" section; the closing screen is empty ("All closed"), the
+# trip is completed from it and the detail then shows "Closed on". A trip that has not ended has no closing entry.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Closing Trip
+      STATUS: IN_PROGRESS
+      START_DAYS: "-7"
+      END_DAYS: "-1"
+- evalScript: ${output.TRIP = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.trip-${output.TRIP}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.trip-${output.TRIP}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.closingSection"
+    timeout: 40000
+- tapOn:
+    id: "travel.detail.closingSection.open"
+- extendedWaitUntil:
+    visible:
+      id: "travel.closing.screen"
+    timeout: 20000
+- assertVisible:
+    id: "travel.closing.closedOn"
+- tapOn:
+    id: "travel.closing.complete"
+- extendedWaitUntil:
+    visible:
+      id: "travel.closing.closedOn"
+    timeout: 20000
+- assertNotVisible:
+    id: "travel.closing.complete"
