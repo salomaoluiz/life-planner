@@ -109,6 +109,7 @@ onFlowComplete:
     visible:
       id: "financial.transactions.screen"
     timeout: 20000
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "financial.transactions.row-title"
