@@ -1,4 +1,9 @@
-import { accountRow, largeAccountRows, overview } from "./fixtures/finance";
+import {
+  accountRow,
+  inboxList,
+  largeAccountRows,
+  overview,
+} from "./fixtures/finance";
 import {
   assetAnalysis,
   assetAnalysisForm,
@@ -319,6 +324,13 @@ function respond(method: Method, path: string): unknown {
   }
   if (/^\/v1\/stock\/items\/[^/?]+(\?|$)/.test(path)) {
     return stockDetail;
+  }
+  // Spec 165: the "To record" inbox list and the menu badge count.
+  if (path.startsWith("/v1/finance/inbox/count")) {
+    return { count: 0 };
+  }
+  if (path.startsWith("/v1/finance/inbox")) {
+    return inboxList;
   }
   // One transaction by id (spec 077).
   if (/^\/v1\/finance\/transactions\/[^/?]+(\?|$)/.test(path)) {

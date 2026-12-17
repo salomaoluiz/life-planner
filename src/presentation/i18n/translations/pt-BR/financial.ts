@@ -846,6 +846,7 @@ const financial = {
       "Crie itens pelo iPhone com um token em Configurações › Integrações.",
     emptyLink: "Configurações › Integrações",
     fromBanner: "De Para lançar · {{source}}",
+    groupHint: "ainda não são transações",
     iphone: {
       action: "Abrir Integrações",
       body: "Um token de Integrações cria itens aqui a cada pagamento na Carteira, pelo app Atalhos. Só funciona com a VPN ligada.",

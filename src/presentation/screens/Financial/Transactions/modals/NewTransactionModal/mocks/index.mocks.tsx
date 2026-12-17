@@ -38,6 +38,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   hasNoAccounts: false,
   hasNoCards: false,
   hasNoCategories: false,
+  inboxBanner: undefined,
   installments: {
     count: 2,
     countText: "2",

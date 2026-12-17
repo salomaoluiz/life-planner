@@ -12,7 +12,7 @@ function useStyles() {
 
   return {
     styles: StyleSheet.create({
-      chevron: { marginLeft: "auto" },
+      badge: { marginLeft: "auto" },
       child: {
         alignItems: "center",
         borderRadius: borderRadius.md,
@@ -41,6 +41,12 @@ function useStyles() {
         paddingHorizontal: spacing.sm,
       },
       rowActive: { backgroundColor: theme.colors.accentSoft },
+      trailing: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.xs,
+        marginLeft: "auto",
+      },
     }),
     theme,
   };

@@ -17,7 +17,10 @@ import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
 import { formatAmount } from "@components/AmountText/formatAmount";
-import { RecurrenceHasPaidOccurrences } from "@domain/entities/errors";
+import {
+  InboxItemNotOpen,
+  RecurrenceHasPaidOccurrences,
+} from "@domain/entities/errors";
 import {
   CurrencyCode,
   DEFAULT_CURRENCY,
@@ -41,6 +44,7 @@ import useOwners from "@presentation/hooks/useOwners";
 import { useLocaleTag } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
 import {
   installmentInvoiceRange,
@@ -64,6 +68,10 @@ import {
 import runPendingChange from "@screens/Financial/Transactions/pending/runPendingChange";
 import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/writeCache";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
+import {
+  INBOX_SOURCE_AUTOMATION,
+  INBOX_SOURCE_REINVESTMENT,
+} from "@screens/Financial/utils/inboxSource";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import { decimalStringToCents } from "@utils/money";
 
@@ -94,6 +102,7 @@ import {
   chipCategories,
   createInitialState,
   effectiveInvoiceMonth,
+  inboxInitialState,
   InvoiceContext,
   isSameState,
   normalizeDate,
@@ -113,6 +122,13 @@ import useTripFieldViewModel from "./useTripFieldViewModel";
 export type NewTransactionVM = ReturnType<typeof useNewTransactionViewModel> & {
   onTransferType: () => void;
 };
+
+// Spec 165 FR 5: the modal banner names the inbox source; a raw token name/source text comes as text, the two
+// standard sources come as markers and are translated by the View.
+interface InboxBanner {
+  key?: TranslationKeys;
+  text?: string;
+}
 
 // Spec 162 FR 20: the wallets of the trip come first in the account picker, marked as such.
 export function withWalletsFirst<
@@ -230,6 +246,23 @@ function findCachedRow(id: string | undefined): TransactionDTO | undefined {
   return undefined;
 }
 
+function inboxAmountOf(value?: string) {
+  const amount = Number(value);
+
+  return Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0;
+}
+
+function inboxBannerOf(source?: string): InboxBanner {
+  if (source === INBOX_SOURCE_REINVESTMENT) {
+    return { key: "financial.inbox.source.reinvestment" };
+  }
+  if (!source || source === INBOX_SOURCE_AUTOMATION) {
+    return { key: "financial.inbox.source.api" };
+  }
+
+  return { text: source };
+}
+
 // The "Installments" block of Card mode (spec 030 FR 1-3, 8.1): count, split preview and first/last invoice.
 // Only when creating: an existing purchase is edited as an installment through its own sheet.
 function installmentsOf(
@@ -267,6 +300,19 @@ function isTripParam(value?: string): value is string {
   return !!value && /^[0-9a-f-]{36}$/i.test(value);
 }
 
+// `YYYY-MM-DD` as a local calendar day; anything else as an ISO instant.
+function parseInboxDate(value?: string) {
+  if (!value) {
+    return undefined;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const date = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
+
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
 // The months the Transactions screen holds in memory (one entry per month and owner set). Never fetches.
 // Spec 129: the account or card of a dictionary entry, as the lookups name it.
 function sourceOf(
@@ -301,12 +347,20 @@ function suggestTags(tags: TagDTO[], ownerId?: string) {
 function useNewTransactionViewModel() {
   const { closeModal, openModal, replaceModal } = useModalNavigation();
   const params = useLocalSearchParams<{
+    // Spec 165 FR 5: the prefilled transaction modal of an open inbox item ("Record").
+    accountId?: string;
+    amount?: string;
     // Spec 144: opened from a trip, whose id every new row carries (the trip is locked in the form).
     // Spec 151 FR 15: "Record payment" of a booking: the title is the description and the amount left the value.
     bookingTitle?: string;
     bookingValue?: string;
+    categoryId?: string;
     creditCardId?: string;
+    date?: string;
+    description?: string;
     id?: string;
+    inboxItemId?: string;
+    inboxSource?: string;
     // A PROJECTED occurrence of a series is opened by series + number + its month (spec 034 FR 16).
     month?: string;
     occurrenceNumber?: string;
@@ -319,7 +373,9 @@ function useNewTransactionViewModel() {
     tripCurrency?: string;
     tripId?: string;
     tripName?: string;
+    type?: string;
   }>();
+  const inboxItemId = params.inboxItemId;
   const lockedTripId = isTripParam(params.tripId) ? params.tripId : undefined;
   const lockedTripName = lockedTripId ? params.tripName : undefined;
   const lockedBookingId = lockedTripId ? params.tripBookingId : undefined;
@@ -487,14 +543,38 @@ function useNewTransactionViewModel() {
       return stateFromDto(existing, series);
     }
 
+    const ownerId =
+      owners.data.find((owner) => owner.id === params.ownerId)?.id ??
+      personalOwnerId(owners.data) ??
+      owners.data[0].id;
+
+    if (inboxItemId) {
+      return inboxInitialState({
+        accounts: accounts.data,
+        cards: cards.data ?? [],
+        categories: categories.data ?? [],
+        inbox: {
+          accountId: params.accountId,
+          amountCents: inboxAmountOf(params.amount),
+          categoryId: params.categoryId,
+          creditCardId: params.creditCardId,
+          date: parseInboxDate(params.date),
+          description: params.description ?? "",
+          ownerId,
+          type:
+            params.type === TransactionType.INCOME
+              ? TransactionType.INCOME
+              : TransactionType.EXPENSE,
+        },
+        now: new Date(),
+      });
+    }
+
     const created = createInitialState({
       accounts: accounts.data,
       card: uiModel.card(params.creditCardId),
       now: new Date(),
-      ownerId:
-        owners.data.find((owner) => owner.id === params.ownerId)?.id ??
-        personalOwnerId(owners.data) ??
-        owners.data[0].id,
+      ownerId,
     });
 
     return lockedBookingId
@@ -508,9 +588,18 @@ function useNewTransactionViewModel() {
     lockedBookingId,
     bookingValue,
     params.bookingTitle,
+    params.inboxItemId,
+    params.amount,
+    params.date,
+    params.description,
+    params.type,
+    params.categoryId,
+    params.accountId,
     uiModel,
     owners.data,
     accounts.data,
+    cards.data,
+    categories.data,
     isEditing,
     existing,
     series,
@@ -677,6 +766,10 @@ function useNewTransactionViewModel() {
       },
       { refetch: false },
     );
+    // Spec 165 FR 6: recording closes the inbox item everywhere at once (Home group, inbox screen and menu badge).
+    if (inboxItemId) {
+      void invalidateInbox();
+    }
     if (saveIntent.current === "next" && state) {
       const next = resetForNext(state);
 
@@ -695,6 +788,23 @@ function useNewTransactionViewModel() {
     }
     closeModal();
   }, [mutations.map((mutation) => mutation.status).join(",")]);
+
+  // Spec 165 FR 6/7: the item was recorded or discarded elsewhere (409 INBOX_ITEM_NOT_OPEN): show the message, close
+  // and refresh the inbox, Home and transactions so the item disappears. No transaction was created.
+  const inboxConflict =
+    !!inboxItemId && createMutation.error instanceof InboxItemNotOpen;
+
+  useEffect(() => {
+    if (!inboxConflict) {
+      return;
+    }
+    void invalidateInbox();
+    void invalidateAfterWrite(
+      { invoiceMonths: "all", listMonths: "all", projections: true },
+      { refetch: true },
+    );
+    closeModal();
+  }, [inboxConflict]);
 
   // Records created in the stacked create sheet appear on return: refetch the stale ones on focus.
   useEffect(() => {
@@ -820,7 +930,7 @@ function useNewTransactionViewModel() {
   }
 
   function onSaveAndNew() {
-    if (isEditing || isProjected) {
+    if (isEditing || isProjected || !!inboxItemId) {
       return;
     }
     saveIntent.current = "next";
@@ -849,6 +959,9 @@ function useNewTransactionViewModel() {
       saveRecurring(state, initial, existing);
     } else if (isEditing) {
       sendEdit(state, owner, categoryName);
+    } else if (inboxItemId) {
+      // Spec 165 FR 6: recording an inbox item is blocking and always a plain create with `inboxItemId`.
+      sendCreate(state, owner, categoryName);
     } else if (state.payWith === "CARD" && state.installmentsOn) {
       createPlanMutation.mutate({
         ...toCreateInstallmentParams(state, owner, invoiceContextOf(state)),
@@ -921,6 +1034,13 @@ function useNewTransactionViewModel() {
       tripBookingId: lockedBookingId,
       tripId: tripField.tripId,
     };
+    // Spec 165 FR 6: recording an inbox item is blocking: wait for the answer with the form open (the 409 and other
+    // errors show there) and close on success only. No optimistic row, no "Try again" toast.
+    if (inboxItemId) {
+      createMutation.mutate({ ...createParams, inboxItemId });
+
+      return;
+    }
     const resend = saveIntent.current === "next";
 
     function run() {
@@ -1133,10 +1253,11 @@ function useNewTransactionViewModel() {
     });
   }
 
+  const isInboxRecord = !!inboxItemId;
   const installments = installmentsOf(
     state,
     cardHints,
-    isEditing,
+    isEditing || isInboxRecord,
     errors.installments,
   );
   const ownerId = state?.ownerId ?? "";
@@ -1160,6 +1281,9 @@ function useNewTransactionViewModel() {
       type === TransactionType.EXPENSE
         ? "financial.transactions.form.saveExpense"
         : "financial.transactions.form.saveIncome";
+  }
+  if (isInboxRecord) {
+    saveLabelKey = "financial.inbox.record";
   }
 
   const isSaving =
@@ -1271,7 +1395,7 @@ function useNewTransactionViewModel() {
     amountInputRef,
     bookingTitle: lockedBookingId ? params.bookingTitle : undefined,
     canRefund,
-    canSaveAndNew: !isEditing && !isProjected,
+    canSaveAndNew: !isEditing && !isProjected && !isInboxRecord,
     cardError: errors.creditCardId,
     cardOptions: uiModel?.cardOptions(ownerId, state?.creditCardId) ?? [],
     categoryError: errors.categoryId,
@@ -1292,6 +1416,7 @@ function useNewTransactionViewModel() {
     hasNoAccounts: uiModel ? !uiModel.hasAccounts(ownerId) : false,
     hasNoCards: uiModel ? !uiModel.hasCards(ownerId) : false,
     hasNoCategories: uiModel ? !uiModel.hasCategories(ownerId, type) : false,
+    inboxBanner: isInboxRecord ? inboxBannerOf(params.inboxSource) : undefined,
     installments,
     invoiceField: cardHints.invoiceField,
     invoiceHint: cardHints.invoiceHint,
@@ -1520,7 +1645,8 @@ function useNewTransactionViewModel() {
         !!state &&
         state.payWith === "CARD" &&
         state.type === TransactionType.EXPENSE &&
-        !isEditing,
+        !isEditing &&
+        !isInboxRecord,
     },
     recurrence: {
       // Create: the "Repeat" switch. Edit: the series of the occurrence, with the scope selector (FR 17, 19).
@@ -1538,7 +1664,7 @@ function useNewTransactionViewModel() {
       isEndLocked: isRecurring && locks.endDate,
       isFrequencyLocked: isRecurring && locks.frequency,
       isRecurring,
-      isRepeatToggleVisible: !isEditing,
+      isRepeatToggleVisible: !isEditing && !isInboxRecord,
       scope,
     },
     repeatEnd: state?.repeatEnd,

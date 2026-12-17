@@ -4,17 +4,27 @@ import { useTheme } from "@presentation/theme";
 
 function useStyles() {
   const { theme } = useTheme();
+  const { spacing } = theme.sizes;
 
   return {
     styles: StyleSheet.create({
+      actions: { flexDirection: "row", gap: spacing.xs },
       groupHeader: {
         alignItems: "center",
         flexDirection: "row",
         justifyContent: "space-between",
-        paddingHorizontal: theme.sizes.spacing.sm,
-        paddingTop: theme.sizes.spacing.sm,
+        paddingHorizontal: spacing.sm,
+        paddingTop: spacing.sm,
       },
-      trailing: { alignItems: "flex-end", gap: theme.sizes.spacing.xs },
+      inboxHeader: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.sm,
+        justifyContent: "space-between",
+      },
+      inboxSeeAll: { paddingTop: spacing.xs },
+      sheet: { gap: spacing.sm },
+      trailing: { alignItems: "flex-end", gap: spacing.xs },
     }),
     theme,
   };

@@ -2,9 +2,12 @@ import { StyleSheet } from "react-native";
 
 import { fireEvent, render, screen } from "@tests";
 
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import InboxListDTO from "@application/dto/financial/InboxListDTO";
 import UpcomingDTO, {
   UpcomingItemDTO,
 } from "@application/dto/home/UpcomingDTO";
+import InboxGroupUIModel from "@screens/Home/models/InboxUIModel";
 import UpcomingUIModel from "@screens/Home/models/UpcomingUIModel";
 import homeTestIds from "@screens/Home/testIds";
 
@@ -51,21 +54,76 @@ function model(overdue: UpcomingItemDTO[], next: UpcomingItemDTO[]) {
 
 const handlers = {
   onAddTransactionPress: jest.fn(),
+  onInboxDiscard: jest.fn(),
+  onInboxRecord: jest.fn(),
+  onInboxSeeAll: jest.fn(),
   onInvoicePress: jest.fn(),
   onItemPress: jest.fn(),
   onSeeAllPress: jest.fn(),
 };
 
-function renderLoaded(data: UpcomingUIModel) {
+function inboxItem(
+  id: string,
+  overrides: Partial<ConstructorParameters<typeof InboxItemDTO>[0]> = {},
+) {
+  return new InboxItemDTO({
+    accountId: null,
+    amount: 2340,
+    categoryId: null,
+    createdAt: "2026-12-16T15:02:11Z",
+    creditCardId: null,
+    currency: "BRL",
+    date: new Date(2026, 11, 15, 12).toISOString(),
+    description: `Item ${id}`,
+    id,
+    kind: "EXPENSE",
+    missingFxCount: 0,
+    month: null,
+    owner: "USER",
+    ownerId: "user-id",
+    source: "API",
+    sourceText: "Cartão Azul",
+    tokenName: "iPhone Carteira",
+    ...overrides,
+  });
+}
+
+function inboxModel(items: InboxItemDTO[], count = items.length) {
+  return new InboxGroupUIModel(new InboxListDTO({ count, items }), {
+    accounts: [],
+    languageTag: "en-US",
+  });
+}
+
+function renderLoaded(
+  data: UpcomingUIModel,
+  options: {
+    inbox?: InboxGroupUIModel;
+    inboxError?: boolean;
+    inboxReadOnly?: boolean;
+  } = {},
+) {
   render(
     <UpcomingList
       {...handlers}
+      inbox={{
+        data: options.inbox,
+        isError: !!options.inboxError,
+        isLoading: false,
+        onRetry: jest.fn(),
+      }}
+      inboxReadOnly={options.inboxReadOnly}
       state={{ data, isError: false, isLoading: false, onRetry: jest.fn() }}
     />,
   );
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest
+    .requireMock("@presentation/theme")
+    .useBreakpoint.mockReturnValue("compact");
+});
 
 it("SHOULD render skeleton rows WHILE loading", () => {
   render(
@@ -204,4 +262,149 @@ it("SHOULD open the transactions screen WHEN pressing See all", () => {
   fireEvent.press(screen.getByText("common.actions.seeAll"));
 
   expect(handlers.onSeeAllPress).toHaveBeenCalledTimes(1);
+});
+
+describe("inbox group (spec 165)", () => {
+  it("SHOULD render the group first with up to 3 rows, the pill AND See all above 3", () => {
+    const rows = [1, 2, 3, 4, 5].map((n) => inboxItem(`i${n}`));
+
+    renderLoaded(model([item("2026-11-01")], [item("2026-11-13")]), {
+      inbox: inboxModel(rows, 5),
+    });
+
+    expect(
+      screen.getByTestId(homeTestIds.financeUpcomingInboxGroup),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByText("financial.inbox.pill")).toHaveLength(3);
+    expect(screen.getByText("financial.inbox.title · 5")).toBeOnTheScreen();
+    expect(screen.queryByTestId("financial.inbox.item.i4")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("home.upcoming.inbox.seeAll"));
+
+    expect(handlers.onInboxSeeAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD hide See all at 3 or fewer AND hide the group WHEN empty or failed", () => {
+    const rows = [1, 2, 3].map((n) => inboxItem(`i${n}`));
+    const { unmount } = render(
+      <UpcomingList
+        {...handlers}
+        inbox={{
+          data: inboxModel(rows, 3),
+          isError: false,
+          isLoading: false,
+          onRetry: jest.fn(),
+        }}
+        state={{
+          data: model([], [item("2026-11-13")]),
+          isError: false,
+          isLoading: false,
+          onRetry: jest.fn(),
+        }}
+      />,
+    );
+
+    expect(screen.queryByTestId("home.upcoming.inbox.seeAll")).toBeNull();
+    unmount();
+
+    const empty = render(
+      <UpcomingList
+        {...handlers}
+        inbox={{
+          data: inboxModel([]),
+          isError: false,
+          isLoading: false,
+          onRetry: jest.fn(),
+        }}
+        state={{
+          data: model([], [item("2026-11-13")]),
+          isError: false,
+          isLoading: false,
+          onRetry: jest.fn(),
+        }}
+      />,
+    );
+    expect(
+      screen.queryByTestId(homeTestIds.financeUpcomingInboxGroup),
+    ).toBeNull();
+    empty.unmount();
+
+    renderLoaded(model([], [item("2026-11-13")]), {
+      inbox: inboxModel(rows, 3),
+      inboxError: true,
+    });
+    expect(
+      screen.queryByTestId(homeTestIds.financeUpcomingInboxGroup),
+    ).toBeNull();
+  });
+
+  it("SHOULD keep the group WHEN there are no overdue or upcoming rows", () => {
+    renderLoaded(model([], []), { inbox: inboxModel([inboxItem("i1")]) });
+
+    expect(
+      screen.getByTestId(homeTestIds.financeUpcomingInboxGroup),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId(homeTestIds.financeUpcomingEmpty)).toBeNull();
+  });
+
+  it("SHOULD show Record AND Discard buttons on the row on wide screens", () => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("expanded");
+    const row = inboxItem("i1");
+    renderLoaded(model([], [item("2026-11-13")]), {
+      inbox: inboxModel([row]),
+    });
+
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1.record"));
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1.discard"));
+
+    expect(handlers.onInboxRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "i1" }),
+    );
+    expect(handlers.onInboxDiscard).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "i1" }),
+    );
+    expect(screen.queryByTestId("home.upcoming.inbox.sheet")).toBeNull();
+  });
+
+  it("SHOULD open the action sheet WHEN tapping the row on compact AND run its actions", () => {
+    const row = inboxItem("i1");
+    renderLoaded(model([], [item("2026-11-13")]), {
+      inbox: inboxModel([row]),
+    });
+
+    expect(screen.queryByTestId("financial.inbox.item.i1.record")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1"));
+    expect(screen.getByTestId("home.upcoming.inbox.sheet")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1.record"));
+    expect(handlers.onInboxRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "i1" }),
+    );
+    expect(screen.queryByTestId("home.upcoming.inbox.sheet")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1"));
+    fireEvent.press(screen.getByTestId("financial.inbox.item.i1.discard"));
+    expect(handlers.onInboxDiscard).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "i1" }),
+    );
+  });
+
+  it("SHOULD hide the actions AND show the read-only notice for an archived family", () => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("expanded");
+    renderLoaded(model([], [item("2026-11-13")]), {
+      inbox: inboxModel([inboxItem("i1")]),
+      inboxReadOnly: true,
+    });
+
+    expect(
+      screen.getByTestId("home.upcoming.inbox.readOnly"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("financial.inbox.item.i1.record")).toBeNull();
+    expect(screen.queryByTestId("financial.inbox.item.i1.discard")).toBeNull();
+  });
 });

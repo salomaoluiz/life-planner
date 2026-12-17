@@ -6,6 +6,8 @@ import queryName from "@tests/queryName";
 
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import DailyBalanceDTO from "@application/dto/financial/DailyBalanceDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import InboxListDTO from "@application/dto/financial/InboxListDTO";
 import MonthSummaryDTO from "@application/dto/home/MonthSummaryDTO";
 import StockAttentionDTO from "@application/dto/home/StockAttentionDTO";
 import UpcomingDTO from "@application/dto/home/UpcomingDTO";
@@ -18,6 +20,7 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import { useBreakpoint } from "@presentation/theme";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import { setTransactionFilters } from "@screens/Financial/Transactions/hooks/useTransactionFilters";
 
 import { resetHomeOwnerFilter } from "../homeOwnerFilterStore";
@@ -26,6 +29,7 @@ import useHomeViewModel from "../useHomeViewModel";
 jest.mock("@react-navigation/native", () => ({ useIsFocused: jest.fn() }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@infrastructure/fetcher");
+jest.mock("@screens/Financial/hooks/invalidateInbox");
 jest.mock("../useTravelHomeViewModel", () => ({
   __esModule: true,
   default: jest.fn(() => ({
@@ -43,10 +47,18 @@ jest.mock(
 );
 jest.mock("@application/useCases", () => ({
   useCases: {
+    discardFinancialInboxItemUseCase: {
+      execute: jest.fn(),
+      uniqueName: "discardInbox",
+    },
     getFinancialAccountsUseCase: { execute: jest.fn(), uniqueName: "accounts" },
     getFinancialDailyBalancesUseCase: {
       execute: jest.fn(),
       uniqueName: "balances",
+    },
+    getFinancialInboxItemsUseCase: {
+      execute: jest.fn(),
+      uniqueName: "inbox",
     },
     getInvestmentsSummaryUseCase: {
       execute: jest.fn(),
@@ -61,6 +73,10 @@ jest.mock("@application/useCases", () => ({
     getStockAttentionUseCase: { execute: jest.fn(), uniqueName: "stock" },
     getUpcomingItemsUseCase: { execute: jest.fn(), uniqueName: "upcoming" },
     getUserUseCase: { execute: jest.fn(), uniqueName: "user" },
+    restoreFinancialInboxItemUseCase: {
+      execute: jest.fn(),
+      uniqueName: "restoreInbox",
+    },
   },
 }));
 
@@ -126,6 +142,26 @@ const balances = new DailyBalanceDTO({
   ],
   month: "2026-10",
 });
+const inboxItem = new InboxItemDTO({
+  accountId: "account-1",
+  amount: 4500,
+  categoryId: "category-1",
+  createdAt: "2026-10-14T10:00:00Z",
+  creditCardId: null,
+  currency: "BRL",
+  date: new Date(2026, 9, 14).toISOString(),
+  description: "Padaria",
+  id: "inbox-1",
+  kind: "EXPENSE",
+  missingFxCount: 0,
+  month: null,
+  owner: "USER",
+  ownerId: "user-id",
+  source: "API",
+  sourceText: "Cartão Azul",
+  tokenName: "iPhone Carteira",
+});
+const inbox = new InboxListDTO({ count: 1, items: [inboxItem] });
 const upcoming = new UpcomingDTO({
   next: [],
   nextTotal: 0,
@@ -174,6 +210,8 @@ const mocks = {
   accounts,
   balances,
   family,
+  inbox,
+  inboxItem,
   investment,
   owners,
   person,
@@ -186,6 +224,7 @@ const mocks = {
 const queries = {
   accounts: new UseQueryFixture<AccountDTO[]>(),
   balances: new UseQueryFixture<DailyBalanceDTO>(),
+  inbox: new UseQueryFixture<InboxListDTO>(),
   investment: new UseQueryFixture<InvestmentsHomeSummary>(),
   owners: new UseQueryFixture<OwnerDTO[]>(),
   shoppingList: new UseQueryFixture<RestockSummaryEntity>(),
@@ -200,16 +239,20 @@ const queries = {
 // region spies
 
 const spies = {
+  discardInbox: jest.mocked(useCases.discardFinancialInboxItemUseCase.execute),
   getAccounts: jest.mocked(useCases.getFinancialAccountsUseCase.execute),
   getBalances: jest.mocked(useCases.getFinancialDailyBalancesUseCase.execute),
+  getInbox: jest.mocked(useCases.getFinancialInboxItemsUseCase.execute),
   getInvestments: jest.mocked(useCases.getInvestmentsSummaryUseCase.execute),
   getMonthSummary: jest.mocked(useCases.getMonthSummaryUseCase.execute),
   getRestockSummary: jest.mocked(useCases.getRestockSummaryUseCase.execute),
   getStockAttention: jest.mocked(useCases.getStockAttentionUseCase.execute),
   getUpcoming: jest.mocked(useCases.getUpcomingItemsUseCase.execute),
+  invalidateInbox: jest.mocked(invalidateInbox),
   isFocused: jest.mocked(useIsFocused),
   push: jest.mocked(router.push),
   refetchStale: jest.mocked(refetchStaleFetcherData),
+  restoreInbox: jest.mocked(useCases.restoreFinancialInboxItemUseCase.execute),
   setTransactionFilters: jest.mocked(setTransactionFilters),
   useBreakpoint: jest.mocked(useBreakpoint),
   useQuery: jest.mocked(useQuery),
@@ -288,6 +331,7 @@ const shoppingList: RestockSummaryEntity = {
 const loaded = {
   accounts,
   balances,
+  inbox,
   investment,
   owners,
   shoppingList,

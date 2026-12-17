@@ -818,6 +818,7 @@ const financial = {
       "Create items from your iPhone with a token in Settings › Integrations.",
     emptyLink: "Settings › Integrations",
     fromBanner: "From To record · {{source}}",
+    groupHint: "not transactions yet",
     iphone: {
       action: "Open Integrations",
       body: "An Integrations token creates items here on every Wallet payment, through the Shortcuts app. It only works with the VPN on.",

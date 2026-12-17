@@ -7,6 +7,7 @@ import {
   Badge,
   BottomSheet,
   Button,
+  Callout,
   CategoryTreeField,
   ChipGroup,
   ConfirmDialog,
@@ -777,6 +778,18 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
+          {vm.inboxBanner ? (
+            <Callout testID={transactionFormTestIds.inboxBanner} tone="warning">
+              <Text.Caption
+                tone="warning"
+                value={t("financial.inbox.fromBanner", {
+                  source:
+                    vm.inboxBanner.text ??
+                    (vm.inboxBanner.key ? t(vm.inboxBanner.key) : ""),
+                })}
+              />
+            </Callout>
+          ) : null}
           <TripField field={vm.tripField.field} />
           {vm.bookingTitle ? (
             <Badge

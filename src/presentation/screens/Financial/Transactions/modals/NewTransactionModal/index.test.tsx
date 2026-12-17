@@ -39,6 +39,44 @@ it("SHOULD show the save income label", () => {
   ).toBeOnTheScreen();
 });
 
+it("SHOULD show the inbox banner, the Record label AND hide Save and new (spec 165)", () => {
+  setup({
+    canSaveAndNew: false,
+    inboxBanner: { key: "financial.inbox.source.reinvestment" },
+    saveLabelKey: "financial.inbox.record",
+    typeTone: "expense",
+  });
+
+  expect(
+    screen.getByTestId(transactionFormTestIds.inboxBanner),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText(
+      'financial.inbox.fromBanner {"source":"financial.inbox.source.reinvestment"}',
+    ),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("financial.inbox.record")).toBeOnTheScreen();
+  expect(
+    screen.queryByTestId(transactionFormTestIds.saveAndNewButton),
+  ).toBeNull();
+});
+
+it("SHOULD show a raw source text in the inbox banner", () => {
+  setup({ inboxBanner: { text: "iPhone Carteira" } });
+
+  expect(
+    screen.getByText('financial.inbox.fromBanner {"source":"iPhone Carteira"}'),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD show the already recorded/discarded message for an inbox conflict", () => {
+  setup({ formErrorKey: "financial.inbox.notOpen" });
+
+  expect(
+    screen.getByTestId(transactionFormTestIds.formError),
+  ).toHaveTextContent("financial.inbox.notOpen");
+});
+
 it("SHOULD show the edit title, save changes and the delete button", () => {
   setup({
     isEditing: true,

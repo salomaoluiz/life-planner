@@ -1,7 +1,12 @@
 import { fireEvent, screen } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
-import { setBreakpoint, setup, spies } from "./mocks/index.mocks";
+import {
+  setBreakpoint,
+  setInboxCount,
+  setup,
+  spies,
+} from "./mocks/index.mocks";
 
 it.each(["compact", "medium"] as const)(
   "SHOULD render the bottom bar and no rail on %s",
@@ -237,4 +242,43 @@ it("SHOULD hide the Investments children WHEN another tab is active", () => {
   expect(
     screen.queryByTestId("navigation-rail-investment-overview"),
   ).toBeNull();
+});
+
+describe("inbox badge (spec 165 FR 35)", () => {
+  it("SHOULD hide the badge at 0 on the rail AND on the bottom bar", () => {
+    setup(0);
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+
+    screen.unmount();
+    setBreakpoint("expanded");
+    setup(0, "/");
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+  });
+
+  it("SHOULD show the count on the Finances tab on compact", () => {
+    setInboxCount(3);
+    setup(0);
+
+    expect(screen.getByTestId("tab-finances-badge")).toHaveTextContent("3");
+  });
+
+  it("SHOULD show the count on the collapsed Finances item AND on the inbox child when expanded", () => {
+    setInboxCount(2);
+    setBreakpoint("expanded");
+    setup(0, "/");
+
+    expect(screen.getByTestId("tab-finances-badge")).toHaveTextContent("2");
+
+    screen.unmount();
+    setup(1, "/financial/transaction");
+
+    expect(
+      screen.getByTestId("navigation-rail-financial-inbox-badge"),
+    ).toHaveTextContent("2");
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("navigation-rail-financial-inbox"));
+
+    expect(spies.replace).toHaveBeenCalledWith("/financial/inbox");
+  });
 });

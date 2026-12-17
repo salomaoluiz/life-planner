@@ -68,3 +68,14 @@ it("SHOULD add the bottom safe-area inset to the bar height", () => {
   );
   expect(flat.height).toBeGreaterThan(34);
 });
+
+it("SHOULD show a badge on a tab only WHILE it has a count (spec 165 FR 35)", () => {
+  setup({
+    items: mocks.items.map((item) =>
+      item.routeName === "financial" ? { ...item, badge: "3" } : item,
+    ),
+  });
+
+  expect(screen.getByTestId("tab-finances-badge")).toBeOnTheScreen();
+  expect(screen.queryByTestId("tab-home-badge")).toBeNull();
+});

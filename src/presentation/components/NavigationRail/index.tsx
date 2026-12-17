@@ -1,5 +1,6 @@
 import { ScrollView, View } from "react-native";
 
+import Badge from "@components/Badge";
 import Button from "@components/Button";
 import Icon from "@components/Icon";
 import Text from "@components/Text";
@@ -11,12 +12,14 @@ const ROW_ICON_SIZE = 22;
 const CHEVRON_SIZE = 16;
 
 export interface NavigationRailChild {
+  badge?: string;
   label: string;
   path: string;
   testID: string;
 }
 
 export interface NavigationRailItem {
+  badge?: string;
   children?: NavigationRailChild[];
   icon: string;
   label: string;
@@ -62,6 +65,15 @@ function NavigationRail(props: NavigationRailProps) {
         ) : (
           <Text.Body color={theme.colors.textSecondary} value={child.label} />
         )}
+        {child.badge ? (
+          <View style={styles.badge}>
+            <Badge
+              label={child.badge}
+              testID={`${child.testID}-badge`}
+              tone="warning"
+            />
+          </View>
+        ) : null}
       </Touchable>
     );
   }
@@ -72,6 +84,9 @@ function NavigationRail(props: NavigationRailProps) {
     const expanded = expandable && active;
     const highlighted = active && !expandable;
     const color = active ? theme.colors.accentText : theme.colors.textSecondary;
+    // Spec 165 FR 35: the parent badge (the open "To record" count) shows while the section is collapsed;
+    // expanded, the badge lives on the child itself.
+    const badge = !expandable || !expanded ? item.badge : undefined;
 
     return (
       <View key={item.routeName}>
@@ -86,13 +101,22 @@ function NavigationRail(props: NavigationRailProps) {
         >
           <Icon color={color} name={item.icon} size={ROW_ICON_SIZE} />
           <Text.Body color={color} value={item.label} />
-          {expandable ? (
-            <View style={styles.chevron}>
-              <Icon
-                color={theme.colors.textSecondary}
-                name={expanded ? "chevron-up" : "chevron-down"}
-                size={CHEVRON_SIZE}
-              />
+          {badge || expandable ? (
+            <View style={styles.trailing}>
+              {badge ? (
+                <Badge
+                  label={badge}
+                  testID={`${item.testID}-badge`}
+                  tone="warning"
+                />
+              ) : null}
+              {expandable ? (
+                <Icon
+                  color={theme.colors.textSecondary}
+                  name={expanded ? "chevron-up" : "chevron-down"}
+                  size={CHEVRON_SIZE}
+                />
+              ) : null}
             </View>
           ) : null}
         </Touchable>

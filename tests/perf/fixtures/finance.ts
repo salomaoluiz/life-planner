@@ -74,4 +74,14 @@ const overview = {
   cards: [],
 };
 
-export { accountRow, invoiceRow, largeAccountRows, overview, todayKey };
+// Spec 165: no open "To record" items by default (the Home group stays hidden).
+const inboxList = { count: 0, items: [] };
+
+export {
+  accountRow,
+  inboxList,
+  invoiceRow,
+  largeAccountRows,
+  overview,
+  todayKey,
+};

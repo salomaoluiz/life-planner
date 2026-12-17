@@ -9,6 +9,7 @@ function useStyles() {
 
   return {
     styles: StyleSheet.create({
+      badge: { position: "absolute", right: -18, top: -6 },
       bar: {
         backgroundColor: theme.colors.surface,
         borderTopColor: theme.colors.border,
@@ -23,6 +24,7 @@ function useStyles() {
         justifyContent: "center",
         minHeight: theme.sizes.size.touchTarget,
       },
+      iconWrap: { alignItems: "center", justifyContent: "center" },
     }),
     theme,
   };

@@ -5,6 +5,7 @@ import { router, usePathname } from "expo-router";
 import { NavigationRailItem } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import { useBreakpoint } from "@presentation/theme";
+import useFinancialInboxCount from "@screens/Financial/hooks/useFinancialInboxCount";
 import {
   getFinancialSection,
   getFinancialSectionPath,
@@ -74,12 +75,17 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
 
   const pathname = usePathname();
   const isWide = breakpoint === "expanded";
+  // Spec 165 FR 35: the badge is hidden at 0.
+  const inboxCount = useFinancialInboxCount();
+  const inboxBadge = inboxCount > 0 ? String(inboxCount) : undefined;
 
   const activeRouteName = state.routes[state.index].name;
   const activeChildPath = activeChildPathOf(activeRouteName, pathname);
 
   const items: NavigationRailItem[] = NAVIGATION_ITEMS.map((item) => ({
+    badge: item.routeName === FINANCES_ROUTE ? inboxBadge : undefined,
     children: item.children?.map((child) => ({
+      badge: child.section === "inbox" ? inboxBadge : undefined,
       label: t(child.labelKey),
       path: child.path,
       testID: child.testID,

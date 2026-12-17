@@ -98,3 +98,67 @@ describe("WHEN an item has children", () => {
     expect(onChildPress).toHaveBeenCalledWith("/financial/categories");
   });
 });
+
+describe("WHEN an item or child has a badge (spec 165 FR 35)", () => {
+  function setupWithBadges(props?: Partial<NavigationRailProps>) {
+    setup({
+      items: mocks.items.map((item) =>
+        item.routeName === "financial"
+          ? {
+              ...item,
+              badge: "2",
+              children: [
+                ...mocks.financeChildren.map((child) =>
+                  child.testID === "navigation-rail-financial-transactions"
+                    ? {
+                        ...child,
+                        badge: "2",
+                        testID: "navigation-rail-financial-inbox",
+                      }
+                    : child,
+                ),
+              ],
+            }
+          : item,
+      ),
+      ...props,
+    });
+  }
+
+  it("SHOULD show the badge on the child AND hide the parent badge WHEN expanded", () => {
+    setupWithBadges({ activeRouteName: "financial" });
+
+    expect(
+      screen.getByTestId("navigation-rail-financial-inbox-badge"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+    expect(
+      screen.getByTestId("navigation-rail-financial-inbox-badge-label"),
+    ).toHaveTextContent("2");
+  });
+
+  it("SHOULD show the parent badge WHEN collapsed AND hide it when the section expands", () => {
+    setupWithBadges({ activeRouteName: "stock/index" });
+
+    expect(screen.getByTestId("tab-finances-badge")).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("navigation-rail-financial-inbox-badge"),
+    ).toBeNull();
+
+    screen.unmount();
+    setupWithBadges({ activeRouteName: "financial" });
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+  });
+
+  it("SHOULD render no badge without a count", () => {
+    setup({
+      items: mocks.items.map((item) =>
+        item.routeName === "financial"
+          ? { ...item, badge: "", children: mocks.financeChildren }
+          : item,
+      ),
+    });
+
+    expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
+  });
+});
