@@ -6,6 +6,7 @@ import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { TripCalendarState } from "@domain/entities/travel/TripCalendarEntities";
 import {
+  isPlannedTrip,
   Trip,
   TripStatus,
   TripTraveler,
@@ -218,7 +219,7 @@ function useTripDetailViewModel() {
   }
 
   const banner: SuggestionBanner | undefined =
-    trip && suggested && canWrite && !dismissed
+    trip && isPlannedTrip(trip) && suggested && canWrite && !dismissed
       ? {
           actionKey:
             suggested === TripStatus.IN_PROGRESS

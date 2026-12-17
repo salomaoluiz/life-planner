@@ -14,6 +14,7 @@ function useStyles() {
         height: 96,
         justifyContent: "center",
       },
+      cardEstimate: { gap: 2, marginTop: spacing.xs },
       cardFooter: {
         alignItems: "center",
         flexDirection: "row",
@@ -33,12 +34,22 @@ function useStyles() {
         flexShrink: 1,
         maxWidth: "100%",
       },
+      headerActions: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.xs,
+      },
       highlight: {
         alignItems: "center",
         flexDirection: "row",
         gap: spacing.md,
       },
       highlightText: { flex: 1, gap: spacing.xxs, minWidth: 0 },
+      ideaRow: {
+        alignItems: "flex-start",
+        flexDirection: "row",
+        gap: spacing.sm,
+      },
       list: { gap: spacing.sm },
       row: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
       rowText: { flex: 1, gap: 2, minWidth: 0 },

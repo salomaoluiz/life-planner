@@ -3,6 +3,11 @@ import {
   TravelModeTrip,
   Trip,
   TripCounts,
+  TripEstimate,
+  TripEstimateMode,
+  TripIdea,
+  TripIdeaBlocker,
+  TripIdeaBlockerKind,
   TripPage,
   TripStatus,
   TripTraveler,
@@ -14,14 +19,54 @@ import TripWeatherModel from "./TripWeatherModel";
 
 type Json = Record<string, unknown>;
 
-// Spec 143 section 7: the API shape is the model; the optional fields are normalized.
+// Spec 143 section 7, spec 164 section 7: the API shape is the model; optional fields are normalized.
 class TripModel {
+  static toBlockers(data: Json): TripIdeaBlocker[] {
+    return ((data.blockers as Json[]) ?? []).map((item) => ({
+      count: Number(item.count ?? 0),
+      kind: String(item.kind) as TripIdeaBlockerKind,
+    }));
+  }
+
   static toCounts(data: Json): TripCounts {
     return {
       cancelled: Number(data.cancelled ?? 0),
+      ideas: Number(data.ideas ?? 0),
       inProgress: Number(data.inProgress ?? 0),
       past: Number(data.past ?? 0),
       upcoming: Number(data.upcoming ?? 0),
+    };
+  }
+
+  static toEstimate(data: unknown): null | TripEstimate {
+    if (!data || typeof data !== "object") {
+      return null;
+    }
+
+    const value = data as Json;
+    const perDay =
+      typeof value.perDay === "number" ? { perDay: value.perDay } : {};
+
+    return {
+      amount: Number(value.amount ?? 0),
+      mode: value.mode as TripEstimateMode,
+      perPerson: Number(value.perPerson ?? 0),
+      total: Number(value.total ?? 0),
+      ...perDay,
+    };
+  }
+
+  static toIdea(data: Json | undefined): TripIdea | undefined {
+    if (!data || typeof data !== "object") {
+      return undefined;
+    }
+
+    return {
+      durationDays:
+        typeof data.durationDays === "number" ? data.durationDays : null,
+      placeCount: Number(data.placeCount ?? 0),
+      whenMonth: typeof data.whenMonth === "number" ? data.whenMonth : null,
+      whenYear: typeof data.whenYear === "number" ? data.whenYear : null,
     };
   }
 
@@ -66,6 +111,11 @@ class TripModel {
 
   static toTrip(data: Json): Trip {
     const owner = data.owner as { id: string; type: string };
+    const ideaData = data.idea as Json | undefined;
+    const idea = TripModel.toIdea(ideaData);
+    const estimate =
+      TripModel.toEstimate(data.estimate) ??
+      TripModel.toEstimate(ideaData?.estimate);
 
     return {
       closedAt: typeof data.closedAt === "string" ? data.closedAt : undefined,
@@ -79,15 +129,19 @@ class TripModel {
         id: typeof item.id === "string" ? item.id : undefined,
         name: item.name as string,
       })),
-      endDate: data.endDate as string,
+      endDate: typeof data.endDate === "string" ? data.endDate : undefined,
+      estimate,
       icon: data.icon as string,
+      ...(idea ? { idea } : {}),
       id: data.id as string,
       linkedCount:
         typeof data.linkedCount === "number" ? data.linkedCount : undefined,
       name: data.name as string,
+      notes: typeof data.notes === "string" ? data.notes : null,
       owner: { id: owner.id, type: owner.type as OwnerType },
       readOnly: data.readOnly === true,
-      startDate: data.startDate as string,
+      startDate:
+        typeof data.startDate === "string" ? data.startDate : undefined,
       status: data.status as TripStatus,
       suggestedStatus:
         typeof data.suggestedStatus === "string"

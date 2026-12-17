@@ -24,6 +24,7 @@ import {
   ApiBusinessError,
   ConfirmItemsInvalid,
   TravelerHasShares,
+  TripHasDatedData,
 } from "@domain/entities/errors";
 import { ConfirmErrorCode } from "@domain/entities/travel/TripClosingEntities";
 import { api } from "@infrastructure/api";
@@ -1813,6 +1814,14 @@ export const travelApi: TravelDatasource = {
         error.body?.code === "TRAVELER_HAS_SHARES"
       ) {
         throw new TravelerHasShares(TripSplitModel.toConflicts(error.body));
+      }
+      // Spec 164 FR 18: a trip with dated data cannot go back to an idea.
+      if (
+        error instanceof ApiBusinessError &&
+        error.statusCode === 409 &&
+        error.body?.code === "TRIP_HAS_DATED_DATA"
+      ) {
+        throw new TripHasDatedData(TripModel.toBlockers(error.body));
       }
 
       return handleTravelApiError(

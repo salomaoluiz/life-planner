@@ -6,6 +6,7 @@ import {
   Checkbox,
   EmptyState,
   ErrorState,
+  Fab,
   Screen,
   SegmentedControl,
   Text,
@@ -17,6 +18,7 @@ import SectionHeader from "@screens/Travel/Layout/components/SectionHeader";
 import TripUIModel from "@screens/Travel/models/TripUIModel";
 import travelTestIds from "@screens/Travel/testIds";
 
+import IdeaCard from "../components/IdeaCard";
 import InProgressCard from "../components/InProgressCard";
 import TripCard from "../components/TripCard";
 import { TripsVM } from "../hooks";
@@ -91,6 +93,48 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
     );
   }
 
+  function renderIdeas() {
+    if (vm.ideas.length === 0) {
+      return (
+        <EmptyState
+          actionLabel={t("travel.list.newIdea")}
+          icon="airplane"
+          message={t("travel.list.emptyIdeasBody")}
+          onAction={vm.onNewIdeaPress}
+          testID={travelTestIds.list.empty}
+          title={t("travel.list.emptyIdeasTitle")}
+        />
+      );
+    }
+
+    return (
+      <View style={styles.section}>
+        <Text.Body tone="secondary" value={t("travel.list.ideasSubtitle")} />
+        <View style={compact ? styles.list : styles.grid}>
+          {vm.ideas.map((model) => (
+            <View key={model.id} style={compact ? undefined : styles.gridItem}>
+              <IdeaCard
+                compact={compact}
+                model={model}
+                onPlanPress={vm.onPlanPress}
+                onPress={vm.onTripPress}
+                showOwnerChip={vm.showOwnerChip}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+
+  function renderTab() {
+    if (vm.tab === "upcoming") {
+      return renderUpcoming();
+    }
+
+    return vm.tab === "past" ? renderPast() : renderIdeas();
+  }
+
   function renderBody() {
     if (vm.isLoading) {
       return <Skeleton.Card testID={travelTestIds.list.loading} />;
@@ -105,7 +149,7 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
         />
       );
     }
-    if (vm.isEmpty) {
+    if (vm.isEmpty && vm.tab !== "ideas") {
       return (
         <EmptyState
           actionLabel={t("travel.list.new")}
@@ -145,11 +189,16 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
               label: t("travel.list.past", { count: vm.counts.past }),
               value: "past",
             },
+            {
+              label: t("travel.list.ideas", { count: vm.counts.ideas }),
+              testID: travelTestIds.list.ideasTab,
+              value: "ideas",
+            },
           ]}
           testID={travelTestIds.list.tabs}
           value={vm.tab}
         />
-        {vm.tab === "upcoming" ? renderUpcoming() : renderPast()}
+        {renderTab()}
         {vm.canLoadMore ? (
           <Button.Secondary
             label={t("travel.list.loadMore")}
@@ -162,23 +211,53 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
     );
   }
 
+  const ideasTab = vm.tab === "ideas";
+
   return (
-    <Screen scroll testID={travelTestIds.list.screen}>
-      <View style={styles.screen}>
-        <SectionHeader
-          actions={
-            <Button.Primary
-              icon="plus"
-              label={t("travel.list.new")}
-              onPress={vm.onNewPress}
-              testID={travelTestIds.list.new}
-            />
-          }
-          section="trips"
+    <>
+      <Screen scroll testID={travelTestIds.list.screen}>
+        <View style={styles.screen}>
+          <SectionHeader
+            actions={
+              <View style={styles.headerActions}>
+                {ideasTab ? (
+                  <Button.Secondary
+                    icon="plus"
+                    label={t("travel.list.new")}
+                    onPress={vm.onNewPress}
+                    testID={travelTestIds.list.new}
+                  />
+                ) : (
+                  <Button.Primary
+                    icon="plus"
+                    label={t("travel.list.new")}
+                    onPress={vm.onNewPress}
+                    testID={travelTestIds.list.new}
+                  />
+                )}
+                {ideasTab && !compact ? (
+                  <Button.Primary
+                    icon="plus"
+                    label={t("travel.list.newIdea")}
+                    onPress={vm.onNewIdeaPress}
+                    testID={travelTestIds.list.newIdea}
+                  />
+                ) : null}
+              </View>
+            }
+            section="trips"
+          />
+          {renderBody()}
+        </View>
+      </Screen>
+      {ideasTab && compact ? (
+        <Fab
+          label={t("travel.list.newIdea")}
+          onPress={vm.onNewIdeaPress}
+          testID={travelTestIds.list.newIdea}
         />
-        {renderBody()}
-      </View>
-    </Screen>
+      ) : null}
+    </>
   );
 }
 

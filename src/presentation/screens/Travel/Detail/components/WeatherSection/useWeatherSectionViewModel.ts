@@ -36,7 +36,7 @@ function isOver(trip: Trip): boolean {
   return (
     trip.status === TripStatus.DONE ||
     trip.status === TripStatus.CANCELLED ||
-    trip.endDate < localToday()
+    (!!trip.endDate && trip.endDate < localToday())
   );
 }
 

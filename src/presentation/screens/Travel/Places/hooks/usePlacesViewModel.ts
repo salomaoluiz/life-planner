@@ -108,11 +108,12 @@ function usePlacesViewModel() {
       } {
     const dates = place.scheduledOn ?? [];
 
-    if (!trip || dates.length === 0) {
+    if (!trip?.startDate || dates.length === 0) {
       return undefined;
     }
 
-    const numbers = dates.map((date) => daysBetween(trip.startDate, date) + 1);
+    const startDate = trip.startDate;
+    const numbers = dates.map((date) => daysBetween(startDate, date) + 1);
 
     return numbers.length === 1
       ? {

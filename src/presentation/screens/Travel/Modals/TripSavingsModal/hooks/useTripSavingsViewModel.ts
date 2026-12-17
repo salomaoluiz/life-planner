@@ -95,7 +95,7 @@ function useTripSavingsViewModel() {
       setForm(
         formFromGoal(goalQuery.data.goal, {
           budgetTotal,
-          startDate: trip.startDate,
+          startDate: trip.startDate ?? "",
         }),
       );
     }
@@ -115,7 +115,9 @@ function useTripSavingsViewModel() {
     targetCents: 0,
   };
   const budget = budgetTotal ?? null;
-  const problem = trip ? formProblem(state, trip.startDate, budget) : undefined;
+  const problem = trip
+    ? formProblem(state, trip.startDate ?? "", budget)
+    : undefined;
   const failure = save.error ?? remove.error;
   let failureKey: TranslationKeys | undefined;
 

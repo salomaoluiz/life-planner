@@ -13,14 +13,17 @@ jest.mock(
 function setup(overrides: Partial<TripsVM> = {}) {
   const vm = {
     canLoadMore: false,
-    counts: { cancelled: 1, inProgress: 1, past: 2, upcoming: 2 },
+    counts: { cancelled: 1, ideas: 0, inProgress: 1, past: 2, upcoming: 2 },
     errorKey: undefined,
+    ideas: [],
     inProgress: [modelFixture({ id: "run", status: "IN_PROGRESS" as never })],
     isEmpty: false,
     isLoading: false,
     isLoadingMore: false,
     onLoadMore: jest.fn(),
+    onNewIdeaPress: jest.fn(),
     onNewPress: jest.fn(),
+    onPlanPress: jest.fn(),
     onRetry: jest.fn(),
     onShowCancelledChange: jest.fn(),
     onTabChange: jest.fn(),
@@ -92,7 +95,7 @@ it("SHOULD show the past timeline by year with the show cancelled checkbox", () 
 
 it("SHOULD say there are no past trips AND hide the cancelled checkbox without cancelled trips", () => {
   setup({
-    counts: { cancelled: 0, inProgress: 0, past: 0, upcoming: 0 },
+    counts: { cancelled: 0, ideas: 0, inProgress: 0, past: 0, upcoming: 0 },
     inProgress: [],
     pastGroups: [],
     tab: "past",
@@ -115,4 +118,55 @@ it("SHOULD show the loading, error AND first-time empty states", () => {
   const empty = setup({ isEmpty: true });
   fireEvent.press(screen.getAllByText("travel.list.new")[1]);
   expect(empty.onNewPress).toHaveBeenCalled();
+});
+
+it("SHOULD show the Ideas tab with its line, the FAB new idea AND open an idea card (spec 164)", () => {
+  const idea = modelFixture({
+    endDate: undefined,
+    estimate: null,
+    id: "idea-1",
+    idea: { durationDays: 6, placeCount: 0, whenMonth: null, whenYear: 2027 },
+    name: "Fernando de Noronha",
+    startDate: undefined,
+    status: "IDEA" as never,
+  });
+  const vm = setup({
+    counts: { cancelled: 1, ideas: 1, inProgress: 0, past: 2, upcoming: 2 },
+    ideas: [idea],
+    inProgress: [],
+    tab: "ideas",
+  });
+
+  expect(screen.getByTestId("travel.list.ideasTab")).toBeOnTheScreen();
+  expect(screen.getByText("travel.list.ideasSubtitle")).toBeOnTheScreen();
+  expect(screen.getByTestId("travel.list.trip-idea-1")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("travel.list.trip-idea-1"));
+  fireEvent.press(screen.getByTestId("travel.list.newIdea"));
+
+  expect(vm.onTripPress).toHaveBeenCalledWith("idea-1");
+  expect(vm.onNewIdeaPress).toHaveBeenCalled();
+  screen.unmount();
+
+  const upcoming = setup();
+  fireEvent.press(screen.getByTestId("travel.list.ideasTab"));
+  expect(upcoming.onTabChange).toHaveBeenCalledWith("ideas");
+});
+
+it("SHOULD show the empty ideas state with the new idea action (spec 164 FR 11)", () => {
+  const vm = setup({
+    counts: { cancelled: 0, ideas: 0, inProgress: 0, past: 0, upcoming: 0 },
+    ideas: [],
+    inProgress: [],
+    isEmpty: true,
+    tab: "ideas",
+  });
+
+  expect(screen.getByText("travel.list.emptyIdeasTitle")).toBeOnTheScreen();
+  expect(screen.getByText("travel.list.emptyIdeasBody")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByText("travel.list.newIdea"));
+
+  expect(vm.onNewIdeaPress).toHaveBeenCalled();
+  expect(screen.getByTestId("travel.list.ideasTab")).toBeOnTheScreen();
 });

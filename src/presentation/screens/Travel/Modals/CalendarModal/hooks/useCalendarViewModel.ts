@@ -125,14 +125,18 @@ function useCalendarViewModel() {
   const apiBase =
     process.env.EXPO_PUBLIC_API_URL ?? envs.EXPO_PUBLIC_API_URL ?? "";
   const urls = feed ? buildCalendarUrls(apiBase, feed.path) : undefined;
+  const plannedTrip =
+    trip && trip.startDate && trip.endDate
+      ? { ...trip, endDate: trip.endDate, startDate: trip.startDate }
+      : undefined;
   const count =
-    trip && bookingsQuery.data && itineraryQuery.data
+    plannedTrip && bookingsQuery.data && itineraryQuery.data
       ? countCalendarEvents({
           bookings: bookingsQuery.data.items,
           days: itineraryQuery.data.days,
           includeItinerary,
           includeTrip,
-          trip,
+          trip: plannedTrip,
         })
       : (state?.eventCount ?? 0);
   const now = new Date();

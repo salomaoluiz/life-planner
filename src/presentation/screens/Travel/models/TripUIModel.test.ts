@@ -22,9 +22,11 @@ const trip: Trip = {
     { countryCode: "PT", name: "Porto" },
   ],
   endDate: "2027-04-26",
+  estimate: null,
   icon: "airplane",
   id: "t-1",
   name: "Portugal",
+  notes: null,
   owner: { id: "f-1", type: OwnerType.FAMILY },
   readOnly: false,
   startDate: "2027-04-12",
@@ -95,4 +97,78 @@ it("SHOULD cope with a trip without destinations, an unknown owner AND a cancell
   expect(model.ownerName).toBe("");
   expect(model.isCancelled).toBe(true);
   expect(model.countdown).toBeNull();
+});
+
+it("SHOULD describe an idea with its when, duration, destinations AND estimate (spec 164 FR 12)", () => {
+  const model = new TripUIModel(
+    {
+      ...trip,
+      destinations: [
+        { countryCode: "JP", name: "Tokyo" },
+        { countryCode: "JP", name: "Kyoto" },
+      ],
+      endDate: undefined,
+      estimate: {
+        amount: 900000,
+        mode: "PER_PERSON" as never,
+        perDay: 270000,
+        perPerson: 900000,
+        total: 2700000,
+      },
+      idea: {
+        durationDays: 10,
+        placeCount: 12,
+        whenMonth: 4,
+        whenYear: 2028,
+      },
+      startDate: undefined,
+      status: TripStatus.IDEA,
+    },
+    context,
+  );
+
+  expect(model.isIdea).toBe(true);
+  expect(model.dateLine).toBe("");
+  expect(model.countdown).toBeNull();
+  expect(model.durationDays).toBe(10);
+  expect(model.placeCount).toBe(12);
+  expect(model.ideaDestinationsLine).toBe("Tokyo → Kyoto, Japan");
+  expect(model.ideaWhen).toEqual({
+    noForecast: false,
+    passed: false,
+    text: "Apr/2028",
+  });
+  expect(model.ideaEstimate).toEqual({
+    isPerPerson: true,
+    perDayText: "R$ 2,700",
+    perPersonText: "R$ 9,000",
+    totalText: "R$ 27,000",
+  });
+  expect(model.statusKey).toBe("travel.status.IDEA");
+});
+
+it("SHOULD describe an idea without a when or estimate (spec 164)", () => {
+  const model = new TripUIModel(
+    {
+      ...trip,
+      destinations: [{ countryCode: "PT", name: "Lisbon" }],
+      endDate: undefined,
+      estimate: null,
+      idea: {
+        durationDays: null,
+        placeCount: 0,
+        whenMonth: null,
+        whenYear: null,
+      },
+      startDate: undefined,
+      status: TripStatus.IDEA,
+    },
+    context,
+  );
+
+  expect(model.ideaWhen.noForecast).toBe(true);
+  expect(model.ideaEstimate).toBeNull();
+  expect(model.durationDays).toBe(0);
+  expect(model.ideaDestinationsLine).toBe("Lisbon, Portugal");
+  expect(model.placeCount).toBe(0);
 });

@@ -72,8 +72,9 @@ function departureText(
   today: string,
   languageTag: string,
 ): ChecklistText {
-  const days = daysBetween(today, trip.startDate);
-  const date = formatDay(trip.startDate, languageTag, today);
+  const startDate = trip.startDate ?? today;
+  const days = daysBetween(today, startDate);
+  const date = formatDay(startDate, languageTag, today);
 
   return days >= 0
     ? {
@@ -241,7 +242,7 @@ function previewApply(
             entry.daysBefore === undefined
               ? undefined
               : formatDay(
-                  deadlineOf(trip.startDate, entry.daysBefore),
+                  deadlineOf(trip.startDate ?? today, entry.daysBefore),
                   languageTag,
                   today,
                 ),

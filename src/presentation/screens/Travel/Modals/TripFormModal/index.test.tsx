@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { TripEstimateMode } from "@domain/entities/travel/TripEntities";
+import { useBreakpoint } from "@presentation/theme";
+
 import TripFormModal from "./";
 import { TripFormVM, useTripFormViewModel } from "./hooks";
 
@@ -24,14 +27,23 @@ function setup(overrides: Partial<TripFormVM> = {}) {
       { countryCode: "PT", name: "Porto" },
     ],
     draft: { countryCode: "", name: "" },
+    durationText: "",
     endDate: "2027-04-26",
     errors: {
       destinations: false,
+      duration: false,
       end: false,
+      estimate: false,
       name: false,
+      notes: false,
       start: false,
       travelers: false,
+      when: false,
     },
+    estimateCents: 0,
+    estimateHint: null,
+    estimateMode: TripEstimateMode.TOTAL,
+    extrasOpen: false,
     failureKey: undefined,
     focus: undefined,
     guests: ["João"],
@@ -40,12 +52,15 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     icon: "airplane",
     iconOpen: false,
     isEditing: false,
+    isIdea: false,
     isLoading: false,
     isNotFound: false,
     isSaving: false,
     languageTag: "en-US",
     memberChips: [{ label: "", selected: true, userId: "u-1" }],
+    mode: "dates",
     name: "Portugal",
+    notes: "",
     onAddDestination: jest.fn(),
     onAddGuest: jest.fn(),
     onChangeCity: jest.fn(),
@@ -55,14 +70,20 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     onDestinationMove: jest.fn(),
     onDestinationRemove: jest.fn(),
     onDraftChange: jest.fn(),
+    onDurationChange: jest.fn(),
     onEndChange: jest.fn(),
+    onEstimateAmountChange: jest.fn(),
+    onEstimateModeChange: jest.fn(),
+    onExtrasToggle: jest.fn(),
     onGuestRemove: jest.fn(),
     onGuestTextChange: jest.fn(),
     onIconClose: jest.fn(),
     onIconOpen: jest.fn(),
     onIconSelect: jest.fn(),
     onMemberToggle: jest.fn(),
+    onModeChange: jest.fn(),
     onNameChange: jest.fn(),
+    onNotesChange: jest.fn(),
     onOwnerChange: jest.fn(),
     onPlanCancel: jest.fn(),
     onPlanConfirm: jest.fn(),
@@ -73,6 +94,8 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     onShiftChoice: jest.fn(),
     onStartChange: jest.fn(),
     onToggleAdding: jest.fn(),
+    onWhenMonthChange: jest.fn(),
+    onWhenYearChange: jest.fn(),
     ownerId: "u-1",
     ownerOptions: [
       { id: "u-1", isUser: true, name: "Ana" },
@@ -82,10 +105,14 @@ function setup(overrides: Partial<TripFormVM> = {}) {
     selfId: "u-1",
     settlementBlocked: false,
     shiftTogether: true,
+    showModeChoice: true,
     showOwner: true,
     startDate: "2027-04-12",
     triedSave: false,
     valid: true,
+    whenMonth: null,
+    whenYear: null,
+    yearChoices: [2028],
     ...overrides,
   } as unknown as TripFormVM;
 
@@ -281,10 +308,14 @@ describe("TripFormModal", () => {
     setup({
       errors: {
         destinations: true,
+        duration: false,
         end: true,
+        estimate: false,
         name: true,
+        notes: false,
         start: true,
         travelers: true,
+        when: false,
       },
       failureKey: "travel.errors.TRIP_DATES_INVALID",
       triedSave: true,
@@ -358,5 +389,204 @@ describe("TripFormModal", () => {
 
     expect(vm.onSettlementsOpen).toHaveBeenCalledTimes(1);
     expect(vm.onSharesConfirm).not.toHaveBeenCalled();
+  });
+});
+
+describe("TripFormModal ideas (spec 164 FR 5–8, 13)", () => {
+  it("SHOULD offer the dates / idea choice on a new trip AND switch", () => {
+    const dates = setup();
+
+    expect(screen.getByTestId("travel.form.modeDates")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.modeIdea")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("travel.form.modeIdea"));
+    expect(dates.onModeChange).toHaveBeenCalledWith("idea");
+    screen.unmount();
+
+    const idea = setup({ isIdea: true, mode: "idea" });
+    fireEvent.press(screen.getByTestId("travel.form.modeDates"));
+    expect(idea.onModeChange).toHaveBeenCalledWith("dates");
+  });
+
+  it("SHOULD show the idea fields, the estimate box AND the live hint in idea mode", () => {
+    const vm = setup({
+      durationText: "15",
+      estimateCents: 3800000,
+      estimateHint: {
+        amountText: "R$ 38,000",
+        days: 15,
+        isPerPerson: false,
+        perDayText: "R$ 2,533",
+        perPersonText: "R$ 19,000",
+        totalText: "R$ 38,000",
+        travelerCount: 2,
+      },
+      estimateMode: TripEstimateMode.TOTAL,
+      extrasOpen: true,
+      isIdea: true,
+      mode: "idea",
+      notes: "See the cherry blossoms",
+      whenMonth: 4,
+      whenYear: 2028,
+    });
+
+    expect(screen.queryByTestId("travel.form.start-date")).toBeNull();
+    expect(screen.queryByTestId("travel.form.end-date")).toBeNull();
+    expect(screen.getByText("travel.form.newIdeaTitle")).toBeOnTheScreen();
+    expect(screen.getByText("travel.form.saveIdea")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.whenMonth")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.whenYear")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.duration")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.estimateMode")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.estimateAmount")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.notes")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerDayDays/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerPerson/),
+    ).toBeOnTheScreen();
+
+    fireEvent.changeText(screen.getByTestId("travel.form.duration"), "20");
+    fireEvent.changeText(
+      screen.getByTestId("travel.form.estimateAmount"),
+      "12345",
+    );
+    fireEvent.changeText(screen.getByTestId("travel.form.notes"), "Hello");
+    fireEvent.press(screen.getByTestId("travel.form.estimateMode-PER_PERSON"));
+    fireEvent.press(screen.getByTestId("travel.form.whenMonth"));
+    fireEvent.press(screen.getByTestId("travel.form.whenMonth-option-4"));
+    fireEvent.press(screen.getByTestId("travel.form.whenYear"));
+    fireEvent.press(screen.getByTestId("travel.form.whenYear-option-2028"));
+    fireEvent.press(screen.getByTestId("travel.form.extrasToggle"));
+
+    expect(vm.onDurationChange).toHaveBeenCalledWith("20");
+    expect(vm.onEstimateAmountChange).toHaveBeenCalledWith(12345);
+    expect(vm.onNotesChange).toHaveBeenCalledWith("Hello");
+    expect(vm.onEstimateModeChange).toHaveBeenCalledWith("PER_PERSON");
+    expect(vm.onWhenMonthChange).toHaveBeenCalledWith("4");
+    expect(vm.onWhenYearChange).toHaveBeenCalledWith("2028");
+    expect(vm.onExtrasToggle).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the per-person live hint AND the idea errors", () => {
+    setup({
+      errors: {
+        destinations: false,
+        duration: true,
+        end: false,
+        estimate: true,
+        name: false,
+        notes: true,
+        start: false,
+        travelers: false,
+        when: true,
+      },
+      estimateHint: {
+        amountText: "R$ 9,000",
+        days: 10,
+        isPerPerson: true,
+        perDayText: "R$ 2,700",
+        perPersonText: "R$ 9,000",
+        totalText: "R$ 27,000",
+        travelerCount: 3,
+      },
+      extrasOpen: true,
+      isIdea: true,
+      mode: "idea",
+      triedSave: true,
+    });
+
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerPersonTimes/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.perDayLine/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("travel.errors.TRIP_IDEA_WHEN_INVALID"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("travel.errors.TRIP_IDEA_DURATION_INVALID"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("travel.errors.TRIP_ESTIMATE_INVALID"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("travel.errors.TRIP_NOTES_TOO_LONG"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the estimate AND note collapsed in date mode until opened", () => {
+    const closed = setup({ extrasOpen: false });
+
+    expect(screen.queryByTestId("travel.form.estimateAmount")).toBeNull();
+    expect(screen.queryByTestId("travel.form.notes")).toBeNull();
+    fireEvent.press(screen.getByTestId("travel.form.extrasToggle"));
+    expect(closed.onExtrasToggle).toHaveBeenCalled();
+    screen.unmount();
+
+    setup({ estimateCents: 100000, extrasOpen: true, notes: "From idea" });
+
+    expect(screen.getByTestId("travel.form.estimateAmount")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.notes")).toBeOnTheScreen();
+    expect(screen.queryByTestId("travel.form.whenYear")).toBeNull();
+  });
+
+  it("SHOULD edit an idea without the mode choice, with its title AND save label", () => {
+    setup({
+      durationText: "10",
+      extrasOpen: true,
+      isEditing: true,
+      isIdea: true,
+      mode: "idea",
+      showModeChoice: false,
+      whenMonth: 4,
+      whenYear: 2028,
+    });
+
+    expect(screen.queryByTestId("travel.form.modeIdea")).toBeNull();
+    expect(screen.getByText("travel.form.editIdeaTitle")).toBeOnTheScreen();
+    expect(screen.getByText("travel.form.saveIdea")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.form.notes")).toBeOnTheScreen();
+  });
+});
+
+describe("TripFormModal wide idea layout (spec 164)", () => {
+  it("SHOULD show the idea note AND estimate in the two columns on a wide screen", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+    try {
+      setup({
+        durationText: "15",
+        estimateCents: 3800000,
+        estimateHint: {
+          amountText: "R$ 38,000",
+          days: 15,
+          isPerPerson: false,
+          perDayText: "R$ 2,533",
+          perPersonText: "R$ 19,000",
+          totalText: "R$ 38,000",
+          travelerCount: 2,
+        },
+        estimateMode: TripEstimateMode.TOTAL,
+        extrasOpen: false,
+        isIdea: true,
+        mode: "idea",
+        notes: "See the cherry blossoms",
+        whenMonth: 4,
+        whenYear: 2028,
+      });
+
+      expect(screen.getByTestId("travel.form.notes")).toBeOnTheScreen();
+      expect(
+        screen.getByTestId("travel.form.estimateAmount"),
+      ).toBeOnTheScreen();
+      expect(screen.getByTestId("travel.form.whenMonth")).toBeOnTheScreen();
+      expect(screen.queryByTestId("travel.form.start-date")).toBeNull();
+      expect(screen.getByTestId("travel.form.save")).toBeOnTheScreen();
+    } finally {
+      jest.mocked(useBreakpoint).mockReturnValue("compact");
+    }
   });
 });

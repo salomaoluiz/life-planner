@@ -10,7 +10,12 @@ export interface SegmentedControlProps {
   onChange: (value: string) => void;
   // Called when the already selected segment is pressed again (e.g. to reopen the Custom period sheet)
   onSelectedPress?: (value: string) => void;
-  options: { label: string; tone?: SegmentTone; value: string }[];
+  options: {
+    label: string;
+    testID?: string;
+    tone?: SegmentTone;
+    value: string;
+  }[];
   testID?: string;
   value: string;
 }
@@ -82,7 +87,7 @@ function SegmentedControl(props: SegmentedControlProps) {
             }
             selected={selected}
             style={[styles.segment, selected && styles.selected]}
-            testID={testID && `${testID}-${option.value}`}
+            testID={option.testID ?? (testID && `${testID}-${option.value}`)}
           >
             <Text.BodyStrong
               color={

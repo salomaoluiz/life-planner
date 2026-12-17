@@ -37,7 +37,9 @@ it("SHOULD map a trip with its optional fields", () => {
     ...api,
     closedAt: undefined,
     closingAvailable: false,
+    estimate: null,
     linkedCount: undefined,
+    notes: null,
     suggestedStatus: TripStatus.IN_PROGRESS,
     travelers: [
       {
@@ -80,6 +82,7 @@ it("SHOULD map a page with the counts AND the cursor, defaulting what is missing
 
   expect(page.counts).toEqual({
     cancelled: 1,
+    ideas: 0,
     inProgress: 2,
     past: 3,
     upcoming: 4,
@@ -87,7 +90,7 @@ it("SHOULD map a page with the counts AND the cursor, defaulting what is missing
   expect(page.items).toHaveLength(1);
   expect(page.nextCursor).toBe("c");
   expect(TripModel.toPage({})).toEqual({
-    counts: { cancelled: 0, inProgress: 0, past: 0, upcoming: 0 },
+    counts: { cancelled: 0, ideas: 0, inProgress: 0, past: 0, upcoming: 0 },
     items: [],
     nextCursor: null,
   });
@@ -144,5 +147,89 @@ it("SHOULD map the active travel mode trips with the default one (spec 145)", ()
     defaultTripId: null,
     trips: [],
     walletAccountIds: [],
+  });
+});
+
+describe("spec 164 trip ideas", () => {
+  const estimate = {
+    amount: 900000,
+    mode: "PER_PERSON",
+    perDay: 270000,
+    perPerson: 900000,
+    total: 2700000,
+  };
+
+  it("SHOULD map an idea with null dates, the estimate, the note AND the idea block", () => {
+    const trip = TripModel.toTrip({
+      ...api,
+      endDate: null,
+      estimate,
+      idea: {
+        durationDays: 10,
+        estimate,
+        placeCount: 12,
+        whenMonth: 4,
+        whenYear: 2028,
+      },
+      notes: "See the cherry blossoms",
+      startDate: null,
+      status: "IDEA",
+      suggestedStatus: undefined,
+    });
+
+    expect(trip.status).toBe(TripStatus.IDEA);
+    expect(trip.startDate).toBeUndefined();
+    expect(trip.endDate).toBeUndefined();
+    expect(trip.estimate).toEqual(estimate);
+    expect(trip.notes).toBe("See the cherry blossoms");
+    expect(trip.idea).toEqual({
+      durationDays: 10,
+      placeCount: 12,
+      whenMonth: 4,
+      whenYear: 2028,
+    });
+  });
+
+  it("SHOULD read the estimate of the idea block when the top-level one is missing", () => {
+    const trip = TripModel.toTrip({
+      ...api,
+      endDate: null,
+      estimate: undefined,
+      idea: {
+        durationDays: null,
+        estimate,
+        placeCount: 0,
+        whenMonth: null,
+        whenYear: 2030,
+      },
+      startDate: null,
+      status: "IDEA",
+    });
+
+    expect(trip.estimate).toEqual(estimate);
+    expect(trip.idea?.whenMonth).toBeNull();
+  });
+
+  it("SHOULD default the counts ideas AND map the blockers of a back-to-idea refusal", () => {
+    expect(
+      TripModel.toCounts({ cancelled: 1, ideas: 4, inProgress: 2, past: 3 }),
+    ).toEqual({
+      cancelled: 1,
+      ideas: 4,
+      inProgress: 2,
+      past: 3,
+      upcoming: 0,
+    });
+    expect(
+      TripModel.toBlockers({
+        blockers: [
+          { count: 3, kind: "EXPENSES" },
+          { count: 1, kind: "BUDGET" },
+        ],
+      }),
+    ).toEqual([
+      { count: 3, kind: "EXPENSES" },
+      { count: 1, kind: "BUDGET" },
+    ]);
   });
 });
