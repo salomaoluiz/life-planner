@@ -823,6 +823,9 @@ describe("spec 149 routes", () => {
 
     await travelApi.getVisitedPlaces({});
     expect(api.get).toHaveBeenLastCalledWith("/v1/travel/visited-places");
+
+    await travelApi.getVisitedPlaces({ q: "" });
+    expect(api.get).toHaveBeenLastCalledWith("/v1/travel/visited-places");
   });
 
   it("SHOULD read AND write the place categories", async () => {
@@ -1508,6 +1511,18 @@ describe("spec 153 calendar routes", () => {
         tripId: "t1",
       }),
     ).resolves.toEqual({ filename: "lisboa.ics", text: "BEGIN" });
+    jest.mocked(api.getText).mockResolvedValueOnce({
+      filename: undefined,
+      text: "BEGIN",
+    });
+    await expect(
+      travelApi.downloadTripCalendar({
+        includeItinerary: true,
+        includeTrip: false,
+        locale: "en-US",
+        tripId: "t1",
+      }),
+    ).resolves.toEqual({ filename: "trip.ics", text: "BEGIN" });
     await expect(
       travelApi.downloadBookingCalendar({ id: "b1", locale: "pt-BR" }),
     ).resolves.toEqual({ filename: "booking.ics", text: "BEGIN" });
@@ -2434,6 +2449,16 @@ describe("spec 163 routes", () => {
     jest
       .mocked(api.post)
       .mockRejectedValueOnce(
+        new ApiBusinessError("x", 422, {}, { code: "CONFIRM_ITEMS_INVALID" }),
+      );
+
+    await expect(
+      travelApi.confirmEstimatedAmounts({ items: [{ id: "r1", rate: "6.2" }] }),
+    ).rejects.toMatchObject({ errors: [] });
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
         new ApiBusinessError("x", 422, {}, { code: "IOF_REQUIRED" }),
       );
 
@@ -2457,6 +2482,164 @@ describe("spec 163 routes", () => {
     });
     expect(jest.mocked(api.post).mock.calls.at(-1)?.[1]).toEqual({
       value: 1000,
+    });
+  });
+});
+
+describe("spec 164 trip idea routes", () => {
+  it("SHOULD send the idea fields on create AND update", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      item: {
+        color: "#4F5BD5",
+        destinations: [],
+        endDate: null,
+        estimate: null,
+        icon: "airplane",
+        id: "t1",
+        name: "Idea",
+        notes: null,
+        owner: { id: "u1", type: "USER" },
+        readOnly: false,
+        startDate: null,
+        status: "IDEA",
+        travelers: [],
+        travelMode: { available: false, enabled: false },
+      },
+    });
+    jest.mocked(api.patch).mockResolvedValue({
+      item: {
+        color: "#4F5BD5",
+        destinations: [],
+        endDate: null,
+        estimate: null,
+        icon: "airplane",
+        id: "t1",
+        name: "Idea",
+        notes: null,
+        owner: { id: "u1", type: "USER" },
+        readOnly: false,
+        startDate: null,
+        status: "PLANNING",
+        travelers: [],
+        travelMode: { available: false, enabled: false },
+      },
+    });
+
+    const created = await travelApi.createTrip({
+      destinations: [],
+      durationDays: 15,
+      estimate: { amount: 3800000, mode: "TOTAL" as never },
+      name: "Japan",
+      notes: "Spring",
+      ownerId: "u1",
+      ownerType: "USER" as never,
+      status: "IDEA" as never,
+      today: "2026-12-17",
+      travelers: [],
+      whenMonth: 4,
+      whenYear: 2028,
+    });
+
+    expect(created.status).toBe("IDEA" as never);
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/travel/trips?today=2026-12-17",
+      expect.objectContaining({
+        durationDays: 15,
+        estimate: { amount: 3800000, mode: "TOTAL" },
+        notes: "Spring",
+        status: "IDEA",
+        whenMonth: 4,
+        whenYear: 2028,
+      }),
+    );
+
+    await travelApi.updateTrip({
+      id: "t1",
+      startDate: "2028-04-01",
+      status: "PLANNING" as never,
+      today: "2026-12-17",
+    });
+
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/travel/trips/t1?today=2026-12-17",
+      expect.objectContaining({ startDate: "2028-04-01", status: "PLANNING" }),
+    );
+  });
+
+  it("SHOULD read the IDEAS group AND the ideas count", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      counts: { cancelled: 0, ideas: 2, inProgress: 0, past: 1, upcoming: 0 },
+      items: [],
+      nextCursor: null,
+    });
+
+    const page = await travelApi.getTrips({
+      cursor: "c",
+      group: "IDEAS" as never,
+      today: "2026-12-17",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/travel/trips?cursor=c&group=IDEAS&today=2026-12-17",
+    );
+    expect(page.counts.ideas).toBe(2);
+
+    await travelApi.getTrips({
+      group: "PAST" as never,
+      includeCancelled: true,
+      today: "2026-12-17",
+    });
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips?group=PAST&includeCancelled=true&today=2026-12-17",
+    );
+  });
+
+  it.each([
+    "TRIP_IDEA_DATES_NOT_ALLOWED",
+    "TRIP_IDEA_WHEN_INVALID",
+    "TRIP_IDEA_DURATION_INVALID",
+    "TRIP_ESTIMATE_INVALID",
+    "TRIP_NOTES_TOO_LONG",
+    "TRIP_IDEA_FIELDS_NOT_ALLOWED",
+    "TRIP_IS_IDEA",
+  ])("SHOULD turn the idea refusal %s into a TripRefused", async (code) => {
+    jest
+      .mocked(api.patch)
+      .mockRejectedValueOnce(new ApiBusinessError("x", 422, {}, { code }));
+
+    await expect(
+      travelApi.updateTrip({ id: "t1", today: "2026-12-17" }),
+    ).rejects.toMatchObject({ tripCode: code });
+  });
+
+  it("SHOULD turn the 409 TRIP_HAS_DATED_DATA into the blockers error", async () => {
+    jest.mocked(api.patch).mockRejectedValue(
+      new ApiBusinessError(
+        "x",
+        409,
+        {},
+        {
+          blockers: [
+            { count: 3, kind: "EXPENSES" },
+            { count: 1, kind: "BUDGET" },
+          ],
+          code: "TRIP_HAS_DATED_DATA",
+        },
+      ),
+    );
+
+    await expect(
+      travelApi.updateTrip({
+        id: "t1",
+        status: "IDEA" as never,
+        today: "2026-12-17",
+      }),
+    ).rejects.toMatchObject({
+      blockers: [
+        { count: 3, kind: "EXPENSES" },
+        { count: 1, kind: "BUDGET" },
+      ],
+      name: "TripHasDatedData",
     });
   });
 });

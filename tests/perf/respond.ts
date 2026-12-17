@@ -28,6 +28,8 @@ import {
   checklistTemplate,
   checklistTemplates,
   cityCandidates,
+  ideasPage,
+  ideaTripItem,
   itineraryPage,
   itinerarySummary,
   packingPage,
@@ -196,11 +198,15 @@ function respond(method: Method, path: string): unknown {
   if (path.startsWith("/v1/travel/place-categories")) {
     return placeCategories;
   }
+  // Spec 164: one idea for the plan modal and the IDEAS page of the list.
+  if (/^\/v1\/travel\/trips\/idea-1(\?|$)/.test(path)) {
+    return { item: ideaTripItem };
+  }
   if (/^\/v1\/travel\/trips\/[^/?]+/.test(path)) {
     return { item: tripItem };
   }
   if (path.startsWith("/v1/travel/trips")) {
-    return tripsPage;
+    return path.includes("group=IDEAS") ? ideasPage : tripsPage;
   }
   // Spec 124: the bell, the center, the preferences and the devices.
   if (path.startsWith("/v1/notifications/unread-count")) {

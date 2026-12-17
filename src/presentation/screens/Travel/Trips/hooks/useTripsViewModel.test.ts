@@ -1,5 +1,6 @@
+import { useIsFocused } from "@react-navigation/native";
 import { act, renderHook } from "@testing-library/react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
@@ -11,12 +12,15 @@ import useOwners from "@presentation/hooks/useOwners";
 import { owners, tripFixture } from "../../mocks/fixtures";
 import useTripsViewModel from "./useTripsViewModel";
 
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), setParams: jest.fn() },
+  useLocalSearchParams: jest.fn(),
+}));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
-  useIsFocused: () => true,
+  useIsFocused: jest.fn(() => true),
 }));
 jest.mock("@presentation/i18n", () => ({
   useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
@@ -27,7 +31,13 @@ jest.mock("@application/useCases", () => ({
   },
 }));
 
-const counts = { cancelled: 1, inProgress: 1, past: 2, upcoming: 2 };
+const counts = {
+  cancelled: 1,
+  ideas: 3,
+  inProgress: 1,
+  past: 2,
+  upcoming: 2,
+};
 const refetch = jest.fn();
 
 function page(
@@ -46,7 +56,11 @@ function setup(data: unknown, extra: Record<string, unknown> = {}) {
   return renderHook(() => useTripsViewModel());
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(useIsFocused).mockReturnValue(true);
+  jest.mocked(useLocalSearchParams).mockReturnValue({});
+});
 
 it("SHOULD read the current trips first AND split them into in progress and upcoming", () => {
   const { result } = setup(
@@ -152,7 +166,7 @@ it("SHOULD load the next page with its cursor AND append it", async () => {
 
 it("SHOULD be empty when no trip exists at all AND show the loading and error states", () => {
   const empty = setup({
-    counts: { cancelled: 0, inProgress: 0, past: 0, upcoming: 0 },
+    counts: { cancelled: 0, ideas: 0, inProgress: 0, past: 0, upcoming: 0 },
     items: [],
     nextCursor: null,
   });
@@ -176,4 +190,110 @@ it("SHOULD open the new trip form, the detail of a trip AND retry", async () => 
   expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_trip_form");
   expect(router.push).toHaveBeenCalledWith("/travel/trip/trip-1");
   expect(refetch).toHaveBeenCalled();
+});
+
+it("SHOULD read the Ideas tab from the URL, fetch the IDEAS group, keep the tab in the URL AND open the idea actions (spec 164)", () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ tab: "ideas" });
+  const idea = tripFixture({
+    endDate: undefined,
+    estimate: null,
+    id: "idea-1",
+    idea: { durationDays: 6, placeCount: 0, whenMonth: null, whenYear: 2027 },
+    startDate: undefined,
+    status: TripStatus.IDEA,
+  });
+  const { result } = setup(page([idea]));
+
+  expect(jest.mocked(useQuery).mock.calls[0][0].cacheKey).toEqual([
+    "travel",
+    "trips",
+    "IDEAS",
+    "",
+    "false",
+  ]);
+  expect(result.current.tab).toBe("ideas");
+  expect(result.current.ideas.map((item) => item.id)).toEqual(["idea-1"]);
+  expect(result.current.upcoming).toEqual([]);
+  expect(result.current.inProgress).toEqual([]);
+
+  act(() => result.current.onTabChange("past"));
+  expect(router.setParams).toHaveBeenCalledWith({ tab: "past" });
+  act(() => result.current.onTabChange("upcoming"));
+  expect(router.setParams).toHaveBeenCalledWith({ tab: undefined });
+  act(() => result.current.onTabChange("ideas"));
+  expect(router.setParams).toHaveBeenCalledWith({ tab: "ideas" });
+
+  result.current.onNewIdeaPress();
+  result.current.onPlanPress("idea-1");
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_trip_form", {
+    mode: "idea",
+  });
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_plan", {
+    id: "idea-1",
+  });
+});
+
+it("SHOULD fetch the IDEAS group AND not be empty when only ideas exist (spec 164)", async () => {
+  const idea = tripFixture({
+    endDate: undefined,
+    estimate: null,
+    id: "idea-1",
+    idea: {
+      durationDays: null,
+      placeCount: 0,
+      whenMonth: null,
+      whenYear: null,
+    },
+    startDate: undefined,
+    status: TripStatus.IDEA,
+  });
+  jest.mocked(useLocalSearchParams).mockReturnValue({ tab: "ideas" });
+  const { result } = setup({
+    counts: { cancelled: 0, ideas: 1, inProgress: 0, past: 0, upcoming: 0 },
+    items: [idea],
+    nextCursor: null,
+  });
+
+  const options = jest.mocked(useQuery).mock.calls[0][0];
+
+  jest.mocked(useCases.getTripsUseCase.execute).mockResolvedValue({
+    counts: { cancelled: 0, ideas: 1, inProgress: 0, past: 0, upcoming: 0 },
+    items: [idea],
+    nextCursor: null,
+  });
+  await options.fetch();
+
+  expect(useCases.getTripsUseCase.execute).toHaveBeenCalledWith({
+    group: TripGroup.IDEAS,
+    includeCancelled: false,
+    today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+  });
+  expect(result.current.isEmpty).toBe(false);
+});
+
+it("SHOULD group a past trip without a start date under an empty year, ignore an unknown tab AND skip refetch WHEN unfocused (spec 164)", () => {
+  jest.mocked(useIsFocused).mockReturnValue(false);
+  const { result } = setup(
+    page([
+      tripFixture({
+        id: "no-date",
+        startDate: undefined,
+        status: TripStatus.DONE,
+      }),
+    ]),
+  );
+
+  expect(refetchStaleFetcherData).not.toHaveBeenCalled();
+  expect(
+    result.current.pastGroups.map((group) => [
+      group.year,
+      group.items.map((item) => item.id),
+    ]),
+  ).toEqual([["", ["no-date"]]]);
+
+  act(() => result.current.onTabChange("bogus"));
+
+  expect(result.current.tab).toBe("upcoming");
+  expect(router.setParams).toHaveBeenCalledWith({ tab: undefined });
 });

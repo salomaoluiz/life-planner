@@ -75,7 +75,7 @@ function Wide({ vm }: AdaptiveViewProps<CalendarVM>) {
               <Text.Caption
                 tone="secondary"
                 value={
-                  trip
+                  trip && trip.startDate && trip.endDate
                     ? t("travel.calendar.tripHint", {
                         end: formatDay(trip.endDate, vm.languageTag, ""),
                         start: formatDay(trip.startDate, vm.languageTag, ""),

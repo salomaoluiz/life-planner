@@ -136,7 +136,7 @@ function useChecklistItemViewModel() {
       daysNumber >= 0 &&
       daysNumber <= MAX_DAYS);
   const dueDate =
-    deadline === "days" && daysValid && trip
+    deadline === "days" && daysValid && trip?.startDate
       ? deadlineOf(trip.startDate, daysNumber)
       : undefined;
 

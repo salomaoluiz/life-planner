@@ -17,7 +17,14 @@ function useTravelMode(enabled = true) {
     enabled,
     fetch: async () => {
       try {
-        return await useCases.getTravelModeUseCase.execute();
+        const mode = await useCases.getTravelModeUseCase.execute();
+
+        // Spec 164 FR 23: an idea has no dates; never offer it as a travel-mode trip.
+        const trips = mode.trips.filter(
+          (trip) => !!trip.startDate && !!trip.endDate,
+        );
+
+        return trips.length === mode.trips.length ? mode : { ...mode, trips };
       } catch {
         return NO_TRIPS;
       }

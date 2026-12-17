@@ -16,6 +16,7 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
     dailyTotal: 400000,
     errorKey: undefined,
     failureKey: undefined,
+    ideaEstimateText: undefined,
     isLoading: false,
     isNotFound: false,
     isRemoving: false,
@@ -141,6 +142,17 @@ describe("TripBudgetModal (spec 146)", () => {
     expect(screen.getByText("travel.budget.form.linesEmpty")).toBeOnTheScreen();
   });
 
+  it("SHOULD show the idea estimate next to the total WHEN the trip kept one (spec 164 FR 16)", () => {
+    setup({ ideaEstimateText: "R$ 38,000" });
+
+    expect(
+      screen.getByTestId("travel.budget.form.ideaEstimate"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText('travel.idea.estimate.budgetRef {"amount":"R$ 38,000"}'),
+    ).toBeOnTheScreen();
+  });
+
   it("SHOULD toggle In daily per line AND on Others, and explain the daily spending (spec 147)", () => {
     const vm = setup();
 
@@ -161,5 +173,35 @@ describe("TripBudgetModal (spec 146)", () => {
 
     expect(vm.onDailyToggle).toHaveBeenCalledWith("cat-food", false);
     expect(vm.onOtherDailyToggle).toHaveBeenCalledWith(false);
+  });
+
+  it("SHOULD hide the chips and per-day line, fall back to BRL AND show loading, not found and failure states", () => {
+    setup({
+      currency: undefined,
+      failureKey: "travel.budget.errors.generic",
+      pastTrips: [],
+      tripDays: 0,
+      usedInTrip: [],
+    });
+
+    expect(screen.queryByText("travel.budget.form.usedInTrip")).toBeNull();
+    expect(screen.queryByText("travel.budget.form.pastTrips")).toBeNull();
+    expect(screen.queryByText(/travel\.budget\.form\.dailyPerDay/)).toBeNull();
+    expect(
+      screen.getByText("travel.budget.form.subtitleBrl"),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.budget.form.error")).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({ isLoading: true });
+
+    expect(screen.queryByTestId("travel.budget.form.total")).toBeNull();
+    screen.unmount();
+
+    const notFound = setup({ isNotFound: true });
+
+    expect(screen.getByTestId("travel.budget.error")).toBeOnTheScreen();
+    fireEvent.press(screen.getByText("common.actions.close"));
+    expect(notFound.onClose).toHaveBeenCalled();
   });
 });

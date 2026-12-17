@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
 import { TripStatus } from "@domain/entities/travel/TripEntities";
+import { useBreakpoint } from "@presentation/theme";
 import {
   budgetResultFixture,
   tripFixture,
@@ -202,5 +203,106 @@ describe("BudgetSection (spec 146)", () => {
     );
 
     expect(screen.queryByTestId("travel.budget.perDay")).toBeNull();
+  });
+
+  it("SHOULD show the wide tiles with the estimated amount, remaining negative AND destination remaining", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+    try {
+      const result = budgetResultFixture().budget;
+
+      if (result) {
+        result.total.estimated = 76015;
+        result.total.remaining = -5000;
+      }
+      setup({ budget: result });
+
+      expect(
+        screen.getByText(/travel\.budget\.includesEstimated/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(/travel\.budget\.destinationRemaining/),
+      ).toBeOnTheScreen();
+      expect(screen.getByTestId("travel.budget.line.0")).toBeOnTheScreen();
+    } finally {
+      jest.mocked(useBreakpoint).mockReturnValue("compact");
+    }
+  });
+
+  it("SHOULD hide the estimated caption WHEN it is zero AND hide the destination remaining line", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+    try {
+      const result = budgetResultFixture().budget;
+
+      if (result) {
+        result.total.destinationRemaining = undefined;
+        result.total.estimated = 0;
+      }
+      setup({ budget: result });
+
+      expect(
+        screen.queryByText(/travel\.budget\.includesEstimated/),
+      ).toBeNull();
+      expect(
+        screen.queryByText(/travel\.budget\.destinationRemaining/),
+      ).toBeNull();
+    } finally {
+      jest.mocked(useBreakpoint).mockReturnValue("compact");
+    }
+  });
+
+  it("SHOULD render archived, subtree and status-less rows AND hide the tiles without a budget", () => {
+    setup({
+      rows: [
+        rowOf({
+          archived: true,
+          id: "line-sub",
+          index: 0,
+          restOfSubtree: true,
+          status: undefined,
+        }),
+        rowOf({
+          amount: null,
+          hintNames: ["Dining"],
+          id: "line-plain",
+          index: 1,
+          name: "Food",
+          status: undefined,
+        }),
+      ],
+    });
+
+    expect(screen.getByText(/travel\.budget\.rest/)).toBeOnTheScreen();
+    expect(screen.getByText(/travel\.budget\.archived/)).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({ budget: null, isEmpty: false, rows: [] });
+
+    expect(screen.queryByTestId("travel.budget.tiles")).toBeNull();
+  });
+
+  it("SHOULD collapse the rows on compact, expand them with See all AND hide the button WHEN all fit", () => {
+    const rows = Array.from({ length: 5 }, (_, index) =>
+      rowOf({ id: `line-${index}`, index, name: `Line ${index}` }),
+    );
+    const { vm } = setup({ previewCount: 2, rows, showAll: false });
+
+    expect(screen.getByTestId("travel.budget.line.0")).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.budget.line.1")).toBeOnTheScreen();
+    expect(screen.queryByTestId("travel.budget.line.2")).toBeNull();
+    fireEvent.press(screen.getByTestId("travel.budget.seeAll"));
+    expect(vm.onToggleAll).toHaveBeenCalled();
+    screen.unmount();
+
+    setup({ previewCount: 2, rows, showAll: true });
+
+    expect(screen.getByTestId("travel.budget.line.4")).toBeOnTheScreen();
+    expect(screen.getByText("common.actions.close")).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({ previewCount: 5, rows, showAll: false });
+
+    expect(screen.queryByTestId("travel.budget.seeAll")).toBeNull();
   });
 });

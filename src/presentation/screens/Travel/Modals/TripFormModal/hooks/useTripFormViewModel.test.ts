@@ -7,7 +7,11 @@ import { useUser } from "@application/providers/user";
 import { useCases } from "@application/useCases";
 import { TravelerHasShares, TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
-import { Trip } from "@domain/entities/travel/TripEntities";
+import {
+  Trip,
+  TripEstimateMode,
+  TripStatus,
+} from "@domain/entities/travel/TripEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
@@ -750,5 +754,440 @@ describe("editing a trip", () => {
         jest.mocked(update.value.mutate).mock.calls[0][0],
       ).not.toHaveProperty("shiftItinerary");
     });
+  });
+});
+
+describe("trip ideas (spec 164 FR 5–8, 13)", () => {
+  function newIdea() {
+    return setup({ mode: "idea" });
+  }
+
+  function fillIdea(result: ReturnType<typeof newIdea>["result"]) {
+    act(() => result.current.onNameChange("  Japan in spring  "));
+    act(() => result.current.onToggleAdding());
+    act(() =>
+      result.current.onDraftChange({ countryCode: "PT", name: " Lisbon " }),
+    );
+    act(() => result.current.onAddDestination());
+    act(() => result.current.onWhenYearChange("2028"));
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onDurationChange("15"));
+    act(() => result.current.onEstimateAmountChange(3800000));
+    act(() => result.current.onNotesChange("  See the cherry blossoms  "));
+  }
+
+  it("SHOULD start in idea mode from the route AND hide the choice only when editing an idea", () => {
+    const { result } = newIdea();
+
+    expect(result.current.mode).toBe("idea");
+    expect(result.current.isIdea).toBe(true);
+    expect(result.current.showModeChoice).toBe(true);
+    expect(result.current.startDate).toBeUndefined();
+
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        estimate: null,
+        idea: {
+          durationDays: 10,
+          placeCount: 2,
+          whenMonth: 4,
+          whenYear: 2028,
+        },
+        startDate: undefined,
+        status: TripStatus.IDEA,
+      }),
+    );
+    const editing = setup({ id: "trip-1" });
+
+    expect(editing.result.current.mode).toBe("idea");
+    expect(editing.result.current.isIdea).toBe(true);
+    expect(editing.result.current.showModeChoice).toBe(false);
+  });
+
+  it("SHOULD create an idea with status IDEA, when, duration, estimate AND note without dates", () => {
+    const { result } = newIdea();
+
+    fillIdea(result);
+    act(() => result.current.onSave());
+
+    expect(create.value.mutate).toHaveBeenCalledWith({
+      color: "#4F5BD5",
+      currency: "EUR",
+      destinations: [{ countryCode: "PT", name: "Lisbon" }],
+      durationDays: 15,
+      estimate: { amount: 3800000, mode: TripEstimateMode.TOTAL },
+      icon: "airplane",
+      name: "Japan in spring",
+      notes: "See the cherry blossoms",
+      ownerId: "u-1",
+      ownerType: "USER",
+      status: TripStatus.IDEA,
+      today: expect.any(String),
+      travelers: [{ kind: "MEMBER", userId: "u-1" }],
+      whenMonth: 4,
+      whenYear: 2028,
+    });
+    expect(
+      jest.mocked(create.value.mutate).mock.calls[0][0],
+    ).not.toHaveProperty("startDate");
+    expect(
+      jest.mocked(create.value.mutate).mock.calls[0][0],
+    ).not.toHaveProperty("endDate");
+  });
+
+  it("SHOULD validate the when, the duration, the estimate AND the note before saving", () => {
+    const { result } = newIdea();
+
+    fillIdea(result);
+    act(() => result.current.onWhenYearChange(""));
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onDurationChange("400"));
+    act(() => result.current.onEstimateAmountChange(10_000_000_001));
+    act(() => result.current.onNotesChange("x".repeat(1001)));
+    act(() => result.current.onSave());
+
+    expect(create.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.errors).toMatchObject({
+      duration: true,
+      estimate: true,
+      notes: true,
+      when: true,
+    });
+    expect(result.current.valid).toBe(false);
+
+    act(() => result.current.onWhenYearChange("2028"));
+    act(() => result.current.onDurationChange("15"));
+    act(() => result.current.onEstimateAmountChange(100));
+    act(() => result.current.onNotesChange("short"));
+    expect(result.current.valid).toBe(true);
+  });
+
+  it("SHOULD ignore the date errors in idea mode AND allow empty idea fields", () => {
+    const { result } = newIdea();
+
+    act(() => result.current.onNameChange("One day"));
+    act(() => result.current.onToggleAdding());
+    act(() =>
+      result.current.onDraftChange({ countryCode: "PT", name: "Lisbon" }),
+    );
+    act(() => result.current.onAddDestination());
+
+    expect(result.current.errors.start).toBe(false);
+    expect(result.current.errors.end).toBe(false);
+    expect(result.current.valid).toBe(true);
+
+    act(() => result.current.onSave());
+
+    expect(create.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        durationDays: null,
+        estimate: null,
+        notes: null,
+        status: TripStatus.IDEA,
+        whenMonth: null,
+        whenYear: null,
+      }),
+    );
+  });
+
+  it("SHOULD show the live derived estimate for both modes", () => {
+    const { result } = newIdea();
+
+    act(() => result.current.onGuestTextChange("João"));
+    act(() => result.current.onAddGuest());
+    act(() => result.current.onDurationChange("15"));
+    act(() => result.current.onEstimateAmountChange(3800000));
+
+    expect(result.current.estimateHint).toEqual({
+      amountText: "R$ 38,000",
+      days: 15,
+      isPerPerson: false,
+      perDayText: "R$ 2,533",
+      perPersonText: "R$ 19,000",
+      totalText: "R$ 38,000",
+      travelerCount: 2,
+    });
+
+    act(() => result.current.onGuestTextChange("Maria"));
+    act(() => result.current.onAddGuest());
+    act(() => result.current.onEstimateModeChange(TripEstimateMode.PER_PERSON));
+    act(() => result.current.onEstimateAmountChange(900000));
+    act(() => result.current.onDurationChange("10"));
+
+    expect(result.current.estimateHint).toEqual({
+      amountText: "R$ 9,000",
+      days: 10,
+      isPerPerson: true,
+      perDayText: "R$ 2,700",
+      perPersonText: "R$ 9,000",
+      totalText: "R$ 27,000",
+      travelerCount: 3,
+    });
+  });
+
+  it("SHOULD keep everything typed when switching between dates and idea", () => {
+    const { result } = newIdea();
+
+    act(() => result.current.onModeChange("dates"));
+    act(() => result.current.onNameChange("Portugal"));
+    act(() => result.current.onStartChange(new Date(2027, 3, 12, 12)));
+    act(() => result.current.onEndChange(new Date(2027, 3, 26, 12)));
+    act(() => result.current.onToggleAdding());
+    act(() =>
+      result.current.onDraftChange({ countryCode: "PT", name: "Lisbon" }),
+    );
+    act(() => result.current.onAddDestination());
+    act(() => result.current.onDurationChange("15"));
+    act(() => result.current.onWhenYearChange("2028"));
+    act(() => result.current.onEstimateAmountChange(100000));
+    act(() => result.current.onNotesChange("note"));
+
+    act(() => result.current.onModeChange("idea"));
+    expect(result.current.startDate).toBe("2027-04-12");
+    expect(result.current.endDate).toBe("2027-04-26");
+    expect(result.current.whenYear).toBe(2028);
+    expect(result.current.durationText).toBe("15");
+    expect(result.current.estimateCents).toBe(100000);
+    expect(result.current.notes).toBe("note");
+
+    act(() => result.current.onSave());
+    expect(
+      jest.mocked(create.value.mutate).mock.calls.at(-1)?.[0],
+    ).toMatchObject({
+      durationDays: 15,
+      estimate: { amount: 100000, mode: TripEstimateMode.TOTAL },
+      notes: "note",
+      status: TripStatus.IDEA,
+      whenYear: 2028,
+    });
+    expect(
+      jest.mocked(create.value.mutate).mock.calls.at(-1)?.[0],
+    ).not.toHaveProperty("startDate");
+
+    act(() => result.current.onModeChange("dates"));
+    expect(result.current.startDate).toBe("2027-04-12");
+    act(() => result.current.onSave());
+    expect(
+      jest.mocked(create.value.mutate).mock.calls.at(-1)?.[0],
+    ).toMatchObject({
+      endDate: "2027-04-26",
+      estimate: { amount: 100000, mode: TripEstimateMode.TOTAL },
+      notes: "note",
+      startDate: "2027-04-12",
+    });
+    expect(
+      jest.mocked(create.value.mutate).mock.calls.at(-1)?.[0],
+    ).not.toHaveProperty("durationDays");
+    expect(
+      jest.mocked(create.value.mutate).mock.calls.at(-1)?.[0],
+    ).not.toHaveProperty("status");
+  });
+
+  it("SHOULD edit an idea with its when, duration, estimate AND note prefilled", () => {
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        estimate: {
+          amount: 900000,
+          mode: TripEstimateMode.PER_PERSON,
+          perDay: 270000,
+          perPerson: 900000,
+          total: 2700000,
+        },
+        idea: {
+          durationDays: 10,
+          placeCount: 2,
+          whenMonth: 4,
+          whenYear: 2028,
+        },
+        notes: "Cherry blossoms",
+        startDate: undefined,
+        status: TripStatus.IDEA,
+      }),
+    );
+    const { result } = setup({ id: "trip-1" });
+
+    expect(result.current.mode).toBe("idea");
+    expect(result.current.whenYear).toBe(2028);
+    expect(result.current.whenMonth).toBe(4);
+    expect(result.current.durationText).toBe("10");
+    expect(result.current.estimateMode).toBe(TripEstimateMode.PER_PERSON);
+    expect(result.current.estimateCents).toBe(900000);
+    expect(result.current.notes).toBe("Cherry blossoms");
+
+    act(() => result.current.onSave());
+
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        durationDays: 10,
+        estimate: { amount: 900000, mode: TripEstimateMode.PER_PERSON },
+        notes: "Cherry blossoms",
+        status: TripStatus.IDEA,
+        whenMonth: 4,
+        whenYear: 2028,
+      }),
+    );
+    expect(
+      jest.mocked(update.value.mutate).mock.calls[0][0],
+    ).not.toHaveProperty("startDate");
+  });
+
+  it("SHOULD keep the estimate AND note in date mode, sending null when cleared", () => {
+    existing.withData(
+      tripFixture({
+        estimate: {
+          amount: 100000,
+          mode: TripEstimateMode.TOTAL,
+          perPerson: 50000,
+          total: 100000,
+        },
+        notes: "From the idea",
+      }),
+    );
+    const { result } = setup({ id: "trip-1" });
+
+    expect(result.current.mode).toBe("dates");
+    expect(result.current.showModeChoice).toBe(false);
+    expect(result.current.estimateCents).toBe(100000);
+    expect(result.current.notes).toBe("From the idea");
+
+    act(() => result.current.onSave());
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        estimate: { amount: 100000, mode: TripEstimateMode.TOTAL },
+        notes: "From the idea",
+      }),
+    );
+
+    act(() => result.current.onEstimateAmountChange(0));
+    act(() => result.current.onNotesChange(""));
+    act(() => result.current.onSave());
+    expect(
+      jest.mocked(update.value.mutate).mock.calls.at(-1)?.[0],
+    ).toMatchObject({
+      estimate: null,
+      notes: null,
+    });
+  });
+
+  it("SHOULD map the idea refusal codes to the localized errors", () => {
+    create.withError(new TripRefused("TRIP_ESTIMATE_INVALID") as never);
+
+    expect(setup({ mode: "idea" }).result.current.failureKey).toBe(
+      "travel.errors.TRIP_ESTIMATE_INVALID",
+    );
+  });
+});
+
+describe("trip form edge cases", () => {
+  it("SHOULD fall back to an empty self id WHEN there is no user AND to an empty family member list", () => {
+    jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+    members.reset();
+
+    const { result } = setup();
+
+    expect(result.current.selfId).toBe("");
+    expect(result.current.memberChips).toEqual([
+      { label: "", selected: false, userId: "" },
+    ]);
+    expect(result.current.ownerId).toBe("");
+
+    act(() => result.current.onOwnerChange("f-1"));
+    expect(result.current.memberChips).toEqual([]);
+  });
+
+  it("SHOULD show the email of a family member without a name AND drop the creator when they left", () => {
+    members.reset().withData([
+      {
+        email: "pedro@example.com",
+        name: undefined,
+        status: FamilyMemberStatus.JOINED,
+        userId: "u-2",
+      },
+    ]);
+
+    const { result } = setup();
+
+    act(() => result.current.onMemberToggle("u-1"));
+    act(() => result.current.onOwnerChange("f-1"));
+
+    expect(result.current.memberChips).toEqual([
+      {
+        label: "pedro@example.com",
+        selected: false,
+        userId: "u-2",
+      },
+    ]);
+  });
+
+  it("SHOULD clear the month, switch back to TOTAL AND keep destination ids through the idea payload", () => {
+    const { result } = setup({ mode: "idea" });
+
+    act(() => result.current.onWhenYearChange("2028"));
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onWhenMonthChange(""));
+    expect(result.current.whenMonth).toBeNull();
+
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onEstimateModeChange("TOTAL"));
+    expect(result.current.estimateMode).toBe(TripEstimateMode.TOTAL);
+    act(() => result.current.onEstimateModeChange(TripEstimateMode.PER_PERSON));
+    expect(result.current.estimateMode).toBe(TripEstimateMode.PER_PERSON);
+
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        estimate: null,
+        idea: {
+          durationDays: 5,
+          placeCount: 0,
+          whenMonth: 4,
+          whenYear: 2028,
+        },
+        startDate: undefined,
+        status: TripStatus.IDEA,
+      }),
+    );
+    const editing = setup({ id: "trip-1" });
+
+    act(() => editing.result.current.onSave());
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destinations: [
+          { countryCode: "PT", id: "d-1", name: "Lisbon" },
+          { countryCode: "PT", id: "d-2", name: "Porto" },
+        ],
+      }),
+    );
+  });
+
+  it("SHOULD keep destination ids in the dated payload AND fall back to empty old dates when planning", async () => {
+    const summary = jest.mocked(useCases.getItinerarySummaryUseCase.execute);
+    summary.mockResolvedValue(itinerarySummaryFixture());
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        startDate: undefined,
+      }),
+    );
+    const { result } = setup({ id: "trip-1" });
+
+    act(() => result.current.onStartChange(new Date(2027, 3, 12, 12)));
+    act(() => result.current.onEndChange(new Date(2027, 3, 26, 12)));
+    await act(async () => result.current.onSave());
+
+    expect(summary).toHaveBeenCalledWith({
+      id: "trip-1",
+      today: expect.any(String),
+    });
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destinations: [
+          { countryCode: "PT", id: "d-1", name: "Lisbon" },
+          { countryCode: "PT", id: "d-2", name: "Porto" },
+        ],
+      }),
+    );
   });
 });

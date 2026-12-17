@@ -1,4 +1,10 @@
-import { AccessibilityInfo, Modal, StyleSheet, Text } from "react-native";
+import {
+  AccessibilityInfo,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+} from "react-native";
 
 import { act, fireEvent, render, screen, waitFor, within } from "@tests";
 
@@ -226,6 +232,23 @@ it("SHOULD render without a Modal WHEN inline", () => {
   expect(screen.getByTestId("sheet")).toBeTruthy();
 });
 
+it("SHOULD render the sheet on Android without extra keyboard padding", () => {
+  const original = Platform.OS;
+  Object.defineProperty(Platform, "OS", {
+    configurable: true,
+    value: "android",
+  });
+  try {
+    setup();
+    expect(screen.getByTestId("sheet")).toBeTruthy();
+  } finally {
+    Object.defineProperty(Platform, "OS", {
+      configurable: true,
+      value: original,
+    });
+  }
+});
+
 it("SHOULD respect reduce motion by not animating", async () => {
   jest
     .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
@@ -258,6 +281,13 @@ it.each([
     expect(style.maxWidth).toBe(width);
   },
 );
+
+it("SHOULD override the wide form width WHEN wideMaxWidth is given (spec 164)", () => {
+  setup({ size: "form", wideMaxWidth: 960 }, "expanded");
+  expect(
+    StyleSheet.flatten(screen.getByTestId("sheet").props.style).maxWidth,
+  ).toBe(960);
+});
 
 it("SHOULD keep a dialog at 480 px even next to a form", () => {
   setup({ size: "dialog" }, "expanded");

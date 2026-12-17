@@ -57,7 +57,9 @@ function useTripWeatherDayViewModel() {
       ? `${weekdayShort(day.date, languageTag)}, ${formatDay(day.date, languageTag, today)}`
       : "",
     dayNumber:
-      trip && day ? daysBetween(trip.startDate, day.date) + 1 : undefined,
+      trip?.startDate && day
+        ? daysBetween(trip.startDate, day.date) + 1
+        : undefined,
     hasNext: index >= 0 && index < days.length - 1,
     hasPrevious: index > 0,
     hours: hoursSince(weather?.fetchedAt, new Date()),

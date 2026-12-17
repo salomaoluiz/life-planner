@@ -49,6 +49,7 @@ import { TripDay } from "@domain/entities/travel/TripDayEntities";
 import {
   TravelMode,
   Trip,
+  TripEstimateMode,
   TripGroup,
   TripPage,
   TripStatus,
@@ -946,17 +947,32 @@ export interface TripCalendarFeedParams {
   tripId: string;
 }
 
+export interface TripEstimateInput {
+  amount: number;
+  mode: TripEstimateMode;
+}
+
 export interface TripFields {
   color?: string;
   // `null` clears the destination currency (BRL only).
   currency?: null | string;
   destinations: { countryCode: string; id?: string; name: string }[];
-  endDate: string;
+  // Spec 164 FR 4: duration of an idea (accepted only while status is IDEA).
+  durationDays?: null | number;
+  // Spec 164 FR 2: `null` or omitted clears the dates of an idea; both required otherwise.
+  endDate?: null | string;
+  // Spec 164 FR 5: `null` clears the estimated cost (always BRL cents).
+  estimate?: null | TripEstimateInput;
   icon?: string;
   name: string;
-  startDate: string;
+  // Spec 164 FR 7: `null` clears the note.
+  notes?: null | string;
+  startDate?: null | string;
   status?: TripStatus;
   travelers: TripTravelerInput[];
+  // Spec 164 FR 3: optional "when" of an idea (month only with a year).
+  whenMonth?: null | number;
+  whenYear?: null | number;
 }
 
 export interface UnlinkBookingRowParams {

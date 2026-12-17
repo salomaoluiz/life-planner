@@ -57,7 +57,14 @@ function usePlaceVisitViewModel() {
 
   // Spec 150 FR 17: opened from the itinerary, the date proposed is the day of the item.
   const effectiveDay =
-    day ?? date ?? (trip ? defaultVisitDate(trip, today) : today);
+    day ??
+    date ??
+    (trip && trip.startDate && trip.endDate
+      ? defaultVisitDate(
+          { endDate: trip.endDate, startDate: trip.startDate },
+          today,
+        )
+      : today);
 
   return {
     date: toPickerDate(effectiveDay),

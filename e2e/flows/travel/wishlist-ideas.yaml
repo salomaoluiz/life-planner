@@ -1,0 +1,236 @@
+url: ${E2E_WEB_URL}
+name: travel/wishlist-ideas
+tags:
+  - travel
+  - spec-164
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 164: a new user opens the Ideas tab (empty state, "+ New idea"), creates an idea in the "Just an idea" mode with
+# its name, one destination, the creator as traveler and an estimate; it appears only in Ideas (not in Upcoming or
+# Past). An idea with a when and duration (2028, April, 15 days) opens the plan modal prefilled and becomes Planning on
+# "Start planning", keeps the estimate as "From the idea", and goes back to Ideas with "Back to idea". A planned trip
+# with a budget refuses "Back to idea" with the blockers dialog.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.SIGNUP_TOKEN = output.TOKEN}
+- evalScript: ${output.SIGNUP_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.SIGNUP_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      REFRESH_TOKEN: ${output.SIGNUP_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-travel"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.screen"
+    timeout: 20000
+# The Ideas tab is reachable from the first visit and shows its empty state.
+- tapOn:
+    id: "travel.list.ideasTab"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.empty"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.modeIdea"
+    timeout: 20000
+- assertVisible:
+    id: "travel.form.whenMonth"
+- tapOn:
+    id: "travel.form.name"
+- inputText: "E2E Island Idea"
+- tapOn:
+    id: "travel.form.duration"
+- inputText: "6"
+- tapOn:
+    id: "travel.form.add-destination"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.destination-name"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.destination-name"
+- inputText: "Reykjavik"
+- tapOn:
+    id: "travel.form.country"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.country-search"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.country-search"
+- inputText: "Iceland"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.country-option-IS"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.country-option-IS"
+- tapOn:
+    id: "travel.form.add-destination-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.destination-0"
+    timeout: 20000
+# The right column holds the creator as the only traveler and the estimated cost box.
+- runFlow: ../../subflows/financial/scroll-form-down.yaml
+- assertVisible:
+    id: "travel.form.member-${output.SIGNUP_USER_ID}"
+- tapOn:
+    id: "travel.form.estimateAmount"
+- eraseText
+- inputText: "1200000"
+- runFlow: ../../subflows/financial/scroll-form-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "travel.form.estimateAmount-hint"
+    timeout: 20000
+- tapOn:
+    id: "travel.form.save"
+- extendedWaitUntil:
+    visible: "E2E Island Idea"
+    timeout: 20000
+# The idea is not offered in Upcoming or Past.
+- tapOn:
+    id: "travel.list.tabs-upcoming"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.empty"
+    timeout: 20000
+- assertNotVisible: "E2E Island Idea"
+- tapOn:
+    id: "travel.list.tabs-past"
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.empty"
+    timeout: 20000
+- assertNotVisible: "E2E Island Idea"
+# An idea with when Apr/2028 and 15 days is planned with the suggested dates.
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Cherry Blossom Idea
+      STATUS: IDEA
+      COUNTRY: JP
+      DESTINATION: Tokyo
+      WHEN_YEAR: "2028"
+      WHEN_MONTH: "4"
+      DURATION_DAYS: "15"
+      ESTIMATE_MODE: TOTAL
+      ESTIMATE_AMOUNT: "3800000"
+- evalScript: ${output.IDEA = output.TRIP_ID}
+- openLink: ${E2E_WEB_URL}/travel?tab=ideas
+- extendedWaitUntil:
+    visible:
+      id: "travel.list.planIdea-${output.IDEA}"
+    timeout: 20000
+- tapOn:
+    id: "travel.list.planIdea-${output.IDEA}"
+- extendedWaitUntil:
+    visible:
+      id: "travel.plan.sheet"
+    timeout: 20000
+- assertVisible:
+    id: "travel.plan.start"
+- assertVisible:
+    id: "travel.plan.end"
+- assertVisible:
+    id: "travel.plan.comesAlong"
+- assertVisible:
+    id: "travel.plan.sheet-status"
+- tapOn:
+    id: "travel.plan.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.fromIdea"
+    timeout: 20000
+- assertNotVisible:
+    id: "travel.detail.planTrip"
+# A planned trip with nothing dated goes back to Ideas.
+- tapOn:
+    id: "travel.detail.more-actions"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.backToIdea"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.backToIdea"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.backToIdea-confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.backToIdea-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.planTrip"
+    timeout: 20000
+- assertVisible:
+    id: "travel.detail.estimate"
+- assertVisible:
+    id: "travel.detail.ideaHint"
+- assertNotVisible:
+    id: "travel.detail.fromIdea"
+# A planned trip with a budget refuses "Back to idea" and lists the blocker.
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      OWNER_ID: ${output.SIGNUP_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      USER_ID: ${output.SIGNUP_USER_ID}
+      NAME: E2E Blocked Trip
+- evalScript: ${output.BLOCKED = output.TRIP_ID}
+- runFlow:
+    file: ../../subflows/setup/create-trip-budget.yaml
+    env:
+      TOKEN: ${output.SIGNUP_TOKEN}
+      TRIP_ID: ${output.BLOCKED}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- openLink: ${E2E_WEB_URL}/travel/trip/${output.BLOCKED}
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.more-actions"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.more-actions"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.backToIdea"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.backToIdea"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.backToIdea-confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "travel.detail.backToIdea-confirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "travel.detail.ideaBlockers"
+    timeout: 20000
+- assertVisible:
+    id: "travel.detail.ideaBlockers-ok"
+- tapOn:
+    id: "travel.detail.ideaBlockers-ok"
+- extendedWaitUntil:
+    notVisible:
+      id: "travel.detail.ideaBlockers"
+    timeout: 20000

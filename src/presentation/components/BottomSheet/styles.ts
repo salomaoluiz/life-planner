@@ -13,14 +13,15 @@ function useStyles(
   wizard = false,
   fluid?: { height: number; width: number },
   paneHeight?: number,
+  wideMaxWidth?: number,
 ) {
   const { colors, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
   let maxWidth = sizes.formMaxWidth;
   if (wideForm) {
-    maxWidth = medium
-      ? sizes.formDialogMaxWidthMedium
-      : sizes.formDialogMaxWidth;
+    maxWidth =
+      wideMaxWidth ??
+      (medium ? sizes.formDialogMaxWidthMedium : sizes.formDialogMaxWidth);
   }
   // Spec 047 FR 30: the import wizard is a wider form (about 1040 px on expanded).
   if (wideForm && wizard && !medium) {

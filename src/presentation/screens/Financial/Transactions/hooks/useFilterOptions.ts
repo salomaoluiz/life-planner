@@ -71,10 +71,17 @@ function useFilterOptions(ownerIds: string[], enabled: boolean) {
           today,
         }),
       ]);
+      // Spec 164 FR 23: the finance pickers never offer trip ideas.
+      const currentItems = current.items.filter(
+        (trip) => trip.status !== TripStatus.IDEA,
+      );
+      const pastItems = past.items.filter(
+        (trip) => trip.status !== TripStatus.IDEA,
+      );
       const ordered = [
-        ...current.items,
-        ...past.items.filter((trip) => trip.status !== TripStatus.CANCELLED),
-        ...past.items.filter((trip) => trip.status === TripStatus.CANCELLED),
+        ...currentItems,
+        ...pastItems.filter((trip) => trip.status !== TripStatus.CANCELLED),
+        ...pastItems.filter((trip) => trip.status === TripStatus.CANCELLED),
       ];
 
       return ordered.map((trip) => ({ id: trip.id, name: trip.name }));

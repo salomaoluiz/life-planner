@@ -158,7 +158,7 @@ function useBookingFormViewModel() {
       setAllTravelers(editing.travelers.all);
       setTravelerIds(editing.travelers.all ? [] : editing.travelers.ids);
     } else {
-      setStartDate((current) => current || trip.startDate);
+      setStartDate((current) => current || (trip.startDate ?? ""));
       setCurrency("BRL");
     }
 
@@ -217,12 +217,14 @@ function useBookingFormViewModel() {
   }
 
   const hint = useMemo(() => {
-    if (!trip) {
+    if (!trip || !trip.startDate || !trip.endDate) {
       return undefined;
     }
     if (kind === BookingKind.INSURANCE) {
       return { kind: "none" as const };
     }
+
+    const tripStart = trip.startDate;
 
     const events = itineraryEvents(
       {
@@ -244,8 +246,7 @@ function useBookingFormViewModel() {
             label: event.label,
             number:
               Math.round(
-                (Date.parse(event.date) - Date.parse(trip.startDate)) /
-                  86_400_000,
+                (Date.parse(event.date) - Date.parse(tripStart)) / 86_400_000,
               ) + 1,
             time: event.time,
           })),

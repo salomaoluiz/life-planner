@@ -87,9 +87,10 @@ function useTripDayViewModel(trip: Trip, canWrite: boolean) {
   const categories = new Map(
     (day?.categories ?? []).map((category) => [category.id, category]),
   );
-  const bars: PaceBar[] = day
-    ? paceBars(day, trip.startDate, trip.endDate)
-    : [];
+  const bars: PaceBar[] =
+    day && trip.startDate && trip.endDate
+      ? paceBars(day, trip.startDate, trip.endDate)
+      : [];
   const readOnly = (day?.readOnly ?? false) || trip.readOnly;
 
   return {

@@ -4,6 +4,7 @@ import {
   AdaptiveViewProps,
   Avatar,
   Badge,
+  BottomSheet,
   Button,
   Card,
   ConfirmDialog,
@@ -16,6 +17,7 @@ import {
   SwitchRow,
   Text,
   Toast,
+  useDensity,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { TripStatus } from "@domain/entities/travel/TripEntities";
@@ -24,6 +26,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import WeatherDayLines from "@screens/Travel/components/WeatherDayLines";
 import countdownText from "@screens/Travel/models/countdownText";
 import { countryName } from "@screens/Travel/models/countries";
+import { ideaBlockerLabelKey } from "@screens/Travel/models/ideaBlockers";
 import travelTestIds from "@screens/Travel/testIds";
 
 import ActionMenu, { ActionMenuItem } from "../components/ActionMenu";
@@ -47,6 +50,7 @@ import useStyles from "../styles";
 function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
   const { styles } = useStyles();
   const { t } = useTranslation();
+  const compact = useDensity().density === "compact";
   const { model } = vm;
 
   function renderBanner() {
@@ -87,6 +91,27 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
   function moreItems(): ActionMenuItem[] {
     const items: ActionMenuItem[] = [];
 
+    if (model?.isIdea) {
+      // Spec 164 FR 20: an idea is moved (personal only) or deleted, never cancelled or sent back to an idea.
+      if (vm.canMoveToFamily) {
+        items.push({
+          key: "move",
+          label: t("travel.detail.moveToFamily"),
+          onPress: vm.onMoveToFamily,
+          testID: travelTestIds.detail.moveToFamily,
+        });
+      }
+      items.push({
+        destructive: true,
+        key: "delete",
+        label: t("travel.detail.delete"),
+        onPress: vm.onDeleteRequest,
+        testID: travelTestIds.detail.delete,
+      });
+
+      return items;
+    }
+
     items.push(
       vm.isReopen
         ? {
@@ -102,6 +127,21 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
             testID: travelTestIds.detail.cancel,
           },
     );
+    if (vm.isReopen) {
+      items.push({
+        key: "reopenAsIdea",
+        label: t("travel.idea.reopenAsIdea"),
+        onPress: vm.onBackToIdeaRequest,
+        testID: travelTestIds.detail.backToIdea,
+      });
+    } else if (model?.status === TripStatus.PLANNING) {
+      items.push({
+        key: "backToIdea",
+        label: t("travel.idea.backToIdea"),
+        onPress: vm.onBackToIdeaRequest,
+        testID: travelTestIds.detail.backToIdea,
+      });
+    }
     items.push({
       key: "calendar",
       label: vm.calendarActive
@@ -129,9 +169,118 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
     return items;
   }
 
+  function ownerLabel(): string {
+    if (!model) {
+      return "";
+    }
+
+    return (
+      model.ownerName ||
+      t(model.isFamily ? "travel.badge.family" : "travel.badge.personal")
+    );
+  }
+
+  function renderIdeaHeader() {
+    if (!model) {
+      return null;
+    }
+
+    const whenBase = model.ideaWhen.noForecast
+      ? t("travel.idea.when.noForecast")
+      : model.ideaWhen.text;
+    const when = model.ideaWhen.passed
+      ? t("travel.idea.when.passed", { when: whenBase })
+      : whenBase;
+    const duration =
+      model.durationDays > 0
+        ? t(pluralKey("travel.idea.days", model.durationDays), {
+            count: model.durationDays,
+          })
+        : undefined;
+    const whenDuration = [when, duration].filter(Boolean).join(" · ");
+
+    return (
+      <Card>
+        <View style={styles.header}>
+          <IconTile color={model.color} name={model.icon} size="lg" />
+          <View style={styles.body}>
+            <View style={styles.titleLine}>
+              <Text.Title
+                accessibilityRole="header"
+                testID={travelTestIds.detail.name}
+                value={model.name}
+              />
+              <Badge label={t(model.statusKey)} tone="accent" />
+              <Badge label={ownerLabel()} testID={travelTestIds.detail.owner} />
+            </View>
+            <View style={styles.ideaMeta}>
+              <Text.BodyStrong
+                testID={travelTestIds.detail.destinations}
+                value={model.ideaDestinationsLine}
+              />
+              {whenDuration ? (
+                <>
+                  <Text.BodyStrong value="·" />
+                  <Text.BodyStrong
+                    testID={travelTestIds.detail.dates}
+                    value={whenDuration}
+                  />
+                </>
+              ) : null}
+              {model.currency ? (
+                <>
+                  <Text.BodyStrong value="·" />
+                  <Text.BodyStrong
+                    testID={travelTestIds.detail.currency}
+                    value={model.currency}
+                  />
+                </>
+              ) : null}
+            </View>
+          </View>
+          {vm.canWrite ? (
+            <View style={styles.actions}>
+              <Button.Secondary
+                label={t("travel.detail.edit")}
+                onPress={vm.onEdit}
+                testID={travelTestIds.detail.edit}
+              />
+              {compact ? null : (
+                <Button.Primary
+                  label={t("travel.idea.plan.title")}
+                  onPress={vm.onPlanTrip}
+                  testID={travelTestIds.detail.planTrip}
+                />
+              )}
+              <ActionMenu
+                anchor={
+                  <IconButton
+                    accessibilityLabel={t("travel.detail.moreActions")}
+                    name="dots-horizontal"
+                    onPress={vm.onMoreOpen}
+                    testID={travelTestIds.detail.moreActions}
+                    variant="raised"
+                  />
+                }
+                closeLabel={t("common.actions.close")}
+                items={moreItems()}
+                onClose={vm.onMoreClose}
+                title={t("travel.detail.moreActions")}
+                visible={vm.moreOpen}
+              />
+            </View>
+          ) : null}
+        </View>
+      </Card>
+    );
+  }
+
   function renderHeader() {
     if (!model) {
       return null;
+    }
+    if (model.isIdea) {
+      return renderIdeaHeader();
     }
 
     const currency = model.currency
@@ -178,17 +327,7 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               ) : (
                 <Badge label={t(model.statusKey)} tone="accent" />
               )}
-              <Badge
-                label={
-                  model.ownerName ||
-                  t(
-                    model.isFamily
-                      ? "travel.badge.family"
-                      : "travel.badge.personal",
-                  )
-                }
-                testID={travelTestIds.detail.owner}
-              />
+              <Badge label={ownerLabel()} testID={travelTestIds.detail.owner} />
             </View>
             <View style={styles.blocks}>
               <View style={styles.block}>
@@ -271,6 +410,216 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
           ) : null}
         </View>
       </Card>
+    );
+  }
+
+  function renderPlannedReference() {
+    if (!model || !vm.showIdeaReference) {
+      return null;
+    }
+
+    const estimate = model.ideaEstimate;
+    const derived = estimate
+      ? [
+          estimate.perDayText
+            ? t("travel.idea.estimate.perDayLine", {
+                amount: estimate.perDayText,
+              })
+            : undefined,
+          estimate.isPerPerson
+            ? t("travel.idea.estimate.perPersonLine", {
+                amount: estimate.perPersonText,
+                count: model.travelerCount,
+              })
+            : t("travel.idea.estimate.hintPerPerson", {
+                amount: estimate.perPersonText,
+              }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : undefined;
+
+    return (
+      <Card testID={travelTestIds.detail.fromIdea}>
+        <View style={styles.fromIdea}>
+          <View style={styles.fromIdeaHeader}>
+            <Text.BodyStrong value={t("travel.idea.fromIdea")} />
+            <Button.Ghost
+              inline
+              label={t("travel.idea.hide")}
+              onPress={vm.onHideIdeaReference}
+              testID={travelTestIds.detail.fromIdeaHide}
+            />
+          </View>
+          {estimate ? (
+            <>
+              <Text.BodyStrong value={estimate.totalText} />
+              {derived ? (
+                <Text.Caption tone="secondary" value={derived} />
+              ) : null}
+            </>
+          ) : null}
+          {model.trip.notes ? <Text.Body value={model.trip.notes} /> : null}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderIdeaEstimate() {
+    if (!model) {
+      return null;
+    }
+
+    const estimate = model.ideaEstimate;
+    const derived = estimate
+      ? [
+          estimate.perDayText
+            ? t("travel.idea.estimate.perDayLine", {
+                amount: estimate.perDayText,
+              })
+            : undefined,
+          estimate.isPerPerson
+            ? t("travel.idea.estimate.perPersonLine", {
+                amount: estimate.perPersonText,
+                count: model.travelerCount,
+              })
+            : t("travel.idea.estimate.hintPerPerson", {
+                amount: estimate.perPersonText,
+              }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : undefined;
+
+    return (
+      <Card testID={travelTestIds.detail.estimate}>
+        <View style={styles.ideaCard}>
+          <Text.Heading value={t("travel.idea.estimate.title")} />
+          {estimate ? (
+            <>
+              <Text.Display value={estimate.totalText} />
+              {derived ? <Text.Body value={derived} /> : null}
+            </>
+          ) : (
+            <Text.Body
+              tone="secondary"
+              value={t("travel.idea.estimate.none")}
+            />
+          )}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderIdeaNote() {
+    const notes = model?.trip.notes?.trim();
+
+    if (!notes) {
+      return null;
+    }
+
+    return (
+      <Card testID={travelTestIds.detail.note}>
+        <View style={styles.ideaCard}>
+          <Text.Heading value={t("travel.idea.noteTitle")} />
+          <Text.Body value={notes} />
+        </View>
+      </Card>
+    );
+  }
+
+  function renderTravelers() {
+    if (!model) {
+      return null;
+    }
+
+    return (
+      <Card testID={travelTestIds.detail.travelers}>
+        <View style={styles.ideaColumn}>
+          <View style={styles.travelersHeader}>
+            <Text.Heading
+              value={t("travel.detail.travelers", {
+                count: vm.travelers.length,
+              })}
+            />
+            {vm.canWrite ? (
+              <Button.Ghost
+                inline
+                label={t("travel.detail.travelersManage")}
+                onPress={vm.onManageTravelers}
+                testID={travelTestIds.detail.manage}
+              />
+            ) : null}
+          </View>
+          {vm.travelers.map((traveler) => (
+            <View
+              key={traveler.id}
+              style={styles.traveler}
+              testID={travelTestIds.detail.traveler}
+            >
+              <Avatar name={traveler.name} size="sm" />
+              <View style={styles.travelerName}>
+                <Text.BodyStrong
+                  value={traveler.isYou ? t("travel.form.you") : traveler.name}
+                />
+              </View>
+              <Text.Caption tone="secondary" value={t(traveler.labelKey)} />
+            </View>
+          ))}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderIdeaHint() {
+    return (
+      <Card
+        padding="md"
+        testID={travelTestIds.detail.ideaHint}
+        variant="dashed"
+      >
+        <Text.BodyStrong
+          value={t(
+            compact ? "travel.idea.detailHintShort" : "travel.idea.detailHint",
+          )}
+        />
+      </Card>
+    );
+  }
+
+  function renderIdeaBody() {
+    if (!model) {
+      return null;
+    }
+
+    const left = (
+      <>
+        {renderIdeaEstimate()}
+        {renderIdeaNote()}
+        {renderTravelers()}
+      </>
+    );
+    const right = (
+      <>
+        <PlacesSection canWrite={vm.canWrite} trip={model.trip} />
+        {renderIdeaHint()}
+      </>
+    );
+
+    if (compact) {
+      return (
+        <View style={styles.ideaColumn}>
+          {left}
+          {right}
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.ideaColumns}>
+        <View style={styles.ideaLeft}>{left}</View>
+        <View style={styles.ideaRight}>{right}</View>
+      </View>
     );
   }
 
@@ -374,23 +723,29 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
             testID={travelTestIds.detail.archived}
           />
         ) : null}
-        {renderBanner()}
-        {renderHeader()}
-        {vm.travelMode.visible ? (
-          <SwitchRow
-            hint={t(
-              vm.travelMode.enabled
-                ? "travel.mode.onForYou"
-                : "travel.mode.offForYou",
-            )}
-            label={t("travel.mode.title")}
-            onToggle={vm.onTravelModeToggle}
-            testID={travelTestIds.detail.modeSwitch}
-            value={vm.travelMode.enabled}
-          />
-        ) : null}
-        {model.trip.status === TripStatus.IDEA ? null : (
+        {model.isIdea ? (
           <>
+            {renderIdeaHeader()}
+            {renderIdeaBody()}
+          </>
+        ) : (
+          <>
+            {renderBanner()}
+            {renderHeader()}
+            {renderPlannedReference()}
+            {vm.travelMode.visible ? (
+              <SwitchRow
+                hint={t(
+                  vm.travelMode.enabled
+                    ? "travel.mode.onForYou"
+                    : "travel.mode.offForYou",
+                )}
+                label={t("travel.mode.title")}
+                onToggle={vm.onTravelModeToggle}
+                testID={travelTestIds.detail.modeSwitch}
+                value={vm.travelMode.enabled}
+              />
+            ) : null}
             <ClosingSection trip={model.trip} />
             <WeatherDayLines trip={model.trip} />
             <DaySection
@@ -423,19 +778,44 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
               trip={model.trip}
             />
             <TripSplitSection canWrite={vm.canWrite} trip={model.trip} />
+            {renderCards()}
+            <PlacesSection canWrite={vm.canWrite} trip={model.trip} />
           </>
-        )}
-        {renderCards()}
-        {model.trip.status === TripStatus.IDEA ? null : (
-          <PlacesSection canWrite={vm.canWrite} trip={model.trip} />
         )}
       </>
     );
   }
 
+  const blockersMessage = vm.blockers
+    ? t("travel.idea.blockers.body", {
+        items: vm.blockers
+          .map((blocker) =>
+            t(ideaBlockerLabelKey(blocker), { count: blocker.count }),
+          )
+          .join(", "),
+      })
+    : "";
+  const stickyPlan =
+    compact && model?.isIdea && vm.canWrite ? (
+      <View style={styles.stickyBar}>
+        <Button.Primary
+          fullWidth
+          label={t("travel.idea.plan.title")}
+          onPress={vm.onPlanTrip}
+          size="lg"
+          testID={travelTestIds.detail.planTrip}
+        />
+      </View>
+    ) : undefined;
+
   return (
-    <Screen scroll testID={travelTestIds.detail.screen}>
-      <View style={styles.screen}>
+    <Screen overlay={stickyPlan} scroll testID={travelTestIds.detail.screen}>
+      <View
+        style={[
+          styles.screen,
+          stickyPlan ? styles.screenWithSticky : undefined,
+        ]}
+      >
         <Button.Ghost
           icon="chevron-left"
           inline
@@ -464,6 +844,20 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         visible={vm.confirm === "cancel"}
       />
       <ConfirmDialog
+        cancelLabel={t("travel.idea.backConfirm.cancel")}
+        closeLabel={t("common.actions.close")}
+        confirmLabel={t("travel.idea.backConfirm.action")}
+        loading={vm.isWorking}
+        message={t("travel.idea.backConfirm.body", {
+          name: model?.name ?? "",
+        })}
+        onCancel={vm.onConfirmClose}
+        onConfirm={vm.onConfirmBackToIdea}
+        testID={travelTestIds.detail.backToIdeaConfirm}
+        title={t("travel.idea.backConfirm.title")}
+        visible={vm.confirm === "backToIdea"}
+      />
+      <ConfirmDialog
         cancelLabel={t("travel.delete.cancel")}
         closeLabel={t("common.actions.close")}
         confirmLabel={t("travel.delete.confirm")}
@@ -484,6 +878,24 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         title={t("travel.delete.title")}
         visible={vm.confirm === "delete"}
       />
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        footer={
+          <Button.Primary
+            fullWidth
+            label={t("travel.idea.blockers.ok")}
+            onPress={vm.onBlockersClose}
+            size="lg"
+            testID={`${travelTestIds.detail.ideaBlockers}-ok`}
+          />
+        }
+        onClose={vm.onBlockersClose}
+        testID={travelTestIds.detail.ideaBlockers}
+        title={t("travel.idea.blockers.title")}
+        visible={!!vm.blockers && vm.blockers.length > 0}
+      >
+        <Text.Body tone="secondary" value={blockersMessage} />
+      </BottomSheet>
     </Screen>
   );
 }

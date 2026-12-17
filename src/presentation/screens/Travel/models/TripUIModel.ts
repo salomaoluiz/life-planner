@@ -5,6 +5,13 @@ import { TranslationKeys } from "@presentation/i18n/types";
 
 import { countryName } from "./countries";
 import {
+  formatIdeaWhen,
+  ideaDestinationsLine,
+  IdeaEstimateDisplay,
+  ideaEstimateDisplay,
+  IdeaWhenText,
+} from "./ideaModel";
+import {
   Countdown,
   countdownOf,
   durationDays,
@@ -25,6 +32,9 @@ class TripUIModel {
   readonly destinationsLine: string;
   readonly durationDays: number;
   readonly endLabel: string;
+  readonly ideaDestinationsLine: string;
+  readonly ideaEstimate: IdeaEstimateDisplay | null;
+  readonly ideaWhen: IdeaWhenText;
   readonly ownerName: string;
   readonly startLabel: string;
   readonly statusKey: TranslationKeys;
@@ -65,8 +75,16 @@ class TripUIModel {
     return this.trip.owner.type === OwnerType.FAMILY;
   }
 
+  get isIdea(): boolean {
+    return this.trip.status === TripStatus.IDEA;
+  }
+
   get name(): string {
     return this.trip.name;
+  }
+
+  get placeCount(): number {
+    return this.trip.idea?.placeCount ?? 0;
   }
 
   get readOnly(): boolean {
@@ -85,16 +103,26 @@ class TripUIModel {
     this.trip = trip;
     this.countdown = countdownOf(trip, context.today);
     this.dateLine = formatRange(trip, context.languageTag, context.today);
-    this.durationDays = durationDays(trip);
-    this.endLabel = formatDay(trip.endDate, context.languageTag, context.today);
-    this.startLabel = formatDay(
-      trip.startDate,
-      context.languageTag,
-      context.today,
-    );
+    this.durationDays =
+      trip.status === TripStatus.IDEA
+        ? (trip.idea?.durationDays ?? 0)
+        : durationDays(trip);
+    this.endLabel = trip.endDate
+      ? formatDay(trip.endDate, context.languageTag, context.today)
+      : "";
+    this.startLabel = trip.startDate
+      ? formatDay(trip.startDate, context.languageTag, context.today)
+      : "";
     this.ownerName =
       context.owners.find((owner) => owner.id === trip.owner.id)?.name ?? "";
     this.destinationsLine = destinationsLine(trip, context.languageTag);
+    this.ideaDestinationsLine = ideaDestinationsLine(trip, context.languageTag);
+    this.ideaEstimate = ideaEstimateDisplay(trip.estimate, context.languageTag);
+    this.ideaWhen = formatIdeaWhen(
+      trip.idea,
+      context.languageTag,
+      context.today,
+    );
     this.statusKey = `travel.status.${trip.status}`;
   }
 }

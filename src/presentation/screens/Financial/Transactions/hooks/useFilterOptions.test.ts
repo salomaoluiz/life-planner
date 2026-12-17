@@ -90,8 +90,8 @@ it("SHOULD list the current trips first, then the past ones, cancelled last (spe
     .mocked(useCases.getTripsUseCase.execute)
     .mockImplementation((async (params: { group: string }) =>
       params.group === "CURRENT"
-        ? items(["PLANNING", "IN_PROGRESS"])
-        : items(["CANCELLED", "DONE"])) as never);
+        ? items(["PLANNING", "IDEA", "IN_PROGRESS"])
+        : items(["IDEA", "CANCELLED", "DONE"])) as never);
 
   renderHook(() => useFilterOptions(["o1"], true));
 
@@ -103,10 +103,11 @@ it("SHOULD list the current trips first, then the past ones, cancelled last (spe
     )
     .find((options) => options.cacheKey.includes("filterTrips"));
 
+  // Spec 164 FR 23: ideas are never offered by the finance trip pickers.
   await expect(tripQuery?.fetch()).resolves.toEqual([
     { id: "PLANNING-0", name: "PLANNING" },
-    { id: "IN_PROGRESS-1", name: "IN_PROGRESS" },
-    { id: "DONE-1", name: "DONE" },
-    { id: "CANCELLED-0", name: "CANCELLED" },
+    { id: "IN_PROGRESS-2", name: "IN_PROGRESS" },
+    { id: "DONE-2", name: "DONE" },
+    { id: "CANCELLED-1", name: "CANCELLED" },
   ]);
 });

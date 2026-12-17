@@ -1,5 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { travelKeys } from "@application/queryKeys/travelKeys";
@@ -21,7 +21,7 @@ export interface PastYearGroup {
   items: TripUIModel[];
   year: string;
 }
-export type TripsTab = "past" | "upcoming";
+export type TripsTab = "ideas" | "past" | "upcoming";
 
 export type TripsVM = ReturnType<typeof useTripsViewModel>;
 
@@ -32,7 +32,7 @@ function groupByYear(trips: TripUIModel[]): PastYearGroup[] {
   const groups: PastYearGroup[] = [];
 
   for (const trip of trips) {
-    const year = trip.trip.startDate.slice(0, 4);
+    const year = trip.trip.startDate?.slice(0, 4) ?? "";
     const last = groups[groups.length - 1];
 
     if (last?.year === year) {
@@ -45,20 +45,38 @@ function groupByYear(trips: TripUIModel[]): PastYearGroup[] {
   return groups;
 }
 
+function groupOf(tab: TripsTab): TripGroup {
+  if (tab === "past") {
+    return TripGroup.PAST;
+  }
+
+  return tab === "ideas" ? TripGroup.IDEAS : TripGroup.CURRENT;
+}
+
 // FR 21: the trips split into In progress (highlighted), Upcoming and Past (a timeline by start year, newest first).
+function tabFromParam(value?: string): TripsTab | undefined {
+  return value === "ideas" || value === "past" || value === "upcoming"
+    ? value
+    : undefined;
+}
+
+// Spec 143 FR 21, spec 164 FR 11: the trips split into In progress, Upcoming, Past (a timeline by start year) and
+// Ideas (the wishlist, kept in the URL as `?tab=ideas`).
 function useTripsViewModel() {
   const isFocused = useIsFocused();
+  const params = useLocalSearchParams<{ tab?: string }>();
   const { openModal } = useModalNavigation();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
   const ownersData = useOwners().data;
   const owners = useMemo(() => ownersData ?? [], [ownersData]);
   const today = localToday();
-  const [tab, setTab] = useState<TripsTab>("upcoming");
+  const paramTab = tabFromParam(params?.tab);
+  const [tab, setTab] = useState<TripsTab>(paramTab ?? "upcoming");
   const [showCancelled, setShowCancelled] = useState(false);
   const [more, setMore] = useState<{ cursor: null | string; items: Trip[] }>();
   const [loadingMore, setLoadingMore] = useState(false);
-  const group = tab === "past" ? TripGroup.PAST : TripGroup.CURRENT;
+  const group = groupOf(tab);
   const cancelled = tab === "past" && showCancelled;
 
   const query = useQuery<TripPage>({
@@ -85,6 +103,12 @@ function useTripsViewModel() {
       refetchStaleFetcherData([travelKeys.all()]);
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    if (paramTab && paramTab !== tab) {
+      setTab(paramTab);
+    }
+  }, [paramTab, tab]);
 
   const trips = useMemo(
     () =>
@@ -122,22 +146,44 @@ function useTripsViewModel() {
 
   const isEmpty =
     !!counts &&
-    counts.inProgress + counts.upcoming + counts.past + counts.cancelled === 0;
+    counts.inProgress +
+      counts.upcoming +
+      counts.past +
+      counts.cancelled +
+      counts.ideas ===
+      0;
 
   return {
     canLoadMore: !!nextCursor,
-    counts: counts ?? { cancelled: 0, inProgress: 0, past: 0, upcoming: 0 },
+    counts: counts ?? {
+      cancelled: 0,
+      ideas: 0,
+      inProgress: 0,
+      past: 0,
+      upcoming: 0,
+    },
     errorKey:
       query.error && !query.data ? ("travel.list.error" as const) : undefined,
+    ideas: trips.filter((trip) => trip.status === TripStatus.IDEA),
     inProgress: trips.filter((trip) => trip.status === TripStatus.IN_PROGRESS),
     isEmpty,
     isLoading: query.isFetching && !query.data,
     isLoadingMore: loadingMore,
     onLoadMore,
+    onNewIdeaPress: () => openModal("travel_trip_form", { mode: "idea" }),
     onNewPress: () => openModal("travel_trip_form"),
+    // Spec 164 FR 12, 14: the card's "Plan this trip" opens the plan modal.
+    onPlanPress: (id: string) => openModal("travel_plan", { id }),
     onRetry: async () => query.refetch(),
     onShowCancelledChange: (value: boolean) => setShowCancelled(value),
-    onTabChange: (value: string) => setTab(value as TripsTab),
+    onTabChange: (value: string) => {
+      const next = tabFromParam(value) ?? "upcoming";
+
+      setTab(next);
+      router.setParams({
+        tab: next === "upcoming" ? undefined : next,
+      } as never);
+    },
     onTripPress: (id: string) => router.push(`/travel/trip/${id}` as never),
     pastGroups: groupByYear(
       trips.filter(

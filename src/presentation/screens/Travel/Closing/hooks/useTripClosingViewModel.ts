@@ -59,7 +59,7 @@ function useTripClosingViewModel() {
 
   return {
     backDays:
-      trip && today > trip.endDate
+      trip && trip.endDate && today > trip.endDate
         ? Math.round(
             (Date.parse(today) - Date.parse(trip.endDate)) / (24 * 60 * 60_000),
           )

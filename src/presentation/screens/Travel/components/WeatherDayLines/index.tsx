@@ -22,8 +22,10 @@ function WeatherDayLines({ trip }: Props) {
   const { t } = useTranslation();
   const today = localToday();
   const during =
-    trip.status === TripStatus.IN_PROGRESS ||
-    (trip.startDate <= today && today <= trip.endDate);
+    !!trip.startDate &&
+    !!trip.endDate &&
+    (trip.status === TripStatus.IN_PROGRESS ||
+      (trip.startDate <= today && today <= trip.endDate));
   const query = useTripWeather(trip.id, { enabled: during });
   const days = todayAndTomorrow(query.data?.days ?? [], today);
 

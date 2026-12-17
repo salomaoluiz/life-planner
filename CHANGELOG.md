@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.30.0] - 2026-12-17
+
+### Added
+
+- Trip ideas: save trips without dates, with an estimated cost, and plan them later (spec 164).
+- An Ideas tab with the wishlist cards ordered by forecast, "+ New idea" in the header (FAB on the phone), an empty state, and "Plan this trip" with the dates suggested from the idea's when and duration (spec 164).
+- "Back to idea" on a planned trip (with a blockers dialog when the trip already has dated data), the "From the idea" reference card on the planned trip, and the idea estimate shown next to the budget total and the savings goal target (spec 164).
+
 ## [5.29.0] - 2026-12-16
 
 ### Added

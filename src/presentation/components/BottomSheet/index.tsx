@@ -43,6 +43,8 @@ export interface BottomSheetProps {
   testID?: string;
   title: string;
   visible: boolean;
+  /** Wide `form` only: overrides the default max width (720 on medium, 880 on expanded), e.g. 960 for the idea form (spec 164) */
+  wideMaxWidth?: number;
 }
 
 // Visible sheets on web, oldest first; Esc closes the last one only.
@@ -72,6 +74,7 @@ function BottomSheet(props: BottomSheetProps) {
     panes
       ? Math.min(window.height * PANE_HEIGHT_RATIO, PANE_MAX_HEIGHT)
       : undefined,
+    props.wideMaxWidth,
   );
   const layout = useMemo(
     () => ({

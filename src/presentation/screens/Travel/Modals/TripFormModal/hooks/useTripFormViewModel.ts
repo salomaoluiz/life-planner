@@ -6,10 +6,18 @@ import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { TravelerHasShares, TripRefused } from "@domain/entities/errors";
 import { FamilyMemberStatus } from "@domain/entities/familyMember/FamilyMemberEnums";
-import { Trip, TripTravelerKind } from "@domain/entities/travel/TripEntities";
+import {
+  Trip,
+  TripEstimateMode,
+  TripStatus,
+  TripTravelerKind,
+} from "@domain/entities/travel/TripEntities";
 import { GeoStatus } from "@domain/entities/travel/TripWeatherEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
-import { BudgetMovePreview } from "@domain/repositories/travel";
+import {
+  BudgetMovePreview,
+  CreateTripParams,
+} from "@domain/repositories/travel";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import {
   coverFields,
@@ -26,6 +34,11 @@ import {
   countryName,
   suggestedCurrency,
 } from "@screens/Travel/models/countries";
+import {
+  deriveIdeaEstimate,
+  ideaEstimateHint,
+  parseIdeaDuration,
+} from "@screens/Travel/models/ideaModel";
 import {
   DateChangePlan,
   planDateChange,
@@ -55,15 +68,24 @@ export interface MemberChip {
   userId: string;
 }
 
+export type TripFormMode = "dates" | "idea";
+
 export type TripFormVM = ReturnType<typeof useTripFormViewModel>;
 
 export default useTripFormViewModel;
 
-// Spec 143 section 8 and the "Nova viagem" artboards: name, owner, dates and cover on the left; destinations,
-// destination currency and travelers on the right (one column in a bottom sheet on the phone).
+const YEAR_CHOICES = Array.from({ length: 101 }, (_, index) => 2000 + index);
+const MAX_ESTIMATE_CENTS = 10_000_000_000;
+
+// Spec 143 section 8, spec 164 FR 8, 13 and the "Nova viagem"/"Nova ideia" artboards: name, owner, dates (or
+// "when"), cover, note and estimate on the left; destinations, destination currency and travelers on the right.
 function useTripFormViewModel() {
   const { closeModal, openModal } = useModalNavigation();
-  const params = useLocalSearchParams<{ focus?: string; id?: string }>();
+  const params = useLocalSearchParams<{
+    focus?: string;
+    id?: string;
+    mode?: string;
+  }>();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
   const user = useUser().data?.profile;
@@ -80,10 +102,22 @@ function useTripFormViewModel() {
   });
 
   const [loaded, setLoaded] = useState(false);
+  const [mode, setMode] = useState<TripFormMode>(
+    params.mode === "idea" ? "idea" : "dates",
+  );
   const [name, setName] = useState("");
   const [ownerId, setOwnerId] = useState<string>();
   const [startDate, setStartDate] = useState<string>();
   const [endDate, setEndDate] = useState<string>();
+  const [whenMonth, setWhenMonth] = useState<null | number>(null);
+  const [whenYear, setWhenYear] = useState<null | number>(null);
+  const [durationText, setDurationText] = useState("");
+  const [estimateMode, setEstimateMode] = useState<TripEstimateMode>(
+    TripEstimateMode.TOTAL,
+  );
+  const [estimateCents, setEstimateCents] = useState(0);
+  const [notes, setNotes] = useState("");
+  const [extrasOpen, setExtrasOpen] = useState(false);
   const [color, setColor] = useState(DEFAULT_TRIP_COLOR);
   const [icon, setIcon] = useState(DEFAULT_TRIP_ICON);
   const [destinations, setDestinations] = useState<DestinationDraft[]>([]);
@@ -184,9 +218,18 @@ function useTripFormViewModel() {
     }
 
     setLoaded(true);
+    setMode(trip.status === TripStatus.IDEA ? "idea" : "dates");
     setName(trip.name);
     setStartDate(trip.startDate);
     setEndDate(trip.endDate);
+    setWhenMonth(trip.idea?.whenMonth ?? null);
+    setWhenYear(trip.idea?.whenYear ?? null);
+    setDurationText(
+      trip.idea?.durationDays ? String(trip.idea.durationDays) : "",
+    );
+    setEstimateMode(trip.estimate?.mode ?? TripEstimateMode.TOTAL);
+    setEstimateCents(trip.estimate?.amount ?? 0);
+    setNotes(trip.notes ?? "");
     setColor(trip.color);
     setIcon(trip.icon);
     setDestinations(
@@ -232,18 +275,47 @@ function useTripFormViewModel() {
         }))
     : [{ label: "", selected: members.includes(selfId), userId: selfId }];
   const travelerCount = members.length + guests.length;
+  const isIdea = mode === "idea";
+  const durationDays = parseIdeaDuration(durationText);
+  const durationInvalid =
+    isIdea && durationText.trim() !== "" && durationDays === null;
+  const whenInvalid =
+    isIdea &&
+    ((whenYear === null && whenMonth !== null) ||
+      (whenYear !== null &&
+        (whenYear < 2000 ||
+          whenYear > 2100 ||
+          (whenMonth !== null && (whenMonth < 1 || whenMonth > 12)))));
+  const estimateInvalid = estimateCents > MAX_ESTIMATE_CENTS;
+  const notesTooLong = notes.trim().length > 1000;
   const errors = {
     destinations: destinations.length === 0,
-    end: !endDate || (!!startDate && endDate < startDate),
+    duration: durationInvalid,
+    end: !isIdea && (!endDate || (!!startDate && endDate < startDate)),
+    estimate: estimateInvalid,
     name: normalizeName(name) === "",
-    start: !startDate,
+    notes: notesTooLong,
+    start: !isIdea && !startDate,
     travelers: travelerCount === 0,
+    when: whenInvalid,
   };
   const valid = !Object.values(errors).some(Boolean);
   const canMove = isEditing && trip?.owner.type === OwnerType.USER;
   const showOwner = isEditing
     ? canMove && writableOwners.length > 1
     : writableOwners.length > 1;
+  const estimatePreview = deriveIdeaEstimate({
+    amount: estimateCents,
+    durationDays,
+    mode: estimateMode,
+    travelerCount: Math.max(travelerCount, 1),
+  });
+  const estimateHint = ideaEstimateHint(
+    estimatePreview,
+    travelerCount,
+    durationDays,
+    languageTag,
+  );
 
   function onOwnerChange(id: string) {
     setOwnerId(id);
@@ -262,6 +334,39 @@ function useTripFormViewModel() {
     if (!endDate || endDate < day) {
       setEndDate(day);
     }
+  }
+
+  function onWhenYearChange(value: string) {
+    const next = value === "" ? null : Number(value);
+
+    setWhenYear(next);
+    if (next === null) {
+      setWhenMonth(null);
+    }
+  }
+
+  function onWhenMonthChange(value: string) {
+    setWhenMonth(value === "" ? null : Number(value));
+  }
+
+  function onDurationChange(value: string) {
+    setDurationText(value.replace(/\D/g, "").slice(0, 3));
+  }
+
+  function onModeChange(value: string) {
+    setMode(value === "idea" ? "idea" : "dates");
+  }
+
+  function onEstimateModeChange(value: string) {
+    setEstimateMode(
+      value === TripEstimateMode.PER_PERSON
+        ? TripEstimateMode.PER_PERSON
+        : TripEstimateMode.TOTAL,
+    );
+  }
+
+  function onEstimateAmountChange(cents: number) {
+    setEstimateCents(Math.max(0, Math.floor(cents)));
   }
 
   function onAddDestination() {
@@ -298,8 +403,35 @@ function useTripFormViewModel() {
     setGuestText("");
   }
 
-  function payload(shiftItinerary?: boolean) {
-    return {
+  function payload(shiftItinerary?: boolean): CreateTripParams {
+    const trimmed = notes.trim();
+    const estimate =
+      estimateCents > 0 ? { amount: estimateCents, mode: estimateMode } : null;
+
+    if (isIdea) {
+      return {
+        ...coverFields(color, icon),
+        currency: currency ?? null,
+        destinations: destinations.map((item) => ({
+          countryCode: item.countryCode,
+          ...(item.id ? { id: item.id } : {}),
+          name: item.name,
+        })),
+        durationDays,
+        estimate,
+        name: normalizeName(name),
+        notes: trimmed === "" ? null : trimmed,
+        ownerId: effectiveOwnerId,
+        ownerType: isFamily ? OwnerType.FAMILY : OwnerType.USER,
+        status: TripStatus.IDEA,
+        today,
+        travelers: toTravelers(members, guests),
+        whenMonth: whenYear === null ? null : whenMonth,
+        whenYear,
+      };
+    }
+
+    const fields: CreateTripParams = {
       ...coverFields(color, icon),
       currency: currency ?? null,
       destinations: destinations.map((item) => ({
@@ -316,6 +448,20 @@ function useTripFormViewModel() {
       today,
       travelers: toTravelers(members, guests),
     };
+
+    // Spec 164 FR 8: estimate and note are trip fields in the date mode too; omitted when untouched on create.
+    if (estimate) {
+      fields.estimate = estimate;
+    } else if (isEditing && trip?.estimate) {
+      fields.estimate = null;
+    }
+    if (trimmed !== "") {
+      fields.notes = trimmed;
+    } else if (isEditing && trip?.notes !== null && trip?.notes !== undefined) {
+      fields.notes = null;
+    }
+
+    return fields;
   }
 
   function onSave() {
@@ -325,6 +471,7 @@ function useTripFormViewModel() {
     }
 
     const datesMoved =
+      !isIdea &&
       isEditing &&
       !!trip &&
       (trip.startDate !== startDate || trip.endDate !== endDate);
@@ -340,7 +487,10 @@ function useTripFormViewModel() {
       .execute({ id: editingId as string, today })
       .then((summary) => {
         const changed = planDateChange(
-          trip,
+          {
+            endDate: trip.endDate ?? "",
+            startDate: trip.startDate ?? "",
+          },
           { endDate: endDate as string, startDate: startDate as string },
           summary.dayCounts,
         );
@@ -390,8 +540,13 @@ function useTripFormViewModel() {
       : undefined,
     destinations,
     draft,
+    durationText,
     endDate,
     errors,
+    estimateCents,
+    estimateHint,
+    estimateMode,
+    extrasOpen,
     failureKey,
     focus: params.focus,
     guests,
@@ -402,17 +557,20 @@ function useTripFormViewModel() {
     icon,
     iconOpen,
     isEditing,
+    isIdea,
     isLoading: isEditing && !trip && existing.isFetching,
     isNotFound: isEditing && !trip && !!existing.error,
     isSaving: save.isFetching || checking,
     languageTag,
     memberChips,
+    mode,
     movingWithLinks:
       !!trip &&
       canMove &&
       effectiveOwnerId !== trip.owner.id &&
       (trip.linkedCount ?? 0) > 0,
     name,
+    notes,
     onAddDestination,
     onAddGuest,
     onChangeCity: (destinationId: string) =>
@@ -432,7 +590,11 @@ function useTripFormViewModel() {
       setDestinations((current) => current.filter((_, i) => i !== index)),
     onDraftChange: (next: Partial<DestinationDraft>) =>
       setDraft((current) => ({ ...current, ...next })),
+    onDurationChange,
     onEndChange: (date?: Date) => date && setEndDate(toIsoDay(date)),
+    onEstimateAmountChange,
+    onEstimateModeChange,
+    onExtrasToggle: () => setExtrasOpen((current) => !current),
     onGuestRemove: (guest: string) =>
       setGuests((current) => current.filter((item) => item !== guest)),
     onGuestTextChange: setGuestText,
@@ -445,7 +607,9 @@ function useTripFormViewModel() {
           ? current.filter((item) => item !== userId)
           : [...current, userId],
       ),
+    onModeChange,
     onNameChange: setName,
+    onNotesChange: setNotes,
     onOwnerChange,
     onPlanCancel: () => setPlan({ kind: "none" }),
     onPlanConfirm,
@@ -464,6 +628,8 @@ function useTripFormViewModel() {
     onShiftChoice: (value: string) => setShiftTogether(value === "together"),
     onStartChange,
     onToggleAdding: () => setAdding((current) => !current),
+    onWhenMonthChange,
+    onWhenYearChange,
     ownerId: effectiveOwnerId,
     ownerOptions: writableOwners.map((owner) => ({
       id: owner.id,
@@ -484,9 +650,13 @@ function useTripFormViewModel() {
     ),
     sharesConflict,
     shiftTogether,
+    showModeChoice: !isEditing,
     showOwner,
     startDate,
     triedSave,
     valid,
+    whenMonth,
+    whenYear,
+    yearChoices: YEAR_CHOICES,
   };
 }

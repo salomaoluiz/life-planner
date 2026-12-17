@@ -1,4 +1,8 @@
-import { Trip, TripStatus } from "@domain/entities/travel/TripEntities";
+import {
+  PlannedTrip,
+  Trip,
+  TripStatus,
+} from "@domain/entities/travel/TripEntities";
 
 const DAY_MS = 86_400_000;
 
@@ -19,7 +23,13 @@ function countdownOf(
   trip: Pick<Trip, "endDate" | "startDate" | "status">,
   today: string,
 ): Countdown | null {
-  if (trip.status === TripStatus.DONE || trip.status === TripStatus.CANCELLED) {
+  if (
+    trip.status === TripStatus.DONE ||
+    trip.status === TripStatus.CANCELLED ||
+    trip.status === TripStatus.IDEA ||
+    !trip.startDate ||
+    !trip.endDate
+  ) {
     return null;
   }
 
@@ -56,8 +66,12 @@ function daysBetween(from: string, to: string): number {
   return dayNumber(to) - dayNumber(from);
 }
 
-// Days of the trip, counting both ends (a one day trip lasts 1 day).
+// Days of the trip, counting both ends (a one day trip lasts 1 day); 0 when the dates are not set (an idea).
 function durationDays(trip: Pick<Trip, "endDate" | "startDate">): number {
+  if (!trip.startDate || !trip.endDate) {
+    return 0;
+  }
+
   return daysBetween(trip.startDate, trip.endDate) + 1;
 }
 
@@ -101,6 +115,10 @@ function formatRange(
   languageTag: string,
   today: string,
 ): string {
+  if (!trip.startDate || !trip.endDate) {
+    return "";
+  }
+
   const year = Number(today.slice(0, 4));
   const startYear = Number(trip.startDate.slice(0, 4));
   const endYear = Number(trip.endDate.slice(0, 4));
@@ -124,7 +142,7 @@ function localToday(now: Date = new Date()): string {
 
 // "The trip started {{when}}" / "The return was {{when}}": days since the start or the end of the trip.
 function suggestionWhen(
-  trip: Pick<Trip, "endDate" | "startDate">,
+  trip: Pick<PlannedTrip, "endDate" | "startDate">,
   suggested: TripStatus,
   today: string,
 ): SuggestionWhen {

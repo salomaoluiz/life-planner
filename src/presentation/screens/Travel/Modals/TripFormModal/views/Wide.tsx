@@ -2,8 +2,10 @@ import { StyleSheet, View } from "react-native";
 
 import {
   AdaptiveViewProps,
+  AmountInput,
   BottomSheet,
   Button,
+  Card,
   Chip,
   ColorSwatchGroup,
   ConfirmDialog,
@@ -17,9 +19,11 @@ import {
   SelectField,
   Text,
   TextField,
+  useDensity,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
+import { TripEstimateMode } from "@domain/entities/travel/TripEntities";
 import { CATEGORY_COLORS } from "@presentation/constants/categoryColors";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
@@ -27,6 +31,7 @@ import {
   DESTINATION_CURRENCIES,
   searchCountries,
 } from "@screens/Travel/models/countries";
+import { ideaMonthName } from "@screens/Travel/models/ideaModel";
 import { toPickerDate } from "@screens/Travel/models/tripDates";
 import { isNewGuest } from "@screens/Travel/models/tripForm";
 import travelTestIds from "@screens/Travel/testIds";
@@ -39,6 +44,7 @@ const ids = travelTestIds.form;
 function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
   const { t } = useTranslation();
   const { spacing } = useKitTheme();
+  const compact = useDensity().density === "compact";
   const styles = StyleSheet.create({
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
     cityLine: {
@@ -52,6 +58,13 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
     dateField: { flex: 1 },
     dates: { flexDirection: "row", gap: spacing.sm },
     draft: { gap: spacing.sm },
+    estimateHeader: {
+      alignItems: "center",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.xs,
+      justifyContent: "space-between",
+    },
     row: {
       alignItems: "center",
       flexDirection: "row",
@@ -68,8 +81,119 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
     { label: t("travel.form.currencyNone"), value: "" },
     ...DESTINATION_CURRENCIES.map((code) => ({ label: code, value: code })),
   ];
+  const monthOptions = [
+    { label: t("travel.form.anyMonth"), value: "" },
+    ...Array.from({ length: 12 }, (_, index) => ({
+      label: ideaMonthName(index + 1, vm.languageTag),
+      value: String(index + 1),
+    })),
+  ];
+  const yearOptions = [
+    { label: t("travel.form.noForecast"), value: "" },
+    ...vm.yearChoices.map((year) => ({
+      label: String(year),
+      value: String(year),
+    })),
+  ];
   const showErrors = vm.triedSave;
   const canAddGuest = isNewGuest(vm.guestText, vm.guests);
+
+  function estimateHintText(): string | undefined {
+    const hint = vm.estimateHint;
+
+    if (!hint) {
+      return undefined;
+    }
+
+    if (hint.isPerPerson) {
+      const parts = [
+        t(
+          pluralKey(
+            "travel.idea.estimate.hintPerPersonTimes",
+            hint.travelerCount,
+          ),
+          {
+            amount: hint.amountText,
+            count: hint.travelerCount,
+            total: hint.totalText,
+          },
+        ),
+      ];
+
+      if (hint.perDayText) {
+        parts.push(
+          t("travel.idea.estimate.perDayLine", { amount: hint.perDayText }),
+        );
+      }
+
+      return parts.join(" · ");
+    }
+
+    const parts: string[] = [];
+
+    if (hint.perDayText && hint.days) {
+      parts.push(
+        t("travel.idea.estimate.hintPerDayDays", {
+          amount: hint.perDayText,
+          days: hint.days,
+        }),
+      );
+    } else if (hint.perDayText) {
+      parts.push(
+        t("travel.idea.estimate.hintPerDay", { amount: hint.perDayText }),
+      );
+    }
+    parts.push(
+      t("travel.idea.estimate.hintPerPerson", {
+        amount: hint.perPersonText,
+      }),
+    );
+
+    return parts.join(" · ");
+  }
+
+  function renderModeChoice() {
+    if (!vm.showModeChoice) {
+      return null;
+    }
+
+    return (
+      <View style={{ gap: spacing.xs }}>
+        <Text.Caption tone="secondary" value={t("travel.form.modeLabel")} />
+        <SegmentedControl
+          accessibilityLabel={t("travel.form.modeLabel")}
+          onChange={vm.onModeChange}
+          options={[
+            {
+              label: t("travel.form.modeDates"),
+              testID: ids.modeDates,
+              value: "dates",
+            },
+            {
+              label: t("travel.form.modeIdea"),
+              testID: ids.modeIdea,
+              value: "idea",
+            },
+          ]}
+          testID={ids.mode}
+          value={vm.mode}
+        />
+      </View>
+    );
+  }
+
+  function renderName() {
+    return (
+      <TextField
+        error={showErrors && vm.errors.name ? t("travel.form.name") : undefined}
+        label={t("travel.form.name")}
+        maxLength={80}
+        onChangeText={vm.onNameChange}
+        testID={ids.name}
+        value={vm.name}
+      />
+    );
+  }
 
   function renderOwner() {
     if (!vm.showOwner) {
@@ -168,17 +292,8 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
     );
   }
 
-  const left = (
-    <View style={styles.column}>
-      <TextField
-        error={showErrors && vm.errors.name ? t("travel.form.name") : undefined}
-        label={t("travel.form.name")}
-        maxLength={80}
-        onChangeText={vm.onNameChange}
-        testID={ids.name}
-        value={vm.name}
-      />
-      {renderOwner()}
+  function renderDates() {
+    return (
       <View style={styles.dates}>
         <View style={styles.dateField}>
           <DateField
@@ -206,9 +321,175 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
           />
         </View>
       </View>
-      {renderCover()}
-    </View>
-  );
+    );
+  }
+
+  function renderWhen() {
+    return (
+      <View style={{ gap: spacing.xs }}>
+        <Text.BodyStrong value={t("travel.form.when")} />
+        <View style={styles.dates}>
+          <View style={styles.dateField}>
+            <SelectField
+              closeLabel={t("common.actions.close")}
+              label={t("travel.form.month")}
+              onChange={vm.onWhenMonthChange}
+              options={monthOptions}
+              sheetTitle={t("travel.form.month")}
+              testID={ids.whenMonth}
+              value={vm.whenMonth === null ? "" : String(vm.whenMonth)}
+            />
+          </View>
+          <View style={styles.dateField}>
+            <SelectField
+              closeLabel={t("common.actions.close")}
+              label={t("travel.form.year")}
+              onChange={vm.onWhenYearChange}
+              options={yearOptions}
+              sheetTitle={t("travel.form.year")}
+              testID={ids.whenYear}
+              value={vm.whenYear === null ? "" : String(vm.whenYear)}
+            />
+          </View>
+          <View style={styles.dateField}>
+            <TextField
+              error={
+                showErrors && vm.errors.duration
+                  ? t("travel.errors.TRIP_IDEA_DURATION_INVALID")
+                  : undefined
+              }
+              keyboardType="number-pad"
+              label={t("travel.form.durationDays")}
+              maxLength={3}
+              onChangeText={vm.onDurationChange}
+              testID={ids.duration}
+              value={vm.durationText}
+            />
+          </View>
+        </View>
+        {showErrors && vm.errors.when ? (
+          <Text.Caption
+            tone="expense"
+            value={t("travel.errors.TRIP_IDEA_WHEN_INVALID")}
+          />
+        ) : null}
+        <Text.Caption tone="secondary" value={t("travel.form.whenHint")} />
+      </View>
+    );
+  }
+
+  function renderNote() {
+    return (
+      <TextField
+        counter={`${vm.notes.length}/1000`}
+        error={
+          showErrors && vm.errors.notes
+            ? t("travel.errors.TRIP_NOTES_TOO_LONG")
+            : undefined
+        }
+        label={t("travel.form.note")}
+        maxLength={1000}
+        minLines={2}
+        multiline
+        onChangeText={vm.onNotesChange}
+        testID={ids.notes}
+        value={vm.notes}
+      />
+    );
+  }
+
+  function renderEstimate() {
+    const hint = estimateHintText();
+
+    return (
+      <Card padding="sm" variant="raised">
+        <View style={{ gap: spacing.xs }}>
+          <View style={styles.estimateHeader}>
+            <Text.BodyStrong value={t("travel.idea.estimate.optionalTitle")} />
+            <SegmentedControl
+              accessibilityLabel={t("travel.idea.estimate.title")}
+              onChange={vm.onEstimateModeChange}
+              options={[
+                {
+                  label: t("travel.idea.estimate.total"),
+                  value: TripEstimateMode.TOTAL,
+                },
+                {
+                  label: t("travel.idea.estimate.perPerson"),
+                  value: TripEstimateMode.PER_PERSON,
+                },
+              ]}
+              testID={ids.estimateMode}
+              value={vm.estimateMode}
+            />
+          </View>
+          <AmountInput
+            currency="BRL"
+            error={
+              showErrors && vm.errors.estimate
+                ? t("travel.errors.TRIP_ESTIMATE_INVALID")
+                : undefined
+            }
+            label={t("travel.idea.estimate.amountLabel")}
+            onChange={vm.onEstimateAmountChange}
+            size="compact"
+            testID={ids.estimateAmount}
+            value={vm.estimateCents}
+          />
+          {hint ? (
+            <Text.Caption
+              testID={`${ids.estimateAmount}-hint`}
+              tone="secondary"
+              value={hint}
+            />
+          ) : null}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderDateExtras() {
+    return (
+      <View style={{ gap: spacing.sm }}>
+        <Button.Ghost
+          icon={vm.extrasOpen ? "chevron-up" : "chevron-down"}
+          inline
+          label={t("travel.form.estimateNote")}
+          onPress={vm.onExtrasToggle}
+          testID={ids.extrasToggle}
+        />
+        {vm.extrasOpen ? (
+          <>
+            {renderEstimate()}
+            {renderNote()}
+          </>
+        ) : null}
+      </View>
+    );
+  }
+
+  function renderCompactIdeaExtras() {
+    return (
+      <View style={{ gap: spacing.md }}>
+        <Button.Ghost
+          icon={vm.extrasOpen ? "chevron-up" : "chevron-down"}
+          inline
+          label={t("travel.form.extrasCollapsed")}
+          onPress={vm.onExtrasToggle}
+          testID={ids.extrasToggle}
+        />
+        {vm.extrasOpen ? (
+          <>
+            {renderOwner()}
+            {renderCover()}
+            {renderCurrency()}
+            {renderTravelers()}
+            {renderNote()}
+          </>
+        ) : null}
+      </View>
+    );
+  }
 
   // Spec 158 section 8: "Weather city: Lisboa, Lisboa, Portugal · Change"; ambiguous in amber, not found in red.
   function renderCityLine(destination: DestinationDraft, index: number) {
@@ -281,8 +562,8 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
     }
   }
 
-  const right = (
-    <View style={styles.column}>
+  function renderDestinations() {
+    return (
       <View style={{ gap: spacing.xs }}>
         <Text.Caption tone="secondary" value={t("travel.form.destinations")} />
         {vm.destinations.map((destination, index) => (
@@ -373,6 +654,11 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
           />
         )}
       </View>
+    );
+  }
+
+  function renderCurrency() {
+    return (
       <SelectField
         closeLabel={t("common.actions.close")}
         helper={
@@ -389,6 +675,11 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         testID={ids.currency}
         value={vm.currency ?? ""}
       />
+    );
+  }
+
+  function renderTravelers() {
+    return (
       <View style={{ gap: spacing.xs }}>
         <Text.Caption tone="secondary" value={t("travel.form.travelers")} />
         <View style={styles.chips}>
@@ -447,8 +738,14 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
           />
         ) : null}
       </View>
-    </View>
-  );
+    );
+  }
+
+  function renderFailure() {
+    return vm.failureKey ? (
+      <Text.Body testID={ids.error} tone="expense" value={t(vm.failureKey)} />
+    ) : null;
+  }
 
   function renderBody() {
     if (vm.isNotFound) {
@@ -464,19 +761,68 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
       return <Skeleton.ListItem />;
     }
 
+    if (compact && vm.isIdea) {
+      return (
+        <View style={{ gap: spacing.md }}>
+          {renderModeChoice()}
+          {renderName()}
+          {renderDestinations()}
+          {renderWhen()}
+          {renderEstimate()}
+          {renderCompactIdeaExtras()}
+          {renderFailure()}
+        </View>
+      );
+    }
+
+    const left = vm.isIdea ? (
+      <View style={styles.column}>
+        {renderName()}
+        {renderOwner()}
+        {renderWhen()}
+        {renderCover()}
+        {renderNote()}
+      </View>
+    ) : (
+      <View style={styles.column}>
+        {renderName()}
+        {renderOwner()}
+        {renderDates()}
+        {renderCover()}
+        {renderDateExtras()}
+      </View>
+    );
+
+    const right = vm.isIdea ? (
+      <View style={styles.column}>
+        {renderDestinations()}
+        {renderCurrency()}
+        {renderTravelers()}
+        {renderEstimate()}
+      </View>
+    ) : (
+      <View style={styles.column}>
+        {renderDestinations()}
+        {renderCurrency()}
+        {renderTravelers()}
+      </View>
+    );
+
     return (
       <View style={{ gap: spacing.md }}>
+        {renderModeChoice()}
         <FormColumns left={left} right={right} />
-        {vm.failureKey ? (
-          <Text.Body
-            testID={ids.error}
-            tone="expense"
-            value={t(vm.failureKey)}
-          />
-        ) : null}
+        {renderFailure()}
       </View>
     );
   }
+
+  const title = vm.isIdea
+    ? t(vm.isEditing ? "travel.form.editIdeaTitle" : "travel.form.newIdeaTitle")
+    : t(vm.isEditing ? "travel.form.editTitle" : "travel.form.newTitle");
+  const saveLabel = vm.isIdea
+    ? t("travel.form.saveIdea")
+    : t(vm.isEditing ? "travel.form.save" : "travel.form.create");
 
   return (
     <>
@@ -485,20 +831,27 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         footer={
           <Button.Primary
             fullWidth
-            label={t(vm.isEditing ? "travel.form.save" : "travel.form.create")}
+            label={saveLabel}
             loading={vm.isSaving}
             onPress={vm.onSave}
             size="lg"
             testID={ids.save}
           />
         }
+        footerSecondary={
+          <Button.Secondary
+            fullWidth
+            label={t("travel.form.cancel")}
+            onPress={vm.onClose}
+            size="lg"
+          />
+        }
         onClose={vm.onClose}
         presentation="inline"
         size="form"
-        title={t(
-          vm.isEditing ? "travel.form.editTitle" : "travel.form.newTitle",
-        )}
+        title={title}
         visible
+        wideMaxWidth={vm.isIdea ? 960 : undefined}
       >
         {renderBody()}
       </BottomSheet>

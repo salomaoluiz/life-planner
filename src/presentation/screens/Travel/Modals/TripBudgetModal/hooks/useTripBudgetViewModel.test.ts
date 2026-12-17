@@ -46,8 +46,11 @@ function category(id: string, overrides: Record<string, unknown> = {}) {
   } as unknown as CategoryDTO;
 }
 
-function setup(result = budgetResultFixture()) {
-  trip.reset().withData(tripFixture());
+function setup(
+  result = budgetResultFixture(),
+  tripOverrides: Partial<ReturnType<typeof tripFixture>> = {},
+) {
+  trip.reset().withData(tripFixture(tripOverrides));
   budget.reset().withData(result);
   suggestions.reset().withData({
     categories: [
@@ -119,6 +122,25 @@ describe("useTripBudgetViewModel (spec 146)", () => {
     expect(result.current.total).toBe(1200000);
     expect(result.current.canRemove).toBe(true);
     expect(result.current.tripName).toBe("Portugal trip");
+    expect(result.current.ideaEstimateText).toBeUndefined();
+  });
+
+  it("SHOULD show the idea estimate as a reference WITHOUT applying it (spec 164 FR 16)", () => {
+    const { result } = setup(budgetResultFixture(), {
+      estimate: {
+        amount: 3800000,
+        mode: "TOTAL" as never,
+        perDay: 253333,
+        perPerson: 1900000,
+        total: 3800000,
+      },
+    });
+
+    expect(result.current.ideaEstimateText).toBe("R$ 38,000");
+    expect(result.current.total).toBe(1200000);
+    expect(result.current.lines.map((line) => line.amount)).toEqual([
+      800000, 400000,
+    ]);
   });
 
   it("SHOULD offer only active expense categories AND suggestions that are not lines yet", () => {
@@ -235,5 +257,65 @@ describe("useTripBudgetViewModel (spec 146)", () => {
         otherInDaily: false,
       }),
     );
+  });
+
+  it("SHOULD fall back to empty owner, show the not-allowed error, add unknown category safely AND show not found", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ id: "trip-1" } as never);
+    trip.reset().withData(tripFixture({ currency: undefined }));
+    budget.reset().withError();
+    suggestions.reset().withData({
+      categories: [],
+      pastTrips: [],
+      usedInTrip: [],
+    });
+    categories.reset().withData([]);
+    jest.mocked(useQuery).mockImplementation(((props: {
+      cacheKey: string[];
+    }) => {
+      const key = props.cacheKey.join(".");
+
+      if (key.includes("budgetSuggestions")) {
+        return suggestions.build();
+      }
+      if (key.includes("budgetCategories")) {
+        return categories.build();
+      }
+      if (key.includes("budget")) {
+        return budget.build();
+      }
+
+      return trip.build();
+    }) as never);
+    const notFound = renderHook(() => useTripBudgetViewModel());
+
+    expect(notFound.result.current.isNotFound).toBe(true);
+    expect(notFound.result.current.isLoading).toBe(false);
+    expect(notFound.result.current.currency).toBeUndefined();
+    expect(notFound.result.current.tripName).toBe("Portugal trip");
+
+    const query = jest
+      .mocked(useQuery)
+      .mock.calls.map((call) => call[0].cacheKey);
+    expect(query).toContainEqual(["travel", "budgetCategories", ""]);
+
+    save.reset();
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ id: "trip-1", ownerId: "owner-1" });
+    const { result } = setup(
+      budgetResultFixture({ budget: null, categories: [] }),
+    );
+
+    act(() => result.current.onAddCategory("missing"));
+    expect(result.current.lines).toEqual([]);
+
+    act(() => result.current.onOtherChange(1000));
+    act(() => result.current.onAddCategory("bus"));
+    act(() => result.current.onAmountChange("bus", 0));
+    act(() => result.current.onSave());
+    expect(save.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.errorKey).toBe("travel.budget.errors.notAllowed");
   });
 });

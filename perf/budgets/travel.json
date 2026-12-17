@@ -210,6 +210,14 @@
   "travel.detail.render.mount": {
     "maxCommits": 3
   },
+  "travel.ideas.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2
+  },
+  "travel.ideas.render.mount": {
+    "maxCommits": 3
+  },
   "travel.invoice-check.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -358,6 +366,15 @@
     "maxRequests": 1
   },
   "travel.places-section.render.mount": {
+    "maxCommits": 3
+  },
+  "travel.plan.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "travel_plan"
+  },
+  "travel.plan.render.mount": {
     "maxCommits": 3
   },
   "travel.places.mount.cold": {
