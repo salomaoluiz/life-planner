@@ -79,11 +79,11 @@ onFlowComplete:
     timeout: 20000
 - extendedWaitUntil:
     visible:
-      id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+      id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}-title"
       text: ${output.INBOX_DESCRIPTION}
     timeout: 20000
 - tapOn:
-    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.discard"
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.discard"
 - extendedWaitUntil:
     visible:
       id: "financial.inbox.empty"
@@ -100,11 +100,11 @@ onFlowComplete:
     id: "financial.inbox.toast-undo"
 - extendedWaitUntil:
     visible:
-      id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+      id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}-title"
       text: ${output.INBOX_DESCRIPTION}
     timeout: 20000
 - tapOn:
-    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.discard"
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.discard"
 - extendedWaitUntil:
     visible:
       id: "financial.inbox.empty"
