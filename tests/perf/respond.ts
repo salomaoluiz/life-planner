@@ -21,6 +21,7 @@ import {
   marketIndexHistory,
   matrixGroups,
   matrixTemplate,
+  reinvestmentSettings,
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
@@ -74,6 +75,10 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/investments/market-indexes")) {
     return marketIndexes;
+  }
+  // Spec 165: the monthly reinvestment settings of one owner.
+  if (path.startsWith("/v1/investments/reinvestment-settings")) {
+    return reinvestmentSettings;
   }
   // Spec 142: the Fundamental matrix groups, the template and the analysis of one asset.
   if (path.startsWith("/v1/investments/analysis-groups/template")) {

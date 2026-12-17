@@ -1443,6 +1443,7 @@ const investment = {
       account: "Conta padrão (opcional)",
       category: "Categoria de despesa",
       createCategory: 'Criar "Reinvestimento"',
+      defaultCategoryName: "Reinvestimento",
       error: "Não foi possível salvar o reinvestimento.",
       errors: {
         generic: "Não foi possível salvar o reinvestimento. Tente novamente.",
@@ -1451,6 +1452,10 @@ const investment = {
       },
       help: "Todo mês, os proventos recebidos arredondados para cima de R$ 50 viram um item Para lançar.",
       helpExtra: "Um provento recebido depois de lançar gera um complemento.",
+      kind: {
+        family: "Ativos da família",
+        personal: "Ativos pessoais",
+      },
       missingFx_one: "{{count}} provento sem cotação",
       missingFx_other: "{{count}} proventos sem cotação",
       noAccount: "Nenhuma",

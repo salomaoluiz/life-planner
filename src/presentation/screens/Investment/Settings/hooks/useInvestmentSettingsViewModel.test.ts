@@ -15,6 +15,10 @@ import useInvestmentSettingsViewModel from "./useInvestmentSettingsViewModel";
 const mockOpenModal = jest.fn();
 
 jest.mock("@infrastructure/fetcher");
+jest.mock("./useReinvestmentSettingsViewModel", () => ({
+  __esModule: true,
+  default: () => ({ owners: [] }),
+}));
 jest.mock("@screens/Navigation/hooks/useModalNavigation", () => ({
   __esModule: true,
   default: () => ({ openModal: mockOpenModal }),
@@ -140,5 +144,12 @@ describe("useInvestmentSettingsViewModel", () => {
 
     act(() => result.current.onToastHide());
     expect(result.current.toastVisible).toBe(false);
+  });
+
+  it("SHOULD expose the monthly reinvestment view model", () => {
+    query.withData(indexes as never);
+    const { result } = renderHook(() => useInvestmentSettingsViewModel());
+
+    expect(result.current.reinvestment).toEqual({ owners: [] });
   });
 });

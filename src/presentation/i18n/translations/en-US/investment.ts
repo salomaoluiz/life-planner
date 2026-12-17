@@ -1440,6 +1440,7 @@ const investment = {
       account: "Default account (optional)",
       category: "Expense category",
       createCategory: 'Create "Reinvestment"',
+      defaultCategoryName: "Reinvestment",
       error: "Couldn't save the reinvestment settings.",
       errors: {
         generic: "Couldn't save the reinvestment settings. Try again.",
@@ -1448,6 +1449,10 @@ const investment = {
       },
       help: "Each month, the received income rounded up to R$ 50 becomes an item To record.",
       helpExtra: "An income received after recording creates a top-up.",
+      kind: {
+        family: "Family assets",
+        personal: "Personal assets",
+      },
       missingFx_one: "{{count}} income without exchange rate",
       missingFx_other: "{{count}} incomes without exchange rate",
       noAccount: "None",

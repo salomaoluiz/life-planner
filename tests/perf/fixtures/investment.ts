@@ -1,3 +1,5 @@
+import { USER_ID } from "./user";
+
 // Spec 102: raw API answers of the investment endpoints.
 const position = {
   averagePrice: "9.82200000",
@@ -205,6 +207,21 @@ const investmentContribution = {
   quotes: { asOf: null, stale: false },
 };
 
+// Spec 165: the monthly reinvestment settings of one owner and this month's preview.
+const reinvestmentSettings = {
+  accountId: null,
+  categoryId: null,
+  enabled: false,
+  owner: "USER",
+  ownerId: USER_ID,
+  preview: {
+    amountCents: 30000,
+    missingFxCount: 0,
+    month: "2026-12",
+    receivedCents: 28430,
+  },
+};
+
 export {
   investmentAllocation,
   investmentAsset,
@@ -215,6 +232,7 @@ export {
   marketIndexes,
   marketIndexHistory,
   position,
+  reinvestmentSettings,
 };
 
 // Spec 141: the reviews section, its summary and the history of an asset (API shape).

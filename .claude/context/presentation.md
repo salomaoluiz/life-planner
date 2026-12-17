@@ -104,6 +104,7 @@ Rules:
 - Put the fetch function outside the hook (`async function fetchX()`), so it can be tested on its own.
 - Data access only through `@infrastructure/fetcher`:
   - `useQuery({ cacheKey, fetch, enabled?, retry?, networkMode? })` → `{ data, error, isFetching, refetch, status }`
+  - `useQueries({ queries: [{ cacheKey, fetch, enabled? }], networkMode? })` → one result per query (`{ cacheKey, data, error, isFetching, refetch, status }`), for a list of same-kind queries with their own cache keys (e.g. one month/reinvestment settings query per owner, spec 165); same defaults and error wrapping as `useQuery`.
   - `useMutation({ cacheKey, fetch })` → `{ mutate, status, error, data, isFetching }`
   - `cacheKey` of finance data comes from `financeKeys` (`@application/queryKeys/financeKeys`, spec 076): `financeKeys.accounts.raw()` for the raw use-case output the forms cache, `financeKeys.accounts.list()` for the composed shape a list screen caches, `financeKeys.transactions.list(month)`, `financeKeys.summary.ofMonth(month, "screen" | "home")`... Other modules use `[useCases.X.uniqueName, ...]`.
 - Side effects live here: react to `mutation.status === "success"` (`router.back()`, `props.refetch()`), refetch on focus, `navigation.setOptions` (header buttons such as `RefetchCache`).
