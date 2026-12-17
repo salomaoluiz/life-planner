@@ -1,0 +1,128 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/discard-and-undo
+tags:
+  - financial
+  - home
+  - spec-165
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 165: discard an item on the Home group and undo it within 5 s; then discard and undo it on the inbox
+# screen and discard it for good, which shows the empty state with its link to Configurações › Integrações.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Inbox
+      KEY: INBOX_DESCRIPTION
+- runFlow:
+    file: ../../../subflows/setup/create-api-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Shortcut
+- runFlow:
+    file: ../../../subflows/setup/create-inbox-item.yaml
+    env:
+      API_TOKEN: ${output.API_TOKEN}
+      DESCRIPTION: ${output.INBOX_DESCRIPTION}
+      AMOUNT: "R$ 12,34"
+      SOURCE: Cartão Azul
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.upcoming.inbox.group"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+    text: ${output.INBOX_DESCRIPTION}
+# Discard on the Home group: the toast offers Undo for 5 s and restores the item.
+- tapOn:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.discard"
+- extendedWaitUntil:
+    visible:
+      id: "home.upcoming.inbox.toast"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "home.upcoming.inbox.toast-undo"
+    timeout: 10000
+- tapOn:
+    id: "home.upcoming.inbox.toast-undo"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+      text: ${output.INBOX_DESCRIPTION}
+    timeout: 20000
+# The inbox screen does the same with its own toast; the final discard leaves the empty state.
+- tapOn:
+    id: "tab-finances"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.screen"
+    timeout: 20000
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+      text: ${output.INBOX_DESCRIPTION}
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.discard"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.empty"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.toast"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.toast-undo"
+    timeout: 10000
+- tapOn:
+    id: "financial.inbox.toast-undo"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+      text: ${output.INBOX_DESCRIPTION}
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.discard"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.empty"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.empty-action"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.inbox.toast"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "navigation-rail-financial-inbox-badge"
+    timeout: 20000
+# The empty state links to Configurações › Integrações.
+- tapOn:
+    id: "financial.inbox.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "integrations.screen"
+    timeout: 20000

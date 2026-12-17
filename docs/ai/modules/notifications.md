@@ -30,4 +30,4 @@ Backend: `../life-planner-back` (`/api/v1/notifications/*`, see its `api.md`). E
 
 ## Finance inbox notice (spec 165)
 
-Backend adds the summary-only notice type `FINANCE_INBOX` (group Finance, on by default). i18n keys `notifications.summary.financeInbox` and `notifications.type.FINANCE_INBOX` were added to both locales in the data-layer task F1; the preference type list (`NotificationType`/`NOTIFICATION_TYPES`) and the settings screen are not extended yet.
+Backend adds the summary-only notice type `FINANCE_INBOX` (group Finance, on by default). i18n keys `notifications.summary.financeInbox` and `notifications.type.FINANCE_INBOX` were added to both locales in the data-layer task F1; the preference type list (`NotificationType`/`NOTIFICATION_TYPES`) and the settings screen are not extended yet. No E2E flow: the summary notice comes from the tick job, so the line is covered by backend tests (like the spec 131 Home card).

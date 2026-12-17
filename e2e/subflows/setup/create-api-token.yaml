@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Optional caller-scoped params read by the script: NAME (default "E2E Shortcut"), EXPIRES_IN (NEVER default).
+- runScript:
+    file: ../../scripts/setup/create-api-token.js
+    env:
+      TOKEN: ${TOKEN}
+      OWNER_ID: ${OWNER_ID}
