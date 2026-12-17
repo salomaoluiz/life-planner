@@ -1079,3 +1079,115 @@ describe("trip ideas (spec 164 FR 5–8, 13)", () => {
     );
   });
 });
+
+describe("trip form edge cases", () => {
+  it("SHOULD fall back to an empty self id WHEN there is no user AND to an empty family member list", () => {
+    jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+    members.reset();
+
+    const { result } = setup();
+
+    expect(result.current.selfId).toBe("");
+    expect(result.current.memberChips).toEqual([
+      { label: "", selected: false, userId: "" },
+    ]);
+    expect(result.current.ownerId).toBe("");
+
+    act(() => result.current.onOwnerChange("f-1"));
+    expect(result.current.memberChips).toEqual([]);
+  });
+
+  it("SHOULD show the email of a family member without a name AND drop the creator when they left", () => {
+    members.reset().withData([
+      {
+        email: "pedro@example.com",
+        name: undefined,
+        status: FamilyMemberStatus.JOINED,
+        userId: "u-2",
+      },
+    ]);
+
+    const { result } = setup();
+
+    act(() => result.current.onMemberToggle("u-1"));
+    act(() => result.current.onOwnerChange("f-1"));
+
+    expect(result.current.memberChips).toEqual([
+      {
+        label: "pedro@example.com",
+        selected: false,
+        userId: "u-2",
+      },
+    ]);
+  });
+
+  it("SHOULD clear the month, switch back to TOTAL AND keep destination ids through the idea payload", () => {
+    const { result } = setup({ mode: "idea" });
+
+    act(() => result.current.onWhenYearChange("2028"));
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onWhenMonthChange(""));
+    expect(result.current.whenMonth).toBeNull();
+
+    act(() => result.current.onWhenMonthChange("4"));
+    act(() => result.current.onEstimateModeChange("TOTAL"));
+    expect(result.current.estimateMode).toBe(TripEstimateMode.TOTAL);
+    act(() => result.current.onEstimateModeChange(TripEstimateMode.PER_PERSON));
+    expect(result.current.estimateMode).toBe(TripEstimateMode.PER_PERSON);
+
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        estimate: null,
+        idea: {
+          durationDays: 5,
+          placeCount: 0,
+          whenMonth: 4,
+          whenYear: 2028,
+        },
+        startDate: undefined,
+        status: TripStatus.IDEA,
+      }),
+    );
+    const editing = setup({ id: "trip-1" });
+
+    act(() => editing.result.current.onSave());
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destinations: [
+          { countryCode: "PT", id: "d-1", name: "Lisbon" },
+          { countryCode: "PT", id: "d-2", name: "Porto" },
+        ],
+      }),
+    );
+  });
+
+  it("SHOULD keep destination ids in the dated payload AND fall back to empty old dates when planning", async () => {
+    const summary = jest.mocked(useCases.getItinerarySummaryUseCase.execute);
+    summary.mockResolvedValue(itinerarySummaryFixture());
+    existing.withData(
+      tripFixture({
+        endDate: undefined,
+        startDate: undefined,
+      }),
+    );
+    const { result } = setup({ id: "trip-1" });
+
+    act(() => result.current.onStartChange(new Date(2027, 3, 12, 12)));
+    act(() => result.current.onEndChange(new Date(2027, 3, 26, 12)));
+    await act(async () => result.current.onSave());
+
+    expect(summary).toHaveBeenCalledWith({
+      id: "trip-1",
+      today: expect.any(String),
+    });
+    expect(update.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destinations: [
+          { countryCode: "PT", id: "d-1", name: "Lisbon" },
+          { countryCode: "PT", id: "d-2", name: "Porto" },
+        ],
+      }),
+    );
+  });
+});

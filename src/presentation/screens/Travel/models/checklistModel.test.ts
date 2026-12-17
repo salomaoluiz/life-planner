@@ -138,6 +138,9 @@ describe("dueBadge", () => {
     expect(
       dueBadge({ state: ChecklistState.NO_DEADLINE }, today, "en-US").text?.key,
     ).toBe("travel.checklist.state.NO_DEADLINE");
+    expect(
+      dueBadge({ state: ChecklistState.DUE_SOON }, today, "en-US").text?.key,
+    ).toBe("travel.checklist.state.DUE_TODAY");
   });
 });
 
@@ -186,6 +189,10 @@ describe("subtitleParts AND departureText", () => {
     ).toMatchObject({
       key: "travel.checklist.departedAgo_one",
       params: { days: 1 },
+    });
+    expect(departureText({}, today, "en-US")).toMatchObject({
+      key: "travel.checklist.departureIn_other",
+      params: { days: 0 },
     });
   });
 });
@@ -243,6 +250,18 @@ describe("previewApply", () => {
     expect(preview).toMatchObject({ created: 12, more: 3 });
     expect(preview.rows).toHaveLength(9);
     expect(preview.rows[0].date).toBeUndefined();
+  });
+  it("SHOULD start the deadlines from today WHEN the trip has no start date", () => {
+    const preview = previewApply(
+      [[bank]],
+      { startDate: undefined },
+      travelers,
+      [],
+      today,
+      "en-US",
+    );
+
+    expect(preview.rows[0]).toEqual({ date: "Dec 1", title: "Bank" });
   });
 });
 

@@ -149,4 +149,61 @@ it("SHOULD show a TOTAL estimate as estimated AND no forecast without a when", (
   ).toBeOnTheScreen();
   expect(screen.getByText(/travel\.idea\.when\.noForecast/)).toBeOnTheScreen();
   expect(screen.queryByText(/placesSaved/)).toBeNull();
+
+  screen.unmount();
+
+  render(
+    <IdeaCard
+      compact={false}
+      model={idea({
+        estimate: null,
+        idea: {
+          durationDays: null,
+          placeCount: 0,
+          whenMonth: null,
+          whenYear: null,
+        },
+      })}
+      onPlanPress={jest.fn()}
+      onPress={jest.fn()}
+      showOwnerChip={false}
+    />,
+  );
+
+  expect(screen.getByText("travel.idea.estimate.none")).toBeOnTheScreen();
+  expect(screen.queryByText(/perPersonLine/)).toBeNull();
+  expect(screen.queryByText(/perDayLine/)).toBeNull();
+  expect(screen.queryByText(/placesSaved/)).toBeNull();
+});
+
+it("SHOULD omit the per-day line without a per-day value AND show it on the compact card", () => {
+  render(
+    <IdeaCard
+      compact
+      model={idea({
+        estimate: {
+          amount: 1200000,
+          mode: TripEstimateMode.TOTAL,
+          perDay: undefined,
+          perPerson: 600000,
+          total: 1200000,
+        },
+        idea: {
+          durationDays: 6,
+          placeCount: 2,
+          whenMonth: null,
+          whenYear: null,
+        },
+      })}
+      onPlanPress={jest.fn()}
+      onPress={jest.fn()}
+      showOwnerChip
+    />,
+  );
+
+  expect(
+    screen.getByText(/travel\.idea\.estimate\.estimated/),
+  ).toBeOnTheScreen();
+  expect(screen.getByText(/travel\.idea\.placesSaved_other/)).toBeOnTheScreen();
+  expect(screen.queryByText(/perDayLine/)).toBeNull();
 });

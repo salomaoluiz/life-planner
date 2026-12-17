@@ -24,7 +24,7 @@ import { owners, tripFixture } from "../../mocks/fixtures";
 import useTripDetailViewModel from "./useTripDetailViewModel";
 
 jest.mock("expo-router", () => ({
-  router: { replace: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
@@ -314,9 +314,14 @@ describe("useTripDetailViewModel", () => {
     act(() => result.current.onConfirmCancel());
     act(() => result.current.onConfirmDelete());
     act(() => result.current.onReopen());
+    act(() => result.current.onConfirmBackToIdea());
+    act(() => result.current.onHideIdeaReference());
+    act(() => result.current.onTravelModeToggle(true));
 
     expect(update.value.mutate).not.toHaveBeenCalled();
     expect(remove.value.mutate).not.toHaveBeenCalled();
+    expect(dismissIdeaReference).not.toHaveBeenCalled();
+    expect(setMode.value.mutate).not.toHaveBeenCalled();
     expect(result.current.model).toBeUndefined();
   });
 
@@ -483,6 +488,34 @@ describe("useTripDetailViewModel calendar (spec 153 FR 17)", () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0][1]).toMatchObject({ tripId: "trip-1" });
+  });
+
+  it("SHOULD omit the trip currency in the notice expense form WHEN the trip has none", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ add: "expense", id: "trip-1" });
+    setup({ currency: undefined });
+
+    const calls = modalNavigation.openModal.mock.calls.filter(
+      ([name]) => name === "add_new_transaction",
+    );
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1]).not.toHaveProperty("tripCurrency");
+  });
+
+  it("SHOULD open the closing screen when a trip completes WITH a closing available", () => {
+    const done = setup({
+      closingAvailable: true,
+      suggestedStatus: TripStatus.DONE,
+    });
+
+    act(() => done.result.current.onStatusChoose(TripStatus.DONE));
+    expect(router.push).toHaveBeenCalledWith("/travel/trip/trip-1/closing");
+
+    act(() => done.result.current.onBannerAccept());
+    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(update.value.mutate).not.toHaveBeenCalled();
   });
 });
 

@@ -26,6 +26,10 @@ describe("days", () => {
     expect(
       durationDays({ endDate: "2027-04-12", startDate: "2027-04-12" }),
     ).toBe(1);
+    expect(durationDays({ endDate: undefined, startDate: undefined })).toBe(0);
+    expect(durationDays({ endDate: "2027-04-12", startDate: undefined })).toBe(
+      0,
+    );
   });
 
   it("SHOULD read the local day AND turn a day into a noon date", () => {

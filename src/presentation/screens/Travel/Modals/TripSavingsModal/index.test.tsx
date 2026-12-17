@@ -207,4 +207,18 @@ describe("TripSavingsModal (spec 161)", () => {
 
     expect(vm.onClose).toHaveBeenCalled();
   });
+
+  it("SHOULD hide the budget hint AND the optional dates, AND show the candidate skeleton", () => {
+    setup({
+      budgetTotal: null,
+      deadline: undefined,
+      isLoadingCandidates: true,
+      picking: "ASSET",
+      startDate: undefined,
+    } as never);
+
+    expect(screen.queryByText(/travel\.savings\.followBudgetHint/)).toBeNull();
+    expect(screen.getByTestId(ids.sheet)).toBeTruthy();
+    expect(screen.getByText("travel.savings.picker.investments")).toBeTruthy();
+  });
 });

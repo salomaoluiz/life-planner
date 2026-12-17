@@ -174,4 +174,34 @@ describe("TripBudgetModal (spec 146)", () => {
     expect(vm.onDailyToggle).toHaveBeenCalledWith("cat-food", false);
     expect(vm.onOtherDailyToggle).toHaveBeenCalledWith(false);
   });
+
+  it("SHOULD hide the chips and per-day line, fall back to BRL AND show loading, not found and failure states", () => {
+    setup({
+      currency: undefined,
+      failureKey: "travel.budget.errors.generic",
+      pastTrips: [],
+      tripDays: 0,
+      usedInTrip: [],
+    });
+
+    expect(screen.queryByText("travel.budget.form.usedInTrip")).toBeNull();
+    expect(screen.queryByText("travel.budget.form.pastTrips")).toBeNull();
+    expect(screen.queryByText(/travel\.budget\.form\.dailyPerDay/)).toBeNull();
+    expect(
+      screen.getByText("travel.budget.form.subtitleBrl"),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("travel.budget.form.error")).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({ isLoading: true });
+
+    expect(screen.queryByTestId("travel.budget.form.total")).toBeNull();
+    screen.unmount();
+
+    const notFound = setup({ isNotFound: true });
+
+    expect(screen.getByTestId("travel.budget.error")).toBeOnTheScreen();
+    fireEvent.press(screen.getByText("common.actions.close"));
+    expect(notFound.onClose).toHaveBeenCalled();
+  });
 });

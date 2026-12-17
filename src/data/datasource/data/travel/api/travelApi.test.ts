@@ -823,6 +823,9 @@ describe("spec 149 routes", () => {
 
     await travelApi.getVisitedPlaces({});
     expect(api.get).toHaveBeenLastCalledWith("/v1/travel/visited-places");
+
+    await travelApi.getVisitedPlaces({ q: "" });
+    expect(api.get).toHaveBeenLastCalledWith("/v1/travel/visited-places");
   });
 
   it("SHOULD read AND write the place categories", async () => {
@@ -1508,6 +1511,18 @@ describe("spec 153 calendar routes", () => {
         tripId: "t1",
       }),
     ).resolves.toEqual({ filename: "lisboa.ics", text: "BEGIN" });
+    jest.mocked(api.getText).mockResolvedValueOnce({
+      filename: undefined,
+      text: "BEGIN",
+    });
+    await expect(
+      travelApi.downloadTripCalendar({
+        includeItinerary: true,
+        includeTrip: false,
+        locale: "en-US",
+        tripId: "t1",
+      }),
+    ).resolves.toEqual({ filename: "trip.ics", text: "BEGIN" });
     await expect(
       travelApi.downloadBookingCalendar({ id: "b1", locale: "pt-BR" }),
     ).resolves.toEqual({ filename: "booking.ics", text: "BEGIN" });
@@ -2434,6 +2449,16 @@ describe("spec 163 routes", () => {
     jest
       .mocked(api.post)
       .mockRejectedValueOnce(
+        new ApiBusinessError("x", 422, {}, { code: "CONFIRM_ITEMS_INVALID" }),
+      );
+
+    await expect(
+      travelApi.confirmEstimatedAmounts({ items: [{ id: "r1", rate: "6.2" }] }),
+    ).rejects.toMatchObject({ errors: [] });
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
         new ApiBusinessError("x", 422, {}, { code: "IOF_REQUIRED" }),
       );
 
@@ -2558,6 +2583,15 @@ describe("spec 164 trip idea routes", () => {
       "/v1/travel/trips?cursor=c&group=IDEAS&today=2026-12-17",
     );
     expect(page.counts.ideas).toBe(2);
+
+    await travelApi.getTrips({
+      group: "PAST" as never,
+      includeCancelled: true,
+      today: "2026-12-17",
+    });
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/travel/trips?group=PAST&includeCancelled=true&today=2026-12-17",
+    );
   });
 
   it.each([

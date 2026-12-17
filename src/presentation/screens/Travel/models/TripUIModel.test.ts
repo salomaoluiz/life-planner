@@ -60,6 +60,7 @@ it("SHOULD describe the trip for a card", () => {
     model.travelerCount,
   ]).toEqual([true, false, false, 1]);
   expect(model.status).toBe(TripStatus.PLANNING);
+  expect(model.placeCount).toBe(0);
 });
 
 it("SHOULD show the Started? or Finished? badge only for a writable trip with a suggestion", () => {

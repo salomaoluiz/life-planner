@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { useBreakpoint } from "@presentation/theme";
+
 import TripPlanModal from "./";
 import { TripPlanVM, useTripPlanViewModel } from "./hooks";
 
@@ -115,5 +117,39 @@ describe("TripPlanModal (spec 164 FR 14)", () => {
 
     fireEvent.press(screen.getByText("common.actions.tryAgain"));
     expect(vm.onRetry).toHaveBeenCalled();
+  });
+
+  it("SHOULD use the wide row of dates on a wide screen AND hide empty optional lines", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+    try {
+      setup({
+        days: 0,
+        endDate: undefined,
+        estimateText: undefined,
+        hasNotes: false,
+        placeCount: 0,
+        prefill: null,
+        startDate: undefined,
+        tripName: "",
+      });
+
+      expect(screen.queryByTestId("travel.plan.sheet-status")).toBeNull();
+      expect(
+        screen.getByText(/travel\.idea\.comesAlong\.general/),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(/travel\.idea\.comesAlong\.places/)).toBeNull();
+      expect(
+        screen.queryByText(/travel\.idea\.comesAlong\.estimate/),
+      ).toBeNull();
+      expect(
+        screen.queryByText(/travel\.idea\.comesAlong\.noteOnly/),
+      ).toBeNull();
+      expect(
+        screen.getByTestId("travel.plan.sheet").props.subtitle,
+      ).toBeUndefined();
+    } finally {
+      jest.mocked(useBreakpoint).mockReturnValue("compact");
+    }
   });
 });

@@ -316,4 +316,113 @@ describe("useTripSavingsViewModel (spec 161)", () => {
 
     expect(modalNavigation.closeModal).toHaveBeenCalled();
   });
+
+  it("SHOULD refuse more than the maximum sources on save", () => {
+    const base = savingsGoalFixture().sources[0];
+    const many = Array.from({ length: 11 }, (_, index) => ({
+      ...base,
+      accountId: `acc-${index}`,
+      id: `src-${index}`,
+    }));
+    const { result } = setup(
+      savingsResultFixture({
+        goal: savingsGoalFixture({ followBudget: false, sources: many }),
+      }),
+    );
+
+    act(() => result.current.onSave());
+
+    expect(save.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.errorKey).toBe(
+      "travel.savings.errors.SAVINGS_TOO_MANY_SOURCES",
+    );
+  });
+
+  it("SHOULD cope with a trip without a start date, ignored ids AND empty deadline changes", () => {
+    const { result } = setup(
+      savingsResultFixture({
+        goal: savingsGoalFixture({ followBudget: false, target: 1500000 }),
+      }),
+      budgetResultFixture(),
+      { startDate: undefined },
+    );
+
+    expect(result.current.startDate).toBeUndefined();
+
+    act(() => result.current.onAddAccount("missing"));
+    act(() => result.current.onAddAsset("missing"));
+    act(() => result.current.onDeadlineChange(undefined));
+    expect(result.current.sources.map((source) => source.id)).toEqual([
+      "acc-1",
+      "ast-1",
+    ]);
+    expect(result.current.deadline).toBe("2027-10-09");
+
+    act(() => result.current.onSave());
+    expect(save.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.errorKey).toBe(
+      "travel.savings.errors.SAVINGS_DEADLINE_AFTER_START",
+    );
+  });
+
+  it("SHOULD save a typed target WHEN the goal does not follow the budget", () => {
+    const { result } = setup(
+      savingsResultFixture({
+        goal: savingsGoalFixture({ followBudget: false, target: 1500000 }),
+      }),
+    );
+
+    act(() => result.current.onSave());
+
+    expect(save.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ targetAmount: 1500000 }),
+    );
+  });
+
+  it("SHOULD mark loading candidates AND fall back to zero target without a budget", () => {
+    trip.reset().withData(tripFixture({ startDate: "2027-10-10" }));
+    goal.reset().withData(
+      savingsResultFixture({
+        goal: savingsGoalFixture({ followBudget: true }),
+      }),
+    );
+    budget.reset().withData(budgetResultFixture({ budget: null }));
+    candidates.reset().withIsFetching(true);
+    jest.mocked(useQuery).mockImplementation(((props: {
+      cacheKey: string[];
+    }) => {
+      const key = props.cacheKey.join(".");
+
+      if (key.includes("candidates")) {
+        return candidates.build();
+      }
+      if (key.includes("savings")) {
+        return goal.build();
+      }
+      if (key.includes("budget")) {
+        return budget.build();
+      }
+
+      return trip.build();
+    }) as never);
+
+    const { result } = renderHook(() => useTripSavingsViewModel());
+
+    expect(result.current.isLoadingCandidates).toBe(true);
+    expect(result.current.budgetTotal).toBeNull();
+    expect(result.current.targetCents).toBe(0);
+  });
+
+  it("SHOULD leave the target untouched when using an idea estimate on a trip without one", () => {
+    const { result } = setup(
+      savingsResultFixture({
+        goal: savingsGoalFixture({ followBudget: false, target: 1500000 }),
+      }),
+    );
+
+    act(() => result.current.onUseIdeaEstimate());
+
+    expect(result.current.targetCents).toBe(1500000);
+    expect(save.value.mutate).not.toHaveBeenCalled();
+  });
 });

@@ -153,6 +153,21 @@ describe("formatting helpers (spec 164 section 8)", () => {
       totalText: "R$ 27.000",
     });
     expect(ideaEstimateDisplay(null, "pt-BR")).toBeNull();
+    expect(
+      ideaEstimateDisplay(
+        deriveIdeaEstimate({
+          amount: 1000,
+          durationDays: null,
+          mode: "TOTAL" as never,
+          travelerCount: 1,
+        }),
+        "en-US",
+      ),
+    ).toEqual({
+      isPerPerson: false,
+      perPersonText: "R$ 10",
+      totalText: "R$ 10",
+    });
     expect(ideaEstimateHint(estimate, 3, 10, "pt-BR")).toEqual({
       amountText: "R$ 9.000",
       days: 10,

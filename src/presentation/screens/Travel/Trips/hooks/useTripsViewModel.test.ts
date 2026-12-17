@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native";
 import { act, renderHook } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -19,7 +20,7 @@ jest.mock("@infrastructure/fetcher");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
-  useIsFocused: () => true,
+  useIsFocused: jest.fn(() => true),
 }));
 jest.mock("@presentation/i18n", () => ({
   useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
@@ -57,6 +58,7 @@ function setup(data: unknown, extra: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(useIsFocused).mockReturnValue(true);
   jest.mocked(useLocalSearchParams).mockReturnValue({});
 });
 
@@ -268,4 +270,30 @@ it("SHOULD fetch the IDEAS group AND not be empty when only ideas exist (spec 16
     today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
   });
   expect(result.current.isEmpty).toBe(false);
+});
+
+it("SHOULD group a past trip without a start date under an empty year, ignore an unknown tab AND skip refetch WHEN unfocused (spec 164)", () => {
+  jest.mocked(useIsFocused).mockReturnValue(false);
+  const { result } = setup(
+    page([
+      tripFixture({
+        id: "no-date",
+        startDate: undefined,
+        status: TripStatus.DONE,
+      }),
+    ]),
+  );
+
+  expect(refetchStaleFetcherData).not.toHaveBeenCalled();
+  expect(
+    result.current.pastGroups.map((group) => [
+      group.year,
+      group.items.map((item) => item.id),
+    ]),
+  ).toEqual([["", ["no-date"]]]);
+
+  act(() => result.current.onTabChange("bogus"));
+
+  expect(result.current.tab).toBe("upcoming");
+  expect(router.setParams).toHaveBeenCalledWith({ tab: undefined });
 });

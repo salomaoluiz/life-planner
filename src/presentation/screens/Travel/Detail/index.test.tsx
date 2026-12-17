@@ -1,13 +1,17 @@
 import { fireEvent, render, screen } from "@tests";
 
 import { TripStatus } from "@domain/entities/travel/TripEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { useBreakpoint } from "@presentation/theme";
 
 import {
   budgetResultFixture,
   dayVmFixture,
   expensesVmFixture,
   modelFixture,
+  tripFixture,
 } from "../mocks/fixtures";
+import TripUIModel from "../models/TripUIModel";
 import TravelDetail from "./";
 import {
   BudgetSectionVM,
@@ -110,6 +114,7 @@ function setup(overrides: Partial<TripDetailVM> = {}) {
     onMoreClose: jest.fn(),
     onMoreOpen: jest.fn(),
     onMoveToFamily: jest.fn(),
+    onNotices: jest.fn(),
     onPhaseFilterChange: jest.fn(),
     onPlanTrip: jest.fn(),
     onReopen: jest.fn(),
@@ -600,5 +605,157 @@ describe("from the idea reference (spec 164 FR 16)", () => {
     });
 
     expect(screen.queryByTestId("travel.detail.fromIdea")).toBeNull();
+  });
+});
+
+describe("spec 164 wide idea detail AND layout variants", () => {
+  afterEach(() => {
+    jest.mocked(useBreakpoint).mockReturnValue("compact");
+  });
+
+  function ideaModel(overrides: Parameters<typeof modelFixture>[0] = {}) {
+    return modelFixture({
+      destinations: [{ countryCode: "JP", id: "d-1", name: "Tokyo" }],
+      endDate: undefined,
+      estimate: {
+        amount: 3800000,
+        mode: "PER_PERSON" as never,
+        perPerson: 1900000,
+        total: 3800000,
+      },
+      idea: {
+        durationDays: 15,
+        placeCount: 12,
+        whenMonth: 4,
+        whenYear: 2028,
+      },
+      notes: "See the cherry blossoms",
+      startDate: undefined,
+      status: TripStatus.IDEA,
+      ...overrides,
+    });
+  }
+
+  it("SHOULD show the plan button in the header AND the wide two-column idea layout WITHOUT currency or per day", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+    const vm = setup({
+      model: ideaModel({
+        currency: undefined,
+        estimate: {
+          amount: 3800000,
+          mode: "PER_PERSON" as never,
+          perPerson: 1900000,
+          total: 3800000,
+        },
+        idea: {
+          durationDays: 15,
+          placeCount: 12,
+          whenMonth: 1,
+          whenYear: 2025,
+        },
+      }),
+    });
+
+    expect(screen.getByTestId("travel.detail.planTrip")).toBeOnTheScreen();
+    expect(screen.queryByTestId("travel.detail.currency")).toBeNull();
+    expect(screen.getByText(/travel\.idea\.when\.passed/)).toBeOnTheScreen();
+    expect(screen.getByText("travel.idea.detailHint")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.perPersonLine/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/perDayLine/)).toBeNull();
+
+    fireEvent.press(screen.getByTestId("travel.detail.planTrip"));
+    expect(vm.onPlanTrip).toHaveBeenCalled();
+  });
+
+  it("SHOULD hide the move action on an idea that cannot move AND show the notices bell for a traveler", () => {
+    const idea = setup({
+      canMoveToFamily: false,
+      model: ideaModel(),
+      moreOpen: true,
+    });
+
+    expect(screen.queryByTestId("travel.detail.move-to-family")).toBeNull();
+    expect(screen.queryByTestId("travel.detail.calendar")).toBeNull();
+    fireEvent.press(screen.getByTestId("travel.detail.delete"));
+    expect(idea.onDeleteRequest).toHaveBeenCalled();
+    screen.unmount();
+
+    const vm = setup({ noticesVisible: true });
+
+    fireEvent.press(screen.getByTestId("travel.detail.noticesButton"));
+    expect(vm.onNotices).toHaveBeenCalled();
+  });
+
+  it("SHOULD fall back to the owner badge AND cope with an empty destinations list", () => {
+    const familyModel = new TripUIModel(
+      tripFixture({ owner: { id: "missing", type: OwnerType.FAMILY } }),
+      { languageTag: "en-US", owners: [], today: "2026-12-04" },
+    );
+    setup({ model: familyModel });
+    expect(screen.getByText("travel.badge.family")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("travel.detail.destinations").props.children ?? "",
+    ).toBe("Lisbon → Porto · Portugal");
+    screen.unmount();
+
+    const userModel = new TripUIModel(
+      tripFixture({
+        destinations: [],
+        owner: { id: "missing", type: OwnerType.USER },
+      }),
+      { languageTag: "en-US", owners: [], today: "2026-12-04" },
+    );
+    setup({ model: userModel });
+    expect(screen.getByText("travel.badge.personal")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("travel.detail.destinations").props.children ?? "",
+    ).toBe("");
+  });
+
+  it("SHOULD show a note-only reference AND an estimate reference without per day or per person mode", () => {
+    setup({
+      model: modelFixture({ estimate: null, notes: "Only a note" }),
+      showIdeaReference: true,
+    });
+    expect(screen.getByTestId("travel.detail.fromIdea")).toBeOnTheScreen();
+    expect(screen.getByText("Only a note")).toBeOnTheScreen();
+    expect(screen.queryByText(/travel\.idea\.estimate\.total/)).toBeNull();
+    screen.unmount();
+
+    setup({
+      model: modelFixture({
+        estimate: {
+          amount: 1200000,
+          mode: "TOTAL" as never,
+          perPerson: 600000,
+          total: 1200000,
+        },
+        notes: null,
+      }),
+      showIdeaReference: true,
+    });
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerPerson/),
+    ).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({
+      model: modelFixture({
+        estimate: {
+          amount: 1200000,
+          mode: "PER_PERSON" as never,
+          perDay: 200000,
+          perPerson: 600000,
+          total: 1200000,
+        },
+        notes: null,
+      }),
+      showIdeaReference: true,
+    });
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.perPersonLine/),
+    ).toBeOnTheScreen();
   });
 });

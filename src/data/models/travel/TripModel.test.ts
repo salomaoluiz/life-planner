@@ -231,5 +231,40 @@ describe("spec 164 trip ideas", () => {
       { count: 3, kind: "EXPENSES" },
       { count: 1, kind: "BUDGET" },
     ]);
+    expect(TripModel.toBlockers({})).toEqual([]);
+    expect(TripModel.toBlockers({ blockers: [{ kind: "EXPENSES" }] })).toEqual([
+      { count: 0, kind: "EXPENSES" },
+    ]);
+  });
+
+  it("SHOULD normalize missing estimate, idea AND list fields", () => {
+    expect(TripModel.toEstimate({ mode: "TOTAL" })).toEqual({
+      amount: 0,
+      mode: "TOTAL",
+      perPerson: 0,
+      total: 0,
+    });
+    expect(
+      TripModel.toEstimate({ mode: "TOTAL", perDay: "x" }),
+    ).not.toHaveProperty("perDay");
+    expect(TripModel.toIdea({ whenYear: "2030" })).toEqual({
+      durationDays: null,
+      placeCount: 0,
+      whenMonth: null,
+      whenYear: null,
+    });
+    const bare = TripModel.toTrip({
+      closable: false,
+      closedAt: "2026-12-17",
+      destinations: undefined,
+      id: "t-2",
+      name: "Bare",
+      owner: { id: "u-1", type: "USER" },
+      travelers: undefined,
+    });
+
+    expect(bare.closedAt).toBe("2026-12-17");
+    expect(bare.destinations).toEqual([]);
+    expect(bare.travelers).toEqual([]);
   });
 });

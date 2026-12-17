@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { useBreakpoint } from "@presentation/theme";
+
 import { modelFixture, owners } from "../mocks/fixtures";
 import TravelTrips from "./";
 import { TripsVM, useTripsViewModel } from "./hooks";
@@ -171,4 +173,83 @@ it("SHOULD show the empty ideas state with the new idea action (spec 164 FR 11)"
 
   expect(vm.onNewIdeaPress).toHaveBeenCalled();
   expect(screen.getByTestId("travel.list.ideasTab")).toBeOnTheScreen();
+});
+
+it("SHOULD use the wide grid layout AND the header new idea button on a wide screen (spec 164)", () => {
+  jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+  try {
+    const idea = modelFixture({
+      endDate: undefined,
+      estimate: null,
+      id: "idea-1",
+      idea: { durationDays: 6, placeCount: 0, whenMonth: null, whenYear: 2027 },
+      name: "Fernando de Noronha",
+      startDate: undefined,
+      status: "IDEA" as never,
+    });
+    const vm = setup({
+      ideas: [idea],
+      inProgress: [],
+      pastGroups: [
+        {
+          items: [
+            modelFixture({
+              id: "old",
+              startDate: "2026-02-01",
+              status: "DONE" as never,
+            }),
+          ],
+          year: "2026",
+        },
+      ],
+      tab: "ideas",
+      upcoming: [modelFixture({ id: "up" })],
+    });
+
+    expect(screen.getByTestId("travel.list.newIdea")).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId("travel.list.newIdea"));
+    expect(vm.onNewIdeaPress).toHaveBeenCalled();
+
+    screen.unmount();
+
+    jest.mocked(useTripsViewModel).mockReturnValue({
+      ...vm,
+      ideas: [],
+      inProgress: [modelFixture({ id: "run", status: "IN_PROGRESS" as never })],
+      pastGroups: [
+        {
+          items: [
+            modelFixture({
+              id: "old-wide",
+              startDate: "2026-02-01",
+              status: "DONE" as never,
+            }),
+          ],
+          year: "2026",
+        },
+      ],
+      tab: "past",
+      upcoming: [modelFixture({ id: "up-wide" })],
+    } as unknown as TripsVM);
+    render(<TravelTrips />);
+
+    expect(screen.getByTestId("travel.list.trip-old-wide")).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId("travel.list.ideasTab"));
+    expect(vm.onTabChange).toHaveBeenCalledWith("ideas");
+    screen.unmount();
+
+    jest.mocked(useTripsViewModel).mockReturnValue({
+      ...vm,
+      inProgress: [],
+      pastGroups: [],
+      tab: "upcoming",
+      upcoming: [modelFixture({ id: "up-wide-2" })],
+    } as unknown as TripsVM);
+    render(<TravelTrips />);
+
+    expect(screen.getByTestId("travel.list.trip-up-wide-2")).toBeOnTheScreen();
+  } finally {
+    jest.mocked(useBreakpoint).mockReturnValue("compact");
+  }
 });

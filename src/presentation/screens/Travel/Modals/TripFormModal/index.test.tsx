@@ -590,3 +590,153 @@ describe("TripFormModal wide idea layout (spec 164)", () => {
     }
   });
 });
+
+describe("TripFormModal wide dates, move notices AND country variants (spec 146/150/158/164)", () => {
+  it("SHOULD show the move notes, empty date fields, weather fallbacks AND non-self member chip on wide", () => {
+    jest.mocked(useBreakpoint).mockReturnValue("expanded");
+
+    try {
+      setup({
+        adding: true,
+        budgetLinesRemoved: 2,
+        destinations: [
+          {
+            countryCode: "ZZ",
+            geoStatus: "MANUAL",
+            id: "d-1",
+            name: "Nowhere",
+          },
+          {
+            countryCode: "PT",
+            geoStatus: "AMBIGUOUS",
+            id: "d-2",
+            name: "Lisbon",
+          },
+        ],
+        draft: { countryCode: "", name: "Nowhere" },
+        endDate: undefined,
+        errors: {
+          destinations: false,
+          duration: false,
+          end: false,
+          estimate: false,
+          name: false,
+          notes: false,
+          start: false,
+          travelers: false,
+          when: false,
+        },
+        guestSuggestions: ["Marta"],
+        guestText: "João",
+        memberChips: [{ label: "Pedro", selected: false, userId: "u-2" }],
+        movingWithLinks: true,
+        savingsSourcesRemoved: 1,
+        savingsTransferUnlinked: true,
+        showOwner: true,
+        startDate: undefined,
+      } as never);
+
+      expect(
+        screen.getByText(/travel\.move\.budgetLinesRemoved/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(/travel\.move\.savingsSourcesRemoved/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText("travel.move.savingsTransferUnlinked"),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("travel.move.personalVisible")).toBeOnTheScreen();
+      expect(screen.getByText(/travel\.weather\.form\.city/)).toBeOnTheScreen();
+      expect(
+        screen.getByText(/travel\.weather\.form\.ambiguous/),
+      ).toBeOnTheScreen();
+      expect(screen.getByText(/ZZ/)).toBeOnTheScreen();
+      expect(screen.getByText("Pedro")).toBeOnTheScreen();
+      expect(screen.queryByTestId("travel.form.add-guest")).toBeNull();
+    } finally {
+      jest.mocked(useBreakpoint).mockReturnValue("compact");
+    }
+  });
+
+  it("SHOULD show the removed shares message without guest expenses AND keep the shift help without a start date", () => {
+    setup({
+      plan: { items: 4, keepOutside: 2, kind: "shift" },
+      sharesConflict: [
+        {
+          id: "t",
+          name: "Ana",
+          paidCount: 0,
+          settlementCount: 0,
+          shareCount: 2,
+        },
+      ],
+      shiftTogether: true,
+      startDate: undefined,
+    } as never);
+
+    expect(
+      screen.getByText(/travel\.form\.shift\.togetherHelp/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("travel.split.removeTraveler.action"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD render every estimate hint variant", () => {
+    setup({
+      estimateHint: {
+        amountText: "R$ 9,000",
+        days: 10,
+        isPerPerson: true,
+        perPersonText: "R$ 9,000",
+        totalText: "R$ 27,000",
+        travelerCount: 3,
+      },
+      extrasOpen: true,
+      isIdea: true,
+      mode: "idea",
+    });
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerPersonTimes/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/travel\.idea\.estimate\.perDayLine/)).toBeNull();
+    screen.unmount();
+
+    setup({
+      estimateHint: {
+        amountText: "R$ 38,000",
+        days: null,
+        isPerPerson: false,
+        perDayText: "R$ 2,533",
+        perPersonText: "R$ 19,000",
+        totalText: "R$ 38,000",
+        travelerCount: 2,
+      } as never,
+      extrasOpen: true,
+      isIdea: true,
+      mode: "idea",
+    });
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerDay /),
+    ).toBeOnTheScreen();
+    screen.unmount();
+
+    setup({
+      estimateHint: {
+        amountText: "R$ 38,000",
+        days: 15,
+        isPerPerson: false,
+        perPersonText: "R$ 19,000",
+        totalText: "R$ 38,000",
+        travelerCount: 2,
+      },
+      extrasOpen: true,
+      isIdea: true,
+      mode: "idea",
+    });
+    expect(
+      screen.getByText(/travel\.idea\.estimate\.hintPerPerson/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/hintPerDay/)).toBeNull();
+  });
+});

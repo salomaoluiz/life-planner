@@ -1,4 +1,10 @@
-import { AccessibilityInfo, Modal, StyleSheet, Text } from "react-native";
+import {
+  AccessibilityInfo,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+} from "react-native";
 
 import { act, fireEvent, render, screen, waitFor, within } from "@tests";
 
@@ -224,6 +230,23 @@ it("SHOULD render without a Modal WHEN inline", () => {
   setup({ presentation: "inline" });
   expect(screen.UNSAFE_queryAllByType(Modal)).toHaveLength(0);
   expect(screen.getByTestId("sheet")).toBeTruthy();
+});
+
+it("SHOULD render the sheet on Android without extra keyboard padding", () => {
+  const original = Platform.OS;
+  Object.defineProperty(Platform, "OS", {
+    configurable: true,
+    value: "android",
+  });
+  try {
+    setup();
+    expect(screen.getByTestId("sheet")).toBeTruthy();
+  } finally {
+    Object.defineProperty(Platform, "OS", {
+      configurable: true,
+      value: original,
+    });
+  }
 });
 
 it("SHOULD respect reduce motion by not animating", async () => {

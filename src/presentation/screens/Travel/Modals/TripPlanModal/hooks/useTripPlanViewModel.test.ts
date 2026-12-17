@@ -183,6 +183,35 @@ describe("useTripPlanViewModel (spec 164 FR 14)", () => {
     );
   });
 
+  it("SHOULD map a generic failure, refuse a too-long stay AND ignore empty date changes", () => {
+    update.withError(new Error("boom") as never);
+
+    const generic = setup();
+    expect(generic.result.current.failureKey).toBe("travel.errors.generic");
+
+    update.reset();
+    const long = setup();
+    act(() => long.result.current.onStartChange(new Date(2028, 3, 1, 12)));
+    act(() => long.result.current.onEndChange(new Date(2029, 4, 1, 12)));
+    act(() => long.result.current.onConfirm());
+    expect(long.result.current.endErrorKey).toBe("travel.errors.TRIP_TOO_LONG");
+    expect(update.value.mutate).not.toHaveBeenCalled();
+
+    act(() => long.result.current.onStartChange(undefined));
+    act(() => long.result.current.onEndChange(undefined));
+    expect(long.result.current.startDate).toBe("2028-04-01");
+    expect(long.result.current.endDate).toBe("2029-05-01");
+  });
+
+  it("SHOULD keep the end date when the start moves before it", () => {
+    const { result } = setup();
+
+    act(() => result.current.onStartChange(new Date(2028, 2, 20, 12)));
+
+    expect(result.current.startDate).toBe("2028-03-20");
+    expect(result.current.endDate).toBe("2028-04-15");
+  });
+
   it("SHOULD close the modal, go to the trip detail AND refresh the travel data after planning", () => {
     jest.useFakeTimers();
     update.withStatus("success");
