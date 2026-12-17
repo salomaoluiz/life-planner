@@ -165,6 +165,8 @@ onFlowComplete:
         id: "travel.budget.edit"
     commands:
       - runFlow: ../../subflows/financial/scroll-list-down.yaml
+# Spec 164: one more scroll keeps the Edit button away from the bottom edge so the tap lands on it.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 # Turning the only line out of the daily swaps the allowance for the fallback.
 - tapOn:
     id: "travel.budget.edit"
@@ -186,6 +188,15 @@ onFlowComplete:
 - swipe:
     start: 50%, 25%
     end: 50%, 85%
+# Spec 164: the extra scroll before "Edit" needs one more swipe back up when the panel is still above the fold.
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.day.fallback"
+    commands:
+      - swipe:
+          start: 50%, 25%
+          end: 50%, 85%
 - extendedWaitUntil:
     visible:
       id: "travel.day.fallback"
@@ -207,6 +218,19 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+# Spec 164: the panel sits a little higher after scrolling back up conditional; reach the expenses header.
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.expenses.dateChip"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "travel.expenses.dateChip"
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "travel.expenses.dateChip"
