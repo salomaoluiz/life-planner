@@ -46,8 +46,11 @@ function category(id: string, overrides: Record<string, unknown> = {}) {
   } as unknown as CategoryDTO;
 }
 
-function setup(result = budgetResultFixture()) {
-  trip.reset().withData(tripFixture());
+function setup(
+  result = budgetResultFixture(),
+  tripOverrides: Partial<ReturnType<typeof tripFixture>> = {},
+) {
+  trip.reset().withData(tripFixture(tripOverrides));
   budget.reset().withData(result);
   suggestions.reset().withData({
     categories: [
@@ -119,6 +122,25 @@ describe("useTripBudgetViewModel (spec 146)", () => {
     expect(result.current.total).toBe(1200000);
     expect(result.current.canRemove).toBe(true);
     expect(result.current.tripName).toBe("Portugal trip");
+    expect(result.current.ideaEstimateText).toBeUndefined();
+  });
+
+  it("SHOULD show the idea estimate as a reference WITHOUT applying it (spec 164 FR 16)", () => {
+    const { result } = setup(budgetResultFixture(), {
+      estimate: {
+        amount: 3800000,
+        mode: "TOTAL" as never,
+        perDay: 253333,
+        perPerson: 1900000,
+        total: 3800000,
+      },
+    });
+
+    expect(result.current.ideaEstimateText).toBe("R$ 38,000");
+    expect(result.current.total).toBe(1200000);
+    expect(result.current.lines.map((line) => line.amount)).toEqual([
+      800000, 400000,
+    ]);
   });
 
   it("SHOULD offer only active expense categories AND suggestions that are not lines yet", () => {

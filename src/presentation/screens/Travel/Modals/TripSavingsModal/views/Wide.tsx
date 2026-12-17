@@ -191,6 +191,16 @@ function Wide({ vm }: AdaptiveViewProps<TripSavingsVM>) {
               testID={ids.target}
               value={vm.targetCents}
             />
+            {vm.ideaEstimateText ? (
+              <Button.Ghost
+                inline
+                label={t("travel.idea.estimate.savingsRef", {
+                  amount: vm.ideaEstimateText,
+                })}
+                onPress={vm.onUseIdeaEstimate}
+                testID={ids.ideaEstimate}
+              />
+            ) : null}
           </View>
           <View style={styles.field}>
             <DateField

@@ -924,6 +924,7 @@ const travel = {
     TRAVELERS_REQUIRED: "Adicione ao menos um viajante.",
     TRIP_CANCELLED_READ_ONLY: "Uma viagem cancelada é só de leitura.",
     TRIP_DATES_INVALID: "A volta não pode ser antes da ida.",
+    TRIP_DATES_REQUIRED: "Escolha as datas de ida e volta.",
     TRIP_DONE_READ_ONLY:
       "A meta de economia de uma viagem concluída é só de leitura.",
     TRIP_ESTIMATE_INVALID:
@@ -1057,6 +1058,7 @@ const travel = {
     backConfirm: {
       action: "Voltar para ideia",
       body: "{{name}} volta para Ideias e perde as datas. Lugares, viajantes e capa ficam.",
+      cancel: "Manter datas",
       title: "Voltar para ideia?",
     },
     backToIdea: "Voltar para ideia",
@@ -1074,6 +1076,7 @@ const travel = {
       EXPENSES_other: "{{count}} gastos ligados",
       ITINERARY_one: "{{count}} item de roteiro",
       ITINERARY_other: "{{count}} itens de roteiro",
+      ok: "OK",
       PACKING_one: "{{count}} item de mala",
       PACKING_other: "{{count}} itens de mala",
       SAVINGS_GOAL_one: "{{count}} meta de economia",
@@ -1090,6 +1093,7 @@ const travel = {
       estimate:
         "Estimativa {{amount}} e nota, como referência no orçamento e na meta",
       general: "{{destinations}} destinos, {{travelers}} viajantes e capa",
+      noteOnly: "Nota, como referência no orçamento e na meta",
       nothingCreated:
         "Nada é criado sozinho: orçamento e meta você monta depois.",
       places_one: "{{count}} lugar",
@@ -1127,8 +1131,12 @@ const travel = {
     placesSaved_other: "{{count}} lugares salvos",
     plan: {
       confirm: "Começar a planejar",
+      datesRequired: "Escolha as datas de ida e volta.",
       hint: "Escolha as datas da viagem.",
       hintSuggested: "Sugerimos {{when}} com {{days}} dias, como na ideia.",
+      hintSuggestedFull:
+        "Escolha as datas. Sugerimos {{when}} com {{days}} dias, como na ideia.",
+      statusLine: "{{days}} · status {{status}}",
       title: "Planejar esta viagem",
     },
     reopenAsIdea: "Reabrir como ideia",

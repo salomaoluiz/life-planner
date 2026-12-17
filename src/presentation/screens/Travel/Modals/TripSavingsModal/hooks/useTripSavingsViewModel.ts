@@ -16,6 +16,7 @@ import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import { formatWholeReais } from "@screens/Travel/models/ideaModel";
 import {
   formFromGoal,
   formProblem,
@@ -164,6 +165,9 @@ function useTripSavingsViewModel() {
         : undefined,
     failureKey,
     followBudget: state.followBudget,
+    ideaEstimateText: trip?.estimate
+      ? formatWholeReais(trip.estimate.total, getLocale().languageTag)
+      : undefined,
     isLoading: !form && !(goalQuery.error && !goalQuery.data),
     isLoadingCandidates: candidatesQuery.isFetching && !candidatesQuery.data,
     isNotFound: !!goalQuery.error && !form,
@@ -249,6 +253,14 @@ function useTripSavingsViewModel() {
         sources: state.sources.filter((source) => source.id !== sourceId),
       }),
     onTargetChange: (cents: number) => update({ ...state, targetCents: cents }),
+    // Spec 164 FR 16: "Use" only fills the target field with the idea estimate; nothing is saved until the user saves.
+    onUseIdeaEstimate: () => {
+      const total = trip?.estimate?.total;
+
+      if (total) {
+        update({ ...state, followBudget: false, targetCents: total });
+      }
+    },
     picking,
     preview: previewOf(state, {
       alreadyPaid: goal?.alreadyPaid ?? 0,

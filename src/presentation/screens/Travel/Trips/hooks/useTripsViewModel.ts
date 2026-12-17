@@ -172,8 +172,8 @@ function useTripsViewModel() {
     onLoadMore,
     onNewIdeaPress: () => openModal("travel_trip_form", { mode: "idea" }),
     onNewPress: () => openModal("travel_trip_form"),
-    // Spec 164 FR 12: the card's "Plan this trip" opens the idea detail until the plan modal ships (spec 164 task 6).
-    onPlanPress: (id: string) => router.push(`/travel/trip/${id}` as never),
+    // Spec 164 FR 12, 14: the card's "Plan this trip" opens the plan modal.
+    onPlanPress: (id: string) => openModal("travel_plan", { id }),
     onRetry: async () => query.refetch(),
     onShowCancelledChange: (value: boolean) => setShowCancelled(value),
     onTabChange: (value: string) => {

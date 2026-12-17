@@ -26,6 +26,7 @@ function useStyles() {
         flexDirection: "row",
         justifyContent: "space-between",
       },
+      totalBox: { gap: spacing.xs },
     }),
   };
 }

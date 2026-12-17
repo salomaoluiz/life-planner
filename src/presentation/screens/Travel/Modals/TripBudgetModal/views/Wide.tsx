@@ -260,9 +260,20 @@ function Wide({ vm }: AdaptiveViewProps<TripBudgetVM>) {
           </View>
         </View>
         <Card accent testID={ids.total}>
-          <View style={styles.total}>
-            <Text.BodyStrong value={t("travel.budget.form.total")} />
-            <AmountText currency="BRL" size="heading" value={vm.total} />
+          <View style={styles.totalBox}>
+            <View style={styles.total}>
+              <Text.BodyStrong value={t("travel.budget.form.total")} />
+              <AmountText currency="BRL" size="heading" value={vm.total} />
+            </View>
+            {vm.ideaEstimateText ? (
+              <Text.Caption
+                testID={ids.ideaEstimate}
+                tone="secondary"
+                value={t("travel.idea.estimate.budgetRef", {
+                  amount: vm.ideaEstimateText,
+                })}
+              />
+            ) : null}
           </View>
         </Card>
         <Text.Caption

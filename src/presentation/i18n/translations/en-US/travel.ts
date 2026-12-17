@@ -918,6 +918,7 @@ const travel = {
     TRAVELERS_REQUIRED: "Add at least one traveler.",
     TRIP_CANCELLED_READ_ONLY: "A cancelled trip is read only.",
     TRIP_DATES_INVALID: "The return can't be before the departure.",
+    TRIP_DATES_REQUIRED: "Pick the departure and return dates.",
     TRIP_DONE_READ_ONLY: "The savings goal of a finished trip is read only.",
     TRIP_ESTIMATE_INVALID:
       "Enter an estimated cost between R$ 0.01 and R$ 100,000,000.00.",
@@ -1049,6 +1050,7 @@ const travel = {
     backConfirm: {
       action: "Back to idea",
       body: "{{name}} goes back to Ideas and loses its dates. Places, travelers and cover stay.",
+      cancel: "Keep dates",
       title: "Back to idea?",
     },
     backToIdea: "Back to idea",
@@ -1066,6 +1068,7 @@ const travel = {
       EXPENSES_other: "{{count}} linked expenses",
       ITINERARY_one: "{{count}} itinerary item",
       ITINERARY_other: "{{count}} itinerary items",
+      ok: "OK",
       PACKING_one: "{{count}} packing item",
       PACKING_other: "{{count}} packing items",
       SAVINGS_GOAL_one: "{{count}} savings goal",
@@ -1083,6 +1086,7 @@ const travel = {
         "Estimate {{amount}} and note, as a reference in the budget and goal",
       general:
         "{{destinations}} destinations, {{travelers}} travelers and cover",
+      noteOnly: "Note, as a reference in the budget and goal",
       nothingCreated:
         "Nothing is created on its own: you set up the budget and goal later.",
       places_one: "{{count}} place",
@@ -1120,8 +1124,12 @@ const travel = {
     placesSaved_other: "{{count}} places saved",
     plan: {
       confirm: "Start planning",
+      datesRequired: "Pick the departure and return dates.",
       hint: "Pick the trip dates.",
       hintSuggested: "We suggest {{when}} with {{days}} days, as in the idea.",
+      hintSuggestedFull:
+        "Pick the dates. We suggest {{when}} with {{days}} days, as in the idea.",
+      statusLine: "{{days}} · status {{status}}",
       title: "Plan this trip",
     },
     reopenAsIdea: "Reopen as idea",

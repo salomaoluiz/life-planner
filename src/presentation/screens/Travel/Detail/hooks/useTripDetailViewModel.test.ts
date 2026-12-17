@@ -4,12 +4,17 @@ import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
+import { TripHasDatedData } from "@domain/entities/errors";
 import { Trip, TripStatus } from "@domain/entities/travel/TripEntities";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import useOwners from "@presentation/hooks/useOwners";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import {
+  dismissIdeaReference,
+  isIdeaReferenceDismissed,
+} from "@screens/Travel/models/ideaReferenceDismissal";
 import {
   dismissSuggestion,
   isSuggestionDismissed,
@@ -26,6 +31,7 @@ jest.mock("@infrastructure/fetcher");
 jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@screens/Travel/hooks/invalidateTravel");
+jest.mock("@screens/Travel/models/ideaReferenceDismissal");
 jest.mock("@screens/Travel/models/suggestionDismissal");
 jest.mock("@presentation/i18n", () => ({
   useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
@@ -62,6 +68,7 @@ beforeEach(() => {
     .mockReturnValue({ data: { profile: { id: "u-1" } } } as never);
   jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
   jest.mocked(isSuggestionDismissed).mockReturnValue(false);
+  jest.mocked(isIdeaReferenceDismissed).mockReturnValue(false);
   jest.mocked(useMutation).mockImplementation(((props: {
     cacheKey: string[];
   }) => {
@@ -476,5 +483,82 @@ describe("useTripDetailViewModel calendar (spec 153 FR 17)", () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0][1]).toMatchObject({ tripId: "trip-1" });
+  });
+});
+
+describe("spec 164 idea detail, plan and back to idea", () => {
+  const estimate = {
+    amount: 3800000,
+    mode: "TOTAL" as never,
+    perDay: 253333,
+    perPerson: 1900000,
+    total: 3800000,
+  };
+
+  it("SHOULD open the plan modal from an idea AND hide the notices bell on it", () => {
+    const { result } = setup({ status: TripStatus.IDEA });
+
+    expect(result.current.noticesVisible).toBe(false);
+
+    act(() => result.current.onPlanTrip());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_plan", {
+      id: "trip-1",
+    });
+  });
+
+  it("SHOULD ask before going back to an idea AND send status IDEA without dates", () => {
+    const { result } = setup();
+
+    act(() => result.current.onBackToIdeaRequest());
+    expect(result.current.confirm).toBe("backToIdea");
+
+    act(() => result.current.onConfirmBackToIdea());
+
+    expect(result.current.confirm).toBeUndefined();
+    expect(update.value.mutate).toHaveBeenCalledWith({
+      id: "trip-1",
+      status: TripStatus.IDEA,
+      today: expect.any(String),
+    });
+  });
+
+  it("SHOULD keep the blockers of the 409 TRIP_HAS_DATED_DATA until OK", () => {
+    const { rerender, result } = setup();
+    const blockers = [
+      { count: 3, kind: "EXPENSES" as const },
+      { count: 1, kind: "BUDGET" as const },
+    ];
+
+    update.reset().withError(new TripHasDatedData(blockers));
+    rerender({});
+
+    expect(result.current.blockers).toEqual(blockers);
+
+    act(() => result.current.onBlockersClose());
+
+    expect(update.value.reset).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the From the idea reference for a planned trip with estimate or note AND hide it locally", () => {
+    const shown = setup({ estimate, notes: "See the cherry blossoms" });
+
+    expect(shown.result.current.showIdeaReference).toBe(true);
+
+    act(() => shown.result.current.onHideIdeaReference());
+
+    expect(dismissIdeaReference).toHaveBeenCalledWith("trip-1");
+    expect(shown.result.current.showIdeaReference).toBe(false);
+  });
+
+  it("SHOULD remember the hidden reference on the device AND never show it for an idea", () => {
+    jest.mocked(isIdeaReferenceDismissed).mockReturnValue(true);
+    expect(setup({ estimate }).result.current.showIdeaReference).toBe(false);
+
+    jest.mocked(isIdeaReferenceDismissed).mockReturnValue(false);
+    expect(
+      setup({ estimate, status: TripStatus.IDEA }).result.current
+        .showIdeaReference,
+    ).toBe(false);
   });
 });

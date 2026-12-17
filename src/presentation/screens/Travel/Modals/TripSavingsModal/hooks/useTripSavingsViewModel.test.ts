@@ -41,8 +41,11 @@ const remove = new UseMutationFixture<unknown, unknown>();
 function setup(
   result = savingsResultFixture(),
   budgetResult = budgetResultFixture(),
+  tripOverrides: Partial<ReturnType<typeof tripFixture>> = {},
 ) {
-  trip.reset().withData(tripFixture({ startDate: "2027-10-10" }));
+  trip
+    .reset()
+    .withData(tripFixture({ startDate: "2027-10-10", ...tripOverrides }));
   goal.reset().withData(result);
   budget.reset().withData(budgetResult);
   candidates.reset().withData({
@@ -115,6 +118,26 @@ describe("useTripSavingsViewModel (spec 161)", () => {
       saved: 240000,
     });
     expect(result.current.targetCents).toBe(1200000);
+  });
+
+  it("SHOULD fill the target with the idea estimate on Use WITHOUT saving (spec 164 FR 16)", () => {
+    const { result } = setup(savingsResultFixture(), budgetResultFixture(), {
+      estimate: {
+        amount: 3800000,
+        mode: "TOTAL" as never,
+        perDay: 253333,
+        perPerson: 1900000,
+        total: 3800000,
+      },
+    });
+
+    expect(result.current.ideaEstimateText).toBe("R$ 38,000");
+
+    act(() => result.current.onUseIdeaEstimate());
+
+    expect(result.current.followBudget).toBe(false);
+    expect(result.current.targetCents).toBe(3800000);
+    expect(save.value.mutate).not.toHaveBeenCalled();
   });
 
   it("SHOULD start a new goal following the budget with the day before the departure", () => {

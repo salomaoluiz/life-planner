@@ -16,6 +16,7 @@ function setup(overrides: Partial<TripBudgetVM> = {}) {
     dailyTotal: 400000,
     errorKey: undefined,
     failureKey: undefined,
+    ideaEstimateText: undefined,
     isLoading: false,
     isNotFound: false,
     isRemoving: false,
@@ -139,6 +140,17 @@ describe("TripBudgetModal (spec 146)", () => {
     setup({ lines: [] });
 
     expect(screen.getByText("travel.budget.form.linesEmpty")).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the idea estimate next to the total WHEN the trip kept one (spec 164 FR 16)", () => {
+    setup({ ideaEstimateText: "R$ 38,000" });
+
+    expect(
+      screen.getByTestId("travel.budget.form.ideaEstimate"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText('travel.idea.estimate.budgetRef {"amount":"R$ 38,000"}'),
+    ).toBeOnTheScreen();
   });
 
   it("SHOULD toggle In daily per line AND on Others, and explain the daily spending (spec 147)", () => {

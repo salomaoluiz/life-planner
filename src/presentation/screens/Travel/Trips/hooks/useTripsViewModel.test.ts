@@ -227,7 +227,9 @@ it("SHOULD read the Ideas tab from the URL, fetch the IDEAS group, keep the tab 
   expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_trip_form", {
     mode: "idea",
   });
-  expect(router.push).toHaveBeenCalledWith("/travel/trip/idea-1");
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("travel_plan", {
+    id: "idea-1",
+  });
 });
 
 it("SHOULD fetch the IDEAS group AND not be empty when only ideas exist (spec 164)", async () => {

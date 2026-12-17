@@ -30,6 +30,7 @@ function setup(overrides: Partial<TripSavingsVM> = {}) {
     errorKey: undefined,
     failureKey: undefined,
     followBudget: true,
+    ideaEstimateText: undefined,
     isLoading: false,
     isLoadingCandidates: false,
     isNotFound: false,
@@ -50,6 +51,7 @@ function setup(overrides: Partial<TripSavingsVM> = {}) {
     onSave: jest.fn(),
     onSourceRemove: jest.fn(),
     onTargetChange: jest.fn(),
+    onUseIdeaEstimate: jest.fn(),
     picking: undefined,
     preview: {
       alreadyPaid: 380000,
@@ -170,6 +172,27 @@ describe("TripSavingsModal (spec 161)", () => {
     setup({ canDelete: false });
 
     expect(screen.queryByTestId(ids.delete)).toBeNull();
+  });
+
+  it("SHOULD show the idea estimate under the target AND fill it on Use (spec 164 FR 16)", () => {
+    const vm = setup({ ideaEstimateText: "R$ 38,000" });
+
+    expect(screen.getByTestId(ids.ideaEstimate)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'travel.idea.estimate.savingsRef {"amount":"R$ 38,000"}',
+      ),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(ids.ideaEstimate));
+
+    expect(vm.onUseIdeaEstimate).toHaveBeenCalled();
+  });
+
+  it("SHOULD hide the idea estimate WHEN the trip has none", () => {
+    setup();
+
+    expect(screen.queryByTestId(ids.ideaEstimate)).toBeNull();
   });
 
   it("SHOULD show the skeleton while loading AND the error WHEN the goal cannot be read", () => {

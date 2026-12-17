@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "@application/providers/user";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
+import { TripHasDatedData } from "@domain/entities/errors";
 import { TripCalendarState } from "@domain/entities/travel/TripCalendarEntities";
 import {
   isPlannedTrip,
   Trip,
+  TripIdeaBlocker,
   TripStatus,
   TripTraveler,
   TripTravelerKind,
@@ -20,6 +22,10 @@ import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateTravel from "@screens/Travel/hooks/invalidateTravel";
+import {
+  dismissIdeaReference,
+  isIdeaReferenceDismissed,
+} from "@screens/Travel/models/ideaReferenceDismissal";
 import {
   dismissSuggestion,
   isSuggestionDismissed,
@@ -46,7 +52,7 @@ export interface TravelerRow {
   name: string;
 }
 
-export type TripDetailConfirm = "cancel" | "delete";
+export type TripDetailConfirm = "backToIdea" | "cancel" | "delete";
 
 export type TripDetailVM = ReturnType<typeof useTripDetailViewModel>;
 
@@ -100,6 +106,8 @@ function useTripDetailViewModel() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirm, setConfirm] = useState<TripDetailConfirm>();
   const [dismissed, setDismissed] = useState(false);
+  // Spec 164 FR 16: "Hide" on the "From the idea" card lasts on this device only.
+  const [ideaReferenceHidden, setIdeaReferenceHidden] = useState(false);
   // Spec 145 FR 3: accepting "Mark as In progress" turns the travel mode on; the toast says so.
   const [isModeToastOpen, setModeToastOpen] = useState(false);
   const startedFromBanner = useRef(false);
@@ -116,10 +124,11 @@ function useTripDetailViewModel() {
     cacheKey: travelKeys.trip(id),
     fetch: async () => useCases.getTripUseCase.execute({ id, today }),
   });
+  const trip = query.data;
   // Spec 153 FR 17: the menu says "In your calendar" when the user already has a link (read only with the menu open).
   const calendar = useQuery<TripCalendarState>({
     cacheKey: travelKeys.calendar(id),
-    enabled: moreOpen,
+    enabled: moreOpen && !!trip && trip.status !== TripStatus.IDEA,
     fetch: async () => useCases.getTripCalendarFeedUseCase.execute(id),
   });
   const update = useMutation({
@@ -135,7 +144,6 @@ function useTripDetailViewModel() {
     fetch: useCases.deleteTripUseCase.execute,
   });
 
-  const trip = query.data;
   const suggested = trip?.suggestedStatus;
 
   useEffect(() => {
@@ -143,6 +151,14 @@ function useTripDetailViewModel() {
       !!trip && !!suggested && isSuggestionDismissed(trip.id, suggested),
     );
   }, [trip?.id, suggested]);
+
+  useEffect(() => {
+    setIdeaReferenceHidden(
+      !!trip &&
+        trip.status !== TripStatus.IDEA &&
+        isIdeaReferenceDismissed(trip.id),
+    );
+  }, [trip?.id, trip?.status]);
 
   useEffect(() => {
     if (update.status === "success") {
@@ -218,6 +234,18 @@ function useTripDetailViewModel() {
     }
   }
 
+  // Spec 164 FR 16: a planned trip that came from an idea shows its estimate and note as a reference.
+  const showIdeaReference =
+    !!trip &&
+    trip.status !== TripStatus.IDEA &&
+    (trip.estimate !== null || !!trip.notes) &&
+    !ideaReferenceHidden;
+  // Spec 164 FR 18: the 409 of "Back to idea" lists the rows that depend on the dates.
+  const blockers: TripIdeaBlocker[] | undefined =
+    update.error instanceof TripHasDatedData
+      ? update.error.blockers
+      : undefined;
+
   const banner: SuggestionBanner | undefined =
     trip && isPlannedTrip(trip) && suggested && canWrite && !dismissed
       ? {
@@ -236,6 +264,7 @@ function useTripDetailViewModel() {
 
   return {
     banner,
+    blockers,
     budgetFilter,
     calendarActive: !!calendar.data?.feed,
     canMoveToFamily:
@@ -256,9 +285,10 @@ function useTripDetailViewModel() {
     model,
     modeToastOpen: isModeToastOpen,
     moreOpen,
-    // Spec 157 FR 21: the bell is for the MEMBER travelers of a trip the user can write.
-    noticesVisible: isTraveler,
+    // Spec 157 FR 21: the bell is for the MEMBER travelers of a trip the user can write (not an idea).
+    noticesVisible: isTraveler && !model?.isIdea,
     onBack: () => router.replace("/travel" as never),
+    onBackToIdeaRequest: () => setConfirm("backToIdea"),
     onBannerAccept: () => {
       if (banner && trip) {
         if (banner.status === TripStatus.DONE && trip.closingAvailable) {
@@ -276,12 +306,20 @@ function useTripDetailViewModel() {
         setDismissed(true);
       }
     },
+    onBlockersClose: () => update.reset(),
     onBudgetFilterChange: (filter?: BudgetFilter) => setBudgetFilter(filter),
     onCalendar: () => {
       setMoreOpen(false);
       openModal("travel_calendar", { tripId: id });
     },
     onCancelRequest: () => setConfirm("cancel"),
+    onConfirmBackToIdea: () => {
+      // Spec 164 FR 17: the PATCH sends status IDEA without dates; the server clears them (or answers 409/422).
+      if (trip) {
+        update.mutate({ id: trip.id, status: TripStatus.IDEA, today });
+      }
+      setConfirm(undefined);
+    },
     onConfirmCancel: () => {
       if (trip) {
         update.mutate({ id: trip.id, status: TripStatus.CANCELLED, today });
@@ -298,6 +336,12 @@ function useTripDetailViewModel() {
     onDateFilterChange: (date?: string) => setDateFilter(date),
     onDeleteRequest: () => setConfirm("delete"),
     onEdit: () => openModal("travel_trip_form", { id }),
+    onHideIdeaReference: () => {
+      if (trip) {
+        dismissIdeaReference(trip.id);
+        setIdeaReferenceHidden(true);
+      }
+    },
     onManageTravelers: () =>
       openModal("travel_trip_form", { focus: "travelers", id }),
     onModeToastHide: () => setModeToastOpen(false),
@@ -306,6 +350,7 @@ function useTripDetailViewModel() {
     onMoveToFamily: () => openModal("travel_trip_form", { focus: "owner", id }),
     onNotices: () => openModal("travel_notices", { tripId: id }),
     onPhaseFilterChange: (value?: TripPhase) => setPhaseFilter(value),
+    onPlanTrip: () => openModal("travel_plan", { id }),
     onReopen: () => {
       if (trip) {
         update.mutate({ id: trip.id, status: TripStatus.PLANNING, today });
@@ -326,6 +371,7 @@ function useTripDetailViewModel() {
       }
     },
     phaseFilter,
+    showIdeaReference,
     statusChoices: STATUS_CHOICES,
     statusOpen,
     today,

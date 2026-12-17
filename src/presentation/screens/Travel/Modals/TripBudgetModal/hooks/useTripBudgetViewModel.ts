@@ -33,6 +33,7 @@ import {
   setLineDaily,
   toSaveLines,
 } from "@screens/Travel/models/budgetModel";
+import { formatWholeReais } from "@screens/Travel/models/ideaModel";
 import { durationDays, localToday } from "@screens/Travel/models/tripDates";
 
 export type TripBudgetVM = ReturnType<typeof useTripBudgetViewModel>;
@@ -151,6 +152,10 @@ function useTripBudgetViewModel() {
         ? (`travel.budget.errors.${problem === "empty" ? "empty" : "notAllowed"}` as const)
         : undefined,
     failureKey,
+    // Spec 164 FR 16: the estimate kept from the idea is a reference next to the budget total; it is never applied.
+    ideaEstimateText: trip?.estimate
+      ? formatWholeReais(trip.estimate.total, getLocale().languageTag)
+      : undefined,
     isLoading: !form && (budgetQuery.isFetching || tripQuery.isFetching),
     isNotFound: !!budgetQuery.error && !form,
     isRemoving: remove.status === "pending",
