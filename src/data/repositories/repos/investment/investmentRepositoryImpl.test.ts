@@ -43,6 +43,7 @@ it("SHOULD forward every method to the datasource and return its result", async 
     ["getIncomeSuggestions", [{}]],
     ["getHomeSummary", [{ ownerIds: ["a"], today: "2026-11-04" }]],
     ["getAllocation", [{ ownerId: "a" }]],
+    ["getReinvestmentSettings", [{ ownerId: "a" }]],
     ["getAssetReviews", [{ assetId: "a" }]],
     ["getReviews", [{ ownerId: "a" }]],
     ["getReviewsSummary", [{}]],
@@ -63,6 +64,7 @@ it("SHOULD forward every method to the datasource and return its result", async 
       "setContributionSettings",
       [{ maxAssets: 2, minBlockCents: 50000, ownerId: "a" }],
     ],
+    ["setReinvestmentSettings", [{ enabled: true, ownerId: "a" }]],
     ["simulateContribution", [{ amountCents: 1000, ownerId: "a" }]],
     [
       "getDashboard",

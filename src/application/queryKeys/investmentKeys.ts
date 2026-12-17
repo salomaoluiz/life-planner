@@ -57,6 +57,11 @@ export const investmentKeys = {
     id,
     range,
   ],
+  reinvestmentSettings: (ownerId: string): Key => [
+    ROOT,
+    "reinvestment-settings",
+    ownerId,
+  ],
   reviews: (ownerId: string): Key => [ROOT, "reviews", ownerId],
   reviewsSummary: (ownerKey: string): Key => [
     ROOT,

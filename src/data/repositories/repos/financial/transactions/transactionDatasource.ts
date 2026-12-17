@@ -63,6 +63,8 @@ interface CreateTransactionDatasourceParams {
   creditCardId?: string;
   date: string;
   description: string;
+  // Spec 165 FR 6: records this "To record" item in the same transaction.
+  inboxItemId?: string;
   invoiceMonth?: string;
   // Spec 145: local-currency entry of a trip expense.
   local?: {

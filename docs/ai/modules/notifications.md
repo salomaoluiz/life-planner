@@ -27,3 +27,7 @@ Backend: `../life-planner-back` (`/api/v1/notifications/*`, see its `api.md`). E
 - Types `TRAVEL_BOOKING|PREPARATION|STATUS|DAY_EXPENSES|BUDGET` (`TRAVEL_TYPES`, all in `NOTIFICATION_TYPES`; the preference model maps all eleven, a missing one is on), kind `REMINDER`, module `TRAVEL`, snapshot fields of a travel notice (`tripId`, `tripName`, `bookingId`, `bookingKind`, `event`, `eventLocal`, `offsetKey`, `anticipated`, `labels`, `labelsLate`, `more`, `code`).
 - Settings: the "Trips" card (`notifications.settings.travel`, one `SwitchRow` per type with how it arrives); the other types keep the first card.
 - Center: a `REMINDER` row carries the badge "REMINDER · HH:mm"; travel lines are written by the pure `travelItemLabel` (`models/travelNoticeLabel`, from the snapshot, no amounts); the booking code shows in the line detail; filter chip "Trips"; `resolveNoticeTarget` opens `/travel/trip/[id]` (also `/checklist`, `/bookings?bookingId=`, `?add=expense`).
+
+## Finance inbox notice (spec 165)
+
+Backend adds the summary-only notice type `FINANCE_INBOX` (group Finance, on by default). i18n keys `notifications.summary.financeInbox` and `notifications.type.FINANCE_INBOX` were added to both locales in the data-layer task F1; the preference type list (`NotificationType`/`NOTIFICATION_TYPES`) and the settings screen are not extended yet.

@@ -26,3 +26,11 @@ it("SHOULD key the market indexes and the history of one index by period", () =>
   ]);
   expect(investmentKeys.dataSources()).toEqual(["investment", "data-sources"]);
 });
+
+it("SHOULD key the reinvestment settings of one owner (spec 165)", () => {
+  expect(investmentKeys.reinvestmentSettings("o1")).toEqual([
+    "investment",
+    "reinvestment-settings",
+    "o1",
+  ]);
+});

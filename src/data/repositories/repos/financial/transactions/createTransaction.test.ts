@@ -43,6 +43,14 @@ it("SHOULD return a transaction created", async () => {
   );
 });
 
+it("SHOULD forward the inbox item to record (spec 165)", async () => {
+  await setup({ inboxItemId: "inbox-1" });
+
+  expect(
+    spies.financialTransactionDatasource.createTransaction,
+  ).toHaveBeenCalledWith(expect.objectContaining({ inboxItemId: "inbox-1" }));
+});
+
 it("SHOULD invalidate cache after transaction created", async () => {
   await setup();
 

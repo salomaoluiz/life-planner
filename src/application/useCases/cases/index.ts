@@ -1,4 +1,5 @@
 import * as activityUseCases from "./activity";
+import * as apiTokenUseCases from "./apiToken";
 import * as authUseCases from "./auth";
 import * as configsUseCases from "./configs";
 import * as familyUseCases from "./family";
@@ -14,6 +15,7 @@ import * as versionUseCases from "./version";
 
 const listUseCases = {
   ...activityUseCases,
+  ...apiTokenUseCases,
   ...authUseCases,
   ...homeUseCases,
   ...configsUseCases,

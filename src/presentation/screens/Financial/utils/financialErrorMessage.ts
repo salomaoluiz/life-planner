@@ -1,6 +1,8 @@
 import {
   AccountArchived,
   AccountHasTransactions,
+  ApiTokenLimit,
+  ApiTokenOwnerArchived,
   CategoryArchived,
   CategoryHasPendingItems,
   CategoryHasTransactions,
@@ -12,6 +14,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   HasRefunds,
+  InboxItemNotOpen,
   InstallmentPaid,
   InvoiceHasProjected,
   InvoiceIsPaid,
@@ -24,6 +27,8 @@ import {
   RecurringFollowsDate,
   RecurringOwnerLocked,
   RefundOverPurchase,
+  ReinvestmentInvalidAccount,
+  ReinvestmentInvalidCategory,
   SplitAdjustmentDuplicate,
   SplitCardExpenseOnly,
   SplitPartValueInvalid,
@@ -56,6 +61,26 @@ function getFinancialErrorMessageKey(
 
   if (error instanceof FamilyArchived) {
     return "family.errors.archived";
+  }
+
+  if (error instanceof InboxItemNotOpen) {
+    return "financial.inbox.notOpen";
+  }
+
+  if (error instanceof ApiTokenLimit) {
+    return "configurations.integrations.errors.tokenLimit";
+  }
+
+  if (error instanceof ApiTokenOwnerArchived) {
+    return "configurations.integrations.errors.ownerArchived";
+  }
+
+  if (error instanceof ReinvestmentInvalidCategory) {
+    return "investment.settings.reinvestment.errors.invalidCategory";
+  }
+
+  if (error instanceof ReinvestmentInvalidAccount) {
+    return "investment.settings.reinvestment.errors.invalidAccount";
   }
 
   if (error instanceof AccountArchived) {

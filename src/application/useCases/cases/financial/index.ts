@@ -54,6 +54,13 @@ export {
 } from "./descriptionDictionary";
 
 export {
+  discardInboxItemUseCase as discardFinancialInboxItemUseCase,
+  getInboxCountUseCase as getFinancialInboxCountUseCase,
+  getInboxItemsUseCase as getFinancialInboxItemsUseCase,
+  restoreInboxItemUseCase as restoreFinancialInboxItemUseCase,
+} from "./inbox";
+
+export {
   createInstallmentPlanUseCase as createFinancialInstallmentPlanUseCase,
   deleteInstallmentPlanUseCase as deleteFinancialInstallmentPlanUseCase,
   getInstallmentPlanUseCase as getFinancialInstallmentPlanUseCase,

@@ -1,12 +1,17 @@
 import {
   AccountArchived,
   AccountHasTransactions,
+  ApiTokenLimit,
+  ApiTokenOwnerArchived,
   CategoryHasTransactions,
   CreditCardHasTransactions,
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
+  InboxItemNotOpen,
   InvoiceHasProjected,
+  ReinvestmentInvalidAccount,
+  ReinvestmentInvalidCategory,
   TransactionNotProjected,
   TransferAccountArchived,
   TransferAmountInRequired,
@@ -63,6 +68,25 @@ it("SHOULD map the spec 096 errors: a stale confirm has its copy, the projected 
   expect(
     getFinancialErrorMessageKey(new InvoiceHasProjected([])),
   ).toBeUndefined();
+});
+
+it.each([
+  [new InboxItemNotOpen(), "financial.inbox.notOpen"],
+  [new ApiTokenLimit(), "configurations.integrations.errors.tokenLimit"],
+  [
+    new ApiTokenOwnerArchived(),
+    "configurations.integrations.errors.ownerArchived",
+  ],
+  [
+    new ReinvestmentInvalidCategory(),
+    "investment.settings.reinvestment.errors.invalidCategory",
+  ],
+  [
+    new ReinvestmentInvalidAccount(),
+    "investment.settings.reinvestment.errors.invalidAccount",
+  ],
+])("SHOULD map the spec 165 error %# to its copy key", (error, key) => {
+  expect(getFinancialErrorMessageKey(error)).toBe(key);
 });
 
 it.each([

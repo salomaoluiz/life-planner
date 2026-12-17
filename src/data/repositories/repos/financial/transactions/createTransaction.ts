@@ -21,6 +21,7 @@ async function createTransaction(params: Params, datasources: Datasources) {
       creditCardId: params.creditCardId,
       date: params.date,
       description: params.description,
+      inboxItemId: params.inboxItemId,
       invoiceMonth: params.invoiceMonth,
       local: params.local,
       notes: params.notes,

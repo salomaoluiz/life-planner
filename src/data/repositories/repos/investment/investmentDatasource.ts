@@ -32,6 +32,7 @@ import {
   InvestmentTickerSuggestion,
   InvestmentValuationResult,
 } from "@domain/entities/investment/InvestmentEntities";
+import InvestmentReinvestmentSettingsEntity from "@domain/entities/investment/InvestmentReinvestmentSettingsEntity";
 import {
   InvestmentAssetReviews,
   InvestmentMarkReviewedResult,
@@ -65,6 +66,7 @@ import {
   GetInvestmentIncomeSuggestionsParams,
   GetInvestmentMarketIndexHistoryParams,
   GetInvestmentPriceHistoryParams,
+  GetInvestmentReinvestmentSettingsParams,
   GetInvestmentReviewsParams,
   GetInvestmentReviewsSummaryParams,
   GetInvestmentsDashboardParams,
@@ -79,6 +81,7 @@ import {
   SearchInvestmentTickersParams,
   SetInvestmentAllocationTargetsParams,
   SetInvestmentContributionSettingsParams,
+  SetInvestmentReinvestmentSettingsParams,
   SetInvestmentReviewSettingsParams,
   SimulateFixedIncomeParams,
   SimulateInvestmentContributionParams,
@@ -182,6 +185,9 @@ export interface InvestmentDatasource extends MatrixRepository {
   getPriceHistory(
     params: GetInvestmentPriceHistoryParams,
   ): Promise<InvestmentPriceHistory>;
+  getReinvestmentSettings(
+    params: GetInvestmentReinvestmentSettingsParams,
+  ): Promise<InvestmentReinvestmentSettingsEntity>;
   getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
   getReviewsSummary(
     params: GetInvestmentReviewsSummaryParams,
@@ -216,6 +222,9 @@ export interface InvestmentDatasource extends MatrixRepository {
   setContributionSettings(
     params: SetInvestmentContributionSettingsParams,
   ): Promise<InvestmentContributionSettings>;
+  setReinvestmentSettings(
+    params: SetInvestmentReinvestmentSettingsParams,
+  ): Promise<InvestmentReinvestmentSettingsEntity>;
   setReviewSettings(
     params: SetInvestmentReviewSettingsParams,
   ): Promise<InvestmentReviewSettingsResult>;

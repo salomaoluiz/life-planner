@@ -5,6 +5,11 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     getActivity: jest.fn(),
     getActivityItems: jest.fn(),
   },
+  apiTokenDatasource: {
+    createApiToken: jest.fn(),
+    getApiTokens: jest.fn(),
+    revokeApiToken: jest.fn(),
+  },
   familyDatasource: {
     createFamily: jest.fn(),
     deleteFamily: jest.fn(),
@@ -64,6 +69,12 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     getDescriptionDictionary: jest.fn(),
     readStored: jest.fn(),
     writeStored: jest.fn(),
+  },
+  financialInboxDatasource: {
+    discardItem: jest.fn(),
+    getCount: jest.fn(),
+    getItems: jest.fn(),
+    restoreItem: jest.fn(),
   },
   financialInstallmentPlanDatasource: {
     createInstallmentPlan: jest.fn(),
@@ -169,6 +180,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     getMatrixTemplate: jest.fn(),
     getOperationLink: jest.fn(),
     getPriceHistory: jest.fn(),
+    getReinvestmentSettings: jest.fn(),
     getReviews: jest.fn(),
     getReviewsSummary: jest.fn(),
     importMatrixTemplate: jest.fn(),
@@ -186,6 +198,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     setAllocationTargets: jest.fn(),
     setAssetAnalysisGroups: jest.fn(),
     setContributionSettings: jest.fn(),
+    setReinvestmentSettings: jest.fn(),
     setReviewSettings: jest.fn(),
     simulateContribution: jest.fn(),
     simulateFixedIncome: jest.fn(),

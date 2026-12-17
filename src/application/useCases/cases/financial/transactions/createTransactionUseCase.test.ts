@@ -31,6 +31,14 @@ it("SHOULD create a transaction", () => {
   });
 });
 
+it("SHOULD forward the inbox item to record (spec 165)", async () => {
+  await setup({ inboxItemId: "inbox-1" });
+
+  expect(createTransactionSpy).toHaveBeenCalledWith(
+    expect.objectContaining({ inboxItemId: "inbox-1" }),
+  );
+});
+
 it("SHOULD throw if the repository throws", async () => {
   createTransactionSpy.mockRejectedValueOnce(mocks.errors.unknown);
 

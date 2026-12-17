@@ -77,6 +77,8 @@ interface CreateTransactionRepositoryParams {
   creditCardId?: string;
   date: string;
   description: string;
+  // Spec 165 FR 6: records this "To record" item in the same transaction (409 INBOX_ITEM_NOT_OPEN when not OPEN).
+  inboxItemId?: string;
   // Spec 095: card purchases only; omitted = the invoice of the date.
   invoiceMonth?: string;
   // Spec 145: local-currency entry of a trip expense (needs `tripId`).

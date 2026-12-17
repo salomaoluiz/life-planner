@@ -657,3 +657,18 @@ Section "Histórico" (`FINANCIAL_SECTIONS`, `/financial/history`, after Categori
 - Spec 160: rows locked by a trip settlement (`externalLock: "TRIP_SETTLEMENT"`, system category `TRIP_SETTLEMENT_IN|OUT`, outside every total) are read only: `TransactionUIModel.isTripSettlement`, the row shows "Trip settlement · <account>" and "Edit in the trip" (`onSettlementPress` opens `/travel/trip/<id>/split?tab=settlements`), no pay button.
 
 - Spec 163: `ConfirmAmount` has an IOF % field; with IOF the request sends `value = base + IOF` and `iofAmount`, and the API stores the IOF apart (`TransactionItem.iofAmount`).
+
+## Finance inbox (spec 165)
+
+Data layer for the "To record" (Para lançar) inbox (screens and modals come in spec 165 F2/F3).
+
+- **Domain:** `FinancialInboxItemEntity` (`FinanceInboxKind` `EXPENSE|INCOME`, `FinanceInboxSource` `API|REINVESTMENT`, `FinanceInboxStatus`), `FinancialInboxListEntity`; `FinancialInboxRepository` (`financialRepository.inbox`): `getItems({ ownerIds })`, `getCount({ ownerIds })`, `discardItem(id)`, `restoreItem(id)`; errors `InboxItemNotOpen` (409 `INBOX_ITEM_NOT_OPEN`).
+- **Data:** `FinancialInboxModel` (cents kept, calendar `date` → ISO instant, nullables, `listFromJSON`/`countFromJSON`), datasource `financialInboxDatasource` (`inbox/api/{getItems,getCount,discardItem,restoreItem}.ts`):
+  - `GET /v1/finance/inbox?ownerId=` → `{ items, count }` (repeated `ownerId`; empty owner list does not call the API);
+  - `GET /v1/finance/inbox/count?ownerId=` → `{ count }`;
+  - `POST /v1/finance/inbox/:id/discard` → item (409 `INBOX_ITEM_NOT_OPEN` → `InboxItemNotOpen`; 422 archived family → `FamilyArchived`; 404 → `FinancialNotFound`);
+  - `POST /v1/finance/inbox/:id/restore` → item (409 stays generic).
+    Inbox reads are not persisted; React Query caches them. `GET /api/v1/finance/inbox` and `/count` answer an ETag (`@InboxEtag`, separate inbox version); the datasource uses plain `api.get` like the other finance lists.
+- **Application:** DTOs `InboxItemDTO`/`InboxListDTO`; use cases `getFinancialInboxItemsUseCase({ ownerIds })` (→ `InboxListDTO`), `getFinancialInboxCountUseCase({ ownerIds })` (→ number), `discardFinancialInboxItemUseCase({ id })`, `restoreFinancialInboxItemUseCase({ id })` (→ `InboxItemDTO`); keys `financeKeys.inbox.all()/list()/count()`; `financeKeys.inbox` is part of `invalidationRoots()` (so `invalidateFinanceData` refreshes it) and of `writeCache.invalidateAfterWrite` (transaction writes, including the create that records an item). `invalidateInbox()` (`Financial/hooks/invalidateInbox.ts`) invalidates the inbox queries after discard/restore.
+- **Record:** `createFinancialTransactionUseCase` / repository / datasource accept optional `inboxItemId`, sent in `POST /api/v1/finance/transactions`; a 409 body with `code: "INBOX_ITEM_NOT_OPEN"` maps to `InboxItemNotOpen`. `getFinancialErrorMessageKey` maps `InboxItemNotOpen` to `financial.inbox.notOpen`.
+- **i18n:** `financial.inbox.*` (spec table + pill, action sheet, empty state, summary card, iPhone card, missing-FX plurals, errors) and `financial.sections.inbox` in both locales.

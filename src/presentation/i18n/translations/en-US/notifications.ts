@@ -110,6 +110,7 @@ const notifications = {
     when: "When to notify",
   },
   summary: {
+    financeInbox: "{{count}} items to record",
     title: "Today: {{count}} notices",
     titleUrgent: "Today: {{urgent}} due, {{upcoming}} in the next days",
   },
@@ -141,6 +142,7 @@ const notifications = {
   },
   type: {
     FINANCE_BILL_DUE: "Bill to pay",
+    FINANCE_INBOX: "To record",
     FINANCE_INVOICE_DUE: "Invoice due",
     INVESTMENT_REVIEW_DUE: "Investment reviews",
     MARKET_DATA_SOURCE: "Market data sources",

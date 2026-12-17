@@ -44,6 +44,7 @@ export { default as getInvestmentMatrixGroupsUseCase } from "./getInvestmentMatr
 export { default as getInvestmentMatrixTemplateUseCase } from "./getInvestmentMatrixTemplateUseCase";
 export { default as getInvestmentOperationLinkUseCase } from "./getInvestmentOperationLinkUseCase";
 export { default as getInvestmentPriceHistoryUseCase } from "./getInvestmentPriceHistoryUseCase";
+export { default as getInvestmentReinvestmentSettingsUseCase } from "./getInvestmentReinvestmentSettingsUseCase";
 export { default as getInvestmentReviewsSummaryUseCase } from "./getInvestmentReviewsSummaryUseCase";
 export { default as getInvestmentReviewsUseCase } from "./getInvestmentReviewsUseCase";
 export { default as getInvestmentsDashboardUseCase } from "./getInvestmentsDashboardUseCase";
@@ -62,6 +63,7 @@ export { default as searchInvestmentTickersUseCase } from "./searchInvestmentTic
 export { default as setInvestmentAllocationTargetsUseCase } from "./setInvestmentAllocationTargetsUseCase";
 export { default as setInvestmentAssetAnalysisGroupsUseCase } from "./setInvestmentAssetAnalysisGroupsUseCase";
 export { default as setInvestmentContributionSettingsUseCase } from "./setInvestmentContributionSettingsUseCase";
+export { default as setInvestmentReinvestmentSettingsUseCase } from "./setInvestmentReinvestmentSettingsUseCase";
 export { default as setInvestmentReviewSettingsUseCase } from "./setInvestmentReviewSettingsUseCase";
 export { default as simulateInvestmentContributionUseCase } from "./simulateInvestmentContributionUseCase";
 export { default as simulateInvestmentFixedIncomeUseCase } from "./simulateInvestmentFixedIncomeUseCase";

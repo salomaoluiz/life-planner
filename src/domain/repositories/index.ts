@@ -1,6 +1,7 @@
 import { CacheRepository } from "@domain/repositories/cache";
 
 import { ActivityRepository } from "./activity";
+import { ApiTokenRepository } from "./apiToken";
 import { LoginRepository } from "./auth";
 import { ConfigsRepository } from "./configs";
 import { FamilyRepository } from "./family";
@@ -12,6 +13,7 @@ import {
   FinancialCreditCardRepository,
   FinancialDashboardRepository,
   FinancialDescriptionDictionaryRepository,
+  FinancialInboxRepository,
   FinancialInstallmentPlanRepository,
   FinancialRecurrenceRepository,
   FinancialSplitRepository,
@@ -29,6 +31,7 @@ import { VersionRepository } from "./version";
 
 interface Repositories {
   activityRepository: ActivityRepository;
+  apiTokenRepository: ApiTokenRepository;
   cacheRepository: CacheRepository;
   configsRepository: ConfigsRepository;
   familyMemberRepository: FamilyMemberRepository;
@@ -40,6 +43,7 @@ interface Repositories {
     creditCard: FinancialCreditCardRepository;
     dashboard: FinancialDashboardRepository;
     descriptionDictionary: FinancialDescriptionDictionaryRepository;
+    inbox: FinancialInboxRepository;
     installmentPlan: FinancialInstallmentPlanRepository;
     recurrence: FinancialRecurrenceRepository;
     split: FinancialSplitRepository;
