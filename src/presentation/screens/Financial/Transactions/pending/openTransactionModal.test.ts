@@ -97,3 +97,12 @@ it("SHOULD open the transaction modal over the transactions route", () => {
     pathname: "/financial/transaction/add_new_transaction",
   });
 });
+
+it("SHOULD open the record modal over the screen that asked for it (spec 165 F3)", () => {
+  openInboxRecordModal(item(), "/financial/inbox");
+
+  expect(router.push).toHaveBeenCalledWith({
+    params: inboxRecordParams(item()),
+    pathname: "/financial/inbox/add_new_transaction",
+  });
+});

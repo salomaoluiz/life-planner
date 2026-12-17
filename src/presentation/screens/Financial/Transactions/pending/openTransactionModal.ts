@@ -42,8 +42,11 @@ function openConfirmPaymentModal() {
   } as never);
 }
 
-function openInboxRecordModal(item: InboxItemDTO) {
-  openTransactionModal(inboxRecordParams(item));
+function openInboxRecordModal(item: InboxItemDTO, base = TRANSACTIONS_PATH) {
+  router.push({
+    params: inboxRecordParams(item),
+    pathname: buildModalPath(base, "add_new_transaction"),
+  } as never);
 }
 
 // "Try again" can fire on any screen (spec 061 FR 11): it opens the transaction modal over the transactions route.
