@@ -53,32 +53,38 @@ function IdeaCard({
     .join(" · ");
   const estimate = model.ideaEstimate;
   const total = estimate ? estimate.totalText : t("travel.idea.estimate.none");
-  const derived = estimate
-    ? [
-        estimate.isPerPerson
-          ? t("travel.idea.estimate.perPersonLine", {
-              amount: estimate.perPersonText,
-              count: model.travelerCount,
-            })
-          : t("travel.idea.estimate.estimated"),
-        estimate.perDayText
-          ? t("travel.idea.estimate.perDayLine", {
-              amount: estimate.perDayText,
-            })
-          : undefined,
-        model.placeCount > 0
-          ? t(pluralKey("travel.idea.placesSaved", model.placeCount), {
-              count: model.placeCount,
-            })
-          : undefined,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : undefined;
+  // Spec 164 FR 12 and the artboards: the derived line (estimated/per person, per day) and, when > 0, the places saved.
+  const derivedParts: string[] = [];
+
+  if (estimate) {
+    derivedParts.push(
+      estimate.isPerPerson
+        ? t("travel.idea.estimate.perPersonLine", {
+            amount: estimate.perPersonText,
+            count: model.travelerCount,
+          })
+        : t("travel.idea.estimate.estimated"),
+    );
+    if (estimate.perDayText) {
+      derivedParts.push(
+        t("travel.idea.estimate.perDayLine", {
+          amount: estimate.perDayText,
+        }),
+      );
+    }
+  }
+  if (model.placeCount > 0) {
+    derivedParts.push(
+      t(pluralKey("travel.idea.placesSaved", model.placeCount), {
+        count: model.placeCount,
+      }),
+    );
+  }
+
+  const derived = derivedParts.join(" · ");
 
   const badges = (
     <>
-      <Badge label={t("travel.status.IDEA")} tone="accent" />
       {showOwnerChip ? (
         <Badge
           label={t(
@@ -86,6 +92,7 @@ function IdeaCard({
           )}
         />
       ) : null}
+      <Badge label={t("travel.status.IDEA")} tone="accent" />
     </>
   );
 
@@ -113,32 +120,35 @@ function IdeaCard({
     );
   }
 
+  // Spec 164 and the "Web · Aba Ideias" artboard: icon tile on the left, the data on the right, and the estimate with
+  // the secondary "Plan this trip" button aligned at the bottom; the whole card opens the detail.
   return (
     <Card
       accessibilityLabel={model.name}
       onPress={() => onPress(model.id)}
-      padding="none"
       testID={travelTestIds.list.trip(model.id)}
     >
-      <View style={styles.cardCover}>
+      <View style={styles.ideaWide}>
         <IconTile color={model.color} name={model.icon} size="lg" />
-      </View>
-      <View style={styles.cardBody}>
-        <View style={styles.cardTitleRow}>
-          <Text.BodyStrong numberOfLines={2} value={model.name} />
-          <View style={styles.titleLine}>{badges}</View>
-        </View>
-        <Text.Caption tone="secondary" value={meta} />
-        <View style={styles.cardEstimate}>
-          <Text.BodyStrong value={total} />
-          {derived ? <Text.Caption tone="secondary" value={derived} /> : null}
-        </View>
-        <View style={styles.cardEstimate}>
-          <Button.Secondary
-            label={t("travel.idea.plan.title")}
-            onPress={() => onPlanPress(model.id)}
-            testID={travelTestIds.list.planIdea(model.id)}
-          />
+        <View style={styles.ideaWideBody}>
+          <View style={styles.cardTitleRow}>
+            <Text.BodyStrong numberOfLines={2} value={model.name} />
+            <View style={styles.titleLine}>{badges}</View>
+          </View>
+          <Text.Caption tone="secondary" value={meta} />
+          <View style={styles.ideaWideFooter}>
+            <View style={styles.ideaWideEstimate}>
+              <Text.BodyStrong value={total} />
+              {derived ? (
+                <Text.Caption tone="secondary" value={derived} />
+              ) : null}
+            </View>
+            <Button.Secondary
+              label={t("travel.idea.plan.title")}
+              onPress={() => onPlanPress(model.id)}
+              testID={travelTestIds.list.planIdea(model.id)}
+            />
+          </View>
         </View>
       </View>
     </Card>

@@ -851,6 +851,7 @@ function Wide({ vm }: AdaptiveViewProps<TripFormVM>) {
         size="form"
         title={title}
         visible
+        wideMaxWidth={vm.isIdea ? 960 : undefined}
       >
         {renderBody()}
       </BottomSheet>

@@ -116,6 +116,8 @@ it("SHOULD show the loading, error AND first-time empty states", () => {
   screen.unmount();
 
   const empty = setup({ isEmpty: true });
+  // Spec 164 FR 11: the tabs (and the Ideas tab) are reachable even when there is no trip yet.
+  expect(screen.getByTestId("travel.list.ideasTab")).toBeOnTheScreen();
   fireEvent.press(screen.getAllByText("travel.list.new")[1]);
   expect(empty.onNewPress).toHaveBeenCalled();
 });

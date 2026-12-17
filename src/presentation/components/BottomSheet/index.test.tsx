@@ -259,6 +259,13 @@ it.each([
   },
 );
 
+it("SHOULD override the wide form width WHEN wideMaxWidth is given (spec 164)", () => {
+  setup({ size: "form", wideMaxWidth: 960 }, "expanded");
+  expect(
+    StyleSheet.flatten(screen.getByTestId("sheet").props.style).maxWidth,
+  ).toBe(960);
+});
+
 it("SHOULD keep a dialog at 480 px even next to a form", () => {
   setup({ size: "dialog" }, "expanded");
   expect(

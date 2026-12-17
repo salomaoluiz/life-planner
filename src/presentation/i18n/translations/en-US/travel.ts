@@ -1287,7 +1287,7 @@ const travel = {
     emptyTitle: "No trips yet",
     emptyUpcoming: "No upcoming trips",
     error: "Couldn't load your trips.",
-    ideas: "Ideias · {{count}}",
+    ideas: "Ideas · {{count}}",
     ideasSubtitle:
       "Trips you want to take one day. By forecast, the nearest first.",
     inProgress: "In progress",

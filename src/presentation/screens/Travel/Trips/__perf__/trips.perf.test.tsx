@@ -24,3 +24,23 @@ it("SHOULD mount within the render budget", async () => {
   expectWithinBudget({ commits: commits() }, "travel.trips.render.mount");
   view.unmount();
 });
+
+// Spec 164 section 11: the Ideas tab has its own budget (one IDEAS page + counts and place count in the payload).
+const ideasParams = { tab: "ideas" };
+
+it("SHOULD open the Ideas tab within the request budget", async () => {
+  const view = await openScreen(() => useTripsViewModel(), ideasParams);
+
+  expectWithinBudget(report("ideas"), "travel.ideas.mount.cold");
+  view.unmount();
+});
+
+it("SHOULD mount the Ideas tab within the render budget", async () => {
+  const { commits, view } = await countHookCommits(
+    () => useTripsViewModel(),
+    ideasParams,
+  );
+
+  expectWithinBudget({ commits: commits() }, "travel.ideas.render.mount");
+  view.unmount();
+});

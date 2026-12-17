@@ -149,18 +149,10 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
         />
       );
     }
-    if (vm.isEmpty && vm.tab !== "ideas") {
-      return (
-        <EmptyState
-          actionLabel={t("travel.list.new")}
-          icon="airplane"
-          message={t("travel.list.emptyBody")}
-          onAction={vm.onNewPress}
-          testID={travelTestIds.list.empty}
-          title={t("travel.list.emptyTitle")}
-        />
-      );
-    }
+
+    // Spec 164 FR 11: the tabs stay available when there is no trip at all, so the Ideas tab (and its own empty state)
+    // can be opened from the first visit; the Upcoming/Past first-time empty state keeps its invitation below them.
+    const firstEmpty = vm.isEmpty && vm.tab !== "ideas";
 
     return (
       <>
@@ -198,7 +190,18 @@ function Wide({ vm }: AdaptiveViewProps<TripsVM>) {
           testID={travelTestIds.list.tabs}
           value={vm.tab}
         />
-        {renderTab()}
+        {firstEmpty ? (
+          <EmptyState
+            actionLabel={t("travel.list.new")}
+            icon="airplane"
+            message={t("travel.list.emptyBody")}
+            onAction={vm.onNewPress}
+            testID={travelTestIds.list.empty}
+            title={t("travel.list.emptyTitle")}
+          />
+        ) : (
+          renderTab()
+        )}
         {vm.canLoadMore ? (
           <Button.Secondary
             label={t("travel.list.loadMore")}

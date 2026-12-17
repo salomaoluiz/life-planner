@@ -21,8 +21,55 @@ const tripItem = {
 };
 
 const tripsPage = {
-  counts: { cancelled: 0, inProgress: 0, past: 0, upcoming: 1 },
+  counts: { cancelled: 0, ideas: 0, inProgress: 0, past: 0, upcoming: 1 },
   items: [tripItem],
+  nextCursor: null,
+};
+
+// Spec 164: an idea (no dates, when/duration/estimate/place count) for the Ideas tab and the plan modal budgets.
+const ideaTripItem = {
+  color: "#4F5BD5",
+  currency: "JPY",
+  destinations: [
+    { countryCode: "JP", id: "destination-1", name: "Tokyo" },
+    { countryCode: "JP", id: "destination-2", name: "Kyoto" },
+  ],
+  endDate: null,
+  estimate: {
+    amount: 3800000,
+    mode: "TOTAL",
+    perDay: 253333,
+    perPerson: 1900000,
+    total: 3800000,
+  },
+  icon: "airplane",
+  id: "idea-1",
+  idea: {
+    durationDays: 15,
+    placeCount: 12,
+    whenMonth: 4,
+    whenYear: 2028,
+  },
+  name: "Japan in spring",
+  notes: "See the cherry blossoms",
+  owner: { id: "8a6e0804-2bd0-4672-b79d-d97027f9071a", type: "USER" },
+  readOnly: false,
+  startDate: null,
+  status: "IDEA",
+  travelers: [
+    {
+      id: "tr-1",
+      kind: "MEMBER",
+      name: "Test User",
+      userId: "8a6e0804-2bd0-4672-b79d-d97027f9071a",
+    },
+    { id: "tr-2", kind: "GUEST", name: "Marina" },
+  ],
+};
+
+const ideasPage = {
+  counts: { cancelled: 0, ideas: 1, inProgress: 0, past: 0, upcoming: 0 },
+  items: [ideaTripItem],
   nextCursor: null,
 };
 
@@ -513,6 +560,8 @@ export {
   checklistTemplate,
   checklistTemplates,
   cityCandidates,
+  ideasPage,
+  ideaTripItem,
   itineraryPage,
   itinerarySummary,
   packingPage,

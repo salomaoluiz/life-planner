@@ -578,7 +578,11 @@ function Wide({ vm }: AdaptiveViewProps<TripDetailVM>) {
         testID={travelTestIds.detail.ideaHint}
         variant="dashed"
       >
-        <Text.BodyStrong value={t("travel.idea.detailHint")} />
+        <Text.BodyStrong
+          value={t(
+            compact ? "travel.idea.detailHintShort" : "travel.idea.detailHint",
+          )}
+        />
       </Card>
     );
   }
