@@ -82,6 +82,8 @@ export const MODAL_NAMES = [
   "travel_destination_city",
   "add_new_family",
   "add_new_family_member",
+  "api_token_create",
+  "api_token_created",
   "invite",
   "quick_add",
   "business_feedback",
@@ -119,6 +121,7 @@ const TRAVEL_TRIP_SPLIT = /^\/travel\/trip\/[^/]+\/split$/;
 export const VALID_BASES: readonly string[] = [
   ...new Set([
     "/family",
+    "/integrations",
     "/investments",
     "/settings",
     "/stock",

@@ -27,6 +27,7 @@ const SEGMENT_TO_MODULE = {
   feedback: "home",
   financial: "financial",
   home: "home",
+  integrations: "configs",
   investment: "investment",
   investments: "investment",
   invite: "auth",
@@ -44,7 +45,7 @@ const SEGMENT_TO_MODULE = {
 const MODULE_SCREENS = {
   activity: "Activity",
   auth: "(Login|Signup|Invite)",
-  configs: "Config",
+  configs: "(Config|Integrations)",
   family: "Family",
   familyMember: "Family",
   financial: "Financial",

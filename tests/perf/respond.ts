@@ -1,5 +1,6 @@
 import {
   accountRow,
+  apiTokens,
   inboxList,
   largeAccountRows,
   overview,
@@ -68,6 +69,10 @@ function respond(method: Method, path: string): unknown {
   }
   if (path === "/v1/user/me") {
     return me;
+  }
+  // Spec 165: the caller's API tokens (Integrations list and the Config count chip).
+  if (path.startsWith("/v1/api-tokens")) {
+    return apiTokens;
   }
   // Spec 113: the stored indexes and the history of one.
   if (/^\/v1\/investments\/market-indexes\/[A-Z]+\/history/.test(path)) {

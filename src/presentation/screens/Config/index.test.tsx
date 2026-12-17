@@ -11,6 +11,7 @@ jest.mock("./containers", () => {
   const { View: MockView } = jest.requireActual("react-native");
   return {
     DeleteAccount: () => <MockView testID="delete-account" />,
+    IntegrationsLink: () => <MockView testID="integrations-link" />,
     Language: () => <MockView testID="language" />,
     Logout: () => <MockView testID="logout" />,
     NotificationsLink: () => <MockView testID="notifications-link" />,
@@ -36,6 +37,15 @@ it("SHOULD render the versions footer below the actions", () => {
   render(<Config />);
 
   expect(screen.getByTestId("versions")).toBeOnTheScreen();
+});
+
+it("SHOULD render Integrations right under Notifications", () => {
+  render(<Config />);
+
+  const order = screen
+    .getAllByTestId(/^(notifications-link|integrations-link)$/)
+    .map((node) => node.props.testID);
+  expect(order).toEqual(["notifications-link", "integrations-link"]);
 });
 
 it("SHOULD render the delete account action below logout (and keep logout, theme and language)", () => {

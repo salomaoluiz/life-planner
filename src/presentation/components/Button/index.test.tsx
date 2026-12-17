@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { Text as RNText, StyleSheet } from "react-native";
 
 import { fireEvent, mockDarkTheme, screen } from "@tests";
 
@@ -165,4 +165,10 @@ it("SHOULD forward numberOfLines to the label and merge the container style", ()
 it("SHOULD NOT limit the label lines by default", () => {
   setup();
   expect(label().props.numberOfLines).toBeUndefined();
+});
+
+it("SHOULD render a trailing node inside the button WHEN given", () => {
+  setup({ trailing: <RNText testID="trailing-chip">2</RNText> });
+
+  expect(screen.getByTestId("trailing-chip")).toBeTruthy();
 });

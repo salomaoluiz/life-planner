@@ -39,6 +39,7 @@ const configurations = {
     count_other: "{{count}} tokens",
     create: "Create token",
     created: "Copy your token now. You will not see it again.",
+    createdTitle: "Token created",
     empty: {
       description:
         "Create a token so iPhone Shortcuts can send each Wallet payment to To record.",
@@ -66,6 +67,7 @@ const configurations = {
       "The automation only reaches the app while the VPN is on. Up to 10 active tokens.",
     help: {
       authHeader: "Authorization: Bearer <token>",
+      body: '{ "description": "Merchant",\n  "amount": "Amount", "source": "Card or Pass",\n  "date": "Current date", "kind": "EXPENSE" }',
       field: {
         amount: "amount = Amount",
         date: "date = Current date",
@@ -74,6 +76,7 @@ const configurations = {
         source: "source = Card or Pass",
       },
       method: "POST",
+      sampleUrl: "https://<your API host>/api/v1/finance/inbox",
       scopeNote: "The token does not access any other part of the app.",
       step1: "Automation › Wallet › When I tap any card.",
       step2: "Get contents of URL, method POST, JSON body.",
@@ -85,16 +88,19 @@ const configurations = {
     },
     itemsGoTo: "Items go to",
     lastUse: "Last use",
+    loadError: "We couldn't load the tokens. Try again.",
     name: "Name",
     noAccessReason:
       "You left this family: the token can no longer create items.",
     noAccessReasonMissing: "This family is no longer available to you.",
     owner: "Owner",
+    ownerUnavailable: "Unavailable",
     revoke: "Revoke",
     revokeConfirmAction: "Revoke",
     revokeConfirmMessage:
       "Automations using this token stop working immediately.",
     revokeConfirmTitle: "Revoke token?",
+    revoked: "Token revoked",
     scope: {
       FINANCE_INBOX_CREATE: "Create items To record",
     },

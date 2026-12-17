@@ -5,6 +5,7 @@ import { useTranslation } from "@presentation/i18n";
 
 import {
   DeleteAccount,
+  IntegrationsLink,
   Language,
   Logout,
   NotificationsLink,
@@ -27,6 +28,7 @@ function Wide() {
         </View>
       </Card>
       <NotificationsLink />
+      <IntegrationsLink />
       <View style={styles.logout}>
         <Logout />
         <DeleteAccount />

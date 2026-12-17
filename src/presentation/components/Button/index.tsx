@@ -27,6 +27,8 @@ export interface ButtonProps {
   testID?: string;
   /** Ghost only ("Delete ..." in edit forms); ignored by the other variants */
   tone?: "expense";
+  /** Rendered after the label inside the button (e.g. the Integrations count chip, spec 165) */
+  trailing?: React.ReactNode;
 }
 
 function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
@@ -86,6 +88,7 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
         testID={testID && `${testID}-label`}
         value={props.label}
       />
+      {props.trailing}
     </Touchable>
   );
 }

@@ -39,6 +39,7 @@ const configurations = {
     count_other: "{{count}} tokens",
     create: "Criar token",
     created: "Copie o token agora. Ele não aparece de novo.",
+    createdTitle: "Token criado",
     empty: {
       description:
         "Crie um token para que o Atalhos do iPhone mande cada pagamento da Carteira para Para lançar.",
@@ -65,6 +66,7 @@ const configurations = {
       "A automação só alcança o app com a VPN ligada. Até 10 tokens ativos.",
     help: {
       authHeader: "Authorization: Bearer <token>",
+      body: '{ "description": "Comerciante",\n  "amount": "Valor", "source": "Cartão",\n  "date": "Data atual", "kind": "EXPENSE" }',
       field: {
         amount: "amount = Valor",
         date: "date = Data atual",
@@ -73,6 +75,7 @@ const configurations = {
         source: "source = Cartão",
       },
       method: "POST",
+      sampleUrl: "https://<your API host>/api/v1/finance/inbox",
       scopeNote: "O token não acessa nenhuma outra parte do app.",
       step1: "Automação › Carteira › Ao tocar em qualquer cartão.",
       step2: "Obter conteúdo de URL, método POST, corpo JSON.",
@@ -83,15 +86,18 @@ const configurations = {
     },
     itemsGoTo: "Itens vão para",
     lastUse: "Último uso",
+    loadError: "Não foi possível carregar os tokens. Tente novamente.",
     name: "Nome",
     noAccessReason: "Você saiu dessa família: o token não cria mais itens.",
     noAccessReasonMissing: "Esta família não está mais disponível para você.",
     owner: "Dono",
+    ownerUnavailable: "Indisponível",
     revoke: "Revogar",
     revokeConfirmAction: "Revogar",
     revokeConfirmMessage:
       "As automações com este token param de funcionar na hora.",
     revokeConfirmTitle: "Revogar token?",
+    revoked: "Token revogado",
     scope: {
       FINANCE_INBOX_CREATE: "Criar itens Para lançar",
     },

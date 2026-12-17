@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
 import { screen } from "@tests";
 
@@ -66,6 +66,13 @@ it("SHOULD uppercase the Overline", () => {
 it("SHOULD use tabular numerals WHEN tabular", () => {
   setup({ tabular: true });
   expect(style().fontVariant).toEqual(["tabular-nums"]);
+});
+
+it("SHOULD use the monospace face WHEN monospace", () => {
+  setup({ monospace: true });
+  expect(style().fontFamily).toBe(
+    Platform.OS === "android" ? "monospace" : "Menlo",
+  );
 });
 
 it("SHOULD forward numberOfLines, align and live region", () => {

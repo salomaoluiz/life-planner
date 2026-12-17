@@ -12,6 +12,7 @@ export { default as FinancialTags } from "./Financial/Tags";
 export { default as FinancialTransaction } from "./Financial/Transactions";
 export { default as ErrorToastHost } from "./Financial/Transactions/pending/ErrorToastHost";
 export { default as Home } from "./Home";
+export { default as Integrations } from "./Integrations";
 export { default as Invite } from "./Invite";
 export { default as Login } from "./Login";
 export { default as AppTabBar } from "./Navigation/containers/AppTabBar";
