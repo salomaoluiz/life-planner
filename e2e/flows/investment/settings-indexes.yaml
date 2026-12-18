@@ -52,6 +52,8 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "investment.settings.source"
+# Spec 165 adds the Monthly reinvestment block below the source box, so the index cards need one scroll back up.
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 # The history of an index opens in a modal with the period pills and the changes table (FR 22).
 - tapOn:
     id: "investment.settings.history.open-CDI"

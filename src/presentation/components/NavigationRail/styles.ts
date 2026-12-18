@@ -4,7 +4,8 @@ import { useTheme } from "@presentation/theme";
 
 export const RAIL_WIDTH = 240;
 const ROW_ICON_SIZE = 22;
-const CHILD_MIN_HEIGHT = 40;
+// Spec 165 adds the "To record" child to Finance: a tighter child keeps the main tabs in reach on a short window.
+const CHILD_MIN_HEIGHT = 34;
 
 function useStyles() {
   const { theme } = useTheme();
@@ -29,7 +30,7 @@ function useStyles() {
         borderRightColor: theme.colors.border,
         borderRightWidth: 1,
         paddingHorizontal: spacing.md,
-        paddingVertical: spacing.lg,
+        paddingVertical: spacing.md,
         width: RAIL_WIDTH,
       },
       row: {
