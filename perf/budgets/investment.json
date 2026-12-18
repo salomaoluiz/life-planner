@@ -263,11 +263,11 @@
   "investment.settings.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 2,
+    "maxRequests": 5,
     "route": "app/(app)/(tabs)/investments/settings.tsx"
   },
   "investment.settings.render.mount": {
-    "maxCommits": 4
+    "maxCommits": 6
   },
   "investment.suggestions.mount.cold": {
     "maxDepth": 3,

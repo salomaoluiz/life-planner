@@ -111,6 +111,7 @@ const notifications = {
     when: "Quando avisar",
   },
   summary: {
+    financeInbox: "{{count}} itens para lançar",
     title: "Hoje: {{count}} avisos",
     titleUrgent: "Hoje: {{urgent}} vencem, {{upcoming}} nos próximos dias",
   },
@@ -142,6 +143,7 @@ const notifications = {
   },
   type: {
     FINANCE_BILL_DUE: "Conta a pagar",
+    FINANCE_INBOX: "Para lançar",
     FINANCE_INVOICE_DUE: "Fatura vencendo",
     INVESTMENT_REVIEW_DUE: "Revisões de investimentos",
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",

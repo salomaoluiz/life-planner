@@ -1,0 +1,131 @@
+import AccountDTO from "@application/dto/financial/AccountDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import InboxListDTO from "@application/dto/financial/InboxListDTO";
+
+import InboxGroupUIModel, { INBOX_GROUP_MAX_ROWS } from "./InboxUIModel";
+
+const account = new AccountDTO({
+  balance: 0,
+  icon: "bank",
+  id: "account-1",
+  name: "Checking",
+  owner: "USER",
+  ownerId: "user-id",
+  status: "ACTIVE",
+});
+
+function group(items: InboxItemDTO[], count = items.length) {
+  return new InboxGroupUIModel(new InboxListDTO({ count, items }), {
+    accounts: [account],
+    languageTag: "en-US",
+  });
+}
+
+function item(
+  overrides: Partial<ConstructorParameters<typeof InboxItemDTO>[0]> = {},
+) {
+  return new InboxItemDTO({
+    accountId: null,
+    amount: 1234,
+    categoryId: null,
+    createdAt: "2026-12-16T15:02:11Z",
+    creditCardId: null,
+    currency: "BRL",
+    date: new Date(2026, 11, 16, 12).toISOString(),
+    description: "Padaria",
+    id: "item-1",
+    kind: "EXPENSE",
+    missingFxCount: 0,
+    month: null,
+    owner: "USER",
+    ownerId: "user-id",
+    source: "API",
+    sourceText: "Cartão Azul",
+    tokenName: "iPhone Carteira",
+    ...overrides,
+  });
+}
+
+it("SHOULD be empty WHEN the count is zero", () => {
+  const result = group([]);
+
+  expect(result.isEmpty).toBe(true);
+  expect(result.count).toBe(0);
+  expect(result.hasMore).toBe(false);
+});
+
+it("SHOULD show at most 3 rows AND flag See all above 3", () => {
+  const items = Array.from({ length: 5 }, (_, index) =>
+    item({ description: `Item ${index}`, id: `item-${index}` }),
+  );
+  const result = group(items);
+
+  expect(INBOX_GROUP_MAX_ROWS).toBe(3);
+  expect(result.rows).toHaveLength(3);
+  expect(result.rows[0].id).toBe("item-0");
+  expect(result.count).toBe(5);
+  expect(result.hasMore).toBe(true);
+  expect(group(items.slice(0, 3)).hasMore).toBe(false);
+});
+
+it("SHOULD map an expense API row with the token name AND the source text", () => {
+  const row = group([item()]).rows[0];
+
+  expect(row).toMatchObject({
+    amount: 1234,
+    amountType: "EXPENSE",
+    currency: "BRL",
+    description: "Padaria",
+    detailText: "Cartão Azul",
+    icon: "arrow-down",
+    missingFxCount: 0,
+    sourceKey: "financial.inbox.source.api",
+    tokenName: "iPhone Carteira",
+    tone: "expense",
+  });
+  expect(row.dateText).toMatch(/16/);
+  expect(row.value.id).toBe("item-1");
+});
+
+it("SHOULD map an income row AND use the account name as the detail", () => {
+  const row = group([
+    item({
+      accountId: "account-1",
+      amount: 5000,
+      description: "Reembolso",
+      kind: "INCOME",
+      sourceText: null,
+      tokenName: null,
+    }),
+  ]).rows[0];
+
+  expect(row).toMatchObject({
+    amountType: "INCOME",
+    detailText: "Checking",
+    icon: "arrow-up",
+    tone: "income",
+  });
+});
+
+it("SHOULD label a reinvestment item AND fall back to the source text", () => {
+  const reinvestment = group([
+    item({
+      description: "Reinvestment Dec 2026",
+      source: "REINVESTMENT",
+      sourceText: null,
+      tokenName: null,
+    }),
+  ]).rows[0];
+  const raw = group([item({ sourceText: "Visa Final 1234", tokenName: null })])
+    .rows[0];
+
+  expect(reinvestment).toMatchObject({
+    detailText: undefined,
+    sourceKey: "financial.inbox.source.reinvestment",
+    tokenName: undefined,
+  });
+  expect(raw).toMatchObject({
+    detailText: "Visa Final 1234",
+    tokenName: undefined,
+  });
+});

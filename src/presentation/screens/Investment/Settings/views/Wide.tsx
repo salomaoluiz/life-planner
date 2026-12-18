@@ -18,6 +18,7 @@ import SectionHeader from "@screens/Investment/Layout/components/SectionHeader";
 
 import FxCards from "../components/FxCards";
 import IndexCards from "../components/IndexCards";
+import ReinvestmentCards from "../components/ReinvestmentCards";
 import { InvestmentSettingsVM } from "../hooks";
 import settingsTestIds from "../testIds";
 
@@ -142,6 +143,7 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentSettingsVM>) {
             </View>
           </View>
           {renderBody()}
+          <ReinvestmentCards vm={vm} />
         </View>
       </Screen>
       <Toast
@@ -150,6 +152,15 @@ function Wide({ vm }: AdaptiveViewProps<InvestmentSettingsVM>) {
         onHide={vm.onToastHide}
         testID={settingsTestIds.tooMany}
         visible={vm.toastVisible}
+      />
+      <Toast
+        icon="alert-outline"
+        message={
+          vm.reinvestment.toast ? t(vm.reinvestment.toast.messageKey) : ""
+        }
+        onHide={vm.reinvestment.onToastHide}
+        testID={settingsTestIds.reinvestment.toast}
+        visible={!!vm.reinvestment.toast}
       />
     </View>
   );

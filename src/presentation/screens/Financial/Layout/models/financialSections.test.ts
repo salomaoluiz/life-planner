@@ -14,6 +14,8 @@ it.each([
   ["/financial/categories/", "categories"],
   ["/financial/history", "history"],
   ["/financial/history/", "history"],
+  ["/financial/inbox", "inbox"],
+  ["/financial/inbox/", "inbox"],
   ["/financial/tags", "tags"],
   ["/financial/tags/", "tags"],
   ["/financial/accounts", "accounts"],
@@ -29,6 +31,7 @@ it("SHOULD give each section its route path", () => {
   expect(getFinancialSectionPath("transactions")).toBe(
     "/financial/transaction",
   );
+  expect(getFinancialSectionPath("inbox")).toBe("/financial/inbox");
   expect(getFinancialSectionPath("overview")).toBe("/financial/overview");
   expect(getFinancialSectionPath("categories")).toBe("/financial/categories");
   expect(getFinancialSectionPath("history")).toBe("/financial/history");
@@ -41,6 +44,7 @@ it("SHOULD list the sections in menu order with icons AND rail testIDs", () => {
   expect(FINANCIAL_SECTIONS.map((item) => item.section)).toEqual([
     "overview",
     "transactions",
+    "inbox",
     "categories",
     "history",
     "tags",
@@ -50,6 +54,7 @@ it("SHOULD list the sections in menu order with icons AND rail testIDs", () => {
   expect(FINANCIAL_SECTIONS.map((item) => item.icon)).toEqual([
     "chart-box-outline",
     "swap-vertical",
+    "tray-arrow-down",
     "shape-outline",
     "history",
     "tag-outline",

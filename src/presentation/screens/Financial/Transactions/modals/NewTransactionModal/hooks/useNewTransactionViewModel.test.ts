@@ -13,6 +13,7 @@ import { financeKeys } from "@application/queryKeys/financeKeys";
 import {
   AccountHasTransactions,
   FinancialNotFound,
+  InboxItemNotOpen,
   RecurrenceHasPaidOccurrences,
 } from "@domain/entities/errors";
 import {
@@ -2299,6 +2300,185 @@ describe("travel mode and local currency (spec 145)", () => {
     const { result } = setup();
 
     expect(result.current.isAmountEstimated).toBe(true);
+  });
+});
+
+describe("inbox record (spec 165)", () => {
+  const cardParams = {
+    amount: "2340",
+    categoryId: "food",
+    creditCardId: "card-1",
+    date: new Date(2026, 9, 3, 12).toISOString(),
+    description: "Padaria",
+    inboxItemId: "inbox-1",
+    inboxSource: "iPhone Carteira",
+    ownerId: "user-id",
+    type: "EXPENSE",
+  };
+
+  it("SHOULD prefill a card expense, show its source banner AND the Record label", () => {
+    givenLoaded({
+      cards: [card("card-1")],
+      params: cardParams,
+    });
+    const { result } = setup();
+
+    expect(result.current.isEditing).toBe(false);
+    expect(result.current.ownerId).toBe("user-id");
+    expect(result.current.type).toBe("EXPENSE");
+    expect(result.current.payWith).toBe("CARD");
+    expect(result.current.selectedCardId).toBe("card-1");
+    expect(result.current.amountCents).toBe(2340);
+    expect(result.current.description).toBe("Padaria");
+    expect(result.current.date).toEqual(new Date(2026, 9, 3));
+    expect(result.current.selectedCategoryId).toBe("food");
+    expect(result.current.saveLabelKey).toBe("financial.inbox.record");
+    expect(result.current.canSaveAndNew).toBe(false);
+    expect(result.current.inboxBanner).toEqual({ text: "iPhone Carteira" });
+    expect(result.current.installments.visible).toBe(false);
+    expect(result.current.projected.visible).toBe(false);
+    expect(result.current.recurrence.isRepeatToggleVisible).toBe(false);
+  });
+
+  it("SHOULD prefill a reinvestment with its category and account AND translate its banner", () => {
+    givenLoaded({
+      params: {
+        accountId: "a1",
+        amount: "30000",
+        categoryId: "food",
+        date: "2026-12-31",
+        description: "Reinvestimento dez/2026",
+        inboxItemId: "inbox-1",
+        inboxSource: "@source/reinvestment",
+        ownerId: "user-id",
+        type: "EXPENSE",
+      },
+    });
+    const { result } = setup();
+
+    expect(result.current.payWith).toBe("ACCOUNT");
+    expect(result.current.selectedAccountId).toBe("a1");
+    expect(result.current.selectedCategoryId).toBe("food");
+    expect(result.current.amountCents).toBe(30000);
+    expect(result.current.date).toEqual(new Date(2026, 11, 31));
+    expect(result.current.inboxBanner).toEqual({
+      key: "financial.inbox.source.reinvestment",
+    });
+  });
+
+  it("SHOULD prefill an income WITHOUT a card AND drop an invalid category", () => {
+    givenLoaded({
+      cards: [card("card-1", { status: "ARCHIVED" })],
+      params: {
+        accountId: "a1",
+        amount: "20000",
+        categoryId: "food",
+        creditCardId: "card-1",
+        date: "2026-09-14",
+        description: "Reembolso consulta",
+        inboxItemId: "inbox-2",
+        inboxSource: "Automação plano",
+        ownerId: "user-id",
+        type: "INCOME",
+      },
+    });
+    const { result } = setup();
+
+    expect(result.current.type).toBe("INCOME");
+    expect(result.current.payWith).toBe("ACCOUNT");
+    expect(result.current.selectedAccountId).toBe("a1");
+    expect(result.current.selectedCategoryId).toBeUndefined();
+    expect(result.current.inboxBanner).toEqual({ text: "Automação plano" });
+    expect(result.current.paid).toBe(true);
+  });
+
+  it("SHOULD create through a blocking request WITH inboxItemId, then invalidate AND close", () => {
+    givenLoaded({ cards: [card("card-1")], params: cardParams });
+    const { rerender, result } = setup();
+
+    act(() => result.current.onSave());
+
+    expect(mutations.create.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        categoryId: "food",
+        creditCardId: "card-1",
+        description: "Padaria",
+        inboxItemId: "inbox-1",
+        ownerId: "user-id",
+        type: "EXPENSE",
+        value: "23.40",
+      }),
+    );
+    expect(spies.runPendingChange).not.toHaveBeenCalled();
+    expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+
+    mutations.create.withStatus("success");
+    rerender({});
+
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(1);
+    expect(spies.invalidateAfterWrite).toHaveBeenCalledWith(
+      { invoiceMonths: "all", listMonths: "all", projections: true },
+      { refetch: false },
+    );
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD show the not-open message, close AND refetch WHEN the item is no longer open (409)", () => {
+    givenLoaded({ cards: [card("card-1")], params: cardParams });
+    mutations.create.withError(new InboxItemNotOpen());
+
+    const { result } = setup();
+
+    expect(result.current.formErrorKey).toBe("financial.inbox.notOpen");
+    expect(result.current.isSaved).toBe(false);
+    expect(spies.runPendingChange).not.toHaveBeenCalled();
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(1);
+    expect(spies.invalidateAfterWrite).toHaveBeenCalledWith(
+      { invoiceMonths: "all", listMonths: "all", projections: true },
+      { refetch: true },
+    );
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD keep the modal open on another error AND keep inboxItemId when saving again", () => {
+    givenLoaded({ cards: [card("card-1")], params: cardParams });
+    mutations.create.withError(new FinancialNotFound());
+    const { result } = setup();
+
+    expect(result.current.formErrorKey).toBe("financial.errors.notFound");
+    expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+
+    act(() => result.current.onSave());
+    expect(mutations.create.value.mutate).toHaveBeenCalledTimes(1);
+    act(() => result.current.onAmountChange(2500));
+    act(() => result.current.onSave());
+
+    expect(mutations.create.value.mutate).toHaveBeenCalledTimes(2);
+    expect(mutations.create.value.mutate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ inboxItemId: "inbox-1", value: "25.00" }),
+    );
+  });
+
+  it("SHOULD close without any mutation AND keep the item open WHEN the user cancels", () => {
+    givenLoaded({ cards: [card("card-1")], params: cardParams });
+    const { result } = setup();
+
+    act(() => result.current.onClose());
+
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+    expect(result.current.isDiscardDialogOpen).toBe(false);
+    expect(mutations.create.value.mutate).not.toHaveBeenCalled();
+    expect(spies.invalidateInbox).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD NOT save and add another WHEN recording an inbox item", () => {
+    givenLoaded({ cards: [card("card-1")], params: cardParams });
+    const { result } = setup();
+
+    act(() => result.current.onSaveAndNew());
+
+    expect(mutations.create.value.mutate).not.toHaveBeenCalled();
+    expect(result.current.canSaveAndNew).toBe(false);
   });
 });
 

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import DailyBalanceDTO from "@application/dto/financial/DailyBalanceDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import InboxListDTO from "@application/dto/financial/InboxListDTO";
 import MonthSummaryDTO from "@application/dto/home/MonthSummaryDTO";
 import StockAttentionDTO from "@application/dto/home/StockAttentionDTO";
 import UpcomingDTO, {
@@ -14,6 +16,7 @@ import { financeKeys } from "@application/queryKeys/financeKeys";
 import { investmentKeys } from "@application/queryKeys/investmentKeys";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
+import { InboxItemNotOpen } from "@domain/entities/errors";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { resolveFavoriteAccount } from "@domain/entities/financial/resolveFavoriteAccount";
 import { InvestmentsHomeSummary } from "@domain/entities/investment/InvestmentEntities";
@@ -21,14 +24,20 @@ import { RestockSummaryEntity } from "@domain/entities/stock/ShoppingListEntity"
 import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { useTranslationLocale } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useReadOnlyScope from "@screens/Financial/hooks/useReadOnlyScope";
 import useScreenCurrency from "@screens/Financial/hooks/useScreenCurrency";
 import { setTransactionFilters } from "@screens/Financial/Transactions/hooks/useTransactionFilters";
 import { EMPTY_FILTERS } from "@screens/Financial/Transactions/models/transactionFilters";
+import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
+import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 import FinanceBalanceUIModel from "../models/FinanceBalanceUIModel";
 import HomeHeaderUIModel from "../models/HomeHeaderUIModel";
+import InboxGroupUIModel from "../models/InboxUIModel";
 import InvestmentsSummaryUIModel from "../models/InvestmentsSummaryUIModel";
 import LowestBalanceUIModel from "../models/LowestBalanceUIModel";
 import {
@@ -47,6 +56,14 @@ export interface BlockState<T> {
   isError: boolean;
   isLoading: boolean;
   onRetry: () => void;
+}
+
+export interface HomeInboxToast {
+  durationMs: number;
+  itemId?: string;
+  messageKey: TranslationKeys;
+  params?: Record<string, unknown>;
+  undoable?: boolean;
 }
 
 export type HomeVM = ReturnType<typeof useHomeViewModel>;
@@ -90,6 +107,10 @@ async function fetchBalances(
     month,
     ownerIds,
   });
+}
+
+async function fetchInbox(ownerIds: string[]) {
+  return useCases.getFinancialInboxItemsUseCase.execute({ ownerIds });
 }
 
 async function fetchInvestments(ownerIds: string[], today: string) {
@@ -174,6 +195,7 @@ function useHomeViewModel() {
   const { languageTag } = getLocale();
   const [storedSelection, setSelection] = useHomeOwnerFilter();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [inboxToast, setInboxToast] = useState<HomeInboxToast>();
 
   const now = new Date();
 
@@ -190,6 +212,7 @@ function useHomeViewModel() {
   const ownerIds = resolveOwnerIds(ownerList, selection);
   const ownersReady = !!owners.data;
   const ownersKey = ownerIds.join(",");
+  const readOnlyScope = useReadOnlyScope(ownerList, selection);
 
   const accounts = useQuery<AccountDTO[]>({
     cacheKey: financeKeys.accounts.raw(ownersKey),
@@ -248,6 +271,12 @@ function useHomeViewModel() {
     enabled: ownersReady,
     fetch: async () => fetchUpcoming(ownerIds),
   });
+  // Spec 165 FR 33: the open "To record" items of the owners shown on the Home (same owners as the 062 card).
+  const inbox = useQuery<InboxListDTO>({
+    cacheKey: financeKeys.inbox.list(ownersKey),
+    enabled: ownersReady,
+    fetch: async () => fetchInbox(ownerIds),
+  });
 
   // Spec 154: the trip cards (own request, own states; the section hides on error).
   const travel = useTravelHomeViewModel({
@@ -272,6 +301,7 @@ function useHomeViewModel() {
             balancesNow.refetch(),
             balancesNext.refetch(),
             upcoming.refetch(),
+            inbox.refetch(),
             travel.refetch(),
           ]
         : []),
@@ -290,6 +320,7 @@ function useHomeViewModel() {
         financeKeys.accounts.all(),
         financeKeys.dailyBalances.all(),
         financeKeys.upcoming.all(),
+        financeKeys.inbox.all(),
         travelKeys.allHome(),
       ]);
     }
@@ -367,6 +398,16 @@ function useHomeViewModel() {
     owners.refetch,
     (dto) => new UpcomingUIModel(dto, now, languageTag),
   );
+  const inboxState = toBlock(
+    inbox,
+    ownersFailed,
+    owners.refetch,
+    (dto) =>
+      new InboxGroupUIModel(dto, {
+        accounts: accounts.data ?? [],
+        languageTag,
+      }),
+  );
 
   const { openModal } = useModalNavigation();
 
@@ -414,6 +455,72 @@ function useHomeViewModel() {
     push("/financial/transaction");
   }
 
+  function onInboxRecord(item: InboxItemDTO) {
+    readOnlyScope.guard((current: InboxItemDTO) =>
+      openInboxRecordModal(current),
+    )(item);
+  }
+
+  async function discardInboxItem(item: InboxItemDTO) {
+    setInboxToast(undefined);
+    try {
+      await useCases.discardFinancialInboxItemUseCase.execute({
+        id: item.id,
+      });
+      await invalidateInbox();
+      setInboxToast({
+        durationMs: 5000,
+        itemId: item.id,
+        messageKey: "financial.inbox.discarded",
+        undoable: true,
+      });
+    } catch (error) {
+      if (error instanceof InboxItemNotOpen) {
+        await invalidateInbox();
+      }
+      setInboxToast({
+        durationMs: 3000,
+        messageKey:
+          getFinancialErrorMessageKey(error) ?? "common.errors.generic",
+      });
+    }
+  }
+
+  async function onInboxDiscard(item: InboxItemDTO) {
+    if (readOnlyScope.readOnly) {
+      readOnlyScope.notifyReadOnly();
+
+      return Promise.resolve();
+    }
+
+    return discardInboxItem(item);
+  }
+
+  async function onInboxUndo() {
+    const itemId = inboxToast?.itemId;
+
+    if (!itemId) {
+      return;
+    }
+    setInboxToast(undefined);
+    try {
+      await useCases.restoreFinancialInboxItemUseCase.execute({ id: itemId });
+      await invalidateInbox();
+      setInboxToast({
+        durationMs: 3000,
+        messageKey: "financial.inbox.restored",
+      });
+    } catch (error) {
+      // A 409 (already restored elsewhere) means the server state moved: refresh so the list matches it.
+      await invalidateInbox();
+      setInboxToast({
+        durationMs: 3000,
+        messageKey:
+          getFinancialErrorMessageKey(error) ?? "common.errors.generic",
+      });
+    }
+  }
+
   return {
     balance: balanceState,
     // An archived family is read-only: the empty state offers no "Add asset" for it.
@@ -433,6 +540,13 @@ function useHomeViewModel() {
       value: selection,
     },
     header: new HomeHeaderUIModel(user.data, now, languageTag),
+    inbox: inboxState,
+    inboxReadOnly: readOnlyScope.readOnly,
+    inboxReadOnlyToast: {
+      onHide: readOnlyScope.onToastHide,
+      visible: readOnlyScope.toastVisible,
+    },
+    inboxToast,
     investments: investmentsState,
     isRefreshing,
     isSplitLayout: breakpoint === "expanded",
@@ -440,6 +554,11 @@ function useHomeViewModel() {
     onAddStockItemPress: () => openModal("add_new_stock_item"),
     onAddTransactionPress: () => openModal("add_new_transaction"),
     onCreateAccountPress: () => openModal("add_new_account"),
+    onInboxDiscard,
+    onInboxRecord,
+    onInboxSeeAll: () => push("/financial/inbox"),
+    onInboxToastHide: () => setInboxToast(undefined),
+    onInboxUndo,
     onInvestmentsAddAssetPress: () => openModal("investment_asset"),
     onInvestmentsIncomePress: () => openModal("investment_month_income"),
     onInvestmentsMaturityPress: (assetId: string) =>

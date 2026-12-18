@@ -30,6 +30,7 @@ export default function TabNavigator() {
       <Tabs.Screen name={"settings"} options={{ href: null }} />
       <Tabs.Screen name={"notifications"} options={{ href: null }} />
       <Tabs.Screen name={"notification-settings"} options={{ href: null }} />
+      <Tabs.Screen name={"integrations"} options={{ href: null }} />
     </Tabs>
   );
 }

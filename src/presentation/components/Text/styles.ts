@@ -1,4 +1,4 @@
-import { TextStyle } from "react-native";
+import { Platform, TextStyle } from "react-native";
 
 import { useKitTheme } from "@components/utils/useKitTheme";
 
@@ -22,6 +22,14 @@ export function useTextStyle(mode: TextMode, props: TextProps): TextStyle {
     ...typography[mode],
     color: props.color ?? toneColors[props.tone ?? defaultTone],
     ...(props.bold ? { fontWeight: "bold" } : {}),
+    ...(props.monospace
+      ? {
+          fontFamily: Platform.select({
+            android: "monospace",
+            default: "Menlo",
+          }),
+        }
+      : {}),
     ...(props.tabular ? { fontVariant: ["tabular-nums"] } : {}),
     ...(mode === TextMode.Overline ? { textTransform: "uppercase" } : {}),
     textAlign: props.align ?? props.textAlign,

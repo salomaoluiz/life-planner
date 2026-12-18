@@ -33,6 +33,8 @@ async function invalidateAfterWrite(
   const keys: string[][] = [
     financeKeys.transactionsFiltered.all(),
     financeKeys.invoices.list("filtered"),
+    // Spec 165: recording from "To record" closes the item, and any finance write can leave the inbox stale.
+    financeKeys.inbox.all(),
     financeKeys.accounts.all(),
     financeKeys.creditCards.all(),
     financeKeys.creditCardsOverview.all(),

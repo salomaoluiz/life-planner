@@ -74,4 +74,18 @@ const overview = {
   cards: [],
 };
 
-export { accountRow, invoiceRow, largeAccountRows, overview, todayKey };
+// Spec 165: no open "To record" items by default (the Home group stays hidden).
+const inboxList = { count: 0, items: [] };
+
+// Spec 165 F5: the caller's API tokens (Integrations list and the Config count chip).
+const apiTokens = { items: [] };
+
+export {
+  accountRow,
+  apiTokens,
+  inboxList,
+  invoiceRow,
+  largeAccountRows,
+  overview,
+  todayKey,
+};

@@ -7,8 +7,10 @@ import {
   ScreenHeader,
   Section,
   SelectField,
+  Toast,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import inboxTestIds from "@screens/Financial/utils/inboxTestIds";
 import ProfileButton from "@screens/Navigation/containers/ProfileButton";
 import NotificationBell from "@screens/Notifications/containers/NotificationBell";
 import NotificationPermissionCard from "@screens/Notifications/containers/NotificationPermissionCard";
@@ -59,6 +61,32 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
     <Screen
       maxWidth={HOME_MAX_WIDTH}
       onRefresh={vm.onRefresh}
+      overlay={
+        <>
+          <Toast
+            actionLabel={
+              vm.inboxToast?.undoable ? t("financial.inbox.undo") : undefined
+            }
+            actionTestID={inboxTestIds.toastUndo}
+            durationMs={vm.inboxToast?.durationMs}
+            message={
+              vm.inboxToast
+                ? t(vm.inboxToast.messageKey, vm.inboxToast.params)
+                : ""
+            }
+            onAction={vm.inboxToast?.undoable ? vm.onInboxUndo : undefined}
+            onHide={vm.onInboxToastHide}
+            testID={inboxTestIds.toast}
+            visible={!!vm.inboxToast}
+          />
+          <Toast
+            icon="lock-outline"
+            message={t("family.archived.readOnly")}
+            onHide={vm.inboxReadOnlyToast.onHide}
+            visible={vm.inboxReadOnlyToast.visible}
+          />
+        </>
+      }
       refreshing={vm.isRefreshing}
       scroll
       testID={homeTestIds.screen}
@@ -133,7 +161,12 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
           <View style={columnStyle}>
             <UpcomingList
               fill={vm.isSplitLayout}
+              inbox={vm.inbox}
+              inboxReadOnly={vm.inboxReadOnly}
               onAddTransactionPress={vm.onAddTransactionPress}
+              onInboxDiscard={vm.onInboxDiscard}
+              onInboxRecord={vm.onInboxRecord}
+              onInboxSeeAll={vm.onInboxSeeAll}
               onInvoicePress={vm.onInvoicePress}
               onItemPress={vm.onUpcomingItemPress}
               onSeeAllPress={vm.onUpcomingSeeAllPress}

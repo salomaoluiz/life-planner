@@ -4,6 +4,7 @@ import { listDatasources } from "./index";
 
 const useCases: Datasources = {
   activityDatasource: expect.any(Function),
+  apiTokenDatasource: expect.any(Function),
   familyDatasource: expect.any(Function),
   familyMemberDatasource: expect.any(Function),
   financialAccountDatasource: expect.any(Function),
@@ -12,6 +13,7 @@ const useCases: Datasources = {
   financialCreditCardDatasource: expect.any(Function),
   financialDashboardDatasource: expect.any(Function),
   financialDescriptionDictionaryDatasource: expect.any(Function),
+  financialInboxDatasource: expect.any(Function),
   financialInstallmentPlanDatasource: expect.any(Function),
   financialRecurrenceDatasource: expect.any(Function),
   financialSplitDatasource: expect.any(Function),

@@ -19,6 +19,28 @@ const settingsTestIds = {
     period: (id: string) => `investment.settings.history.period-${id}`,
   },
   refresh: "investment.settings.refresh",
+  reinvestment: {
+    account: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.account`,
+    card: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.card`,
+    category: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.category`,
+    createCategory: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.create-category`,
+    error: "investment.settings.reinvestment.error",
+    missingFx: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.missing-fx`,
+    preview: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.preview`,
+    readOnly: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.read-only`,
+    retry: "investment.settings.reinvestment.retry",
+    root: "investment.settings.reinvestment",
+    switch: (ownerId: string) =>
+      `investment.settings.reinvestment.${ownerId}.switch`,
+    toast: "investment.settings.reinvestment.toast",
+  },
   screen: "investment.settings.screen",
   source: "investment.settings.source",
   staleBanner: "investment.settings.stale-banner",

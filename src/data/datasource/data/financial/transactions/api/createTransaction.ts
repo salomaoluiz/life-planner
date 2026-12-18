@@ -7,6 +7,7 @@ import TransactionModel, {
   TransactionWithLookups,
 } from "@data/models/financial/TransactionModel";
 import { TransactionDatasource } from "@data/repositories/repos/financial/transactions/transactionDatasource";
+import { InboxItemNotOpen } from "@domain/entities/errors";
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
@@ -24,6 +25,7 @@ async function createTransaction(params: Params): Response {
     creditCardId: params.creditCardId,
     date: isoToCalendarDate(params.date),
     description: params.description,
+    inboxItemId: params.inboxItemId,
     invoiceMonth: params.invoiceMonth,
     local: params.local,
     notes: params.notes,
@@ -52,7 +54,14 @@ async function createTransaction(params: Params): Response {
         datasource: "TransactionDatasource - createTransaction",
         ownerId: params.ownerId,
       },
-      { fields: body, unprocessable: unprocessableError },
+      {
+        conflict: (_details, errorBody) =>
+          errorBody.code === "INBOX_ITEM_NOT_OPEN"
+            ? new InboxItemNotOpen()
+            : undefined,
+        fields: body,
+        unprocessable: unprocessableError,
+      },
     );
   }
 }

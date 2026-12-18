@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Optional caller-scoped params read by the script: SOURCE, KIND (EXPENSE default), DATE.
+- runScript:
+    file: ../../scripts/setup/create-inbox-item.js
+    env:
+      API_TOKEN: ${API_TOKEN}
+      DESCRIPTION: ${DESCRIPTION}
+      AMOUNT: ${AMOUNT}

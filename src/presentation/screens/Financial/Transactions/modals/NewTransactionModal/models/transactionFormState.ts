@@ -356,6 +356,18 @@ const REPEAT_AND_INSTALLMENTS_DEFAULTS = {
   | "repeatOn"
 >;
 
+// Spec 165 FR 5: the prefilled form of an inbox item ("Record"). Every field stays editable.
+interface InboxInitialValues {
+  accountId?: string;
+  amountCents: number;
+  categoryId?: string;
+  creditCardId?: string;
+  date?: Date;
+  description: string;
+  ownerId: string;
+  type: TransactionType;
+}
+
 // What the invoice rules need beyond the form: the card's closing day and, when editing, what is stored.
 interface InvoiceContext {
   closingDay: number;
@@ -419,6 +431,69 @@ function effectiveInvoiceMonth(
   return (
     state.invoiceMonth ?? invoiceMonthOf(calendarDayOf(state.date), closingDay)
   );
+}
+
+function inboxInitialState(params: {
+  accounts: AccountDTO[];
+  cards: CreditCardDTO[];
+  categories: CategoryDTO[];
+  inbox: InboxInitialValues;
+  now: Date;
+}): TransactionFormState {
+  const { accounts, cards, categories, inbox, now } = params;
+  const card = cards.find(
+    (candidate) =>
+      candidate.id === inbox.creditCardId &&
+      candidate.ownerId === inbox.ownerId &&
+      candidate.status === "ACTIVE",
+  );
+  const useCard = !!card && inbox.type === TransactionType.EXPENSE;
+  let state = createInitialState({
+    accounts,
+    card: useCard ? card : undefined,
+    now,
+    ownerId: inbox.ownerId,
+  });
+
+  state = changeType(state, inbox.type, categories);
+  if (!useCard) {
+    const account = accounts.find(
+      (candidate) =>
+        candidate.id === inbox.accountId &&
+        candidate.ownerId === inbox.ownerId &&
+        candidate.status === "ACTIVE",
+    );
+
+    if (account) {
+      state = { ...state, accountId: account.id };
+    }
+  }
+
+  const category = categories.find(
+    (candidate) => candidate.id === inbox.categoryId,
+  );
+  const categoryValid =
+    !!category &&
+    category.status !== "ARCHIVED" &&
+    category.type === inbox.type &&
+    categoryInScope(category, inbox.ownerId);
+  const date =
+    inbox.date && !Number.isNaN(inbox.date.getTime())
+      ? normalizeDate(inbox.date)
+      : normalizeDate(now);
+  const amount = Number.isFinite(inbox.amountCents)
+    ? Math.max(0, Math.round(inbox.amountCents))
+    : 0;
+
+  return {
+    ...state,
+    amountCents: amount,
+    categoryId: categoryValid ? category.id : undefined,
+    date,
+    description: inbox.description,
+    paid: state.payWith === "CARD" ? true : !isAfterToday(date),
+    paidTouched: false,
+  };
 }
 
 // Spec 095 FR 16: the month goes to the API only when it differs from what the API would pick anyway.
@@ -702,6 +777,7 @@ function validate(state: TransactionFormState): TransactionFormErrors {
 }
 
 export type {
+  InboxInitialValues,
   InvoiceContext,
   PayWith,
   TransactionFormErrors,
@@ -725,6 +801,7 @@ export {
   defaultAccountId,
   defaultCardId,
   effectiveInvoiceMonth,
+  inboxInitialState,
   invoiceMonthToSend,
   isSameState,
   MAX_NOTES,

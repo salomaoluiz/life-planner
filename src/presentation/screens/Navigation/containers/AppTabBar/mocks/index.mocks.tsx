@@ -3,12 +3,15 @@ import { router, usePathname } from "expo-router";
 
 import { render } from "@tests";
 
+import useFinancialInboxCount from "@screens/Financial/hooks/useFinancialInboxCount";
+
 import AppTabBar from "../";
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn(), replace: jest.fn() },
   usePathname: jest.fn(() => "/financial/transaction"),
 }));
+jest.mock("@screens/Financial/hooks/useFinancialInboxCount");
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: jest.fn(() => ({ bottom: 0, left: 0, right: 0, top: 0 })),
 }));
@@ -39,10 +42,15 @@ function setBreakpoint(value: "compact" | "expanded" | "medium") {
   jest.requireMock("@presentation/theme").useBreakpoint.mockReturnValue(value);
 }
 
+function setInboxCount(count: number) {
+  jest.mocked(useFinancialInboxCount).mockReturnValue(count);
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   emit.mockReturnValue({ defaultPrevented: false });
   setBreakpoint("compact");
+  setInboxCount(0);
 });
 
 function setup(activeIndex = 0, pathname = "/financial/transaction") {
@@ -58,4 +66,4 @@ const spies = {
   replace: jest.mocked(router.replace),
 };
 
-export { setBreakpoint, setup, spies };
+export { setBreakpoint, setInboxCount, setup, spies };

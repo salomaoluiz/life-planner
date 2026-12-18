@@ -17,6 +17,7 @@ import {
   staleNotice,
   updatedWhen,
 } from "../models/settingsModel";
+import useReinvestmentSettingsViewModel from "./useReinvestmentSettingsViewModel";
 
 export type InvestmentSettingsVM = ReturnType<
   typeof useInvestmentSettingsViewModel
@@ -29,6 +30,7 @@ function useInvestmentSettingsViewModel() {
   const { openModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const query = useMarketIndexes();
+  const reinvestment = useReinvestmentSettingsViewModel();
   const [toastVisible, setToastVisible] = useState(false);
   const refresh = useMutation<void, InvestmentMarketIndexes>({
     cacheKey: [useCases.refreshInvestmentMarketIndexesUseCase.uniqueName],
@@ -68,6 +70,7 @@ function useInvestmentSettingsViewModel() {
     onRetry: async () => query.refetch(),
     onToastHide: () => setToastVisible(false),
     refreshing: refresh.isFetching,
+    reinvestment,
     toastVisible,
     updated: updatedWhen(data?.lastSuccessAt ?? null, new Date(), localeTag),
   };

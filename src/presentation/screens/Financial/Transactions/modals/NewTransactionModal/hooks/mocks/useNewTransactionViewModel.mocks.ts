@@ -28,6 +28,7 @@ import {
 } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import openTransactionModal from "@screens/Financial/Transactions/pending/openTransactionModal";
 import runPendingChange from "@screens/Financial/Transactions/pending/runPendingChange";
 import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/writeCache";
@@ -35,6 +36,7 @@ import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/wr
 import useNewTransactionViewModel from "../useNewTransactionViewModel";
 
 jest.mock("@screens/Financial/Transactions/pending/writeCache");
+jest.mock("@screens/Financial/hooks/invalidateInbox");
 // Spec 129: the real in-memory store, but no storage or network behind it.
 jest.mock("@application/descriptionDictionary", () => ({
   ...jest.requireActual("@application/descriptionDictionary"),
@@ -216,6 +218,7 @@ const spies = {
   focused: jest.mocked(useIsFocused),
   getCachedFetcherData: jest.mocked(getCachedFetcherData),
   invalidateAfterWrite: jest.mocked(invalidateAfterWrite),
+  invalidateInbox: jest.mocked(invalidateInbox),
   openTransactionModal: jest.mocked(openTransactionModal),
   params: jest.mocked(useLocalSearchParams),
   push: jest.mocked(router.push),

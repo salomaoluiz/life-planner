@@ -54,6 +54,12 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     async () =>
       import("@screens/Financial/Transactions/modals/NewTransactionModal"),
   ),
+  api_token_create: lazyModal(
+    async () => import("@screens/Integrations/modals/CreateTokenModal"),
+  ),
+  api_token_created: lazyModal(
+    async () => import("@screens/Integrations/modals/TokenCreatedModal"),
+  ),
   business_feedback: lazyModal(
     async () => import("@screens/Feedback"),
     "BusinessFeedback",

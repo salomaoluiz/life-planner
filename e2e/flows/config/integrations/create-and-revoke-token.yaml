@@ -1,0 +1,134 @@
+url: ${E2E_WEB_URL}
+name: config/integrations/create-and-revoke-token
+tags:
+  - config
+  - spec-165
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 165: Settings › Integrations starts empty; the Create token modal shows the fields and the help panel,
+# creates a token shown once with Copy, the list card shows its state and prefix, and Revoke asks for confirmation
+# and leaves the card in the Revoked state.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E iPhone
+      KEY: TOKEN_NAME
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/account/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: "config.integrations.link"
+    timeout: 20000
+- assertNotVisible:
+    id: "config.integrations.count"
+- tapOn:
+    id: "config.integrations.link"
+- extendedWaitUntil:
+    visible:
+      id: "integrations.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "integrations.empty"
+    timeout: 20000
+- assertVisible:
+    id: "config.integrations.create"
+- tapOn:
+    id: "config.integrations.create"
+- extendedWaitUntil:
+    visible:
+      id: "integrations.create-token.sheet"
+    timeout: 20000
+- assertVisible:
+    id: "integrations.create-token.name"
+- assertVisible:
+    id: "integrations.create-token.scope"
+- assertVisible:
+    id: "integrations.create-token.owner"
+- assertVisible:
+    id: "integrations.create-token.expiry"
+- assertVisible:
+    id: "integrations.create-token.help"
+- assertVisible:
+    id: "integrations.create-token.help-code"
+- tapOn:
+    id: "integrations.create-token.name"
+- inputText: ${output.TOKEN_NAME}
+- tapOn:
+    id: "integrations.create-token.owner"
+- extendedWaitUntil:
+    visible:
+      id: "integrations.create-token.owner-option-${output.USER_ID}"
+    timeout: 20000
+- tapOn:
+    id: "integrations.create-token.owner-option-${output.USER_ID}"
+- tapOn:
+    id: "integrations.create-token.expiry-DAYS_90"
+- tapOn:
+    id: "integrations.create-token.submit"
+# The token is shown once with its warning and the Copy button.
+- extendedWaitUntil:
+    visible:
+      id: "integrations.token-created.sheet"
+    timeout: 20000
+- assertVisible:
+    id: "integrations.token-created.warning"
+- assertVisible:
+    id: "integrations.token-created.token"
+    text: "lpt_.*"
+- tapOn:
+    id: "integrations.token-created.copy"
+- extendedWaitUntil:
+    visible:
+      id: "integrations.token-created.copy-label"
+      text: "(Copied|Copiado)"
+    timeout: 10000
+- tapOn:
+    id: "integrations.token-created.close"
+- extendedWaitUntil:
+    notVisible:
+      id: "integrations.token-created.sheet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "integrations.screen"
+    timeout: 20000
+# The list shows the new token card (ACTIVE, prefix lpt_xxxx…, Revoke) and no empty state.
+- extendedWaitUntil:
+    visible:
+      id: "integrations.token.[0-9a-f-]{36}"
+    timeout: 20000
+- assertNotVisible:
+    id: "integrations.empty"
+- assertVisible:
+    id: "integrations.token.[0-9a-f-]{36}.state-label"
+    text: "(Active|Ativo)"
+- assertVisible:
+    id: "integrations.token.[0-9a-f-]{36}.prefix"
+    text: "lpt_.*"
+# Revoke asks for confirmation and leaves the card in the Revoked state.
+- tapOn:
+    id: "config.integrations.token.[0-9a-f-]{36}.revoke"
+- extendedWaitUntil:
+    visible:
+      id: "config.integrations.revoke-dialog-confirm"
+    timeout: 20000
+- tapOn:
+    id: "config.integrations.revoke-dialog-confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "config.integrations.revoke-dialog-confirm"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "integrations.token.[0-9a-f-]{36}.state-label"
+      text: "(Revoked|Revogado)"
+    timeout: 20000

@@ -12,6 +12,7 @@ export { default as FinancialNotFound } from "./FinancialNotFound";
 export { default as FinancialOwnerNotAllowed } from "./FinancialOwnerNotAllowed";
 export { default as HasRefunds } from "./HasRefunds";
 export { default as ImportRowsInvalid } from "./ImportRowsInvalid";
+export { default as InboxItemNotOpen } from "./InboxItemNotOpen";
 export { default as InstallmentPaid } from "./InstallmentPaid";
 export { default as InvoiceHasProjected } from "./InvoiceHasProjected";
 export { default as InvoiceIsPaid } from "./InvoiceIsPaid";

@@ -1,4 +1,5 @@
 export interface TabBarItem {
+  badge?: string;
   icon: string;
   label: string;
   routeName: string;

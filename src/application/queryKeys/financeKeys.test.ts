@@ -59,12 +59,24 @@ describe("financeKeys", () => {
     },
   );
 
-  it("SHOULD list the 14 prefixes the finance invalidation clears, all under the finance root", () => {
+  it("SHOULD list the 15 prefixes the finance invalidation clears, all under the finance root", () => {
     const roots = financeKeys.invalidationRoots();
 
-    expect(roots).toHaveLength(14);
+    expect(roots).toHaveLength(15);
     roots.forEach((root) =>
       expect(startsWith(root, financeKeys.all())).toBe(true),
     );
+  });
+
+  it("SHOULD keep the inbox list and count under the inbox prefix (spec 165)", () => {
+    expect(
+      startsWith(financeKeys.inbox.list("owner-1"), financeKeys.inbox.all()),
+    ).toBe(true);
+    expect(
+      startsWith(financeKeys.inbox.count("owner-1"), financeKeys.inbox.all()),
+    ).toBe(true);
+    expect(
+      startsWith(financeKeys.inbox.count("owner-1"), financeKeys.inbox.list()),
+    ).toBe(false);
   });
 });

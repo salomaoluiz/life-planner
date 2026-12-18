@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
 import { UpcomingItemDTO } from "@application/dto/home/UpcomingDTO";
 import {
   AmountText,
@@ -21,16 +22,24 @@ import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { useBreakpoint } from "@presentation/theme";
 import { BlockState } from "@screens/Home/hooks/useHomeViewModel";
+import InboxGroupUIModel from "@screens/Home/models/InboxUIModel";
 import UpcomingUIModel, {
   UpcomingRowUIModel,
 } from "@screens/Home/models/UpcomingUIModel";
 import homeTestIds from "@screens/Home/testIds";
 
+import InboxGroup from "./InboxGroup";
 import useStyles from "./styles";
 
 interface Props {
   fill?: boolean;
+  // Spec 165 FR 33: the "To record" group inside the card (own block state, hidden when empty or failed).
+  inbox?: BlockState<InboxGroupUIModel>;
+  inboxReadOnly?: boolean;
   onAddTransactionPress: () => void;
+  onInboxDiscard?: (item: InboxItemDTO) => void;
+  onInboxRecord?: (item: InboxItemDTO) => void;
+  onInboxSeeAll?: () => void;
   onInvoicePress: (item: UpcomingItemDTO) => void;
   onItemPress: (item: UpcomingItemDTO) => void;
   onSeeAllPress: () => void;
@@ -120,7 +129,12 @@ function Row({
 // Everything overdue plus the next few days, in a box that scrolls on its own (spec 062 FR 12-18).
 function UpcomingList({
   fill,
+  inbox,
+  inboxReadOnly,
   onAddTransactionPress,
+  onInboxDiscard,
+  onInboxRecord,
+  onInboxSeeAll,
   onInvoicePress,
   onItemPress,
   onSeeAllPress,
@@ -129,6 +143,10 @@ function UpcomingList({
   const { t } = useTranslation();
   const { styles } = useStyles();
   const breakpoint = useBreakpoint();
+  const inboxGroup =
+    inbox && !inbox.isError && inbox.data && !inbox.data.isEmpty
+      ? inbox.data
+      : undefined;
 
   function renderBody() {
     if (state.isLoading) {
@@ -153,7 +171,7 @@ function UpcomingList({
 
     const { data } = state;
 
-    if (data.isEmpty) {
+    if (data.isEmpty && !inboxGroup) {
       return (
         <EmptyState
           actionLabel={t("home.upcoming.newTransaction")}
@@ -173,6 +191,16 @@ function UpcomingList({
           breakpoint === "expanded" ? MAX_HEIGHT_EXPANDED : MAX_HEIGHT_COMPACT
         }
       >
+        {inboxGroup ? (
+          <InboxGroup
+            group={inboxGroup}
+            onDiscard={(item) => onInboxDiscard?.(item)}
+            onRecord={(item) => onInboxRecord?.(item)}
+            onSeeAll={() => onInboxSeeAll?.()}
+            readOnly={inboxReadOnly}
+            wide={breakpoint === "expanded"}
+          />
+        ) : null}
         {data.overdue.count > 0 && (
           <>
             <View

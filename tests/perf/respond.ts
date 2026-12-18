@@ -1,4 +1,10 @@
-import { accountRow, largeAccountRows, overview } from "./fixtures/finance";
+import {
+  accountRow,
+  apiTokens,
+  inboxList,
+  largeAccountRows,
+  overview,
+} from "./fixtures/finance";
 import {
   assetAnalysis,
   assetAnalysisForm,
@@ -16,6 +22,7 @@ import {
   marketIndexHistory,
   matrixGroups,
   matrixTemplate,
+  reinvestmentSettings,
 } from "./fixtures/investment";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
@@ -63,12 +70,20 @@ function respond(method: Method, path: string): unknown {
   if (path === "/v1/user/me") {
     return me;
   }
+  // Spec 165: the caller's API tokens (Integrations list and the Config count chip).
+  if (path.startsWith("/v1/api-tokens")) {
+    return apiTokens;
+  }
   // Spec 113: the stored indexes and the history of one.
   if (/^\/v1\/investments\/market-indexes\/[A-Z]+\/history/.test(path)) {
     return marketIndexHistory;
   }
   if (path.startsWith("/v1/investments/market-indexes")) {
     return marketIndexes;
+  }
+  // Spec 165: the monthly reinvestment settings of one owner.
+  if (path.startsWith("/v1/investments/reinvestment-settings")) {
+    return reinvestmentSettings;
   }
   // Spec 142: the Fundamental matrix groups, the template and the analysis of one asset.
   if (path.startsWith("/v1/investments/analysis-groups/template")) {
@@ -319,6 +334,13 @@ function respond(method: Method, path: string): unknown {
   }
   if (/^\/v1\/stock\/items\/[^/?]+(\?|$)/.test(path)) {
     return stockDetail;
+  }
+  // Spec 165: the "To record" inbox list and the menu badge count.
+  if (path.startsWith("/v1/finance/inbox/count")) {
+    return { count: 0 };
+  }
+  if (path.startsWith("/v1/finance/inbox")) {
+    return inboxList;
   }
   // One transaction by id (spec 077).
   if (/^\/v1\/finance\/transactions\/[^/?]+(\?|$)/.test(path)) {

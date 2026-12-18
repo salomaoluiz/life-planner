@@ -21,6 +21,8 @@ export interface TextProps {
   children?: ReactNode;
   /** Legacy for screens, kept until spec 014: use `tone`. Kit internals may pass token colors. */
   color?: string;
+  /** Monospace face for codes and token prefixes (spec 165) */
+  monospace?: boolean;
   numberOfLines?: number;
   /** Spec 061: a row that is being deleted. */
   strikethrough?: boolean;

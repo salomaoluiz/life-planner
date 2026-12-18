@@ -1,0 +1,288 @@
+import AccountDTO from "@application/dto/financial/AccountDTO";
+import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import InboxListDTO from "@application/dto/financial/InboxListDTO";
+import OwnerDTO from "@application/dto/user/OwnerDTO";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+import InboxUIModel, { InboxItemUIModel } from "./InboxUIModel";
+
+const accounts = [
+  new AccountDTO({
+    balance: 0,
+    icon: "bank",
+    id: "account-1",
+    name: "Checking",
+    owner: "USER",
+    ownerId: "user-id",
+    status: "ACTIVE",
+  }),
+];
+
+const cards = [
+  new CreditCardDTO({
+    brand: "VISA",
+    closingDay: 10,
+    color: "#112233",
+    dueDay: 20,
+    id: "card-1",
+    limit: 100000,
+    owner: "USER",
+    ownerId: "user-id",
+    status: "ACTIVE",
+    title: "Card Blue",
+  }),
+];
+
+const owners = [
+  new OwnerDTO({ id: "user-id", name: "Test User", type: OwnerType.USER }),
+  new OwnerDTO({
+    archived: true,
+    id: "family-old",
+    name: "Old Family",
+    type: OwnerType.FAMILY,
+  }),
+];
+
+const context = { accounts, cards, languageTag: "en-US", owners };
+
+function isoOf(day: number, month = 11) {
+  return new Date(2026, month, day, 12).toISOString();
+}
+
+function item(
+  overrides: Partial<ConstructorParameters<typeof InboxItemDTO>[0]> = {},
+) {
+  return new InboxItemDTO({
+    accountId: null,
+    amount: 2340,
+    categoryId: null,
+    createdAt: "2026-12-16T15:00:00Z",
+    creditCardId: null,
+    currency: "BRL",
+    date: isoOf(16),
+    description: "Padaria",
+    id: "item-1",
+    kind: "EXPENSE",
+    missingFxCount: 0,
+    month: null,
+    owner: "USER",
+    ownerId: "user-id",
+    source: "API",
+    sourceText: "Cartão Azul",
+    tokenName: "iPhone Carteira",
+    ...overrides,
+  });
+}
+
+function list(items: InboxItemDTO[], count = items.length) {
+  return new InboxListDTO({ count, items });
+}
+
+describe("InboxUIModel", () => {
+  it("SHOULD be empty WHEN there are no items AND expose the BRL currency", () => {
+    const model = new InboxUIModel(list([]), context);
+
+    expect(model.isEmpty).toBe(true);
+    expect(model.groups).toEqual([]);
+    expect(model.readOnly).toBe(false);
+    expect(model.count).toBe(0);
+    expect(model.outTotal).toBe(0);
+    expect(model.inTotal).toBe(0);
+    expect(model.currency).toBe("BRL");
+  });
+
+  it("SHOULD group Reinvestment first THEN the API items by date ascending", () => {
+    const model = new InboxUIModel(
+      list([
+        item({
+          date: isoOf(16),
+          description: "Padaria",
+          id: "api-16",
+        }),
+        item({
+          amount: 30000,
+          date: isoOf(31),
+          description: "Reinvestment Dec 2026",
+          id: "reinv",
+          kind: "EXPENSE",
+          source: "REINVESTMENT",
+        }),
+        item({
+          amount: 20000,
+          date: isoOf(15),
+          description: "Refund",
+          id: "api-15",
+          kind: "INCOME",
+        }),
+      ]),
+      context,
+    );
+
+    expect(model.isEmpty).toBe(false);
+    expect(model.count).toBe(3);
+    expect(model.groups.map((group) => group.key)).toEqual([
+      "reinvestment",
+      "date-2026-12-15",
+      "date-2026-12-16",
+    ]);
+    expect(model.groups[0]).toMatchObject({
+      titleKey: "financial.inbox.source.reinvestment",
+    });
+    expect(model.groups[0].rows.map((row) => row.id)).toEqual(["reinv"]);
+    expect(model.groups[1].title).toBe("Tue, 15 Dec");
+    expect(model.groups[2].title).toBe("Wed, 16 Dec");
+    expect(model.groups[2].rows.map((row) => row.id)).toEqual(["api-16"]);
+    expect(model.groups[1].rows[0].id).toBe("api-15");
+  });
+
+  it("SHOULD keep the API items of the same date together in their order", () => {
+    const model = new InboxUIModel(
+      list([
+        item({ date: isoOf(16), id: "api-1" }),
+        item({ date: isoOf(16), description: "Mercado", id: "api-2" }),
+      ]),
+      context,
+    );
+
+    expect(model.groups).toHaveLength(1);
+    expect(model.groups[0].rows.map((row) => row.id)).toEqual([
+      "api-1",
+      "api-2",
+    ]);
+  });
+
+  it("SHOULD total the expense AND income amounts by kind", () => {
+    const model = new InboxUIModel(
+      list([
+        item({ amount: 2340, id: "expense-1", kind: "EXPENSE" }),
+        item({ amount: 20000, id: "income-1", kind: "INCOME" }),
+        item({
+          amount: 30000,
+          id: "reinv",
+          kind: "EXPENSE",
+          source: "REINVESTMENT",
+        }),
+      ]),
+      context,
+    );
+
+    expect(model.outTotal).toBe(32340);
+    expect(model.inTotal).toBe(20000);
+    expect(model.rows).toHaveLength(3);
+  });
+
+  it("SHOULD mark the screen read-only WHEN any item belongs to an archived family", () => {
+    const model = new InboxUIModel(
+      list([
+        item({ id: "active" }),
+        item({ id: "old", owner: "FAMILY", ownerId: "family-old" }),
+      ]),
+      context,
+    );
+
+    expect(model.readOnly).toBe(true);
+    expect(model.rows[0].readOnly).toBe(false);
+    expect(model.rows[1].readOnly).toBe(true);
+  });
+});
+
+describe("InboxItemUIModel", () => {
+  function row(dto: InboxItemDTO) {
+    return new InboxItemUIModel(dto, context);
+  }
+
+  it("SHOULD map an API expense with the token name, the suggested card AND the colored amount", () => {
+    const result = row(item({ creditCardId: "card-1" }));
+
+    expect(result).toMatchObject({
+      amount: 2340,
+      amountType: "EXPENSE",
+      chipKey: undefined,
+      chipText: "iPhone Carteira",
+      currency: "BRL",
+      dateText: "Dec 16",
+      description: "Padaria",
+      detailText: "Card Blue",
+      icon: "arrow-down",
+      id: "item-1",
+      missingFxCount: 0,
+      readOnly: false,
+      source: "API",
+      sourceTone: "neutral",
+      subtitle: "Dec 16 · Card Blue",
+      tone: "expense",
+    });
+    expect(result.value.id).toBe("item-1");
+  });
+
+  it("SHOULD map an API income using the suggested account name", () => {
+    const result = row(
+      item({
+        accountId: "account-1",
+        amount: 20000,
+        kind: "INCOME",
+        sourceText: null,
+        tokenName: null,
+      }),
+    );
+
+    expect(result).toMatchObject({
+      amount: 20000,
+      amountType: "INCOME",
+      chipKey: "financial.inbox.source.api",
+      chipText: undefined,
+      detailText: "Checking",
+      icon: "arrow-up",
+      subtitle: "Dec 16 · Checking",
+      tone: "income",
+    });
+  });
+
+  it("SHOULD fall back to the raw source text WHEN the card or account is not known", () => {
+    expect(
+      row(item({ creditCardId: "missing-card", sourceText: "Visa Final 1234" }))
+        .detailText,
+    ).toBe("Visa Final 1234");
+    expect(
+      row(item({ accountId: "missing-account", sourceText: "Wallet" }))
+        .detailText,
+    ).toBe("Wallet");
+  });
+
+  it("SHOULD have no detail WHEN neither source nor source text exists", () => {
+    const result = row(
+      item({ accountId: null, creditCardId: null, sourceText: null }),
+    );
+
+    expect(result.detailText).toBeUndefined();
+    expect(result.subtitle).toBe("Dec 16");
+  });
+
+  it("SHOULD label a reinvestment item with its source key, accent tone AND missing FX count", () => {
+    const result = row(
+      item({
+        description: "Reinvestment Dec 2026",
+        missingFxCount: 2,
+        source: "REINVESTMENT",
+        sourceText: null,
+        tokenName: null,
+      }),
+    );
+
+    expect(result).toMatchObject({
+      chipKey: "financial.inbox.source.reinvestment",
+      chipText: undefined,
+      missingFxCount: 2,
+      source: "REINVESTMENT",
+      sourceTone: "accent",
+      subtitle: "Dec 16",
+    });
+  });
+
+  it("SHOULD mark an item of an archived family as read-only", () => {
+    const result = row(item({ owner: "FAMILY", ownerId: "family-old" }));
+
+    expect(result.readOnly).toBe(true);
+  });
+});

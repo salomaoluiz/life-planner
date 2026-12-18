@@ -8,14 +8,41 @@
   "configs.legacyRedirect.render.mount": {
     "maxCommits": 1
   },
-  "configs.settings.mount.cold": {
-    "maxDepth": 0,
+  "configs.integrations.mount.cold": {
+    "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/integrations.tsx"
+  },
+  "configs.integrations.render.mount": {
+    "maxCommits": 4
+  },
+  "configs.settings.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
     "route": "app/(app)/(tabs)/settings.tsx"
   },
   "configs.settings.render.mount": {
-    "maxCommits": 1
+    "maxCommits": 3
+  },
+  "configs.tokenCreate.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "api_token_create"
+  },
+  "configs.tokenCreate.render.mount": {
+    "maxCommits": 4
+  },
+  "configs.tokenCreated.mount.cold": {
+    "maxDepth": 0,
+    "maxDuplicates": 0,
+    "maxRequests": 0,
+    "modal": "api_token_created"
+  },
+  "configs.tokenCreated.render.mount": {
+    "maxCommits": 2
   },
   "configs.versions.mount.cold": {
     "maxDepth": 1,

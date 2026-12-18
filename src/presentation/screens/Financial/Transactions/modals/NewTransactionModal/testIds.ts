@@ -11,6 +11,7 @@ const transactionFormTestIds = {
   description: "financial.transaction-form.description",
   descriptionInput: "financial.transaction-form.description-input",
   formError: "financial.transaction-form.form-error",
+  inboxBanner: "financial.transaction-form.inbox-banner",
   installmentsCount: "financial.transactionForm.installments.count",
   installmentsInvoices: "financial.transactionForm.installments.invoices",
   installmentsPreview: "financial.transactionForm.installments.preview",

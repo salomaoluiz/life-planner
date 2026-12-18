@@ -9,9 +9,26 @@ import { screenPath } from "@screens/Navigation/models/modalPath";
 
 import {
   FINANCIAL_SECTIONS,
+  FinancialSection,
   getFinancialSection,
 } from "../models/financialSections";
+import inboxMaxWidth from "../models/inboxWidth";
 import overviewMaxWidth from "../models/overviewWidth";
+
+function sectionMaxWidth(
+  section: FinancialSection,
+  breakpoint: "compact" | "expanded" | "medium",
+  width: number,
+) {
+  if (section === "overview" && breakpoint === "expanded") {
+    return overviewMaxWidth(width, RAIL_WIDTH);
+  }
+  if (section === "inbox") {
+    return inboxMaxWidth(width, RAIL_WIDTH, breakpoint === "expanded");
+  }
+
+  return undefined;
+}
 
 function useFinancialLayoutViewModel() {
   const { t } = useTranslation();
@@ -27,11 +44,8 @@ function useFinancialLayoutViewModel() {
   }
 
   return {
-    // Only the Overview is wider than the default column, and only on the wide layout (spec 052 FR 11).
-    maxWidth:
-      section === "overview" && breakpoint === "expanded"
-        ? overviewMaxWidth(width, RAIL_WIDTH)
-        : undefined,
+    // Overview gets the wider column on expanded (spec 052 FR 11); the inbox screen needs two columns (spec 165 F3).
+    maxWidth: sectionMaxWidth(section, breakpoint, width),
     // On the wide layout the side menu is the picker, the title is plain text.
     onTitlePress: breakpoint === "expanded" ? undefined : onTitlePress,
     overline: t("navigation.tabs.finances"),

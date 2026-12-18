@@ -5,6 +5,11 @@ const repositoriesMocks: Repositories = {
     getActivity: jest.fn(),
     getActivityItems: jest.fn(),
   },
+  apiTokenRepository: {
+    createApiToken: jest.fn(),
+    getApiTokens: jest.fn(),
+    revokeApiToken: jest.fn(),
+  },
   cacheRepository: {
     invalidate: jest.fn(),
   },
@@ -72,6 +77,12 @@ const repositoriesMocks: Repositories = {
       load: jest.fn(),
       revalidate: jest.fn(),
       save: jest.fn(),
+    },
+    inbox: {
+      discardItem: jest.fn(),
+      getCount: jest.fn(),
+      getItems: jest.fn(),
+      restoreItem: jest.fn(),
     },
     installmentPlan: {
       createInstallmentPlan: jest.fn(),
@@ -178,6 +189,7 @@ const repositoriesMocks: Repositories = {
     getMatrixTemplate: jest.fn(),
     getOperationLink: jest.fn(),
     getPriceHistory: jest.fn(),
+    getReinvestmentSettings: jest.fn(),
     getReviews: jest.fn(),
     getReviewsSummary: jest.fn(),
     importMatrixTemplate: jest.fn(),
@@ -195,6 +207,7 @@ const repositoriesMocks: Repositories = {
     setAllocationTargets: jest.fn(),
     setAssetAnalysisGroups: jest.fn(),
     setContributionSettings: jest.fn(),
+    setReinvestmentSettings: jest.fn(),
     setReviewSettings: jest.fn(),
     simulateContribution: jest.fn(),
     simulateFixedIncome: jest.fn(),

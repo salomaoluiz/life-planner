@@ -46,6 +46,7 @@ function FinancialLayoutContent() {
         <Stack screenOptions={{ animation: "none", headerShown: false }}>
           <Stack.Screen name={"index"} />
           <Stack.Screen name={"transaction"} />
+          <Stack.Screen name={"inbox"} />
           <Stack.Screen name={"overview"} />
           <Stack.Screen name={"categories"} />
           <Stack.Screen name={"accounts"} />

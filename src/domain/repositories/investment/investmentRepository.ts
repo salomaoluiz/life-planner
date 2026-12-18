@@ -49,6 +49,7 @@ import {
   InvestmentTickerSuggestion,
   InvestmentValuationResult,
 } from "@domain/entities/investment/InvestmentEntities";
+import InvestmentReinvestmentSettingsEntity from "@domain/entities/investment/InvestmentReinvestmentSettingsEntity";
 import {
   MatrixAnalysis,
   MatrixAnswer,
@@ -305,6 +306,10 @@ export interface GetInvestmentPriceHistoryParams {
   range: InvestmentPriceRange;
 }
 
+export interface GetInvestmentReinvestmentSettingsParams {
+  ownerId: string;
+}
+
 export interface GetInvestmentReviewsParams {
   ownerId: string;
   today?: string;
@@ -468,6 +473,9 @@ export type InvestmentRepository = MatrixRepository & {
   getPriceHistory(
     params: GetInvestmentPriceHistoryParams,
   ): Promise<InvestmentPriceHistory>;
+  getReinvestmentSettings(
+    params: GetInvestmentReinvestmentSettingsParams,
+  ): Promise<InvestmentReinvestmentSettingsEntity>;
   getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
   getReviewsSummary(
     params: GetInvestmentReviewsSummaryParams,
@@ -502,6 +510,9 @@ export type InvestmentRepository = MatrixRepository & {
   setContributionSettings(
     params: SetInvestmentContributionSettingsParams,
   ): Promise<InvestmentContributionSettings>;
+  setReinvestmentSettings(
+    params: SetInvestmentReinvestmentSettingsParams,
+  ): Promise<InvestmentReinvestmentSettingsEntity>;
   setReviewSettings(
     params: SetInvestmentReviewSettingsParams,
   ): Promise<InvestmentReviewSettingsResult>;
@@ -615,6 +626,14 @@ export interface SetInvestmentAllocationTargetsParams {
 export interface SetInvestmentContributionSettingsParams {
   maxAssets: number;
   minBlockCents: number;
+  ownerId: string;
+}
+
+export interface SetInvestmentReinvestmentSettingsParams {
+  // `null` clears the default (the API treats an omitted field the same way).
+  accountId?: null | string;
+  categoryId?: null | string;
+  enabled: boolean;
   ownerId: string;
 }
 

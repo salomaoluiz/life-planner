@@ -1,4 +1,5 @@
 import * as activity from "./activity";
+import * as apiToken from "./apiToken";
 import * as auth from "./auth";
 import * as families from "./families";
 import * as familyMembers from "./familyMember";
@@ -12,6 +13,7 @@ import * as version from "./version";
 
 const listDatasources = {
   ...activity,
+  ...apiToken,
   ...auth,
   ...user,
   ...families,

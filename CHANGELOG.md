@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.31.0] - 2026-12-17
+
+### Added
+
+- "To record" inbox: pending items appear in the Home upcoming card and in a new Finance section, open the prefilled transaction form and can be discarded with undo (spec 165).
+- Monthly reinvestment: a per-owner setting on Investments › Settings rounds the month's received income up to R$ 50 into a To record item (spec 165).
+- Integrations: create and revoke scoped API tokens in Settings › Integrations and send card expenses to the To record inbox from iPhone Shortcuts (spec 165).
+
 ## [5.30.0] - 2026-12-17
 
 ### Added

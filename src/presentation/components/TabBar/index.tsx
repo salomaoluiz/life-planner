@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import Badge from "@components/Badge";
 import Icon from "@components/Icon";
 import QuickAddButton from "@components/QuickAddButton";
 import Text from "@components/Text";
@@ -30,7 +31,18 @@ function TabBar(props: TabBarProps) {
         style={styles.column}
         testID={item.testID}
       >
-        <Icon color={color} name={item.icon} size={TAB_ICON_SIZE} />
+        <View style={styles.iconWrap}>
+          <Icon color={color} name={item.icon} size={TAB_ICON_SIZE} />
+          {item.badge ? (
+            <View style={styles.badge}>
+              <Badge
+                label={item.badge}
+                testID={`${item.testID}-badge`}
+                tone="warning"
+              />
+            </View>
+          ) : null}
+        </View>
         <Text.Tab color={color} value={item.label} />
       </Touchable>
     );

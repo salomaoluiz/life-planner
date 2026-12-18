@@ -1,0 +1,125 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/record-from-home
+tags:
+  - financial
+  - home
+  - spec-165
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 165: an item created through a scoped API token shows in the Home "To record" group of the upcoming card,
+# opens the prefilled transaction form with its source banner and saves as a normal transaction. The item then
+# leaves the Home group, the menu badge disappears and the Transactions screen shows no inbox strip.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Inbox
+      KEY: INBOX_DESCRIPTION
+- runFlow:
+    file: ../../../subflows/setup/create-api-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Shortcut
+- runFlow:
+    file: ../../../subflows/setup/create-inbox-item.yaml
+    env:
+      API_TOKEN: ${output.API_TOKEN}
+      DESCRIPTION: ${output.INBOX_DESCRIPTION}
+      AMOUNT: "R$ 12,34"
+      SOURCE: ${output.ACCOUNT_NAME}
+      KIND: EXPENSE
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.upcoming.inbox.group"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}-title"
+    text: ${output.INBOX_DESCRIPTION}
+- assertVisible:
+    text: "(?s).*12[.,]34.*"
+    childOf:
+      id: "financial.inbox.item.${output.INBOX_ITEM_ID}"
+- assertVisible:
+    id: "tab-finances-badge"
+- tapOn:
+    id: "financial.inbox.item.${output.INBOX_ITEM_ID}.record"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction-form.inbox-banner"
+    timeout: 20000
+- assertVisible:
+    text: "(?s).*E2E Shortcut.*"
+    childOf:
+      id: "financial.transaction-form.inbox-banner"
+- assertVisible:
+    id: "financial.transaction-form.description-input"
+    text: ${output.INBOX_DESCRIPTION}
+- assertVisible:
+    id: "financial.transaction-form.amount-input"
+    text: "(?s).*12[.,]34.*"
+- assertVisible:
+    id: "financial.transaction-form.save-button-label"
+    text: "(Record|Lançar)"
+# The API item carries no category: pick the seeded expense category and save. The account is prefilled from the
+# matched source (the seeded account name).
+- runFlow: ../../../subflows/financial/scroll-form-nudge.yaml
+- tapOn:
+    id: "financial.transaction-form.category-${output.EXPENSE_CATEGORY_ID}"
+- tapOn:
+    id: "financial.transaction-form.save-button"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.transaction-form.sheet"
+    timeout: 20000
+# Closing the record modal returns to Home: the item is gone and the card shows its empty state.
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "home.upcoming.inbox.group"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.finance.upcomingEmpty"
+    timeout: 20000
+# Transactions lists the created transaction and shows no inbox strip; the menu badge is gone at 0.
+- tapOn:
+    id: "tab-finances"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.screen"
+    timeout: 20000
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.row-title"
+      text: ${output.INBOX_DESCRIPTION}
+    timeout: 20000
+- assertNotVisible:
+    id: "home.upcoming.inbox.group"
+- assertNotVisible:
+    id: "financial.inbox.item.[0-9a-f-]{36}"
+- extendedWaitUntil:
+    notVisible:
+      id: "navigation-rail-financial-inbox-badge"
+    timeout: 20000

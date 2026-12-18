@@ -104,6 +104,8 @@ function investmentRepositoryImpl(
       investmentDatasource.getOperationLink(transactionId),
     getPriceHistory: async (params) =>
       investmentDatasource.getPriceHistory(params),
+    getReinvestmentSettings: async (params) =>
+      investmentDatasource.getReinvestmentSettings(params),
     getReviews: async (params) => investmentDatasource.getReviews(params),
     getReviewsSummary: async (params) =>
       investmentDatasource.getReviewsSummary(params),
@@ -134,6 +136,8 @@ function investmentRepositoryImpl(
       investmentDatasource.setAssetAnalysisGroups(params),
     setContributionSettings: async (params) =>
       investmentDatasource.setContributionSettings(params),
+    setReinvestmentSettings: async (params) =>
+      investmentDatasource.setReinvestmentSettings(params),
     setReviewSettings: async (params) =>
       investmentDatasource.setReviewSettings(params),
     simulateContribution: async (params) =>

@@ -34,11 +34,20 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the twenty-four bases (Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(28);
+  it("SHOULD accept exactly the thirty bases (Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(30);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
+  });
+
+  it("SHOULD accept /integrations as a modal base (spec 165)", () => {
+    expect(isValidBase("/integrations")).toBe(true);
+    expect(isValidBase("/integrations/extra")).toBe(false);
+    expect(splitModalPath("/integrations/api_token_create")).toMatchObject({
+      base: "/integrations",
+      modal: "api_token_create",
+    });
   });
 
   it("SHOULD accept the detail of an asset as a base (spec 102)", () => {
@@ -100,9 +109,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 82 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(82);
-  expect(new Set(MODAL_NAMES).size).toBe(82);
+it("SHOULD have 84 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(84);
+  expect(new Set(MODAL_NAMES).size).toBe(84);
 });
 
 describe("screenPath", () => {

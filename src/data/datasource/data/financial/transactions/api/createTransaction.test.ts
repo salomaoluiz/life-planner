@@ -5,6 +5,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
+  InboxItemNotOpen,
 } from "@domain/entities/errors";
 
 import {
@@ -144,6 +145,30 @@ it("SHOULD send the notes WHEN given (spec 059)", async () => {
   expect(spies.post).toHaveBeenCalledWith(
     expect.stringMatching(TODAY_URL),
     expect.objectContaining({ notes: "Casa → Aeroporto" }),
+  );
+});
+
+it("SHOULD send the inbox item to record AND map 409 INBOX_ITEM_NOT_OPEN (spec 165)", async () => {
+  spies.post.mockResolvedValueOnce(mocks.apiResponse);
+
+  await setup({ inboxItemId: "inbox-1" });
+
+  expect(spies.post).toHaveBeenCalledWith(
+    expect.stringMatching(TODAY_URL),
+    expect.objectContaining({ inboxItemId: "inbox-1" }),
+  );
+
+  spies.post.mockRejectedValueOnce(
+    new ApiBusinessError(
+      "This item was already recorded or discarded",
+      409,
+      {},
+      { code: "INBOX_ITEM_NOT_OPEN" },
+    ),
+  );
+
+  expect(await setupThrowable({ inboxItemId: "inbox-1" })).toBeInstanceOf(
+    InboxItemNotOpen,
   );
 });
 

@@ -4,6 +4,7 @@ export * from "./financialCategoryRepository";
 export * from "./financialCreditCardRepository";
 export * from "./financialDashboardRepository";
 export * from "./financialDescriptionDictionaryRepository";
+export * from "./financialInboxRepository";
 export * from "./financialInstallmentPlanRepository";
 export * from "./financialRecurrenceRepository";
 export * from "./financialSplitRepository";

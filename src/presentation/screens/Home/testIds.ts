@@ -17,6 +17,7 @@ const homeTestIds = {
   financeUpcoming: "home.finance.upcoming",
   financeUpcomingEmpty: "home.finance.upcomingEmpty",
   financeUpcomingError: "home.finance.upcomingError",
+  financeUpcomingInboxGroup: "home.upcoming.inbox.group",
   financeUpcomingInvoiceButton: "home.finance.upcomingInvoiceButton",
   financeUpcomingItem: "home.finance.upcomingItem",
   financeUpcomingLoading: "home.finance.upcomingLoading",

@@ -33,6 +33,11 @@ const accounts = resource("accounts");
 const categories = resource("categories");
 const creditCards = resource("creditCards");
 const creditCardsOverview = resource("creditCardsOverview");
+const inbox = {
+  ...resource("inbox"),
+  // Spec 165: the badge count of the Home and the menu, under the same root as the list.
+  count: (...rest: string[]): Key => [ROOT, "inbox", "count", ...rest],
+};
 const installmentPlans = resource("installmentPlans");
 const invoice = resource("invoice");
 const invoices = resource("invoices");
@@ -54,6 +59,7 @@ const financeKeys = {
   creditCards,
   creditCardsOverview,
   dailyBalances,
+  inbox,
   installmentPlans,
   // What a finance write marks stale when it cannot say more (account, category, tag, card writes, payments).
   invalidationRoots: (): Key[] =>
@@ -68,6 +74,7 @@ const financeKeys = {
       accounts,
       creditCards,
       creditCardsOverview,
+      inbox,
       installmentPlans,
       recurrences,
       categories,

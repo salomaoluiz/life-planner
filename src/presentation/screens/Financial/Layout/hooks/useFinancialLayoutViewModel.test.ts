@@ -29,13 +29,16 @@ function run(path: string, breakpoint: string, width: number) {
   return renderHook(() => useFinancialLayoutViewModel()).result.current;
 }
 
-it("SHOULD widen only the Overview on the expanded breakpoint", () => {
+it("SHOULD widen the Overview on expanded AND the inbox screen on every breakpoint (spec 052 FR 11, spec 165 F3)", () => {
   expect(run("/financial/overview", "expanded", 1920).maxWidth).toBe(1344);
   expect(
     run("/financial/categories", "expanded", 1920).maxWidth,
   ).toBeUndefined();
   expect(run("/financial/overview", "medium", 900).maxWidth).toBeUndefined();
   expect(run("/financial/overview", "compact", 390).maxWidth).toBeUndefined();
+  expect(run("/financial/inbox", "expanded", 1280).maxWidth).toBe(960);
+  expect(run("/financial/inbox", "medium", 900).maxWidth).toBe(900);
+  expect(run("/financial/inbox", "compact", 390).maxWidth).toBe(390);
 });
 
 it("SHOULD show the travel mode banner only on the transactions section (spec 145 FR 7)", () => {

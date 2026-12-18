@@ -35,6 +35,15 @@
   "financial.earlyPayment.render.mount": {
     "maxCommits": 3
   },
+  "financial.inbox.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "route": "app/(app)/(tabs)/financial/inbox.tsx"
+  },
+  "financial.inbox.render.mount": {
+    "maxCommits": 4
+  },
   "financial.indexRedirect.mount.cold": {
     "maxDepth": 0,
     "maxDuplicates": 0,

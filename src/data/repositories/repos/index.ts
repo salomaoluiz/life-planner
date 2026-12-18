@@ -1,4 +1,5 @@
 import * as activity from "./activity";
+import * as apiToken from "./apiToken";
 import * as auth from "./auth";
 import * as cache from "./cache";
 import * as configs from "./configs";
@@ -14,6 +15,7 @@ import * as version from "./version";
 
 const listRepositories = {
   ...activity,
+  ...apiToken,
   ...auth,
   ...cache,
   ...configs,

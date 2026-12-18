@@ -57,6 +57,10 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
       greetingParams: { name: "Ana" },
       overline: "Saturday, October 3",
     },
+    inbox: state,
+    inboxReadOnly: false,
+    inboxReadOnlyToast: { onHide: jest.fn(), visible: false },
+    inboxToast: undefined,
     investments: state,
     isRefreshing: false,
     isSplitLayout: false,
@@ -64,6 +68,11 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
     onAddStockItemPress: jest.fn(),
     onAddTransactionPress: jest.fn(),
     onCreateAccountPress: jest.fn(),
+    onInboxDiscard: jest.fn(),
+    onInboxRecord: jest.fn(),
+    onInboxSeeAll: jest.fn(),
+    onInboxToastHide: jest.fn(),
+    onInboxUndo: jest.fn(),
     onInvestmentsAddAssetPress: jest.fn(),
     onInvestmentsIncomePress: jest.fn(),
     onInvestmentsMaturityPress: jest.fn(),
@@ -353,4 +362,34 @@ it("SHOULD show no trip section WHEN there is no trip or the read failed (spec 1
   render(<Home />);
 
   expect(screen.queryByTestId(homeTestIds.travelSection)).toBeNull();
+});
+
+it("SHOULD show the inbox discard toast with Undo AND call the handlers (spec 165)", () => {
+  const onInboxUndo = jest.fn();
+  const onInboxToastHide = jest.fn();
+  givenViewModel({
+    inboxToast: {
+      durationMs: 5000,
+      messageKey: "financial.inbox.discarded",
+      undoable: true,
+    },
+    onInboxToastHide,
+    onInboxUndo,
+  });
+
+  render(<Home />);
+
+  expect(screen.getByText("financial.inbox.discarded")).toBeOnTheScreen();
+  fireEvent.press(screen.getByTestId("home.upcoming.inbox.toast-undo"));
+  expect(onInboxUndo).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD show the read-only toast WHEN an archived family is selected (spec 165)", () => {
+  givenViewModel({
+    inboxReadOnlyToast: { onHide: jest.fn(), visible: true },
+  });
+
+  render(<Home />);
+
+  expect(screen.getByText("family.archived.readOnly")).toBeOnTheScreen();
 });

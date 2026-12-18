@@ -4,6 +4,7 @@ import AccountDTO from "@application/dto/financial/AccountDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { travelKeys } from "@application/queryKeys/travelKeys";
+import { InboxItemNotOpen } from "@domain/entities/errors";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import InvestmentsSummaryUIModel from "../models/InvestmentsSummaryUIModel";
@@ -24,6 +25,7 @@ it("SHOULD key every block query by the owner ids and the month, and wait for th
   expect(optionsOf("summary").enabled).toBe(false);
   expect(optionsOf("stock").enabled).toBe(false);
   expect(optionsOf("upcoming").enabled).toBe(false);
+  expect(optionsOf("inbox").enabled).toBe(false);
   expect(optionsOf("balances").enabled).toBe(false);
   expect(optionsOf("accounts").enabled).toBe(false);
 });
@@ -37,6 +39,10 @@ it("SHOULD enable the block queries once the owners are loaded", () => {
     "family-1,user-id",
     "BRL",
   ]);
+  expect(optionsOf("inbox").enabled).toBe(true);
+  expect(optionsOf("inbox").cacheKey).toEqual(
+    financeKeys.inbox.list("family-1,user-id"),
+  );
 });
 
 describe("owner filter", () => {
@@ -75,6 +81,8 @@ describe("owner filter", () => {
     });
     await optionsOf("upcoming").fetch();
     expect(spies.getUpcoming).toHaveBeenCalledWith({ ownerIds: ["user-id"] });
+    await optionsOf("inbox").fetch();
+    expect(spies.getInbox).toHaveBeenCalledWith({ ownerIds: ["user-id"] });
     await optionsOf("accounts").fetch();
     expect(spies.getAccounts).toHaveBeenCalledWith(["user-id"]);
   });
@@ -121,6 +129,11 @@ describe("block states", () => {
     expect(result.current.lowest.data?.tiles).toHaveLength(2);
     expect(result.current.stock.data?.isNothingExpiring).toBe(true);
     expect(result.current.upcoming.data?.overdue.rows[0].id).toBe("t1");
+    expect(result.current.inbox.data?.rows[0]).toMatchObject({
+      description: "Padaria",
+      id: "inbox-1",
+    });
+    expect(result.current.inbox.data?.count).toBe(1);
     expect(result.current.header.avatarName).toBe("Ana Souza");
   });
 
@@ -255,6 +268,7 @@ describe("refresh", () => {
       financeKeys.accounts.all(),
       financeKeys.dailyBalances.all(),
       financeKeys.upcoming.all(),
+      financeKeys.inbox.all(),
       travelKeys.allHome(),
     ]);
     expect(queries.stock.value.refetch).not.toHaveBeenCalled();
@@ -619,5 +633,136 @@ describe("travel block (spec 154)", () => {
     await act(async () => result.current.onRefresh());
 
     expect(travel.refetch).toHaveBeenCalled();
+  });
+});
+
+describe("inbox group (spec 165)", () => {
+  it("SHOULD fail only its own block WHEN the inbox query fails", () => {
+    queries.inbox.withError();
+    const { result } = setup({
+      accounts: mocks.accounts,
+      balances: mocks.balances,
+      owners: mocks.owners,
+      stock: mocks.stock,
+      summary: mocks.summary,
+      upcoming: mocks.upcoming,
+    });
+
+    expect(result.current.inbox.isError).toBe(true);
+    expect(result.current.upcoming.isError).toBe(false);
+    expect(result.current.balance.isError).toBe(false);
+  });
+
+  it("SHOULD open the prefilled transaction modal FROM Record", () => {
+    const { result } = setup(loaded);
+
+    result.current.onInboxRecord(mocks.inboxItem);
+
+    expect(spies.push).toHaveBeenCalledWith({
+      params: {
+        accountId: "account-1",
+        amount: "4500",
+        categoryId: "category-1",
+        date: mocks.inboxItem.date,
+        description: "Padaria",
+        inboxItemId: "inbox-1",
+        inboxSource: "iPhone Carteira",
+        ownerId: "user-id",
+        type: "EXPENSE",
+      },
+      pathname: "/financial/transaction/add_new_transaction",
+    });
+  });
+
+  it("SHOULD push the inbox screen from See all", () => {
+    const { result } = setup(loaded);
+
+    result.current.onInboxSeeAll();
+
+    expect(spies.push).toHaveBeenCalledWith("/financial/inbox");
+  });
+
+  it("SHOULD discard an item, invalidate AND show the 5 s undo toast; Undo restores", async () => {
+    spies.discardInbox.mockResolvedValueOnce(mocks.inboxItem);
+    spies.restoreInbox.mockResolvedValueOnce(mocks.inboxItem);
+    const { result } = setup(loaded);
+
+    await act(async () => {
+      await result.current.onInboxDiscard(mocks.inboxItem);
+    });
+
+    expect(spies.discardInbox).toHaveBeenCalledWith({ id: "inbox-1" });
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(1);
+    expect(result.current.inboxToast).toMatchObject({
+      durationMs: 5000,
+      messageKey: "financial.inbox.discarded",
+      undoable: true,
+    });
+
+    await act(async () => {
+      await result.current.onInboxUndo();
+    });
+
+    expect(spies.restoreInbox).toHaveBeenCalledWith({ id: "inbox-1" });
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(2);
+    expect(result.current.inboxToast).toMatchObject({
+      messageKey: "financial.inbox.restored",
+    });
+
+    act(() => result.current.onInboxToastHide());
+    expect(result.current.inboxToast).toBeUndefined();
+  });
+
+  it("SHOULD show the not-open message AND refresh WHEN discard answers 409", async () => {
+    spies.discardInbox.mockRejectedValueOnce(new InboxItemNotOpen());
+    const { result } = setup(loaded);
+
+    await act(async () => {
+      await result.current.onInboxDiscard(mocks.inboxItem);
+    });
+
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(1);
+    expect(result.current.inboxToast).toMatchObject({
+      messageKey: "financial.inbox.notOpen",
+    });
+  });
+
+  it("SHOULD refresh AND show the error WHEN Undo fails (already restored elsewhere)", async () => {
+    spies.discardInbox.mockResolvedValueOnce(mocks.inboxItem);
+    spies.restoreInbox.mockRejectedValueOnce(new Error("409"));
+    const { result } = setup(loaded);
+
+    await act(async () => {
+      await result.current.onInboxDiscard(mocks.inboxItem);
+    });
+    await act(async () => {
+      await result.current.onInboxUndo();
+    });
+
+    expect(spies.invalidateInbox).toHaveBeenCalledTimes(2);
+    expect(result.current.inboxToast).toMatchObject({
+      messageKey: "common.errors.generic",
+    });
+  });
+
+  it("SHOULD hide the actions AND refuse record/discard WHEN an archived family is selected", () => {
+    const archived = new OwnerDTO({
+      archived: true,
+      id: "family-old",
+      name: "Old",
+      type: OwnerType.FAMILY,
+    });
+    const { result } = setup({ ...loaded, owners: [archived, mocks.person] });
+
+    act(() => result.current.filter.onChange("family-old"));
+
+    expect(result.current.inboxReadOnly).toBe(true);
+    act(() => {
+      result.current.onInboxRecord(mocks.inboxItem);
+      void result.current.onInboxDiscard(mocks.inboxItem);
+    });
+    expect(spies.push).not.toHaveBeenCalled();
+    expect(spies.discardInbox).not.toHaveBeenCalled();
+    expect(result.current.inboxReadOnlyToast.visible).toBe(true);
   });
 });

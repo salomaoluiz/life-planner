@@ -23,6 +23,8 @@ export { default as InvestmentUseFixedIncomeActions } from "./InvestmentUseFixed
 export { default as MatrixRefused } from "./MatrixRefused";
 export { default as QuoteRefreshTooSoon } from "./QuoteRefreshTooSoon";
 export { default as QuoteSourceUnavailable } from "./QuoteSourceUnavailable";
+export { default as ReinvestmentInvalidAccount } from "./ReinvestmentInvalidAccount";
+export { default as ReinvestmentInvalidCategory } from "./ReinvestmentInvalidCategory";
 export { default as TickerClassMismatch } from "./TickerClassMismatch";
 export { default as TickerExists } from "./TickerExists";
 export { default as TickerNotFound } from "./TickerNotFound";
