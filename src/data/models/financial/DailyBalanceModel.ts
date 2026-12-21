@@ -12,6 +12,7 @@ interface IDailyBalanceModel {
     accounts: { accountId: string; balanceCents: number }[];
     cardsDueCents: number;
     date: string;
+    inboxCents?: number;
     projected: boolean;
     totalCents: number;
   }[];
@@ -51,6 +52,7 @@ class DailyBalanceModel implements IDailyBalanceModel {
         ),
         cardsDueCents: Number(day.cardsDue),
         date: day.date as string,
+        inboxCents: Number(day.inbox ?? 0),
         projected: Boolean(day.projected),
         totalCents: Number(day.total),
       })),

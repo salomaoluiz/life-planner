@@ -21,6 +21,7 @@ async function getFinanceMonth(
 
   return {
     dailyBalances: toDailyBalanceEntity(model.dailyBalances),
+    inbox: model.inbox,
     invoices: model.invoices.map((invoice) => toCardInvoiceEntity(invoice)),
     projections: model.projections.map((item) => toProjectedEntity(item)),
     summary: model.summary,

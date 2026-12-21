@@ -1,5 +1,6 @@
 const createTokenTestIds = {
   cancel: "integrations.create-token.cancel",
+  defaultDestination: "config.integrations.form.defaultDestination",
   expiry: "integrations.create-token.expiry",
   formError: "integrations.create-token.error",
   help: "integrations.create-token.help",

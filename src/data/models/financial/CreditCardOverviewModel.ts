@@ -12,6 +12,8 @@ import {
 class CreditCardOverviewModel {
   aggregate: {
     available: number;
+    inboxAmount?: number;
+    inboxCount?: number;
     projectedUsed?: number;
     totalLimit: number;
     used: number;
@@ -21,6 +23,8 @@ class CreditCardOverviewModel {
   constructor(params: {
     aggregate: {
       available: number;
+      inboxAmount?: number;
+      inboxCount?: number;
       projectedUsed?: number;
       totalLimit: number;
       used: number;
@@ -45,6 +49,8 @@ class CreditCardOverviewModel {
     return new CreditCardOverviewModel({
       aggregate: {
         available: Number(aggregate.available),
+        inboxAmount: Number(aggregate.inboxAmount ?? 0),
+        inboxCount: Number(aggregate.inboxCount ?? 0),
         projectedUsed: Number(aggregate.projectedUsed ?? 0),
         totalLimit: Number(aggregate.totalLimit),
         used: Number(aggregate.used),
@@ -59,6 +65,8 @@ class CreditCardOverviewModel {
             closedInvoices: (
               item.closedInvoices as Record<string, unknown>[]
             ).map((invoice) => InvoiceModel.fromJSON(invoice)),
+            inboxAmount: Number(item.inboxAmount ?? 0),
+            inboxCount: Number(item.inboxCount ?? 0),
             openInvoice: InvoiceModel.fromJSON(
               item.openInvoice as Record<string, unknown>,
             ),
@@ -77,6 +85,9 @@ export class CreditCardSummaryModel {
   available: number;
   card: CreditCardModel;
   closedInvoices: InvoiceModel[];
+  // Spec 166: open items inside `projectedUsed` (cents, count).
+  inboxAmount: number;
+  inboxCount: number;
   openInvoice: InvoiceModel;
   projectedUsed: number;
   upcomingInvoices: InvoiceModel[];
@@ -86,6 +97,8 @@ export class CreditCardSummaryModel {
     available: number;
     card: CreditCardModel;
     closedInvoices: InvoiceModel[];
+    inboxAmount?: number;
+    inboxCount?: number;
     openInvoice: InvoiceModel;
     projectedUsed?: number;
     upcomingInvoices: InvoiceModel[];
@@ -94,6 +107,8 @@ export class CreditCardSummaryModel {
     this.available = params.available;
     this.card = params.card;
     this.closedInvoices = params.closedInvoices;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.openInvoice = params.openInvoice;
     this.projectedUsed = params.projectedUsed ?? 0;
     this.upcomingInvoices = params.upcomingInvoices;
@@ -109,6 +124,9 @@ export class InvoiceModel {
   currency: CurrencyCode;
   dueDate: string;
   earlyPaid: number;
+  // Spec 166: the part of the projected fields that comes from open "To record" items (cents, count).
+  inboxAmount: number;
+  inboxCount: number;
   listDate: string;
   net: number;
   payment?: InvoicePaymentEntity;
@@ -131,6 +149,8 @@ export class InvoiceModel {
     currency?: CurrencyCode;
     dueDate: string;
     earlyPaid: number;
+    inboxAmount?: number;
+    inboxCount?: number;
     listDate: string;
     net: number;
     payment?: InvoicePaymentEntity;
@@ -152,6 +172,8 @@ export class InvoiceModel {
     this.currency = params.currency ?? DEFAULT_CURRENCY;
     this.dueDate = params.dueDate;
     this.earlyPaid = params.earlyPaid;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.listDate = params.listDate;
     this.net = params.net;
     this.payment = params.payment;
@@ -176,6 +198,8 @@ export class InvoiceModel {
       currency: toCurrencyCode(data.currency),
       dueDate: data.dueDate as string,
       earlyPaid: Number(data.earlyPaid ?? 0),
+      inboxAmount: Number(data.inboxAmount ?? 0),
+      inboxCount: Number(data.inboxCount ?? 0),
       listDate:
         (data.listDate as string | undefined) ?? (data.paymentDate as string),
       net: Number(data.net ?? data.amount),

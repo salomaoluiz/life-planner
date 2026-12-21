@@ -847,12 +847,14 @@ const financial = {
     emptyLink: "Configurações › Integrações",
     fromBanner: "De Para lançar · {{source}}",
     groupHint: "ainda não são transações",
+    includes: "inclui {{amount}} Para lançar",
     iphone: {
       action: "Abrir Integrações",
       body: "Um token de Integrações cria itens aqui a cada pagamento na Carteira, pelo app Atalhos. Só funciona com a VPN ligada.",
       title: "Crie itens pelo iPhone",
     },
     loadError: "Não foi possível carregar os itens para lançar.",
+    menuA11y: "Ações do item",
     missingFx: "{{count}} provento sem cotação",
     missingFx_one: "{{count}} provento sem cotação",
     missingFx_other: "{{count}} proventos sem cotação",
@@ -874,13 +876,17 @@ const financial = {
       in: "Entradas",
       items_one: "{{count}} item",
       items_other: "{{count}} itens",
-      note: "Não entram em saldos, totais nem Próximos até serem lançados.",
+      note: "Contam como previstos em saldos e totais até serem lançados.",
       out: "Saídas",
       title: "Resumo",
     },
     title: "Para lançar",
     topUp: "(complemento)",
+    uncategorized: "Para lançar sem categoria",
     undo: "Desfazer",
+    withoutDestination: "{{count}} item sem conta fora do saldo",
+    withoutDestination_one: "{{count}} item sem conta fora do saldo",
+    withoutDestination_other: "{{count}} itens sem conta fora do saldo",
   },
   installment: {
     label: "{{description}} {{k}}/{{n}}",
@@ -918,6 +924,13 @@ const financial = {
     creditFrom: "Crédito de {{month}}",
     credits: "Créditos ({{count}})",
     dates: "Fechou {{closing}} · Vence {{due}} · Pagar {{pay}}",
+    inboxLine: "Para lançar ({{count}})",
+    inboxNotice:
+      "{{count}} itens Para lançar nesta fatura ({{amount}}) não entram no pagamento. Lance-os antes para pagar o valor completo.",
+    inboxNotice_one:
+      "{{count}} item Para lançar nesta fatura ({{amount}}) não entra no pagamento. Lance-o antes para pagar o valor completo.",
+    inboxNotice_other:
+      "{{count}} itens Para lançar nesta fatura ({{amount}}) não entram no pagamento. Lance-os antes para pagar o valor completo.",
     includesProjected: "Inclui previstas",
     notFound: "Esta fatura não existe mais.",
     paidInfo: "Paga em {{date}} com {{account}}",
@@ -934,6 +947,7 @@ const financial = {
     },
     projectedTitle: "Previstas ({{count}})",
     purchases: "Compras ({{count}})",
+    recordedLine: "Lançado",
     title: "{{card}} · Fatura de {{month}}",
     undo: "Desfazer pagamento",
     undoMessage: "O pagamento será removido e o saldo da conta restaurado.",
@@ -1394,6 +1408,7 @@ const financial = {
       },
       chip: {
         categories: "Categorias: {{names}}",
+        noInbox: "Sem Para lançar",
         period: "Período: {{range}}",
         sources: "Contas e cartões: {{names}}",
         tags: "Tag: {{names}}",
@@ -1408,6 +1423,7 @@ const financial = {
         body: "Tente outro período ou remova algum filtro.",
         title: "Nenhuma transação com esses filtros",
       },
+      includeInbox: "Incluir Para lançar",
       invoiceMatch:
         "{{matched}} de {{total}} compras batem com os filtros · fatura total {{amount}}",
       origin: {

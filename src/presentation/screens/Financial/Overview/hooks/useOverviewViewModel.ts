@@ -342,6 +342,8 @@ function useOverviewViewModel() {
     onFiltersOpen: () => setFiltersOpen(true),
     onGranularityChange: (value: DashboardGranularity) =>
       setGranularityChoice(value),
+    // Spec 166 FR 14: the bucket "To record without category" opens the inbox screen.
+    onInboxBucketPress: () => router.push("/financial/inbox" as never),
     onNewTransaction: () => openModal("add_new_transaction"),
     onNextPeriod() {
       if (!canGoNext) {

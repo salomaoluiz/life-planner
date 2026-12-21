@@ -3,9 +3,11 @@ import {
   DEFAULT_CURRENCY,
   toCurrencyCode,
 } from "@domain/entities/financial/Currency";
+import FinancialInboxItemEntity from "@domain/entities/financial/FinancialInboxItemEntity";
 
 import CardInvoiceModel from "./CardInvoiceModel";
 import DailyBalanceModel from "./DailyBalanceModel";
+import FinancialInboxModel from "./FinancialInboxModel";
 import ProjectedOccurrenceModel from "./ProjectedOccurrenceModel";
 import TransactionModel, { TransactionLookups } from "./TransactionModel";
 
@@ -14,6 +16,10 @@ import TransactionModel, { TransactionLookups } from "./TransactionModel";
 interface FinanceMonthSummaryModel {
   currency?: CurrencyCode;
   expense: number;
+  // Spec 166: cents of the open "To record" items of the month (inside toPay/toReceive); absent without items.
+  inboxCount?: number;
+  inboxExpense?: number;
+  inboxIncome?: number;
   income: number;
   projectedExpense: number;
   projectedIncome: number;
@@ -25,6 +31,8 @@ interface FinanceMonthSummaryModel {
 // left of the account rows after the first page.
 class FinanceMonthModel {
   dailyBalances: DailyBalanceModel;
+  // Spec 166 FR 15: the open items of the month that follow the filters.
+  inbox: FinancialInboxItemEntity[];
   invoices: CardInvoiceModel[];
   nextCursor: null | string;
   projections: ProjectedOccurrenceModel[];
@@ -33,6 +41,7 @@ class FinanceMonthModel {
 
   constructor(params: {
     dailyBalances: DailyBalanceModel;
+    inbox?: FinancialInboxItemEntity[];
     invoices: CardInvoiceModel[];
     nextCursor: null | string;
     projections: ProjectedOccurrenceModel[];
@@ -40,6 +49,7 @@ class FinanceMonthModel {
     transactions: TransactionModel[];
   }) {
     this.dailyBalances = params.dailyBalances;
+    this.inbox = params.inbox ?? [];
     this.invoices = params.invoices;
     this.nextCursor = params.nextCursor;
     this.projections = params.projections;
@@ -50,6 +60,7 @@ class FinanceMonthModel {
   static empty(month: string): FinanceMonthModel {
     return new FinanceMonthModel({
       dailyBalances: new DailyBalanceModel({ accounts: [], days: [], month }),
+      inbox: [],
       invoices: [],
       nextCursor: null,
       projections: [],
@@ -77,6 +88,9 @@ class FinanceMonthModel {
       dailyBalances: DailyBalanceModel.fromJSON(
         data.dailyBalances as Record<string, unknown>,
       ),
+      inbox: ((data.inbox as Record<string, unknown>[] | undefined) ?? []).map(
+        (item) => FinancialInboxModel.fromJSON(item),
+      ),
       invoices: (data.invoices as Record<string, unknown>[]).map((item) =>
         CardInvoiceModel.fromJSON(item),
       ),
@@ -89,6 +103,9 @@ class FinanceMonthModel {
           (data.summary as { currency?: unknown }).currency,
         ),
         expense: summary.expense,
+        inboxCount: summary.inboxCount,
+        inboxExpense: summary.inboxExpense,
+        inboxIncome: summary.inboxIncome,
         income: summary.income,
         projectedExpense: summary.projectedExpense,
         projectedIncome: summary.projectedIncome,

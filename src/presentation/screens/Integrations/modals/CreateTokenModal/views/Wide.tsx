@@ -17,6 +17,7 @@ import {
 import { useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
+import { NO_DESTINATION } from "@screens/Integrations/models/destination";
 
 import HelpPanel from "../components/HelpPanel";
 import { CreateTokenVM } from "../hooks";
@@ -111,6 +112,21 @@ function Wide({ vm }: AdaptiveViewProps<CreateTokenVM>) {
                 sheetTitle={t("configurations.integrations.owner")}
                 testID={createTokenTestIds.owner}
                 value={vm.selectedOwnerId}
+              />
+              <SelectField
+                closeLabel={t("configurations.integrations.close")}
+                label={t("configurations.integrations.defaultDestination")}
+                onChange={vm.onDestinationChange}
+                options={vm.destinationOptions.map((option) => ({
+                  label:
+                    option.value === NO_DESTINATION
+                      ? t("configurations.integrations.defaultDestinationNone")
+                      : option.label,
+                  value: option.value,
+                }))}
+                sheetTitle={t("configurations.integrations.defaultDestination")}
+                testID={createTokenTestIds.defaultDestination}
+                value={vm.destination}
               />
               <View style={styles.expiry}>
                 <Text.Caption value={t("configurations.integrations.expiry")} />

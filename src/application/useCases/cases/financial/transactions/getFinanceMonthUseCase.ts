@@ -1,5 +1,6 @@
 import CardInvoiceDTO from "@application/dto/financial/CardInvoiceDTO";
 import DailyBalanceDTO from "@application/dto/financial/DailyBalanceDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
 import ProjectedOccurrenceDTO from "@application/dto/financial/ProjectedOccurrenceDTO";
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
 import { IUseCaseFactoryWithParamResponse } from "@application/useCases/types";
@@ -12,6 +13,8 @@ import Repositories from "@domain/repositories";
 // their invoice.
 export interface FinanceMonthDTO {
   dailyBalances: DailyBalanceDTO;
+  // Spec 166 FR 15: the open "To record" items of the month, shown as rows on their day.
+  inbox: InboxItemDTO[];
   invoices: CardInvoiceDTO[];
   items: TransactionDTO[];
   projections: ProjectedOccurrenceDTO[];
@@ -44,6 +47,7 @@ function getFinanceMonthUseCase(
 
         return {
           dailyBalances: DailyBalanceDTO.fromEntity(month.dailyBalances),
+          inbox: month.inbox.map((item) => InboxItemDTO.fromEntity(item)),
           invoices: month.invoices.map((invoice) =>
             CardInvoiceDTO.fromEntity(invoice),
           ),

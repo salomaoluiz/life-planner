@@ -1,0 +1,84 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/balances-with-inbox
+tags:
+  - financial
+  - spec-166
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 166: an item created through a scoped API token counts as projected: it shows as a row of its day in the
+# Transactions list with the "includes … To record" line under the month figures, and the switch "Include To record"
+# in the filters takes both away (the numbers go back to the spec 165 behavior).
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Conta
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Para lancar
+      KEY: INBOX_DESCRIPTION
+- runFlow:
+    file: ../../../subflows/setup/create-api-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Shortcut
+- runFlow:
+    file: ../../../subflows/setup/create-inbox-item.yaml
+    env:
+      API_TOKEN: ${output.API_TOKEN}
+      DESCRIPTION: ${output.INBOX_DESCRIPTION}
+      AMOUNT: "R$ 100,00"
+      SOURCE: E2E Conta
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+# The Home balance card says how much of the projected end of the month comes from the item.
+- extendedWaitUntil:
+    visible:
+      id: "financial.inboxShare.home"
+    timeout: 20000
+- tapOn:
+    id: "tab-finances"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.screen"
+    timeout: 20000
+# The item is a row of its day with the "To record" pill, and the month figures say they include it.
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}"
+    timeout: 20000
+- assertVisible:
+    id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}-pill"
+- assertVisible:
+    id: "financial.inboxShare.monthToPay"
+# Switch off "Include To record": the row and the line go away.
+- tapOn:
+    id: "financial.transactions.filters-button"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.filters.apply"
+    timeout: 20000
+- tapOn:
+    id: "financial.filters.includeInbox"
+- tapOn:
+    id: "financial.transactions.filters.apply"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}"
+    timeout: 20000
+- assertNotVisible:
+    id: "financial.inboxShare.monthToPay"

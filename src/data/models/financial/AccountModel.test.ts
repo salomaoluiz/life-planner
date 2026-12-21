@@ -99,3 +99,15 @@ it("SHOULD read the type AND fall back to CHECKING WHEN it is missing or unknown
     AccountModel.fromJSON({ ...mocks.json, type: "SAVINGS" }).toJSON().type,
   ).toBe("SAVINGS");
 });
+
+it('SHOULD read the open "To record" share of the projected balance, in decimals and back in cents (spec 166)', () => {
+  const model = AccountModel.fromJSON({
+    ...mocks.json,
+    inboxAmount: -10000,
+    inboxCount: 2,
+  });
+
+  expect(model.inboxAmount).toBe(-100);
+  expect(model.inboxCount).toBe(2);
+  expect(model.toJSON()).toMatchObject({ inboxAmount: -10000, inboxCount: 2 });
+});

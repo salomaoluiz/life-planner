@@ -9,6 +9,7 @@ function apiTokenRepositoryImpl(datasources: Datasources): ApiTokenRepository {
     createApiToken: async (params) => datasource.createApiToken(params),
     getApiTokens: async () => datasource.getApiTokens(),
     revokeApiToken: async (id) => datasource.revokeApiToken(id),
+    updateApiToken: async (params) => datasource.updateApiToken(params),
   };
 }
 

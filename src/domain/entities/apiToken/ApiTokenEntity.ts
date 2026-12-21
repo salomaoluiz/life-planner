@@ -26,6 +26,9 @@ interface CreatedApiTokenEntity {
 
 interface IApiTokenEntity {
   createdAt: string;
+  // Spec 166 FR 12: where an item goes when its `source` matches no account or card (one of the two).
+  defaultAccountId?: null | string;
+  defaultCreditCardId?: null | string;
   expiresAt: null | string;
   id: string;
   lastUsedAt: null | string;
@@ -40,6 +43,8 @@ interface IApiTokenEntity {
 
 class ApiTokenEntity implements IApiTokenEntity {
   createdAt: string;
+  defaultAccountId: null | string;
+  defaultCreditCardId: null | string;
   expiresAt: null | string;
   id: string;
   lastUsedAt: null | string;
@@ -53,6 +58,8 @@ class ApiTokenEntity implements IApiTokenEntity {
 
   constructor(params: IApiTokenEntity) {
     this.createdAt = params.createdAt;
+    this.defaultAccountId = params.defaultAccountId ?? null;
+    this.defaultCreditCardId = params.defaultCreditCardId ?? null;
     this.expiresAt = params.expiresAt;
     this.id = params.id;
     this.lastUsedAt = params.lastUsedAt;

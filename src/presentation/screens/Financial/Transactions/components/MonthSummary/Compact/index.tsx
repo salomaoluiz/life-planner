@@ -5,6 +5,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import { useLocaleTag } from "@presentation/i18n";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import UpdatingTotal from "@screens/Financial/Transactions/components/UpdatingTotal";
 import { MonthSummaryValues } from "@screens/Financial/Transactions/models/favoriteMonthSummary";
 import { hasProjected } from "@screens/Financial/Transactions/models/monthResult";
@@ -416,6 +417,12 @@ function MonthSummaryCompact(props: MonthSummaryProps) {
               />
             </View>
           ) : null}
+          <InboxShareLine
+            amountCents={props.inbox?.incomeCents ?? 0}
+            count={props.inbox?.incomeCents ? props.inbox.count : 0}
+            currency={props.currency}
+            place="monthToReceive"
+          />
         </View>
         <Divider vertical />
         <View style={[single.metric, single.metricRight]}>
@@ -443,6 +450,12 @@ function MonthSummaryCompact(props: MonthSummaryProps) {
               />
             </View>
           ) : null}
+          <InboxShareLine
+            amountCents={-(props.inbox?.expenseCents ?? 0)}
+            count={props.inbox?.expenseCents ? props.inbox.count : 0}
+            currency={props.currency}
+            place="monthToPay"
+          />
         </View>
       </View>
       {props.projectedLabel && projected ? (

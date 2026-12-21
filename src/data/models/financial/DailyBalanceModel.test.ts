@@ -29,6 +29,7 @@ it("SHOULD map the API payload keeping cents", () => {
     accounts: [{ accountId: "a1", balanceCents: 157000 }],
     cardsDueCents: -45000,
     date: "2026-11-05",
+    inboxCents: 0,
     projected: true,
     totalCents: 112000,
   });

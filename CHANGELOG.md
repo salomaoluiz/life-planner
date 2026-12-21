@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.32.0] - 2026-12-21
+
+### Added
+
+- "To record" items now count as projected values: rows on their day in the Transactions list (Record / Discard menu), inside the projected balances, the month summary, the dashboard, the card invoices and the card limit, each with an "includes … To record" line that opens the inbox (spec 166).
+- "Include To record" switch in the filters (list and dashboard), with a "Without To record" chip while it is off (spec 166).
+- Card invoices list their To record items and the payment sheet says they are not part of the payment, without blocking it (spec 166).
+- Dashboard categories show a "To record without category" bucket; the Home balance card notes items without an account (spec 166).
+- Integrations: choose a default account or card for the items whose name matches nothing (spec 166).
+
 ## [5.31.0] - 2026-12-17
 
 ### Added

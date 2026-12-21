@@ -9,6 +9,7 @@ const repositoriesMocks: Repositories = {
     createApiToken: jest.fn(),
     getApiTokens: jest.fn(),
     revokeApiToken: jest.fn(),
+    updateApiToken: jest.fn(),
   },
   cacheRepository: {
     invalidate: jest.fn(),

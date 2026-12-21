@@ -4,6 +4,7 @@ import { AccountDatasource } from "@data/repositories/repos/financial/accounts/a
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 import toOwnerQuery from "../../ownerQuery";
 
 export type Params = Parameters<AccountDatasource["getAccounts"]>[0];
@@ -18,7 +19,9 @@ async function getAccounts(ownerIds: Params): Response {
   try {
     const data = await api.get<Record<string, unknown>[]>(
       // The API derives the current and end-of-month balances from the client's calendar day.
-      `/v1/finance/accounts${toOwnerQuery(ownerIds)}&today=${todayCalendarDate()}`,
+      withInboxFlag(
+        `/v1/finance/accounts${toOwnerQuery(ownerIds)}&today=${todayCalendarDate()}`,
+      ),
     );
 
     return data.map((account) => AccountModel.fromJSON(account));

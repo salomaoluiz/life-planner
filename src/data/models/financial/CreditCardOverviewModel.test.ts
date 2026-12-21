@@ -9,6 +9,8 @@ it("SHOULD map the aggregate, cards and invoices", () => {
 
   expect(model.aggregate).toEqual({
     available: 500000,
+    inboxAmount: 0,
+    inboxCount: 0,
     projectedUsed: 0,
     totalLimit: 500000,
     used: 0,

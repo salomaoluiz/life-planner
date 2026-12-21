@@ -31,6 +31,7 @@ const month: FinanceMonthEntity = {
     days: [],
     month: "2026-11",
   }),
+  inbox: [],
   invoices: [],
   projections: [],
   summary: {

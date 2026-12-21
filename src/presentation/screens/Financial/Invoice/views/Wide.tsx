@@ -24,6 +24,7 @@ import {
   formatDayMonth,
   formatReferenceMonth,
 } from "@screens/Financial/Cards/models/cardList";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import { installmentTitle } from "@screens/Financial/models/installments";
 import InvoiceEntries from "@screens/Financial/Transactions/components/InvoiceEntries";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
@@ -115,11 +116,14 @@ function Wide({ vm }: AdaptiveViewProps<InvoiceVM>) {
     }
 
     // Stored projected purchases plus the 034 projections of a later invoice (they come apart from the invoice).
-    const projectedCount = invoice.projectedCount + vm.projected.length;
+    // Spec 166: the open "To record" items are inside the projected fields; they have their own section below.
+    const inboxCount = invoice.inboxCount;
+    const projectedCount =
+      invoice.projectedCount - inboxCount + vm.projected.length;
     const projectedTotalCents =
       invoice.projectedTotalCents +
       vm.projected.reduce((sum, item) => sum + item.amountCents, 0);
-    const hasProjected = projectedCount > 0;
+    const hasProjected = projectedCount + inboxCount > 0;
     const isPaid = invoice.status === "PAID";
     const isClosed = invoice.status === "CLOSED";
     const dates = invoice.dates;
@@ -174,13 +178,19 @@ function Wide({ vm }: AdaptiveViewProps<InvoiceVM>) {
                   <Text.Caption
                     tone="secondary"
                     value={t("financial.projected.invoice.plusProjected", {
-                      count: projectedCount,
+                      count: projectedCount + inboxCount,
                       value: formatAmount(
                         projectedTotalCents - invoice.effectiveCents,
                         localeTag,
                         invoice.currency,
                       ),
                     })}
+                  />
+                  <InboxShareLine
+                    amountCents={-invoice.inboxCents}
+                    count={inboxCount}
+                    currency={invoice.currency}
+                    place="invoice"
                   />
                 </Card>
               ) : null}
@@ -299,7 +309,38 @@ function Wide({ vm }: AdaptiveViewProps<InvoiceVM>) {
                   )}
                 />
               </View>
-              {hasProjected ? (
+              {inboxCount > 0 ? (
+                <View testID={invoiceTestIds.inbox}>
+                  <GroupHeader
+                    title={t("financial.invoice.inboxLine", {
+                      count: inboxCount,
+                    })}
+                  />
+                  {invoice.inboxItems.map((item) => (
+                    <ListItem
+                      inset
+                      key={item.id}
+                      meta={
+                        <Badge
+                          label={t("financial.inbox.pill")}
+                          tone="warning"
+                        />
+                      }
+                      subtitle={formatDayMonth(toIsoDate(new Date(item.date)))}
+                      testID={`${invoiceTestIds.inbox}.${item.id}`}
+                      title={item.description}
+                      trailing={
+                        <AmountText
+                          currency={invoice.currency}
+                          type="EXPENSE"
+                          value={item.amount}
+                        />
+                      }
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {projectedCount > 0 ? (
                 <View>
                   <GroupHeader
                     title={t("financial.projected.invoice.sectionTitle", {
@@ -553,6 +594,11 @@ function Wide({ vm }: AdaptiveViewProps<InvoiceVM>) {
           amountCents={invoice.amountCents}
           currency={invoice.currency}
           errorKey={vm.formErrorKey}
+          inboxNotice={
+            invoice.inboxCount > 0
+              ? { amountCents: invoice.inboxCents, count: invoice.inboxCount }
+              : undefined
+          }
           isPaying={vm.isPaying}
           isResolving={vm.isResolving}
           isSubmitDisabled={vm.isSubmitDisabled}

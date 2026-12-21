@@ -1,6 +1,8 @@
 import { InvoiceModel } from "@data/models/financial/CreditCardOverviewModel";
+import FinancialInboxModel from "@data/models/financial/FinancialInboxModel";
 import { OwnerType } from "@data/models/financial/TransactionModel";
 import { InvoiceCreditKind } from "@domain/entities/financial/CardInvoiceEntity";
+import FinancialInboxItemEntity from "@domain/entities/financial/FinancialInboxItemEntity";
 
 export interface InvoiceCreditModel {
   accountId?: string;
@@ -67,6 +69,8 @@ class CardInvoiceModel {
   };
   credits: InvoiceCreditModel[];
   filtered?: InvoiceFilteredModel;
+  // Spec 166: the open "To record" items on this invoice.
+  inbox: FinancialInboxItemEntity[];
   invoice: InvoiceModel;
   purchaseCount?: number;
   purchases: InvoicePurchaseModel[];
@@ -76,6 +80,7 @@ class CardInvoiceModel {
     card: CardInvoiceModel["card"];
     credits?: InvoiceCreditModel[];
     filtered?: InvoiceFilteredModel;
+    inbox?: FinancialInboxItemEntity[];
     invoice: InvoiceModel;
     purchaseCount?: number;
     purchases: InvoicePurchaseModel[];
@@ -84,6 +89,7 @@ class CardInvoiceModel {
     this.card = params.card;
     this.credits = params.credits ?? [];
     this.filtered = params.filtered;
+    this.inbox = params.inbox ?? [];
     this.invoice = params.invoice;
     this.purchaseCount = params.purchaseCount;
     this.purchases = params.purchases;
@@ -126,6 +132,9 @@ class CardInvoiceModel {
               matchedCount: Number(data.matchedCount),
               purchaseCount: Number(data.purchaseCount),
             },
+      inbox: ((data.inbox as Record<string, unknown>[] | undefined) ?? []).map(
+        (item) => FinancialInboxModel.fromJSON(item),
+      ),
       invoice: InvoiceModel.fromJSON(data.invoice as Record<string, unknown>),
       purchaseCount:
         data.purchaseCount === undefined || data.purchaseCount === null

@@ -22,6 +22,9 @@ import useStyles from "../styles";
 import overviewTestIds from "../testIds";
 
 // Ranked categories (spec 046 FR 14): roots first, a tap on a parent opens its subcategories in place.
+// Spec 166: the category bucket of open items has no category id; this stands in for it in the bars.
+const INBOX_BUCKET_ID = "__inbox__";
+
 function CategoriesBlock(props: { vm: OverviewViewModel }) {
   const { vm } = props;
   const { styles } = useStyles();
@@ -66,18 +69,26 @@ function CategoriesBlock(props: { vm: OverviewViewModel }) {
     projected: t("financial.overview.legend.projectedColumn"),
     total: t("financial.overview.legend.total"),
   };
+  function nameOf(item: (typeof items)[number]) {
+    if (item.inbox) {
+      return t("financial.inbox.uncategorized");
+    }
+
+    return item.self
+      ? t("financial.overview.categories.self", {
+          name: vm.parent?.name ?? item.name,
+        })
+      : item.name;
+  }
   const rows = foldBars({
     archivedSuffix: t("financial.overview.categories.archived"),
     averageOf,
     format: money,
     items: items.map((item) => ({
       archived: item.archived,
-      id: item.categoryId,
-      name: item.self
-        ? t("financial.overview.categories.self", {
-            name: vm.parent?.name ?? item.name,
-          })
-        : item.name,
+      // Spec 166 FR 14: the bucket of open items without category has no id; it opens the inbox screen.
+      id: item.categoryId ?? INBOX_BUCKET_ID,
+      name: nameOf(item),
       projected: item.projected,
       value: item.realized + item.projected,
     })),
@@ -89,6 +100,12 @@ function CategoriesBlock(props: { vm: OverviewViewModel }) {
   });
 
   function onPress(id: string) {
+    if (id === INBOX_BUCKET_ID) {
+      vm.onInboxBucketPress();
+
+      return;
+    }
+
     const item = items.find((candidate) => candidate.categoryId === id);
 
     if (item) {

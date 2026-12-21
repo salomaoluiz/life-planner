@@ -5,6 +5,7 @@ import { api } from "@infrastructure/api";
 
 import appendFilterParams from "../../filterQuery";
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 
 export type Params = Parameters<
   CreditCardDatasource["getCardInvoicesForMonth"]
@@ -39,7 +40,7 @@ async function getCardInvoicesForMonth(params: Params): Response {
     ]);
 
     const data = await api.get<Record<string, unknown>[]>(
-      `/v1/finance/credit-cards/invoices?${query.toString()}`,
+      withInboxFlag(`/v1/finance/credit-cards/invoices?${query.toString()}`),
     );
 
     return data.map((item) => CardInvoiceModel.fromJSON(item));

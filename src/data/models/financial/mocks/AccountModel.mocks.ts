@@ -12,6 +12,8 @@ const jsonMock = {
   currency: "BRL",
   icon: "bank-icon",
   id: "2be16cb6-b9e4-47bb-99cb-eb62ff6576c3",
+  inboxAmount: 0,
+  inboxCount: 0,
   isFavorite: false,
   name: "Savings Account",
   owner: "USER",

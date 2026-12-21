@@ -16,6 +16,8 @@ export interface IInvoiceDTO {
   currency?: CurrencyCode;
   dueDate: string;
   earlyPaid: number;
+  inboxAmount?: number;
+  inboxCount?: number;
   listDate: string;
   net: number;
   payment?: InvoicePaymentEntity;
@@ -34,6 +36,8 @@ export interface IInvoiceDTO {
 class CreditCardOverviewDTO {
   aggregate: {
     available: number;
+    inboxAmount?: number;
+    inboxCount?: number;
     projectedUsed?: number;
     totalLimit: number;
     used: number;
@@ -43,6 +47,8 @@ class CreditCardOverviewDTO {
   constructor(params: {
     aggregate: {
       available: number;
+      inboxAmount?: number;
+      inboxCount?: number;
       projectedUsed?: number;
       totalLimit: number;
       used: number;
@@ -64,6 +70,8 @@ class CreditCardOverviewDTO {
             closedInvoices: summary.closedInvoices.map((invoice) =>
               InvoiceDTO.fromEntity(invoice),
             ),
+            inboxAmount: summary.inboxAmount,
+            inboxCount: summary.inboxCount,
             openInvoice: InvoiceDTO.fromEntity(summary.openInvoice),
             projectedUsed: summary.projectedUsed,
             upcomingInvoices: summary.upcomingInvoices.map((invoice) =>
@@ -80,6 +88,9 @@ export class CreditCardSummaryDTO {
   available: number;
   card: CreditCardDTO;
   closedInvoices: InvoiceDTO[];
+  // Spec 166: open items inside `projectedUsed` (cents, count).
+  inboxAmount: number;
+  inboxCount: number;
   openInvoice: InvoiceDTO;
   projectedUsed: number;
   upcomingInvoices: InvoiceDTO[];
@@ -89,6 +100,8 @@ export class CreditCardSummaryDTO {
     available: number;
     card: CreditCardDTO;
     closedInvoices: InvoiceDTO[];
+    inboxAmount?: number;
+    inboxCount?: number;
     openInvoice: InvoiceDTO;
     projectedUsed?: number;
     upcomingInvoices: InvoiceDTO[];
@@ -97,6 +110,8 @@ export class CreditCardSummaryDTO {
     this.available = params.available;
     this.card = params.card;
     this.closedInvoices = params.closedInvoices;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.openInvoice = params.openInvoice;
     this.projectedUsed = params.projectedUsed ?? 0;
     this.upcomingInvoices = params.upcomingInvoices;
@@ -112,6 +127,9 @@ export class InvoiceDTO implements IInvoiceDTO {
   currency: CurrencyCode;
   dueDate: string;
   earlyPaid: number;
+  // Spec 166: open "To record" items inside the projected fields (cents, count).
+  inboxAmount: number;
+  inboxCount: number;
   listDate: string;
   net: number;
   payment?: InvoicePaymentEntity;
@@ -134,6 +152,8 @@ export class InvoiceDTO implements IInvoiceDTO {
     this.currency = params.currency ?? DEFAULT_CURRENCY;
     this.dueDate = params.dueDate;
     this.earlyPaid = params.earlyPaid;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.listDate = params.listDate;
     this.net = params.net;
     this.payment = params.payment;
@@ -158,6 +178,8 @@ export class InvoiceDTO implements IInvoiceDTO {
       currency: entity.currency,
       dueDate: entity.dueDate,
       earlyPaid: entity.earlyPaid,
+      inboxAmount: entity.inboxAmount,
+      inboxCount: entity.inboxCount,
       listDate: entity.listDate,
       net: entity.net,
       payment: entity.payment,

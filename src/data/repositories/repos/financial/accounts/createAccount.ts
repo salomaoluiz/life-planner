@@ -26,6 +26,8 @@ async function createAccount(params: Params, datasources: Datasources) {
     currency: account.currency,
     icon: account.icon,
     id: account.id,
+    inboxAmount: account.inboxAmount,
+    inboxCount: account.inboxCount,
     isFavorite: account.isFavorite,
     name: account.name,
     owner: OwnerType[account.owner],

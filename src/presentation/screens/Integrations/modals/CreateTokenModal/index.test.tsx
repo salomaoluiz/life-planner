@@ -25,6 +25,8 @@ function setup(overrides: Partial<CreateTokenVM> = {}) {
 function viewModel(overrides: Partial<CreateTokenVM> = {}): CreateTokenVM {
   return {
     canSubmit: true,
+    destination: "none",
+    destinationOptions: [{ label: "", value: "none" }],
     expiry: ApiTokenExpiryIn.NEVER,
     expiryOptions: [
       ApiTokenExpiryIn.NEVER,
@@ -36,6 +38,7 @@ function viewModel(overrides: Partial<CreateTokenVM> = {}): CreateTokenVM {
     name: "iPhone Carteira",
     nameErrorKey: undefined,
     onClose: jest.fn(),
+    onDestinationChange: jest.fn(),
     onExpiryChange: jest.fn(),
     onNameChange: jest.fn(),
     onOwnerChange: jest.fn(),
@@ -62,7 +65,7 @@ it("SHOULD show the fields, the single scope AND the expiry choices", () => {
   expect(screen.getByTestId(createTokenTestIds.sheet)).toBeOnTheScreen();
   expect(screen.getByTestId(createTokenTestIds.name)).toBeOnTheScreen();
   const selects = screen.UNSAFE_getAllByType(SelectField);
-  expect(selects).toHaveLength(2);
+  expect(selects).toHaveLength(3);
   expect(selects[0].props.disabled).toBe(true);
   expect(selects[0].props.options).toEqual([
     {

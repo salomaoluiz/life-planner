@@ -28,7 +28,10 @@ import useCreateTokenViewModel, {
   NAME_MAX_LENGTH,
 } from "./useCreateTokenViewModel";
 
-jest.mock("@infrastructure/fetcher", () => ({ useMutation: jest.fn() }));
+jest.mock("@infrastructure/fetcher", () => ({
+  useMutation: jest.fn(),
+  useQuery: jest.fn().mockReturnValue({ data: [] }),
+}));
 jest.mock("@presentation/hooks/useOwners", () => ({
   __esModule: true,
   default: jest.fn(),

@@ -47,6 +47,8 @@ describe("aggregateOf", () => {
   it("SHOULD sum limit and used AND derive available", () => {
     expect(aggregateOf([a, b])).toEqual({
       available: 700000,
+      inboxAmount: 0,
+      inboxCount: 0,
       projectedUsed: 0,
       totalLimit: 800000,
       used: 100000,
@@ -56,6 +58,8 @@ describe("aggregateOf", () => {
   it("SHOULD be all zeros WHEN there are no cards", () => {
     expect(aggregateOf([])).toEqual({
       available: 0,
+      inboxAmount: 0,
+      inboxCount: 0,
       projectedUsed: 0,
       totalLimit: 0,
       used: 0,
@@ -67,6 +71,8 @@ describe("aggregateOf", () => {
 
     expect(aggregateOf([withProjected, b])).toEqual({
       available: 650000,
+      inboxAmount: 0,
+      inboxCount: 0,
       projectedUsed: 50000,
       totalLimit: 800000,
       used: 100000,

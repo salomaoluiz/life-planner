@@ -3,23 +3,31 @@ import AccountModel from "@data/models/financial/AccountModel";
 import AccountEntity from "@domain/entities/financial/AccountEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import cache, { CacheStringKeys } from "@infrastructure/cache";
+import { financePreferences } from "@infrastructure/storage";
+
+interface CachedAccounts {
+  accounts: Record<string, unknown>[];
+  includeInbox: boolean;
+}
 
 async function getAccounts(ownerIds: string[], datasources: Datasources) {
-  const cached = cache.get<Array<Record<string, unknown>> | null>(
+  const includeInbox = financePreferences.getIncludeInbox();
+  const cached = cache.get<CachedAccounts | null>(
     CacheStringKeys.CACHE_FINANCIAL_ACCOUNT_DATA,
   );
 
   let accountsModel: AccountModel[] = [];
 
-  if (cached) {
-    accountsModel = cached.map((c) => AccountModel.fromJSON(c));
+  // Spec 166: the stored list was read with the switch in the state it carries; another state reads again.
+  if (cached && cached.includeInbox === includeInbox) {
+    accountsModel = cached.accounts.map((c) => AccountModel.fromJSON(c));
   } else {
     accountsModel =
       await datasources.financialAccountDatasource.getAccounts(ownerIds);
-    cache.set<Record<string, unknown>[]>(
-      CacheStringKeys.CACHE_FINANCIAL_ACCOUNT_DATA,
-      accountsModel.map((account) => account.toJSON()),
-    );
+    cache.set<CachedAccounts>(CacheStringKeys.CACHE_FINANCIAL_ACCOUNT_DATA, {
+      accounts: accountsModel.map((account) => account.toJSON()),
+      includeInbox,
+    });
   }
 
   return accountsModel.map(
@@ -29,6 +37,8 @@ async function getAccounts(ownerIds: string[], datasources: Datasources) {
         currency: account.currency,
         icon: account.icon,
         id: account.id,
+        inboxAmount: account.inboxAmount,
+        inboxCount: account.inboxCount,
         isFavorite: account.isFavorite,
         name: account.name,
         owner: OwnerType[account.owner],

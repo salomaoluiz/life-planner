@@ -11,6 +11,10 @@ export interface MonthSummary {
   // By account id: account rows plus the invoices paid from the account. Card purchases never count one by one.
   byAccount?: Record<string, AccountMonthTotals>;
   expense: number;
+  // Spec 166: open "To record" items of the month (cents), inside toPay/toReceive; absent without items.
+  inboxCount?: number;
+  inboxExpense?: number;
+  inboxIncome?: number;
   income: number;
   // Occurrences of recurring series projected for this month (spec 034 FR 15): zero in the current and past months.
   projectedExpense?: number;

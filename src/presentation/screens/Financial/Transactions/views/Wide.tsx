@@ -28,6 +28,7 @@ import useStableCallback from "@presentation/hooks/useStableCallback";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { useBreakpoint } from "@presentation/theme";
+import useIncludeInbox from "@screens/Financial/hooks/useIncludeInbox";
 import { useFinancialHeaderActions } from "@screens/Financial/Layout/headerActions";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
 
@@ -37,6 +38,7 @@ import CsvActions from "../components/CsvActions";
 import DayBalanceLine from "../components/DayBalanceLine";
 import FilteredSummary from "../components/FilteredSummary";
 import FilterToolbar from "../components/FilterToolbar";
+import InboxRow from "../components/InboxRow";
 import MonthPickerSheet from "../components/MonthPickerSheet";
 import MonthSummary from "../components/MonthSummary";
 import MonthSwitcher from "../components/MonthSwitcher";
@@ -88,6 +90,7 @@ function sortedAccounts<T extends { accountId: string }>(
 
 function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
   const wide = useBreakpoint() !== "compact";
+  const [includeInbox, setIncludeInbox] = useIncludeInbox();
   const { styles } = useStyles(wide);
   const { t } = useTranslation();
   const { colors } = useKitTheme();
@@ -131,6 +134,7 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
     },
     localeTag,
     t,
+    !includeInbox,
   );
 
   function dayTitle(entry: Extract<ListEntry, { kind: "header" }>) {
@@ -197,6 +201,18 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
           onProjectedPress={vm.onProjectedPress}
           onSettlementPress={vm.onSettlementPress}
           onTransferPress={vm.onTransferPress}
+        />
+      );
+    }
+
+    if (item.kind === "inbox") {
+      return (
+        <InboxRow
+          onDiscard={vm.onInboxDiscard}
+          onRecord={vm.onInboxRecord}
+          readOnly={vm.archivedOwnerIds.has(item.row.value.ownerId)}
+          row={item.row}
+          wide={wide}
         />
       );
     }
@@ -459,7 +475,9 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
         })}
         filtersLabel={t("financial.transactions.filters.button")}
         leading={scopeChips}
-        onChipRemove={vm.onFilterRemove}
+        onChipRemove={(group) =>
+          group === "inbox" ? setIncludeInbox(true) : vm.onFilterRemove(group)
+        }
         onClearAll={vm.onFiltersClear}
         onFiltersPress={() => openFilters()}
         onSearchChange={vm.onSearchChange}
@@ -502,6 +520,15 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
           expenseCents={vm.summary?.expenseCents ?? 0}
           expensesLabel={t("financial.common.expenses")}
           expenseTestID={transactionsTestIds.summaryExpense}
+          inbox={
+            vm.summary
+              ? {
+                  count: vm.summary.inboxCount,
+                  expenseCents: vm.summary.inboxExpenseCents,
+                  incomeCents: vm.summary.inboxIncomeCents,
+                }
+              : undefined
+          }
           incomeCents={vm.summary?.incomeCents ?? 0}
           incomesLabel={t("financial.common.incomes")}
           incomeTestID={transactionsTestIds.summaryIncome}
@@ -685,6 +712,17 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
         stickyHeaderIndices={scrolled ? vm.stickyIndices : []}
       />
       {fab}
+      <Toast
+        actionLabel={
+          vm.inboxToast?.undoable ? t("financial.inbox.undo") : undefined
+        }
+        durationMs={vm.inboxToast?.durationMs}
+        message={vm.inboxToast ? t(vm.inboxToast.messageKey) : ""}
+        onAction={vm.inboxToast?.undoable ? vm.onInboxUndo : undefined}
+        onHide={vm.onInboxToastHide}
+        testID="financial.transactions.inboxToast"
+        visible={!!vm.inboxToast}
+      />
       {vm.isMonthPickerOpen && (
         <MonthPickerSheet
           closeLabel={t("common.actions.close")}

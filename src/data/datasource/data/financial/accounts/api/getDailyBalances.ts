@@ -4,6 +4,7 @@ import { AccountDatasource } from "@data/repositories/repos/financial/accounts/a
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 
 export type Params = Parameters<AccountDatasource["getDailyBalances"]>[0];
 export type Response = ReturnType<AccountDatasource["getDailyBalances"]>;
@@ -21,7 +22,7 @@ async function getDailyBalances(params: Params): Response {
 
   try {
     const data = await api.get<Record<string, unknown>>(
-      `/v1/finance/accounts/daily-balances?${query.toString()}`,
+      withInboxFlag(`/v1/finance/accounts/daily-balances?${query.toString()}`),
     );
 
     return DailyBalanceModel.fromJSON(data);

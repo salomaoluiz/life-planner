@@ -27,6 +27,7 @@ import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useIncludeInbox from "@screens/Financial/hooks/useIncludeInbox";
 import useReadOnlyScope from "@screens/Financial/hooks/useReadOnlyScope";
 import useScreenCurrency from "@screens/Financial/hooks/useScreenCurrency";
 import { setTransactionFilters } from "@screens/Financial/Transactions/hooks/useTransactionFilters";
@@ -38,6 +39,7 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import FinanceBalanceUIModel from "../models/FinanceBalanceUIModel";
 import HomeHeaderUIModel from "../models/HomeHeaderUIModel";
 import InboxGroupUIModel from "../models/InboxUIModel";
+import inboxWithoutDestination from "../models/inboxWithoutDestination";
 import InvestmentsSummaryUIModel from "../models/InvestmentsSummaryUIModel";
 import LowestBalanceUIModel from "../models/LowestBalanceUIModel";
 import {
@@ -196,6 +198,7 @@ function useHomeViewModel() {
   const [storedSelection, setSelection] = useHomeOwnerFilter();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [inboxToast, setInboxToast] = useState<HomeInboxToast>();
+  const [includeInbox] = useIncludeInbox();
 
   const now = new Date();
 
@@ -547,6 +550,10 @@ function useHomeViewModel() {
       visible: readOnlyScope.toastVisible,
     },
     inboxToast,
+    // Spec 166 FR 13: items without account or card, outside every balance (hidden with the switch off).
+    inboxWithoutDestination: includeInbox
+      ? inboxWithoutDestination(inbox.data?.items ?? [])
+      : { amountCents: 0, count: 0 },
     investments: investmentsState,
     isRefreshing,
     isSplitLayout: breakpoint === "expanded",

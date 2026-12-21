@@ -12,6 +12,7 @@ export interface FilteredSummary {
 }
 export type FilterGroup =
   | "categories"
+  | "inbox"
   | "kind"
   | "origin"
   | "period"
@@ -96,6 +97,9 @@ function clearGroup(
   switch (group) {
     case "categories":
       return { ...filters, categoryIds: [] };
+    case "inbox":
+      // A device preference, not a filter: the chip handler turns the switch back on.
+      return filters;
     case "kind":
       return { ...filters, transfersOnly: undefined };
     case "origin":

@@ -669,6 +669,9 @@ describe("favorite month summary (spec 094.2)", () => {
       summary: {
         balanceCents: 100,
         expenseCents: 200,
+        inboxCount: 0,
+        inboxExpenseCents: 0,
+        inboxIncomeCents: 0,
         incomeCents: 300,
         projectedExpenseCents: 0,
         projectedIncomeCents: 0,

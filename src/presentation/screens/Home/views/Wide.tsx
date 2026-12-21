@@ -150,6 +150,7 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
               currency={vm.currency.value}
               onPress={vm.onOverviewPress}
               state={vm.balance}
+              withoutDestination={vm.inboxWithoutDestination}
             />
             <LowestBalanceTiles
               currency={vm.currency.value}

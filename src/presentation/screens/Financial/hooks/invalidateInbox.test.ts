@@ -1,11 +1,10 @@
-import { invalidateFetcherData } from "@infrastructure/fetcher";
-
+import invalidateFinanceData from "./invalidateFinanceData";
 import invalidateInbox from "./invalidateInbox";
 
-jest.mock("@infrastructure/fetcher");
+jest.mock("./invalidateFinanceData");
 
-it("SHOULD invalidate every inbox query", async () => {
+it("SHOULD invalidate every finance query, the inbox ones included (spec 166)", async () => {
   await invalidateInbox();
 
-  expect(invalidateFetcherData).toHaveBeenCalledWith(["finance", "inbox"]);
+  expect(invalidateFinanceData).toHaveBeenCalledTimes(1);
 });

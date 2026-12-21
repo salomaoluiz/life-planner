@@ -157,6 +157,19 @@ class CardInvoiceUIModel {
     return `${this.dto.card.id}:${this.dto.invoice.referenceMonth}`;
   }
 
+  // Spec 166 FR 9: the open "To record" items on this invoice (inside the projected total).
+  get inboxCents() {
+    return this.dto.invoice.inboxAmount;
+  }
+
+  get inboxCount() {
+    return this.dto.invoice.inboxCount;
+  }
+
+  get inboxItems() {
+    return this.dto.inbox;
+  }
+
   get includesProjected() {
     return this.projectedItems.length > 0;
   }

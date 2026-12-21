@@ -10,6 +10,8 @@ import { ensureContrast, parseColor } from "./contrast";
 
 export interface IconTileProps {
   color?: string;
+  /** Spec 166: a dashed ring in the tone color on a transparent tile: a value that is not recorded yet */
+  dashed?: boolean;
   label?: string;
   name?: string;
   size?: "lg" | "md" | "sm";
@@ -38,8 +40,15 @@ function IconTile(props: IconTileProps) {
   const styles = StyleSheet.create({
     root: {
       alignItems: "center",
-      backgroundColor: background,
-      borderRadius: radius.sm,
+      backgroundColor: props.dashed ? "transparent" : background,
+      borderRadius: props.dashed ? size / 2 : radius.sm,
+      ...(props.dashed
+        ? {
+            borderColor: tone.foreground,
+            borderStyle: "dashed" as const,
+            borderWidth: 2,
+          }
+        : {}),
       height: size,
       justifyContent: "center",
       width: size,

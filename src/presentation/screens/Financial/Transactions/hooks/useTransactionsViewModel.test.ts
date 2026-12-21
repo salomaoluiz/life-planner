@@ -378,6 +378,9 @@ it("SHOULD expose the summary in cents and the loading and error states", () => 
   expect(setup().result.current.summary).toEqual({
     balanceCents: 4000,
     expenseCents: 1000,
+    inboxCount: 0,
+    inboxExpenseCents: 0,
+    inboxIncomeCents: 0,
     incomeCents: 5000,
     projectedExpenseCents: 0,
     projectedIncomeCents: 0,

@@ -1,6 +1,7 @@
 enum StorageStringKeys {
   DEVICE_ID = "@device_id",
   FALLBACK_LANGUAGE = "@fallback_language",
+  FINANCE_INCLUDE_INBOX = "@finance_include_inbox",
   LAST_STOCK_OWNER = "@last_stock_owner",
   OFFLINE_QUEUE = "@offline_queue",
   PURCHASE_OFFLINE_QUEUE = "@purchase_offline_queue",

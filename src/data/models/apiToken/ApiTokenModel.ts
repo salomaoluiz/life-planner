@@ -19,6 +19,8 @@ class ApiTokenModel {
   static fromJSON(data: Json): ApiTokenEntity {
     return new ApiTokenEntity({
       createdAt: String(data.createdAt ?? ""),
+      defaultAccountId: nullableString(data.defaultAccountId),
+      defaultCreditCardId: nullableString(data.defaultCreditCardId),
       expiresAt: nullableString(data.expiresAt),
       id: String(data.id ?? ""),
       lastUsedAt: nullableString(data.lastUsedAt),

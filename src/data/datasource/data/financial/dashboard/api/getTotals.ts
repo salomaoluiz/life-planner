@@ -3,6 +3,7 @@ import { DashboardDatasource } from "@data/repositories/repos/financial/dashboar
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 import dashboardQuery from "../dashboardQuery";
 
 export type Params = Parameters<DashboardDatasource["getTotals"]>[0];
@@ -20,7 +21,7 @@ async function getTotals(params: Params): Response {
 
   try {
     const data = await api.get<Record<string, unknown>>(
-      `/v1/finance/dashboard/totals?${query.toString()}`,
+      withInboxFlag(`/v1/finance/dashboard/totals?${query.toString()}`),
     );
 
     return DashboardModel.totalsFromJSON(data);
