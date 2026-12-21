@@ -12,3 +12,4 @@ export * from "./financialTagRepository";
 export * from "./financialTransactionRepository";
 export * from "./financialTransferRepository";
 export * from "./financialUpcomingRepository";
+export * from "./financingRepository";
