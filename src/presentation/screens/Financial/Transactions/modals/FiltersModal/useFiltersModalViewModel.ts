@@ -97,9 +97,8 @@ function useFiltersModalViewModel(params: FiltersModalParams) {
   const wide = useBreakpoint() !== "compact";
   const [draft, setDraft] = useState(params.filters);
   const [currencyDraft, setCurrencyDraft] = useState(params.currency?.value);
-  // Spec 166 FR 19: the switch "Include To record" is applied with the filters; it is a device preference, not a filter.
+  // Spec 166 FR 19: the switch "Include To record" is a device preference, not a filter.
   const [includeInbox, setIncludeInbox] = useIncludeInbox();
-  const [includeInboxDraft, setIncludeInboxDraft] = useState(includeInbox);
   const [step, setStep] = useState<FiltersStep>(params.initialStep ?? "root");
   const [periodMode, setPeriodMode] = useState<PeriodMode>(
     modeOf(params.filters.period),
@@ -291,11 +290,9 @@ function useFiltersModalViewModel(params: FiltersModalParams) {
     customTo,
     draft,
     hidePeriod: params.hidePeriod,
-    includeInbox: { onChange: setIncludeInboxDraft, value: includeInboxDraft },
+    // Applied at once: it is a device preference, not part of the filters draft.
+    includeInbox: { onChange: setIncludeInbox, value: includeInbox },
     onApply: () => {
-      if (includeInboxDraft !== includeInbox) {
-        setIncludeInbox(includeInboxDraft);
-      }
       if (params.currency && currencyDraft !== params.currency.value) {
         params.currency.onChange(currencyDraft ?? params.currency.value);
       }

@@ -57,14 +57,17 @@ onFlowComplete:
       id: "financial.transactions.screen"
     timeout: 20000
 # The item is a row of its day with the "To record" pill, and the month figures say they include it.
+- assertVisible:
+    id: "financial.inboxShare.monthToPay"
+# The list is newest first: scroll down to the day of the item.
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}"
     timeout: 20000
 - assertVisible:
     id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}-pill"
-- assertVisible:
-    id: "financial.inboxShare.monthToPay"
+- runFlow: ../../../subflows/financial/scroll-list-up.yaml
 # Switch off "Include To record": the row and the line go away.
 - tapOn:
     id: "financial.transactions.filters-button"
@@ -72,13 +75,33 @@ onFlowComplete:
     visible:
       id: "financial.transactions.filters.apply"
     timeout: 20000
+# The wide modal has two panes: the switch sits at the end of the left one.
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- assertVisible:
+    id: "financial.filters.includeInbox"
 - tapOn:
     id: "financial.filters.includeInbox"
 - tapOn:
     id: "financial.transactions.filters.apply"
 - extendedWaitUntil:
-    notVisible:
-      id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}"
+    visible: "Without To record"
     timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.inboxShare.monthToPay"
+    timeout: 20000
+- assertNotVisible:
+    id: "financial.transactions.inboxRow.${output.INBOX_ITEM_ID}"
 - assertNotVisible:
     id: "financial.inboxShare.monthToPay"

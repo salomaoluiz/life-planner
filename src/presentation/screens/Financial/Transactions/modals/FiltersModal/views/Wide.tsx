@@ -397,7 +397,6 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
     return (
       <View style={styles.stack}>
         {currencySection()}
-        {inboxSection()}
         {vm.hidePeriod
           ? null
           : pickerRow(
@@ -422,6 +421,7 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
         {situationSection()}
         {kindSection()}
         {tripSection()}
+        {inboxSection()}
       </View>
     );
   }
@@ -469,13 +469,13 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
         left={
           <>
             {currencySection()}
-            {inboxSection()}
             {vm.hidePeriod ? null : periodSection()}
             {originSection()}
             {sourcesSection()}
             {situationSection()}
             {kindSection()}
             {tripSection()}
+            {inboxSection()}
           </>
         }
         leftPaneTestID={`${ids.filtersSheet}-pane-left`}
