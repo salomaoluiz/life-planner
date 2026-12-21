@@ -65,6 +65,7 @@ export {
   getFinancingUseCase as getFinancialFinancingUseCase,
   previewFinancingUseCase as previewFinancialFinancingUseCase,
   simulateFinancingUseCase as simulateFinancialFinancingUseCase,
+  unlinkFinancingTransactionUseCase as unlinkFinancialFinancingTransactionUseCase,
   updateFinancingUseCase as updateFinancialFinancingUseCase,
 } from "./financings";
 

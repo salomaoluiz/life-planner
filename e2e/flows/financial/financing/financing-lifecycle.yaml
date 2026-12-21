@@ -1,0 +1,84 @@
+url: ${E2E_WEB_URL}
+name: financial/financing/financing-lifecycle
+tags:
+  - financial
+  - spec-167
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 167: a financing created through the API shows in the list with its installment of the month, its installment
+# is a "To record" item whose record form shows the financing panel, and an extra amortization from the detail
+# appears in "Pagamentos feitos".
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Financing
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-financing.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FINANCING_NAME}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-financing.yaml
+# The list shows the card of the financing and the three tiles.
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.list.card.${output.FINANCING_ID}"
+    timeout: 20000
+- assertVisible:
+    id: "financial.financing.list.tiles"
+# Open the detail: the schedule, the simulator and the actions are there.
+- tapOn:
+    id: "financial.financing.list.card.${output.FINANCING_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.detail.screen"
+    timeout: 20000
+- assertVisible:
+    id: "financial.financing.detail.schedule"
+- assertVisible:
+    id: "financial.financing.simulate.chip.10000"
+# Amortize R$ 10.000,00 (the modal default): the extra payment shows in the payments made.
+- tapOn:
+    id: "financial.financing.detail.action.amortize"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.actions.submit"
+    timeout: 20000
+- tapOn:
+    id: "financial.financing.actions.submit"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.detail.history"
+    timeout: 20000
+- assertVisible:
+    text: ".*Amortização extra.*|.*Extra amortization.*"
+# The installment of the month is a "To record" item with the financing panel on its record form.
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      text: ".*parcela 1 de.*|.*installment 1 of.*"
+    timeout: 20000
+- tapOn:
+    text: ".*parcela 1 de.*|.*installment 1 of.*"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction.financingPanel"
+    timeout: 20000

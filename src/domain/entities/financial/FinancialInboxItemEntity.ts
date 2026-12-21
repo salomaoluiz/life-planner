@@ -6,7 +6,7 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 165: "To record" (Para lançar) inbox. Same enum values as the API.
 type FinanceInboxKind = "EXPENSE" | "INCOME";
-type FinanceInboxSource = "API" | "REINVESTMENT";
+type FinanceInboxSource = "API" | "FINANCING" | "REINVESTMENT";
 type FinanceInboxStatus = "DISCARDED" | "OPEN" | "RECORDED";
 
 interface FinancialInboxListEntity {
@@ -25,6 +25,8 @@ interface IFinancialInboxItemEntity {
   // ISO instant of the calendar day the API sent (`YYYY-MM-DD`).
   date: string;
   description: string;
+  // Spec 167: the financing of a FINANCING item.
+  financingId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -46,6 +48,7 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
   currency: CurrencyCode;
   date: string;
   description: string;
+  financingId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -65,6 +68,7 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
     this.currency = params.currency ?? DEFAULT_CURRENCY;
     this.date = params.date;
     this.description = params.description;
+    this.financingId = params.financingId;
     this.id = params.id;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;

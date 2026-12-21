@@ -9,4 +9,5 @@ export { default as getFinancingsUseCase } from "./getFinancingsUseCase";
 export { default as getFinancingUseCase } from "./getFinancingUseCase";
 export { default as previewFinancingUseCase } from "./previewFinancingUseCase";
 export { default as simulateFinancingUseCase } from "./simulateFinancingUseCase";
+export { default as unlinkFinancingTransactionUseCase } from "./unlinkFinancingTransactionUseCase";
 export { default as updateFinancingUseCase } from "./updateFinancingUseCase";

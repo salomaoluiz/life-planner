@@ -41,6 +41,8 @@ export interface TransactionLookups {
     string,
     { excludeFromTotals?: boolean; name?: string; systemKey?: string }
   >;
+  // Spec 167: only present when a row pays a financing the caller reads.
+  financings?: Record<string, { color?: string; icon?: string; name: string }>;
   // Spec 119: only present when a row of the response is a part of a split (amounts in cents).
   splits?: Record<string, Record<string, unknown>>;
   tags: Record<string, { name: string }>;
@@ -87,6 +89,8 @@ interface ITransactionModel {
   estimated?: boolean;
   excludeFromTotals?: boolean;
   externalLock?: string;
+  financing?: { color?: string; icon?: string; name: string };
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -128,6 +132,8 @@ class TransactionModel implements ITransactionModel {
   estimated: boolean;
   excludeFromTotals: boolean;
   externalLock?: string;
+  financing?: { color?: string; icon?: string; name: string };
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -191,6 +197,8 @@ class TransactionModel implements ITransactionModel {
     this.transferId = params.transferId;
     this.estimated = params.estimated ?? false;
     this.local = params.local;
+    this.financing = params.financing;
+    this.financingId = params.financingId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -220,6 +228,8 @@ class TransactionModel implements ITransactionModel {
       estimated: data.estimated === true,
       excludeFromTotals: category?.excludeFromTotals === true,
       externalLock: (data.externalLock as null | string) ?? undefined,
+      financing: (data.financing as TransactionModel["financing"]) ?? undefined,
+      financingId: (data.financingId as null | string) ?? undefined,
       id: data.id as string,
       installmentCount: (data.installmentCount as null | number) ?? undefined,
       installmentNumber: (data.installmentNumber as null | number) ?? undefined,
@@ -267,6 +277,7 @@ class TransactionModel implements ITransactionModel {
         name: category.name,
         systemKey: category.systemKey,
       },
+      financing: lookups.financings?.[item.financingId as string],
       split: toSplitRef(lookups.splits?.[item.splitId as string]),
       tags: tagIds.map((id) => ({ id, name: lookups.tags?.[id]?.name ?? "" })),
       transfer: toTransferRef(lookups.transfers?.[item.transferId as string]),
@@ -320,6 +331,8 @@ class TransactionModel implements ITransactionModel {
       ...(this.estimated ? { estimated: true } : {}),
       ...(this.local ? { local: this.local } : {}),
       // Spec 144: kept so a cached row still draws its trip chip.
+      ...(this.financing ? { financing: this.financing } : {}),
+      ...(this.financingId ? { financingId: this.financingId } : {}),
       ...(this.trip ? { trip: this.trip } : {}),
       ...(this.tripId ? { tripId: this.tripId } : {}),
       type: this.type,

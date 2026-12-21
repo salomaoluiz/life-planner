@@ -366,6 +366,7 @@ const useCases = {
   undoPostponeInvestmentReviewUseCase: expect.any(Function),
   undoStockGestureUseCase: expect.any(Function),
   unlinkBookingRowUseCase: expect.any(Function),
+  unlinkFinancialFinancingTransactionUseCase: expect.any(Function),
   unlinkTripRowUseCase: expect.any(Function),
   unmarkWalletUseCase: expect.any(Function),
   unpackTripItemsUseCase: expect.any(Function),

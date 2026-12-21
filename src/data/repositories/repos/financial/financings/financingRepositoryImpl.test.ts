@@ -24,6 +24,7 @@ describe.each([
   "create",
   "delete",
   "deleteEvent",
+  "unlinkTransaction",
   "update",
 ] as const)("%s", (method) => {
   it("SHOULD drop the stored accounts AND forward the write", async () => {

@@ -192,3 +192,7 @@ Trip settlements (spec 160): `GET|POST /v1/travel/trips/:id/settlements`, `GET .
 ## "To record" items in projected numbers (spec 166)
 
 New and changed contract (additive, `includeInbox=false` restores the 165 numbers): `inboxAmount|inboxCount` on accounts, invoices and the cards overview (+ `aggregate`), `inbox` on daily-balance days, `inbox` list and `summary.inbox*` on `/finance/month`, `inbox` block on the dashboard summary, `inbox` on balance-series points, the category bucket `{ categoryId: null, inbox: true }`, `inbox` list on invoice details, `defaultAccountId|defaultCreditCardId` on API tokens and `PATCH /api-tokens/:id`. Back PR and migration `20261226100000_finance_inbox_in_balances` (not applied where no database).
+
+## Financings (spec 167)
+
+`/v1/finance/financings` (list, detail, history, preview, simulate, amortizations, balance-adjustments, term, events), `?today=&locale=` on every call, 422 codes mapped to `FinancingRefused.reason`; payment rows carry `financingId` + `lookups.financings`; `PATCH /transactions/:id { financingId: null }` unlinks; inbox items carry `financingId`.

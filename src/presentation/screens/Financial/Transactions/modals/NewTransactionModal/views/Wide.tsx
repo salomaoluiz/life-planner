@@ -41,6 +41,7 @@ import TripField from "@screens/Financial/Transactions/components/TripField";
 import { toInvoiceFieldOption } from "@screens/Financial/utils/invoiceFieldOption";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
 
+import FinancingPanel from "../components/FinancingPanel";
 import MissingRecordHint from "../components/MissingRecordHint";
 import NotesField from "../components/NotesField";
 import RecurrenceDeleteSheet from "../components/RecurrenceDeleteSheet";
@@ -789,6 +790,12 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                 })}
               />
             </Callout>
+          ) : null}
+          {vm.financingPanel ? (
+            <FinancingPanel
+              amountCents={vm.financingPanel.amountCents}
+              financingId={vm.financingPanel.financingId}
+            />
           ) : null}
           <TripField field={vm.tripField.field} />
           {vm.bookingTitle ? (

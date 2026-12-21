@@ -13,6 +13,7 @@ import {
   getFinancingUseCase,
   previewFinancingUseCase,
   simulateFinancingUseCase,
+  unlinkFinancingTransactionUseCase,
   updateFinancingUseCase,
 } from "./index";
 
@@ -31,6 +32,7 @@ const cases = [
   [getFinancingUseCase, "get"],
   [previewFinancingUseCase, "preview"],
   [simulateFinancingUseCase, "simulate"],
+  [unlinkFinancingTransactionUseCase, "unlinkTransaction"],
   [updateFinancingUseCase, "update"],
 ] as const;
 

@@ -13,6 +13,7 @@ export interface IInboxItemDTO {
   currency: CurrencyCode;
   date: string;
   description: string;
+  financingId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -33,6 +34,7 @@ class InboxItemDTO implements IInboxItemDTO {
   currency: CurrencyCode;
   date: string;
   description: string;
+  financingId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -52,6 +54,7 @@ class InboxItemDTO implements IInboxItemDTO {
     this.currency = params.currency;
     this.date = params.date;
     this.description = params.description;
+    this.financingId = params.financingId;
     this.id = params.id;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;
@@ -73,6 +76,7 @@ class InboxItemDTO implements IInboxItemDTO {
       currency: entity.currency,
       date: entity.date,
       description: entity.description,
+      financingId: entity.financingId,
       id: entity.id,
       kind: entity.kind,
       missingFxCount: entity.missingFxCount,

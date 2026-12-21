@@ -23,6 +23,9 @@ function inboxRecordParams(item: InboxItemDTO): Record<string, string> {
     type: item.kind,
   };
 
+  if (item.financingId) {
+    params.financingId = item.financingId;
+  }
   if (item.categoryId) {
     params.categoryId = item.categoryId;
   }

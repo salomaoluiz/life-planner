@@ -49,6 +49,11 @@ function financingRepositoryImpl(
     list: async (params) => datasource.list(params),
     preview: async (params) => datasource.preview(params),
     simulate: async (params) => datasource.simulate(params),
+    unlinkTransaction: async (params) => {
+      dropAccounts();
+
+      return datasource.unlinkTransaction(params);
+    },
     update: async (params) => {
       dropAccounts();
 

@@ -1,0 +1,26 @@
+const financingFormTestIds = {
+  account: "financial.financing.form.account",
+  addFee: "financial.financing.form.addFee",
+  amortization: "financial.financing.form.amortization",
+  balance: "financial.financing.form.balance",
+  category: "financial.financing.form.category",
+  createCategory: "financial.financing.form.createCategory",
+  day: "financial.financing.form.day",
+  error: "financial.financing.form.error",
+  fee: (index: number) => `financial.financing.form.fee.${index}`,
+  feeAmount: (index: number) => `financial.financing.form.fee.${index}.amount`,
+  feeName: (index: number) => `financial.financing.form.fee.${index}.name`,
+  firstInstallment: "financial.financing.form.firstInstallment",
+  installments: "financial.financing.form.installments",
+  mode: "financial.financing.form.mode",
+  name: "financial.financing.form.name",
+  owner: "financial.financing.form.owner",
+  preview: "financial.financing.form.preview",
+  rate: "financial.financing.form.rate",
+  rateUnit: "financial.financing.form.rateUnit",
+  save: "financial.financing.form.save",
+  sheet: "financial.financing.form.sheet",
+  termKind: "financial.financing.form.termKind",
+} as const;
+
+export default financingFormTestIds;

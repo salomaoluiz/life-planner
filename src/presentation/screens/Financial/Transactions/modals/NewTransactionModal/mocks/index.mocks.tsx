@@ -33,6 +33,7 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   description: "",
   descriptionError: undefined,
   descriptionSuggestions: [],
+  financingPanel: undefined,
   formErrorKey: undefined,
   hasCards: true,
   hasNoAccounts: false,

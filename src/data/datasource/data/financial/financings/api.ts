@@ -185,6 +185,16 @@ const financingApi: FinancingDatasource = {
       return fail("simulate", { id }, error);
     }
   },
+  unlinkTransaction: async ({ today, transactionId }) => {
+    try {
+      await http.patch(
+        `/v1/finance/transactions/${transactionId}?today=${encodeURIComponent(today)}`,
+        { financingId: null },
+      );
+    } catch (error) {
+      return fail("unlinkTransaction", { transactionId }, error);
+    }
+  },
   update: async ({ id, locale, today, ...body }) => {
     try {
       return FinancingModel.detailFromJSON(

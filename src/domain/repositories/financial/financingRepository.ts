@@ -60,6 +60,10 @@ export type FinancialFinancingRepository = {
       mode?: FinancingMode;
     },
   ): Promise<FinancingSimulationEntity>;
+  // Spec 167 FR 26: "Desvincular do financiamento" on a payment row.
+  unlinkTransaction(
+    params: FinancingContextParams & { transactionId: string },
+  ): Promise<void>;
   update(
     params: FinancingContextParams & UpdateFinancingRepositoryParams,
   ): Promise<FinancingDetailEntity>;

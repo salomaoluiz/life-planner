@@ -7,6 +7,7 @@ import { SplitRefEntity } from "@domain/entities/financial/SplitEntity";
 import { TagRefEntity } from "@domain/entities/financial/TagEntity";
 import TransactionEntity, {
   EarlyPaymentRefEntity,
+  FinancingRefEntity,
   LocalAmountEntity,
   TripRefEntity,
 } from "@domain/entities/financial/TransactionEntity";
@@ -27,6 +28,8 @@ export interface ITransactionDTO {
   estimated?: boolean;
   excludeFromTotals?: boolean;
   externalLock?: string;
+  financing?: FinancingRefEntity;
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -76,6 +79,8 @@ class TransactionDTO {
   estimated: boolean;
   excludeFromTotals: boolean;
   externalLock?: string;
+  financing?: FinancingRefEntity;
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -147,6 +152,8 @@ class TransactionDTO {
     this.transferId = params.transferId;
     this.estimated = params.estimated ?? false;
     this.local = params.local;
+    this.financing = params.financing;
+    this.financingId = params.financingId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -174,6 +181,8 @@ class TransactionDTO {
       estimated: entity.estimated,
       excludeFromTotals: entity.excludeFromTotals,
       externalLock: entity.externalLock,
+      financing: entity.financing,
+      financingId: entity.financingId,
       id: entity.id,
       installmentCount: entity.installmentCount,
       installmentNumber: entity.installmentNumber,

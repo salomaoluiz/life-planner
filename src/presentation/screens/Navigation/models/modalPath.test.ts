@@ -34,11 +34,31 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the thirty bases (Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(30);
+  it("SHOULD accept exactly the thirty-one bases (Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(31);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
+  });
+
+  it("SHOULD accept the detail of a financing as a base (spec 167)", () => {
+    expect(isValidBase("/financial/financing")).toBe(true);
+    expect(isValidBase("/financial/financing/detail/financing-1")).toBe(true);
+    expect(isValidBase("/financial/financing/detail/financing-1/extra")).toBe(
+      false,
+    );
+    expect(isValidBase("/financial/financing/financing_form")).toBe(false);
+    expect(
+      splitModalPath(
+        "/financial/financing/detail/financing-1/financing_actions",
+      ),
+    ).toMatchObject({
+      base: "/financial/financing/detail/financing-1",
+      modal: "financing_actions",
+    });
+    expect(splitModalPath("/financial/financing/financing_form")).toMatchObject(
+      { base: "/financial/financing", modal: "financing_form" },
+    );
   });
 
   it("SHOULD accept /integrations as a modal base (spec 165)", () => {
@@ -109,9 +129,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 84 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(84);
-  expect(new Set(MODAL_NAMES).size).toBe(84);
+it("SHOULD have 86 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(86);
+  expect(new Set(MODAL_NAMES).size).toBe(86);
 });
 
 describe("screenPath", () => {
