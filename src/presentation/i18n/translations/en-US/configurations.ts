@@ -40,6 +40,9 @@ const configurations = {
     create: "Create token",
     created: "Copy your token now. You will not see it again.",
     createdTitle: "Token created",
+    defaultDestination:
+      "Default account or card (when the name does not match)",
+    defaultDestinationNone: "None",
     empty: {
       description:
         "Create a token so iPhone Shortcuts can send each Wallet payment to To record.",

@@ -5,10 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import CategoryDTO from "@application/dto/financial/CategoryDTO";
 import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
 import ProjectedOccurrenceDTO from "@application/dto/financial/ProjectedOccurrenceDTO";
 import TransactionDTO from "@application/dto/financial/TransactionDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
+import { InboxItemNotOpen } from "@domain/entities/errors";
 import {
   CurrencyCode,
   DEFAULT_CURRENCY,
@@ -19,7 +21,9 @@ import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import useStableCallback from "@presentation/hooks/useStableCallback";
+import { TranslationKeys } from "@presentation/i18n/types";
 import useTranslationLocale from "@presentation/i18n/useTranslationLocale";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import useReadOnlyScope from "@screens/Financial/hooks/useReadOnlyScope";
 import useScreenCurrency from "@screens/Financial/hooks/useScreenCurrency";
 import { addMonthsTo } from "@screens/Financial/models/invoiceMonth";
@@ -30,6 +34,9 @@ import {
   personalOwnerId as findPersonalOwnerId,
 } from "@screens/Financial/models/ownerOptions";
 import { projectedConfirmParams } from "@screens/Financial/models/projectedConfirm";
+import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
+import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
+import { InboxRowUIModel } from "@screens/Home/models/InboxUIModel";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 import CardInvoiceUIModel, {
@@ -39,6 +46,7 @@ import {
   favoriteMonthSummary,
   MonthSummaryColumnData,
 } from "../models/favoriteMonthSummary";
+import visibleInboxItems from "../models/inboxRows";
 import { monthResultCents } from "../models/monthResult";
 import {
   applyPendingToInvoices,
@@ -83,6 +91,13 @@ import { consumePendingNavigation } from "./pendingNavigation";
 import usePrefetchAdjacentMonths from "./usePrefetchAdjacentMonths";
 import useSplitRows from "./useSplitRows";
 import useTransactionFilters from "./useTransactionFilters";
+
+export interface InboxRowToast {
+  durationMs: number;
+  itemId?: string;
+  messageKey: TranslationKeys;
+  undoable?: boolean;
+}
 
 // The projections endpoint answers at most this many months.
 const MAX_PROJECTION_MONTHS = 12;
@@ -135,6 +150,7 @@ async function fetchMonth(
   return {
     balances: toDayBalanceViews(month.dailyBalances),
     categories,
+    inbox: month.inbox,
     invoices: month.invoices.map((invoice) => new CardInvoiceUIModel(invoice)),
     items: month.items.map(
       (transaction) =>
@@ -664,15 +680,39 @@ function useTransactionsViewModel() {
     () => (filtering ? summarize(visible, visibleInvoices) : undefined),
     [filtering, visible, visibleInvoices],
   );
+  // Spec 166 FR 15: the open items of the month, rows of their day (the month request already applied the scope).
+  const inboxRows = useMemo(
+    () =>
+      visibleInboxItems(monthData?.inbox ?? [], {
+        archivedOwnerIds: archivedIds,
+        filters: filtering ? applied : undefined,
+        ownerFilter,
+        typeFilter,
+      }).map(
+        (item) => new InboxRowUIModel(item, accounts.data ?? [], languageTag),
+      ),
+    [
+      monthData,
+      archivedIds,
+      filtering,
+      applied,
+      ownerFilter,
+      typeFilter,
+      accounts.data,
+      languageTag,
+    ],
+  );
   const entries = useMemo(
     () =>
       buildEntries(visible, new Date(), visibleInvoices, {
         balances: balanceViews,
         expandedDateKey: expandedDayKey,
         favoriteId: favoriteAccount?.id,
+        inbox: inboxRows,
         month,
       }),
     [
+      inboxRows,
       visible,
       visibleInvoices,
       balanceViews,
@@ -710,6 +750,63 @@ function useTransactionsViewModel() {
       toMonthKey(shiftMonth(month, 1)),
     ],
   });
+
+  // Spec 166 FR 18: Record opens the prefilled transaction modal; Discard asks the API and offers Undo for 5 s.
+  const [inboxToast, setInboxToast] = useState<InboxRowToast>();
+  const onInboxRecord = useStableCallback(
+    scope.guard((item: InboxItemDTO) =>
+      openInboxRecordModal(item, "/financial/transaction"),
+    ),
+  );
+  const onInboxDiscard = useStableCallback(
+    scope.guard(async (item: InboxItemDTO) => {
+      setInboxToast(undefined);
+      try {
+        await useCases.discardFinancialInboxItemUseCase.execute({
+          id: item.id,
+        });
+        await invalidateInbox();
+        setInboxToast({
+          durationMs: 5000,
+          itemId: item.id,
+          messageKey: "financial.inbox.discarded",
+          undoable: true,
+        });
+      } catch (error) {
+        if (error instanceof InboxItemNotOpen) {
+          await invalidateInbox();
+        }
+        setInboxToast({
+          durationMs: 3000,
+          messageKey:
+            getFinancialErrorMessageKey(error) ?? "common.errors.generic",
+        });
+      }
+    }),
+  );
+  async function onInboxUndo() {
+    const itemId = inboxToast?.itemId;
+
+    if (!itemId) {
+      return;
+    }
+    setInboxToast(undefined);
+    try {
+      await useCases.restoreFinancialInboxItemUseCase.execute({ id: itemId });
+      await invalidateInbox();
+      setInboxToast({
+        durationMs: 3000,
+        messageKey: "financial.inbox.restored",
+      });
+    } catch (error) {
+      await invalidateInbox();
+      setInboxToast({
+        durationMs: 3000,
+        messageKey:
+          getFinancialErrorMessageKey(error) ?? "common.errors.generic",
+      });
+    }
+  }
 
   // Spec 087: handlers handed to the memoized rows keep their identity; each call reads the latest scope.
   const onInvoiceOpen = useStableCallback(
@@ -874,6 +971,7 @@ function useTransactionsViewModel() {
     filtersError: filtersError?.message,
     filtersLoading,
     hasPeriod: !!applied.period,
+    inboxToast,
     invoicesError: !!monthQuery.error,
     isEmptyMonth:
       !filtering &&
@@ -913,6 +1011,10 @@ function useTransactionsViewModel() {
     onFilterRemove: filterStore.removeGroup,
     onFiltersApply: filterStore.replace,
     onFiltersClear: filterStore.clearAll,
+    onInboxDiscard,
+    onInboxRecord,
+    onInboxToastHide: () => setInboxToast(undefined),
+    onInboxUndo,
     onIncomePress,
     onIncomeReceive,
     onInvestmentPress,
@@ -954,6 +1056,9 @@ function useTransactionsViewModel() {
       ? {
           balanceCents: monthData.summary.balance,
           expenseCents: monthData.summary.expense,
+          inboxCount: monthData.summary.inboxCount ?? 0,
+          inboxExpenseCents: monthData.summary.inboxExpense ?? 0,
+          inboxIncomeCents: monthData.summary.inboxIncome ?? 0,
           incomeCents: monthData.summary.income,
           projectedExpenseCents: monthData.summary.projectedExpense ?? 0,
           projectedIncomeCents: monthData.summary.projectedIncome ?? 0,

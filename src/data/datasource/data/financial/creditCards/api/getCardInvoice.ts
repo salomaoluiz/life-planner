@@ -4,6 +4,7 @@ import { CreditCardDatasource } from "@data/repositories/repos/financial/creditC
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 
 export type Params = Parameters<CreditCardDatasource["getCardInvoice"]>[0];
 export type Response = ReturnType<CreditCardDatasource["getCardInvoice"]>;
@@ -11,7 +12,9 @@ export type Response = ReturnType<CreditCardDatasource["getCardInvoice"]>;
 async function getCardInvoice(params: Params): Response {
   try {
     const data = await api.get<Record<string, unknown>>(
-      `/v1/finance/credit-cards/${params.creditCardId}/invoices/${params.month}?today=${todayCalendarDate()}`,
+      withInboxFlag(
+        `/v1/finance/credit-cards/${params.creditCardId}/invoices/${params.month}?today=${todayCalendarDate()}`,
+      ),
     );
 
     return CardInvoiceModel.fromJSON(data);

@@ -819,12 +819,14 @@ const financial = {
     emptyLink: "Settings › Integrations",
     fromBanner: "From To record · {{source}}",
     groupHint: "not transactions yet",
+    includes: "includes {{amount}} to record",
     iphone: {
       action: "Open Integrations",
       body: "An Integrations token creates items here on every Wallet payment, through the Shortcuts app. It only works with the VPN on.",
       title: "Create items from your iPhone",
     },
     loadError: "Couldn't load the items to record.",
+    menuA11y: "Item actions",
     missingFx: "{{count}} income without exchange rate",
     missingFx_one: "{{count}} income without exchange rate",
     missingFx_other: "{{count}} incomes without exchange rate",
@@ -846,13 +848,20 @@ const financial = {
       in: "In",
       items_one: "{{count}} item",
       items_other: "{{count}} items",
-      note: "They do not enter balances, totals or Upcoming until recorded.",
+      note: "They count as projected in balances and totals until recorded.",
       out: "Out",
       title: "Summary",
     },
     title: "To record",
     topUp: "(top-up)",
+    uncategorized: "To record without category",
     undo: "Undo",
+    withoutDestination:
+      "{{count}} item without account left out of the balance",
+    withoutDestination_one:
+      "{{count}} item without account left out of the balance",
+    withoutDestination_other:
+      "{{count}} items without account left out of the balance",
   },
   installment: {
     label: "{{description}} {{k}}/{{n}}",
@@ -890,6 +899,13 @@ const financial = {
     creditFrom: "Credit from {{month}}",
     credits: "Credits ({{count}})",
     dates: "Closed {{closing}} · Due {{due}} · Pay {{pay}}",
+    inboxLine: "To record ({{count}})",
+    inboxNotice:
+      "{{count}} items to record on this invoice ({{amount}}) are not part of the payment. Record them first to pay the full amount.",
+    inboxNotice_one:
+      "{{count}} item to record on this invoice ({{amount}}) is not part of the payment. Record it first to pay the full amount.",
+    inboxNotice_other:
+      "{{count}} items to record on this invoice ({{amount}}) are not part of the payment. Record them first to pay the full amount.",
     includesProjected: "Includes projected",
     notFound: "This invoice no longer exists.",
     paidInfo: "Paid on {{date}} with {{account}}",
@@ -906,6 +922,7 @@ const financial = {
     },
     projectedTitle: "Projected ({{count}})",
     purchases: "Purchases ({{count}})",
+    recordedLine: "Recorded",
     title: "{{card}} · {{month}} invoice",
     undo: "Undo payment",
     undoMessage:
@@ -1391,6 +1408,7 @@ const financial = {
       },
       chip: {
         categories: "Categories: {{names}}",
+        noInbox: "Without To record",
         period: "Period: {{range}}",
         sources: "Accounts and cards: {{names}}",
         tags: "Tag: {{names}}",
@@ -1405,6 +1423,7 @@ const financial = {
         body: "Try another period or remove a filter.",
         title: "No transactions with these filters",
       },
+      includeInbox: "Include To record",
       invoiceMatch:
         "{{matched}} of {{total}} purchases match · invoice total {{amount}}",
       origin: {

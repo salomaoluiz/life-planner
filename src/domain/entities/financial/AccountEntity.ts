@@ -25,6 +25,8 @@ interface IAccountEntity {
   currency?: CurrencyCode;
   icon: string;
   id: string;
+  inboxAmount?: number;
+  inboxCount?: number;
   // Spec 094: the favorite account of the signed-in user (one at most).
   isFavorite?: boolean;
   name: string;
@@ -40,6 +42,9 @@ class AccountEntity implements IAccountEntity {
   currency: CurrencyCode;
   icon: string;
   id: string;
+  // Spec 166: net amount and count of the open "To record" items inside `projectedBalance`.
+  inboxAmount: number;
+  inboxCount: number;
   isFavorite: boolean;
   name: string;
   owner: OwnerType;
@@ -54,6 +59,8 @@ class AccountEntity implements IAccountEntity {
     this.id = params.id;
     this.balance = params.balance;
     this.icon = params.icon;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.isFavorite = params.isFavorite ?? false;
     this.name = params.name;
     this.owner = params.owner;

@@ -40,6 +40,8 @@ const configurations = {
     create: "Criar token",
     created: "Copie o token agora. Ele não aparece de novo.",
     createdTitle: "Token criado",
+    defaultDestination: "Conta ou cartão padrão (quando o nome não casar)",
+    defaultDestinationNone: "Nenhum",
     empty: {
       description:
         "Crie um token para que o Atalhos do iPhone mande cada pagamento da Carteira para Para lançar.",

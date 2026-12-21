@@ -14,6 +14,7 @@ function toCardInvoiceEntity(model: CardInvoiceModel): CardInvoiceEntity {
     card: { ...model.card, owner: OwnerType[model.card.owner] },
     credits: model.credits.map((credit) => ({ ...credit })),
     filtered: model.filtered && { ...model.filtered },
+    inbox: model.inbox,
     invoice: new InvoiceEntity({ ...model.invoice }),
     purchaseCount: model.purchaseCount,
     purchases: model.purchases.map((purchase) => ({ ...purchase })),
@@ -54,6 +55,8 @@ function toOverviewEntity(
           closedInvoices: summary.closedInvoices.map(
             (invoice) => new InvoiceEntity({ ...invoice }),
           ),
+          inboxAmount: summary.inboxAmount,
+          inboxCount: summary.inboxCount,
           openInvoice: new InvoiceEntity({ ...summary.openInvoice }),
           projectedUsed: summary.projectedUsed,
           upcomingInvoices: summary.upcomingInvoices.map(

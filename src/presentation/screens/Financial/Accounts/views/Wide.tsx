@@ -23,6 +23,7 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import { useTranslation } from "@presentation/i18n";
 import { useBreakpoint } from "@presentation/theme";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
 
 import ProjectedBalance from "../components/ProjectedBalance";
@@ -230,6 +231,12 @@ function Wide({ vm }: AdaptiveViewProps<AccountsVM>) {
                 testID={`${accountsTestIds.row}-projected`}
               />
             )}
+            <InboxShareLine
+              amountCents={account.inboxCents}
+              count={account.inboxCount}
+              currency={account.currency}
+              place="account"
+            />
           </View>
         }
       />

@@ -4,6 +4,7 @@ import { TransactionDatasource } from "@data/repositories/repos/financial/transa
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 import fetchTransactionPages from "./fetchTransactionPages";
 
 export type Params = Parameters<TransactionDatasource["getFinanceMonth"]>[0];
@@ -27,7 +28,9 @@ async function getFinanceMonth(params: Params): Response {
     }
 
     const data = await api.get<Record<string, unknown>>(
-      `/v1/finance/month?${owners.toString()}&month=${params.month}`,
+      withInboxFlag(
+        `/v1/finance/month?${owners.toString()}&month=${params.month}`,
+      ),
     );
     const month = FinanceMonthModel.fromJSON(data);
 

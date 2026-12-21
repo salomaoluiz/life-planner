@@ -27,6 +27,7 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
 
 import InvoiceRow from "../components/InvoiceRow";
@@ -117,15 +118,22 @@ function Wide({ vm }: AdaptiveViewProps<CardsVM>) {
                 }
               />
             ) : null}
-            <MetricBlock
-              label={t("financial.cards.available")}
-              value={
-                <AmountText
-                  currency={DEFAULT_CURRENCY}
-                  {...amountProps(vm.aggregate.available)}
-                />
-              }
-            />
+            <View>
+              <MetricBlock
+                label={t("financial.cards.available")}
+                value={
+                  <AmountText
+                    currency={DEFAULT_CURRENCY}
+                    {...amountProps(vm.aggregate.available)}
+                  />
+                }
+              />
+              <InboxShareLine
+                amountCents={-(vm.aggregate.inboxAmount ?? 0)}
+                count={vm.aggregate.inboxCount ?? 0}
+                place="cardLimit"
+              />
+            </View>
           </View>
         </View>
       </Card>

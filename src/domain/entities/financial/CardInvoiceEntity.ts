@@ -1,3 +1,4 @@
+import FinancialInboxItemEntity from "@domain/entities/financial/FinancialInboxItemEntity";
 import InvoiceEntity from "@domain/entities/financial/InvoiceEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
@@ -82,6 +83,8 @@ class CardInvoiceEntity {
   credits: InvoiceCreditEntity[];
   // Spec 045: set when the list was filtered; `purchases`/`credits` then hold only the matching rows.
   filtered?: InvoiceFilteredEntity;
+  // Spec 166: the open "To record" items on this invoice.
+  inbox: FinancialInboxItemEntity[];
   invoice: InvoiceEntity;
   // Spec 130: a split counts once.
   purchaseCount?: number;
@@ -93,6 +96,7 @@ class CardInvoiceEntity {
     card: CardInvoiceCardEntity;
     credits?: InvoiceCreditEntity[];
     filtered?: InvoiceFilteredEntity;
+    inbox?: FinancialInboxItemEntity[];
     invoice: InvoiceEntity;
     purchaseCount?: number;
     purchases: InvoicePurchaseEntity[];
@@ -101,6 +105,7 @@ class CardInvoiceEntity {
     this.card = params.card;
     this.credits = params.credits ?? [];
     this.filtered = params.filtered;
+    this.inbox = params.inbox ?? [];
     this.invoice = params.invoice;
     this.purchaseCount = params.purchaseCount;
     this.purchases = params.purchases;

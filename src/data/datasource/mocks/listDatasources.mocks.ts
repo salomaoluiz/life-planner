@@ -9,6 +9,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     createApiToken: jest.fn(),
     getApiTokens: jest.fn(),
     revokeApiToken: jest.fn(),
+    updateApiToken: jest.fn(),
   },
   familyDatasource: {
     createFamily: jest.fn(),

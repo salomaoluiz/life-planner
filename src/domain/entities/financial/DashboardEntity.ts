@@ -12,9 +12,11 @@ export interface BalanceSeriesEntity {
 }
 export interface CategoryTotalEntity extends DashboardAmounts {
   archived: boolean;
-  categoryId: string;
+  // Spec 166 FR 14: null for the bucket of open "To record" items without category (`inbox: true`).
+  categoryId: null | string;
   count: number;
   hasChildren: boolean;
+  inbox?: boolean;
   name: string;
   // The rows of the parent category itself (only when a parent was asked).
   self: boolean;
@@ -34,6 +36,14 @@ export interface DashboardCurrencyOption {
 // Spec 046: what the Finances overview reads. Money is integer cents, dates `YYYY-MM-DD`.
 export type DashboardGranularity = "DAY" | "MONTH" | "WEEK";
 
+export interface DashboardInboxEntity {
+  count: number;
+  expense: number;
+  income: number;
+  // Net cents of the items that have no account or card (they count here but in no balance).
+  withoutDestination: number;
+}
+
 export type DashboardSource = "ACCOUNT" | "CARD";
 
 export interface DashboardSummaryEntity {
@@ -41,6 +51,8 @@ export interface DashboardSummaryEntity {
   currencies: DashboardCurrencyOption[];
   currency: string;
   expense: DashboardAmounts & { previous: number };
+  // Spec 166: the open "To record" items inside the projected amounts (cents); absent without items.
+  inbox?: DashboardInboxEntity;
   income: DashboardAmounts & { previous: number };
 }
 

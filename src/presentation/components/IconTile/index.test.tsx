@@ -90,3 +90,15 @@ it("SHOULD keep a stored #FFFFFF icon at 3:1 against the tile background WHEN li
     contrastRatio(icon.props.color, colors.light.surface),
   ).toBeGreaterThanOrEqual(3);
 });
+
+it("SHOULD draw a dashed ring in the tone color on a transparent round tile WHEN dashed (spec 166)", () => {
+  setup({ dashed: true, tone: "warning" });
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "transparent",
+      borderRadius: 20,
+      borderStyle: "dashed",
+      borderWidth: 2,
+    }),
+  );
+});

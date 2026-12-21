@@ -2,6 +2,7 @@ import CardInvoiceDTO from "@application/dto/financial/CardInvoiceDTO";
 import { InvoiceDTO } from "@application/dto/financial/CreditCardOverviewDTO";
 import DailyBalanceDTO from "@application/dto/financial/DailyBalanceDTO";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { InboxRowUIModel } from "@screens/Home/models/InboxUIModel";
 
 import CardInvoiceUIModel from "./CardInvoiceUIModel";
 import { getDateTimeFormat } from "./formatters";
@@ -51,9 +52,11 @@ export type ListEntry =
       netCents: number;
       projected?: boolean;
     }
+  // Spec 166 FR 15: an open "To record" item, a row of its day (a preview: it never moves the net of the day).
   | { invoice: CardInvoiceUIModel; key: string; kind: "invoice" }
-  // Spec 119: the part rows of a split, grouped into one expandable line.
   | { item: TransactionUIModel; key: string; kind: "item" }
+  // Spec 119: the part rows of a split, grouped into one expandable line.
+  | { key: string; kind: "inbox"; row: InboxRowUIModel }
   | { key: string; kind: "split"; split: SplitUIModel };
 
 // Projected card purchases that would land on one invoice (spec 034 FR 14).
@@ -131,6 +134,8 @@ function buildEntries(
     expandedDateKey?: string;
     // The favorite account (spec 094): listed first and flagged in the day lines.
     favoriteId?: string;
+    // Spec 166: the open items; one that is dated before today sits on today (it is still to be recorded).
+    inbox?: InboxRowUIModel[];
     // The month on screen: its first and last day always get a header with the balance (spec 035).
     month?: Date;
   } = {},
@@ -155,6 +160,16 @@ function buildEntries(
       // A projection is a preview: it never moves the net of the day.
       signedCents: item.isProjected ? 0 : item.signedCents,
     })),
+    ...(options.inbox ?? []).map((row) => {
+      const date = inboxDay(row.value.date, now);
+
+      return {
+        date,
+        dateKey: toDateKey(date),
+        entry: { key: `inbox-${row.id}`, kind: "inbox", row } as const,
+        signedCents: 0,
+      };
+    }),
     ...invoices.map((invoice) => ({
       date: invoice.listDate,
       dateKey: invoice.dateKey,
@@ -313,6 +328,14 @@ function groupSplits(items: TransactionUIModel[]) {
       ([id, parts]) => new SplitUIModel(id, parts),
     ),
   };
+}
+
+// Spec 166 FR 3: a past date counts today.
+function inboxDay(isoDate: string, now: Date): Date {
+  const day = startOfDay(new Date(isoDate));
+  const today = startOfDay(now);
+
+  return day.getTime() > today.getTime() ? day : today;
 }
 
 function isInMonth(date: Date, month: Date) {

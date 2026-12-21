@@ -27,6 +27,8 @@ interface IInvoiceEntity {
   currency?: CurrencyCode;
   dueDate: string;
   earlyPaid: number;
+  inboxAmount?: number;
+  inboxCount?: number;
   listDate: string;
   net: number;
   payment?: InvoicePaymentEntity;
@@ -55,6 +57,9 @@ class InvoiceEntity implements IInvoiceEntity {
   dueDate: string;
   // Σ of the early payments of the invoice.
   earlyPaid: number;
+  // Spec 166: open "To record" items inside the projected fields (cents, count).
+  inboxAmount: number;
+  inboxCount: number;
   // The day the list shows the invoice: the real payment day once paid, else the planned one.
   listDate: string;
   // Purchases minus credits of this invoice month.
@@ -81,6 +86,8 @@ class InvoiceEntity implements IInvoiceEntity {
     this.currency = params.currency ?? DEFAULT_CURRENCY;
     this.dueDate = params.dueDate;
     this.earlyPaid = params.earlyPaid;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.listDate = params.listDate;
     this.net = params.net;
     this.payment = params.payment;

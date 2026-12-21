@@ -13,6 +13,8 @@ interface MonthSummaryProps {
   expenseCents: number;
   expensesLabel: string;
   expenseTestID?: string;
+  // Spec 166 FR 20: the open "To record" items inside to pay / to receive (cents of each side).
+  inbox?: { count: number; expenseCents: number; incomeCents: number };
   incomeCents: number;
   incomesLabel: string;
   incomeTestID?: string;

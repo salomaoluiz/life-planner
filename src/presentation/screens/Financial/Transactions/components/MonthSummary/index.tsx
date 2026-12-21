@@ -11,6 +11,7 @@ import {
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import UpdatingTotal from "@screens/Financial/Transactions/components/UpdatingTotal";
 
 import MonthSummaryCompact from "./Compact";
@@ -128,6 +129,12 @@ function MonthSummary(props: MonthSummaryProps) {
               />
             </View>
           ) : null}
+          <InboxShareLine
+            amountCents={props.inbox?.incomeCents ?? 0}
+            count={props.inbox?.incomeCents ? props.inbox.count : 0}
+            currency={props.currency}
+            place="monthToReceive"
+          />
         </View>
         <Divider vertical />
         <View style={[styles.column, styles.columnRight]}>
@@ -152,6 +159,12 @@ function MonthSummary(props: MonthSummaryProps) {
               />
             </View>
           ) : null}
+          <InboxShareLine
+            amountCents={-(props.inbox?.expenseCents ?? 0)}
+            count={props.inbox?.expenseCents ? props.inbox.count : 0}
+            currency={props.currency}
+            place="monthToPay"
+          />
         </View>
       </View>
       {props.projectedLabel &&

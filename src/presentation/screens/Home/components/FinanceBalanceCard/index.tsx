@@ -15,6 +15,7 @@ import {
   DEFAULT_CURRENCY,
 } from "@domain/entities/financial/Currency";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import InboxShareLine from "@screens/Financial/components/InboxShareLine";
 import { BlockState } from "@screens/Home/hooks/useHomeViewModel";
 import FinanceBalanceUIModel from "@screens/Home/models/FinanceBalanceUIModel";
 import homeTestIds from "@screens/Home/testIds";
@@ -27,10 +28,18 @@ interface Props {
   fill?: boolean;
   onPress: () => void;
   state: BlockState<FinanceBalanceUIModel>;
+  // Spec 166 FR 13: open items with no account or card, left out of the balance.
+  withoutDestination?: { amountCents: number; count: number };
 }
 
 // The projected balance at the end of the month and what it is made of (spec 062 FR 4-7).
-function FinanceBalanceCard({ currency, fill, onPress, state }: Props) {
+function FinanceBalanceCard({
+  currency,
+  fill,
+  onPress,
+  state,
+  withoutDestination,
+}: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const localeTag = useLocaleTag();
@@ -85,6 +94,21 @@ function FinanceBalanceCard({ currency, fill, onPress, state }: Props) {
             type={data.projectedType}
             value={data.projectedValue}
           />
+          <InboxShareLine
+            amountCents={data.inboxCents}
+            count={data.inboxCents === 0 ? 0 : 1}
+            currency={currency}
+            place="home"
+          />
+          {withoutDestination && withoutDestination.count > 0 ? (
+            <Text.Caption
+              testID={homeTestIds.financeWithoutDestination}
+              tone="secondary"
+              value={`${t("financial.inbox.withoutDestination", {
+                count: withoutDestination.count,
+              })} (${money(Math.abs(withoutDestination.amountCents))})`}
+            />
+          ) : null}
           <View style={styles.breakdown}>
             <Text.Caption
               value={t("home.finance.breakdown.current", {

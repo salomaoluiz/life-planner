@@ -15,6 +15,9 @@ type CardEntry =
 
 interface CardsAggregate {
   available: number;
+  // Spec 166 FR 20: the open "To record" items inside `projectedUsed` (cents, count).
+  inboxAmount?: number;
+  inboxCount?: number;
   // Spec 096: projected purchases of the unpaid invoices; `available` already subtracts them.
   projectedUsed: number;
   totalLimit: number;
@@ -34,6 +37,14 @@ function aggregateOf(summaries: CreditCardSummaryDTO[]): CardsAggregate {
 
   return {
     available: totalLimit - used - projectedUsed,
+    inboxAmount: summaries.reduce(
+      (sum, item) => sum + (item.inboxAmount ?? 0),
+      0,
+    ),
+    inboxCount: summaries.reduce(
+      (sum, item) => sum + (item.inboxCount ?? 0),
+      0,
+    ),
     projectedUsed,
     totalLimit,
     used,

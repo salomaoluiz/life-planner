@@ -13,6 +13,7 @@ import {
   Icon,
   ListItem,
   SelectField,
+  SwitchRow,
   Text,
   Touchable,
   useTreePickerLabels,
@@ -81,6 +82,20 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
           sheetTitle={t("financial.transactions.currency")}
           testID={ids.currency}
           value={vm.currency.value}
+        />
+      </View>
+    );
+  }
+
+  // Spec 166 FR 19: one switch for the list and the dashboard (on by default, kept on the device).
+  function inboxSection() {
+    return (
+      <View style={styles.section} testID={`${ids.filtersSection}.inbox`}>
+        <SwitchRow
+          label={t("financial.transactions.filters.includeInbox")}
+          onToggle={vm.includeInbox.onChange}
+          testID="financial.filters.includeInbox"
+          value={vm.includeInbox.value}
         />
       </View>
     );
@@ -406,6 +421,7 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
         {situationSection()}
         {kindSection()}
         {tripSection()}
+        {inboxSection()}
       </View>
     );
   }
@@ -459,6 +475,7 @@ function Wide({ vm }: AdaptiveViewProps<FiltersModalVM>) {
             {situationSection()}
             {kindSection()}
             {tripSection()}
+            {inboxSection()}
           </>
         }
         leftPaneTestID={`${ids.filtersSheet}-pane-left`}

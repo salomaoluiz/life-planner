@@ -22,6 +22,7 @@ const homeTestIds = {
   financeUpcomingItem: "home.finance.upcomingItem",
   financeUpcomingLoading: "home.finance.upcomingLoading",
   financeUpcomingOverdueHeader: "home.finance.upcomingOverdueHeader",
+  financeWithoutDestination: "home.finance.withoutDestination",
   investmentsAddAsset: "home.investments.empty-action",
   investmentsCurrentValue: "home.investments.currentValue",
   investmentsEmpty: "home.investments.empty",

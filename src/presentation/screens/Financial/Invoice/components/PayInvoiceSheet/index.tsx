@@ -26,6 +26,8 @@ interface Props {
   amountCents: number;
   currency: CurrencyCode;
   errorKey?: TranslationKeys;
+  // Spec 166 FR 9: open "To record" items on this invoice; they are not part of the payment and never block it.
+  inboxNotice?: { amountCents: number; count: number };
   isPaying: boolean;
   isResolving: boolean;
   isSubmitDisabled: boolean;
@@ -75,6 +77,19 @@ function PayInvoiceSheet(props: Props) {
       visible
     >
       <View style={styles.form}>
+        {props.inboxNotice ? (
+          <StatusBanner
+            message={t("financial.invoice.inboxNotice", {
+              amount: formatAmount(
+                props.inboxNotice.amountCents,
+                localeTag,
+                props.currency,
+              ),
+              count: props.inboxNotice.count,
+            })}
+            testID={invoiceTestIds.payInboxNotice}
+          />
+        ) : null}
         {blocked ? (
           <>
             <StatusBanner

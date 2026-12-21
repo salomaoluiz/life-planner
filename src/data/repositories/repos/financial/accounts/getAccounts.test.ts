@@ -26,13 +26,17 @@ it("SHOULD fetch from the datasource and cache the result WHEN there is no cache
   expect(spies.financialAccountDatasource.getAccounts).toHaveBeenCalledWith(
     mocks.defaultParams,
   );
-  expect(spies.cache.set).toHaveBeenCalledWith(expect.any(String), [
-    mocks.accountModel.toJSON(),
-  ]);
+  expect(spies.cache.set).toHaveBeenCalledWith(expect.any(String), {
+    accounts: [mocks.accountModel.toJSON()],
+    includeInbox: true,
+  });
 });
 
 it("SHOULD return the cached accounts without calling the datasource WHEN cached", async () => {
-  spies.cache.get.mockReturnValueOnce([mocks.accountModel.toJSON()]);
+  spies.cache.get.mockReturnValueOnce({
+    accounts: [mocks.accountModel.toJSON()],
+    includeInbox: true,
+  });
 
   const result = await setup();
 
@@ -49,4 +53,19 @@ it("SHOULD return the cached accounts without calling the datasource WHEN cached
       status: mocks.accountModel.status,
     }),
   ]);
+});
+
+it("SHOULD read again WHEN the cached list was read with the other state of the switch (spec 166)", async () => {
+  spies.cache.get.mockReturnValueOnce({
+    accounts: [mocks.accountModel.toJSON()],
+    includeInbox: false,
+  });
+
+  await setup();
+
+  expect(spies.financialAccountDatasource.getAccounts).toHaveBeenCalledTimes(1);
+  expect(spies.cache.set).toHaveBeenCalledWith(expect.any(String), {
+    accounts: [mocks.accountModel.toJSON()],
+    includeInbox: true,
+  });
 });

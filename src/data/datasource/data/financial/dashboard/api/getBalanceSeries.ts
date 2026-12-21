@@ -3,6 +3,7 @@ import { DashboardDatasource } from "@data/repositories/repos/financial/dashboar
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financialApiError";
+import withInboxFlag from "../../inboxQuery";
 import dashboardQuery from "../dashboardQuery";
 
 export type Params = Parameters<DashboardDatasource["getBalanceSeries"]>[0];
@@ -14,7 +15,7 @@ async function getBalanceSeries(params: Params): Response {
 
   try {
     const data = await api.get<Record<string, unknown>>(
-      `/v1/finance/dashboard/balance-series?${query.toString()}`,
+      withInboxFlag(`/v1/finance/dashboard/balance-series?${query.toString()}`),
     );
 
     return DashboardModel.balanceSeriesFromJSON(data);

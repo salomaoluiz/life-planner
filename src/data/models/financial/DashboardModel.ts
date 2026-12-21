@@ -48,6 +48,7 @@ class DashboardModel {
       })),
       currency: data.currency as string,
       expense: { ...amounts(expense), previous: Number(expense.previous ?? 0) },
+      inbox: inboxBlock(data.inbox),
       income: { ...amounts(income), previous: Number(income.previous ?? 0) },
     };
   }
@@ -72,9 +73,10 @@ class DashboardModel {
         items: list(data.items).map((item) => ({
           ...amounts(item),
           archived: Boolean(item.archived),
-          categoryId: item.categoryId as string,
+          categoryId: (item.categoryId as null | string) ?? null,
           count: Number(item.count),
           hasChildren: Boolean(item.hasChildren),
+          inbox: item.inbox === true ? true : undefined,
           name: item.name as string,
           self: Boolean(item.self),
         })),
@@ -104,6 +106,21 @@ function amounts(data: unknown) {
   return {
     projected: Number(value.projected ?? 0),
     realized: Number(value.realized ?? 0),
+  };
+}
+
+function inboxBlock(data: unknown) {
+  if (!data) {
+    return undefined;
+  }
+
+  const value = data as Json;
+
+  return {
+    count: Number(value.count ?? 0),
+    expense: Number(value.expense ?? 0),
+    income: Number(value.income ?? 0),
+    withoutDestination: Number(value.withoutDestination ?? 0),
   };
 }
 

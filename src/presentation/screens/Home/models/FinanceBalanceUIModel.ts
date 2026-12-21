@@ -54,6 +54,19 @@ class FinanceBalanceUIModel {
     return this.balances.accounts.length > 0;
   }
 
+  // Spec 166: net cents of the open "To record" items inside the projected end of the month (the day lines carry them;
+  // with a favorite account only the items of its account are known).
+  get inboxCents() {
+    if (this.favorite) {
+      return decimalToCents(this.favorite.inboxAmount);
+    }
+
+    return this.balances.days.reduce(
+      (sum, day) => sum + (day.inboxCents ?? 0),
+      0,
+    );
+  }
+
   get income() {
     return this.favorite ? this.favoriteRows.income : this.summary.income;
   }

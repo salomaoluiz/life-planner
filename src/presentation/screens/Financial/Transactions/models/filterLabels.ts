@@ -24,6 +24,8 @@ function buildActiveChips(
   names: FilterNames,
   localeTag: string,
   t: (key: TranslationKeys, params?: Record<string, string>) => string,
+  // Spec 166 FR 19: the switch "Include To record" is off: a chip says so and removing it turns it back on.
+  withoutInbox = false,
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
 
@@ -93,6 +95,13 @@ function buildActiveChips(
           ? "financial.transactions.filters.situation.paid"
           : "financial.transactions.filters.situation.unpaid",
       ),
+    });
+  }
+
+  if (withoutInbox) {
+    chips.push({
+      group: "inbox",
+      label: t("financial.transactions.filters.chip.noInbox"),
     });
   }
 

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
+import AccountDTO from "@application/dto/financial/AccountDTO";
+import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
+import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
 import {
   ApiTokenExpiryIn,
@@ -7,7 +10,7 @@ import {
   CreatedApiTokenEntity,
 } from "@domain/entities/apiToken/ApiTokenEntity";
 import { CreateApiTokenRepositoryParams } from "@domain/repositories/apiToken";
-import { useMutation } from "@infrastructure/fetcher";
+import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { TranslationKeys } from "@presentation/i18n/types";
 import invalidateApiTokens from "@screens/Config/hooks/invalidateApiTokens";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
@@ -16,6 +19,7 @@ import {
   personalOwnerId,
 } from "@screens/Financial/models/ownerOptions";
 import { setPendingCreatedToken } from "@screens/Integrations/modals/createdTokenStore";
+import { NO_DESTINATION } from "@screens/Integrations/models/destination";
 import integrationsErrorKey from "@screens/Integrations/models/integrationsErrorKey";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
@@ -52,8 +56,43 @@ function useCreateTokenViewModel() {
     ApiTokenExpiryIn.NEVER,
   );
   const [submitted, setSubmitted] = useState(false);
+  const [destination, setDestination] = useState(NO_DESTINATION);
 
   const selectedOwnerId = ownerId ?? defaultOwnerId;
+  const ownerIds = (owners.data ?? []).map((owner) => owner.id);
+  const accounts = useQuery<AccountDTO[]>({
+    cacheKey: financeKeys.accounts.raw(ownerIds.join(",")),
+    enabled: ownerIds.length > 0,
+    fetch: async () => useCases.getFinancialAccountsUseCase.execute(ownerIds),
+  });
+  const cards = useQuery<CreditCardDTO[]>({
+    cacheKey: financeKeys.creditCards.raw(ownerIds.join(",")),
+    enabled: ownerIds.length > 0,
+    fetch: async () =>
+      useCases.getFinancialCreditCardsUseCase.execute(ownerIds),
+  });
+  // Only the active accounts and cards of the chosen owner can receive the items that match no name.
+  const destinationOptions = useMemo(
+    () => [
+      { label: "", value: NO_DESTINATION },
+      ...(accounts.data ?? [])
+        .filter(
+          (account) =>
+            account.ownerId === selectedOwnerId && account.status === "ACTIVE",
+        )
+        .map((account) => ({
+          label: account.name,
+          value: `account:${account.id}`,
+        })),
+      ...(cards.data ?? [])
+        .filter(
+          (card) =>
+            card.ownerId === selectedOwnerId && card.status !== "ARCHIVED",
+        )
+        .map((card) => ({ label: card.title, value: `card:${card.id}` })),
+    ],
+    [accounts.data, cards.data, selectedOwnerId],
+  );
   const trimmedName = name.trim();
   const nameValid =
     trimmedName.length >= 1 && trimmedName.length <= NAME_MAX_LENGTH;
@@ -86,6 +125,12 @@ function useCreateTokenViewModel() {
       return;
     }
     create.mutate({
+      defaultAccountId: destination.startsWith("account:")
+        ? destination.slice("account:".length)
+        : undefined,
+      defaultCreditCardId: destination.startsWith("card:")
+        ? destination.slice("card:".length)
+        : undefined,
       expiresIn: expiry,
       name: trimmedName,
       ownerId: selectedOwnerId,
@@ -101,6 +146,12 @@ function useCreateTokenViewModel() {
 
   return {
     canSubmit,
+    destination: destinationOptions.some(
+      (option) => option.value === destination,
+    )
+      ? destination
+      : NO_DESTINATION,
+    destinationOptions,
     expiry,
     expiryOptions: EXPIRY_OPTIONS,
     formErrorKey,
@@ -111,6 +162,7 @@ function useCreateTokenViewModel() {
         ? ("configurations.integrations.errors.name" as const)
         : undefined,
     onClose: closeModal,
+    onDestinationChange: setDestination,
     onExpiryChange,
     onNameChange: setName,
     onOwnerChange: setOwnerId,

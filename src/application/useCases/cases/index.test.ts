@@ -358,6 +358,7 @@ const useCases = {
   unlinkTripRowUseCase: expect.any(Function),
   unmarkWalletUseCase: expect.any(Function),
   unpackTripItemsUseCase: expect.any(Function),
+  updateApiTokenUseCase: expect.any(Function),
   updateChecklistItemUseCase: expect.any(Function),
   updateChecklistTemplateUseCase: expect.any(Function),
   updateClosedPurchaseUseCase: expect.any(Function),

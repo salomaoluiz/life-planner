@@ -5,7 +5,10 @@ import {
   ApiTokenLimit,
   ApiTokenOwnerArchived,
 } from "@domain/entities/errors";
-import { CreateApiTokenRepositoryParams } from "@domain/repositories/apiToken";
+import {
+  CreateApiTokenRepositoryParams,
+  UpdateApiTokenRepositoryParams,
+} from "@domain/repositories/apiToken";
 import { api } from "@infrastructure/api";
 
 import handleFinancialApiError from "../../financial/financialApiError";
@@ -37,6 +40,8 @@ function handleApiTokenApiError(
 export const apiTokenApi: ApiTokenDatasource = {
   async createApiToken(params: CreateApiTokenRepositoryParams) {
     const body = {
+      defaultAccountId: params.defaultAccountId ?? undefined,
+      defaultCreditCardId: params.defaultCreditCardId ?? undefined,
       expiresIn: params.expiresIn,
       name: params.name,
       ownerId: params.ownerId,
@@ -74,6 +79,21 @@ export const apiTokenApi: ApiTokenDatasource = {
         datasource: "ApiTokenDatasource - revokeApiToken",
         id,
       });
+    }
+  },
+  async updateApiToken(params: UpdateApiTokenRepositoryParams) {
+    const { id, ...body } = params;
+
+    try {
+      const data = await api.patch<Json>(`${BASE}/${id}`, body);
+
+      return ApiTokenModel.fromJSON(data);
+    } catch (error) {
+      return handleApiTokenApiError(
+        error,
+        { datasource: "ApiTokenDatasource - updateApiToken", id },
+        body,
+      );
     }
   },
 };

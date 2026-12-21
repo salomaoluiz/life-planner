@@ -47,6 +47,19 @@ function Wide({ vm }: AdaptiveViewProps<OverviewVM>) {
       ? "financial.overview.delta.inclProjected"
       : "financial.overview.tiles.vsPrevious",
   );
+  // Spec 166 FR 20: how much of the projected income / expense comes from open "To record" items.
+  function inboxExtra(name: "expense" | "income", cents: number | undefined) {
+    if (!cents) {
+      return undefined;
+    }
+
+    return {
+      testID: `financial.inboxShare.dashboard${name === "income" ? "Income" : "Expense"}`,
+      text: t("financial.inbox.includes", {
+        amount: `${name === "expense" ? "\u2212 " : ""}${money(cents)}`,
+      }),
+    };
+  }
   const projectedEnd = summary?.balance.projectedEnd;
   const loading = !summary;
   const income = summary
@@ -123,6 +136,7 @@ function Wide({ vm }: AdaptiveViewProps<OverviewVM>) {
                 income,
                 summary?.income.previous,
                 "upIsGood",
+                inboxExtra("income", summary?.inbox?.income),
               )}
               {tile(
                 "expense",
@@ -130,6 +144,7 @@ function Wide({ vm }: AdaptiveViewProps<OverviewVM>) {
                 expense,
                 summary?.expense.previous,
                 "upIsBad",
+                inboxExtra("expense", summary?.inbox?.expense),
               )}
               {tile(
                 "result",

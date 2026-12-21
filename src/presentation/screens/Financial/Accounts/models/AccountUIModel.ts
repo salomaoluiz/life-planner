@@ -33,6 +33,15 @@ class AccountUIModel {
     return this.dto.id;
   }
 
+  // Spec 166: the open "To record" items inside the projected balance (cents, count).
+  get inboxCents() {
+    return decimalToCents(this.dto.inboxAmount);
+  }
+
+  get inboxCount() {
+    return this.dto.inboxCount;
+  }
+
   get isArchived() {
     return this.dto.status === "ARCHIVED";
   }

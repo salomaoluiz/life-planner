@@ -1,4 +1,5 @@
 import CategoryDTO from "@application/dto/financial/CategoryDTO";
+import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
 import { MonthSummary } from "@application/dto/home/MonthSummaryDTO";
 
 import CardInvoiceUIModel from "./CardInvoiceUIModel";
@@ -9,6 +10,8 @@ import TransactionUIModel from "./TransactionUIModel";
 // their invoice.
 interface MonthData extends TransactionsData {
   balances: Map<string, DayBalanceView>;
+  // Spec 166 FR 15: the open "To record" items of the month (empty with the switch off).
+  inbox: InboxItemDTO[];
   invoices: CardInvoiceUIModel[];
   projections: ProjectedData;
   summary: MonthSummary;

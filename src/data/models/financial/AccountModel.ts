@@ -18,6 +18,8 @@ interface IAccountModel {
   currency?: CurrencyCode;
   icon: string;
   id: string;
+  inboxAmount?: number;
+  inboxCount?: number;
   isFavorite?: boolean;
   name: string;
   owner: OwnerType;
@@ -32,6 +34,9 @@ class AccountModel implements IAccountModel {
   currency: CurrencyCode;
   icon: string;
   id: string;
+  // Spec 166: net amount (decimal) and count of the open "To record" items inside `projectedBalance`.
+  inboxAmount: number;
+  inboxCount: number;
   isFavorite: boolean;
   name: string;
   owner: OwnerType;
@@ -45,6 +50,8 @@ class AccountModel implements IAccountModel {
     this.id = params.id;
     this.balance = params.balance;
     this.icon = params.icon;
+    this.inboxAmount = params.inboxAmount ?? 0;
+    this.inboxCount = params.inboxCount ?? 0;
     this.isFavorite = params.isFavorite ?? false;
     this.name = params.name;
     this.owner = params.owner;
@@ -62,6 +69,8 @@ class AccountModel implements IAccountModel {
       currency: toCurrencyCode(data.currency),
       icon: data.icon as string,
       id: data.id as string,
+      inboxAmount: centsToDecimal(Number(data.inboxAmount ?? 0)),
+      inboxCount: Number(data.inboxCount ?? 0),
       isFavorite: data.isFavorite === true,
       name: data.name as string,
       owner: data.owner as OwnerType,
@@ -82,6 +91,8 @@ class AccountModel implements IAccountModel {
       currency: this.currency,
       icon: this.icon,
       id: this.id,
+      inboxAmount: decimalToCents(this.inboxAmount),
+      inboxCount: this.inboxCount,
       isFavorite: this.isFavorite,
       name: this.name,
       owner: this.owner,

@@ -1,7 +1,10 @@
 import ApiTokenEntity, {
   CreatedApiTokenEntity,
 } from "@domain/entities/apiToken/ApiTokenEntity";
-import { CreateApiTokenRepositoryParams } from "@domain/repositories/apiToken";
+import {
+  CreateApiTokenRepositoryParams,
+  UpdateApiTokenRepositoryParams,
+} from "@domain/repositories/apiToken";
 
 export interface ApiTokenDatasource {
   createApiToken(
@@ -9,4 +12,7 @@ export interface ApiTokenDatasource {
   ): Promise<CreatedApiTokenEntity>;
   getApiTokens(): Promise<ApiTokenEntity[]>;
   revokeApiToken(id: string): Promise<void>;
+  updateApiToken(
+    params: UpdateApiTokenRepositoryParams,
+  ): Promise<ApiTokenEntity>;
 }
