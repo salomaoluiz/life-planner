@@ -16,13 +16,17 @@ import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/wr
 import useTransferFormViewModel from "./useTransferFormViewModel";
 
 const mockCloseModal = jest.fn();
+const mockReplaceModal = jest.fn();
 
 jest.mock("@screens/Financial/Transactions/pending/writeCache");
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Navigation/hooks/useModalNavigation", () => ({
   __esModule: true,
-  default: () => ({ closeModal: mockCloseModal }),
+  default: () => ({
+    closeModal: mockCloseModal,
+    replaceModal: mockReplaceModal,
+  }),
 }));
 jest.mock("@application/useCases", () => ({
   useCases: {
@@ -466,5 +470,114 @@ describe("monthly transfer of a trip savings goal (spec 161)", () => {
     expect(result.current.state?.amountOutCents).toBe(90000);
     expect(result.current.scope).toBe("THIS_AND_NEXT");
     expect(result.current.isDirty).toBe(true);
+  });
+});
+
+describe("goal item (spec 168)", () => {
+  const goal = {
+    cameIn: 50000,
+    color: null,
+    icon: null,
+    id: "goal-1",
+    month: "2026-12",
+    name: "Emergency",
+    needed: 138500,
+    sources: [
+      { id: "brl-savings", kind: "ACCOUNT", name: "Savings" },
+      { id: "asset-1", kind: "ASSET", name: "Bond" },
+    ],
+  };
+  const goalParams = {
+    goalAmount: "88500",
+    goalContext: JSON.stringify(goal),
+    goalDate: new Date(2026, 11, 5).toISOString(),
+    goalDescription: "Save for Emergency",
+    goalFromAccountId: "brl-checking",
+    goalToAccountId: "brl-savings",
+    inboxItemId: "item-1",
+    ownerId: "user-id",
+  };
+
+  beforeEach(() => {
+    jest.mocked(useLocalSearchParams).mockReturnValue(goalParams);
+  });
+
+  it("SHOULD open prefilled with the item AND expose the goal panel without save and new", () => {
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    expect(result.current.state).toMatchObject({
+      amountOutCents: 88500,
+      description: "Save for Emergency",
+      fromAccountId: "brl-checking",
+      toAccountId: "brl-savings",
+    });
+    expect(result.current.canSaveAndNew).toBe(false);
+    expect(result.current.goalPanel).toMatchObject({
+      amountCents: 88500,
+      itemAmount: 88500,
+      selectedId: "brl-savings",
+    });
+    expect(result.current.goalPanel?.goal.id).toBe("goal-1");
+  });
+
+  it("SHOULD create the transfer with the inbox item AND refresh the inbox", async () => {
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    await act(async () => result.current.onSave());
+
+    expect(
+      useCases.createFinancialTransferUseCase.execute,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountOut: "885.00",
+        fromAccountId: "brl-checking",
+        inboxItemId: "item-1",
+        toAccountId: "brl-savings",
+      }),
+    );
+    expect(invalidateFetcherData).toHaveBeenCalled();
+    expect(mockCloseModal).toHaveBeenCalled();
+  });
+
+  it("SHOULD change the amount with a chip AND the destination to another account", () => {
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    act(() => result.current.goalPanel?.onAmount?.(50000));
+    expect(result.current.state?.amountOutCents).toBe(50000);
+
+    act(() =>
+      result.current.goalPanel?.onSelect({ id: "usd-family", kind: "ACCOUNT" }),
+    );
+    expect(result.current.toAccountId).toBe("usd-family");
+    expect(mockReplaceModal).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD switch to the operation form keeping the amount AND the date WHEN an investment is picked", () => {
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    act(() => result.current.goalPanel?.onAmount?.(50000));
+    act(() =>
+      result.current.goalPanel?.onSelect({ id: "asset-1", kind: "ASSET" }),
+    );
+
+    expect(mockReplaceModal).toHaveBeenCalledWith(
+      "investment_operation",
+      expect.objectContaining({
+        assetId: "asset-1",
+        goalAmount: "50000",
+        inboxItemId: "item-1",
+      }),
+    );
+  });
+
+  it("SHOULD not create a goal panel WHEN the context is not a goal", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ ...goalParams, goalContext: "null" });
+
+    const { result } = renderHook(() => useTransferFormViewModel());
+
+    expect(result.current.goalPanel).toBeUndefined();
+    expect(result.current.canSaveAndNew).toBe(true);
   });
 });

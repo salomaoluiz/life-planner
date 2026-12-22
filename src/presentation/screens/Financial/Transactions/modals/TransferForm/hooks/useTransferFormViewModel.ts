@@ -15,6 +15,11 @@ import {
 } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { TranslationKeys } from "@presentation/i18n/types";
+import {
+  buildGoalTarget,
+  parseGoalContext,
+} from "@screens/Financial/Goals/models/goalRecord";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
 import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/writeCache";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
@@ -84,6 +89,36 @@ function dayToDate(day: string): Date {
   return new Date(year, month - 1, date);
 }
 
+// Spec 168 FR 16: a GOAL "To record" item opens the form prefilled (from the origin account, to the source account,
+// the amount of the item, its date and description).
+function goalInitialState(
+  initial: TransferFormState,
+  params: {
+    goalAmount?: string;
+    goalContext?: string;
+    goalDate?: string;
+    goalDescription?: string;
+    goalFromAccountId?: string;
+    goalToAccountId?: string;
+  },
+): TransferFormState {
+  if (!params.goalContext) {
+    return initial;
+  }
+
+  const dated = params.goalDate
+    ? changeDateOut(initial, new Date(params.goalDate))
+    : initial;
+
+  return {
+    ...dated,
+    amountOutCents: Number(params.goalAmount) || 0,
+    description: params.goalDescription ?? "",
+    fromAccountId: params.goalFromAccountId ?? dated.fromAccountId,
+    toAccountId: params.goalToAccountId ?? dated.toAccountId,
+  };
+}
+
 // Spec 161 FR 16: amount = per month, destination = the savings account, monthly from the first date to the deadline.
 function savingsInitialState(
   initial: TransferFormState,
@@ -118,8 +153,17 @@ function savingsInitialState(
 }
 
 function useTransferFormViewModel() {
-  const { closeModal } = useModalNavigation();
+  const { closeModal, replaceModal } = useModalNavigation();
   const params = useLocalSearchParams<{
+    // Spec 168: a GOAL item: the prefill, the panel of the goal and the item the record closes.
+    goalAmount?: string;
+    goalContext?: string;
+    goalDate?: string;
+    goalDescription?: string;
+    goalFromAccountId?: string;
+    goalToAccountId?: string;
+    inboxItemId?: string;
+    ownerId?: string;
     // Spec 161: the monthly transfer of a trip savings goal: new (amount, destination, first and last date, description)
     // or the edit of the next occurrence (the new amount, the series scope).
     savingsAmount?: string;
@@ -134,6 +178,11 @@ function useTransferFormViewModel() {
     tripId?: string;
     tripName?: string;
   }>();
+  const goal = useMemo(
+    () => parseGoalContext(params.goalContext),
+    [params.goalContext],
+  );
+  const inboxItemId = goal ? params.inboxItemId : undefined;
   const tripId = params.tripId;
   const transferId = params.transferId;
   const isEditing = !!transferId;
@@ -196,8 +245,11 @@ function useTransferFormViewModel() {
         writable.has(account.ownerId) &&
         account.status !== "ARCHIVED",
     );
-    const initial = savingsInitialState(
-      createInitialState(new Date(), { fromAccountId: favorite?.id }),
+    const initial = goalInitialState(
+      savingsInitialState(
+        createInitialState(new Date(), { fromAccountId: favorite?.id }),
+        params,
+      ),
       params,
     );
 
@@ -246,6 +298,10 @@ function useTransferFormViewModel() {
       { refetch: false },
     );
     markFetcherDataStale(financeKeys.transfers.all());
+    if (inboxItemId) {
+      // Spec 168 FR 17: the API recalculated the goal item; the inbox, the goals and the balances moved.
+      await invalidateInbox();
+    }
     if (next && state) {
       // "Save and create another" keeps both accounts (spec 098 FR 4).
       const fresh = {
@@ -283,6 +339,7 @@ function useTransferFormViewModel() {
       } else {
         const created = await useCases.createFinancialTransferUseCase.execute({
           ...toCreateParams(state, ctx),
+          inboxItemId,
           tripId,
         });
 
@@ -338,19 +395,57 @@ function useTransferFormViewModel() {
     closeModal();
   }
 
+  // Spec 168 FR 16: "Guardar em" switches the destination: another account stays here, an investment moves to the
+  // operation form keeping the amount and the date.
+  function onGoalDestination(source: {
+    id: string;
+    kind: "ACCOUNT" | "ASSET";
+  }) {
+    if (!state || !goal || !params.inboxItemId) {
+      return;
+    }
+    if (source.kind === "ACCOUNT") {
+      change({ toAccountId: source.id });
+
+      return;
+    }
+    const target = buildGoalTarget({
+      amount: state.amountOutCents,
+      context: params.goalContext as string,
+      date: state.dateOut.toISOString(),
+      description: state.description,
+      destination: source,
+      fromAccountId: state.fromAccountId ?? "",
+      inboxItemId: params.inboxItemId,
+      ownerId: params.ownerId ?? "",
+    });
+
+    replaceModal(target.modal, target.params);
+  }
+
   const showErrors = submitted;
 
   return {
     accountOptions,
     amountInCents,
     amountInReadOnly: state?.rateMode === "RATE",
-    canSaveAndNew: !isEditing,
+    canSaveAndNew: !isEditing && !goal,
     currencyIn,
     currencyOut,
     daysLater: state ? daysLater(state) : 0,
     errorKey,
     errors: showErrors ? errors : {},
     fromAccountId: state?.fromAccountId,
+    goalPanel: goal
+      ? {
+          amountCents: state?.amountOutCents ?? 0,
+          goal,
+          itemAmount: Number(params.goalAmount) || 0,
+          onAmount: (cents: number) => change({ amountOutCents: cents }),
+          onSelect: onGoalDestination,
+          selectedId: state?.toAccountId ?? "",
+        }
+      : undefined,
     isBlocking,
     isDeleteDialogOpen,
     isDirty,

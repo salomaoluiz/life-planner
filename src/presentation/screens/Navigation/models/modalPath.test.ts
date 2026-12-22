@@ -34,8 +34,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the thirty-one bases (Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(31);
+  it("SHOULD accept exactly the thirty-two bases (Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(32);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -59,6 +59,23 @@ describe("isValidBase", () => {
     expect(splitModalPath("/financial/financing/financing_form")).toMatchObject(
       { base: "/financial/financing", modal: "financing_form" },
     );
+  });
+
+  it("SHOULD accept the goals list AND the detail of a goal as a base (spec 168)", () => {
+    expect(isValidBase("/financial/goals")).toBe(true);
+    expect(isValidBase("/financial/goals/detail/goal-1")).toBe(true);
+    expect(isValidBase("/financial/goals/detail/goal-1/extra")).toBe(false);
+    expect(isValidBase("/financial/goals/goal_form")).toBe(false);
+    expect(
+      splitModalPath("/financial/goals/detail/goal-1/goal_form"),
+    ).toMatchObject({
+      base: "/financial/goals/detail/goal-1",
+      modal: "goal_form",
+    });
+    expect(splitModalPath("/financial/goals/goal_form")).toMatchObject({
+      base: "/financial/goals",
+      modal: "goal_form",
+    });
   });
 
   it("SHOULD accept /integrations as a modal base (spec 165)", () => {
@@ -129,9 +146,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 86 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(86);
-  expect(new Set(MODAL_NAMES).size).toBe(86);
+it("SHOULD have 87 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(87);
+  expect(new Set(MODAL_NAMES).size).toBe(87);
 });
 
 describe("screenPath", () => {

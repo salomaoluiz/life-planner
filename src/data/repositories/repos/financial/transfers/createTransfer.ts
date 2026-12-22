@@ -17,6 +17,7 @@ async function createTransfer(params: Params, datasources: Datasources) {
     description: params.description,
     fee: params.fee,
     fromAccountId: params.fromAccountId,
+    inboxItemId: params.inboxItemId,
     notes: params.notes,
     paid: params.paid,
     recurrence: params.recurrence,

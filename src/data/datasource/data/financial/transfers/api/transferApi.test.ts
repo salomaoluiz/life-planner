@@ -2,6 +2,7 @@ import {
   ApiBusinessError,
   FieldInvalid,
   FinancialNotFound,
+  InboxItemNotOpen,
   TransferAmountInRequired,
   TransferSameAccount,
 } from "@domain/entities/errors";
@@ -105,6 +106,35 @@ describe("createTransfer", () => {
       rate: { base: "IN", value: 5.4348 },
     });
     expect(result.rows[0]).toMatchObject({ id: "row-out", value: "5000.00" });
+  });
+
+  it("SHOULD send the inbox item of a goal (spec 168) AND map a closed item to InboxItemNotOpen", async () => {
+    spies.post.mockResolvedValueOnce(apiResponse);
+
+    await createTransfer({ ...createParams, inboxItemId: "item-1" });
+
+    expect(spies.post.mock.calls[0][1]).toMatchObject({
+      inboxItemId: "item-1",
+    });
+
+    spies.post.mockRejectedValueOnce(
+      new ApiBusinessError(
+        "conflict",
+        409,
+        {},
+        { code: "INBOX_ITEM_NOT_OPEN" },
+      ),
+    );
+    await expect(
+      createTransfer({ ...createParams, inboxItemId: "item-1" }),
+    ).rejects.toBeInstanceOf(InboxItemNotOpen);
+
+    spies.post.mockRejectedValueOnce(
+      new ApiBusinessError("INBOX_ITEM_NOT_OPEN", 422),
+    );
+    await expect(
+      createTransfer({ ...createParams, inboxItemId: "item-1" }),
+    ).rejects.toBeInstanceOf(InboxItemNotOpen);
   });
 
   it("SHOULD send the series options with the end date as a calendar day", async () => {

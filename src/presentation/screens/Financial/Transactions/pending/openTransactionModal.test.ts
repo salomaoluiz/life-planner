@@ -106,3 +106,49 @@ it("SHOULD open the record modal over the screen that asked for it (spec 165 F3)
     pathname: "/financial/inbox/add_new_transaction",
   });
 });
+
+it("SHOULD open the transfer form for a GOAL item AND the operation form for a contribution (spec 168)", () => {
+  openInboxRecordModal(
+    item({
+      accountId: "acc-1",
+      goal: {
+        cameIn: 0,
+        color: null,
+        icon: null,
+        id: "goal-1",
+        month: "2026-12",
+        name: "Emergency",
+        needed: 1000,
+        sources: [],
+      },
+      kind: "TRANSFER",
+      source: "GOAL",
+      toAccountId: "acc-2",
+    }),
+    "/financial/inbox",
+  );
+
+  expect(router.push).toHaveBeenLastCalledWith({
+    params: expect.objectContaining({
+      goalToAccountId: "acc-2",
+      inboxItemId: "item-1",
+    }),
+    pathname: "/financial/inbox/add_new_transaction",
+  });
+
+  openInboxRecordModal(
+    item({ assetId: "asset-1", kind: "CONTRIBUTION", source: "GOAL" }),
+    "/financial/goals/detail/goal-1",
+  );
+
+  expect(router.push).toHaveBeenLastCalledWith({
+    params: expect.objectContaining({ assetId: "asset-1" }),
+    pathname: "/financial/goals/detail/goal-1/investment_operation",
+  });
+});
+
+it("SHOULD mark the source of a GOAL item with the goal marker (spec 168)", () => {
+  expect(inboxRecordParams(item({ source: "GOAL" })).inboxSource).toBe(
+    "@source/goal",
+  );
+});

@@ -63,6 +63,22 @@ it("SHOULD create through the datasource, invalidate the lists and balances AND 
   expect(created.rows).toEqual([]);
 });
 
+it("SHOULD forward the inbox item of a goal (spec 168)", async () => {
+  await repository.createTransfer({
+    amountOut: "1000.00",
+    dateOut: "2026-11-04T03:00:00.000Z",
+    description: "Savings",
+    fromAccountId: "a",
+    inboxItemId: "item-1",
+    paid: true,
+    toAccountId: "b",
+  });
+
+  expect(transferDatasource.createTransfer).toHaveBeenCalledWith(
+    expect.objectContaining({ inboxItemId: "item-1" }),
+  );
+});
+
 it("SHOULD update AND invalidate", async () => {
   await repository.updateTransfer({
     id: "transfer-1",

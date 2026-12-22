@@ -2,11 +2,13 @@ import {
   CurrencyCode,
   DEFAULT_CURRENCY,
 } from "@domain/entities/financial/Currency";
+import { GoalItemPanelEntity } from "@domain/entities/financial/GoalEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 165: "To record" (Para lançar) inbox. Same enum values as the API.
-type FinanceInboxKind = "EXPENSE" | "INCOME";
-type FinanceInboxSource = "API" | "FINANCING" | "REINVESTMENT";
+// Spec 168: a GOAL item is a TRANSFER (account source) or a CONTRIBUTION (asset source).
+type FinanceInboxKind = "CONTRIBUTION" | "EXPENSE" | "INCOME" | "TRANSFER";
+type FinanceInboxSource = "API" | "FINANCING" | "GOAL" | "REINVESTMENT";
 type FinanceInboxStatus = "DISCARDED" | "OPEN" | "RECORDED";
 
 interface FinancialInboxListEntity {
@@ -18,6 +20,8 @@ interface IFinancialInboxItemEntity {
   accountId: null | string;
   // Integer cents.
   amount: number;
+  // Spec 168: the asset of a CONTRIBUTION goal item.
+  assetId?: string;
   categoryId: null | string;
   createdAt: string;
   creditCardId: null | string;
@@ -27,6 +31,9 @@ interface IFinancialInboxItemEntity {
   description: string;
   // Spec 167: the financing of a FINANCING item.
   financingId?: string;
+  // Spec 168: the goal of a GOAL item and the data of its record panel.
+  goal?: GoalItemPanelEntity;
+  goalId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -36,12 +43,15 @@ interface IFinancialInboxItemEntity {
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
+  // Spec 168: the destination account of a TRANSFER goal item.
+  toAccountId?: string;
   tokenName: null | string;
 }
 
 class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
   accountId: null | string;
   amount: number;
+  assetId?: string;
   categoryId: null | string;
   createdAt: string;
   creditCardId: null | string;
@@ -49,6 +59,8 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
   date: string;
   description: string;
   financingId?: string;
+  goal?: GoalItemPanelEntity;
+  goalId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -57,11 +69,13 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
+  toAccountId?: string;
   tokenName: null | string;
 
   constructor(params: IFinancialInboxItemEntity) {
     this.accountId = params.accountId;
     this.amount = params.amount;
+    this.assetId = params.assetId;
     this.categoryId = params.categoryId;
     this.createdAt = params.createdAt;
     this.creditCardId = params.creditCardId;
@@ -69,6 +83,8 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
     this.date = params.date;
     this.description = params.description;
     this.financingId = params.financingId;
+    this.goal = params.goal;
+    this.goalId = params.goalId;
     this.id = params.id;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;
@@ -77,6 +93,7 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
     this.ownerId = params.ownerId;
     this.source = params.source;
     this.sourceText = params.sourceText;
+    this.toAccountId = params.toAccountId;
     this.tokenName = params.tokenName;
   }
 }

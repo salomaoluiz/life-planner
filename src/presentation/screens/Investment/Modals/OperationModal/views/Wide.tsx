@@ -23,6 +23,8 @@ import { InvestmentOperationType } from "@domain/entities/investment/enums";
 import { OperationPreview } from "@domain/entities/investment/position";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
+import GoalDestinationToggle from "@screens/Financial/Goals/components/GoalDestinationToggle";
+import GoalPanel from "@screens/Financial/Goals/components/GoalPanel";
 import {
   formatDay,
   formatMoney,
@@ -187,6 +189,13 @@ function Wide({ vm }: AdaptiveViewProps<OperationModalVM>) {
         <FormColumns
           left={
             <>
+              {vm.goalPanel ? (
+                <GoalDestinationToggle
+                  goal={vm.goalPanel.goal}
+                  onSelect={vm.goalPanel.onSelect}
+                  selectedId={vm.goalPanel.selectedId}
+                />
+              ) : null}
               <SegmentedControl
                 accessibilityLabel={t("investment.form.operation.type")}
                 disabled={vm.readOnly || vm.isEditing}
@@ -363,6 +372,14 @@ function Wide({ vm }: AdaptiveViewProps<OperationModalVM>) {
           }
           right={
             <>
+              {vm.goalPanel ? (
+                <GoalPanel
+                  amountCents={vm.goalPanel.amountCents}
+                  goal={vm.goalPanel.goal}
+                  itemAmount={vm.goalPanel.itemAmount}
+                  onAmount={vm.goalPanel.onAmount}
+                />
+              ) : null}
               {vm.preview ? renderSummary(vm.preview) : null}
               {vm.seriesWarnings.map((warning) => (
                 <Card

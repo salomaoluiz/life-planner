@@ -129,3 +129,41 @@ it("SHOULD label a reinvestment item AND fall back to the source text", () => {
     tokenName: undefined,
   });
 });
+
+it("SHOULD map a GOAL row with the goal icon, the accent tone AND Skip this month (spec 168)", () => {
+  const row = group([
+    item({
+      goal: {
+        cameIn: 0,
+        color: "#336699",
+        icon: "shield-outline",
+        id: "goal-1",
+        month: "2026-12",
+        name: "Emergency",
+        needed: 1000,
+        sources: [],
+      },
+      source: "GOAL",
+    }),
+  ]).rows[0];
+
+  expect(row).toMatchObject({
+    discardKey: "financial.goals.skip",
+    discardSheetKey: "financial.goals.skip",
+    icon: "shield-outline",
+    iconColor: "#336699",
+    sourceKey: "financial.inbox.source.goal",
+    tone: "accent",
+  });
+
+  const plain = group([item()]).rows[0];
+
+  expect(plain).toMatchObject({
+    discardKey: "financial.inbox.discard",
+    discardSheetKey: "financial.inbox.actionSheet.discard",
+    iconColor: undefined,
+  });
+  expect(group([item({ source: "GOAL" })]).rows[0].icon).toBe(
+    "piggy-bank-outline",
+  );
+});

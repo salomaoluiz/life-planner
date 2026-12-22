@@ -59,10 +59,10 @@ describe("financeKeys", () => {
     },
   );
 
-  it("SHOULD list the 16 prefixes the finance invalidation clears, all under the finance root", () => {
+  it("SHOULD list the 17 prefixes the finance invalidation clears, all under the finance root", () => {
     const roots = financeKeys.invalidationRoots();
 
-    expect(roots).toHaveLength(16);
+    expect(roots).toHaveLength(17);
     roots.forEach((root) =>
       expect(startsWith(root, financeKeys.all())).toBe(true),
     );

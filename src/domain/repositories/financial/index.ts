@@ -13,3 +13,4 @@ export * from "./financialTransactionRepository";
 export * from "./financialTransferRepository";
 export * from "./financialUpcomingRepository";
 export * from "./financingRepository";
+export * from "./goalRepository";

@@ -9,6 +9,7 @@ const transferFormTestIds = {
   fee: "financial.transfer-form.fee",
   formError: "financial.transfer-form.form-error",
   from: "financial.transfer-form.from",
+  goalBanner: "financial.transfer-form.goal-banner",
   notes: "financial.transfer-form.notes",
   paid: "financial.transfer-form.paid",
   rate: "financial.transfer-form.rate",

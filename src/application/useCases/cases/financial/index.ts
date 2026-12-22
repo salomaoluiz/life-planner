@@ -70,6 +70,15 @@ export {
 } from "./financings";
 
 export {
+  createGoalUseCase as createFinancialGoalUseCase,
+  deleteGoalUseCase as deleteFinancialGoalUseCase,
+  getGoalsUseCase as getFinancialGoalsUseCase,
+  getGoalUseCase as getFinancialGoalUseCase,
+  previewGoalUseCase as previewFinancialGoalUseCase,
+  updateGoalUseCase as updateFinancialGoalUseCase,
+} from "./goals";
+
+export {
   discardInboxItemUseCase as discardFinancialInboxItemUseCase,
   getInboxCountUseCase as getFinancialInboxCountUseCase,
   getInboxItemsUseCase as getFinancialInboxItemsUseCase,

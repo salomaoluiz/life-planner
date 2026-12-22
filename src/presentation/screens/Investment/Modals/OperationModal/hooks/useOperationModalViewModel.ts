@@ -20,6 +20,11 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { useLocaleTag } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
+import {
+  buildGoalTarget,
+  parseGoalContext,
+} from "@screens/Financial/Goals/models/goalRecord";
+import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
 import { formatDay } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
@@ -71,16 +76,29 @@ function readOnlyKeyOf(
 }
 
 function useOperationModalViewModel() {
-  const { closeModal } = useModalNavigation();
+  const { closeModal, replaceModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const params = useLocalSearchParams<{
     assetId: string;
+    // Spec 168: a CONTRIBUTION goal item: the prefill, the panel of the goal and the item the record closes.
+    goalAmount?: string;
+    goalContext?: string;
+    goalDate?: string;
+    goalDescription?: string;
+    goalFromAccountId?: string;
     id?: string;
+    inboxItemId?: string;
+    ownerId?: string;
     quantity?: string;
     suggestionId?: string;
     unitPrice?: string;
   }>();
   const isEditing = !!params.id;
+  const goal = useMemo(
+    () => (isEditing ? undefined : parseGoalContext(params.goalContext)),
+    [isEditing, params.goalContext],
+  );
+  const inboxItemId = goal ? params.inboxItemId : undefined;
 
   const detail = useQuery({
     cacheKey: [...investmentKeys.asset(params.assetId), "form"],
@@ -133,12 +151,22 @@ function useOperationModalViewModel() {
     }
 
     // Spec 139 FR 18: "Record purchase" opens the form with the price and quantity of the recommendation.
-    return {
-      ...createInitialState(eligible[0]?.id),
+    const created = {
+      ...createInitialState(
+        (goal
+          ? eligible.find((account) => account.id === params.goalFromAccountId)
+              ?.id
+          : undefined) ?? eligible[0]?.id,
+      ),
       quantity: params.quantity ?? "",
       unitPrice: params.unitPrice ?? "",
     };
-  }, [asset, accountsQuery.data, isEditing, operation, eligible]);
+
+    // Spec 168 FR 16: the date of the item; the quantity and the unit price are typed by the user.
+    return goal && params.goalDate
+      ? { ...created, date: new Date(params.goalDate) }
+      : created;
+  }, [asset, accountsQuery.data, isEditing, operation, eligible, goal]);
 
   // Spec 108: the "Evento" segment. An event being edited and a suggestion open straight into it.
   const [eventPicked, setEventPicked] = useState(false);
@@ -175,6 +203,10 @@ function useOperationModalViewModel() {
       deleteMutation.status === "success"
     ) {
       void invalidateInvestments();
+      if (inboxItemId) {
+        // Spec 168 FR 17: the API recalculated the goal item in the same request.
+        void invalidateInbox();
+      }
       closeModal();
     }
   }, [createMutation.status, updateMutation.status, deleteMutation.status]);
@@ -299,7 +331,59 @@ function useOperationModalViewModel() {
       return;
     }
 
-    createMutation.mutate(toCreateParams(asset.id, state));
+    createMutation.mutate({
+      ...toCreateParams(asset.id, state),
+      inboxItemId,
+    });
+  }
+
+  // Spec 168 FR 16: a chip sets the gross: it keeps the typed quantity and prices it, or buys one unit.
+  function onGoalAmount(cents: number) {
+    if (!state) {
+      return;
+    }
+    const quantity = parseDecimal(state.quantity);
+
+    if (quantity === null || quantity <= ZERO) {
+      update({
+        ...state,
+        quantity: "1",
+        unitPrice: (cents / 100).toFixed(2),
+      });
+
+      return;
+    }
+    update({
+      ...state,
+      unitPrice: (
+        cents /
+        100 /
+        Number(state.quantity.replace(",", "."))
+      ).toFixed(6),
+    });
+  }
+
+  // "Guardar em" switches the destination: another investment reopens this form on it, an account opens the
+  // transfer form, both keeping the amount and the date.
+  function onGoalDestination(source: {
+    id: string;
+    kind: "ACCOUNT" | "ASSET";
+  }) {
+    if (!state || !goal || !params.inboxItemId) {
+      return;
+    }
+    const target = buildGoalTarget({
+      amount: preview?.totals.gross ?? (Number(params.goalAmount) || 0),
+      context: params.goalContext as string,
+      date: state.date.toISOString(),
+      description: params.goalDescription ?? "",
+      destination: source,
+      fromAccountId: state.accountId ?? "",
+      inboxItemId: params.inboxItemId,
+      ownerId: params.ownerId ?? "",
+    });
+
+    replaceModal(target.modal, target.params);
   }
 
   function onClose() {
@@ -333,6 +417,17 @@ function useOperationModalViewModel() {
     fxRateError: errors?.fxRate,
     fxRatePlaceholder: asset?.fx?.rate ?? "",
     generate: state?.generate ?? true,
+    goalPanel: goal
+      ? {
+          amountCents: preview?.totals.gross ?? 0,
+          goal,
+          itemAmount: Number(params.goalAmount) || 0,
+          // Chips price in reais: only for a BRL asset.
+          onAmount: asset?.currency === "BRL" ? onGoalAmount : undefined,
+          onSelect: onGoalDestination,
+          selectedId: params.assetId,
+        }
+      : undefined,
     insufficient,
     isDeleting: deleteMutation.isFetching,
     isEditing,

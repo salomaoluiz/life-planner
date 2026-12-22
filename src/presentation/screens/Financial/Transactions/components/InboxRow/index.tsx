@@ -72,7 +72,7 @@ function InboxRow({ onDiscard, onRecord, readOnly, row, wide }: Props) {
         inset
         onPress={discard}
         testID={`${testID}-discard`}
-        title={t("financial.inbox.actionSheet.discard")}
+        title={t(row.discardSheetKey)}
       />
     </>
   );
@@ -135,7 +135,7 @@ function InboxRow({ onDiscard, onRecord, readOnly, row, wide }: Props) {
             />
             <Button.Secondary
               fullWidth
-              label={t("financial.inbox.actionSheet.discard")}
+              label={t(row.discardSheetKey)}
               onPress={discard}
               testID={`${testID}-discard`}
             />

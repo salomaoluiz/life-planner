@@ -34,6 +34,7 @@ const defaultViewModel: OperationModalVM = {
   fxRateError: undefined,
   fxRatePlaceholder: "",
   generate: true,
+  goalPanel: undefined,
   insufficient: false,
   isDeleting: false,
   isEditing: false,

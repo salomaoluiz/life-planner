@@ -210,6 +210,8 @@ export interface CreateInvestmentOperationParams {
   // BRL per USD; omitted = the API defaults it (USD assets).
   fxRate?: null | string;
   generateTransaction: boolean;
+  // Spec 168: recording a GOAL "To record" item as a BUY (the API recalculates the item in the same request).
+  inboxItemId?: string;
   quantity: string;
   type: InvestmentOperationType;
   unitPrice: string;

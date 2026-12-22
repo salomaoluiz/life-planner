@@ -29,6 +29,7 @@ const defaultViewModel: ReturnType<typeof useTransferFormViewModel> = {
   errorKey: undefined,
   errors: {},
   fromAccountId: "a1",
+  goalPanel: undefined,
   isBlocking: false,
   isDeleteDialogOpen: false,
   isDirty: false,

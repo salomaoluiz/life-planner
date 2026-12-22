@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 
 import InboxItemDTO from "@application/dto/financial/InboxItemDTO";
+import { goalRecordTarget } from "@screens/Financial/Goals/models/goalRecord";
 import { inboxSourceOf } from "@screens/Financial/utils/inboxSource";
 import { buildModalPath } from "@screens/Navigation/models/modalPath";
 
@@ -46,6 +47,18 @@ function openConfirmPaymentModal() {
 }
 
 function openInboxRecordModal(item: InboxItemDTO, base = TRANSACTIONS_PATH) {
+  // Spec 168 FR 16: a GOAL item opens the transfer form (account source) or the operation form (asset source).
+  if (item.source === "GOAL") {
+    const target = goalRecordTarget(item);
+
+    router.push({
+      params: target.params,
+      pathname: buildModalPath(base, target.modal),
+    } as never);
+
+    return;
+  }
+
   router.push({
     params: inboxRecordParams(item),
     pathname: buildModalPath(base, "add_new_transaction"),

@@ -49,6 +49,8 @@ function FinancialLayoutContent() {
           <Stack.Screen name={"inbox"} />
           <Stack.Screen name={"financing/index"} />
           <Stack.Screen name={"financing/detail/[id]"} />
+          <Stack.Screen name={"goals/index"} />
+          <Stack.Screen name={"goals/detail/[id]"} />
           <Stack.Screen name={"overview"} />
           <Stack.Screen name={"categories"} />
           <Stack.Screen name={"accounts"} />

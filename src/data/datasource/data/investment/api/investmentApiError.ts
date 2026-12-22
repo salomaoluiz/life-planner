@@ -3,6 +3,7 @@ import {
   ApiBusinessError,
   BusinessError,
   FieldInvalid,
+  InboxItemNotOpen,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
   InvestmentArchivedDestination,
@@ -59,6 +60,14 @@ function handleInvestmentApiError(
 
   if (error instanceof ApiBusinessError) {
     const code = error.body?.code;
+
+    // Spec 168: a closed GOAL item answers like the 165 inbox item of a transaction.
+    if (
+      (error.statusCode === 409 || error.statusCode === 422) &&
+      code === "INBOX_ITEM_NOT_OPEN"
+    ) {
+      throw new InboxItemNotOpen();
+    }
 
     // Spec 142: the matrix rules answer a `MATRIX_*` code.
     if (

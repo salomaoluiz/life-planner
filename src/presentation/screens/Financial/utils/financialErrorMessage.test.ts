@@ -8,6 +8,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
+  GoalRefused,
   InboxItemNotOpen,
   InvoiceHasProjected,
   ReinvestmentInvalidAccount,
@@ -99,3 +100,18 @@ it.each([
 ])("SHOULD map the spec 098 error %#  to its copy key", (error, key) => {
   expect(getFinancialErrorMessageKey(error)).toBe(key);
 });
+
+it.each([
+  ["GOAL_DEADLINE_INVALID", "financial.goals.errors.deadline"],
+  ["GOAL_NAME_TAKEN", "financial.goals.errors.nameTaken"],
+  ["GOAL_ORIGIN_INVALID", "financial.goals.errors.origin"],
+  ["GOAL_ORIGIN_IS_SOURCE", "financial.goals.errors.originIsSource"],
+  ["GOAL_SOURCE_INVALID", "financial.goals.errors.source"],
+  ["GOAL_SOURCES_REQUIRED", "financial.goals.errors.sourcesRequired"],
+  ["UNKNOWN", "common.errors.generic"],
+] as const)(
+  "SHOULD map the spec 168 refusal %s to its copy key",
+  (reason, key) => {
+    expect(getFinancialErrorMessageKey(new GoalRefused(reason))).toBe(key);
+  },
+);

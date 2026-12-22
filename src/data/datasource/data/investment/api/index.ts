@@ -67,6 +67,7 @@ async function createOperation(params: CreateInvestmentOperationParams) {
     fees: feesBody(params.fees),
     fxRate: fxRateBody(params.fxRate),
     generateTransaction: params.generateTransaction,
+    inboxItemId: params.inboxItemId,
     quantity: positiveDecimal(params.quantity, "quantity"),
     type: params.type,
     unitPrice: positiveDecimal(params.unitPrice, "unitPrice"),

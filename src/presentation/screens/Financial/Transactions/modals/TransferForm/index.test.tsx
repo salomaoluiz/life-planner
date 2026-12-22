@@ -149,3 +149,46 @@ it("SHOULD disable saving WHILE a request runs", () => {
   expect(screen.getByTestId(transferFormTestIds.saveButton)).toBeDisabled();
   expect(defaultViewModel.onClose).toBe(noop);
 });
+
+it("SHOULD show the goal panel AND the destination toggle instead of the type control WHEN recording a goal item", () => {
+  const onAmount = jest.fn();
+  const onSelect = jest.fn();
+  setup({
+    goalPanel: {
+      amountCents: 88500,
+      goal: {
+        cameIn: 50000,
+        color: null,
+        icon: null,
+        id: "goal-1",
+        month: "2026-12",
+        name: "Emergency",
+        needed: 138500,
+        sources: [
+          { id: "a2", kind: "ACCOUNT", name: "Savings" },
+          { id: "asset-1", kind: "ASSET", name: "Bond" },
+        ],
+      },
+      itemAmount: 88500,
+      onAmount,
+      onSelect,
+      selectedId: "a2",
+    },
+  });
+
+  expect(
+    screen.getByTestId("financial.transaction.goalPanel"),
+  ).toBeOnTheScreen();
+  expect(screen.getByTestId(transferFormTestIds.goalBanner)).toBeOnTheScreen();
+  expect(screen.queryByTestId(transferFormTestIds.type)).toBeNull();
+
+  fireEvent.press(
+    screen.getByTestId("financial.transaction.goalDestination.asset-1"),
+  );
+  fireEvent.press(
+    screen.getByTestId("financial.transaction.goalPanel.chip.44250"),
+  );
+
+  expect(onSelect).toHaveBeenCalledWith({ id: "asset-1", kind: "ASSET" });
+  expect(onAmount).toHaveBeenCalledWith(44250);
+});

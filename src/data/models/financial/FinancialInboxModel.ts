@@ -7,6 +7,7 @@ import FinancialInboxItemEntity, {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import { calendarDateToIso } from "./calendarDate";
+import GoalModel from "./GoalModel";
 
 type Json = Record<string, unknown>;
 
@@ -20,6 +21,7 @@ class FinancialInboxModel {
     return new FinancialInboxItemEntity({
       accountId: nullableString(data.accountId),
       amount: Number(data.amount ?? 0),
+      assetId: typeof data.assetId === "string" ? data.assetId : undefined,
       categoryId: nullableString(data.categoryId),
       createdAt: String(data.createdAt ?? ""),
       creditCardId: nullableString(data.creditCardId),
@@ -28,6 +30,10 @@ class FinancialInboxModel {
       description: String(data.description ?? ""),
       financingId:
         typeof data.financingId === "string" ? data.financingId : undefined,
+      goal: data.goal
+        ? GoalModel.itemPanelFromJSON(data.goal as Json)
+        : undefined,
+      goalId: typeof data.goalId === "string" ? data.goalId : undefined,
       id: String(data.id ?? ""),
       kind: data.kind as FinanceInboxKind,
       missingFxCount: Number(data.missingFxCount ?? 0),
@@ -36,6 +42,8 @@ class FinancialInboxModel {
       ownerId: String(data.ownerId ?? ""),
       source: data.source as FinanceInboxSource,
       sourceText: nullableString(data.sourceText),
+      toAccountId:
+        typeof data.toAccountId === "string" ? data.toAccountId : undefined,
       tokenName: nullableString(data.tokenName),
     });
   }

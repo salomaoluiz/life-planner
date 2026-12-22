@@ -11,6 +11,7 @@ export { default as FinanceRowExternallyLocked } from "./FinanceRowExternallyLoc
 export { default as FinancialNotFound } from "./FinancialNotFound";
 export { default as FinancialOwnerNotAllowed } from "./FinancialOwnerNotAllowed";
 export { default as FinancingRefused } from "./FinancingRefused";
+export { default as GoalRefused } from "./GoalRefused";
 export { default as HasRefunds } from "./HasRefunds";
 export { default as ImportRowsInvalid } from "./ImportRowsInvalid";
 export { default as InboxItemNotOpen } from "./InboxItemNotOpen";

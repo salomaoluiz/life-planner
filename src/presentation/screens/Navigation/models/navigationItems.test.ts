@@ -67,6 +67,7 @@ it("SHOULD give the Finances, Investments, Stock AND Trips items their section c
     "navigation-rail-financial-transactions",
     "navigation-rail-financial-inbox",
     "navigation-rail-financial-financing",
+    "navigation-rail-financial-goals",
     "navigation-rail-financial-categories",
     "navigation-rail-financial-history",
     "navigation-rail-financial-tags",

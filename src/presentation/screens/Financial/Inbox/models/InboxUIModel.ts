@@ -107,11 +107,12 @@ class InboxUIModel {
       });
 
     this.builtGroups = groups;
+    // A GOAL item (a transfer or an investment contribution) never counts as income or expense (spec 168 FR 21).
     this.builtIn = rows
-      .filter((row) => row.amountType === "INCOME")
+      .filter((row) => row.source !== "GOAL" && row.amountType === "INCOME")
       .reduce((sum, row) => sum + row.amount, 0);
     this.builtOut = rows
-      .filter((row) => row.amountType === "EXPENSE")
+      .filter((row) => row.source !== "GOAL" && row.amountType === "EXPENSE")
       .reduce((sum, row) => sum + row.amount, 0);
     this.builtRows = rows;
     this.dto = dto;
@@ -135,6 +136,9 @@ export class InboxItemUIModel {
     }
     if (this.item.source === "FINANCING") {
       return "financial.inbox.source.financing";
+    }
+    if (this.item.source === "GOAL") {
+      return "financial.inbox.source.goal";
     }
 
     return this.item.tokenName ? undefined : "financial.inbox.source.api";
@@ -184,8 +188,41 @@ export class InboxItemUIModel {
     return this.item.sourceText ?? undefined;
   }
 
+  // Spec 168: "Pular este mês" replaces "Descartar" on a GOAL item.
+  get discardKey(): TranslationKeys {
+    return this.item.source === "GOAL"
+      ? "financial.goals.skip"
+      : "financial.inbox.discard";
+  }
+
+  // The origin account and the destination (the source account or the asset) of a GOAL item.
+  get goalRoute() {
+    const origin = this.context.accounts.find(
+      (account) => account.id === this.item.accountId,
+    )?.name;
+    const destinationId = this.item.toAccountId ?? this.item.assetId;
+    const destination =
+      this.context.accounts.find((account) => account.id === destinationId)
+        ?.name ??
+      this.item.goal?.sources.find((source) => source.id === destinationId)
+        ?.name;
+
+    return origin && destination
+      ? `${origin} → ${destination}`
+      : (destination ?? origin ?? "");
+  }
+
+  // Spec 168: a GOAL item wears the icon and the color of its goal.
   get icon() {
+    if (this.item.source === "GOAL") {
+      return this.item.goal?.icon ?? "piggy-bank-outline";
+    }
+
     return this.item.kind === "INCOME" ? "arrow-up" : "arrow-down";
+  }
+
+  get iconColor() {
+    return this.item.goal?.color ?? undefined;
   }
 
   get id() {
@@ -205,10 +242,16 @@ export class InboxItemUIModel {
   }
 
   get sourceTone(): Tone {
-    return this.item.source === "REINVESTMENT" ? "accent" : "neutral";
+    return this.item.source === "REINVESTMENT" || this.item.source === "GOAL"
+      ? "accent"
+      : "neutral";
   }
 
+  // Spec 168 section 8: "{date} · {origin} → {destination}" of a GOAL item (the chip says "Objetivo").
   get subtitle() {
+    if (this.item.source === "GOAL") {
+      return [this.dateText, this.goalRoute].filter(Boolean).join(" · ");
+    }
     const detail = this.detailText;
     const parts = detail ? [this.dateText, detail] : [this.dateText];
 
@@ -216,6 +259,10 @@ export class InboxItemUIModel {
   }
 
   get tone() {
+    if (this.item.source === "GOAL") {
+      return "accent" as const;
+    }
+
     return this.item.kind === "INCOME"
       ? ("income" as const)
       : ("expense" as const);

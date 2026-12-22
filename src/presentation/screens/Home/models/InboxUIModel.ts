@@ -80,8 +80,30 @@ export class InboxRowUIModel {
     return this.item.sourceText ?? undefined;
   }
 
+  // Spec 168: "Pular este mês" replaces "Descartar" on a GOAL item.
+  get discardKey(): TranslationKeys {
+    return this.item.source === "GOAL"
+      ? "financial.goals.skip"
+      : "financial.inbox.discard";
+  }
+
+  get discardSheetKey(): TranslationKeys {
+    return this.item.source === "GOAL"
+      ? "financial.goals.skip"
+      : "financial.inbox.actionSheet.discard";
+  }
+
+  // Spec 168: a GOAL item wears the icon and the color of its goal.
   get icon() {
+    if (this.item.source === "GOAL") {
+      return this.item.goal?.icon ?? "piggy-bank-outline";
+    }
+
     return this.item.kind === "INCOME" ? "arrow-up" : "arrow-down";
+  }
+
+  get iconColor() {
+    return this.item.goal?.color ?? undefined;
   }
 
   get id() {
@@ -95,6 +117,9 @@ export class InboxRowUIModel {
   get sourceKey(): TranslationKeys {
     if (this.item.source === "FINANCING") {
       return "financial.inbox.source.financing";
+    }
+    if (this.item.source === "GOAL") {
+      return "financial.inbox.source.goal";
     }
 
     return this.item.source === "REINVESTMENT"
@@ -111,6 +136,10 @@ export class InboxRowUIModel {
   }
 
   get tone() {
+    if (this.item.source === "GOAL") {
+      return "accent" as const;
+    }
+
     return this.item.kind === "INCOME"
       ? ("income" as const)
       : ("expense" as const);

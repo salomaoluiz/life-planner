@@ -53,7 +53,7 @@ function InboxItemRow({ compact, onDiscard, onRecord, row }: Props) {
     return (
       <View style={styles.compactItem} testID={inboxScreenTestIds.row(row.id)}>
         <View style={styles.compactTop}>
-          <IconTile name={row.icon} tone={row.tone} />
+          <IconTile color={row.iconColor} name={row.icon} tone={row.tone} />
           <View style={styles.rowText}>
             <Text.BodyStrong numberOfLines={1} value={row.description} />
             <Text.Caption
@@ -79,7 +79,7 @@ function InboxItemRow({ compact, onDiscard, onRecord, row }: Props) {
               testID={inboxScreenTestIds.record(row.id)}
             />
             <Button.Secondary
-              label={t("financial.inbox.discard")}
+              label={t(row.discardKey)}
               onPress={() => onDiscard(row.value)}
               style={styles.flexButton}
               testID={inboxScreenTestIds.discard(row.id)}
@@ -92,7 +92,9 @@ function InboxItemRow({ compact, onDiscard, onRecord, row }: Props) {
 
   return (
     <ListItem
-      leading={<IconTile name={row.icon} tone={row.tone} />}
+      leading={
+        <IconTile color={row.iconColor} name={row.icon} tone={row.tone} />
+      }
       meta={meta}
       subtitle={row.subtitle}
       testID={inboxScreenTestIds.row(row.id)}
@@ -115,7 +117,7 @@ function InboxItemRow({ compact, onDiscard, onRecord, row }: Props) {
                 testID={inboxScreenTestIds.record(row.id)}
               />
               <Button.Secondary
-                label={t("financial.inbox.discard")}
+                label={t(row.discardKey)}
                 onPress={() => onDiscard(row.value)}
                 testID={inboxScreenTestIds.discard(row.id)}
               />

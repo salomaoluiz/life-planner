@@ -27,6 +27,7 @@ interface CreateTransferDatasourceParams {
   description: string;
   fee?: string;
   fromAccountId: string;
+  inboxItemId?: string;
   notes?: null | string;
   paid: boolean;
   recurrence?: { endDate?: string; frequency: RecurrenceFrequency };

@@ -1,0 +1,86 @@
+url: ${E2E_WEB_URL}
+name: financial/goals/goal-record-transfer
+tags:
+  - financial
+  - spec-168
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 168: a goal created through the API shows in the list AND its detail with the month item; "Lançar" opens the
+# transfer form prefilled with the goal panel, and saving the transfer completes the item in the same request.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- evalScript: ${output.ORIGIN_ACCOUNT_ID = output.ACCOUNT_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Savings
+      KEY: SAVINGS_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.SAVINGS_NAME}
+- evalScript: ${output.SOURCE_ACCOUNT_ID = output.ACCOUNT_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Goal
+      KEY: GOAL_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-goal.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.GOAL_NAME}
+      SOURCE_ACCOUNT_ID: ${output.SOURCE_ACCOUNT_ID}
+      ORIGIN_ACCOUNT_ID: ${output.ORIGIN_ACCOUNT_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-goals.yaml
+# The list shows the tiles and the card of the goal.
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.list.card.${output.GOAL_ID}"
+    timeout: 20000
+- assertVisible:
+    id: "financial.goals.list.tiles"
+# Open the detail: the month item has its Record button.
+- tapOn:
+    id: "financial.goals.list.card.${output.GOAL_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.detail.screen"
+    timeout: 20000
+- assertVisible:
+    id: "financial.goals.detail.item.launch"
+# Record: the transfer form opens with the goal panel (the effect says the month is complete).
+- tapOn:
+    id: "financial.goals.detail.item.launch"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction.goalPanel"
+    timeout: 20000
+- assertVisible:
+    id: "financial.transaction.goalPanel.effect"
+- tapOn:
+    id: "financial.transfer-form.save-button"
+# Back on the detail the item is completed: no Record button any more.
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.detail.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.goals.detail.item.launch"
+    timeout: 20000

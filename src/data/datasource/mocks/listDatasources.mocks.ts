@@ -86,6 +86,14 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     unlinkTransaction: jest.fn(),
     update: jest.fn(),
   },
+  financialGoalDatasource: {
+    create: jest.fn(),
+    delete: jest.fn(),
+    get: jest.fn(),
+    list: jest.fn(),
+    preview: jest.fn(),
+    update: jest.fn(),
+  },
   financialInboxDatasource: {
     discardItem: jest.fn(),
     getCount: jest.fn(),

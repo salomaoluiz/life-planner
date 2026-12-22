@@ -12,6 +12,7 @@ export const MODAL_NAMES = [
   "add_new_tag",
   "financing_actions",
   "financing_form",
+  "goal_form",
   "invoice_detail",
   "edit_installment",
   "prepay_installments",
@@ -108,6 +109,8 @@ const STOCK_LIST_DETAIL = /^\/stock\/list\/[^/]+$/;
 // And over the shopping mode of a purchase: `/stock/purchases/<id>` (spec 121: the reader adds rows by code).
 const STOCK_PURCHASE = /^\/stock\/purchases\/[^/]+$/;
 const FINANCING_DETAIL = /^\/financial\/financing\/detail\/[^/]+$/;
+// Spec 168: a modal opens over the detail of a goal: `/financial/goals/detail/<id>`.
+const GOAL_DETAIL = /^\/financial\/goals\/detail\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
 // And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
@@ -164,6 +167,7 @@ export function isValidBase(base: string): boolean {
   return (
     VALID_BASES.includes(normalized) ||
     FINANCING_DETAIL.test(normalized) ||
+    GOAL_DETAIL.test(normalized) ||
     INVESTMENT_DETAIL.test(normalized) ||
     STOCK_LIST_DETAIL.test(normalized) ||
     TRAVEL_TRIP_DETAIL.test(normalized) ||

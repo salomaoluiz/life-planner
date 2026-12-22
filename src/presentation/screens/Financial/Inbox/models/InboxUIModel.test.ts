@@ -303,6 +303,61 @@ describe("InboxItemUIModel", () => {
     });
   });
 
+  it("SHOULD show the goal icon, the route, the skip label AND stay out of the totals for a GOAL item (spec 168)", () => {
+    const goalItem = item({
+      accountId: "account-1",
+      amount: 88500,
+      goal: {
+        cameIn: 0,
+        color: "#336699",
+        icon: "shield-outline",
+        id: "goal-1",
+        month: "2026-12",
+        name: "Emergency",
+        needed: 88500,
+        sources: [{ id: "asset-1", kind: "ASSET", name: "Bond" }],
+      },
+      kind: "CONTRIBUTION",
+      source: "GOAL",
+      tokenName: null,
+    });
+    const result = row(goalItem);
+
+    expect(result).toMatchObject({
+      chipKey: "financial.inbox.source.goal",
+      discardKey: "financial.goals.skip",
+      icon: "shield-outline",
+      iconColor: "#336699",
+      sourceTone: "accent",
+      tone: "accent",
+    });
+    expect(
+      new InboxUIModel(
+        new InboxListDTO({ count: 1, items: [goalItem] }),
+        context,
+      ).outTotal,
+    ).toBe(0);
+  });
+
+  it("SHOULD name the route of a transfer GOAL item with both accounts AND tolerate a missing one", () => {
+    const transfer = item({
+      accountId: "account-1",
+      goal: undefined,
+      kind: "TRANSFER",
+      source: "GOAL",
+      toAccountId: "account-1",
+    });
+
+    expect(row(transfer).subtitle).toBe("Dec 16 · Checking → Checking");
+    expect(
+      row({ ...transfer, accountId: null, toAccountId: undefined } as never)
+        .subtitle,
+    ).toBe("Dec 16");
+    expect(row(item({ source: "GOAL" })).icon).toBe("piggy-bank-outline");
+    expect(row(item()).discardKey).toBe("financial.inbox.discard");
+    expect(row(item()).icon).toBe("arrow-down");
+  });
+
   it("SHOULD mark an item of an archived family as read-only", () => {
     const result = row(item({ owner: "FAMILY", ownerId: "family-old" }));
 

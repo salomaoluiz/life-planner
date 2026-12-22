@@ -98,6 +98,33 @@
   "financial.financingForm.render.mount": {
     "maxCommits": 4
   },
+  "financial.goalDetail.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "route": "app/(app)/(tabs)/financial/goals/detail/[id].tsx"
+  },
+  "financial.goalDetail.render.mount": {
+    "maxCommits": 5
+  },
+  "financial.goalForm.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "modal": "goal_form"
+  },
+  "financial.goalForm.render.mount": {
+    "maxCommits": 4
+  },
+  "financial.goals.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "route": "app/(app)/(tabs)/financial/goals/index.tsx"
+  },
+  "financial.goals.render.mount": {
+    "maxCommits": 4
+  },
   "financial.inbox.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
