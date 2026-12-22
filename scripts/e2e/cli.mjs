@@ -12,6 +12,7 @@ import {
 
 import { findRunning, parseFinished, renderProgress } from "./progress.mjs";
 import { runE2e } from "./run.mjs";
+import { parseAvailableMemory } from "./workers.mjs";
 
 const REPORT_DIR = "e2e-report";
 
@@ -113,6 +114,15 @@ function startProgress({ artifactRoots, expected, logFiles, started }) {
 }
 
 const deps = {
+  // macOS only: Linux and CI keep the default number of workers.
+  availableMemory() {
+    if (process.platform !== "darwin") {
+      return null;
+    }
+    const result = spawnSync("vm_stat", { encoding: "utf8" });
+
+    return result.error ? null : parseAvailableMemory(result.stdout);
+  },
   changedFiles,
   async exec({ args, command, logFile }) {
     mkdirSync(REPORT_DIR, { recursive: true });

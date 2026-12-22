@@ -3,6 +3,7 @@
 Global coverage threshold **90%** (branches/functions/lines/statements) — `pre-push` runs `yarn test --coverage` and CI runs `yarn test --ci --coverage`. The gate is enforced: **screens must ship with tests**, and the threshold must not be lowered, bypassed with `istanbul ignore`, or dodged by excluding source files. `*.mocks.ts(x)` and `*.fixture.ts` are excluded from coverage.
 
 - Worker limit (fix-12): `jest.config.js` sets `maxWorkers` from `JEST_MAX_WORKERS` (default 2, invalid values fall back to 2, `1` runs in band) and `workerIdleMemoryLimit: 1GB`. Raise it for one run only: `JEST_MAX_WORKERS=4 yarn test`. The helper `scripts/hooks/run-heavy.mjs` is covered by `scripts/hooks/run-heavy.test.*`.
+- `yarn test:changed` (fix-13) runs `jest --changedSince=origin/main` through `run-heavy`: use it in fix loops; the full `yarn test --coverage` runs once per tree (the `pre-push` skips it when the same clean tree already passed, see `conventions.md`). The helpers `scripts/hooks/verified.mjs` and `lint-changed.mjs` are covered by `scripts/hooks/*.test.*`.
 
 E2E (Maestro) is separate from Jest: see `.claude/context/e2e.md`.
 

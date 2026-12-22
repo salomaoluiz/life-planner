@@ -68,6 +68,17 @@ describe("helpers", () => {
 });
 
 describe("buildSummary", () => {
+  it("SHOULD add the workers line WHEN the run chose the number by memory", () => {
+    const result = setup({
+      cases: manyFlows(2, 0),
+      workersNote: "4 workers (5.1 GB of memory available)",
+    });
+
+    expect(result.text).toBe(
+      "E2E PASSED: 2/2 flows (3m12s)\nE2E workers: 4 workers (5.1 GB of memory available)",
+    );
+  });
+
   it("SHOULD print exactly one line WHEN every flow passed", () => {
     const result = setup({
       cases: manyFlows(48, 0),

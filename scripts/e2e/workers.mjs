@@ -20,6 +20,54 @@ export function resolveWorkers({ env, option }) {
   return Number.isInteger(value) && value >= 1 ? value : DEFAULT_WORKERS;
 }
 
+const GIGABYTE = 1024 ** 3;
+const WORKERS_BY_MEMORY = [
+  { minGigabytes: 6, workers: DEFAULT_WORKERS },
+  { minGigabytes: 4, workers: 4 },
+  { minGigabytes: 0, workers: RETRY_WORKERS },
+];
+
+// Workers and the one-line reason for summary.md. An explicit --workers / E2E_WORKERS always wins;
+// (no note then: the owner chose it); without macOS memory data (Linux, CI) the default stays.
+export function chooseWorkers({ availableBytes, env, option }) {
+  const explicit = Number(option ?? env.E2E_WORKERS);
+
+  if (Number.isInteger(explicit) && explicit >= 1) {
+    return { note: null, workers: explicit };
+  }
+
+  if (availableBytes === null || availableBytes === undefined) {
+    return {
+      note: `${DEFAULT_WORKERS} workers (default)`,
+      workers: DEFAULT_WORKERS,
+    };
+  }
+
+  const gigabytes = availableBytes / GIGABYTE;
+  const { workers } = WORKERS_BY_MEMORY.find(
+    (tier) => gigabytes >= tier.minGigabytes,
+  );
+
+  return {
+    note: `${workers} workers (${gigabytes.toFixed(1)} GB of memory available)`,
+    workers,
+  };
+}
+
+// Available memory on macOS (fix-13): free + inactive + speculative pages of `vm_stat`, in bytes.
+export function parseAvailableMemory(vmStat) {
+  const pageSize = Number(/page size of (\d+) bytes/.exec(vmStat)?.[1]);
+  const pages = ["free", "inactive", "speculative"].map((name) =>
+    Number(new RegExp(`^Pages ${name}:\\s+(\\d+)`, "m").exec(vmStat)?.[1]),
+  );
+
+  if (!pageSize || pages.some((count) => !Number.isFinite(count))) {
+    return null;
+  }
+
+  return pages.reduce((sum, count) => sum + count, 0) * pageSize;
+}
+
 // Greedy, longest first, onto the worker with the smallest total, so heavy flows land on different workers.
 export function splitFlows(files, durations, workers) {
   const groups = Array.from({ length: workers }, () => ({

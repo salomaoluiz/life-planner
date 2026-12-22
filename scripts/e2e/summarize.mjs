@@ -15,7 +15,7 @@ export function buildSummary(input) {
     : "";
   const suffix = `${retryText}${input.revisions ? ` · ${input.revisions}` : ""}`;
   const partial = input.partialLabel ? ` (${input.partialLabel})` : "";
-  const leftBehind = cleanupLine(input);
+  const leftBehind = `${cleanupLine(input)}${workersLine(input)}`;
 
   if (failed.length === 0) {
     return {
@@ -210,6 +210,10 @@ function pickArtifact(files, name, extension) {
     .sort();
   // The failing step is the last screenshot Maestro took.
   return matches.at(-1) ?? null;
+}
+
+function workersLine(input) {
+  return input.workersNote ? `\nE2E workers: ${input.workersNote}` : "";
 }
 
 function xmlText(raw) {

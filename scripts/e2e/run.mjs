@@ -3,8 +3,8 @@ import { flowNameFromFile } from "./progress.mjs";
 import { buildSummary, parseJUnit } from "./summarize.mjs";
 import { buildTagList, parseFlowTags } from "./tags.mjs";
 import {
+  chooseWorkers,
   parseDurations,
-  resolveWorkers,
   RETRY_WORKERS,
   splitFlows,
 } from "./workers.mjs";
@@ -228,7 +228,11 @@ export async function runE2e({ argv, env }, deps) {
     ...extraFiles.map((file) => flowNameFromFile(file)),
   ];
   const started = deps.now();
-  const workerCount = resolveWorkers({ env, option: options.workers });
+  const { note: workersNote, workers: workerCount } = chooseWorkers({
+    availableBytes: deps.availableMemory?.() ?? null,
+    env,
+    option: options.workers,
+  });
   const allFiles =
     options.fileList || options.failedOnly
       ? targets
@@ -389,6 +393,7 @@ export async function runE2e({ argv, env }, deps) {
         : undefined,
     revisions: deps.revisions(),
     workers: runs.length,
+    workersNote,
   });
 
   // Only the new durations are merged in; a failed flow's time is not representative.
