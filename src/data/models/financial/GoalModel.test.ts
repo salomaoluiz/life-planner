@@ -234,3 +234,34 @@ it("SHOULD map the panel of an inbox item", () => {
     sources: [{ id: "account-1", kind: "ACCOUNT", name: "Savings" }],
   });
 });
+
+it("SHOULD default every missing field of a payload with empty rows", () => {
+  const list = GoalModel.listFromJSON({
+    items: [{ current: { item: {} }, sources: [{}] }],
+    tripGoals: [{}],
+  });
+  const response = GoalModel.detailResponseFromJSON({
+    goal: { current: {}, overlaps: [{}], sources: [{}] },
+    months: [{}],
+    plan: [{}],
+  });
+  const preview = GoalModel.previewFromJSON({
+    counted: [{}],
+    overlaps: [{}],
+    plan: [{}],
+  });
+  const panel = GoalModel.itemPanelFromJSON({ sources: [{}] });
+
+  expect(list.items[0].name).toBe("");
+  expect(list.items[0].sources[0].value).toBe(0);
+  expect(list.items[0].current?.left).toBe(0);
+  expect(list.tripGoals[0].saved).toBe(0);
+  expect(response.goal.overlaps[0].name).toBe("");
+  expect(response.months[0].needed).toBe(0);
+  expect(response.plan[0].amount).toBe(0);
+  expect(preview.counted[0].counted).toBe(0);
+  expect(preview.counted[0].archived).toBe(false);
+  expect(preview.plan[0].savedAfter).toBe(0);
+  expect(panel.sources[0].id).toBe("");
+  expect(panel.needed).toBe(0);
+});
