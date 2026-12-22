@@ -56,6 +56,10 @@ onFlowComplete:
     visible:
       id: "financial.goals.detail.screen"
     timeout: 20000
+# The sources block is below the month item: swipe with explicit coordinates.
+- swipe:
+    start: 60%, 80%
+    end: 60%, 25%
 - extendedWaitUntil:
     visible:
       id: "financial.goals.detail.overlap.${output.SHARED_ACCOUNT_ID}"
