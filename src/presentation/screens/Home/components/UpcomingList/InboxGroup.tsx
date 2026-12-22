@@ -67,7 +67,7 @@ function InboxGroup({
               testID={inboxTestIds.itemRecord(row.id)}
             />
             <Button.Secondary
-              label={t("financial.inbox.discard")}
+              label={t(row.discardKey)}
               onPress={() => onDiscard(row.value)}
               testID={inboxTestIds.itemDiscard(row.id)}
             />
@@ -101,7 +101,9 @@ function InboxGroup({
             divider
             inset
             key={row.id}
-            leading={<IconTile name={row.icon} tone={row.tone} />}
+            leading={
+              <IconTile color={row.iconColor} name={row.icon} tone={row.tone} />
+            }
             meta={
               <Badge
                 label={t("financial.inbox.pill")}
@@ -157,7 +159,7 @@ function InboxGroup({
             />
             <Button.Secondary
               fullWidth
-              label={t("financial.inbox.discard")}
+              label={t(selected.discardKey)}
               onPress={() => {
                 const item = selected.value;
 

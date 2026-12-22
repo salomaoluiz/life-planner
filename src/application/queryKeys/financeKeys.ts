@@ -39,6 +39,7 @@ const inbox = {
   count: (...rest: string[]): Key => [ROOT, "inbox", "count", ...rest],
 };
 const financings = resource("financings");
+const goals = resource("goals");
 const installmentPlans = resource("installmentPlans");
 const invoice = resource("invoice");
 const invoices = resource("invoices");
@@ -61,6 +62,7 @@ const financeKeys = {
   creditCardsOverview,
   dailyBalances,
   financings,
+  goals,
   inbox,
   installmentPlans,
   // What a finance write marks stale when it cannot say more (account, category, tag, card writes, payments).
@@ -77,6 +79,7 @@ const financeKeys = {
       creditCards,
       creditCardsOverview,
       financings,
+      goals,
       inbox,
       installmentPlans,
       recurrences,

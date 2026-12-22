@@ -3,10 +3,12 @@ import FinancialInboxItemEntity, {
   FinanceInboxKind,
   FinanceInboxSource,
 } from "@domain/entities/financial/FinancialInboxItemEntity";
+import { GoalItemPanelEntity } from "@domain/entities/financial/GoalEntity";
 
 export interface IInboxItemDTO {
   accountId: null | string;
   amount: number;
+  assetId?: string;
   categoryId: null | string;
   createdAt: string;
   creditCardId: null | string;
@@ -14,6 +16,8 @@ export interface IInboxItemDTO {
   date: string;
   description: string;
   financingId?: string;
+  goal?: GoalItemPanelEntity;
+  goalId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -22,12 +26,14 @@ export interface IInboxItemDTO {
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
+  toAccountId?: string;
   tokenName: null | string;
 }
 
 class InboxItemDTO implements IInboxItemDTO {
   accountId: null | string;
   amount: number;
+  assetId?: string;
   categoryId: null | string;
   createdAt: string;
   creditCardId: null | string;
@@ -35,6 +41,8 @@ class InboxItemDTO implements IInboxItemDTO {
   date: string;
   description: string;
   financingId?: string;
+  goal?: GoalItemPanelEntity;
+  goalId?: string;
   id: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
@@ -43,11 +51,13 @@ class InboxItemDTO implements IInboxItemDTO {
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
+  toAccountId?: string;
   tokenName: null | string;
 
   constructor(params: IInboxItemDTO) {
     this.accountId = params.accountId;
     this.amount = params.amount;
+    this.assetId = params.assetId;
     this.categoryId = params.categoryId;
     this.createdAt = params.createdAt;
     this.creditCardId = params.creditCardId;
@@ -55,6 +65,8 @@ class InboxItemDTO implements IInboxItemDTO {
     this.date = params.date;
     this.description = params.description;
     this.financingId = params.financingId;
+    this.goal = params.goal;
+    this.goalId = params.goalId;
     this.id = params.id;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;
@@ -63,6 +75,7 @@ class InboxItemDTO implements IInboxItemDTO {
     this.ownerId = params.ownerId;
     this.source = params.source;
     this.sourceText = params.sourceText;
+    this.toAccountId = params.toAccountId;
     this.tokenName = params.tokenName;
   }
 
@@ -70,6 +83,7 @@ class InboxItemDTO implements IInboxItemDTO {
     return new InboxItemDTO({
       accountId: entity.accountId,
       amount: entity.amount,
+      assetId: entity.assetId,
       categoryId: entity.categoryId,
       createdAt: entity.createdAt,
       creditCardId: entity.creditCardId,
@@ -77,6 +91,8 @@ class InboxItemDTO implements IInboxItemDTO {
       date: entity.date,
       description: entity.description,
       financingId: entity.financingId,
+      goal: entity.goal,
+      goalId: entity.goalId,
       id: entity.id,
       kind: entity.kind,
       missingFxCount: entity.missingFxCount,
@@ -85,6 +101,7 @@ class InboxItemDTO implements IInboxItemDTO {
       ownerId: entity.ownerId,
       source: entity.source,
       sourceText: entity.sourceText,
+      toAccountId: entity.toAccountId,
       tokenName: entity.tokenName,
     });
   }

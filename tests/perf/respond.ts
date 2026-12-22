@@ -6,6 +6,7 @@ import {
   overview,
 } from "./fixtures/finance";
 import { financingDetail, financingList } from "./fixtures/financing";
+import { goalDetail, goalList, goalPreview } from "./fixtures/goal";
 import {
   assetAnalysis,
   assetAnalysisForm,
@@ -80,6 +81,16 @@ function respond(method: Method, path: string): unknown {
   }
   if (path.startsWith("/v1/finance/financings")) {
     return financingList;
+  }
+  // Spec 168: the goals list, one goal with its months and plan, and the plan preview.
+  if (path.startsWith("/v1/finance/goals/preview")) {
+    return goalPreview;
+  }
+  if (/^\/v1\/finance\/goals\/[^/?]+(\?|$)/.test(path)) {
+    return goalDetail;
+  }
+  if (path.startsWith("/v1/finance/goals")) {
+    return goalList;
   }
   // Spec 165: the caller's API tokens (Integrations list and the Config count chip).
   if (path.startsWith("/v1/api-tokens")) {

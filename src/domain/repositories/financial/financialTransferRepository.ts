@@ -28,6 +28,8 @@ interface CreateTransferRepositoryParams {
   description: string;
   fee?: string;
   fromAccountId: string;
+  // Spec 168: recording a GOAL "To record" item as a transfer (the API recalculates the item in the same request).
+  inboxItemId?: string;
   notes?: null | string;
   paid: boolean;
   recurrence?: { endDate?: string; frequency: RecurrenceFrequency };

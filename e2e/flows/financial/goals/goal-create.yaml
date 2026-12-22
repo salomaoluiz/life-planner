@@ -1,0 +1,73 @@
+url: ${E2E_WEB_URL}
+name: financial/goals/goal-create
+tags:
+  - financial
+  - spec-168
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 168: a new goal through the form (name, amount, deadline and one account source) shows in the list; an empty
+# form is refused with its errors.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript: ../../../scripts/goal-deadline.js
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Goal
+      KEY: GOAL_NAME
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-goals.yaml
+# Empty state first (no goals yet).
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.list.empty"
+    timeout: 20000
+- tapOn:
+    id: "financial.goals.new"
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.form.name"
+    timeout: 20000
+# Saving an empty form shows the errors and keeps the form open.
+- tapOn:
+    id: "financial.goals.form.save"
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.form.name-error"
+    timeout: 10000
+- tapOn:
+    id: "financial.goals.form.name"
+- inputText: ${output.GOAL_NAME}
+- tapOn:
+    id: "financial.goals.form.target"
+- eraseText
+- inputText: "300000"
+- tapOn:
+    id: "financial.goals.form.deadline"
+- inputText: ${output.GOAL_DEADLINE}
+- tapOn:
+    id: "financial.goals.form.addSource"
+- tapOn:
+    id: "financial.goals.form.addSource-option-ACCOUNT:${output.ACCOUNT_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.form.source.0"
+    timeout: 10000
+- tapOn:
+    id: "financial.goals.form.save"
+# The list shows the new goal.
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.list.card.[0-9a-f-]{36}"
+    timeout: 20000

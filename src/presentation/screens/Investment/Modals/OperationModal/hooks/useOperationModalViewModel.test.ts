@@ -543,3 +543,112 @@ describe("a sale that ends the series (spec 115)", () => {
     expect(result.current.seriesWarnings).toEqual([]);
   });
 });
+
+describe("goal item (spec 168)", () => {
+  const goal = {
+    cameIn: 50000,
+    color: null,
+    icon: null,
+    id: "goal-1",
+    month: "2026-12",
+    name: "Emergency",
+    needed: 138500,
+    sources: [
+      { id: "asset-1", kind: "ASSET", name: "Bond" },
+      { id: "acc-1", kind: "ACCOUNT", name: "Savings" },
+    ],
+  };
+
+  beforeEach(() => {
+    spies.params.mockReturnValue({
+      assetId: "asset-1",
+      goalAmount: "88500",
+      goalContext: JSON.stringify(goal),
+      goalDate: new Date(2026, 11, 5).toISOString(),
+      goalDescription: "Save for Emergency",
+      goalFromAccountId: "acc-1",
+      inboxItemId: "item-1",
+      ownerId: "user-1",
+    });
+  });
+
+  it("SHOULD open on the origin account AND the date of the item with the goal panel", () => {
+    const { result } = setup();
+
+    expect(result.current.accountId).toBe("acc-1");
+    expect(result.current.date.getDate()).toBe(5);
+    expect(result.current.goalPanel).toMatchObject({
+      amountCents: 0,
+      itemAmount: 88500,
+      selectedId: "asset-1",
+    });
+  });
+
+  it("SHOULD price the typed quantity WHEN a chip is picked AND buy one unit WHEN there is none", () => {
+    const { result } = setup();
+
+    act(() => result.current.goalPanel?.onAmount?.(88500));
+    expect(result.current.quantity).toBe("1");
+    expect(result.current.unitPrice).toBe("885.00");
+    expect(result.current.goalPanel?.amountCents).toBe(88500);
+
+    act(() => result.current.onQuantityChange("10"));
+    act(() => result.current.goalPanel?.onAmount?.(50000));
+    expect(result.current.unitPrice).toBe("50.000000");
+  });
+
+  it("SHOULD create the operation with the inbox item AND refresh the inbox WHEN it succeeds", () => {
+    const { result } = setup();
+
+    act(() => result.current.onQuantityChange("1"));
+    act(() => result.current.onUnitPriceChange("885"));
+    act(() => result.current.onSave());
+
+    expect(createMutation.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ inboxItemId: "item-1" }),
+    );
+
+    createMutation.withStatus("success");
+    setup();
+    expect(modalNavigation.closeModal).toHaveBeenCalled();
+  });
+
+  it("SHOULD switch to the transfer form keeping the amount AND to another investment", () => {
+    const { result } = setup();
+
+    act(() => result.current.onQuantityChange("1"));
+    act(() => result.current.onUnitPriceChange("885"));
+    act(() =>
+      result.current.goalPanel?.onSelect({ id: "acc-1", kind: "ACCOUNT" }),
+    );
+
+    expect(modalNavigation.replaceModal).toHaveBeenCalledWith(
+      "add_new_transaction",
+      expect.objectContaining({
+        goalAmount: "88500",
+        goalToAccountId: "acc-1",
+        inboxItemId: "item-1",
+      }),
+    );
+
+    act(() =>
+      result.current.goalPanel?.onSelect({ id: "asset-2", kind: "ASSET" }),
+    );
+
+    expect(modalNavigation.replaceModal).toHaveBeenLastCalledWith(
+      "investment_operation",
+      expect.objectContaining({ assetId: "asset-2" }),
+    );
+  });
+
+  it("SHOULD have no goal panel WHEN editing an operation", () => {
+    spies.params.mockReturnValue({
+      assetId: "asset-1",
+      goalContext: JSON.stringify(goal),
+      id: "op-1",
+      inboxItemId: "item-1",
+    });
+
+    expect(setup().result.current.goalPanel).toBeUndefined();
+  });
+});

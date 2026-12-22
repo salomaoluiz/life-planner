@@ -75,3 +75,5 @@ Trips (spec 143): the `travel` tab (`app/(app)/(tabs)/travel/_layout.tsx` -> `Tr
 - **`travel_attachment_viewer`** (spec 152): modal route (`bookingId`, `tripId`, `id`, optional `rename=1`) opened with `openModal` from the booking detail and "Itinerary today"; closing returns to the screen behind.
 
 Financings (spec 167): `app/(app)/(tabs)/financial/financing/index.tsx` (list) and `financing/detail/[id].tsx` (detail; `detail/` keeps `/financial/financing/<modal>` from being read as an id, `FINANCING_DETAIL` in `modalPath.ts`); section `financing` in `FINANCIAL_SECTIONS`; modals `financing_form` and `financing_actions`.
+
+Goals (spec 168): `app/(app)/(tabs)/financial/goals/index.tsx` (list) and `goals/detail/[id].tsx` (detail; `detail/` keeps `/financial/goals/<modal>` from being read as an id, `GOAL_DETAIL` in `modalPath.ts`); section `goals` in `FINANCIAL_SECTIONS` (rail `navigation-rail-financial-goals`); modal `goal_form` (`id`, `focus`, `ownerId`). The record of a GOAL item opens `add_new_transaction` (transfer form) or `investment_operation` over the current screen with the `goal*` params.

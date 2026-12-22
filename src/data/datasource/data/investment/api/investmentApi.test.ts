@@ -5,6 +5,7 @@ import {
   FieldInvalid,
   FinancialNotFound,
   GenericError,
+  InboxItemNotOpen,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
   InvestmentClassLocked,
@@ -323,6 +324,33 @@ describe("operations", () => {
     );
     expect(result.position.quantity).toBe("1200");
     expect(result.operation.id).toBe("op-1");
+  });
+
+  it("SHOULD send the inbox item of a goal (spec 168) AND map a closed item to InboxItemNotOpen", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValueOnce({ item: apiOperation, position });
+
+    await investmentApi.createOperation({ ...params, inboxItemId: "item-1" });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/investments/assets/asset-1/operations",
+      expect.objectContaining({ inboxItemId: "item-1" }),
+    );
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError(
+          "closed",
+          409,
+          {},
+          { code: "INBOX_ITEM_NOT_OPEN" },
+        ),
+      );
+    await expect(
+      investmentApi.createOperation({ ...params, inboxItemId: "item-1" }),
+    ).rejects.toBeInstanceOf(InboxItemNotOpen);
   });
 
   it("SHOULD NOT send an account WHEN no finance entry is generated", async () => {

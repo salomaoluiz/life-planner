@@ -5,6 +5,8 @@ export { default as FinancialCards } from "./Financial/Cards";
 export { default as FinancialCategories } from "./Financial/Categories";
 export { default as FinancialFinancing } from "./Financial/Financing";
 export { default as FinancialFinancingDetail } from "./Financial/FinancingDetail";
+export { default as FinancialGoalDetail } from "./Financial/GoalDetail";
+export { default as FinancialGoals } from "./Financial/Goals";
 export { default as FinancialInbox } from "./Financial/Inbox";
 export { default as FinancialIndexRedirect } from "./Financial/IndexRedirect";
 export { default as FinancialLayout } from "./Financial/Layout";

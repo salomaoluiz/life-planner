@@ -20,6 +20,8 @@ interface FormProps {
 function NewTransactionModal() {
   const params = useLocalSearchParams<{
     fromId?: string;
+    // Spec 168: a TRANSFER goal item opens the transfer form prefilled.
+    goalContext?: string;
     // Spec 161: the monthly transfer of a trip savings goal opens the transfer form prefilled.
     savingsTripId?: string;
     split?: string;
@@ -27,7 +29,7 @@ function NewTransactionModal() {
     transferId?: string;
   }>();
   const [isTransfer, setTransfer] = useState(
-    !!params.transferId || !!params.savingsTripId,
+    !!params.transferId || !!params.savingsTripId || !!params.goalContext,
   );
 
   if (params.splitId || params.fromId || params.split) {

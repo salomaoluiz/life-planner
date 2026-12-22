@@ -14,6 +14,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   FinancingRefused,
+  GoalRefused,
   HasRefunds,
   InboxItemNotOpen,
   InstallmentPaid,
@@ -65,6 +66,16 @@ const FINANCING_REFUSED_KEYS: Record<
   UNKNOWN: "common.errors.generic",
 };
 
+const GOAL_REFUSED_KEYS: Record<GoalRefused["reason"], TranslationKeys> = {
+  GOAL_DEADLINE_INVALID: "financial.goals.errors.deadline",
+  GOAL_NAME_TAKEN: "financial.goals.errors.nameTaken",
+  GOAL_ORIGIN_INVALID: "financial.goals.errors.origin",
+  GOAL_ORIGIN_IS_SOURCE: "financial.goals.errors.originIsSource",
+  GOAL_SOURCE_INVALID: "financial.goals.errors.source",
+  GOAL_SOURCES_REQUIRED: "financial.goals.errors.sourcesRequired",
+  UNKNOWN: "common.errors.generic",
+};
+
 function getFinancialErrorMessageKey(
   error: unknown,
 ): TranslationKeys | undefined {
@@ -78,6 +89,10 @@ function getFinancialErrorMessageKey(
 
   if (error instanceof FinancingRefused) {
     return FINANCING_REFUSED_KEYS[error.reason];
+  }
+
+  if (error instanceof GoalRefused) {
+    return GOAL_REFUSED_KEYS[error.reason];
   }
 
   if (error instanceof InboxItemNotOpen) {

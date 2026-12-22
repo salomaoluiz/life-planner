@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.34.0] - 2026-12-22
+
+### Added
+
+- Goals under Finance (menu "Objetivos"): the amount, the deadline month and where the money is kept (accounts and investments, with a mode and an optional cap); the app computes how much to save each month and shows the state (on track, ahead, behind, done, deadline passed) (spec 168).
+- A goal detail with the month item, where the money is kept (with the overlap warning), the month-by-month history and the plan to the deadline; trip savings goals show in the same list, read-only (spec 168).
+- The monthly amount of each goal is a "To record" item: record it as a transfer or an investment purchase from a prefilled form with the goal panel and a "Save in" toggle, or skip the month with undo (spec 168).
+
 ## [5.33.0] - 2026-12-21
 
 ### Added

@@ -5,6 +5,7 @@ export { default as financialCreditCardDatasource } from "./creditCards";
 export { default as financialDashboardDatasource } from "./dashboard";
 export { default as financialDescriptionDictionaryDatasource } from "./descriptionDictionary";
 export { default as financialFinancingDatasource } from "./financings";
+export { default as financialGoalDatasource } from "./goals";
 export { default as financialInboxDatasource } from "./inbox";
 export { default as financialInstallmentPlanDatasource } from "./installmentPlans";
 export { default as financialRecurrenceDatasource } from "./recurrences";

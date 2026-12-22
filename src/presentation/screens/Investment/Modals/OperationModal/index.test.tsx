@@ -287,3 +287,44 @@ it("SHOULD warn that a sale which zeroes the position ends the series (spec 115)
     screen.getByText(/investment.income.series.sellWarning/),
   ).toBeOnTheScreen();
 });
+
+it("SHOULD show the goal panel AND the destination toggle WHEN recording a goal item (spec 168)", () => {
+  const onAmount = jest.fn();
+  const onSelect = jest.fn();
+
+  setup({
+    goalPanel: {
+      amountCents: 0,
+      goal: {
+        cameIn: 50000,
+        color: null,
+        icon: null,
+        id: "goal-1",
+        month: "2026-12",
+        name: "Emergency",
+        needed: 138500,
+        sources: [
+          { id: "asset-1", kind: "ASSET", name: "Bond" },
+          { id: "acc-1", kind: "ACCOUNT", name: "Savings" },
+        ],
+      },
+      itemAmount: 88500,
+      onAmount,
+      onSelect,
+      selectedId: "asset-1",
+    },
+  });
+
+  expect(
+    screen.getByTestId("financial.transaction.goalPanel"),
+  ).toBeOnTheScreen();
+  fireEvent.press(
+    screen.getByTestId("financial.transaction.goalDestination.acc-1"),
+  );
+  fireEvent.press(
+    screen.getByTestId("financial.transaction.goalPanel.chip.88500"),
+  );
+
+  expect(onSelect).toHaveBeenCalledWith({ id: "acc-1", kind: "ACCOUNT" });
+  expect(onAmount).toHaveBeenCalledWith(88500);
+});

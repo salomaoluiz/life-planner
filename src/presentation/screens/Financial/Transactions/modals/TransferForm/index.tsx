@@ -4,6 +4,7 @@ import {
   AmountInput,
   BottomSheet,
   Button,
+  Callout,
   ConfirmDialog,
   DateField,
   FormColumns,
@@ -20,6 +21,8 @@ import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { useBreakpoint } from "@presentation/theme";
+import GoalDestinationToggle from "@screens/Financial/Goals/components/GoalDestinationToggle";
+import GoalPanel from "@screens/Financial/Goals/components/GoalPanel";
 import RecurrenceBlock from "@screens/Financial/Transactions/components/RecurrenceBlock";
 import TripLockedChip from "@screens/Financial/Transactions/components/TripLockedChip";
 
@@ -110,29 +113,37 @@ function TransferForm(props: Props) {
         <FormColumns
           left={
             <>
-              <SegmentedControl
-                accessibilityLabel={t("financial.categories.type")}
-                onChange={(value) => {
-                  if (value !== "TRANSFER") {
-                    props.onSwitchType(value as "EXPENSE" | "INCOME");
-                  }
-                }}
-                options={[
-                  {
-                    label: t("financial.common.expense"),
-                    tone: "expense",
-                    value: "EXPENSE",
-                  },
-                  {
-                    label: t("financial.common.income"),
-                    tone: "income",
-                    value: "INCOME",
-                  },
-                  { label: t("financial.transfers.type"), value: "TRANSFER" },
-                ]}
-                testID={transferFormTestIds.type}
-                value={"TRANSFER" as Mode}
-              />
+              {vm.goalPanel ? (
+                <GoalDestinationToggle
+                  goal={vm.goalPanel.goal}
+                  onSelect={vm.goalPanel.onSelect}
+                  selectedId={vm.goalPanel.selectedId}
+                />
+              ) : (
+                <SegmentedControl
+                  accessibilityLabel={t("financial.categories.type")}
+                  onChange={(value) => {
+                    if (value !== "TRANSFER") {
+                      props.onSwitchType(value as "EXPENSE" | "INCOME");
+                    }
+                  }}
+                  options={[
+                    {
+                      label: t("financial.common.expense"),
+                      tone: "expense",
+                      value: "EXPENSE",
+                    },
+                    {
+                      label: t("financial.common.income"),
+                      tone: "income",
+                      value: "INCOME",
+                    },
+                    { label: t("financial.transfers.type"), value: "TRANSFER" },
+                  ]}
+                  testID={transferFormTestIds.type}
+                  value={"TRANSFER" as Mode}
+                />
+              )}
               <TextField
                 error={err(vm.errors.description)}
                 label={t("financial.transfers.form.description")}
@@ -215,6 +226,14 @@ function TransferForm(props: Props) {
           }
           right={
             <>
+              {vm.goalPanel ? (
+                <GoalPanel
+                  amountCents={vm.goalPanel.amountCents}
+                  goal={vm.goalPanel.goal}
+                  itemAmount={vm.goalPanel.itemAmount}
+                  onAmount={vm.goalPanel.onAmount}
+                />
+              ) : null}
               {vm.isRecurring ? (
                 <RadioGroup
                   accessibilityLabel={t("financial.recurrence.editScope")}
@@ -415,6 +434,16 @@ function TransferForm(props: Props) {
           pointerEvents={vm.isBlocking ? "none" : "auto"}
           style={vm.isBlocking ? { opacity: 0.6 } : undefined}
         >
+          {vm.goalPanel ? (
+            <Callout testID={transferFormTestIds.goalBanner} tone="warning">
+              <Text.Caption
+                tone="warning"
+                value={t("financial.inbox.fromBanner", {
+                  source: t("financial.inbox.source.goal"),
+                })}
+              />
+            </Callout>
+          ) : null}
           <TripLockedChip name={vm.tripName} />
           {renderBody()}
         </View>

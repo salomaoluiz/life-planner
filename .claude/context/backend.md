@@ -196,3 +196,7 @@ New and changed contract (additive, `includeInbox=false` restores the 165 number
 ## Financings (spec 167)
 
 `/v1/finance/financings` (list, detail, history, preview, simulate, amortizations, balance-adjustments, term, events), `?today=&locale=` on every call, 422 codes mapped to `FinancingRefused.reason`; payment rows carry `financingId` + `lookups.financings`; `PATCH /transactions/:id { financingId: null }` unlinks; inbox items carry `financingId`.
+
+## Goals (spec 168)
+
+`/v1/finance/goals` (list with `status` and `ownerId`, detail, preview, create, patch with `archived`, delete); no `today` or `locale` query (the API uses the São Paulo day), 422 codes mapped to `GoalRefused.reason`; skip and undo reuse the 165 inbox `discard`/`restore`; inbox items carry `source: "GOAL"`, `kind: "TRANSFER"|"CONTRIBUTION"`, `goalId`, `toAccountId`, `assetId` and `goal` (the record panel; `sources[].id` is the account or asset id); `POST /transfers` and `POST /investments/assets/:id/operations` accept `inboxItemId` (409/422 `INBOX_ITEM_NOT_OPEN` maps to `InboxItemNotOpen`); an `Overlap.sourceId` is the account or asset id.

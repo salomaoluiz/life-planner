@@ -7,6 +7,7 @@ import creditCardRepository from "./creditCards/creditCardRepositoryImpl";
 import dashboardRepository from "./dashboard/dashboardRepositoryImpl";
 import descriptionDictionaryRepository from "./descriptionDictionary/descriptionDictionaryRepositoryImpl";
 import financingRepository from "./financings/financingRepositoryImpl";
+import goalRepository from "./goals/goalRepositoryImpl";
 import inboxRepository from "./inbox/inboxRepositoryImpl";
 import installmentPlanRepository from "./installmentPlans/installmentPlanRepositoryImpl";
 import recurrenceRepository from "./recurrences/recurrenceRepositoryImpl";
@@ -25,6 +26,7 @@ export function financialRepository(datasources: Datasources) {
     dashboard: dashboardRepository(datasources),
     descriptionDictionary: descriptionDictionaryRepository(datasources),
     financing: financingRepository(datasources),
+    goal: goalRepository(datasources),
     inbox: inboxRepository(datasources),
     installmentPlan: installmentPlanRepository(datasources),
     recurrence: recurrenceRepository(datasources),

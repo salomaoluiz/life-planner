@@ -14,6 +14,7 @@ import {
   FinancialDashboardRepository,
   FinancialDescriptionDictionaryRepository,
   FinancialFinancingRepository,
+  FinancialGoalRepository,
   FinancialInboxRepository,
   FinancialInstallmentPlanRepository,
   FinancialRecurrenceRepository,
@@ -45,6 +46,7 @@ interface Repositories {
     dashboard: FinancialDashboardRepository;
     descriptionDictionary: FinancialDescriptionDictionaryRepository;
     financing: FinancialFinancingRepository;
+    goal: FinancialGoalRepository;
     inbox: FinancialInboxRepository;
     installmentPlan: FinancialInstallmentPlanRepository;
     recurrence: FinancialRecurrenceRepository;

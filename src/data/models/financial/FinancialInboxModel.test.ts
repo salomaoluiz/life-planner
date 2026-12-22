@@ -67,3 +67,53 @@ it("SHOULD read the count response", () => {
   expect(FinancialInboxModel.countFromJSON({ count: 4 })).toBe(4);
   expect(FinancialInboxModel.countFromJSON({})).toBe(0);
 });
+
+it("SHOULD map the goal fields of a GOAL item with its record panel (spec 168)", () => {
+  const item = FinancialInboxModel.fromJSON({
+    ...payload,
+    accountId: "account-1",
+    goal: {
+      cameIn: 50000,
+      color: "#336699",
+      icon: "shield",
+      id: "goal-1",
+      month: "2026-12",
+      name: "Emergency",
+      needed: 138500,
+      sources: [{ id: "account-2", kind: "ACCOUNT", name: "Savings" }],
+    },
+    goalId: "goal-1",
+    kind: "TRANSFER",
+    source: "GOAL",
+    toAccountId: "account-2",
+  });
+
+  expect(item).toMatchObject({
+    goalId: "goal-1",
+    kind: "TRANSFER",
+    source: "GOAL",
+    toAccountId: "account-2",
+  });
+  expect(item.goal).toMatchObject({ id: "goal-1", needed: 138500 });
+  expect(item.goal?.sources).toEqual([
+    { id: "account-2", kind: "ACCOUNT", name: "Savings" },
+  ]);
+});
+
+it("SHOULD map the asset of a CONTRIBUTION item AND leave the goal fields empty on other items", () => {
+  expect(
+    FinancialInboxModel.fromJSON({
+      ...payload,
+      assetId: "asset-1",
+      kind: "CONTRIBUTION",
+      source: "GOAL",
+    }).assetId,
+  ).toBe("asset-1");
+
+  const plain = FinancialInboxModel.fromJSON(payload);
+
+  expect(plain.goal).toBeUndefined();
+  expect(plain.goalId).toBeUndefined();
+  expect(plain.toAccountId).toBeUndefined();
+  expect(plain.assetId).toBeUndefined();
+});

@@ -1,0 +1,62 @@
+url: ${E2E_WEB_URL}
+name: financial/goals/goal-overlap
+tags:
+  - financial
+  - spec-168
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 168: the same account counting its whole balance in two goals shows the overlap warning in the detail.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- evalScript: ${output.SHARED_ACCOUNT_ID = output.ACCOUNT_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Goal A
+      KEY: FIRST_GOAL_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-goal.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FIRST_GOAL_NAME}
+      SOURCE_ACCOUNT_ID: ${output.SHARED_ACCOUNT_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Goal B
+      KEY: SECOND_GOAL_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-goal.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.SECOND_GOAL_NAME}
+      SOURCE_ACCOUNT_ID: ${output.SHARED_ACCOUNT_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-goals.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.list.card.${output.GOAL_ID}"
+    timeout: 20000
+- tapOn:
+    id: "financial.goals.list.card.${output.GOAL_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.detail.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "financial.goals.detail.overlap.${output.SHARED_ACCOUNT_ID}"
+    timeout: 20000

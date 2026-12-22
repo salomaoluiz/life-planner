@@ -94,6 +94,14 @@ const repositoriesMocks: Repositories = {
       unlinkTransaction: jest.fn(),
       update: jest.fn(),
     },
+    goal: {
+      create: jest.fn(),
+      delete: jest.fn(),
+      get: jest.fn(),
+      list: jest.fn(),
+      preview: jest.fn(),
+      update: jest.fn(),
+    },
     inbox: {
       discardItem: jest.fn(),
       getCount: jest.fn(),
