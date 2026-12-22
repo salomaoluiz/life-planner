@@ -524,6 +524,8 @@ export interface InvestmentIncomeSeries {
   lastGeneratedNumber: number;
   nextPaymentDate?: string;
   notes?: string;
+  // Spec 169: incomes not received yet; missing on an older API (the card then keeps showing).
+  plannedCount?: number;
   type: InvestmentIncomeType;
   withFinance: boolean;
 }

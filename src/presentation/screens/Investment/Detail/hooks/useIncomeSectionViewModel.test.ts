@@ -154,6 +154,26 @@ describe("series (spec 115)", () => {
     };
   }
 
+  it("SHOULD hide the card of an ended series with nothing left to receive but keep it by id (spec 169)", () => {
+    series.withData([
+      monthly,
+      { ...monthly, endedAt: "2026-10-30", id: "series-done", plannedCount: 0 },
+      { ...monthly, endedAt: "2026-10-30", id: "series-last", plannedCount: 1 },
+      { ...monthly, endedAt: "2026-10-30", id: "series-old-api" },
+      { ...monthly, id: "series-active", plannedCount: 0 },
+    ]);
+
+    const { result } = setup();
+
+    expect(result.current.series.map((item) => item.id)).toEqual([
+      "series-1",
+      "series-last",
+      "series-old-api",
+      "series-active",
+    ]);
+    expect(result.current.seriesById.has("series-done")).toBe(true);
+  });
+
   it("SHOULD list the series of the asset by id AND edit one", () => {
     series.withData([monthly]);
 

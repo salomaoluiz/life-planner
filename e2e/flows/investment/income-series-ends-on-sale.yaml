@@ -3,6 +3,7 @@ name: investment/income-series-ends-on-sale
 tags:
   - investment
   - spec-115
+  - spec-169
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
@@ -83,7 +84,12 @@ onFlowComplete:
 - swipe:
     start: 60%, 80%
     end: 60%, 20%
+# Spec 169: the series ended by the sale has nothing left to receive, so its card is gone and its received incomes stay.
 - extendedWaitUntil:
     visible:
-      id: "investment.incomeSeries.ended"
+      id: "investment.income.row-.*"
     timeout: 20000
+- assertNotVisible:
+    id: "investment.incomeSeries.card"
+- assertNotVisible:
+    id: "investment.incomeSeries.ended"

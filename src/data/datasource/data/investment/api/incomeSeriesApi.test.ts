@@ -179,6 +179,24 @@ describe("create and preview", () => {
 });
 
 describe("reads and updates", () => {
+  it("SHOULD map plannedCount AND keep it undefined WHEN the API does not send it (spec 169)", async () => {
+    (api.get as jest.Mock).mockResolvedValueOnce({
+      items: [
+        { ...apiSeries, plannedCount: 0 },
+        { ...apiSeries, id: "series-2", plannedCount: null },
+        { ...apiSeries, id: "series-3" },
+      ],
+    });
+
+    const list = await investmentApi.getIncomeSeries("asset-1");
+
+    expect(list.map((item) => item.plannedCount)).toEqual([
+      0,
+      undefined,
+      undefined,
+    ]);
+  });
+
   it("SHOULD read the series of an asset, by id AND the projections", async () => {
     (api.get as jest.Mock)
       .mockResolvedValueOnce({ items: [apiSeries] })

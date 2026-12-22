@@ -1,0 +1,85 @@
+url: ${E2E_WEB_URL}
+name: investment/income-series-ended-hidden
+tags:
+  - investment
+  - spec-169
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript: ../../scripts/today-dates.js
+- runFlow:
+    file: ../../subflows/setup/create-investment-asset.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      TICKER: E2ETK4
+      NAME: E2E Asset
+- runFlow:
+    file: ../../subflows/setup/create-investment-operation.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      TYPE: BUY
+      QUANTITY: "100"
+      UNIT_PRICE: "10"
+      DATE: ${output.SIX_MONTHS_AGO_KEY}
+# One monthly series that starts and ends today: its only occurrence is planned and the series is already ended.
+- runFlow:
+    file: ../../subflows/setup/create-investment-income-series.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ASSET_ID: ${output.ASSET_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.INCOME_CATEGORY_ID}
+      FIRST_DATE: ${output.TODAY_KEY}
+      END_DATE: ${output.TODAY_KEY}
+      AMOUNT_PER_UNIT: "1.10"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/investment/open-investments.yaml
+- tapOn:
+    id: "investment.list.row-${output.ASSET_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "investment.detail.screen"
+    timeout: 20000
+- swipe:
+    start: 60%, 80%
+    end: 60%, 20%
+- swipe:
+    start: 60%, 80%
+    end: 60%, 20%
+# The last occurrence is still planned: the card shows with ONE reason line.
+- extendedWaitUntil:
+    visible:
+      id: "investment.incomeSeries.ended"
+    timeout: 20000
+- assertVisible: ".*last occurrence planned.*|.*última ocorrência prevista.*"
+# Receiving it leaves nothing to receive: the card goes away and the income stays in the list.
+- tapOn:
+    id: "investment.income.receive-.*"
+- extendedWaitUntil:
+    visible:
+      id: "investment.income-receive-modal.net-amount"
+    timeout: 20000
+- tapOn:
+    id: "investment.income-receive-modal.save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.income.summary-received"
+    timeout: 20000
+- assertNotVisible:
+    id: "investment.incomeSeries.card"
+- assertVisible:
+    id: "investment.income.row-.*"
