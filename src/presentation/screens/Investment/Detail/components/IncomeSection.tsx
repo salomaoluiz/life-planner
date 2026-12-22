@@ -66,6 +66,20 @@ function accountLabel(
     : t("investment.income.series.onlyInvestments");
 }
 
+// Spec 169 FR 7: ONE reason line per end reason.
+function endedKey(reason?: InvestmentIncomeSeriesEndReason) {
+  switch (reason) {
+    case InvestmentIncomeSeriesEndReason.END_DATE:
+      return "investment.income.series.endedByEndDate";
+    case InvestmentIncomeSeriesEndReason.POSITION_ZERO:
+      return "investment.income.series.endedByPosition";
+    case InvestmentIncomeSeriesEndReason.SPLIT:
+      return "investment.income.series.endedBySplit";
+    default:
+      return "investment.income.series.endedManual";
+  }
+}
+
 function IncomeRow({
   accountNames,
   asset,
@@ -369,12 +383,9 @@ function SeriesCard({
   const since = formatDay(series.firstPaymentDate, localeTag);
   const rule = ruleText(series, amount, since, localeTag, t);
   const endedText = series.endedAt
-    ? t(
-        series.endReason === InvestmentIncomeSeriesEndReason.POSITION_ZERO
-          ? "investment.income.series.endedByPosition"
-          : "investment.income.series.endedManual",
-        { date: formatDay(series.endedAt, localeTag) },
-      )
+    ? t(endedKey(series.endReason), {
+        date: formatDay(series.endedAt, localeTag),
+      })
     : undefined;
 
   return (
@@ -388,17 +399,9 @@ function SeriesCard({
           })}
         />
         <Text.Caption tone="secondary" value={rule} />
-        {series.endedAt ? (
+        {endedText ? (
           <View testID={seriesIds.ended}>
-            <Text.Caption
-              tone="secondary"
-              value={t("investment.income.series.ended", {
-                date: formatDay(series.endedAt, localeTag),
-              })}
-            />
-            {endedText ? (
-              <Text.Caption tone="secondary" value={endedText} />
-            ) : null}
+            <Text.Caption tone="secondary" value={endedText} />
           </View>
         ) : null}
         <Button.Secondary

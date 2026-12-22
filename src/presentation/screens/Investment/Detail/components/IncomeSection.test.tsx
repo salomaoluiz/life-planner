@@ -161,6 +161,40 @@ it("SHOULD show the series card with its rule AND edit the series (spec 115)", (
   expect(vm.onEditSeries).toHaveBeenCalledWith("series-1");
 });
 
+it.each([
+  ["END_DATE", "investment.income.series.endedByEndDate"],
+  ["MANUAL", "investment.income.series.endedManual"],
+  ["POSITION_ZERO", "investment.income.series.endedByPosition"],
+  ["SPLIT", "investment.income.series.endedBySplit"],
+])(
+  "SHOULD print ONE reason line for an ended series by %s (spec 169)",
+  (reason, key) => {
+    setup({
+      series: [
+        {
+          amountPerUnit: "0.8",
+          assetId: "asset-1",
+          currency: "BRL",
+          endedAt: "2026-10-30",
+          endReason: reason as never,
+          firstPaymentDate: "2026-03-13",
+          frequency: { interval: 1, unit: "MONTH" },
+          id: "series-9",
+          lastGeneratedNumber: 8,
+          plannedCount: 1,
+          type: "YIELD" as never,
+          withFinance: true,
+        },
+      ],
+    });
+
+    expect(screen.getAllByText(new RegExp(key))).toHaveLength(1);
+    expect(
+      screen.queryByText(/investment\.income\.series\.ended"?$/),
+    ).not.toBeOnTheScreen();
+  },
+);
+
 it("SHOULD show an ended series with its reason AND the projected rows (spec 115)", () => {
   const ended = {
     amountPerUnit: "0.8",

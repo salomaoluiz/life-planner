@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.35.0] - 2026-12-22
+
+### Changed
+
+- The card of an income series that is over and has nothing left to receive no longer shows in the asset detail; its incomes stay in the list (spec 169).
+- An ended series card prints one reason line instead of two equal sentences, with its own text for end date and split (spec 169).
+
 ## [5.34.0] - 2026-12-22
 
 ### Added

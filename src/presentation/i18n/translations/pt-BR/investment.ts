@@ -824,8 +824,9 @@ const investment = {
       deleteAll:
         "Apagar a série inteira ({{count}} proventos criados até agora).",
       edit: "Editar série",
-      ended: "Série encerrada em {{date}}",
+      endedByEndDate: "Termina em {{date}} · última ocorrência prevista.",
       endedByPosition: "Você vendeu todas as cotas em {{date}}.",
+      endedBySplit: "Continua em outra série desde {{date}}.",
       endedManual: "Série encerrada em {{date}}.",
       occurrence: "{{date}} · {{number}}/∞",
       occurrenceOf: "{{date}} · {{number}}/{{total}}",

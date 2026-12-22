@@ -4,7 +4,10 @@ import { investmentKeys } from "@application/queryKeys/investmentKeys";
 import { useCases } from "@application/useCases";
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import { InvestmentIncomeStatus } from "@domain/entities/investment/enums";
-import { InvestmentProjectedIncome } from "@domain/entities/investment/InvestmentEntities";
+import {
+  InvestmentIncomeSeries,
+  InvestmentProjectedIncome,
+} from "@domain/entities/investment/InvestmentEntities";
 import { useQuery } from "@infrastructure/fetcher";
 import useIncomeSuggestionActions from "@screens/Investment/Income/hooks/useIncomeSuggestionActions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -15,6 +18,11 @@ export type IncomeFilter = "ALL" | InvestmentIncomeStatus;
 export type IncomeSectionVM = ReturnType<typeof useIncomeSectionViewModel>;
 
 export default useIncomeSectionViewModel;
+
+// Spec 169 FR 2: an ended series with nothing left to receive has no card (a missing count keeps it).
+function hasCard(series: InvestmentIncomeSeries) {
+  return !series.endedAt || series.plannedCount !== 0;
+}
 
 // The next 3 occurrences of every series of the asset.
 function projectedOf(items: InvestmentProjectedIncome[], assetId: string) {
@@ -82,7 +90,7 @@ function useIncomeSectionViewModel(assetId: string) {
     onFilterChange: (value: string) => setFilter(value as IncomeFilter),
     onReceive: (id: string) => openModal("investment_income_receive", { id }),
     projected,
-    series: seriesList,
+    series: seriesList.filter(hasCard),
     seriesById: new Map(seriesList.map((item) => [item.id, item])),
     suggestionActions,
     suggestions: suggestions.data ?? [],

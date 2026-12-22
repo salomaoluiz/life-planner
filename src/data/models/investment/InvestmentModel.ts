@@ -659,6 +659,10 @@ class InvestmentModel {
       nextPaymentDate:
         (data.nextPaymentDate as string | undefined) ?? undefined,
       notes: (data.notes as string | undefined) ?? undefined,
+      plannedCount:
+        data.plannedCount === undefined || data.plannedCount === null
+          ? undefined
+          : Number(data.plannedCount),
       type: data.type as InvestmentIncomeType,
       withFinance: data.withFinance !== false,
     };
