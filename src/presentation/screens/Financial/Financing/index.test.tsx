@@ -129,3 +129,49 @@ it("SHOULD describe a yearly rate with its monthly equivalent", () => {
     ),
   ).toBe(true);
 });
+
+it("SHOULD render a card WITHOUT the account name AND without a current month", () => {
+  setup({
+    accountNames: new Map(),
+    items: [{ ...summary, color: null, current: null, lastMonth: null }],
+  });
+
+  expect(
+    screen.getByTestId(financingTestIds.card("financing-1")),
+  ).toBeOnTheScreen();
+  expect(
+    hasText(
+      'financial.financing.card.meta {"account":"","day":5,"mode":"financial.financing.mode.reduceInstallment"}',
+    ),
+  ).toBe(true);
+});
+
+it("SHOULD show the overdue AND recorded pills", () => {
+  setup({
+    items: [{ ...summary, current: { ...summary.current!, state: "OVERDUE" } }],
+  });
+  expect(
+    hasText('financial.financing.status.overdue {"month":"janeiro"}'),
+  ).toBe(true);
+
+  setup({
+    items: [
+      { ...summary, current: { ...summary.current!, state: "RECORDED" } },
+    ],
+  });
+  expect(
+    hasText('financial.financing.status.recorded {"month":"janeiro"}'),
+  ).toBe(true);
+});
+
+it("SHOULD describe a paid off card WITHOUT a payoff month", () => {
+  setup({
+    items: [
+      { ...summary, current: null, paidOffMonth: null, status: "ARCHIVED" },
+    ],
+    tab: "paid",
+    totals: undefined,
+  });
+
+  expect(hasText('financial.financing.paidOff {"month":""}')).toBe(true);
+});

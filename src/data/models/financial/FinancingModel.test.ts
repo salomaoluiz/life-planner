@@ -159,3 +159,104 @@ it("SHOULD map the preview, the simulation AND the amortization result", () => {
     }).transactionId,
   ).toBe("t9");
 });
+
+it("SHOULD default every field of an empty payload", () => {
+  const detail = FinancingModel.detailFromJSON({});
+  const list = FinancingModel.listFromJSON({ items: [{}] });
+
+  expect(detail).toMatchObject({
+    balance: 0,
+    createdAt: "",
+    current: null,
+    fees: [],
+    icon: null,
+    id: "",
+    installments: 0,
+    interestToPay: 0,
+    lastMonth: null,
+    name: "",
+    next: null,
+    notes: null,
+    overpaid: 0,
+    startMonth: "",
+  });
+  expect(list.items[0].remainingInstallments).toBe(0);
+  expect(list.totals).toEqual({
+    balance: 0,
+    interestPaidYear: 0,
+    nextInstallments: 0,
+  });
+  expect(FinancingModel.previewFromJSON({})).toMatchObject({
+    equivalentRate: 0,
+    firstInstallment: 0,
+    lastMonth: "",
+    rows: [],
+  });
+  expect(FinancingModel.simulationFromJSON({})).toEqual({
+    balance: 0,
+    installments: 0,
+    interestSaved: 0,
+    lastMonth: null,
+    nextInstallment: 0,
+  });
+});
+
+it("SHOULD default the fields of a schedule row, a fee, a current month AND a history item", () => {
+  const detail = FinancingModel.detailResponseFromJSON({
+    financing: {
+      current: {},
+      fees: [{}],
+      next: {},
+    },
+    history: { items: [{ type: "TERM_CHANGE" }] },
+    schedule: [{}],
+  });
+
+  expect(detail.financing.fees).toEqual([{ amount: 0, id: "", name: "" }]);
+  expect(detail.financing.current).toMatchObject({
+    amortization: 0,
+    inboxItemId: null,
+    month: "",
+  });
+  expect(detail.financing.next).toMatchObject({
+    installment: 0,
+    month: "",
+    number: 0,
+  });
+  expect(detail.schedule[0]).toMatchObject({ balanceAfter: 0, number: 0 });
+  expect(detail.history.items[0]).toEqual({
+    date: "",
+    id: "",
+    type: "TERM_CHANGE",
+  });
+  expect(detail.history.nextCursor).toBeNull();
+});
+
+it("SHOULD keep the optional numbers of a history item only when they are numbers", () => {
+  const page = FinancingModel.historyFromJSON({
+    items: [
+      {
+        amortization: "x",
+        extra: 5,
+        id: "h1",
+        mode: 3,
+        transactionId: 7,
+        type: "INSTALLMENT",
+      },
+    ],
+  });
+
+  expect(page.items[0]).toEqual({
+    date: "",
+    extra: 5,
+    id: "h1",
+    type: "INSTALLMENT",
+  });
+});
+
+it("SHOULD default the amortization result AND read a missing history as empty", () => {
+  expect(
+    FinancingModel.amortizationFromJSON({ financing: {} }).transactionId,
+  ).toBe("");
+  expect(FinancingModel.listFromJSON({ items: [] }).items).toEqual([]);
+});
