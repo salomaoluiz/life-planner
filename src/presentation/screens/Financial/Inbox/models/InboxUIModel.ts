@@ -85,7 +85,7 @@ class InboxUIModel {
     const byDate = new Map<string, InboxItemUIModel[]>();
 
     rows
-      .filter((row) => row.source === "API")
+      .filter((row) => row.source !== "REINVESTMENT")
       .forEach((row) => {
         const key = localDateKey(dateOf(row.value.date));
         const current = byDate.get(key);
@@ -132,6 +132,9 @@ export class InboxItemUIModel {
   get chipKey(): TranslationKeys | undefined {
     if (this.item.source === "REINVESTMENT") {
       return "financial.inbox.source.reinvestment";
+    }
+    if (this.item.source === "FINANCING") {
+      return "financial.inbox.source.financing";
     }
 
     return this.item.tokenName ? undefined : "financial.inbox.source.api";

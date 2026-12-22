@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+- runScript:
+    file: ../../scripts/setup/create-financing.js
+    env:
+      TOKEN: ${TOKEN}
+      OWNER_ID: ${OWNER_ID}
+      NAME: ${NAME}
+      ACCOUNT_ID: ${ACCOUNT_ID}
+      CATEGORY_ID: ${CATEGORY_ID}

@@ -26,6 +26,33 @@
   "financial.categories.render.mount": {
     "maxCommits": 3
   },
+  "financial.confirmAmount.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 0,
+    "modal": "confirm_transaction_amount"
+  },
+  "financial.confirmAmount.render.mount": {
+    "maxCommits": 3
+  },
+  "financial.confirmPayment.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 0,
+    "modal": "confirm_payment"
+  },
+  "financial.confirmPayment.render.mount": {
+    "maxCommits": 3
+  },
+  "financial.confirmProjected.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "modal": "confirm_projected"
+  },
+  "financial.confirmProjected.render.mount": {
+    "maxCommits": 3
+  },
   "financial.earlyPayment.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
@@ -34,6 +61,42 @@
   },
   "financial.earlyPayment.render.mount": {
     "maxCommits": 3
+  },
+  "financial.financing.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "route": "app/(app)/(tabs)/financial/financing/index.tsx"
+  },
+  "financial.financing.render.mount": {
+    "maxCommits": 4
+  },
+  "financial.financingActions.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "modal": "financing_actions"
+  },
+  "financial.financingActions.render.mount": {
+    "maxCommits": 4
+  },
+  "financial.financingDetail.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "route": "app/(app)/(tabs)/financial/financing/detail/[id].tsx"
+  },
+  "financial.financingDetail.render.mount": {
+    "maxCommits": 5
+  },
+  "financial.financingForm.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "modal": "financing_form"
+  },
+  "financial.financingForm.render.mount": {
+    "maxCommits": 4
   },
   "financial.inbox.mount.cold": {
     "maxDepth": 2,
@@ -124,24 +187,6 @@
   },
   "financial.prepayment.render.mount": {
     "maxCommits": 2
-  },
-  "financial.confirmPayment.mount.cold": {
-    "maxDepth": 2,
-    "maxDuplicates": 0,
-    "maxRequests": 0,
-    "modal": "confirm_payment"
-  },
-  "financial.confirmPayment.render.mount": {
-    "maxCommits": 3
-  },
-  "financial.confirmProjected.mount.cold": {
-    "maxDepth": 2,
-    "maxDuplicates": 0,
-    "maxRequests": 6,
-    "modal": "confirm_projected"
-  },
-  "financial.confirmProjected.render.mount": {
-    "maxCommits": 3
   },
   "financial.refund.mount.cold": {
     "maxDepth": 2,
@@ -237,14 +282,5 @@
     "maxDuplicates": 0,
     "maxFullHistory": 0,
     "maxRequests": 3
-  },
-  "financial.confirmAmount.mount.cold": {
-    "maxDepth": 2,
-    "maxDuplicates": 0,
-    "maxRequests": 0,
-    "modal": "confirm_transaction_amount"
-  },
-  "financial.confirmAmount.render.mount": {
-    "maxCommits": 3
   }
 }

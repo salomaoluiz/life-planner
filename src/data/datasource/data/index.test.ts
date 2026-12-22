@@ -13,6 +13,7 @@ const useCases: Datasources = {
   financialCreditCardDatasource: expect.any(Function),
   financialDashboardDatasource: expect.any(Function),
   financialDescriptionDictionaryDatasource: expect.any(Function),
+  financialFinancingDatasource: expect.any(Function),
   financialInboxDatasource: expect.any(Function),
   financialInstallmentPlanDatasource: expect.any(Function),
   financialRecurrenceDatasource: expect.any(Function),

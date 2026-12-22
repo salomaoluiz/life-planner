@@ -38,6 +38,7 @@ const inbox = {
   // Spec 165: the badge count of the Home and the menu, under the same root as the list.
   count: (...rest: string[]): Key => [ROOT, "inbox", "count", ...rest],
 };
+const financings = resource("financings");
 const installmentPlans = resource("installmentPlans");
 const invoice = resource("invoice");
 const invoices = resource("invoices");
@@ -59,6 +60,7 @@ const financeKeys = {
   creditCards,
   creditCardsOverview,
   dailyBalances,
+  financings,
   inbox,
   installmentPlans,
   // What a finance write marks stale when it cannot say more (account, category, tag, card writes, payments).
@@ -74,6 +76,7 @@ const financeKeys = {
       accounts,
       creditCards,
       creditCardsOverview,
+      financings,
       inbox,
       installmentPlans,
       recurrences,

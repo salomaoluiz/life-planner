@@ -92,6 +92,29 @@ describe("InboxUIModel", () => {
     expect(model.currency).toBe("BRL");
   });
 
+  it("SHOULD list a financing installment in its date group WITH the Financing chip (spec 167)", () => {
+    const model = new InboxUIModel(
+      list([
+        item({
+          description: "Carro · parcela 1 de 25",
+          financingId: "financing-1",
+          id: "financing-item",
+          source: "FINANCING",
+        }),
+      ]),
+      context,
+    );
+
+    expect(model.groups).toHaveLength(1);
+    expect(model.groups[0].rows.map((row) => row.value.id)).toEqual([
+      "financing-item",
+    ]);
+    expect(model.groups[0].rows[0].chipKey).toBe(
+      "financial.inbox.source.financing",
+    );
+    expect(model.outTotal).toBe(2340);
+  });
+
   it("SHOULD group Reinvestment first THEN the API items by date ascending", () => {
     const model = new InboxUIModel(
       list([

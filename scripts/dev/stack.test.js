@@ -309,7 +309,7 @@ describe("ready checks", () => {
     await apiReady(3456, deps);
 
     expect(deps.fetchStatus).toHaveBeenCalledWith(
-      "http://localhost:3456/api/v1/health",
+      "http://localhost:3456/api/health",
       5000,
     );
   });

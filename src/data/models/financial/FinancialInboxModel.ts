@@ -26,6 +26,8 @@ class FinancialInboxModel {
       currency: toCurrencyCode(data.currency),
       date: calendarDateToIso(String(data.date ?? "")),
       description: String(data.description ?? ""),
+      financingId:
+        typeof data.financingId === "string" ? data.financingId : undefined,
       id: String(data.id ?? ""),
       kind: data.kind as FinanceInboxKind,
       missingFxCount: Number(data.missingFxCount ?? 0),

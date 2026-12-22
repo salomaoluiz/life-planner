@@ -13,6 +13,7 @@ import {
   FinancialCreditCardRepository,
   FinancialDashboardRepository,
   FinancialDescriptionDictionaryRepository,
+  FinancialFinancingRepository,
   FinancialInboxRepository,
   FinancialInstallmentPlanRepository,
   FinancialRecurrenceRepository,
@@ -43,6 +44,7 @@ interface Repositories {
     creditCard: FinancialCreditCardRepository;
     dashboard: FinancialDashboardRepository;
     descriptionDictionary: FinancialDescriptionDictionaryRepository;
+    financing: FinancialFinancingRepository;
     inbox: FinancialInboxRepository;
     installmentPlan: FinancialInstallmentPlanRepository;
     recurrence: FinancialRecurrenceRepository;

@@ -13,6 +13,7 @@ import {
   FinanceRowExternallyLocked,
   FinancialNotFound,
   FinancialOwnerNotAllowed,
+  FinancingRefused,
   HasRefunds,
   InboxItemNotOpen,
   InstallmentPaid,
@@ -52,6 +53,18 @@ import { TranslationKeys } from "@presentation/i18n/types";
 
 // 006 business errors show their copy as a form-level error (or inside the ConfirmDialog);
 // anything else is the generic message.
+const FINANCING_REFUSED_KEYS: Record<
+  FinancingRefused["reason"],
+  TranslationKeys
+> = {
+  FINANCING_ACCOUNT_INVALID: "financial.financing.form.accountInvalid",
+  FINANCING_CATEGORY_INVALID: "financial.financing.form.categoryInvalid",
+  FINANCING_DATE_IN_FUTURE: "financial.financing.errors.future",
+  FINANCING_PAID_OFF: "financial.financing.errors.paidOff",
+  FINANCING_TERM_INVALID: "financial.financing.form.termInvalid",
+  UNKNOWN: "common.errors.generic",
+};
+
 function getFinancialErrorMessageKey(
   error: unknown,
 ): TranslationKeys | undefined {
@@ -61,6 +74,10 @@ function getFinancialErrorMessageKey(
 
   if (error instanceof FamilyArchived) {
     return "family.errors.archived";
+  }
+
+  if (error instanceof FinancingRefused) {
+    return FINANCING_REFUSED_KEYS[error.reason];
   }
 
   if (error instanceof InboxItemNotOpen) {

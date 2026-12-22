@@ -22,6 +22,13 @@ export interface EarlyPaymentRefEntity {
   invoiceMonth: string;
 }
 
+// Spec 167: what the chip of a payment row of a financing shows.
+export interface FinancingRefEntity {
+  color?: string;
+  icon?: string;
+  name: string;
+}
+
 // Spec 145: the amount typed in the trip currency and the rate used (the BRL `value` stays the account amount).
 export interface LocalAmountEntity {
   fxRate: string;
@@ -56,6 +63,9 @@ interface ITransactionEntity {
   excludeFromTotals?: boolean;
   // Spec 107: the module that managed the row (`INVESTMENT`); the row changes only through it.
   externalLock?: string;
+  // Spec 144: the trip of the row and the chip data of `lookups.trips`.
+  financing?: FinancingRefEntity;
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -82,7 +92,6 @@ interface ITransactionEntity {
   // Spec 098: the row belongs to a transfer; `transfer` is its lookup (absent when the API did not send it).
   transfer?: TransferRefEntity;
   transferId?: string;
-  // Spec 144: the trip of the row and the chip data of `lookups.trips`.
   trip?: TripRefEntity;
   tripId?: string;
   type: TransactionType;
@@ -103,6 +112,8 @@ class TransactionEntity {
   excludeFromTotals: boolean;
   // Spec 107: the module that managed the row (`INVESTMENT`); the row changes only through it.
   externalLock?: string;
+  financing?: FinancingRefEntity;
+  financingId?: string;
   id: string;
   installmentCount?: number;
   installmentNumber?: number;
@@ -166,6 +177,8 @@ class TransactionEntity {
     this.transferId = params.transferId;
     this.estimated = params.estimated ?? false;
     this.local = params.local;
+    this.financing = params.financing;
+    this.financingId = params.financingId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;

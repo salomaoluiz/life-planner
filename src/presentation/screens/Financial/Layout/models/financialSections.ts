@@ -4,6 +4,7 @@ export type FinancialSection =
   | "accounts"
   | "cards"
   | "categories"
+  | "financing"
   | "history"
   | "inbox"
   | "overview"
@@ -40,6 +41,13 @@ export const FINANCIAL_SECTIONS: readonly FinancialSectionItem[] = [
     path: "/financial/inbox",
     section: "inbox",
     testID: "navigation-rail-financial-inbox",
+  },
+  {
+    icon: "home-city-outline",
+    labelKey: "financial.sections.financing",
+    path: "/financial/financing",
+    section: "financing",
+    testID: "navigation-rail-financial-financing",
   },
   {
     icon: "shape-outline",
@@ -86,6 +94,9 @@ export function getFinancialSection(pathname: string): FinancialSection {
   }
   if (normalized.endsWith("/financial/inbox")) {
     return "inbox";
+  }
+  if (normalized.includes("/financial/financing")) {
+    return "financing";
   }
   if (normalized.endsWith("/financial/overview")) {
     return "overview";

@@ -5,6 +5,7 @@ import {
   largeAccountRows,
   overview,
 } from "./fixtures/finance";
+import { financingDetail, financingList } from "./fixtures/financing";
 import {
   assetAnalysis,
   assetAnalysisForm,
@@ -69,6 +70,16 @@ function respond(method: Method, path: string): unknown {
   }
   if (path === "/v1/user/me") {
     return me;
+  }
+  // Spec 167: the financings list, one financing with its schedule and the history pages.
+  if (/^\/v1\/finance\/financings\/[^/?]+\/history/.test(path)) {
+    return financingDetail.history;
+  }
+  if (/^\/v1\/finance\/financings\/[^/?]+(\?|$)/.test(path)) {
+    return financingDetail;
+  }
+  if (path.startsWith("/v1/finance/financings")) {
+    return financingList;
   }
   // Spec 165: the caller's API tokens (Integrations list and the Config count chip).
   if (path.startsWith("/v1/api-tokens")) {

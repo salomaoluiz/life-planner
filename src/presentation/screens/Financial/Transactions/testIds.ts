@@ -80,6 +80,7 @@ const transactionsTestIds = {
   filtersSection: "financial.transactions.filters",
   filtersSheet: "financial.transactions.filters-sheet",
   filtersSource: "financial.transactions.filters.source",
+  financingChip: "finance.transactions.financingChip",
   importBack: "financial.import.back",
   importButton: "financial.transactions.importButton",
   importCancel: "financial.import.cancel",

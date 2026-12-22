@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.33.0] - 2026-12-21
+
+### Added
+
+- Financings (SAC) under Finance: list with the balance, the installment of the month and the interest paid, a detail with the projected schedule, a simulator of extra payments and the payments made (spec 167).
+- Create and edit a financing with a live SAC preview; amortize (reduce installment or term), adjust the balance to the bank statement and change the remaining installments, with undo (spec 167).
+- The monthly installment shows up in To record; its record form shows what the installment is made of and what an extra payment turns into (spec 167).
+- Payment rows carry a financing chip and can be unlinked from the financing (spec 167).
+
 ## [5.32.0] - 2026-12-21
 
 ### Added

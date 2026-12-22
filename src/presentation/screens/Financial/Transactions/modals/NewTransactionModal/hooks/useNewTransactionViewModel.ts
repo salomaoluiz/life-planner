@@ -70,6 +70,7 @@ import { invalidateAfterWrite } from "@screens/Financial/Transactions/pending/wr
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import {
   INBOX_SOURCE_AUTOMATION,
+  INBOX_SOURCE_FINANCING,
   INBOX_SOURCE_REINVESTMENT,
 } from "@screens/Financial/utils/inboxSource";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -253,6 +254,9 @@ function inboxAmountOf(value?: string) {
 }
 
 function inboxBannerOf(source?: string): InboxBanner {
+  if (source === INBOX_SOURCE_FINANCING) {
+    return { key: "financial.inbox.source.financing" };
+  }
   if (source === INBOX_SOURCE_REINVESTMENT) {
     return { key: "financial.inbox.source.reinvestment" };
   }
@@ -358,6 +362,8 @@ function useNewTransactionViewModel() {
     creditCardId?: string;
     date?: string;
     description?: string;
+    // Spec 167: the financing of a FINANCING "To record" item (the panel of the right column).
+    financingId?: string;
     id?: string;
     inboxItemId?: string;
     inboxSource?: string;
@@ -1409,6 +1415,13 @@ function useNewTransactionViewModel() {
     description: state?.description ?? "",
     descriptionError: errors.description,
     descriptionSuggestions: descriptionRows,
+    financingPanel:
+      isInboxRecord && params.financingId
+        ? {
+            amountCents: state?.amountCents ?? 0,
+            financingId: params.financingId,
+          }
+        : undefined,
     formErrorKey,
     hasCards:
       (cards.data ?? []).some((card) => card.status === "ACTIVE") ||

@@ -88,6 +88,14 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     async () => import("@screens/Financial/InstallmentEdit"),
     "InstallmentEditModal",
   ),
+  financing_actions: lazyModal(
+    async () =>
+      import("@screens/Financial/Financing/modals/FinancingActionsModal"),
+  ),
+  financing_form: lazyModal(
+    async () =>
+      import("@screens/Financial/Financing/modals/FinancingFormModal"),
+  ),
   investment_allocation_targets: lazyModal(
     async () => import("@screens/Investment/Modals/AllocationTargetsModal"),
   ),

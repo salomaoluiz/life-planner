@@ -13,6 +13,7 @@ import {
 import { formatAmount } from "@components/AmountText/formatAmount";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import FinancingChip from "@screens/Financial/Transactions/components/FinancingChip";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
 import PendingChip from "@screens/Financial/Transactions/components/PendingChip";
 import TripChip from "@screens/Financial/Transactions/components/TripChip";
@@ -254,6 +255,13 @@ function TransactionRow(props: Props) {
           ) : (
             flags
           )}
+          {item.dto.financing && item.dto.financingId ? (
+            <FinancingChip
+              icon={item.dto.financing.icon}
+              id={item.dto.financingId}
+              name={item.dto.financing.name}
+            />
+          ) : null}
           {item.dto.trip && item.dto.tripId ? (
             <TripChip
               icon={item.dto.trip.icon}

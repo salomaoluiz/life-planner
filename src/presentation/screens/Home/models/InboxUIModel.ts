@@ -93,6 +93,10 @@ export class InboxRowUIModel {
   }
 
   get sourceKey(): TranslationKeys {
+    if (this.item.source === "FINANCING") {
+      return "financial.inbox.source.financing";
+    }
+
     return this.item.source === "REINVESTMENT"
       ? "financial.inbox.source.reinvestment"
       : "financial.inbox.source.api";

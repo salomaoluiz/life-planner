@@ -3,6 +3,8 @@ export { default as Family } from "./Family";
 export { default as FinancialAccounts } from "./Financial/Accounts";
 export { default as FinancialCards } from "./Financial/Cards";
 export { default as FinancialCategories } from "./Financial/Categories";
+export { default as FinancialFinancing } from "./Financial/Financing";
+export { default as FinancialFinancingDetail } from "./Financial/FinancingDetail";
 export { default as FinancialInbox } from "./Financial/Inbox";
 export { default as FinancialIndexRedirect } from "./Financial/IndexRedirect";
 export { default as FinancialLayout } from "./Financial/Layout";
