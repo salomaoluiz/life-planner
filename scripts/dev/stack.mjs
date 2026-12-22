@@ -53,7 +53,7 @@ export function apiPort(envText) {
 export async function apiReady(port, deps) {
   // The health route also pings an external host and answers 503 when offline: any of the two proves the server is up.
   const status = await deps.fetchStatus(
-    `http://localhost:${port}/api/v1/health`,
+    `http://localhost:${port}/api/health`,
     5000,
   );
 

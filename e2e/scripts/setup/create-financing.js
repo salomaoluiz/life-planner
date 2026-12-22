@@ -30,4 +30,8 @@ if (!response.ok) {
   throw new Error("E2E setup: financing failed with status " + response.status);
 }
 
-output.FINANCING_ID = json(response.body).id;
+var created = json(response.body);
+
+output.FINANCING_ID = created.id;
+// The installment of the current month is the "To record" item the flow records.
+output.INBOX_ITEM_ID = created.current ? created.current.inboxItemId : "";

@@ -52,8 +52,11 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "financial.financing.detail.schedule"
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "financial.financing.simulate.chip.10000"
+- runFlow: ../../../subflows/financial/scroll-list-up.yaml
 # Amortize R$ 10.000,00 (the modal default): the extra payment shows in the payments made.
 - tapOn:
     id: "financial.financing.detail.action.amortize"
@@ -65,8 +68,11 @@ onFlowComplete:
     id: "financial.financing.actions.submit"
 - extendedWaitUntil:
     visible:
-      id: "financial.financing.detail.history"
+      id: "financial.financing.detail.screen"
     timeout: 20000
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     text: ".*Amortização extra.*|.*Extra amortization.*"
 # The installment of the month is a "To record" item with the financing panel on its record form.
@@ -77,7 +83,7 @@ onFlowComplete:
       text: ".*parcela 1 de.*|.*installment 1 of.*"
     timeout: 20000
 - tapOn:
-    text: ".*parcela 1 de.*|.*installment 1 of.*"
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
 - extendedWaitUntil:
     visible:
       id: "financial.transaction.financingPanel"
