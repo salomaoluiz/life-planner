@@ -164,3 +164,5 @@ Spec 121: `CameraViewport` (`children`, `height?`, `showGuide?`, `testID?`): dar
 | `ImageViewer`        | the dark viewer: title, meta, header actions, the image scaled by `zoom` (50-300%), previous / next arrows, zoom buttons and the position; `kind="pdf"` shows the hint and an open button                                                        |
 
 - `StackedColumns` (spec 172): `columns: { key; segments: { tone; value }[] }[]` (segments bottom to top, one scale from zero), `axis?` (labels under the columns), `height?`, `accessibilityLabel`; plain views, `<testID>-<key>` per column.
+- `MonthStrip` (spec 172): `count` small pills (14 x 6 px, 3 px apart, 60% opacity) in `color`; hidden from screen readers.
+- `LinkBand` (spec 172): the pressable footer band of a card (muted surface, top line, edge to edge): `accessibilityLabel`, `onPress`, `children`.

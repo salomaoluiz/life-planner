@@ -48,7 +48,7 @@ function UpcomingSummary({ model }: Props) {
             {model.legend.map((entry) => (
               <View key={entry.source} style={styles.legendRow}>
                 <View style={styles.legendLabel}>
-                  <ColorDot color={colorOf(entry.source)} size={8} />
+                  <ColorDot color={colorOf(entry.source)} size={10} />
                   <Text.Caption
                     value={`${t(entry.textKey)}${
                       entry.estimated

@@ -29,10 +29,7 @@ function UpcomingPanel({ model, onOpen }: Props) {
   return (
     <Card testID={inboxScreenTestIds.upcomingPanel}>
       <View style={styles.sidebarStack}>
-        <Text.Caption
-          tone="secondary"
-          value={t("financial.inbox.upcoming.panelTitle")}
-        />
+        <Text.BodyStrong value={t("financial.inbox.upcoming.panelTitle")} />
         <AmountText
           currency={DEFAULT_CURRENCY}
           size="display"
@@ -50,7 +47,7 @@ function UpcomingPanel({ model, onOpen }: Props) {
         {model.legend.map((entry) => (
           <View key={entry.source} style={modalStyles.legendRow}>
             <View style={modalStyles.legendLabel}>
-              <ColorDot color={colorOf(entry.source)} size={8} />
+              <ColorDot color={colorOf(entry.source)} size={10} />
               <Text.Caption
                 value={`${t(entry.textKey)}${
                   entry.estimated

@@ -144,9 +144,11 @@ export {
   LineChartProps,
   LineChartSeries,
 } from "./LineChart";
+export { default as LinkBand, LinkBandProps } from "./LinkBand";
 export { default as ListItem, ListItemProps } from "./ListItem";
 export { default as Menu, MenuProps } from "./Menu";
 export { default as MetricBlock, MetricBlockProps } from "./MetricBlock";
+export { default as MonthStrip, MonthStripProps } from "./MonthStrip";
 export {
   default as NavigationRail,
   NavigationRailChild,

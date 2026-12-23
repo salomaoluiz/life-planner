@@ -51,7 +51,7 @@ function UpcomingMonthList({ compact, model, onRowPress }: Props) {
               testID={upcomingModalTestIds.row(row.key)}
             >
               <View style={styles.row}>
-                <ColorDot color={colorOf(row.source)} size={8} />
+                <ColorDot color={colorOf(row.source)} shape="circle" size={8} />
                 {compact ? null : (
                   <View style={styles.dayText}>
                     <Text.Caption tone="secondary" value={row.dayText} />

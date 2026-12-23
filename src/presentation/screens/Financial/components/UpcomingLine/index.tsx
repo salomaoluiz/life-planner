@@ -1,8 +1,7 @@
 import { View } from "react-native";
 
-import { Badge, Card, ColorDot, Divider, Icon, Text } from "@components";
+import { Badge, Icon, LinkBand, MonthStrip, Text } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
-import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import { UpcomingInboxSource } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
@@ -43,41 +42,31 @@ function UpcomingLine({ line, onPress, source, testID }: Props) {
       });
 
   return (
-    <View>
-      <Divider />
-      <Touchable
-        accessibilityLabel={t("financial.inbox.upcoming.a11y.line", {
-          count: line.count,
-        })}
-        accessibilityRole="button"
-        onPress={onPress}
-        testID={testID}
-      >
-        <Card padding="sm" variant="raised">
-          <View style={styles.line}>
-            <Text.BodyStrong
-              value={t("financial.inbox.upcoming.more", { count: line.count })}
-            />
-            {estimated ? (
-              <Badge
-                label={t("financial.inbox.upcoming.estimated")}
-                tone="warning"
-              />
-            ) : null}
-            <Text.Caption tone="secondary" value={range} />
-            <View style={styles.spacer} />
-            {estimated ? null : (
-              <View style={styles.strip}>
-                {Array.from({ length: line.dots }, (_, index) => (
-                  <ColorDot color={colorOf(source)} key={index} size={6} />
-                ))}
-              </View>
-            )}
-            <Icon color={colors.textSecondary} name="chevron-right" size={18} />
-          </View>
-        </Card>
-      </Touchable>
-    </View>
+    <LinkBand
+      accessibilityLabel={t("financial.inbox.upcoming.a11y.line", {
+        count: line.count,
+      })}
+      onPress={onPress}
+      testID={testID}
+    >
+      <View style={styles.line}>
+        <Text.BodyStrong
+          value={t("financial.inbox.upcoming.more", { count: line.count })}
+        />
+        {estimated ? (
+          <Badge
+            label={t("financial.inbox.upcoming.estimated")}
+            tone="warning"
+          />
+        ) : null}
+        <Text.Caption tone="secondary" value={range} />
+        <View style={styles.spacer} />
+        {estimated ? null : (
+          <MonthStrip color={colorOf(source)} count={line.dots} />
+        )}
+        <Icon color={colors.textSecondary} name="chevron-right" size={18} />
+      </View>
+    </LinkBand>
   );
 }
 

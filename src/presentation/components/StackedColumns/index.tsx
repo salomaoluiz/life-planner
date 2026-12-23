@@ -46,7 +46,10 @@ function StackedColumns(props: StackedColumnsProps) {
       height: props.height ?? DEFAULT_HEIGHT,
     },
     root: { gap: spacing.xs },
-    segment: { borderRadius: radius.sm / 5 },
+    top: {
+      borderTopLeftRadius: radius.sm / 5,
+      borderTopRightRadius: radius.sm / 5,
+    },
   });
 
   return (
@@ -63,12 +66,12 @@ function StackedColumns(props: StackedColumnsProps) {
             style={styles.column}
             testID={props.testID && `${props.testID}-${column.key}`}
           >
-            {[...column.segments].reverse().map((segment, index) =>
+            {[...column.segments].reverse().map((segment, index, all) =>
               segment.value > 0 && max > 0 ? (
                 <View
                   key={`${segment.tone}-${index}`}
                   style={[
-                    styles.segment,
+                    index === all.findIndex((s) => s.value > 0) && styles.top,
                     {
                       backgroundColor: tones[segment.tone].foreground,
                       height: `${(segment.value / max) * 100}%`,

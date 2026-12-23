@@ -15,7 +15,6 @@ function useStyles() {
         gap: spacing.xs,
       },
       spacer: { flex: 1 },
-      strip: { alignItems: "center", flexDirection: "row", gap: 2 },
     }),
   };
 }
