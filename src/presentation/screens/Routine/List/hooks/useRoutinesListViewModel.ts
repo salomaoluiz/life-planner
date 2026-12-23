@@ -221,7 +221,7 @@ function useRoutinesListViewModel() {
       setActionError(undefined);
       setArchived((value) => !value);
     },
-    onCardPress: (id: string) => router.push(`/routines/${id}` as never),
+    onCardPress: (id: string) => router.push(`/routines/detail/${id}` as never),
     onDeleteCancel: () => setDeleting(undefined),
     onDeleteConfirm: () => {
       if (deleting) {

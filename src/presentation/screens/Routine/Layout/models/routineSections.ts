@@ -23,7 +23,7 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
   },
 ];
 
-// The detail of a routine (`/routines/<id>`) belongs to the Routines section.
+// The detail of a routine (`/routines/detail/<id>`) belongs to the Routines section.
 export function getRoutineSection(pathname: string): RoutineSection {
   const match = [...ROUTINE_SECTIONS]
     .sort((a, b) => b.path.length - a.path.length)

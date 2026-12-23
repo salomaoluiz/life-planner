@@ -121,10 +121,13 @@ it("SHOULD start from the stored routine AND keep the owner read only WHEN editi
 });
 
 it("SHOULD close AND open the new routine WHEN created", () => {
+  jest.useFakeTimers();
   setup({}, { data: { id: "r-9" }, status: "success" });
+  jest.runAllTimers();
+  jest.useRealTimers();
 
   expect(modalNavigation.closeModal).toHaveBeenCalled();
-  expect(router.push).toHaveBeenCalledWith("/routines/r-9");
+  expect(router.push).toHaveBeenCalledWith("/routines/detail/r-9");
 });
 
 it("SHOULD only close WHEN edited", () => {

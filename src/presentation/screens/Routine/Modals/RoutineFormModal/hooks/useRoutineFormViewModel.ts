@@ -90,7 +90,12 @@ function useRoutineFormViewModel() {
       closeModal();
 
       if (!isEditing) {
-        router.push(`/routines/${save.data.id}` as never);
+        const { id } = save.data;
+
+        // Navigating while `(modals)` is still focused renders "Unmatched Route": open the detail on the next tick.
+        setTimeout(() => {
+          router.push(`/routines/detail/${id}` as never);
+        }, 0);
       }
     }
   }, [save.status]);

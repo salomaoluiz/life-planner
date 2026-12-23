@@ -168,7 +168,7 @@ it("SHOULD navigate to the detail AND open the form modal", () => {
   result.current.onCardPress("r-p");
   result.current.onNewPress();
 
-  expect(router.push).toHaveBeenCalledWith("/routines/r-p");
+  expect(router.push).toHaveBeenCalledWith("/routines/detail/r-p");
   expect(modalNavigation.openModal).toHaveBeenCalledWith(
     "routines_routine_form",
   );

@@ -85,7 +85,7 @@ export function resolveActivityTarget(
         },
       };
     case "ROUTINE":
-      return { path: `/routines/${id}` };
+      return { path: `/routines/detail/${id}` };
     case "ROUTINE_TASK":
       // The snapshot of a task carries no routine id: the task opens the routines list.
       return { path: "/routines" };

@@ -52,7 +52,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
     }
 
     return (
-      <View style={styles.chips}>
+      <View style={styles.chips} testID={ids.chips}>
         <ChipGroup
           label={t("routines.list.chips")}
           layout="scroll"

@@ -11,11 +11,11 @@ Routines of a user or a family: a routine (name, description, color, icon, owner
 ## Behavior
 
 - The owner name of a personal routine is `""` in the payload: the app shows "Personal" (`OwnerBadge`). Names behind assignee ids come from the family members the app already loads (`getFamilyMembersUseCase`, one cache entry per family).
-- Routes: `/routines` (list), `/routines/<id>` (detail); modals `routines_routine_form` (param `id` to edit), `routines_task_form` (params `routineId`, and `id` to edit), `routines_move_family` (param `id`). Section picker, rail item `tab-routines` and the bottom bar follow the other modules (`NAVIGATION_ITEMS`, `SECTIONED_LANDINGS`).
+- Routes: `/routines` (list), `/routines/detail/<id>` (detail); modals `routines_routine_form` (param `id` to edit), `routines_task_form` (params `routineId`, and `id` to edit), `routines_move_family` (param `id`). Section picker, rail item `tab-routines` and the bottom bar follow the other modules (`NAVIGATION_ITEMS`, `SECTIONED_LANDINGS`).
 - Routine form: the default color (`#4F5BD5`) and icon (`clock-outline`) are sent only when the user picks one (`appearanceFields`). Task form: frequency kinds Every day / Days of the week / Every... / X times a week / Once; "Days of the week" with all seven days every week is sent as `INTERVAL DAY 1`; an edit reads `INTERVAL DAY 1` back as "Every day"; "Once" sends no end date; the summary box (`routineSummaryLine`) and the "Next: ..." / "Week of Mon-Sun" / "Disappears after that day" line (`routineDetailLine`) are computed on the device from the user's local today.
 - Move to family: one non-archived family asks a confirmation and moves; several open the picker modal; none hides the entry; a family routine shows the entry dimmed ("Move to family · personal only").
 - Errors: every 422 code has a message under `routines.errors.<CODE>` (`ROUTINE_NAME_TAKEN` and `TASK_NAME_TAKEN` under the name field, the others as a form line); an archived family answers a code the app has no text for and gets the generic message.
-- Activity history: module `ROUTINE`, entity types `ROUTINE` and `ROUTINE_TASK` (the filter "Routines"; a routine opens `/routines/<id>`, a task opens `/routines` because its snapshot carries no routine id).
+- Activity history: module `ROUTINE`, entity types `ROUTINE` and `ROUTINE_TASK` (the filter "Routines"; a routine opens `/routines/detail/<id>`, a task opens `/routines` because its snapshot carries no routine id).
 
 ## Not built (spec 173)
 
