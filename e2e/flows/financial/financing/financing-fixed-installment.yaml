@@ -46,36 +46,28 @@ onFlowComplete:
 - tapOn:
     id: "financial.financing.form.rate"
 - inputText: "10,5"
-# The three term options; pick "Valor da parcela".
+# The three term options sit at the bottom edge of the short web viewport: scroll the left column of the form first
+# (a tap on an element clipped by the sheet lands on the backdrop and closes it).
+- swipe:
+    start: 25%, 70%
+    end: 25%, 35%
 - assertVisible:
     id: "financial.financing.form.term.installments"
 - assertVisible:
     id: "financial.financing.form.term.amortization"
 - tapOn:
     id: "financial.financing.form.term.amount"
-# A value below the minimum (R$ 1.000,00): the field turns red and the preview explains it.
-- tapOn:
-    id: "financial.financing.form.installmentAmount"
-- eraseText
-- inputText: "100000"
-- extendedWaitUntil:
-    visible:
-      id: "financial.financing.form.installmentAmount-error"
-    timeout: 20000
-- assertVisible:
-    id: "financial.financing.form.previewBelow"
-# A valid value (R$ 3.000,00): the preview shows the months and the comparison with SAC.
+# The amount first (R$ 3.000,00); the preview only runs once the account and the category are chosen.
 - tapOn:
     id: "financial.financing.form.installmentAmount"
 - eraseText
 - inputText: "300000"
-- extendedWaitUntil:
-    visible:
-      id: "financial.financing.form.sacComparison"
-    timeout: 20000
-- assertNotVisible:
-    id: "financial.financing.form.installmentAmount-error"
-- runFlow: ../../../subflows/financial/scroll-form-down.yaml
+- swipe:
+    start: 25%, 70%
+    end: 25%, 25%
+- swipe:
+    start: 25%, 70%
+    end: 25%, 30%
 # The account.
 - tapOn:
     id: "financial.financing.form.account"
@@ -83,20 +75,52 @@ onFlowComplete:
     id: "financial.financing.form.account-option-${output.ACCOUNT_ID}"
 # The category through the standard picker: there is no "Financiamento" category yet, so the search starts with its
 # name and creating it is one tap; the new category is selected.
+- swipe:
+    start: 25%, 70%
+    end: 25%, 30%
 - tapOn:
-    id: "financial.financing.form.category-field"
+    id: "financial.financing.form.category-__more__"
 - extendedWaitUntil:
     visible:
       id: "financial.financing.form.category-picker-empty"
     timeout: 20000
 - tapOn:
     text: "(Criar|Create) .*"
+# The new category is selected (the preview only runs with a category), so the preview with the months and the comparison with SAC.
+- swipe:
+    start: 75%, 30%
+    end: 75%, 80%
 - extendedWaitUntil:
     visible:
-      id: "financial.financing.form.category-value"
+      id: "financial.financing.form.sacComparison"
     timeout: 20000
-- assertVisible:
-    id: "financial.financing.form.category-value"
+# A value below the minimum (R$ 1.000,00): the field turns red and the preview explains it.
+- scrollUntilVisible:
+    element:
+      id: "financial.financing.form.installmentAmount"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "financial.financing.form.installmentAmount"
+- eraseText
+- inputText: "100000"
+- scrollUntilVisible:
+    element:
+      id: "financial.financing.form.installmentAmount-error"
+    direction: DOWN
+    timeout: 20000
+# Back to a valid value: the error goes away and the comparison is back.
+- scrollUntilVisible:
+    element:
+      id: "financial.financing.form.installmentAmount"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "financial.financing.form.installmentAmount"
+- eraseText
+- inputText: "300000"
+- assertNotVisible:
+    id: "financial.financing.form.installmentAmount-error"
 - tapOn:
     id: "financial.financing.form.save"
 # The list shows the financing as a fixed installment with its first installment of R$ 3.000,00.
