@@ -85,16 +85,31 @@ onFlowComplete:
       id: "routines.taskForm.rotation.member.${output.MEMBER_ID}"
 - assertVisible:
     id: "routines.taskForm.rotation.member.${output.OWNER_USER_ID}"
-- scrollUntilVisible:
-    element:
-      id: "routines.taskForm.rotation.next"
+# The 1024x625 dialog scrolls as one body and `scrollUntilVisible` does not move it: swipe with explicit coordinates
+# (the "Next turns" card is in the right column, below the fold), then back up.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 20%
+- swipe:
+    start: 75%, 70%
+    end: 75%, 20%
+- assertVisible:
+    id: "routines.taskForm.rotation.next"
 - assertVisible:
     id: "routines.taskForm.rotation.nextRow.0"
 - assertVisible: "Today"
+- swipe:
+    start: 75%, 20%
+    end: 75%, 70%
+- swipe:
+    start: 75%, 20%
+    end: 75%, 70%
 # One member is not a rotation: the inline error shows and Save keeps the form open.
-- scrollUntilVisible:
-    element:
-      id: "routines.taskForm.rotation.member.${output.MEMBER_ID}.remove"
+- swipe:
+    start: 25%, 70%
+    end: 25%, 40%
+- assertVisible:
+    id: "routines.taskForm.rotation.member.${output.MEMBER_ID}.remove"
 - tapOn:
     id: "routines.taskForm.rotation.member.${output.MEMBER_ID}.remove"
 - scrollUntilVisible:
