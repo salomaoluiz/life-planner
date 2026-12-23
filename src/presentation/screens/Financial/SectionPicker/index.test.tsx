@@ -133,7 +133,7 @@ describe("on a travel path (spec 143)", () => {
 
 describe("on a routines path (spec 173)", () => {
   it("SHOULD list the routines section AND mark it as selected, also over a routine detail", () => {
-    setup("/routines/routine-1");
+    setup("/routines/detail/routine-1");
 
     expect(screen.getByText("routines.sections.pickerTitle")).toBeOnTheScreen();
     expect(

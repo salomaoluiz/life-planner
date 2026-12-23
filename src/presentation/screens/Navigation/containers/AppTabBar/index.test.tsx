@@ -143,7 +143,7 @@ describe("WHEN the Routines tab is pressed (spec 173)", () => {
   });
 
   it("SHOULD open the section picker WHEN Routines is already active on the bottom bar", () => {
-    setup(6, "/routines/abc");
+    setup(6, "/routines/detail/abc");
 
     fireEvent.press(screen.getByTestId("tab-routines"));
 
@@ -152,7 +152,7 @@ describe("WHEN the Routines tab is pressed (spec 173)", () => {
 
   it("SHOULD highlight the Routines section of a routine detail on the rail", () => {
     setBreakpoint("expanded");
-    setup(6, "/routines/abc");
+    setup(6, "/routines/detail/abc");
 
     expect(
       screen.getByTestId("navigation-rail-routines-routines").props

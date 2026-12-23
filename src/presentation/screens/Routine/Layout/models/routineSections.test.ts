@@ -12,7 +12,7 @@ it("SHOULD have one section, Routines, at /routines", () => {
 
 it("SHOULD read the list AND the detail of a routine as the Routines section", () => {
   expect(getRoutineSection("/routines")).toBe("routines");
-  expect(getRoutineSection("/routines/abc")).toBe("routines");
+  expect(getRoutineSection("/routines/detail/abc")).toBe("routines");
   expect(getRoutineSection("/elsewhere")).toBe("routines");
 });
 

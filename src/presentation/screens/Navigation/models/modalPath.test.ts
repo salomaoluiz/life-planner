@@ -132,13 +132,13 @@ describe("isValidBase", () => {
     expect(isValidBase("/travel/packing-templates")).toBe(true);
     expect(isValidBase("/travel/travel_trip_form")).toBe(false);
     expect(isValidBase("/routines")).toBe(true);
-    expect(isValidBase("/routines/routine-1")).toBe(true);
-    expect(isValidBase("/routines/routine-1/extra")).toBe(false);
+    expect(isValidBase("/routines/detail/routine-1")).toBe(true);
+    expect(isValidBase("/routines/detail/routine-1/extra")).toBe(false);
     expect(isValidBase("/routines/routines_routine_form")).toBe(false);
     expect(
-      splitModalPath("/routines/routine-1/routines_task_form"),
+      splitModalPath("/routines/detail/routine-1/routines_task_form"),
     ).toMatchObject({
-      base: "/routines/routine-1",
+      base: "/routines/detail/routine-1",
       modal: "routines_task_form",
     });
     expect(

@@ -117,8 +117,8 @@ const FINANCING_DETAIL = /^\/financial\/financing\/detail\/[^/]+$/;
 // Spec 168: a modal opens over the detail of a goal: `/financial/goals/detail/<id>`.
 const GOAL_DETAIL = /^\/financial\/goals\/detail\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
-// Spec 173: a modal opens over the detail of a routine: `/routines/<id>` (the id is never a modal name).
-const ROUTINE_DETAIL = /^\/routines\/(?!routines_)[^/]+$/;
+// Spec 173: a modal opens over the detail of a routine: `/routines/detail/<id>` (under `detail/` so `/routines/<modal>` is never read as an id).
+const ROUTINE_DETAIL = /^\/routines\/detail\/[^/]+$/;
 // And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 // And over its report (spec 148: "Create budget").
