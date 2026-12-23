@@ -5,12 +5,15 @@ import {
   FinancingDetailResponseEntity,
   FinancingHistoryItemEntity,
   FinancingHistoryPageEntity,
+  FinancingHistoryPrevious,
   FinancingListEntity,
   FinancingMode,
   FinancingPreviewEntity,
+  FinancingSacComparisonEntity,
   FinancingScheduleRowEntity,
   FinancingSimulationEntity,
   FinancingSummaryEntity,
+  FinancingTermKind,
 } from "@domain/entities/financial/FinancingEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
@@ -79,24 +82,33 @@ class FinancingModel {
 
   static previewFromJSON(data: Json): FinancingPreviewEntity {
     return {
+      amortizationFirst: Number(data.amortizationFirst ?? 0),
+      amortizationNextToLast: Number(data.amortizationNextToLast ?? 0),
+      belowMinimum: data.belowMinimum === true,
       equivalentRate: Number(data.equivalentRate ?? 0),
       firstInstallment: Number(data.firstInstallment ?? 0),
+      installmentAmount: nullableNumber(data.installmentAmount),
       installments: Number(data.installments ?? 0),
       interestTotal: Number(data.interestTotal ?? 0),
       lastInstallment: Number(data.lastInstallment ?? 0),
       lastMonth: String(data.lastMonth ?? ""),
+      minimumInstallment: nullableNumber(data.minimumInstallment),
       monthlyAmortization: Number(data.monthlyAmortization ?? 0),
       monthlyRate: Number(data.monthlyRate ?? 0),
       rows: rows(data.rows),
+      sacComparison: sacComparisonFromJSON(data.sacComparison),
+      termKind: termKindFromJSON(data.termKind),
     };
   }
 
   static simulationFromJSON(data: Json): FinancingSimulationEntity {
     return {
       balance: Number(data.balance ?? 0),
+      installmentAmount: nullableNumber(data.installmentAmount),
       installments: Number(data.installments ?? 0),
       interestSaved: Number(data.interestSaved ?? 0),
       lastMonth: nullableString(data.lastMonth),
+      ...optionalNumber("nextAmortization", data.nextAmortization),
       nextInstallment: Number(data.nextInstallment ?? 0),
     };
   }
@@ -122,10 +134,14 @@ function historyItemFromJSON(data: Json): FinancingHistoryItemEntity {
     ...optionalNumber("difference", data.difference),
     ...optionalNumber("extra", data.extra),
     id: String(data.id ?? ""),
+    ...optionalNumber("installmentAmount", data.installmentAmount),
     ...optionalNumber("installments", data.installments),
     ...optionalNumber("interest", data.interest),
     ...(typeof data.mode === "string"
       ? { mode: data.mode as FinancingMode }
+      : {}),
+    ...(data.previous
+      ? { previous: previousFromJSON(data.previous as Json) }
       : {}),
     ...(typeof data.transactionId === "string"
       ? { transactionId: data.transactionId }
@@ -134,12 +150,24 @@ function historyItemFromJSON(data: Json): FinancingHistoryItemEntity {
   };
 }
 
+function nullableNumber(value: unknown): null | number {
+  return typeof value === "number" ? value : null;
+}
+
 function nullableString(value: unknown): null | string {
   return typeof value === "string" ? value : null;
 }
 
 function optionalNumber(key: string, value: unknown): Record<string, number> {
   return typeof value === "number" ? { [key]: value } : {};
+}
+
+function previousFromJSON(data: Json): FinancingHistoryPrevious {
+  return {
+    ...optionalNumber("installmentAmount", data.installmentAmount),
+    ...optionalNumber("installments", data.installments),
+    termKind: termKindFromJSON(data.termKind),
+  };
 }
 
 function rowFromJSON(data: Json): FinancingScheduleRowEntity {
@@ -160,11 +188,26 @@ function rows(value: unknown): FinancingScheduleRowEntity[] {
     : [];
 }
 
+function sacComparisonFromJSON(
+  value: unknown,
+): FinancingSacComparisonEntity | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const data = value as Json;
+
+  return {
+    firstInstallment: Number(data.firstInstallment ?? 0),
+    interestTotal: Number(data.interestTotal ?? 0),
+  };
+}
+
 function summaryFromJSON(data: Json): FinancingSummaryEntity {
   return {
     accountId: String(data.accountId ?? ""),
     amortizedTotal: Number(data.amortizedTotal ?? 0),
     balance: Number(data.balance ?? 0),
+    belowMinimum: data.belowMinimum === true,
     categoryId: String(data.categoryId ?? ""),
     color: nullableString(data.color),
     current: data.current ? currentFromJSON(data.current as Json) : null,
@@ -172,8 +215,10 @@ function summaryFromJSON(data: Json): FinancingSummaryEntity {
     feesTotal: Number(data.feesTotal ?? 0),
     icon: nullableString(data.icon),
     id: String(data.id ?? ""),
+    installmentAmount: nullableNumber(data.installmentAmount),
     interestPaid: Number(data.interestPaid ?? 0),
     lastMonth: nullableString(data.lastMonth),
+    minimumInstallment: nullableNumber(data.minimumInstallment),
     mode: data.mode as FinancingMode,
     monthlyRate: Number(data.monthlyRate ?? 0),
     name: String(data.name ?? ""),
@@ -187,7 +232,13 @@ function summaryFromJSON(data: Json): FinancingSummaryEntity {
     rateValue: Number(data.rateValue ?? 0),
     remainingInstallments: Number(data.remainingInstallments ?? 0),
     status: data.status as FinancingSummaryEntity["status"],
+    termKind: termKindFromJSON(data.termKind),
   };
+}
+
+// Anything but the new kind is SAC: old responses carry no `termKind`.
+function termKindFromJSON(value: unknown): FinancingTermKind {
+  return value === "FIXED_INSTALLMENT" ? "FIXED_INSTALLMENT" : "SAC";
 }
 
 export default FinancingModel;

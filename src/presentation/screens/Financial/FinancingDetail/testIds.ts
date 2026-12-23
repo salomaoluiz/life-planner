@@ -1,6 +1,7 @@
 const financingDetailTestIds = {
   action: (name: "adjust" | "amortize" | "edit" | "term") =>
     `financial.financing.detail.action.${name}`,
+  belowMinimum: "financial.financing.detail.belowMinimum",
   confirmDelete: "financial.financing.detail.confirm-delete",
   history: "financial.financing.detail.history",
   historyMore: "financial.financing.detail.history-more",

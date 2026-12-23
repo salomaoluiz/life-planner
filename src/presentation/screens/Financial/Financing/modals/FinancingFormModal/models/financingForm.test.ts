@@ -104,6 +104,56 @@ describe("toFormParams", () => {
   });
 });
 
+describe("fixed installment (spec 171)", () => {
+  const fixed: FinancingFormState = {
+    ...valid,
+    installmentAmountCents: 300000,
+    termKind: "amount",
+  };
+
+  it("SHOULD accept an amount AND refuse zero or above the limit", () => {
+    expect(validate(fixed)).toEqual({});
+    expect(
+      Object.keys(validate({ ...fixed, installmentAmountCents: 0 })),
+    ).toContain("term");
+    expect(
+      Object.keys(validate({ ...fixed, installmentAmountCents: 10000000001 })),
+    ).toContain("term");
+  });
+
+  it("SHOULD send only the installment amount WHEN the term is the amount", () => {
+    const params = toFormParams(fixed);
+
+    expect(params).toMatchObject({ installmentAmount: 300000 });
+    expect(params).not.toHaveProperty("installments");
+    expect(params).not.toHaveProperty("monthlyAmortization");
+  });
+
+  it("SHOULD open a fixed installment financing on the amount option", () => {
+    const state = stateFromDetail({
+      installmentAmount: 300000,
+      installments: 87,
+      termKind: "FIXED_INSTALLMENT",
+      fees: [],
+    } as never);
+
+    expect(state).toMatchObject({
+      installmentAmountCents: 300000,
+      termKind: "amount",
+    });
+  });
+
+  it("SHOULD warn that the schedule is rebuilt WHEN the amount or the kind changes", () => {
+    expect(
+      rewritesSchedule({ ...fixed, installmentAmountCents: 350000 }, fixed),
+    ).toBe(true);
+    expect(
+      rewritesSchedule({ ...fixed, termKind: "installments" }, fixed),
+    ).toBe(true);
+    expect(rewritesSchedule(fixed, fixed)).toBe(false);
+  });
+});
+
 describe("edit helpers", () => {
   it("SHOULD rebuild the state of a detail", () => {
     const state = stateFromDetail({

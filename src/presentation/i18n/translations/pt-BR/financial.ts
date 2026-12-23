@@ -480,7 +480,7 @@ const financial = {
       delete: "Excluir",
       edit: "Editar",
       more: "Mais ações",
-      term: "Mudar parcelas",
+      term: "Mudar parcela",
       unarchive: "Reativar",
     },
     actions: {
@@ -490,7 +490,10 @@ const financial = {
         "Não cria transação. O cálculo segue a partir deste saldo; o ajuste aparece em Pagamentos feitos.",
       adjustValue: "Saldo devedor no extrato do banco",
       after: "Depois desta mudança",
+      afterAmortization: "Amortização seguinte",
       afterBalance: "Saldo devedor",
+      afterCost: "Juros a mais até o fim: {{amount}}",
+      afterFixed: "Nova parcela fixa",
       afterInstallment: "Parcela seguinte",
       afterLast: "Última parcela",
       afterRemaining: "Parcelas restantes",
@@ -498,27 +501,38 @@ const financial = {
       afterWas: "hoje {{value}}",
       amortizeHint:
         "Cria uma despesa paga de {{amount}}, ligada a este financiamento.",
+      changeInstallment: "Mudar parcela",
       date: "Data",
       dateInFuture: "A data não pode ser futura",
+      defineBy: "Definir por",
       extraValue: "Valor extra",
+      fixedHeader:
+        "Parcela fixa {{installment}} · saldo {{balance}} · faltam {{count}} meses",
       futureDate: "A data não pode ser futura",
       paidOff: "Este financiamento está quitado.",
       submitAdjust: "Ajustar saldo",
       submitAmortize: "Amortizar",
-      submitTerm: "Salvar parcelas",
+      submitTerm: "Salvar parcela",
       tab: {
         adjust: "Ajustar saldo devedor",
         amortize: "Amortizar",
-        term: "Mudar parcelas",
+        term: "Mudar parcela",
       },
       termHint:
         "Hoje: {{count}}. Use para bater com o contrato ou depois de renegociar.",
+      termHintAmount:
+        "Hoje: faltam {{count}} meses. O novo valor vale a partir da primeira parcela ainda não lançada; fica em Pagamentos feitos com Desfazer.",
       termValue: "Parcelas restantes",
       title: "{{name}}",
       whenAmortizing: "Ao amortizar",
     },
     balance: "Saldo devedor",
+    belowMinimum:
+      "A parcela fixa não cobre os juros: mude a parcela (mínimo {{amount}})",
     card: {
+      amortizationRising: "Amortização deste mês {{amount}}, subindo todo mês",
+      fixed: "Parcela fixa",
+      fixedMeta: "parcela fixa",
       interestPaid: "Juros pagos até agora {{amount}}",
       meta: "{{account}} · dia {{day}} · {{mode}}",
       next: "Parcela de {{month}}",
@@ -541,6 +555,7 @@ const financial = {
       deleteTitle: "Excluir financiamento?",
       extraMeta: "pago em {{date}} · {{mode}}",
       extraRow: "Amortização extra",
+      fixedTile: "Parcela fixa · {{month}}",
       ifOnlyInstallments: "se pagar só as parcelas",
       installmentExtra: " · a mais {{extra}}",
       installmentMeta:
@@ -548,6 +563,7 @@ const financial = {
       installmentRow: "Parcela de {{month}}",
       interestToEnd: "Juros até o fim",
       lastIn: "última em {{month}}",
+      lastInFixed: "última em {{month}} · {{amount}}",
       loadMore: "Ver mais",
       notFound: "Financiamento não encontrado",
       originalAndPercent: "de {{principal}} · {{percent}}% pago",
@@ -557,6 +573,8 @@ const financial = {
       remainingTitle: "Parcelas restantes",
       scheduleNote:
         "Parcela decrescente: a amortização é fixa e os juros caem junto com o saldo. Recalculado a cada pagamento.",
+      scheduleNoteFixed:
+        "Parcela fixa: os juros caem com o saldo e a amortização sobe todo mês. Recalculado a cada pagamento.",
       scheduleTitle: "Cronograma previsto",
       seeAll: "Ver os {{count}} meses",
       showLess: "Ver menos",
@@ -564,6 +582,8 @@ const financial = {
         "amortização {{amortization}} + juros {{interest}} + taxas {{fees}}",
       subtitle:
         "SAC · {{rate}} · paga no dia {{day}} pela {{account}} · categoria {{category}}",
+      subtitleFixed:
+        "Parcela fixa · {{rate}} · paga no dia {{day}} pela {{account}} · categoria {{category}}",
       termMeta: "{{date}}",
       termRow: "Parcelas mudadas para {{count}}",
       undo: "Desfazer",
@@ -582,6 +602,8 @@ const financial = {
     },
     errors: {
       future: "A data não pode ser futura.",
+      installmentTooLow:
+        "A parcela precisa ser maior que os juros e as taxas do 1º mês.",
       paidOff: "Este financiamento está quitado.",
     },
     fees: "Taxas mensais (entram na parcela, não amortizam)",
@@ -590,10 +612,19 @@ const financial = {
       accountInvalid: "A conta precisa estar ativa, em reais e do mesmo dono.",
       addFee: "+ Adicionar taxa",
       amortizationMonthly: "Amortização por mês",
+      amortizationRange: "Amortização: 1º mês → penúltimo",
       balanceToday: "Saldo devedor hoje",
+      belowMinimumExplain:
+        "Com {{amount}} por mês o saldo nunca cai: só os juros e as taxas do 1º mês já são esse valor. Informe um valor acima disso.",
       category: "Categoria",
       categoryInvalid: "A categoria precisa ser de despesa e estar ativa.",
-      createCategory: 'Criar "Financiamento"',
+      col: {
+        amortization: "Amortiz.",
+        balance: "Saldo",
+        installment: "Parcela",
+        interest: "Juros",
+        month: "Mês",
+      },
       day: "Dia",
       delete: "Excluir",
       editTitle: "Editar financiamento",
@@ -617,21 +648,36 @@ const financial = {
       interest: "Juros",
       interestToEnd: "Juros até o fim",
       last: "Última · {{month}}",
+      lastInstallment: "Última parcela",
+      monthsLast: "Meses · última",
       name: "Nome",
       newTitle: "Novo financiamento",
       noAccounts: "Crie uma conta primeiro",
       noCategories: "Nenhuma categoria de despesa",
       owner: "Dono",
+      previewFixed: "Prévia (parcela fixa)",
+      previewLess: "Menos",
       previewNote:
         "Todo dia 1º a parcela do mês aparece em Para lançar. Pagou a mais, o excedente vira amortização e a parcela seguinte já vem menor.",
+      previewNoteFixed:
+        "Todo dia 1º o item Para lançar vem com a parcela fixa. Pagou a mais, o excedente amortiza e o mês seguinte volta ao mesmo valor com amortização maior.",
       previewTitle: "Prévia (SAC)",
       previewToggle: "Prévia",
       removeFee: "Remover taxa",
       rewriteWarning: "O cronograma será recalculado desde o início",
+      sacComparison:
+        "No SAC com os mesmos {{count}} meses a 1ª parcela seria {{first}} e os juros {{interest}}. Com a parcela fixa você paga {{diff}} a mais de juros, mas começa pagando menos. A última parcela é menor: {{last}}.",
       save: "Salvar",
       saveChanges: "Salvar alterações",
+      term: "Prazo",
       termInvalid: "O prazo ou o mês da primeira parcela não é válido.",
       whenAmortizing: "Ao amortizar",
+    },
+    history: {
+      backToSac: "Voltou ao SAC: {{count}} parcelas",
+      before: "{{date}} · antes {{previous}}",
+      paymentChange: "Parcela mudada para {{amount}}",
+      previousSac: "{{count}} parcelas (SAC)",
     },
     inbox: {
       description: "{{name}} · parcela {{n}} de {{total}}",
@@ -639,7 +685,9 @@ const financial = {
     interestSaved: "Economia de juros: {{amount}}",
     mode: {
       reduceInstallment: "Reduzir parcela",
+      reduceInstallmentNew: "Reduzir parcela (novo valor, mesmo fim)",
       reduceTerm: "Reduzir prazo",
+      reduceTermKeep: "Reduzir prazo (mantém o valor)",
     },
     new: "Novo financiamento",
     nextInstallment: "Parcela de {{month}}",
@@ -651,10 +699,14 @@ const financial = {
       extra: "{{amount}} a mais vira amortização ({{mode}})",
       extraEffect:
         "Parcela seguinte {{installment}}, faltam {{count}} parcelas, última em {{month}}.",
+      extraFixed:
+        "{{amount}} a mais vira amortização: a amortização de {{month}} sobe para {{amortization}} e faltam {{count}} meses",
       fees: "Taxas",
       installment: "Parcela",
       interest: "Juros",
       short: "Faltam {{amount}}: os juros não pagos entram no saldo",
+      shortFixed:
+        "Faltam {{amount}}: juros e taxas são pagos primeiro, a amortização do mês cai para {{amortization}} e o prazo aumenta",
       title: "Financiamento {{name}}",
     },
     rate: {
@@ -690,10 +742,16 @@ const financial = {
     },
     term: {
       amortization: "Amortização por mês",
+      amortizationShort: "Amortização/mês",
+      amount: "Valor da parcela",
+      amountHint:
+        "{{count}} parcelas · última em {{month}} · amortização de {{first}} subindo até {{last}}",
       derivedAmortization:
         "Amortização de {{amount}} por mês · última em {{month}}",
       derivedInstallments: "{{count}} parcelas · última em {{month}}",
       installments: "Número de parcelas",
+      installmentsShort: "Nº de parcelas",
+      minimum: "Mínimo: acima de {{amount}} (juros + taxas do 1º mês)",
     },
     tiles: {
       activeCount_one: "{{count}} financiamento ativo",

@@ -13,6 +13,8 @@ export interface AmountInputProps {
   /** Read only: the value is calculated from other fields (spec 145) */
   disabled?: boolean;
   error?: string;
+  /** A hint under the field (spec 171) */
+  helper?: string;
   /** Lets the screen focus the field */
   inputRef?: Ref<TextInput>;
   label: string;
@@ -55,7 +57,12 @@ function AmountInput(props: AmountInputProps) {
   });
 
   return (
-    <FieldShell error={props.error} label={props.label} testID={props.testID}>
+    <FieldShell
+      error={props.error}
+      helper={props.helper}
+      label={props.label}
+      testID={props.testID}
+    >
       <View>
         <TextInput
           accessibilityHint={props.error}

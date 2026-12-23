@@ -1,10 +1,10 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 
-import { hasText, render } from "@tests";
+import { hasText, hasTextContaining, render } from "@tests";
 
 import FinancialFinancing from "./";
 import { useFinancingListViewModel } from "./hooks";
-import { summary } from "./mocks/financing.mocks";
+import { fixedSummary, summary } from "./mocks/financing.mocks";
 import financingTestIds from "./testIds";
 
 jest.mock("./hooks");
@@ -174,4 +174,24 @@ it("SHOULD describe a paid off card WITHOUT a payoff month", () => {
   });
 
   expect(hasText('financial.financing.paidOff {"month":""}')).toBe(true);
+});
+
+it("SHOULD show the fixed installment card WITH its own labels AND the rising amortization (spec 171)", () => {
+  setup({ items: [fixedSummary] });
+
+  expect(hasText("financial.financing.card.fixed")).toBe(true);
+  expect(
+    hasText(
+      'financial.financing.card.meta {"account":"Checking","day":5,"mode":"financial.financing.card.fixedMeta"}',
+    ),
+  ).toBe(true);
+  expect(
+    screen.getByTestId(financingTestIds.cardAmortization("financing-1")),
+  ).toBeOnTheScreen();
+  expect(hasTextContaining("financial.financing.card.amortizationRising")).toBe(
+    true,
+  );
+  expect(hasText('financial.financing.card.next {"month":"janeiro"}')).toBe(
+    false,
+  );
 });

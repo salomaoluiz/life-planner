@@ -46,3 +46,19 @@ it("SHOULD show removable chips in multiple mode", () => {
   fireEvent.press(screen.getByTestId("field-chip-home-remove"));
   expect(onMulti).toHaveBeenCalledWith([]);
 });
+
+it("SHOULD open the picker with the initial search AND close it after creating (spec 171)", () => {
+  const onCreate = jest.fn();
+
+  setup({
+    closeOnCreate: true,
+    initialQuery: "Zzz",
+    mostUsedIds: ["home"],
+    onCreate,
+  });
+  fireEvent.press(screen.getByTestId("field-__more__"));
+  expect(screen.getByTestId("field-picker-search").props.value).toBe("Zzz");
+  fireEvent.press(screen.getByText("Create Zzz"));
+  expect(onCreate).toHaveBeenCalledWith("Zzz");
+  expect(screen.queryByTestId("field-picker-search")).toBeNull();
+});

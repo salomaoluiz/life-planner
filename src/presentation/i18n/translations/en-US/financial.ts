@@ -458,7 +458,7 @@ const financial = {
       delete: "Delete",
       edit: "Edit",
       more: "More actions",
-      term: "Change installments",
+      term: "Change installment",
       unarchive: "Reactivate",
     },
     actions: {
@@ -468,7 +468,10 @@ const financial = {
         "No transaction is created. The calculation follows from this balance; the adjustment shows in Payments made.",
       adjustValue: "Outstanding balance on the bank statement",
       after: "After this change",
+      afterAmortization: "Next amortization",
       afterBalance: "Outstanding balance",
+      afterCost: "Extra interest until the end: {{amount}}",
+      afterFixed: "New fixed installment",
       afterInstallment: "Next installment",
       afterLast: "Last installment",
       afterRemaining: "Remaining installments",
@@ -476,27 +479,39 @@ const financial = {
       afterWas: "today {{value}}",
       amortizeHint:
         "Creates a paid expense of {{amount}} linked to this financing.",
+      changeInstallment: "Change installment",
       date: "Date",
       dateInFuture: "The date cannot be in the future",
+      defineBy: "Define by",
       extraValue: "Extra amount",
+      fixedHeader:
+        "Fixed installment {{installment}} · balance {{balance}} · {{count}} months left",
       futureDate: "The date cannot be in the future",
       paidOff: "This financing is paid off.",
       submitAdjust: "Adjust balance",
       submitAmortize: "Amortize",
-      submitTerm: "Save installments",
+      submitTerm: "Save installment",
       tab: {
         adjust: "Adjust balance",
         amortize: "Amortize",
-        term: "Change installments",
+        term: "Change installment",
       },
       termHint:
         "Today: {{count}}. Use it to match the contract or after renegotiating.",
+      termHintAmount:
+        "Today: {{count}} months left. The new amount applies from the first installment not yet recorded; it shows in Payments made with Undo.",
       termValue: "Remaining installments",
       title: "{{name}}",
       whenAmortizing: "When amortizing",
     },
     balance: "Outstanding balance",
+    belowMinimum:
+      "The fixed installment does not cover the interest: change it (minimum {{amount}})",
     card: {
+      amortizationRising:
+        "This month's amortization {{amount}}, rising every month",
+      fixed: "Fixed installment",
+      fixedMeta: "fixed installment",
       interestPaid: "Interest paid so far {{amount}}",
       meta: "{{account}} · day {{day}} · {{mode}}",
       next: "{{month}} installment",
@@ -519,6 +534,7 @@ const financial = {
       deleteTitle: "Delete financing?",
       extraMeta: "paid on {{date}} · {{mode}}",
       extraRow: "Extra amortization",
+      fixedTile: "Fixed installment · {{month}}",
       ifOnlyInstallments: "if only installments are paid",
       installmentExtra: " · extra {{extra}}",
       installmentMeta:
@@ -526,6 +542,7 @@ const financial = {
       installmentRow: "{{month}} installment",
       interestToEnd: "Interest until the end",
       lastIn: "last in {{month}}",
+      lastInFixed: "last in {{month}} · {{amount}}",
       loadMore: "Show more",
       notFound: "Financing not found",
       originalAndPercent: "of {{principal}} · {{percent}}% paid",
@@ -535,6 +552,8 @@ const financial = {
       remainingTitle: "Remaining installments",
       scheduleNote:
         "Decreasing installment: the amortization is fixed and the interest falls with the balance. Recalculated at every payment.",
+      scheduleNoteFixed:
+        "Fixed installment: the interest falls with the balance and the amortization rises every month. Recalculated at every payment.",
       scheduleTitle: "Projected schedule",
       seeAll: "See all {{count}} months",
       showLess: "Show less",
@@ -542,6 +561,8 @@ const financial = {
         "amortization {{amortization}} + interest {{interest}} + fees {{fees}}",
       subtitle:
         "SAC · {{rate}} · pays on day {{day}} from {{account}} · category {{category}}",
+      subtitleFixed:
+        "Fixed installment · {{rate}} · pays on day {{day}} from {{account}} · category {{category}}",
       termMeta: "{{date}}",
       termRow: "Installments changed to {{count}}",
       undo: "Undo",
@@ -560,6 +581,8 @@ const financial = {
     },
     errors: {
       future: "The date cannot be in the future.",
+      installmentTooLow:
+        "The installment must be above the interest and fees of the first month.",
       paidOff: "This financing is paid off.",
     },
     fees: "Monthly fees (part of the installment, do not amortize)",
@@ -569,10 +592,19 @@ const financial = {
         "The account must be an active BRL account of the same owner.",
       addFee: "+ Add fee",
       amortizationMonthly: "Amortization per month",
+      amortizationRange: "Amortization: 1st month → next to last",
       balanceToday: "Outstanding balance today",
+      belowMinimumExplain:
+        "With this amount the balance never falls: the interest and fees of the 1st month alone are already {{amount}}. Enter a higher amount.",
       category: "Category",
       categoryInvalid: "The category must be an active expense category.",
-      createCategory: 'Create "Financing"',
+      col: {
+        amortization: "Amortiz.",
+        balance: "Balance",
+        installment: "Installment",
+        interest: "Interest",
+        month: "Month",
+      },
       day: "Day",
       delete: "Delete",
       editTitle: "Edit financing",
@@ -596,21 +628,36 @@ const financial = {
       interest: "Interest",
       interestToEnd: "Interest until the end",
       last: "Last · {{month}}",
+      lastInstallment: "Last installment",
+      monthsLast: "Months · last",
       name: "Name",
       newTitle: "New financing",
       noAccounts: "Create an account first",
       noCategories: "No expense categories",
       owner: "Owner",
+      previewFixed: "Preview (fixed installment)",
+      previewLess: "Less",
       previewNote:
         "On the 1st of every month the installment appears in To record. Paying more, the excess becomes amortization and the next installment is already smaller.",
+      previewNoteFixed:
+        "On the 1st of every month To record brings the fixed installment. Paying more, the excess amortizes and the next month goes back to the same amount with a bigger amortization.",
       previewTitle: "Preview (SAC)",
       previewToggle: "Preview",
       removeFee: "Remove fee",
       rewriteWarning: "The schedule will be recalculated from the start",
+      sacComparison:
+        "With SAC over the same {{count}} months the 1st installment would be {{first}} and the interest {{interest}}. With the fixed installment you pay {{diff}} more interest, but start paying less. The last installment is smaller: {{last}}.",
       save: "Save",
       saveChanges: "Save changes",
+      term: "Term",
       termInvalid: "The term or the first month is not valid.",
       whenAmortizing: "When amortizing",
+    },
+    history: {
+      backToSac: "Back to SAC: {{count}} installments",
+      before: "{{date}} · before {{previous}}",
+      paymentChange: "Installment changed to {{amount}}",
+      previousSac: "{{count}} installments (SAC)",
     },
     inbox: {
       description: "{{name}} · installment {{n}} of {{total}}",
@@ -618,7 +665,9 @@ const financial = {
     interestSaved: "Interest saved: {{amount}}",
     mode: {
       reduceInstallment: "Reduce installment",
+      reduceInstallmentNew: "Reduce installment (new amount, same end)",
       reduceTerm: "Reduce term",
+      reduceTermKeep: "Reduce term (keeps the amount)",
     },
     new: "New financing",
     nextInstallment: "{{month}} installment",
@@ -631,10 +680,14 @@ const financial = {
       extra: "{{amount}} extra goes to amortization ({{mode}})",
       extraEffect:
         "Next installment {{installment}}, {{count}} installments left, last in {{month}}.",
+      extraFixed:
+        "{{amount}} extra becomes amortization: the amortization of {{month}} rises to {{amortization}} and {{count}} months are left",
       fees: "Fees",
       installment: "Installment",
       interest: "Interest",
       short: "{{amount}} short: unpaid interest is added to the balance",
+      shortFixed:
+        "{{amount}} short: interest and fees are paid first, this month's amortization drops to {{amortization}} and the term grows",
       title: "Financing {{name}}",
     },
     rate: {
@@ -670,10 +723,16 @@ const financial = {
     },
     term: {
       amortization: "Amortization per month",
+      amortizationShort: "Amortization/month",
+      amount: "Installment amount",
+      amountHint:
+        "{{count}} installments · last in {{month}} · amortization from {{first}} up to {{last}}",
       derivedAmortization:
         "Amortization of {{amount}} per month · last in {{month}}",
       derivedInstallments: "{{count}} installments · last in {{month}}",
       installments: "Number of installments",
+      installmentsShort: "Installments",
+      minimum: "Minimum: above {{amount}} (interest + fees of the 1st month)",
     },
     tiles: {
       activeCount_one: "{{count}} active financing",

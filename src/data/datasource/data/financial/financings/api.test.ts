@@ -173,6 +173,11 @@ describe("errors", () => {
       "The term must be between 1 and 600 installments",
       "FINANCING_TERM_INVALID",
     ],
+    [
+      "The installment must be above the minimum of 157871",
+      "FINANCING_INSTALLMENT_TOO_LOW",
+    ],
+    ["FINANCING_INSTALLMENT_TOO_LOW", "FINANCING_INSTALLMENT_TOO_LOW"],
     ["Something else", "UNKNOWN"],
   ])("SHOULD map the 422 '%s' to %s", async (message, reason) => {
     mockedHttp.post.mockRejectedValueOnce(refusedBy(message));
@@ -207,5 +212,50 @@ describe("errors", () => {
     ]) {
       await expect(call).rejects.toMatchObject({ name: "GenericError" });
     }
+  });
+});
+
+describe("spec 171", () => {
+  it("SHOULD send exactly the term field the owner chose to the term route", async () => {
+    mockedHttp.post.mockResolvedValue({});
+
+    await financingApi.changeTerm({
+      ...ctx,
+      id: "f1",
+      installmentAmount: 350000,
+    });
+    await financingApi.changeTerm({
+      ...ctx,
+      id: "f1",
+      monthlyAmortization: 250000,
+    });
+
+    expect(mockedHttp.post).toHaveBeenNthCalledWith(
+      1,
+      "/v1/finance/financings/f1/term?today=2027-01-15&locale=pt-BR",
+      { installmentAmount: 350000 },
+    );
+    expect(mockedHttp.post).toHaveBeenNthCalledWith(
+      2,
+      "/v1/finance/financings/f1/term?today=2027-01-15&locale=pt-BR",
+      { monthlyAmortization: 250000 },
+    );
+  });
+
+  it("SHOULD send the installment amount on create AND preview", async () => {
+    mockedHttp.post.mockResolvedValue({});
+    const form = { ...ctx, installmentAmount: 300000, name: "Car" } as never;
+
+    await financingApi.create(form);
+    await financingApi.preview(form);
+
+    expect(mockedHttp.post.mock.calls[0][1]).toEqual({
+      installmentAmount: 300000,
+      name: "Car",
+    });
+    expect(mockedHttp.post.mock.calls[1][1]).toEqual({
+      installmentAmount: 300000,
+      name: "Car",
+    });
   });
 });

@@ -1,5 +1,6 @@
 import {
   FinancingDetailEntity,
+  FinancingPreviewEntity,
   FinancingScheduleRowEntity,
   FinancingSummaryEntity,
 } from "@domain/entities/financial/FinancingEntity";
@@ -19,6 +20,7 @@ const summary: FinancingSummaryEntity = {
   accountId: "account-1",
   amortizedTotal: 160000,
   balance: 3840000,
+  belowMinimum: false,
   categoryId: "category-1",
   color: null,
   current: {
@@ -34,8 +36,10 @@ const summary: FinancingSummaryEntity = {
   feesTotal: 0,
   icon: null,
   id: "financing-1",
+  installmentAmount: null,
   interestPaid: 59600,
   lastMonth: "2029-01",
+  minimumInstallment: null,
   mode: "REDUCE_INSTALLMENT",
   monthlyRate: 1.49,
   name: "Car",
@@ -49,6 +53,7 @@ const summary: FinancingSummaryEntity = {
   rateValue: 1.49,
   remainingInstallments: 25,
   status: "ACTIVE",
+  termKind: "SAC",
 };
 
 const detail: FinancingDetailEntity = {
@@ -63,4 +68,38 @@ const detail: FinancingDetailEntity = {
   startMonth: "2027-01",
 };
 
-export { detail, row, summary };
+// Spec 171: a financing paid by a fixed installment of R$ 3.000,00.
+const fixedSummary: FinancingSummaryEntity = {
+  ...summary,
+  installmentAmount: 300000,
+  minimumInstallment: 157871,
+  termKind: "FIXED_INSTALLMENT",
+};
+
+const fixedDetail: FinancingDetailEntity = {
+  ...detail,
+  ...fixedSummary,
+};
+
+const fixedPreview: FinancingPreviewEntity = {
+  amortizationFirst: 142130,
+  amortizationNextToLast: 288297,
+  belowMinimum: false,
+  equivalentRate: 10.5,
+  firstInstallment: 300000,
+  installmentAmount: 300000,
+  installments: 87,
+  interestTotal: 7267592,
+  lastInstallment: 77102,
+  lastMonth: "2034-03",
+  minimumInstallment: 157871,
+  monthlyAmortization: 142130,
+  monthlyRate: 0.8355,
+  rows: [
+    { ...row, amortization: 142130, installment: 300000, interest: 149140 },
+  ],
+  sacComparison: { firstInstallment: 363042, interestTotal: 6000000 },
+  termKind: "FIXED_INSTALLMENT",
+};
+
+export { detail, fixedDetail, fixedPreview, fixedSummary, row, summary };

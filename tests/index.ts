@@ -18,6 +18,17 @@ function hasText(text: string) {
   return screen.UNSAFE_queryAllByProps({ children: text }).length > 0;
 }
 
+// Like `hasText`, but matches a text that contains `part` (a key that is rendered with its interpolation values).
+function hasTextContaining(part: string) {
+  return (
+    screen.UNSAFE_root.findAll(
+      (node) =>
+        typeof node.props.children === "string" &&
+        node.props.children.includes(part),
+    ).length > 0
+  );
+}
+
 // Switches the globally mocked `useTheme` to the dark theme. Returns a
 // function that restores the light theme (call it in `afterEach`).
 function mockDarkTheme() {
@@ -57,4 +68,10 @@ export {
   waitFor,
   within,
 } from "@testing-library/react-native";
-export { hasText, mockDarkTheme, customRender as render, suppressConsoleError };
+export {
+  hasText,
+  hasTextContaining,
+  mockDarkTheme,
+  customRender as render,
+  suppressConsoleError,
+};

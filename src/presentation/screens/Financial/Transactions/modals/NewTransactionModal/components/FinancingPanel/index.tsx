@@ -11,6 +11,7 @@ import {
 import { useQuery } from "@infrastructure/fetcher";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import {
+  fixedRecordText,
   formatMoney,
   MODE_KEYS,
   shortMonthText,
@@ -41,6 +42,7 @@ function FinancingPanel({ amountCents, financingId }: Props) {
   const next = financing?.next ?? null;
   const installment = next?.installment ?? 0;
   const extra = amountCents - installment;
+  const isFixed = financing?.termKind === "FIXED_INSTALLMENT";
   const simulation = useQuery<FinancingSimulationEntity>({
     cacheKey: financeKeys.financings.raw(
       "simulate",
@@ -54,6 +56,8 @@ function FinancingPanel({ amountCents, financingId }: Props) {
         amount: extra,
         id: financingId,
         locale: languageTag,
+        // Spec 171 FR 6: the extra of a fixed installment always reduces the term.
+        mode: isFixed ? "REDUCE_TERM" : undefined,
         today,
       }),
   });
@@ -61,6 +65,17 @@ function FinancingPanel({ amountCents, financingId }: Props) {
   if (!financing || !next) {
     return null;
   }
+
+  // Spec 171 FR 9: more or less than the fixed installment, in the words of that kind.
+  const fixedText = isFixed
+    ? fixedRecordText({
+        amountCents,
+        languageTag,
+        monthlyRate: financing.monthlyRate,
+        next,
+        simulation: simulation.data,
+      })
+    : undefined;
 
   return (
     <View testID={TEST_ID}>
@@ -83,7 +98,18 @@ function FinancingPanel({ amountCents, financingId }: Props) {
         <Text.BodyStrong
           value={`${t("financial.financing.panel.installment")} ${formatMoney(installment, languageTag)}`}
         />
-        {extra > 0 ? (
+        {fixedText ? (
+          <Callout
+            testID={`${TEST_ID}.fixed`}
+            tone={extra > 0 ? "accent" : "warning"}
+          >
+            <Text.Caption
+              tone={extra > 0 ? "accent" : "warning"}
+              value={t(fixedText.key, fixedText.params)}
+            />
+          </Callout>
+        ) : null}
+        {!isFixed && extra > 0 ? (
           <Callout tone="accent">
             <Text.Caption
               tone="accent"
@@ -109,7 +135,7 @@ function FinancingPanel({ amountCents, financingId }: Props) {
             ) : null}
           </Callout>
         ) : null}
-        {extra < 0 && amountCents > 0 ? (
+        {!isFixed && extra < 0 && amountCents > 0 ? (
           <Callout tone="warning">
             <Text.Caption
               tone="warning"

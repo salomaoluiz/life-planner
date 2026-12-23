@@ -69,6 +69,13 @@ it("SHOULD show label and error", () => {
   expect(input().props.keyboardType).toBe("number-pad");
 });
 
+it("SHOULD show the helper under the field", () => {
+  setup({ helper: "87 installments" });
+  expect(screen.getByTestId("amount-helper").props.children).toBe(
+    "87 installments",
+  );
+});
+
 it("SHOULD forward inputRef to the text input", () => {
   const ref = createRef<TextInput>();
 

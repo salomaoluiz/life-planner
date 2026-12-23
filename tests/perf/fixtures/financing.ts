@@ -3,6 +3,7 @@ const summary = {
   accountId: "6f1c2b9e-1d2a-4c55-9a7e-0b8e3c1f2a10",
   amortizedTotal: 160000,
   balance: 3840000,
+  belowMinimum: false,
   categoryId: "d5482c1f-c30d-4bbc-b151-d95145bae71b",
   color: null,
   current: {
@@ -18,8 +19,10 @@ const summary = {
   feesTotal: 0,
   icon: null,
   id: "f1c2b9e6-1d2a-4c55-9a7e-0b8e3c1f2a10",
+  installmentAmount: null,
   interestPaid: 59600,
   lastMonth: "2029-01",
+  minimumInstallment: null,
   mode: "REDUCE_INSTALLMENT",
   monthlyRate: 1.49,
   name: "Car",
@@ -33,6 +36,7 @@ const summary = {
   rateValue: 1.49,
   remainingInstallments: 25,
   status: "ACTIVE",
+  termKind: "SAC",
 };
 const row = {
   amortization: 160000,

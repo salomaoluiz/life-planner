@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 
-import { hasText, render } from "@tests";
+import { hasText, hasTextContaining, render } from "@tests";
 
-import { detail, row } from "../Financing/mocks/financing.mocks";
+import { detail, fixedDetail, row } from "../Financing/mocks/financing.mocks";
 import FinancialFinancingDetail from "./";
 import { useFinancingDetailViewModel } from "./hooks";
 import detailTestIds from "./testIds";
@@ -77,6 +77,7 @@ const base = {
   simAmount: 1000000,
   simulation: {
     balance: 3000000,
+    installmentAmount: null,
     installments: 23,
     interestSaved: 45000,
     lastMonth: "2028-12",
@@ -192,4 +193,95 @@ it("SHOULD render the loading AND the not found states", () => {
   setup({ financing: undefined, isNotFound: true });
   fireEvent.press(screen.getByText("common.actions.tryAgain"));
   expect(base.onRetry).toHaveBeenCalledTimes(1);
+});
+
+describe("spec 171", () => {
+  const fixed = {
+    financing: fixedDetail,
+    history: [
+      {
+        date: "2027-01-20",
+        id: "p1",
+        installmentAmount: 300000,
+        previous: { installments: 119, termKind: "SAC" },
+        type: "PAYMENT_CHANGE",
+      },
+      {
+        date: "2027-01-21",
+        id: "p2",
+        installments: 60,
+        previous: { installmentAmount: 300000, termKind: "FIXED_INSTALLMENT" },
+        type: "TERM_CHANGE",
+      },
+      {
+        date: "2027-01-22",
+        id: "p3",
+        installmentAmount: 350000,
+        previous: { installmentAmount: 300000, termKind: "FIXED_INSTALLMENT" },
+        type: "PAYMENT_CHANGE",
+      },
+    ],
+    schedule: [row, { ...row, installment: 77102, month: "2034-03" }],
+  };
+
+  it("SHOULD show the fixed installment tiles, subtitle AND note", () => {
+    setup(fixed);
+
+    expect(
+      hasText('financial.financing.detail.fixedTile {"month":"janeiro"}'),
+    ).toBe(true);
+    expect(hasTextContaining("financial.financing.detail.subtitleFixed")).toBe(
+      true,
+    );
+    expect(hasTextContaining("financial.financing.detail.lastInFixed")).toBe(
+      true,
+    );
+    expect(hasText("financial.financing.detail.scheduleNoteFixed")).toBe(true);
+    expect(hasText("financial.financing.mode.reduceTermKeep")).toBe(true);
+  });
+
+  it("SHOULD list the installment change WITH what it replaced AND undo it", () => {
+    setup(fixed);
+
+    expect(hasTextContaining("financial.financing.history.paymentChange")).toBe(
+      true,
+    );
+    expect(hasTextContaining("financial.financing.history.before")).toBe(true);
+    expect(hasText('financial.financing.history.backToSac {"count":60}')).toBe(
+      true,
+    );
+    fireEvent.press(screen.getByTestId(detailTestIds.undo("p3")));
+    expect(base.onUndo).toHaveBeenCalledWith("p3");
+  });
+
+  it("SHOULD show the new fixed value of a reduce installment simulation", () => {
+    setup({
+      ...fixed,
+      mode: "REDUCE_INSTALLMENT",
+      simulation: {
+        balance: 1,
+        installmentAmount: 281871,
+        installments: 87,
+        interestSaved: 1,
+        lastMonth: "2034-03",
+        nextInstallment: 281871,
+      },
+    });
+
+    expect(hasTextContaining("2.818,71")).toBe(true);
+  });
+
+  it("SHOULD show the below minimum banner only WHEN the fixed installment does not cover the interest", () => {
+    setup({
+      financing: {
+        ...fixedDetail,
+        belowMinimum: true,
+        minimumInstallment: 400000,
+      },
+    });
+    expect(screen.getByTestId(detailTestIds.belowMinimum)).toBeOnTheScreen();
+
+    setup(fixed);
+    expect(screen.queryByTestId(detailTestIds.belowMinimum)).toBeNull();
+  });
 });

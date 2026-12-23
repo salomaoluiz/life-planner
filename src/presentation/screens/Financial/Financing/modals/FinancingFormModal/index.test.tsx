@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 
-import { hasText, render } from "@tests";
+import { hasText, hasTextContaining, render } from "@tests";
 
 import FinancingFormModal from "./";
 import { useFinancingFormViewModel } from "./hooks";
@@ -21,12 +21,17 @@ const state = {
   rateUnit: "MONTH" as const,
 };
 const preview = {
+  amortizationFirst: 160000,
+  amortizationNextToLast: 160000,
+  belowMinimum: false,
   equivalentRate: 19.4205,
   firstInstallment: 219600,
+  installmentAmount: null,
   installments: 25,
   interestTotal: 900000,
   lastInstallment: 161500,
   lastMonth: "2029-01",
+  minimumInstallment: null,
   monthlyAmortization: 160000,
   monthlyRate: 1.49,
   rows: [
@@ -40,13 +45,31 @@ const preview = {
       number: 1,
     },
   ],
+  sacComparison: null,
+  termKind: "SAC",
+};
+const fixedPreview = {
+  ...preview,
+  amortizationFirst: 142130,
+  amortizationNextToLast: 288297,
+  installmentAmount: 300000,
+  installments: 87,
+  interestTotal: 7267592,
+  lastInstallment: 77102,
+  lastMonth: "2034-03",
+  minimumInstallment: 157871,
+  sacComparison: { firstInstallment: 363042, interestTotal: 6000000 },
+  termKind: "FIXED_INSTALLMENT",
 };
 const base = {
   accountOptions: [{ label: "Checking", value: "account-1" }],
-  categoryOptions: [{ label: "Financing", value: "category-1" }],
+  categoryNodes: [
+    { color: "#336699", icon: "home", id: "category-1", name: "Financing" },
+  ],
+  categorySearch: undefined,
   errors: {},
   formErrorKey: undefined,
-  hasFinancingCategory: true,
+  isBelowMinimum: false,
   isDirty: false,
   isEditing: false,
   isLoading: false,
@@ -54,6 +77,7 @@ const base = {
   isSaving: false,
   languageTag: "pt-BR",
   maxFees: 10,
+  mostUsedCategoryIds: ["category-1"],
   onAddFee: jest.fn(),
   onClose: jest.fn(),
   onCreateCategory: jest.fn(),
@@ -61,6 +85,7 @@ const base = {
   onFeeName: jest.fn(),
   onRemoveFee: jest.fn(),
   onSave: jest.fn(),
+  onTermKind: jest.fn(),
   ownerChoices: [
     { label: "Personal", value: "owner-1" },
     { label: "Family", value: "family-1" },
@@ -133,19 +158,16 @@ it("SHOULD switch the term to the monthly amortization", () => {
   expect(screen.queryByTestId(testIds.installments)).toBeNull();
 });
 
-it("SHOULD save, offer the category AND show the warning AND the error", () => {
+it("SHOULD save AND show the warning AND the error", () => {
   setup({
     formErrorKey: "financial.financing.form.accountInvalid",
-    hasFinancingCategory: false,
     isEditing: true,
     rewrites: true,
   });
 
   fireEvent.press(screen.getByTestId(testIds.save));
-  fireEvent.press(screen.getByTestId(testIds.createCategory));
 
   expect(base.onSave).toHaveBeenCalledTimes(1);
-  expect(base.onCreateCategory).toHaveBeenCalledTimes(1);
   expect(hasText("financial.financing.form.rewriteWarning")).toBe(true);
   expect(hasText("financial.financing.form.accountInvalid")).toBe(true);
   expect(hasText("financial.financing.form.editTitle")).toBe(true);
@@ -161,4 +183,94 @@ it("SHOULD render a skeleton WHILE loading, a preview skeleton AND the not found
   setup({ isNotFound: true, state: undefined });
   fireEvent.press(screen.getByText("common.actions.close"));
   expect(base.onClose).toHaveBeenCalled();
+});
+
+describe("spec 171", () => {
+  const fixedState = {
+    ...state,
+    installmentAmountCents: 300000,
+    mode: "REDUCE_TERM" as const,
+    termKind: "amount" as const,
+  };
+
+  it("SHOULD offer the three term options AND pick one", () => {
+    setup();
+
+    expect(screen.getByTestId(testIds.term("installments"))).toBeOnTheScreen();
+    expect(screen.getByTestId(testIds.term("amortization"))).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(testIds.term("amount")));
+    expect(base.onTermKind).toHaveBeenCalledWith("amount");
+    fireEvent.press(screen.getByTestId(testIds.term("amortization")));
+    expect(base.onTermKind).toHaveBeenCalledWith("amortization");
+    fireEvent.press(screen.getByTestId(testIds.term("installments")));
+    expect(base.onTermKind).toHaveBeenCalledWith("installments");
+  });
+
+  it("SHOULD show the installment amount field, its hint AND the fixed preview with the SAC comparison", () => {
+    setup({ preview: fixedPreview, state: fixedState });
+
+    expect(screen.getByTestId(testIds.installmentAmount)).toBeOnTheScreen();
+    expect(screen.queryByTestId(testIds.installments)).toBeNull();
+    expect(hasText("financial.financing.form.previewFixed")).toBe(true);
+    expect(hasTextContaining("financial.financing.term.amountHint")).toBe(true);
+    // The tests run on a compact width: the preview opens behind its toggle.
+    expect(screen.queryByTestId(testIds.sacComparison)).toBeNull();
+    fireEvent.press(screen.getByTestId(testIds.previewToggle));
+    expect(screen.getByTestId(testIds.sacComparison)).toBeOnTheScreen();
+    expect(hasText("financial.financing.form.previewNoteFixed")).toBe(true);
+  });
+
+  it("SHOULD patch the amount typed AND the reduce options use the fixed labels", () => {
+    setup({ preview: fixedPreview, state: fixedState });
+
+    fireEvent.changeText(
+      screen.getByTestId(testIds.installmentAmount),
+      "350000",
+    );
+
+    expect(base.patch).toHaveBeenCalledWith({ installmentAmountCents: 350000 });
+    expect(hasText("financial.financing.mode.reduceTermKeep")).toBe(true);
+    expect(hasText("financial.financing.mode.reduceInstallmentNew")).toBe(true);
+  });
+
+  it("SHOULD turn the field red WHEN the amount is below the minimum AND hide the numbers", () => {
+    setup({
+      isBelowMinimum: true,
+      preview: {
+        ...fixedPreview,
+        belowMinimum: true,
+        minimumInstallment: 157871,
+        rows: [],
+      },
+      state: { ...fixedState, installmentAmountCents: 157870 },
+    });
+
+    expect(hasTextContaining("financial.financing.term.minimum")).toBe(true);
+    fireEvent.press(screen.getByTestId(testIds.previewToggle));
+    expect(screen.getByTestId(testIds.previewBelow)).toBeOnTheScreen();
+    expect(screen.queryByTestId(testIds.sacComparison)).toBeNull();
+  });
+
+  it("SHOULD use the standard category field with the most used chips AND create from it", () => {
+    setup();
+
+    expect(screen.getByTestId(`${testIds.category}-shell`)).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(`${testIds.category}-category-1`),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(`${testIds.category}-__more__`));
+    fireEvent.press(screen.getByTestId(`${testIds.category}-picker-create`));
+    expect(base.onCreateCategory).toHaveBeenCalledWith("");
+  });
+
+  it("SHOULD open the picker with the search prefilled WHEN there is no Financiamento category", () => {
+    setup({ categorySearch: "Financiamento" });
+
+    fireEvent.press(screen.getByTestId(`${testIds.category}-__more__`));
+    expect(
+      screen.getByTestId(`${testIds.category}-picker-search`).props.value,
+    ).toBe("Financiamento");
+  });
 });

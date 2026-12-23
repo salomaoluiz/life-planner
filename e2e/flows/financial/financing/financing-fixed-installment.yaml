@@ -1,0 +1,125 @@
+url: ${E2E_WEB_URL}
+name: financial/financing/financing-fixed-installment
+tags:
+  - financial
+  - spec-171
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 171: a financing defined by a fixed installment amount through the form. A value below the minimum shows the
+# error and the explanation in the preview; a valid one shows the preview with the SAC comparison; the category is
+# picked through the standard picker (the search starts with "Financiamento" and creating it selects it); the saved
+# financing shows as a fixed installment in the list and its "To record" item brings the fixed amount.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Fixed Financing
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-financing.yaml
+- tapOn:
+    id: "financial.financing.new"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.form.name"
+    timeout: 20000
+- tapOn:
+    id: "financial.financing.form.name"
+- inputText: ${output.FINANCING_NAME}
+# Balance R$ 178.500,00 at 10,5% a year (the default unit).
+- tapOn:
+    id: "financial.financing.form.balance"
+- eraseText
+- inputText: "17850000"
+- tapOn:
+    id: "financial.financing.form.rate"
+- inputText: "10,5"
+# The three term options; pick "Valor da parcela".
+- assertVisible:
+    id: "financial.financing.form.term.installments"
+- assertVisible:
+    id: "financial.financing.form.term.amortization"
+- tapOn:
+    id: "financial.financing.form.term.amount"
+# A value below the minimum (R$ 1.000,00): the field turns red and the preview explains it.
+- tapOn:
+    id: "financial.financing.form.installmentAmount"
+- eraseText
+- inputText: "100000"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.form.installmentAmount-error"
+    timeout: 20000
+- assertVisible:
+    id: "financial.financing.form.previewBelow"
+# A valid value (R$ 3.000,00): the preview shows the months and the comparison with SAC.
+- tapOn:
+    id: "financial.financing.form.installmentAmount"
+- eraseText
+- inputText: "300000"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.form.sacComparison"
+    timeout: 20000
+- assertNotVisible:
+    id: "financial.financing.form.installmentAmount-error"
+- runFlow: ../../../subflows/financial/scroll-form-down.yaml
+# The account.
+- tapOn:
+    id: "financial.financing.form.account"
+- tapOn:
+    id: "financial.financing.form.account-option-${output.ACCOUNT_ID}"
+# The category through the standard picker: there is no "Financiamento" category yet, so the search starts with its
+# name and creating it is one tap; the new category is selected.
+- tapOn:
+    id: "financial.financing.form.category-field"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.form.category-picker-empty"
+    timeout: 20000
+- tapOn:
+    text: "(Criar|Create) .*"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.form.category-value"
+    timeout: 20000
+- assertVisible:
+    id: "financial.financing.form.category-value"
+- tapOn:
+    id: "financial.financing.form.save"
+# The list shows the financing as a fixed installment with its first installment of R$ 3.000,00.
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.list.card.[0-9a-f-]{36}"
+    timeout: 20000
+- assertVisible:
+    text: ".*parcela fixa.*|.*fixed installment.*"
+- assertVisible:
+    text: ".*3\\.000,00.*|.*3,000\\.00.*"
+# The "To record" item of the month is the fixed amount; recording more than that is explained in the record panel.
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      text: ".*parcela 1 de.*|.*installment 1 of.*"
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.screen.item.[0-9a-f-]{36}.record"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction.financingPanel"
+    timeout: 20000
+- assertVisible:
+    text: ".*3\\.000,00.*|.*3,000\\.00.*"

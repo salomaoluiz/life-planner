@@ -9,7 +9,10 @@ import toOwnerQuery from "../ownerQuery";
 
 type Json = Record<string, unknown>;
 
+// The first match wins: the "too low" message also names the installment.
 const CODES: [string, FinancingRefusedCode][] = [
+  ["FINANCING_INSTALLMENT_TOO_LOW", "FINANCING_INSTALLMENT_TOO_LOW"],
+  ["minimum", "FINANCING_INSTALLMENT_TOO_LOW"],
   ["active BRL account", "FINANCING_ACCOUNT_INVALID"],
   ["active expense category", "FINANCING_CATEGORY_INVALID"],
   ["future", "FINANCING_DATE_IN_FUTURE"],

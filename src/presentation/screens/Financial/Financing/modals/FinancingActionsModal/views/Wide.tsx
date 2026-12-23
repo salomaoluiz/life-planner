@@ -17,12 +17,13 @@ import {
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
+import { useBreakpoint } from "@presentation/theme";
 import {
   formatMoney,
   shortMonthText,
 } from "@screens/Financial/Financing/models/financingFormat";
 
-import { FinancingActionsVM } from "../hooks";
+import { FinancingActionsVM, FinancingTermOption } from "../hooks";
 import testIds from "../testIds";
 
 function fromDate(date: Date): string {
@@ -37,8 +38,10 @@ function toDate(value: string): Date {
 // Spec 167 section 8 and the "Amortizar, ajustar saldo e mudar parcelas" artboard: fields | "Depois desta mudança".
 function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
   const { t } = useTranslation();
+  const compact = useBreakpoint() === "compact";
   const tag = vm.languageTag;
   const financing = vm.financing;
+  const fixedKinds = vm.isFixed;
 
   function wasText(was?: number | string) {
     if (typeof was === "number") {
@@ -49,7 +52,9 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
   }
   function effectValue(effect: FinancingActionsVM["effects"][number]) {
     if ("month" in effect && effect.month) {
-      return shortMonthText(effect.month, tag);
+      return "count" in effect && effect.count !== undefined
+        ? `${effect.count} · ${shortMonthText(effect.month, tag)}`
+        : shortMonthText(effect.month, tag);
     }
 
     return effect.now === undefined ? "—" : formatMoney(effect.now, tag);
@@ -94,11 +99,19 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
             }
             options={[
               {
-                label: t("financial.financing.mode.reduceInstallment"),
+                label: t(
+                  fixedKinds
+                    ? "financial.financing.mode.reduceInstallmentNew"
+                    : "financial.financing.mode.reduceInstallment",
+                ),
                 value: "REDUCE_INSTALLMENT",
               },
               {
-                label: t("financial.financing.mode.reduceTerm"),
+                label: t(
+                  fixedKinds
+                    ? "financial.financing.mode.reduceTermKeep"
+                    : "financial.financing.mode.reduceTerm",
+                ),
                 value: "REDUCE_TERM",
               },
             ]}
@@ -140,23 +153,103 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
       );
     }
 
+    const kindOptions: {
+      label: string;
+      testID: string;
+      value: FinancingTermOption;
+    }[] = [
+      {
+        label: t("financial.financing.term.installmentsShort"),
+        testID: testIds.termKind("installments"),
+        value: "installments",
+      },
+      {
+        label: t("financial.financing.term.amortizationShort"),
+        testID: testIds.termKind("amortization"),
+        value: "amortization",
+      },
+      {
+        label: t("financial.financing.term.amount"),
+        testID: testIds.termKind("amount"),
+        value: "amount",
+      },
+    ];
+    const onKind = (value: string) =>
+      vm.onTermOption(
+        value === "amount" || value === "amortization" ? value : "installments",
+      );
+
     return (
       <>
-        <TextField
-          error={
-            vm.termError ? t("financial.financing.form.errorTerm") : undefined
-          }
-          keyboardType="number-pad"
-          label={t("financial.financing.actions.termValue")}
-          onChangeText={vm.onInstallments}
-          testID={testIds.installments}
-          value={vm.installmentsText}
-        />
+        {compact ? (
+          <ChipGroup
+            label={t("financial.financing.actions.defineBy")}
+            layout="wrap"
+            mode="single"
+            onChange={onKind}
+            options={kindOptions}
+            value={vm.termOption}
+          />
+        ) : (
+          <SegmentedControl
+            accessibilityLabel={t("financial.financing.actions.defineBy")}
+            onChange={onKind}
+            options={kindOptions}
+            value={vm.termOption}
+          />
+        )}
+        {vm.termOption === "installments" ? (
+          <TextField
+            error={
+              vm.termError ? t("financial.financing.form.errorTerm") : undefined
+            }
+            keyboardType="number-pad"
+            label={t("financial.financing.actions.termValue")}
+            onChangeText={vm.onInstallments}
+            testID={testIds.installments}
+            value={vm.installmentsText}
+          />
+        ) : null}
+        {vm.termOption === "amortization" ? (
+          <AmountInput
+            currency="BRL"
+            error={
+              vm.termError ? t("financial.financing.form.errorTerm") : undefined
+            }
+            label={t("financial.financing.term.amortization")}
+            onChange={vm.onTermAmortization}
+            size="compact"
+            testID={testIds.termAmortization}
+            value={vm.termAmortizationCents}
+          />
+        ) : null}
+        {vm.termOption === "amount" ? (
+          <AmountInput
+            currency="BRL"
+            error={
+              vm.termMinimumError && vm.termMinimumInstallment
+                ? t("financial.financing.term.minimum", {
+                    amount: formatMoney(vm.termMinimumInstallment - 1, tag),
+                  })
+                : vm.termError
+                  ? t("financial.financing.form.errorTerm")
+                  : undefined
+            }
+            label={t("financial.financing.term.amount")}
+            onChange={vm.onInstallmentAmount}
+            size="compact"
+            testID={testIds.installmentAmount}
+            value={vm.installmentAmountCents}
+          />
+        ) : null}
         <Text.Caption
           tone="secondary"
-          value={t("financial.financing.actions.termHint", {
-            count: financing?.remainingInstallments ?? 0,
-          })}
+          value={t(
+            vm.termOption === "amount"
+              ? "financial.financing.actions.termHintAmount"
+              : "financial.financing.actions.termHint",
+            { count: financing?.remainingInstallments ?? 0 },
+          )}
         />
       </>
     );
@@ -175,10 +268,21 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
             <Text.Heading value={formatMoney(vm.simulation.balance, tag)} />
             <Text.Caption
               tone="secondary"
-              value={t("financial.financing.actions.afterInstallment")}
+              value={t(
+                fixedKinds && vm.mode === "REDUCE_INSTALLMENT"
+                  ? "financial.financing.actions.afterFixed"
+                  : "financial.financing.actions.afterInstallment",
+              )}
             />
             <Text.Heading
-              value={formatMoney(vm.simulation.nextInstallment, tag)}
+              value={formatMoney(
+                fixedKinds &&
+                  vm.mode === "REDUCE_INSTALLMENT" &&
+                  vm.simulation.installmentAmount
+                  ? vm.simulation.installmentAmount
+                  : vm.simulation.nextInstallment,
+                tag,
+              )}
             />
             <Text.Caption
               tone="secondary"
@@ -214,6 +318,26 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
             />
           </View>
         ))}
+        {vm.interestDelta !== undefined && vm.interestDelta > 0 ? (
+          <Callout tone="accent">
+            <Text.BodyStrong
+              tone="accent"
+              value={t("financial.financing.actions.afterSaving", {
+                amount: formatMoney(vm.interestDelta, tag),
+              })}
+            />
+          </Callout>
+        ) : null}
+        {vm.interestDelta !== undefined && vm.interestDelta < 0 ? (
+          <Callout tone="warning">
+            <Text.BodyStrong
+              tone="warning"
+              value={t("financial.financing.actions.afterCost", {
+                amount: formatMoney(-vm.interestDelta, tag),
+              })}
+            />
+          </Callout>
+        ) : null}
       </View>
     );
   }
@@ -234,6 +358,17 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
 
     return (
       <>
+        {fixedKinds && financing ? (
+          <Text.Caption
+            testID={testIds.fixedHeader}
+            tone="secondary"
+            value={t("financial.financing.actions.fixedHeader", {
+              balance: formatMoney(financing.balance, tag),
+              count: financing.remainingInstallments,
+              installment: formatMoney(financing.installmentAmount ?? 0, tag),
+            })}
+          />
+        ) : null}
         <SegmentedControl
           accessibilityLabel={t("financial.financing.actions.title", {
             name: financing?.name ?? "",
@@ -251,7 +386,7 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
               value: "adjust",
             },
             {
-              label: t("financial.financing.actions.tab.term"),
+              label: t("financial.financing.actions.changeInstallment"),
               testID: testIds.tab("term"),
               value: "term",
             },
