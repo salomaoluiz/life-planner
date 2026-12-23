@@ -12,6 +12,7 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import { localToday } from "@screens/Routine/models/dates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 
 import TaskRowUIModel from "../models/TaskRowUIModel";
@@ -126,15 +127,22 @@ function useRoutineDetailViewModel() {
       ),
     [members],
   );
+  const meId = members.find((member) => member.isSelf)?.userId ?? "";
+  const today = localToday();
   const tasks = (detail?.tasks ?? []).map(
     (task) =>
       new TaskRowUIModel(task, {
         isFamily,
         languageTag,
+        meId,
         members: memberMap,
         t,
+        today,
       }),
   );
+  const rotationCount = (detail?.tasks ?? []).filter(
+    (task) => task.assignmentMode === "ROTATION",
+  ).length;
   const taskTotal =
     (detail?.tasks.length ?? 0) + (detail?.archivedTasks.length ?? 0);
   const isMutating =
@@ -214,6 +222,7 @@ function useRoutineDetailViewModel() {
       }
     },
     readOnly,
+    rotationCount,
     routine,
     tasks,
     taskTotal,

@@ -45,3 +45,31 @@ it("SHOULD build the Today ids of a row (spec 174)", () => {
     "routines.skip.chip.NO_TIME",
   );
 });
+
+it("SHOULD build the spec 175 rotation ids", () => {
+  const { detail, taskForm, today } = routineTestIds;
+
+  expect(taskForm.assignModeOption("ROTATION")).toBe(
+    "routines.taskForm.assignMode.ROTATION",
+  );
+  expect(taskForm.rotation.unit("WEEK")).toBe(
+    "routines.taskForm.rotation.unit.WEEK",
+  );
+  expect(taskForm.rotation.memberUp("u1")).toBe(
+    "routines.taskForm.rotation.member.u1.up",
+  );
+  expect(taskForm.rotation.memberDown("u1")).toBe(
+    "routines.taskForm.rotation.member.u1.down",
+  );
+  expect(taskForm.rotation.memberRemove("u1")).toBe(
+    "routines.taskForm.rotation.member.u1.remove",
+  );
+  expect(taskForm.rotation.add("u1")).toBe("routines.taskForm.rotation.add.u1");
+  expect(taskForm.rotation.nextRow(0)).toBe(
+    "routines.taskForm.rotation.nextRow.0",
+  );
+  expect(detail.turn("t1")).toBe("routines.detail.task.t1.turn");
+  expect(today.turn("t1", "2026-12-21")).toBe(
+    "routines.today.row.t1.2026-12-21.turn",
+  );
+});

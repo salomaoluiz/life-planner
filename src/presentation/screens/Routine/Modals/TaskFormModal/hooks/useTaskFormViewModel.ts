@@ -2,8 +2,17 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { useCases } from "@application/useCases";
-import { RoutineTask } from "@domain/entities/routine/RoutineEntities";
+import {
+  RoutineAssignmentMode,
+  RoutineRotationUnit,
+  RoutineTask,
+} from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import {
+  routineRotationAnchor,
+  routineRotationNextTurns,
+} from "@domain/services/routine/routineRotation";
+import { ScheduledTask } from "@domain/services/routine/routineSchedule";
 import { useMutation } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -17,12 +26,18 @@ import {
   routineErrorKey,
 } from "@screens/Routine/models/routineErrors";
 import {
+  formatWeekdayDay,
   routineDetailLine,
   routineSummaryLine,
+  SummaryContext,
+  Translate,
 } from "@screens/Routine/models/routineSummary";
 
 import {
   fromTask,
+  TaskFormInput,
+  TaskFormState,
+  toRotationUnit,
   toTaskFrequency,
   toTaskInput,
   toTaskTime,
@@ -32,6 +47,80 @@ import useForm from "./useForm";
 export type TaskFormVM = ReturnType<typeof useTaskFormViewModel>;
 
 export default useTaskFormViewModel;
+
+interface RotationViewInput {
+  anchorDate: string;
+  context: SummaryContext;
+  members: ReturnType<typeof useRoutineMembers>["members"];
+  scheduled: ScheduledTask;
+  state: TaskFormState;
+  t: Translate;
+  today: string;
+}
+
+// Spec 175 FR 16: what the rotation block shows. The ordered members, the people that can still be added, the
+// "Starts with" options and the next 6 turns, recomputed on every change by the mirror of the API rule.
+function rotationView(input: RotationViewInput) {
+  const { anchorDate, context, members, scheduled, state, t, today } = input;
+  const byId = new Map(members.map((member) => [member.userId, member]));
+
+  function nameOf(id: string) {
+    const member = byId.get(id);
+
+    return member?.isSelf ? t("routines.task.you") : (member?.name ?? "");
+  }
+  const listed = state.rotationMemberIds.filter((id) => byId.has(id));
+  const startIndex = state.rotationMemberIds.indexOf(state.rotationStartId);
+  const unit: RoutineRotationUnit = toRotationUnit(state);
+  const turns =
+    startIndex >= 0 && state.rotationMemberIds.length > 0
+      ? routineRotationNextTurns(
+          scheduled,
+          {
+            anchorDate,
+            anchorPosition: startIndex,
+            memberIds: state.rotationMemberIds,
+            unit,
+          },
+          today,
+          ROTATION_NEXT_COUNT,
+        )
+      : [];
+
+  return {
+    rotationAnchorDate: anchorDate,
+    rotationCandidates: members
+      .filter((member) => !state.rotationMemberIds.includes(member.userId))
+      .map((member) => ({
+        name: nameOf(member.userId),
+        userId: member.userId,
+      })),
+    rotationMembers: listed.map((id) => ({
+      isStart: id === state.rotationStartId,
+      name: nameOf(id),
+      photoUrl: byId.get(id)?.photoUrl,
+      userId: id,
+    })),
+    rotationNext: turns.map((turn) => ({
+      date: turn.date,
+      dateLabel: formatWeekdayDay(turn.date, context),
+      isToday: turn.date === today,
+      name: nameOf(turn.userId),
+      photoUrl: byId.get(turn.userId)?.photoUrl,
+      userId: turn.userId,
+    })),
+    rotationStartOptions: listed.map((id) => ({
+      label: t("routines.tasks.form.rotation.startsWithValue", {
+        date: formatWeekdayDay(anchorDate, context),
+        name: nameOf(id),
+      }),
+      value: id,
+    })),
+    unitOptions: (scheduled.frequency.kind === "TIMES_PER_WEEK"
+      ? ["WEEK"]
+      : ["OCCURRENCE", "WEEK", "MONTH"]) as RoutineRotationUnit[],
+  };
+}
 
 // Spec 173 FR 27: create or edit a task (two columns on web and tablet, one on the phone). The edit adds Archive task
 // and Delete task.
@@ -62,7 +151,7 @@ function useTaskFormViewModel() {
         ? useCases.updateRoutineTaskUseCase.uniqueName
         : useCases.createRoutineTaskUseCase.uniqueName,
     ],
-    fetch: async (input: ReturnType<typeof toTaskInput>) =>
+    fetch: async (input: TaskFormInput) =>
       isEditing
         ? useCases.updateRoutineTaskUseCase.execute({
             ...input,
@@ -70,6 +159,7 @@ function useTaskFormViewModel() {
           })
         : useCases.createRoutineTaskUseCase.execute({
             ...input,
+            rotation: input.rotation ?? undefined,
             routineId: params.routineId as string,
           }),
   });
@@ -119,6 +209,35 @@ function useTaskFormViewModel() {
     startDate: form.state.startDate,
   };
   const context = { languageTag, t };
+  const wasRotation = existing?.assignmentMode === "ROTATION";
+  const rotation = rotationView({
+    anchorDate: routineRotationAnchor(scheduled, today),
+    context,
+    members,
+    scheduled,
+    state: form.state,
+    t,
+    today,
+  });
+  const isRotation = isFamily && form.state.assignMode === "ROTATION";
+  const onceDisabled = form.state.frequency === "once";
+
+  function onAssignModeChange(mode: RoutineAssignmentMode) {
+    form.onAssignModeChange(mode, prefillRotation());
+  }
+
+  // FR 16: the current assignees (or everyone when none) in name order.
+  function prefillRotation(): string[] {
+    const known = new Set(members.map((member) => member.userId));
+    const assigned = form.state.assigneeIds.filter((id) => known.has(id));
+    const ids = assigned.length > 0 ? assigned : [...known];
+
+    function nameOf(id: string) {
+      return members.find((member) => member.userId === id)?.name ?? "";
+    }
+
+    return ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  }
 
   function onSave() {
     form.setTriedSave(true);
@@ -127,7 +246,7 @@ function useTaskFormViewModel() {
       return;
     }
 
-    save.mutate(toTaskInput(form.state, isFamily));
+    save.mutate(toTaskInput(form.state, isFamily, wasRotation));
   }
 
   return {
@@ -138,6 +257,7 @@ function useTaskFormViewModel() {
     isEditing,
     isFamily,
     isLoading: isEditing && !existing && !loaded,
+    isRotation,
     isSaving: save.isFetching,
     markCount: existing?.markCount ?? 0,
     members,
@@ -147,6 +267,7 @@ function useTaskFormViewModel() {
         archive.mutate(editingId);
       }
     },
+    onAssignModeChange,
     onClose: closeModal,
     onDeleteCancel: () => setConfirmDelete(false),
     onDeleteConfirm: () => {
@@ -158,6 +279,12 @@ function useTaskFormViewModel() {
     onRangeToggle: () => setRangeOpen((value) => !value),
     onSave,
     rangeOpen,
+    ...rotation,
+    rotationDisabledReason: onceDisabled ? ("ONCE" as const) : null,
+    rotationError:
+      isRotation &&
+      form.errors.rotation &&
+      (form.triedSave || form.rotationRemoved),
     routine,
     summaryLine: routineSummaryLine(
       {
@@ -170,3 +297,5 @@ function useTaskFormViewModel() {
     today,
   };
 }
+
+const ROTATION_NEXT_COUNT = 6;

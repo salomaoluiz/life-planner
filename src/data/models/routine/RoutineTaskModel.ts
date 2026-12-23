@@ -1,6 +1,9 @@
 import {
   ArchivedRoutineTask,
+  RoutineAssignmentMode,
   RoutineDayPeriod,
+  RoutineRotation,
+  RoutineRotationUnit,
   RoutineTask,
   TaskFrequency,
   TaskTime,
@@ -11,6 +14,7 @@ type Json = Record<string, unknown>;
 
 const UNITS = ["DAY", "MONTH", "WEEK", "YEAR"];
 const PERIODS = ["AFTERNOON", "EVENING", "MORNING"];
+const ROTATION_UNITS = ["MONTH", "OCCURRENCE", "WEEK"];
 
 // Spec 173 section 7: the API shape is the model; the frequency and the time unions are validated defensively.
 class RoutineTaskModel {
@@ -20,6 +24,14 @@ class RoutineTaskModel {
       id: String(data.id),
       name: String(data.name ?? ""),
     };
+  }
+
+  // Spec 175: the mode of a task; an unknown value (or a rotation that cannot be read) is ASSIGNEES.
+  static toAssignmentMode(
+    data: unknown,
+    rotation: null | RoutineRotation,
+  ): RoutineAssignmentMode {
+    return data === "ROTATION" && rotation !== null ? "ROTATION" : "ASSIGNEES";
   }
 
   static toFrequency(data: unknown): TaskFrequency {
@@ -55,16 +67,45 @@ class RoutineTaskModel {
     return { interval, kind: "INTERVAL", unit };
   }
 
+  // Spec 175 FR 5: validated defensively; anything malformed is no rotation.
+  static toRotation(data: unknown): null | RoutineRotation {
+    const value = (data ?? null) as Json | null;
+
+    if (
+      value === null ||
+      !ROTATION_UNITS.includes(String(value.unit)) ||
+      !Array.isArray(value.memberIds) ||
+      typeof value.anchorDate !== "string" ||
+      !Number.isInteger(value.anchorPosition)
+    ) {
+      return null;
+    }
+
+    return {
+      anchorDate: value.anchorDate,
+      anchorPosition: Number(value.anchorPosition),
+      memberIds: value.memberIds.map(String),
+      unit: String(value.unit) as RoutineRotationUnit,
+    };
+  }
+
   static toTask(data: Json): RoutineTask {
+    const rotation = RoutineTaskModel.toRotation(data.rotation);
+
     return {
       archivedAt: typeof data.archivedAt === "string" ? data.archivedAt : null,
       assigneeIds: ((data.assigneeIds as string[]) ?? []).map(String),
+      assignmentMode: RoutineTaskModel.toAssignmentMode(
+        data.assignmentMode,
+        rotation,
+      ),
       endDate: typeof data.endDate === "string" ? data.endDate : null,
       frequency: RoutineTaskModel.toFrequency(data.frequency),
       id: String(data.id),
       markCount: Number(data.markCount ?? 0),
       name: String(data.name ?? ""),
       notes: typeof data.notes === "string" ? data.notes : null,
+      rotation,
       routineId: String(data.routineId),
       startDate: String(data.startDate ?? ""),
       time: RoutineTaskModel.toTime(data.time),

@@ -12,6 +12,7 @@ import {
 } from "@domain/services/routine/routineOccurrence";
 import { TranslationKeys } from "@presentation/i18n/types";
 import {
+  formatMonthDay,
   routineTimeLabel,
   Translate,
 } from "@screens/Routine/models/routineSummary";
@@ -20,6 +21,13 @@ export interface OccurrenceBadge {
   key: "ahead" | "any" | "overdue" | "week";
   label: string;
   tone: "accent" | "expense" | "income" | "neutral";
+}
+
+// The badge of a rotation row: "Your turn", "<name>'s turn", "In place of <name>" or the former member.
+export interface OccurrenceTurn {
+  badge: "former" | "inPlaceOf" | "mine" | "other";
+  label: string;
+  person: null | { name: string; photoUrl?: string };
 }
 
 export interface OccurrenceUI {
@@ -41,6 +49,8 @@ export interface OccurrenceUI {
   routineIcon: string;
   state: RoutineOccurrenceState;
   taskId: string;
+  // Spec 175 FR 18: the turn badge of a rotation occurrence; null on an ASSIGNEES task and on a done row by the turn person.
+  turn: null | OccurrenceTurn;
 }
 
 export interface OccurrenceUIInput {
@@ -119,6 +129,11 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     return input.members.get(id)?.name ?? t("routines.formerMember");
   }
 
+  const rotating = occurrence.task.assignmentMode === "ROTATION";
+  const turnId = occurrence.turnUserId;
+  const turnMine = turnId !== null && turnId === input.meId;
+  const turnName = person(turnId);
+
   function metaOf(): string {
     const routine = ref?.name ?? "";
 
@@ -137,9 +152,49 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
       });
     }
 
-    return [routine, routineTimeLabel(occurrence.task.time, t)]
+    return [routine, routineTimeLabel(occurrence.task.time, t), rotationMeta()]
       .filter(Boolean)
       .join(" · ");
+  }
+
+  // FR 18: "next: Fri 25, Pedro" (each occurrence), "Marina's week (21–27 dec)" or "Marina's month".
+  function rotationMeta(): string {
+    const { rotationNext, rotationUnit } = occurrence.task;
+
+    if (!rotating || turnId === null) {
+      return "";
+    }
+
+    if (rotationUnit === "WEEK") {
+      const range = weekRange(occurrence.dueDate, input.languageTag);
+
+      return turnMine
+        ? t("routines.today.rotationWeekMine", { range })
+        : t("routines.today.rotationWeek", { name: turnName, range });
+    }
+
+    if (rotationUnit === "MONTH") {
+      return turnMine
+        ? t("routines.today.rotationMonthMine")
+        : t("routines.today.rotationMonth", { name: turnName });
+    }
+
+    return rotationNext
+      ? t("routines.today.rotationNext", {
+          date: formatShortDay(rotationNext.date, t),
+          name: person(rotationNext.userId),
+        })
+      : "";
+  }
+
+  // FR 13: a done row by someone else than the turn person reads "Done by X in place of Y at 08:12", with "marked by Z".
+  function inPlaceOf(done: RoutineTaskMark): boolean {
+    return (
+      rotating &&
+      turnId !== null &&
+      done.doneById !== turnId &&
+      done.doneOn >= occurrence.dueDate
+    );
   }
 
   function doneText(done: RoutineTaskMark): string {
@@ -150,6 +205,18 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
         date: formatShortDay(done.doneOn, t),
         name: by,
       });
+    }
+
+    if (inPlaceOf(done)) {
+      const text = t("routines.today.doneInPlaceOf", {
+        doneBy: by,
+        time: formatClockTime(done.markedAt, input.languageTag, input.timeZone),
+        turn: turnName,
+      });
+
+      return done.markedById !== null && done.markedById !== done.doneById
+        ? `${text} · ${t("routines.today.markedBy", { name: person(done.markedById) })}`
+        : text;
     }
 
     if (done.markedById !== null && done.markedById !== done.doneById) {
@@ -166,6 +233,17 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
   }
 
   function skippedText(skipped: RoutineTaskMark): string {
+    if (rotating && turnId !== null) {
+      const head = turnMine
+        ? t("routines.today.skippedTurnMine")
+        : t("routines.today.skippedTurn", { name: turnName });
+      const why =
+        skipped.skipReason ??
+        (skipped.skipReasonKey ? t(REASON_KEYS[skipped.skipReasonKey]) : null);
+
+      return why ? `${head} · “${why}”` : head;
+    }
+
     const reason =
       skipped.skipReason ??
       (skipped.skipReasonKey ? t(REASON_KEYS[skipped.skipReasonKey]) : null) ??
@@ -195,7 +273,12 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     });
   }
 
-  if (isFamily && occurrence.task.assigneeIds.length === 0 && !marked) {
+  if (
+    isFamily &&
+    !rotating &&
+    occurrence.task.assigneeIds.length === 0 &&
+    !marked
+  ) {
     badges.push({
       key: "any",
       label: t("routines.today.anyMember"),
@@ -211,13 +294,29 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     });
   }
 
+  const turnPerson =
+    rotating && turnId !== null
+      ? { name: turnName, photoUrl: input.members.get(turnId)?.photoUrl }
+      : null;
+
+  function assigneesOf(): OccurrenceUI["assignees"] {
+    if (rotating) {
+      return turnPerson ? [turnPerson] : [];
+    }
+
+    if (!isFamily) {
+      return [];
+    }
+
+    return occurrence.task.assigneeIds.map((id) => ({
+      name: id === input.meId ? t("routines.today.you") : person(id),
+      photoUrl: input.members.get(id)?.photoUrl,
+    }));
+  }
+
   return {
-    assignees: isFamily
-      ? occurrence.task.assigneeIds.map((id) => ({
-          name: id === input.meId ? t("routines.today.you") : person(id),
-          photoUrl: input.members.get(id)?.photoUrl,
-        }))
-      : [],
+    // FR 18: a rotation row shows only the avatar of its turn person.
+    assignees: assigneesOf(),
     badges,
     checkLabel: marked
       ? t("routines.today.undoMark", { name })
@@ -235,7 +334,66 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     routineIcon: ref?.icon ?? "",
     state,
     taskId: occurrence.taskId,
+    turn: rotating ? turnOf() : null,
   };
+
+  function turnOf(): null | OccurrenceTurn {
+    if (turnId === null) {
+      return {
+        badge: "former",
+        label: t("routines.today.turn.former"),
+        person: null,
+      };
+    }
+
+    if (mark?.status === "DONE") {
+      return inPlaceOf(mark)
+        ? {
+            badge: "inPlaceOf",
+            label: t("routines.today.turn.inPlaceOf", { name: turnName }),
+            person: turnPerson,
+          }
+        : null;
+    }
+
+    if (mark?.status === "SKIPPED") {
+      return null;
+    }
+
+    return turnMine
+      ? {
+          badge: "mine",
+          label: t("routines.today.turn.mine"),
+          person: turnPerson,
+        }
+      : {
+          badge: "other",
+          label: t("routines.today.turn.other", { name: turnName }),
+          person: turnPerson,
+        };
+  }
+}
+
+// "21–27 dec" / "Dec 21–27": the Monday-to-Sunday week of a day, the month said once when both ends share it.
+function weekRange(day: string, languageTag: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+  const monday = new Date(
+    Date.UTC(year, month - 1, date - (weekday === 0 ? 6 : weekday - 1)),
+  );
+  const sunday = new Date(monday.getTime() + 6 * 86_400_000);
+  const startDay = monday.toISOString().slice(0, 10);
+  const endDay = sunday.toISOString().slice(0, 10);
+  const endText = formatMonthDay(endDay, languageTag);
+
+  if (startDay.slice(0, 7) !== endDay.slice(0, 7)) {
+    return `${formatMonthDay(startDay, languageTag)}–${endText}`;
+  }
+
+  const first = String(Number(startDay.slice(8)));
+  const last = String(Number(endDay.slice(8)));
+
+  return endText.replace(last, `${first}–${last}`);
 }
 
 // By person, a task of two assignees repeats: the second copy says who else has it.

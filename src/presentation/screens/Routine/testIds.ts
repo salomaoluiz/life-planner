@@ -22,6 +22,7 @@ const routineTestIds = {
     screen: "routines.detail.screen",
     taskRow: (id: string) => `routines.detail.task.${id}`,
     title: "routines.detail.title",
+    turn: (taskId: string) => `routines.detail.task.${taskId}.turn`,
   },
   form: {
     cancel: "routines.form.cancel",
@@ -114,6 +115,28 @@ const routineTestIds = {
     weekday: (day: number) => `routines.task.weekday.${day}`,
     weeks: "routines.task.weeks",
   },
+  // Spec 175: the rotation block of the task form (ids follow the spec text, `routines.taskForm.*`).
+  taskForm: {
+    assignMode: "routines.taskForm.assignMode",
+    assignModeOption: (mode: string) => `routines.taskForm.assignMode.${mode}`,
+    rotation: {
+      add: (userId: string) => `routines.taskForm.rotation.add.${userId}`,
+      error: "routines.taskForm.rotation.error",
+      member: (userId: string) => `routines.taskForm.rotation.member.${userId}`,
+      memberDown: (userId: string) =>
+        `routines.taskForm.rotation.member.${userId}.down`,
+      memberRemove: (userId: string) =>
+        `routines.taskForm.rotation.member.${userId}.remove`,
+      memberUp: (userId: string) =>
+        `routines.taskForm.rotation.member.${userId}.up`,
+      next: "routines.taskForm.rotation.next",
+      nextRow: (index: number) => `routines.taskForm.rotation.nextRow.${index}`,
+      order: "routines.taskForm.rotation.order",
+      start: "routines.taskForm.rotation.start",
+      unit: (unit: string) => `routines.taskForm.rotation.unit.${unit}`,
+      units: "routines.taskForm.rotation.units",
+    },
+  },
   today: {
     backToToday: "routines.today.back-to-today",
     banner: "routines.today.banner",
@@ -156,6 +179,8 @@ const routineTestIds = {
     section: (key: string) => `routines.today.section.${key}`,
     toast: "routines.today.toast",
     toastUndo: "routines.today.toast-undo",
+    turn: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.turn`,
     weekGoal: "routines.today.week-goal",
   },
 };

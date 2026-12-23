@@ -10,7 +10,7 @@ export function routineFixture(
   return {
     archivedAt: null,
     assigneeIds: ["u-1", "u-2"],
-    color: "#0E6B4F",
+    color: "teal",
     description: "Chores split between us.",
     icon: "home",
     id: "r-1",
@@ -27,6 +27,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
   return {
     archivedAt: null,
     assigneeIds: ["u-1"],
+    assignmentMode: "ASSIGNEES",
     endDate: null,
     frequency: {
       interval: 1,
@@ -38,6 +39,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
     markCount: 0,
     name: "Take out the trash",
     notes: "Recycling on Wednesday",
+    rotation: null,
     routineId: "r-1",
     startDate: "2026-12-21",
     time: { kind: "EXACT", time: "20:00" },

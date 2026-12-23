@@ -29,6 +29,13 @@ export interface OccurrenceRowProps {
 }
 
 const ids = routineTestIds.today;
+// Spec 175 FR 18: "Your turn" is the accent, someone else's turn is quiet, "In place of" is the done tint.
+const TURN_TONES = {
+  former: "neutral",
+  inPlaceOf: "income",
+  mine: "accent",
+  other: "neutral",
+} as const;
 
 // Spec 174 FR 27: the circle (one tap done, a tap on a marked circle undoes), the routine tile, the name, the meta
 // line, the badges (overdue is a word, never only a color), the assignees and the overflow menu.
@@ -76,6 +83,13 @@ function OccurrenceRow(props: OccurrenceRowProps) {
             {model.badges.map((badge) => (
               <Badge key={badge.key} label={badge.label} tone={badge.tone} />
             ))}
+            {model.turn ? (
+              <Badge
+                label={model.turn.label}
+                testID={ids.turn(model.taskId, model.dueDate)}
+                tone={TURN_TONES[model.turn.badge]}
+              />
+            ) : null}
             {model.readOnly ? (
               <Badge
                 label={t("routines.today.readOnly")}

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { AvatarStack, Text, Touchable } from "@components";
+import { AvatarStack, Badge, Text, Touchable } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import routineTestIds from "@screens/Routine/testIds";
 
@@ -25,7 +25,33 @@ function TaskRow({ compact, model, onPress }: TaskRowProps) {
       ? `${model.summary} · ${t("routines.detail.anyone")}`
       : model.summary;
 
+  // Spec 175 FR 17: the turn chip and the members in order replace the assignees; on the phone the chip goes under the
+  // summary so the row keeps its width.
+  const chip = model.turnChip ? (
+    <Badge
+      label={model.turnChip}
+      testID={routineTestIds.detail.turn(model.id)}
+      tone="accent"
+    />
+  ) : null;
+
   function renderAssignees() {
+    if (model.assigneeMode === "rotation") {
+      return (
+        <View style={styles.assignees}>
+          {compact ? null : chip}
+          <AvatarStack
+            accessibilityLabel={t("routines.detail.assignedTo", {
+              names: model.rotationPeople
+                .map((person) => person.name)
+                .join(", "),
+            })}
+            people={model.rotationPeople}
+          />
+        </View>
+      );
+    }
+
     if (model.assigneeMode === "any") {
       return (
         <Text.Caption tone="secondary" value={t("routines.detail.anyMember")} />
@@ -63,6 +89,7 @@ function TaskRow({ compact, model, onPress }: TaskRowProps) {
       <View style={styles.taskText}>
         <Text.BodyStrong numberOfLines={2} value={model.name} />
         <Text.Caption tone="secondary" value={summary} />
+        {compact ? chip : null}
       </View>
       {renderAssignees()}
     </Touchable>

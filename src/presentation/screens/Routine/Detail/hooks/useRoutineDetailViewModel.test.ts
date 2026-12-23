@@ -312,3 +312,22 @@ it("SHOULD show no family name WHEN the user has no family", () => {
 
   expect(result.current.moveFamilyName).toBe("");
 });
+
+it("SHOULD count the tasks with rotation AND give the rows the turn chip (spec 175)", () => {
+  const rotating = taskFixture({
+    assigneeIds: [],
+    assignmentMode: "ROTATION",
+    id: "t-3",
+    rotation: {
+      anchorDate: "2026-12-21",
+      anchorPosition: 0,
+      memberIds: ["u-1", "u-2"],
+      unit: "WEEK",
+    },
+  });
+  const { result } = setup({ ...detail, tasks: [taskFixture(), rotating] });
+
+  expect(result.current.rotationCount).toBe(1);
+  expect(result.current.tasks[1].assigneeMode).toBe("rotation");
+  expect(result.current.tasks[0].turnChip).toBeNull();
+});

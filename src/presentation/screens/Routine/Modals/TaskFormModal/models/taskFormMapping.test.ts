@@ -251,3 +251,136 @@ describe("formatTimeInput", () => {
     expect(formatTimeInput("123456")).toBe("12:34");
   });
 });
+
+describe("rotation (spec 175)", () => {
+  function rotating(overrides: Partial<TaskFormState> = {}) {
+    return form({
+      assignMode: "ROTATION",
+      rotationMemberIds: ["u-1", "u-2", "u-3"],
+      rotationStartId: "u-2",
+      rotationUnit: "WEEK",
+      ...overrides,
+    });
+  }
+
+  it("SHOULD default to ASSIGNEES with an empty rotation on the occurrence unit", () => {
+    expect(defaultTaskForm(today)).toMatchObject({
+      assignMode: "ASSIGNEES",
+      rotationMemberIds: [],
+      rotationStartId: "",
+      rotationUnit: "OCCURRENCE",
+    });
+  });
+
+  it("SHOULD flag fewer than 2 or more than 20 members AND a start outside the list", () => {
+    expect(taskFormErrors(rotating()).rotation).toBe(false);
+    expect(
+      taskFormErrors(
+        rotating({ rotationMemberIds: ["u-1"], rotationStartId: "u-1" }),
+      ).rotation,
+    ).toBe(true);
+    expect(
+      taskFormErrors(
+        rotating({
+          rotationMemberIds: Array.from({ length: 21 }, (_, i) => `u-${i}`),
+          rotationStartId: "u-0",
+        }),
+      ).rotation,
+    ).toBe(true);
+    expect(taskFormErrors(rotating({ rotationStartId: "gone" })).rotation).toBe(
+      true,
+    );
+    expect(isTaskFormValid(rotating({ rotationMemberIds: [] }))).toBe(false);
+  });
+
+  it("SHOULD NOT validate the rotation in People mode", () => {
+    expect(taskFormErrors(form()).rotation).toBe(false);
+  });
+
+  it("SHOULD send the ordered members, the start AND no assignees in Rotation mode", () => {
+    expect(toTaskInput(rotating({ assigneeIds: ["u-9"] }), true)).toMatchObject(
+      {
+        assigneeIds: [],
+        rotation: {
+          memberIds: ["u-1", "u-2", "u-3"],
+          startMemberId: "u-2",
+          unit: "WEEK",
+        },
+      },
+    );
+  });
+
+  it("SHOULD send the week unit for a weekly goal", () => {
+    expect(
+      toTaskInput(
+        rotating({ frequency: "timesPerWeek", rotationUnit: "MONTH" }),
+        true,
+      ).rotation?.unit,
+    ).toBe("WEEK");
+  });
+
+  it("SHOULD send rotation null when an edit goes back to People", () => {
+    const input = toTaskInput(form({ assigneeIds: ["u-1"] }), true, true);
+
+    expect(input).toMatchObject({ assigneeIds: ["u-1"], rotation: null });
+    expect(toTaskInput(form(), true, false)).not.toHaveProperty("rotation");
+  });
+
+  it("SHOULD send neither assignees nor rotation on a personal routine", () => {
+    const input = toTaskInput(rotating(), false, true);
+
+    expect(input.assigneeIds).toEqual([]);
+    expect(input).not.toHaveProperty("rotation");
+  });
+
+  describe("fromTask", () => {
+    const task = taskFixture({
+      assigneeIds: [],
+      assignmentMode: "ROTATION",
+      rotation: {
+        anchorDate: "2026-12-21",
+        anchorPosition: 0,
+        memberIds: ["u-1", "u-2", "u-3"],
+        unit: "OCCURRENCE",
+      },
+    });
+
+    it("SHOULD fill the rotation with today's person as the start", () => {
+      expect(fromTask(task, "2026-12-23")).toMatchObject({
+        assignMode: "ROTATION",
+        rotationMemberIds: ["u-1", "u-2", "u-3"],
+        rotationStartId: "u-2",
+        rotationUnit: "OCCURRENCE",
+      });
+    });
+
+    it("SHOULD keep today's person after the order changed (a pure reorder keeps who is next)", () => {
+      const reordered = fromTask(task, "2026-12-23");
+
+      expect(reordered.rotationStartId).toBe("u-2");
+      expect(
+        toTaskInput(
+          { ...reordered, rotationMemberIds: ["u-3", "u-2", "u-1"] },
+          true,
+          true,
+        ).rotation,
+      ).toMatchObject({
+        memberIds: ["u-3", "u-2", "u-1"],
+        startMemberId: "u-2",
+      });
+    });
+
+    it("SHOULD fall back to the member at the anchor position WHEN nothing is due any more", () => {
+      const ended = { ...task, endDate: "2026-12-22" };
+
+      expect(fromTask(ended, "2027-02-01").rotationStartId).toBe("u-1");
+    });
+
+    it("SHOULD leave an ASSIGNEES task in People mode", () => {
+      expect(fromTask(taskFixture(), today)).toMatchObject({
+        assignMode: "ASSIGNEES",
+        rotationMemberIds: [],
+      });
+    });
+  });
+});

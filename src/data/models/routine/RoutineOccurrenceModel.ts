@@ -5,6 +5,7 @@ import {
   RoutineOccurrence,
   RoutineOccurrenceState,
   RoutineRef,
+  RoutineRotationUnit,
   RoutineSkipReason,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
@@ -21,6 +22,7 @@ const STATES: RoutineOccurrenceState[] = [
   "SKIPPED",
 ];
 const REASONS: RoutineSkipReason[] = ["NOT_NEEDED", "NO_TIME", "TRAVELING"];
+const ROTATION_UNITS: RoutineRotationUnit[] = ["MONTH", "OCCURRENCE", "WEEK"];
 const KINDS: RoutineFrequencyKind[] = ["INTERVAL", "ONCE", "TIMES_PER_WEEK"];
 
 // Spec 174 section 7: the day read and the marks. The API shape is the model; an unknown state falls back to pending
@@ -72,6 +74,7 @@ class RoutineOccurrenceModel {
       skipReason: typeof data.skipReason === "string" ? data.skipReason : null,
       skipReasonKey: REASONS.includes(key) ? key : null,
       status,
+      turnUserId: typeof data.turnUserId === "string" ? data.turnUserId : null,
     };
   }
 
@@ -79,6 +82,8 @@ class RoutineOccurrenceModel {
     const task = (data.task ?? {}) as Json;
     const week = data.week as Json | null | undefined;
     const kind = task.frequencyKind as RoutineFrequencyKind;
+    const unit = task.rotationUnit as RoutineRotationUnit;
+    const next = (task.rotationNext ?? null) as Json | null;
 
     return {
       dueDate: String(data.dueDate),
@@ -89,11 +94,22 @@ class RoutineOccurrenceModel {
         : "PENDING",
       task: {
         assigneeIds: ((task.assigneeIds as string[]) ?? []).map(String),
+        // Spec 175 (additive fields): an older API sends none, so the task is an ASSIGNEES one.
+        assignmentMode:
+          task.assignmentMode === "ROTATION" ? "ROTATION" : "ASSIGNEES",
         frequencyKind: KINDS.includes(kind) ? kind : "INTERVAL",
         name: String(task.name ?? ""),
+        rotationNext:
+          next !== null &&
+          typeof next.date === "string" &&
+          typeof next.userId === "string"
+            ? { date: next.date, userId: next.userId }
+            : null,
+        rotationUnit: ROTATION_UNITS.includes(unit) ? unit : null,
         time: RoutineTaskModel.toTime(task.time),
       },
       taskId: String(data.taskId),
+      turnUserId: typeof data.turnUserId === "string" ? data.turnUserId : null,
       week: week
         ? { done: Number(week.done ?? 0), target: Number(week.target ?? 1) }
         : null,

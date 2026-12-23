@@ -76,11 +76,15 @@ describe("routineEffectiveState", () => {
     state: "PENDING",
     task: {
       assigneeIds: [],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "TIMES_PER_WEEK",
       name: "Run",
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "ANY" },
     },
     taskId: "t-1",
+    turnUserId: null,
     week: { done: 0, target: 2 },
   };
 

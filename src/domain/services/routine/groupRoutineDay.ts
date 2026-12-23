@@ -93,6 +93,17 @@ function assigneeKeys(
     return [ME_KEY];
   }
 
+  // Spec 175 FR 19: a rotation occurrence belongs to its turn person only.
+  if (occurrence.task.assignmentMode === "ROTATION") {
+    const turn = occurrence.turnUserId;
+
+    if (turn === null) {
+      return [ANY_MEMBER_KEY];
+    }
+
+    return [turn === input.meId ? ME_KEY : turn];
+  }
+
   const ids = occurrence.task.assigneeIds;
 
   if (ids.length === 0) {
@@ -138,6 +149,11 @@ function isKept(
 
   if (!input.onlyMine || ref?.owner.type === OwnerType.USER) {
     return true;
+  }
+
+  // Spec 175 FR 19: a rotation occurrence is kept only when the turn is the user's.
+  if (occurrence.task.assignmentMode === "ROTATION") {
+    return occurrence.turnUserId === input.meId;
   }
 
   const ids = occurrence.task.assigneeIds;

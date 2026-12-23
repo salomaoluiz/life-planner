@@ -13,6 +13,8 @@ const dictionary: Record<string, string> = {
   "activity.bookedOn": "booked on {{date}}",
   "activity.entity.TRANSACTION": "the transaction",
   "activity.field.amountCents": "Amount",
+  "activity.field.rotationMembers": "Rotation order",
+  "activity.field.turn": "Turn of",
   "activity.itemDeleted": "deleted",
   "activity.items.count_other": "{{count}} items",
   "activity.no": "No",
@@ -27,6 +29,9 @@ const dictionary: Record<string, string> = {
   "activity.you": "You",
   "common.date.today": "Today",
   "common.date.yesterday": "Yesterday",
+  "routines.tasks.form.assignMode.people": "People",
+  "routines.tasks.form.assignMode.rotation": "Rotation",
+  "routines.tasks.form.rotation.unit.WEEK": "Each week",
 };
 function t(key: Parameters<Translate>[0], options?: Record<string, unknown>) {
   return (dictionary[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
@@ -204,6 +209,24 @@ describe("helpers", () => {
     expect(formatChangeValue("tags", [], context)).toBe("—");
     expect(formatChangeValue("notes", null, context)).toBe("—");
     expect(formatChangeValue("name", "Casa", context)).toBe("Casa");
+  });
+
+  it("SHOULD write the rotation fields in the words of the form (spec 175)", () => {
+    expect(formatChangeValue("assignmentMode", "ROTATION", context)).toBe(
+      "Rotation",
+    );
+    expect(formatChangeValue("assignmentMode", "ASSIGNEES", context)).toBe(
+      "People",
+    );
+    expect(formatChangeValue("rotationUnit", "WEEK", context)).toBe(
+      "Each week",
+    );
+    expect(
+      formatChangeValue("rotationMembers", ["Ana", "Bia", "Cris"], context),
+    ).toBe("Ana > Bia > Cris");
+    expect(formatChangeValue("rotationStart", null, context)).toBe("—");
+    expect(formatChangeValue("turn", "Bia", context)).toBe("Bia");
+    expect(fieldLabel("turn", t)).toBe("Turn of");
   });
 
   it("SHOULD fall back to the raw field name WHEN there is no label", () => {

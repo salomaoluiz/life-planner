@@ -95,6 +95,7 @@ function mark(overrides: Partial<RoutineTaskMark> = {}): RoutineTaskMark {
     skipReason: null,
     skipReasonKey: null,
     status: "DONE",
+    turnUserId: null,
     ...overrides,
   };
 }
@@ -109,11 +110,15 @@ function occurrence(
     state: "PENDING",
     task: {
       assigneeIds: ["u-1"],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: "Dishes",
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "EXACT", time: "20:00" },
     },
     taskId: "t-1",
+    turnUserId: null,
     week: null,
     ...overrides,
   };
@@ -352,5 +357,175 @@ describe("fallbacks", () => {
     });
 
     expect(build(twice, tEn, { sectionKey: "ME" }).meta).toBe("House · 20:00");
+  });
+});
+
+describe("rotation (spec 175 FR 13, 18)", () => {
+  function rotating(
+    overrides: Partial<RoutineOccurrence> = {},
+    task: Partial<RoutineOccurrence["task"]> = {},
+  ) {
+    const base = occurrence();
+
+    return occurrence({
+      task: {
+        ...base.task,
+        assigneeIds: [],
+        assignmentMode: "ROTATION",
+        rotationNext: { date: "2026-12-25", userId: "u-3" },
+        rotationUnit: "OCCURRENCE",
+        ...task,
+      },
+      turnUserId: "u-2",
+      ...overrides,
+    });
+  }
+
+  it("SHOULD show only the turn person's avatar AND the other person's turn badge", () => {
+    const row = build(rotating());
+
+    expect(row.assignees).toEqual([{ name: "Marina" }]);
+    expect(row.turn).toMatchObject({
+      badge: "other",
+      label: "Marina's turn",
+    });
+    expect(row.badges.map((badge) => badge.key)).not.toContain("any");
+  });
+
+  it("SHOULD say Your turn WHEN it is the viewer's turn", () => {
+    const row = build(rotating({ turnUserId: "u-1" }));
+
+    expect(row.turn).toMatchObject({ badge: "mine", label: "Your turn" });
+    expect(row.assignees).toEqual([{ name: "You" }]);
+  });
+
+  it("SHOULD add the next turn to the meta of each occurrence", () => {
+    expect(build(rotating()).meta).toBe("House · 20:00 · next: Fri 25, Caio");
+    expect(build(rotating({}, { rotationNext: null })).meta).toBe(
+      "House · 20:00",
+    );
+  });
+
+  it("SHOULD add the week range for a week rotation", () => {
+    const row = build(rotating({}, { rotationUnit: "WEEK" }));
+
+    expect(row.meta).toBe("House · 20:00 · Marina's week (Dec 21–27)");
+    expect(
+      build(rotating({}, { rotationUnit: "WEEK" }), tPt, {
+        languageTag: "pt-BR",
+      }).meta,
+    ).toBe("House · 20:00 · semana de Marina (21–27 dez)");
+    expect(
+      build(rotating({ dueDate: "2026-12-30" }, { rotationUnit: "WEEK" })).meta,
+    ).toBe("House · 20:00 · Marina's week (Dec 28–Jan 3)");
+  });
+
+  it("SHOULD add the month for a month rotation AND the 'Your' words for the viewer", () => {
+    expect(build(rotating({}, { rotationUnit: "MONTH" })).meta).toBe(
+      "House · 20:00 · Marina's month",
+    );
+    expect(
+      build(rotating({ turnUserId: "u-1" }, { rotationUnit: "MONTH" })).meta,
+    ).toBe("House · 20:00 · Your month");
+    expect(
+      build(rotating({ turnUserId: "u-1" }, { rotationUnit: "WEEK" })).meta,
+    ).toBe("House · 20:00 · Your week (Dec 21–27)");
+  });
+
+  it("SHOULD read a done row by someone else as 'in place of' with the badge", () => {
+    const row = build(
+      rotating({ mark: mark({ doneById: "u-1", markedById: "u-1" }) }),
+    );
+
+    expect(row.meta).toBe("House · Done by You in place of Marina at 11:10");
+    expect(row.turn).toMatchObject({
+      badge: "inPlaceOf",
+      label: "In place of Marina",
+    });
+  });
+
+  it("SHOULD append 'marked by' WHEN the marker differs from who did it", () => {
+    const row = build(
+      rotating({ mark: mark({ doneById: "u-3", markedById: "u-1" }) }),
+    );
+
+    expect(row.meta).toBe(
+      "House · Done by Caio in place of Marina at 11:10 · marked by You",
+    );
+  });
+
+  it("SHOULD keep the 174 text AND no badge WHEN the turn person did it", () => {
+    const row = build(
+      rotating({ mark: mark({ doneById: "u-2", markedById: "u-2" }) }),
+    );
+
+    expect(row.meta).toBe("House · Done by Marina at 11:10");
+    expect(row.turn).toBeNull();
+  });
+
+  it("SHOULD keep the done-ahead text over 'in place of'", () => {
+    const row = build(
+      rotating({
+        dueDate: "2026-12-23",
+        mark: mark({ doneById: "u-1", doneOn: "2026-12-21" }),
+      }),
+    );
+
+    expect(row.meta).toContain("Done ahead: by You on");
+  });
+
+  it("SHOULD read a skipped row with the turn AND the reason", () => {
+    const withKey = build(
+      rotating({
+        mark: mark({
+          skipReasonKey: "TRAVELING",
+          status: "SKIPPED",
+        } as never),
+      }),
+    );
+    const withText = build(
+      rotating({ mark: mark({ skipReason: "Away", status: "SKIPPED" }) }),
+    );
+    const plain = build(rotating({ mark: mark({ status: "SKIPPED" }) }));
+    const mine = build(
+      rotating({ mark: mark({ status: "SKIPPED" }), turnUserId: "u-1" }),
+    );
+
+    expect(withKey.meta).toContain("Skipped · Marina's turn · “");
+    expect(withText.meta).toBe("House · Skipped · Marina's turn · “Away”");
+    expect(plain.meta).toBe("House · Skipped · Marina's turn");
+    expect(mine.meta).toBe("House · Skipped · your turn");
+    expect(withText.turn).toBeNull();
+  });
+
+  it("SHOULD read a null turn as the former member", () => {
+    const open = build(rotating({ turnUserId: null }));
+    const done = build(rotating({ mark: mark(), turnUserId: null }));
+
+    expect(open.turn).toMatchObject({
+      badge: "former",
+      label: "Former member's turn",
+      person: null,
+    });
+    expect(open.assignees).toEqual([]);
+    expect(done.turn?.badge).toBe("former");
+    expect(done.meta).toBe("House · Done by You at 11:10");
+  });
+
+  it("SHOULD read the rotation words in Portuguese", () => {
+    expect(build(rotating(), tPt).turn?.label).toBe("Vez de Marina");
+    expect(build(rotating({ turnUserId: "u-1" }), tPt).turn?.label).toBe(
+      "Sua vez",
+    );
+    expect(build(rotating({ mark: mark() }), tPt).meta).toBe(
+      "House · Feita por Você no lugar de Marina às 11:10",
+    );
+    expect(build(rotating(), tPt).meta).toBe(
+      "House · 20:00 · próxima: Sex 25, Caio",
+    );
+  });
+
+  it("SHOULD leave an ASSIGNEES task without a turn", () => {
+    expect(build(occurrence()).turn).toBeNull();
   });
 });

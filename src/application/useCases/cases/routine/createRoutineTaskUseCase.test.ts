@@ -1,4 +1,4 @@
-import { GenericError } from "@domain/entities/errors";
+import { GenericError, RoutineRefused } from "@domain/entities/errors";
 import Repositories from "@domain/repositories";
 
 import createRoutineTaskUseCase from "./createRoutineTaskUseCase";
@@ -36,4 +36,35 @@ it("SHOULD rethrow an unknown error untouched", async () => {
 
 it("SHOULD expose the unique name", () => {
   expect(useCase.uniqueName).toBe("routine.create_routine_task_use_case");
+});
+
+it("SHOULD normalize the rotation before the repository call (spec 175)", async () => {
+  createRoutineTask.mockResolvedValue("result");
+
+  await useCase.execute({
+    assigneeIds: [],
+    id: "x",
+    rotation: {
+      memberIds: [" u-1", "u-2 "],
+      startMemberId: "u-1",
+      unit: "WEEK",
+    },
+  } as never);
+
+  expect(createRoutineTask).toHaveBeenCalledWith(
+    expect.objectContaining({
+      rotation: { memberIds: ["u-1", "u-2"], unit: "WEEK" },
+    }),
+  );
+});
+
+it("SHOULD refuse a rotation with assignees locally AND not call the repository", async () => {
+  await expect(
+    useCase.execute({
+      assigneeIds: ["u-1"],
+      id: "x",
+      rotation: { memberIds: ["u-1", "u-2"], unit: "WEEK" },
+    } as never),
+  ).rejects.toBeInstanceOf(RoutineRefused);
+  expect(createRoutineTask).not.toHaveBeenCalled();
 });

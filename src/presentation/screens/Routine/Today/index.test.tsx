@@ -28,6 +28,7 @@ function row(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     routineIcon: "home",
     state: "PENDING",
     taskId: "t-1",
+    turn: null,
     ...overrides,
   };
 }

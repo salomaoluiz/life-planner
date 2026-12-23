@@ -56,3 +56,50 @@ it("SHOULD open the task WHEN pressed AND not react WITHOUT a handler", () => {
       .disabled,
   ).toBe(true);
 });
+
+describe("rotation (spec 175)", () => {
+  function rotationSetup(compact: boolean) {
+    const model = new TaskRowUIModel(
+      taskFixture({
+        assigneeIds: [],
+        assignmentMode: "ROTATION",
+        rotation: {
+          anchorDate: "2026-12-21",
+          anchorPosition: 0,
+          memberIds: ["u-2", "u-1"],
+          unit: "WEEK",
+        },
+      }),
+      {
+        isFamily: true,
+        languageTag: "en-US",
+        meId: "u-1",
+        members,
+        t: ((key: string) => key) as never,
+        today: "2026-12-23",
+      },
+    );
+
+    render(<TaskRow compact={compact} model={model} />);
+  }
+
+  it("SHOULD show the turn chip AND the members instead of the assignees", () => {
+    rotationSetup(false);
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.turn"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("routines.detail.rotation.thisWeek"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("routines.detail.anyMember")).toBeNull();
+  });
+
+  it("SHOULD put the chip under the summary on the phone", () => {
+    rotationSetup(true);
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.turn"),
+    ).toBeOnTheScreen();
+  });
+});

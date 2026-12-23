@@ -1,0 +1,120 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-rotation-today
+tags:
+  - routines
+  - spec-175
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 175: two daily tasks rotate between the owner and a second member, one starting with each. Today says "Your turn"
+# on the owner's and "<name>'s turn" on the member's (both users are named "E2E User", so the text is asserted, never a
+# name). By person the member's task is in the member's section. "Only mine" hides the member's. The owner marks the
+# member's task done: the row reads "in place of" with the badge "In place of".
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- evalScript: ${output.PAIR = output.OWNER_USER_ID + "," + output.MEMBER_ID}
+- evalScript: ${output.PAIR_REVERSED = output.MEMBER_ID + "," + output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Member Turn
+      ROTATION_MEMBERS: ${output.PAIR_REVERSED}
+      ROTATION_START: ${output.MEMBER_ID}
+- evalScript: ${output.MEMBER_TURN = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Owner Turn
+      ROTATION_MEMBERS: ${output.PAIR}
+      ROTATION_START: ${output.OWNER_USER_ID}
+- evalScript: ${output.OWNER_TURN = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.MEMBER_TURN}.${output.DAY}"
+    timeout: 20000
+# The turn badges: the id says it is there, the text says whose turn it is.
+- assertVisible:
+    id: "routines.today.row.${output.MEMBER_TURN}.${output.DAY}.turn"
+- assertVisible: ".*'s turn"
+- assertVisible:
+    id: "routines.today.row.${output.OWNER_TURN}.${output.DAY}.turn"
+- assertVisible: "Your turn"
+# By person: the member's task is in the member's section only.
+- tapOn:
+    id: "routines.today.group-person"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.section.${output.MEMBER_ID}"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.group-period"
+# Only mine: the member's turn goes away, the owner's stays.
+- tapOn:
+    id: "routines.today.only-mine"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.row.${output.MEMBER_TURN}.${output.DAY}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.today.row.${output.OWNER_TURN}.${output.DAY}"
+- tapOn:
+    id: "routines.today.only-mine"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.MEMBER_TURN}.${output.DAY}"
+    timeout: 20000
+# The owner does the member's task: "Done by You in place of ..." and the badge "In place of ...".
+- tapOn:
+    id: "routines.today.check.${output.MEMBER_TURN}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "1 of 2 done today"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.MEMBER_TURN}.${output.DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- assertVisible: ".*in place of.*"
+- assertVisible: "In place of.*"

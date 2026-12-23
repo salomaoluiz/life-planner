@@ -47,3 +47,72 @@ it("SHOULD show no assignee at all on a personal routine", () => {
   expect(model.assigneeMode).toBe("none");
   expect(model.people).toEqual([]);
 });
+
+describe("rotation (spec 175)", () => {
+  const rotation = {
+    anchorDate: "2026-12-21",
+    anchorPosition: 0,
+    memberIds: ["u-2", "gone", "u-1"],
+    unit: "WEEK" as const,
+  };
+  const task = taskFixture({
+    assigneeIds: [],
+    assignmentMode: "ROTATION",
+    rotation,
+  });
+  const t = ((key: string, params?: Record<string, unknown>) =>
+    (
+      key
+        .split(".")
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown>)?.[part],
+          translations["en-US"].translation,
+        ) as string
+    ).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+      String(params?.[name] ?? ""),
+    )) as never;
+
+  function rotationModel(isFamily = true, today?: string) {
+    return new TaskRowUIModel(task, {
+      isFamily,
+      languageTag: "en-US",
+      meId: "u-1",
+      members,
+      t,
+      today,
+    });
+  }
+
+  it("SHOULD add the rotation to the summary, list the members in order dropping the unknown ones AND read the mode", () => {
+    const model = rotationModel(true, "2026-12-23");
+
+    expect(model.summary).toBe("Mon, Wed, Fri · 20:00 · rotation each week");
+    expect(model.rotationUnit).toBe("WEEK");
+    expect(model.rotationPeople.map((person) => person.name)).toEqual([
+      "Bia",
+      "Ana",
+    ]);
+    expect(model.assigneeMode).toBe("rotation");
+    expect(model.turnChip).toBe("This week: Bia");
+  });
+
+  it("SHOULD have no chip without today", () => {
+    expect(rotationModel().turnChip).toBeNull();
+  });
+
+  it("SHOULD show no rotation on a personal routine", () => {
+    const model = rotationModel(false, "2026-12-23");
+
+    expect(model.rotationPeople).toEqual([]);
+    expect(model.turnChip).toBeNull();
+    expect(model.assigneeMode).toBe("none");
+  });
+
+  it("SHOULD keep a task without rotation as it was", () => {
+    const model = build(["u-1"]);
+
+    expect(model.rotationUnit).toBeNull();
+    expect(model.turnChip).toBeNull();
+    expect(model.rotationPeople).toEqual([]);
+  });
+});

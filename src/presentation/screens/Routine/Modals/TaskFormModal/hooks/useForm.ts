@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import { RoutineDayPeriod } from "@domain/entities/routine/RoutineEntities";
+import {
+  RoutineAssignmentMode,
+  RoutineDayPeriod,
+  RoutineRotationUnit,
+} from "@domain/entities/routine/RoutineEntities";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
 import {
@@ -19,23 +23,90 @@ function useForm(today: string) {
     defaultTaskForm(today),
   );
   const [triedSave, setTriedSave] = useState(false);
+  // Spec 175 FR 16: the "needs 2 people" message shows at once after the user removed someone.
+  const [rotationRemoved, setRotationRemoved] = useState(false);
 
   function patch(values: Partial<TaskFormState>) {
     setState((current) => ({ ...current, ...values }));
+  }
+
+  // The frequency rules of the rotation (FR 2-3): a one-time task has none, a weekly goal rotates each week.
+  function onFrequencyChange(frequency: FrequencyChoice) {
+    setState((current) => ({
+      ...current,
+      assignMode: frequency === "once" ? "ASSIGNEES" : current.assignMode,
+      frequency,
+      rotationUnit:
+        frequency === "timesPerWeek" ? "WEEK" : current.rotationUnit,
+    }));
+  }
+
+  function onRotationAdd(userId: string) {
+    setState((current) =>
+      current.rotationMemberIds.includes(userId)
+        ? current
+        : {
+            ...current,
+            rotationMemberIds: [...current.rotationMemberIds, userId],
+            rotationStartId: current.rotationStartId || userId,
+          },
+    );
+  }
+
+  function onRotationRemove(userId: string) {
+    setRotationRemoved(true);
+    setState((current) => {
+      const rotationMemberIds = current.rotationMemberIds.filter(
+        (id) => id !== userId,
+      );
+
+      return {
+        ...current,
+        rotationMemberIds,
+        rotationStartId: rotationMemberIds.includes(current.rotationStartId)
+          ? current.rotationStartId
+          : (rotationMemberIds[0] ?? ""),
+      };
+    });
   }
 
   return {
     errors: taskFormErrors(state),
     isValid: isTaskFormValid(state),
     load: (values: TaskFormState) => setState(values),
+    // Spec 175 FR 16: People -> Rotation takes the order the caller prepared (the assignees, else everyone, by name);
+    // Rotation -> People keeps the assignees as they were.
     onAssigneesChange: (assigneeIds: string[]) => patch({ assigneeIds }),
+    onAssignModeChange: (
+      assignMode: RoutineAssignmentMode,
+      rotationMemberIds: string[],
+    ) => {
+      setRotationRemoved(false);
+      patch(
+        assignMode === "ROTATION" && state.assignMode !== "ROTATION"
+          ? {
+              assignMode,
+              rotationMemberIds,
+              rotationStartId: rotationMemberIds[0] ?? "",
+            }
+          : { assignMode },
+      );
+    },
     onEndChange: (endDate: string) => patch({ endDate }),
     onEveryIntervalChange: (everyInterval: number) => patch({ everyInterval }),
     onEveryUnitChange: (everyUnit: EveryUnit) => patch({ everyUnit }),
-    onFrequencyChange: (frequency: FrequencyChoice) => patch({ frequency }),
+    onFrequencyChange,
     onNameChange: (name: string) => patch({ name }),
     onNotesChange: (notes: string) => patch({ notes }),
     onPeriodChange: (period: RoutineDayPeriod) => patch({ period }),
+    onRotationAdd,
+    onRotationOrderChange: (rotationMemberIds: string[]) =>
+      patch({ rotationMemberIds }),
+    onRotationRemove,
+    onRotationStartChange: (rotationStartId: string) =>
+      patch({ rotationStartId }),
+    onRotationUnitChange: (rotationUnit: RoutineRotationUnit) =>
+      patch({ rotationUnit }),
     onStartChange: (startDate: string) => patch({ startDate }),
     onTimeChoiceChange: (timeChoice: TimeChoice) => patch({ timeChoice }),
     onTimesChange: (times: number) => patch({ times }),
@@ -43,6 +114,7 @@ function useForm(today: string) {
       patch({ timeText: formatTimeInput(text) }),
     onWeekdaysChange: (weekdays: number[]) => patch({ weekdays }),
     onWeeksChange: (weeks: number) => patch({ weeks }),
+    rotationRemoved,
     setTriedSave,
     state,
     triedSave,

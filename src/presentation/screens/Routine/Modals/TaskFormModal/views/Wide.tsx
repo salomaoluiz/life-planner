@@ -19,14 +19,18 @@ import { toIsoDay } from "@screens/Routine/models/dates";
 import routineTestIds from "@screens/Routine/testIds";
 
 import AssigneeChips from "../components/AssigneeChips";
+import AssignModeSwitch from "../components/AssignModeSwitch";
 import DateRangeFields from "../components/DateRangeFields";
 import FrequencyFields from "../components/FrequencyFields";
+import RotationFields from "../components/RotationFields";
+import RotationNextTurns from "../components/RotationNextTurns";
 import TaskSummaryBox from "../components/TaskSummaryBox";
 import TimeOfDayField from "../components/TimeOfDayField";
 import { TaskFormVM } from "../hooks";
 
 const ids = routineTestIds.task;
-const DIALOG_WIDTH = 1000;
+// Spec 175: the artboard dialog is 1060 wide (the 173 form was 1000).
+const DIALOG_WIDTH = 1060;
 
 function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const { t } = useTranslation();
@@ -121,12 +125,40 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       value={state.notes}
     />
   );
-  const assignees = vm.isFamily ? (
-    <AssigneeChips
-      members={vm.members}
-      onChange={vm.onAssigneesChange}
-      value={state.assigneeIds}
+  const assignMode = vm.isFamily ? (
+    <AssignModeSwitch
+      disabledReason={vm.rotationDisabledReason}
+      onChange={vm.onAssignModeChange}
+      value={state.assignMode}
     />
+  ) : null;
+  const assignees =
+    vm.isFamily && !vm.isRotation ? (
+      <AssigneeChips
+        members={vm.members}
+        onChange={vm.onAssigneesChange}
+        value={state.assigneeIds}
+      />
+    ) : null;
+  const rotationFields = vm.isRotation ? (
+    <RotationFields
+      candidates={vm.rotationCandidates}
+      compact={compact}
+      error={vm.rotationError}
+      members={vm.rotationMembers}
+      onAdd={vm.onRotationAdd}
+      onOrderChange={vm.onRotationOrderChange}
+      onRemove={vm.onRotationRemove}
+      onStartChange={vm.onRotationStartChange}
+      onUnitChange={vm.onRotationUnitChange}
+      startId={state.rotationStartId}
+      startOptions={vm.rotationStartOptions}
+      unit={state.rotationUnit}
+      unitOptions={vm.unitOptions}
+    />
+  ) : null;
+  const rotationNext = vm.isRotation ? (
+    <RotationNextTurns compact={compact} turns={vm.rotationNext} />
   ) : null;
   const timeField = (
     <TimeOfDayField
@@ -168,15 +200,32 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     </>
   );
   // Two columns on web and tablet: the left one is what the task is, the right one when it happens.
-  const left = (
+  // With Rotation the left column is who (name, mode, unit, order, start) and the right one when (frequency, time, the
+  // next turns and the hint), as in the artboard "Web · Tarefa com rodízio".
+  const left = vm.isRotation ? (
+    <View style={column}>
+      {nameField}
+      {assignMode}
+      {rotationFields}
+      {noteField}
+    </View>
+  ) : (
     <View style={column}>
       {nameField}
       {noteField}
+      {assignMode}
       {assignees}
       {timeField}
     </View>
   );
-  const right = (
+  const right = vm.isRotation ? (
+    <View style={column}>
+      {frequency}
+      {timeField}
+      <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
+      {rotationNext}
+    </View>
+  ) : (
     <View style={column}>
       {frequency}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
@@ -187,8 +236,11 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     <View style={column}>
       {nameField}
       {frequency}
-      {timeField}
+      {assignMode}
       {assignees}
+      {rotationFields}
+      {rotationNext}
+      {timeField}
       {noteField}
     </View>
   );
