@@ -167,3 +167,64 @@ it("SHOULD map a GOAL row with the goal icon, the accent tone AND Skip this mont
     "piggy-bank-outline",
   );
 });
+
+describe("upcoming origins (spec 172 FR 13)", () => {
+  const origin = {
+    amount: 800000,
+    color: null,
+    count: 2,
+    current: { inboxItemId: null, month: "2026-12", state: "OPEN" as const },
+    estimated: false,
+    firstMonth: "2027-01",
+    icon: null,
+    lastMonth: "2027-02",
+    name: "Car",
+    next: { amount: 400000, date: "2027-01-10T03:00:00.000Z", key: "k-1" },
+    originId: "fin-1",
+    ownerId: "user-id",
+    source: "FINANCING" as const,
+  };
+
+  function withOrigins(
+    items: InboxItemDTO[],
+    origins: (typeof origin)[],
+    count = items.length,
+  ) {
+    return new InboxGroupUIModel(
+      new InboxListDTO({ count, items, upcomingOrigins: origins }),
+      { accounts: [account], languageTag: "en-US" },
+    );
+  }
+
+  it("SHOULD give the line to the first open row of an origin only", () => {
+    const first = item({ financingId: "fin-1", id: "a", source: "FINANCING" });
+    const second = item({ financingId: "fin-1", id: "b", source: "FINANCING" });
+    const model = withOrigins([first, second], [origin]);
+    const rows = model.rows;
+
+    expect(model.lineFor(rows[0])?.count).toBe(2);
+    expect(model.lineFor(rows[1])).toBeNull();
+  });
+
+  it("SHOULD give an automation row no line", () => {
+    const model = withOrigins([item({ id: "api" })], [origin]);
+
+    expect(model.lineFor(model.rows[0])).toBeNull();
+  });
+
+  it("SHOULD list upcoming-only origins without raising the counter AND stay visible", () => {
+    const model = withOrigins([], [origin]);
+
+    expect(model.count).toBe(0);
+    expect(model.isEmpty).toBe(false);
+    expect(model.upcomingOnly.map((card) => card.key)).toEqual([
+      "FINANCING:fin-1",
+    ]);
+  });
+
+  it("SHOULD cap rows plus upcoming-only cards at 3", () => {
+    const rows = [1, 2, 3].map((index) => item({ id: `api-${index}` }));
+
+    expect(withOrigins(rows, [origin]).upcomingOnly).toEqual([]);
+  });
+});

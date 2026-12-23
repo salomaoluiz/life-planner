@@ -116,6 +116,7 @@ const defaultItems = [expenseItem, incomeItem, reinvestmentItem];
 const handlers = {
   onDiscard: jest.fn(),
   onIntegrationsPress: jest.fn(),
+  onOpenUpcoming: jest.fn(),
   onRecord: jest.fn(),
   onRefresh: jest.fn(),
   onRetry: jest.fn(),
@@ -142,6 +143,7 @@ function viewModel(overrides: Partial<InboxVM> = {}): InboxVM {
   const model = modelFor(defaultItems);
 
   return {
+    cards: model.cards,
     count: model.count,
     currency: model.currency,
     groups: model.groups,
@@ -152,6 +154,7 @@ function viewModel(overrides: Partial<InboxVM> = {}): InboxVM {
     isRefreshing: false,
     onDiscard: handlers.onDiscard,
     onIntegrationsPress: handlers.onIntegrationsPress,
+    onOpenUpcoming: handlers.onOpenUpcoming,
     onRecord: handlers.onRecord,
     onRefresh: handlers.onRefresh,
     onRetry: handlers.onRetry,
@@ -160,6 +163,8 @@ function viewModel(overrides: Partial<InboxVM> = {}): InboxVM {
     outTotal: model.outTotal,
     readOnly: false,
     toast: undefined,
+    upcoming: undefined,
+    upcomingLoading: false,
     ...overrides,
   };
 }
@@ -168,6 +173,7 @@ function vmFor(items: InboxItemDTO[], modelOwners = owners) {
   const model = modelFor(items, modelOwners);
 
   return {
+    cards: model.cards,
     count: model.count,
     currency: model.currency,
     groups: model.groups,

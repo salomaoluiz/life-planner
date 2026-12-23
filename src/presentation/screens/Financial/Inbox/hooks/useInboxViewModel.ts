@@ -18,11 +18,17 @@ import useOwners from "@presentation/hooks/useOwners";
 import { useLocaleTag } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useUpcomingInbox from "@screens/Financial/hooks/useUpcomingInbox";
 import { isArchivedOwner } from "@screens/Financial/models/ownerOptions";
 import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
-import InboxUIModel, { InboxGroupUIModel } from "../models/InboxUIModel";
+import InboxUIModel, {
+  InboxCardUIModel,
+  InboxGroupUIModel,
+} from "../models/InboxUIModel";
+import UpcomingUIModel from "../models/UpcomingUIModel";
 
 export interface InboxToast {
   durationMs: number;
@@ -58,6 +64,7 @@ function useInboxViewModel() {
   const [toast, setToast] = useState<InboxToast>();
 
   const owners = useOwners();
+  const { openModal } = useModalNavigation();
   const ownerList = owners.data ?? [];
   const ownerIds = ownerList.map((owner) => owner.id);
   const ownersKey = ownerIds.join(",");
@@ -67,6 +74,11 @@ function useInboxViewModel() {
     cacheKey: financeKeys.inbox.list(ownersKey),
     enabled: ownersReady,
     fetch: async () => fetchInbox(ownerIds),
+  });
+  // Spec 172: the computed items of the next 12 months (panel, header, name of the next item of an origin), read only
+  // when the list says there is an origin with upcoming items.
+  const { query: upcoming } = useUpcomingInbox({
+    enabled: (inbox.data?.upcomingOrigins.length ?? 0) > 0,
   });
   const accounts = useQuery<AccountDTO[]>({
     cacheKey: financeKeys.accounts.raw(ownersKey),
@@ -100,9 +112,24 @@ function useInboxViewModel() {
             cards: cards.data ?? [],
             languageTag,
             owners: ownerList,
+            upcoming: upcoming.data,
           })
         : undefined,
-    [inbox.data, accounts.data, cards.data, ownerList, languageTag],
+    [
+      inbox.data,
+      accounts.data,
+      cards.data,
+      ownerList,
+      languageTag,
+      upcoming.data,
+    ],
+  );
+  const upcomingModel = useMemo(
+    () =>
+      upcoming.data
+        ? new UpcomingUIModel(upcoming.data, { filter: "all", languageTag })
+        : undefined,
+    [upcoming.data, languageTag],
   );
 
   const ownersFailed = !!owners.error && !owners.data;
@@ -120,6 +147,7 @@ function useInboxViewModel() {
       await Promise.all([
         owners.refetch(),
         inbox.refetch(),
+        upcoming.refetch(),
         accounts.refetch(),
         cards.refetch(),
       ]);
@@ -197,11 +225,22 @@ function useInboxViewModel() {
     }
   }
 
+  // Spec 172 FR 11: the header button opens every origin; a "+N upcoming" line opens the modal on its origin.
+  function onOpenUpcoming(
+    card?: Pick<InboxCardUIModel, "originId" | "source">,
+  ) {
+    openModal(
+      "inbox_upcoming",
+      card ? { originId: card.originId, source: card.source } : undefined,
+    );
+  }
+
   function onIntegrationsPress() {
     router.push("/integrations" as never);
   }
 
   return {
+    cards: (model?.cards ?? []) as InboxCardUIModel[],
     count: model?.count ?? 0,
     currency: (model?.currency ?? DEFAULT_CURRENCY) as CurrencyCode,
     groups: (model?.groups ?? []) as InboxGroupUIModel[],
@@ -212,6 +251,7 @@ function useInboxViewModel() {
     isRefreshing,
     onDiscard,
     onIntegrationsPress,
+    onOpenUpcoming,
     onRecord,
     onRefresh,
     onRetry,
@@ -220,5 +260,7 @@ function useInboxViewModel() {
     outTotal: model?.outTotal ?? 0,
     readOnly: model?.readOnly ?? false,
     toast,
+    upcoming: upcomingModel,
+    upcomingLoading: !upcomingModel && !upcoming.error,
   };
 }

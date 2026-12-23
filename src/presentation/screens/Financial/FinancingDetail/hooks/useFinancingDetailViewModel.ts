@@ -15,6 +15,7 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { useLocaleTag } from "@presentation/i18n";
 import invalidateFinanceData from "@screens/Financial/hooks/invalidateFinanceData";
+import useOriginUpcomingLine from "@screens/Financial/hooks/useOriginUpcomingLine";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
@@ -173,6 +174,8 @@ function useFinancingDetailViewModel() {
     categories.data?.find((item) => item.id === financing?.categoryId)?.name ??
     "";
   const schedule = detail?.schedule ?? [];
+  // Spec 172 FR 14: "+N upcoming" under the tiles, opening the "Next 12 months" modal on this financing.
+  const upcomingLine = useOriginUpcomingLine("FINANCING", id);
 
   return {
     accountName,
@@ -236,5 +239,6 @@ function useFinancingDetailViewModel() {
     simAmount,
     simulation: simulation.data,
     today,
+    upcomingLine,
   };
 }

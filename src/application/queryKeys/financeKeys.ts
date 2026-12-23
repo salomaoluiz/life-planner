@@ -37,6 +37,8 @@ const inbox = {
   ...resource("inbox"),
   // Spec 165: the badge count of the Home and the menu, under the same root as the list.
   count: (...rest: string[]): Key => [ROOT, "inbox", "count", ...rest],
+  // Spec 172: the computed items of the next months; the language is part of the key (descriptions are generated).
+  upcoming: (...rest: string[]): Key => [ROOT, "inbox", "upcoming", ...rest],
 };
 const financings = resource("financings");
 const goals = resource("goals");

@@ -106,6 +106,7 @@ const repositoriesMocks: Repositories = {
       discardItem: jest.fn(),
       getCount: jest.fn(),
       getItems: jest.fn(),
+      getUpcoming: jest.fn(),
       restoreItem: jest.fn(),
     },
     installmentPlan: {

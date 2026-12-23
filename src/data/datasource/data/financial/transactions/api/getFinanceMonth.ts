@@ -26,6 +26,9 @@ async function getFinanceMonth(params: Params): Response {
     if (params.currency) {
       owners.append("currency", params.currency);
     }
+    if (params.locale) {
+      owners.append("locale", params.locale);
+    }
 
     const data = await api.get<Record<string, unknown>>(
       withInboxFlag(

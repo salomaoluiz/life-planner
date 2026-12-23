@@ -103,6 +103,8 @@ interface GetFilteredTransactionsDatasourceParams {
 interface GetFinanceMonthDatasourceParams {
   // Spec 103: only the data in this currency; the API default (BRL) when omitted.
   currency?: CurrencyCode;
+  // Spec 172: the language of the descriptions of the upcoming rows.
+  locale?: string;
   // `YYYY-MM`
   month: string;
   ownerIds: string[];

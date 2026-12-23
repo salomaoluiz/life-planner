@@ -15,6 +15,7 @@ import { useLocaleTag } from "@presentation/i18n";
 import { goalDetailPath } from "@screens/Financial/Goals/models/goalFormat";
 import invalidateFinanceData from "@screens/Financial/hooks/invalidateFinanceData";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useOriginUpcomingLine from "@screens/Financial/hooks/useOriginUpcomingLine";
 import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -124,6 +125,9 @@ function useGoalDetailViewModel() {
     (candidate) => candidate.id === goal?.ownerId,
   );
 
+  // Spec 172 FR 14: "+N upcoming" under the month item, opening the "Next 12 months" modal on this goal.
+  const upcomingLine = useOriginUpcomingLine("GOAL", id);
+
   return {
     accountNames,
     canLaunch: !!inboxItem,
@@ -165,5 +169,6 @@ function useGoalDetailViewModel() {
     ownerName: owner?.name ?? "",
     tab,
     today,
+    upcomingLine,
   };
 }

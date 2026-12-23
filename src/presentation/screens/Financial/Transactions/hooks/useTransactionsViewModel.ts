@@ -24,6 +24,7 @@ import useStableCallback from "@presentation/hooks/useStableCallback";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useTranslationLocale from "@presentation/i18n/useTranslationLocale";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useIncludeInbox from "@screens/Financial/hooks/useIncludeInbox";
 import useReadOnlyScope from "@screens/Financial/hooks/useReadOnlyScope";
 import useScreenCurrency from "@screens/Financial/hooks/useScreenCurrency";
 import { addMonthsTo } from "@screens/Financial/models/invoiceMonth";
@@ -36,6 +37,7 @@ import {
 import { projectedConfirmParams } from "@screens/Financial/models/projectedConfirm";
 import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
+import upcomingOriginPath from "@screens/Financial/utils/upcomingOrigin";
 import { InboxRowUIModel } from "@screens/Home/models/InboxUIModel";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
@@ -134,10 +136,12 @@ async function fetchMonth(
   monthKey: string,
   scopeOwnerIds: string[],
   currency: CurrencyCode = DEFAULT_CURRENCY,
+  locale?: string,
 ): Promise<MonthData> {
   const [month, categories] = await Promise.all([
     useCases.getFinancialMonthUseCase.execute({
       currency,
+      locale,
       month: monthKey,
       ownerIds: scopeOwnerIds,
     }),
@@ -334,6 +338,7 @@ function useTransactionsViewModel() {
         monthKey,
         summaryOwnerIds,
         currency,
+        languageTag,
       ),
     keepPreviousData: true,
   });
@@ -344,6 +349,7 @@ function useTransactionsViewModel() {
 
   const archivedIds = useMemo(() => archivedOwnerIds(owners ?? []), [owners]);
   const scope = useReadOnlyScope(owners, ownerFilter);
+  const [includeInbox] = useIncludeInbox();
   const { openModal } = useModalNavigation();
 
   // Months after the current one also show what the series will create (the month response carries them).
@@ -686,6 +692,7 @@ function useTransactionsViewModel() {
       visibleInboxItems(monthData?.inbox ?? [], {
         archivedOwnerIds: archivedIds,
         filters: filtering ? applied : undefined,
+        includeUpcoming: includeInbox,
         ownerFilter,
         typeFilter,
       }).map(
@@ -694,6 +701,7 @@ function useTransactionsViewModel() {
     [
       monthData,
       archivedIds,
+      includeInbox,
       filtering,
       applied,
       ownerFilter,
@@ -744,7 +752,7 @@ function useTransactionsViewModel() {
       !filtering &&
       !hasPendingChanges(pendingChanges),
     fetch: async (key) =>
-      fetchMonth(allOwnerIds, key, summaryOwnerIds, currency),
+      fetchMonth(allOwnerIds, key, summaryOwnerIds, currency, languageTag),
     monthKeys: [
       toMonthKey(shiftMonth(month, -1)),
       toMonthKey(shiftMonth(month, 1)),
@@ -784,6 +792,15 @@ function useTransactionsViewModel() {
       }
     }),
   );
+  // Spec 172 FR 9: a tap on an upcoming row opens its origin (never the record modal).
+  const onUpcomingPress = useStableCallback((item: InboxItemDTO) => {
+    if (item.source === "API") {
+      return;
+    }
+    router.push(
+      upcomingOriginPath(item.source, item.originId ?? item.ownerId) as never,
+    );
+  });
   async function onInboxUndo() {
     const itemId = inboxToast?.itemId;
 
@@ -1041,6 +1058,7 @@ function useTransactionsViewModel() {
     onToastHide: scope.onToastHide,
     onTransferPress,
     onTypeFilterChange: (value: string) => setTypeFilter(value as TypeFilter),
+    onUpcomingPress,
     ownerFilter,
     owners: owners ?? [],
     personalOwnerId: findPersonalOwnerId(owners ?? []),

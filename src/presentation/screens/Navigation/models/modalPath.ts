@@ -13,6 +13,7 @@ export const MODAL_NAMES = [
   "financing_actions",
   "financing_form",
   "goal_form",
+  "inbox_upcoming",
   "invoice_detail",
   "edit_installment",
   "prepay_installments",

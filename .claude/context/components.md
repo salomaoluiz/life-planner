@@ -162,3 +162,5 @@ Spec 121: `CameraViewport` (`children`, `height?`, `showGuide?`, `testID?`): dar
 | `AttachmentTile`     | a thumbnail (`expo-image`) or the PDF badge, the name, the size and the remove button; `state` uploading (progress bar) / failed (Try again) / done; `layout` grid (fills the cell) or strip (104 px)                                            |
 | `AttachmentDropZone` | web only: a dashed frame with the invitation and a real "choose files" button, or the frame around its children; files dropped on it go to `onFiles` (through `useDropTarget` of `@infrastructure/files`); renders only its children on a device |
 | `ImageViewer`        | the dark viewer: title, meta, header actions, the image scaled by `zoom` (50-300%), previous / next arrows, zoom buttons and the position; `kind="pdf"` shows the hint and an open button                                                        |
+
+- `StackedColumns` (spec 172): `columns: { key; segments: { tone; value }[] }[]` (segments bottom to top, one scale from zero), `axis?` (labels under the columns), `height?`, `accessibilityLabel`; plain views, `<testID>-<key>` per column.

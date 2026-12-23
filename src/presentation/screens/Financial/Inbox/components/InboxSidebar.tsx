@@ -5,15 +5,19 @@ import { CurrencyCode } from "@domain/entities/financial/Currency";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 
+import UpcomingUIModel from "../models/UpcomingUIModel";
 import useStyles from "../styles";
 import inboxScreenTestIds from "../testIds";
+import UpcomingPanel from "./UpcomingPanel";
 
 interface Props {
   count: number;
   currency: CurrencyCode;
   inTotal: number;
   onIntegrationsPress: () => void;
+  onOpenUpcoming: () => void;
   outTotal: number;
+  upcoming?: UpcomingUIModel;
 }
 
 // Spec 165 section 8 (artboard "Web · Tela Para lançar (2 colunas)"): the summary card and the iPhone/Integrations
@@ -23,7 +27,9 @@ function InboxSidebar({
   currency,
   inTotal,
   onIntegrationsPress,
+  onOpenUpcoming,
   outTotal,
+  upcoming,
 }: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
@@ -72,6 +78,9 @@ function InboxSidebar({
           />
         </View>
       </Card>
+      {upcoming && !upcoming.isEmpty ? (
+        <UpcomingPanel model={upcoming} onOpen={onOpenUpcoming} />
+      ) : null}
       <Callout testID={inboxScreenTestIds.iphone} tone="accent">
         <View style={styles.sidebarStack}>
           <Text.Heading value={t("financial.inbox.iphone.title")} />

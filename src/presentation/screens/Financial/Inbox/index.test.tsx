@@ -24,7 +24,9 @@ it("SHOULD show the loaded screen with the groups, the summary AND the iPhone ca
   expect(screen.getByTestId(inboxScreenTestIds.screen)).toBeOnTheScreen();
   expect(screen.getByText("financial.inbox.screenSubtitle")).toBeOnTheScreen();
   expect(
-    screen.getByTestId(inboxScreenTestIds.group("reinvestment")),
+    screen.getByTestId(
+      `financial.inbox.originCard.REINVESTMENT.${reinvestmentItem.ownerId}`,
+    ),
   ).toBeOnTheScreen();
   expect(
     screen.getByTestId(inboxScreenTestIds.group("date-2026-12-15")),
@@ -193,4 +195,69 @@ it("SHOULD hide the compact actions for an archived family", () => {
   expect(
     screen.queryByTestId(inboxScreenTestIds.record(archivedItem.id)),
   ).toBeNull();
+});
+
+describe("upcoming (spec 172)", () => {
+  it("SHOULD open the modal from the header button", () => {
+    setup();
+
+    fireEvent.press(screen.getByTestId(inboxScreenTestIds.upcomingButton));
+
+    expect(handlers.onOpenUpcoming).toHaveBeenCalledWith();
+  });
+
+  it("SHOULD show the upcoming line AND open the modal on its origin", () => {
+    const base = vmFor([expenseItem]);
+    const card = {
+      key: "FINANCING:fin-1",
+      line: {
+        amount: 4800000,
+        count: 12,
+        dots: 12,
+        estimated: false,
+        from: "Jan/2027",
+        next: null,
+        status: null,
+        to: "Dec/2027",
+      },
+      next: null,
+      originId: "fin-1",
+      rows: [],
+      source: "FINANCING" as const,
+      upcomingOnly: false,
+    };
+
+    setup({ ...base, cards: [card] });
+
+    fireEvent.press(
+      screen.getByTestId("financial.inbox.originCard.upcomingLine.fin-1"),
+    );
+
+    expect(handlers.onOpenUpcoming).toHaveBeenCalledWith(card);
+  });
+
+  it("SHOULD show the next item without buttons for an upcoming-only card", () => {
+    setup({
+      cards: [
+        {
+          key: "GOAL:goal-1",
+          line: null,
+          next: {
+            amount: 35900,
+            dateText: "Jan 5",
+            description: "Save for Trip",
+          },
+          originId: "goal-1",
+          rows: [],
+          source: "GOAL",
+          upcomingOnly: true,
+        },
+      ],
+    });
+
+    expect(
+      screen.getByTestId("financial.inbox.originCard.GOAL.goal-1.next"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Save for Trip")).toBeOnTheScreen();
+  });
 });

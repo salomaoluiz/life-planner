@@ -194,6 +194,12 @@ export {
   StackedBarProps,
   StackedBarSegment,
 } from "./StackedBar";
+export {
+  StackedColumn,
+  default as StackedColumns,
+  StackedColumnSegment,
+  StackedColumnsProps,
+} from "./StackedColumns";
 export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";

@@ -7,6 +7,7 @@ import FinancialInboxItemEntity, {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import { calendarDateToIso } from "./calendarDate";
+import FinancialInboxUpcomingModel from "./FinancialInboxUpcomingModel";
 import GoalModel from "./GoalModel";
 
 type Json = Record<string, unknown>;
@@ -34,10 +35,12 @@ class FinancialInboxModel {
         ? GoalModel.itemPanelFromJSON(data.goal as Json)
         : undefined,
       goalId: typeof data.goalId === "string" ? data.goalId : undefined,
-      id: String(data.id ?? ""),
+      id: String(data.id ?? data.key ?? ""),
+      key: typeof data.key === "string" ? data.key : undefined,
       kind: data.kind as FinanceInboxKind,
       missingFxCount: Number(data.missingFxCount ?? 0),
       month: nullableString(data.month),
+      originId: typeof data.originId === "string" ? data.originId : undefined,
       owner: data.owner as OwnerType,
       ownerId: String(data.ownerId ?? ""),
       source: data.source as FinanceInboxSource,
@@ -45,6 +48,7 @@ class FinancialInboxModel {
       toAccountId:
         typeof data.toAccountId === "string" ? data.toAccountId : undefined,
       tokenName: nullableString(data.tokenName),
+      upcoming: data.upcoming === true ? true : undefined,
     });
   }
 
@@ -56,6 +60,9 @@ class FinancialInboxModel {
     return {
       count: Number(data.count ?? items.length),
       items,
+      upcomingOrigins: FinancialInboxUpcomingModel.originsFromJSON(
+        data.upcomingOrigins,
+      ),
     };
   }
 }

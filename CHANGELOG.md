@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.38.0] - 2026-12-23
+
+### Added
+
+- "Para lançar" shows each financing, goal and reinvestment with a "+N próximas" line and a "Próximos 12 meses" modal (spec 172).
+- Next installments, goal months and estimated reinvestment count as projected values in future months of the list, daily balances and the dashboard (spec 172).
+- The Home group and the financing and goal details show the same "+N próximas" line (spec 172).
+
 ## [5.37.0] - 2026-12-23
 
 ### Added

@@ -18,6 +18,7 @@ import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { InboxItemNotOpen } from "@domain/entities/errors";
 import { CurrencyCode } from "@domain/entities/financial/Currency";
+import { UpcomingInboxSource } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
 import { resolveFavoriteAccount } from "@domain/entities/financial/resolveFavoriteAccount";
 import { InvestmentsHomeSummary } from "@domain/entities/investment/InvestmentEntities";
 import { RestockSummaryEntity } from "@domain/entities/stock/ShoppingListEntity";
@@ -499,6 +500,17 @@ function useHomeViewModel() {
     return discardInboxItem(item);
   }
 
+  // Spec 172 FR 13: the "+N upcoming" line opens the "Next 12 months" modal on its origin.
+  function onInboxOpenUpcoming(origin: {
+    originId: string;
+    source: UpcomingInboxSource;
+  }) {
+    openModal("inbox_upcoming", {
+      originId: origin.originId,
+      source: origin.source,
+    });
+  }
+
   async function onInboxUndo() {
     const itemId = inboxToast?.itemId;
 
@@ -562,6 +574,7 @@ function useHomeViewModel() {
     onAddTransactionPress: () => openModal("add_new_transaction"),
     onCreateAccountPress: () => openModal("add_new_account"),
     onInboxDiscard,
+    onInboxOpenUpcoming,
     onInboxRecord,
     onInboxSeeAll: () => push("/financial/inbox"),
     onInboxToastHide: () => setInboxToast(undefined),

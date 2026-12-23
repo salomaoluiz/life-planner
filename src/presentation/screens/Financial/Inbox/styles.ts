@@ -37,6 +37,13 @@ function useStyles() {
         paddingVertical: spacing.sm,
       },
       groupRows: { paddingHorizontal: spacing.xs },
+      header: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.sm,
+        justifyContent: "space-between",
+      },
+      headerText: { flex: 1, gap: spacing.xxs },
       left: { flex: 1, gap: spacing.md, minWidth: 280 },
       meta: {
         alignItems: "center",

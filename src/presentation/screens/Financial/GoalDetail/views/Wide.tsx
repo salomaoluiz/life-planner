@@ -18,6 +18,7 @@ import Skeleton from "@components/Skeleton";
 import { GoalSourceEntity } from "@domain/entities/financial/GoalEntity";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
+import UpcomingLine from "@screens/Financial/components/UpcomingLine";
 import {
   formatMoney,
   itemDateText,
@@ -317,6 +318,14 @@ function Wide({ vm }: AdaptiveViewProps<GoalDetailVM>) {
             <Card>
               <Text.Heading value={t("financial.goals.detail.itemTitle")} />
               {renderItem()}
+              {vm.upcomingLine.line ? (
+                <UpcomingLine
+                  line={vm.upcomingLine.line}
+                  onPress={vm.upcomingLine.onOpen}
+                  source="GOAL"
+                  testID={`financial.inbox.originCard.upcomingLine.${goal.id}`}
+                />
+              ) : null}
             </Card>
             <Card>
               <Text.Heading value={t("financial.goals.form.sources")} />

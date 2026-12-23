@@ -99,6 +99,10 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   goal_form: lazyModal(
     async () => import("@screens/Financial/Goals/modals/GoalFormModal"),
   ),
+  inbox_upcoming: lazyModal(
+    async () => import("@screens/Financial/Inbox/modals/UpcomingInboxModal"),
+    "UpcomingInboxModal",
+  ),
   investment_allocation_targets: lazyModal(
     async () => import("@screens/Investment/Modals/AllocationTargetsModal"),
   ),

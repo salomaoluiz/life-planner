@@ -58,6 +58,7 @@ it("SHOULD NOT call the API for an empty owner list", async () => {
   expect(await datasource.getItems({ ownerIds: [] })).toEqual({
     count: 0,
     items: [],
+    upcomingOrigins: [],
   });
   expect(await datasource.getCount({ ownerIds: [] })).toBe(0);
   expect(get).not.toHaveBeenCalled();
@@ -120,4 +121,38 @@ it("SHOULD restore an item AND map a 409 to GenericError", async () => {
   await expect(datasource.restoreItem("item-1")).rejects.toBeInstanceOf(
     GenericError,
   );
+});
+
+describe("getUpcoming (spec 172)", () => {
+  it("SHOULD GET the upcoming route with the owners, the filter AND the language", async () => {
+    get.mockResolvedValueOnce({ from: "2027-01", items: [], to: "2027-12" });
+
+    const result = await datasource.getUpcoming({
+      locale: "pt-BR",
+      months: 12,
+      originId: "fin-1",
+      ownerIds: ["o1", "o2"],
+      source: "FINANCING",
+    });
+
+    expect(get).toHaveBeenCalledWith(
+      "/v1/finance/inbox/upcoming?ownerId=o1&ownerId=o2&months=12&source=FINANCING&originId=fin-1&locale=pt-BR",
+    );
+    expect(result.from).toBe("2027-01");
+  });
+
+  it("SHOULD return the empty result without a request when there are no owners", async () => {
+    const result = await datasource.getUpcoming({ ownerIds: [] });
+
+    expect(get).not.toHaveBeenCalled();
+    expect(result.items).toEqual([]);
+  });
+
+  it("SHOULD wrap a failure", async () => {
+    get.mockRejectedValueOnce(new Error("boom"));
+
+    await expect(
+      datasource.getUpcoming({ ownerIds: ["o1"] }),
+    ).rejects.toBeInstanceOf(GenericError);
+  });
 });

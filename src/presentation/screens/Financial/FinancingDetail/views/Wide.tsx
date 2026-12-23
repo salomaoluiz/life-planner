@@ -15,6 +15,7 @@ import {
 import Skeleton from "@components/Skeleton";
 import { FinancingHistoryItemEntity } from "@domain/entities/financial/FinancingEntity";
 import { useTranslation } from "@presentation/i18n";
+import UpcomingLine from "@screens/Financial/components/UpcomingLine";
 import {
   dateText,
   formatMoney,
@@ -308,6 +309,14 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
             />
           </View>
         </View>
+        {vm.upcomingLine.line ? (
+          <UpcomingLine
+            line={vm.upcomingLine.line}
+            onPress={vm.upcomingLine.onOpen}
+            source="FINANCING"
+            testID={`financial.inbox.originCard.upcomingLine.${financing.id}`}
+          />
+        ) : null}
         {financing.overpaid > 0 ? (
           <Callout tone="accent">
             <Text.Caption

@@ -19,6 +19,10 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
+jest.mock("@screens/Financial/hooks/useOriginUpcomingLine", () => ({
+  __esModule: true,
+  default: () => ({ line: null, onOpen: jest.fn() }),
+}));
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@presentation/hooks/useOwnerScopedQuery");
 jest.mock("@screens/Navigation/hooks/useModalNavigation", () => ({

@@ -23,7 +23,11 @@ const item = new FinancialInboxItemEntity({
 });
 
 it("SHOULD map the items AND the count", () => {
-  const list = InboxListDTO.fromEntity({ count: 2, items: [item] });
+  const list = InboxListDTO.fromEntity({
+    count: 2,
+    items: [item],
+    upcomingOrigins: [],
+  });
 
   expect(list.count).toBe(2);
   expect(list.items).toHaveLength(1);

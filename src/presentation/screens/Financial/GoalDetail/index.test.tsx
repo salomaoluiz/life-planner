@@ -55,6 +55,7 @@ const base: ReturnType<typeof useGoalDetailViewModel> = {
   ownerName: "",
   tab: "history",
   today: "2026-12-03",
+  upcomingLine: { line: null, onOpen: jest.fn() },
 };
 
 function setup(overrides: Partial<typeof base> = {}) {

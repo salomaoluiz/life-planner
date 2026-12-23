@@ -309,5 +309,14 @@
     "maxDuplicates": 0,
     "maxFullHistory": 0,
     "maxRequests": 3
+  },
+  "financial.upcomingInbox.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
+    "modal": "inbox_upcoming"
+  },
+  "financial.upcomingInbox.render.mount": {
+    "maxCommits": 4
   }
 }

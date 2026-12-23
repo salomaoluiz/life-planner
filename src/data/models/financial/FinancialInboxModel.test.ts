@@ -60,7 +60,11 @@ it("SHOULD map the list AND its count, defaulting the count to the list length",
   expect(FinancialInboxModel.listFromJSON({ items: [payload] })).toMatchObject({
     count: 1,
   });
-  expect(FinancialInboxModel.listFromJSON({})).toEqual({ count: 0, items: [] });
+  expect(FinancialInboxModel.listFromJSON({})).toEqual({
+    count: 0,
+    items: [],
+    upcomingOrigins: [],
+  });
 });
 
 it("SHOULD read the count response", () => {
