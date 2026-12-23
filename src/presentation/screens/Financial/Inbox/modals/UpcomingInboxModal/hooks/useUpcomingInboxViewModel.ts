@@ -46,8 +46,12 @@ function useUpcomingInboxViewModel() {
   const isError = !!query.error && !query.data;
 
   function onRowPress(row: UpcomingRowUIModel) {
+    // Close the catch-all modal first, then open the origin on the next tick: navigating while `(modals)` is still
+    // focused would match the catch-all again and render "Unmatched Route".
     closeModal();
-    router.push(upcomingOriginPath(row.source, row.originId) as never);
+    setTimeout(() => {
+      router.push(upcomingOriginPath(row.source, row.originId) as never);
+    }, 0);
   }
 
   return {

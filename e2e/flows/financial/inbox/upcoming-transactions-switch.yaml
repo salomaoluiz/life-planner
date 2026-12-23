@@ -37,6 +37,10 @@ onFlowComplete:
 - runFlow: ../../../subflows/financial/open-transactions.yaml
 - tapOn:
     id: "financial.transactions.month-next"
+# The row sits under the month summary: scroll the list so it is rendered and on screen.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
 - extendedWaitUntil:
     visible:
       id: "financial.transactions.upcomingRow.FINANCING:.*"
@@ -53,10 +57,17 @@ onFlowComplete:
 - runFlow: ../../../subflows/financial/open-transactions.yaml
 - tapOn:
     id: "financial.transactions.month-next"
+# The row sits under the month summary: scroll the list so it is rendered and on screen.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
 - extendedWaitUntil:
     visible:
       id: "financial.transactions.upcomingRow.FINANCING:.*"
     timeout: 30000
+- swipe:
+    start: 50%, 25%
+    end: 50%, 85%
 - tapOn:
     id: "financial.transactions.filters-button"
 - extendedWaitUntil:

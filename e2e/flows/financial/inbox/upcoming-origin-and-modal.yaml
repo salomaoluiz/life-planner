@@ -35,6 +35,7 @@ onFlowComplete:
     env:
       TOKEN: ${output.TOKEN}
       REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
 - tapOn:
     id: "navigation-rail-financial-inbox"
 - extendedWaitUntil:
@@ -47,6 +48,7 @@ onFlowComplete:
     id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.discard"
 - assertVisible:
     id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- assertVisible:
     text: ".*\\+12 (próximas|upcoming).*"
 # The line opens the modal filtered to the financing.
 - tapOn:

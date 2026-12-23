@@ -90,12 +90,16 @@ describe("useUpcomingInboxViewModel", () => {
   });
 
   it("SHOULD close the modal AND open the origin of a pressed row, never a record", () => {
+    jest.useFakeTimers();
     const { result } = setup({ data: dto, error: null });
 
     result.current.onRowPress({
       originId: "fin-1",
       source: "FINANCING",
     } as never);
+
+    jest.runAllTimers();
+    jest.useRealTimers();
 
     expect(mockCloseModal).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith(
