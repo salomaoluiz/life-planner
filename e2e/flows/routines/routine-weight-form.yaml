@@ -90,15 +90,10 @@ onFlowComplete:
       id: "routines.task.name"
     timeout: 20000
 # The weight field is under the assignees: swipe the dialog until the radios show (default 2 is the stored one).
-- repeat:
-    while:
-      notVisible:
-        id: "routines.taskForm.weight.4"
-    times: 6
-    commands:
-      - swipe:
-          start: 50%, 70%
-          end: 50%, 20%
+# The radios sit under the sticky footer first (still "visible" to Maestro), so one swipe always comes first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - assertVisible:
     id: "routines.taskForm.weight"
 - assertVisible:
@@ -124,15 +119,10 @@ onFlowComplete:
     visible:
       id: "routines.task.name"
     timeout: 20000
-- repeat:
-    while:
-      notVisible:
-        id: "routines.taskForm.weight.4"
-    times: 6
-    commands:
-      - swipe:
-          start: 50%, 70%
-          end: 50%, 20%
+# The radios sit under the sticky footer first (still "visible" to Maestro), so one swipe always comes first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - assertVisible:
     id: "routines.taskForm.load.points"
     text: ".*28.*"
