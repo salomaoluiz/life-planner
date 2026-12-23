@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { defaultProps, setup } from "./mocks/index.mocks";
 
@@ -58,4 +59,20 @@ it("SHOULD use the testID of the option WHEN it has one", () => {
   });
 
   expect(screen.getByTestId("custom.id")).toBeOnTheScreen();
+});
+
+it("SHOULD lay the tiles in three columns AND center a label without an icon", () => {
+  setup({
+    columns: 3,
+    options: [
+      { label: "Every day", value: "A" },
+      { label: "Once", value: "B" },
+    ],
+  });
+
+  const tile = StyleSheet.flatten(screen.getByTestId("types-A").props.style);
+
+  expect(tile.flexBasis).toBe("30%");
+  expect(tile.justifyContent).toBe("center");
+  expect(screen.queryByTestId("types-A-icon")).toBeNull();
 });

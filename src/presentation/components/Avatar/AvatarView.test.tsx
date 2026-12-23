@@ -10,6 +10,7 @@ function style() {
 }
 
 it.each([
+  ["xs", 28],
   ["sm", 36],
   ["md", 44],
   ["lg", 48],

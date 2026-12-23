@@ -130,3 +130,26 @@ describe("on a travel path (spec 143)", () => {
     expect(spies.replace).not.toHaveBeenCalled();
   });
 });
+
+describe("on a routines path (spec 173)", () => {
+  it("SHOULD list the routines section AND mark it as selected, also over a routine detail", () => {
+    setup("/routines/routine-1");
+
+    expect(screen.getByText("routines.sections.pickerTitle")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.layout.section-sheet-routines").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+
+  it("SHOULD only close WHEN the current section is chosen", () => {
+    setup("/routines");
+
+    fireEvent.press(
+      screen.getByTestId("routines.layout.section-sheet-routines"),
+    );
+
+    expect(modalNavigation.closeModal).toHaveBeenCalledTimes(1);
+    expect(spies.replace).not.toHaveBeenCalled();
+  });
+});

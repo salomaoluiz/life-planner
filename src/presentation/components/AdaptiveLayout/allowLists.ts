@@ -24,6 +24,8 @@ export const neverAdaptive: Record<string, string> = {
   "Navigation/containers/UpdateBanner": "layout host, not a screen",
   "Notifications/containers/NotificationRuntime":
     "layout host that renders nothing (push taps, device report), not a screen",
+  "Routine/Layout":
+    "navigation shell (Stack of the routine list and the detail), not a screen",
   "Stock/Layout":
     "navigation shell (Stack of the stock sections), not a screen",
   "Travel/Layout":

@@ -1,0 +1,235 @@
+import { act, renderHook } from "@testing-library/react-native";
+import { router, useLocalSearchParams } from "expo-router";
+
+import { modalNavigation } from "@tests/modalNavigation";
+
+import { RoutineRefused } from "@domain/entities/errors";
+import { useMutation } from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
+import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+
+import {
+  ownersFixture,
+  routineFixture,
+  taskFixture,
+} from "../../mocks/fixtures";
+import useRoutineDetailViewModel from "./useRoutineDetailViewModel";
+
+jest.mock("expo-router", () => ({
+  router: { replace: jest.fn() },
+  useLocalSearchParams: jest.fn(),
+}));
+jest.mock("@infrastructure/fetcher");
+jest.mock("@presentation/hooks/useOwners");
+jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/useRoutineMembers");
+jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
+jest.mock("@presentation/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
+}));
+jest.mock("@application/useCases", () => {
+  function useCase(name: string) {
+    return { execute: jest.fn(), uniqueName: name };
+  }
+
+  return {
+    useCases: {
+      archiveRoutineUseCase: useCase("archive"),
+      deleteRoutineUseCase: useCase("delete"),
+      moveRoutineToFamilyUseCase: useCase("move"),
+      reactivateRoutineTaskUseCase: useCase("reactivateTask"),
+      reactivateRoutineUseCase: useCase("reactivate"),
+    },
+  };
+});
+
+const mutate = jest.fn();
+const detail = {
+  archivedTasks: [{ archivedAt: "2026-11-10T00:00:00Z", id: "a", name: "Old" }],
+  item: routineFixture(),
+  tasks: [taskFixture(), taskFixture({ id: "t-2", name: "Dishes" })],
+};
+
+const personal = {
+  ...detail,
+  item: routineFixture({
+    assigneeIds: [],
+    owner: { id: "u-1", name: "", type: "USER" as never },
+  }),
+};
+
+function setup(
+  data: unknown = detail,
+  mutation: Record<string, unknown> = {},
+  owners = [...ownersFixture],
+) {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: "r-1" });
+  jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
+  jest
+    .mocked(useRoutineQuery)
+    .mockReturnValue({ data, isFetching: false, refetch: jest.fn() } as never);
+  jest.mocked(useRoutineMembers).mockReturnValue({
+    isLoading: false,
+    members: [{ isSelf: true, name: "Ana", userId: "u-1" }],
+  });
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+    ...mutation,
+  } as never);
+
+  return renderHook(() => useRoutineDetailViewModel());
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+it("SHOULD build the task rows AND the totals of the delete message", () => {
+  const { result } = setup();
+
+  expect(result.current.tasks.map((task) => task.name)).toEqual([
+    "Take out the trash",
+    "Dishes",
+  ]);
+  expect(result.current.taskTotal).toBe(3);
+  expect(result.current.writable).toBe(true);
+});
+
+it("SHOULD open the forms with the routine AND task ids", () => {
+  const { result } = setup();
+
+  result.current.onEdit();
+  result.current.onNewTask();
+  result.current.onTaskPress("t-2");
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith(
+    "routines_routine_form",
+    { id: "r-1" },
+  );
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_task_form", {
+    routineId: "r-1",
+  });
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_task_form", {
+    id: "t-2",
+    routineId: "r-1",
+  });
+});
+
+it("SHOULD archive, reactivate AND reactivate a task through the mutations", () => {
+  const { result } = setup();
+
+  result.current.onArchive();
+  result.current.onReactivate();
+  result.current.onReactivateTask("a");
+
+  expect(mutate).toHaveBeenCalledWith("r-1");
+  expect(mutate).toHaveBeenCalledWith("a");
+});
+
+it("SHOULD ask before deleting AND go back to the list after it", () => {
+  const { rerender, result } = setup();
+
+  act(() => result.current.onDeleteRequest());
+  expect(result.current.confirm).toBe("delete");
+
+  act(() => result.current.onDeleteConfirm());
+  expect(mutate).toHaveBeenCalledWith("r-1");
+
+  act(() => result.current.onConfirmCancel());
+  expect(result.current.confirm).toBeUndefined();
+
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "success",
+  } as never);
+  rerender({});
+  expect(router.replace).toHaveBeenCalledWith("/routines");
+});
+
+it("SHOULD move to the only family after a confirmation", () => {
+  const { result } = setup(personal);
+
+  expect(result.current.canMove).toBe(true);
+  act(() => result.current.onMoveRequest());
+  expect(result.current.confirm).toBe("move");
+  expect(result.current.moveFamilyName).toBe("Family One");
+
+  act(() => result.current.onMoveConfirm());
+  expect(mutate).toHaveBeenCalledWith({ familyId: "f-1", id: "r-1" });
+});
+
+it("SHOULD open the family picker WHEN there are several families", () => {
+  const { result } = setup(personal, {}, [
+    ...ownersFixture,
+    { archived: false, id: "f-2", name: "Family Two", type: "FAMILY" as never },
+  ]);
+
+  act(() => result.current.onMoveRequest());
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith(
+    "routines_move_family",
+    { id: "r-1" },
+  );
+});
+
+it("SHOULD not move a family routine, an archived one OR WITHOUT a family", () => {
+  expect(setup(personal).result.current.canMove).toBe(true);
+  expect(setup(detail).result.current.canMove).toBe(false);
+  expect(setup(personal, {}, [ownersFixture[0]]).result.current.canMove).toBe(
+    false,
+  );
+  expect(
+    setup({
+      ...personal,
+      item: { ...personal.item, archivedAt: "2026-12-01T00:00:00Z" },
+    }).result.current.writable,
+  ).toBe(false);
+  expect(
+    setup({ ...detail, item: routineFixture({ readOnly: true }) }).result
+      .current.writable,
+  ).toBe(false);
+});
+
+it("SHOULD show the message of a refused action AND open and close the menu", () => {
+  const { result } = setup(detail, {
+    error: new RoutineRefused("ROUTINE_LIMIT"),
+  });
+
+  expect(result.current.actionError).toBe("routines.errors.ROUTINE_LIMIT");
+
+  act(() => result.current.onMenuOpen());
+  expect(result.current.menuOpen).toBe(true);
+  act(() => result.current.onMenuClose());
+  expect(result.current.menuOpen).toBe(false);
+  act(() => result.current.onArchivedToggle());
+  expect(result.current.archivedOpen).toBe(true);
+});
+
+it("SHOULD flag the loading AND the error states", () => {
+  jest.mocked(useRoutineQuery).mockReturnValue({
+    data: undefined,
+    error: new Error("x"),
+    isFetching: false,
+    refetch: jest.fn(),
+  } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: [] } as never);
+  jest
+    .mocked(useRoutineMembers)
+    .mockReturnValue({ isLoading: false, members: [] });
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useRoutineDetailViewModel());
+
+  expect(result.current.errorKey).toBe("routines.detail.error");
+  result.current.onBack();
+  expect(router.replace).toHaveBeenCalledWith("/routines");
+});

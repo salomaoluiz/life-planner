@@ -26,6 +26,7 @@ import {
 } from "./financial";
 import { InvestmentRepository } from "./investment";
 import { NotificationRepository } from "./notification";
+import { RoutineRepository } from "./routine";
 import { StockRepository } from "./stock";
 import { TravelRepository } from "./travel";
 import { UserRepository } from "./user";
@@ -59,6 +60,7 @@ interface Repositories {
   investmentRepository: InvestmentRepository;
   loginRepository: LoginRepository;
   notificationRepository: NotificationRepository;
+  routineRepository: RoutineRepository;
   stockRepository: StockRepository;
   travelRepository: TravelRepository;
   userRepository: UserRepository;

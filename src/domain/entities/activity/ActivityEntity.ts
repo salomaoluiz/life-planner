@@ -1,8 +1,8 @@
-// Spec 127: the activity history of Finance, Investments and Travel. Same enum values as the API.
+// Spec 127: the activity history of Finance, Investments, Travel and Routines. Same enum values as the API.
 type ActivityAction = "CREATE" | "DELETE" | "UPDATE";
 // The list filter also takes BATCH (entries done in bulk); it is not an action of an entry.
 type ActivityActionFilter = "BATCH" | ActivityAction;
-type ActivityModule = "FINANCE" | "INVESTMENT" | "TRAVEL";
+type ActivityModule = "FINANCE" | "INVESTMENT" | "ROUTINE" | "TRAVEL";
 type ActivityOwnerType = "FAMILY" | "USER";
 
 const ACTIVITY_ENTITY_TYPES = [
@@ -29,6 +29,8 @@ const ACTIVITY_ENTITY_TYPES = [
   "INVESTMENT_REVIEW_SETTINGS",
   "OPERATION",
   "RECURRENCE",
+  "ROUTINE",
+  "ROUTINE_TASK",
   "SPLIT",
   "STOCK_PURCHASE_POSTING",
   "TAG",

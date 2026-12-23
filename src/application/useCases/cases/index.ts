@@ -8,6 +8,7 @@ import * as financialUseCases from "./financial";
 import * as homeUseCases from "./home";
 import * as investmentUseCases from "./investment";
 import * as notificationUseCases from "./notification";
+import * as routineUseCases from "./routine";
 import * as stockUseCases from "./stock";
 import * as travelUseCases from "./travel";
 import * as userUseCases from "./user";
@@ -22,6 +23,7 @@ const listUseCases = {
   ...userUseCases,
   ...familyUseCases,
   ...familyMemberUseCases,
+  ...routineUseCases,
   ...stockUseCases,
   ...travelUseCases,
   ...financialUseCases,

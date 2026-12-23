@@ -136,6 +136,11 @@ it("SHOULD render the subtitle under the title WHEN given", () => {
   );
 });
 
+it("SHOULD render the leading slot before the title WHEN given (spec 173)", () => {
+  setup({ leading: <Text>tile</Text> });
+  expect(screen.getByText("tile")).toBeOnTheScreen();
+});
+
 it("SHOULD not render a subtitle by default", () => {
   setup();
   expect(screen.queryByTestId("sheet-subtitle")).toBeNull();

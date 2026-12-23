@@ -1,0 +1,111 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-personal
+tags:
+  - routines
+  - spec-173
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 173: a user with no family creates a personal routine through the form (no owner chips: one owner), adds a
+# "Days of the week" task (Mon, Wed, Fri at 20:00) and a "2 times a week" task (any time); the detail lists them with
+# their summaries and the list says "2 tasks".
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000
+# The routine form: a name and the defaults of the color and icon.
+- tapOn:
+    id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.form.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.form.name"
+- inputText: "E2E Workout"
+- tapOn:
+    id: "routines.form.save"
+# The new routine opens its detail, with no task yet.
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- assertVisible: "E2E Workout"
+- assertVisible: "No tasks in this routine"
+# A task on Mon, Wed and Fri at 20:00. The days start with today's weekday on: turn it off first.
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.task.name"
+- inputText: "Gym"
+- tapOn:
+    id: "routines.task.frequency-weekdays"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.weekday.1"
+    timeout: 20000
+- evalScript: "${output.TODAY_ISO = (new Date().getDay() + 6) % 7 + 1}"
+- tapOn:
+    id: "routines.task.weekday.${output.TODAY_ISO}"
+- tapOn:
+    id: "routines.task.weekday.1"
+- tapOn:
+    id: "routines.task.weekday.3"
+- tapOn:
+    id: "routines.task.weekday.5"
+- tapOn:
+    id: "routines.task.time-exact"
+- tapOn:
+    id: "routines.task.time"
+- inputText: "2000"
+- assertVisible: "Mon, Wed, Fri · 20:00"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible: "Mon, Wed, Fri · 20:00"
+    timeout: 20000
+- assertVisible: "Gym"
+# A second task: 2 times a week, any time.
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.task.name"
+- inputText: "Stretch"
+- tapOn:
+    id: "routines.task.frequency-times-per-week"
+- assertVisible: "2 times a week · Any time"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible: "2 times a week · Any time"
+    timeout: 20000
+- assertVisible: "2 active tasks"
+# Back on the list, the card counts the tasks.
+- tapOn:
+    id: "routines.detail.back"
+- extendedWaitUntil:
+    visible: "2 tasks"
+    timeout: 20000
+- assertVisible: "E2E Workout"

@@ -133,6 +133,34 @@ describe("WHEN the Finances tab is pressed", () => {
   });
 });
 
+describe("WHEN the Routines tab is pressed (spec 173)", () => {
+  it("SHOULD open Routines from another tab", () => {
+    setup(0);
+
+    fireEvent.press(screen.getByTestId("tab-routines"));
+
+    expect(spies.navigate).toHaveBeenCalledWith("/routines");
+  });
+
+  it("SHOULD open the section picker WHEN Routines is already active on the bottom bar", () => {
+    setup(6, "/routines/abc");
+
+    fireEvent.press(screen.getByTestId("tab-routines"));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("section_picker");
+  });
+
+  it("SHOULD highlight the Routines section of a routine detail on the rail", () => {
+    setBreakpoint("expanded");
+    setup(6, "/routines/abc");
+
+    expect(
+      screen.getByTestId("navigation-rail-routines-routines").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+});
+
 describe("WHEN the Stock tab is pressed (spec 118)", () => {
   it("SHOULD open Items from another tab", () => {
     setup(0);

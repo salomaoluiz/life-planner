@@ -6,6 +6,7 @@ import * as familyMembers from "./familyMember";
 import * as financial from "./financial";
 import * as investment from "./investment";
 import * as notification from "./notification";
+import * as routine from "./routine";
 import * as storage from "./storage";
 import * as travel from "./travel";
 import * as user from "./user";
@@ -21,6 +22,7 @@ const listDatasources = {
   ...financial,
   ...investment,
   ...notification,
+  ...routine,
   ...storage,
   ...travel,
   ...version,

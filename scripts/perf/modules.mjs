@@ -10,6 +10,7 @@ const PERF_MODULES = [
   "configs",
   "notification",
   "travel",
+  "routine",
 ];
 
 // Paths whose change can move the numbers of every screen.
@@ -36,6 +37,8 @@ const SEGMENT_TO_MODULE = {
   "notification-settings": "notification",
   notifications: "notification",
   quickadd: "home",
+  routine: "routine",
+  routines: "routine",
   signup: "auth",
   stock: "stock",
   travel: "travel",
@@ -52,6 +55,7 @@ const MODULE_SCREENS = {
   home: "(Home|QuickAdd|Feedback)",
   investment: "Investment",
   notification: "Notifications",
+  routine: "Routine",
   stock: "Stock",
   travel: "Travel",
 };

@@ -1,5 +1,6 @@
 import { FINANCIAL_SECTIONS } from "@screens/Financial/Layout/models/financialSections";
 import { INVESTMENT_SECTIONS } from "@screens/Investment/Layout/models/investmentSections";
+import { ROUTINE_SECTIONS } from "@screens/Routine/Layout/models/routineSections";
 import { STOCK_SECTIONS } from "@screens/Stock/Layout/models/stockSections";
 import { TRAVEL_SECTIONS } from "@screens/Travel/Layout/models/travelSections";
 
@@ -53,6 +54,9 @@ export const MODAL_NAMES = [
   "investment_review",
   "investment_review_settings",
   "investment_valuation",
+  "routines_move_family",
+  "routines_routine_form",
+  "routines_task_form",
   "travel_attachment_viewer",
   "travel_booking",
   "travel_booking_form",
@@ -113,6 +117,8 @@ const FINANCING_DETAIL = /^\/financial\/financing\/detail\/[^/]+$/;
 // Spec 168: a modal opens over the detail of a goal: `/financial/goals/detail/<id>`.
 const GOAL_DETAIL = /^\/financial\/goals\/detail\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
+// Spec 173: a modal opens over the detail of a routine: `/routines/<id>` (the id is never a modal name).
+const ROUTINE_DETAIL = /^\/routines\/(?!routines_)[^/]+$/;
 // And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 // And over its report (spec 148: "Create budget").
@@ -130,12 +136,14 @@ export const VALID_BASES: readonly string[] = [
     "/family",
     "/integrations",
     "/investments",
+    "/routines",
     "/settings",
     "/stock",
     "/travel",
     HOME,
     ...FINANCIAL_SECTIONS.map((section) => section.path),
     ...INVESTMENT_SECTIONS.map((section) => section.path),
+    ...ROUTINE_SECTIONS.map((section) => section.path),
     ...STOCK_SECTIONS.map((section) => section.path),
     ...TRAVEL_SECTIONS.map((section) => section.path),
   ]),
@@ -170,6 +178,7 @@ export function isValidBase(base: string): boolean {
     FINANCING_DETAIL.test(normalized) ||
     GOAL_DETAIL.test(normalized) ||
     INVESTMENT_DETAIL.test(normalized) ||
+    ROUTINE_DETAIL.test(normalized) ||
     STOCK_LIST_DETAIL.test(normalized) ||
     TRAVEL_TRIP_DETAIL.test(normalized) ||
     TRAVEL_TRIP_REPORT.test(normalized) ||

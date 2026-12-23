@@ -14,12 +14,21 @@ export interface IconTileProps {
   dashed?: boolean;
   label?: string;
   name?: string;
-  size?: "lg" | "md" | "sm";
+  /** xl (56) and xxl (72) are the list and detail tiles of a routine (spec 173) */
+  size?: "lg" | "md" | "sm" | "xl" | "xxl";
   testID?: string;
   tone?: Tone;
 }
 
-const TILE = { lg: 48, md: 40, sm: 28 };
+const TILE = { lg: 48, md: 40, sm: 28, xl: 56, xxl: 72 };
+// Icon glyph per tile size (the small tile keeps the small glyph, the big ones a larger one).
+const GLYPH = {
+  lg: "iconMd",
+  md: "iconMd",
+  sm: "iconSm",
+  xl: "iconLg",
+  xxl: "iconLg",
+} as const;
 const CATEGORY_TINT = 0.16;
 
 function IconTile(props: IconTileProps) {
@@ -41,7 +50,7 @@ function IconTile(props: IconTileProps) {
     root: {
       alignItems: "center",
       backgroundColor: props.dashed ? "transparent" : background,
-      borderRadius: props.dashed ? size / 2 : radius.sm,
+      borderRadius: props.dashed ? size / 2 : tileRadius(radius, props.size),
       ...(props.dashed
         ? {
             borderColor: tone.foreground,
@@ -70,7 +79,7 @@ function IconTile(props: IconTileProps) {
       <Icon
         color={iconColor}
         name={props.name}
-        size={props.size === "sm" ? sizes.iconSm : sizes.iconMd}
+        size={sizes[GLYPH[props.size ?? "md"]]}
         testID={testID && `${testID}-icon`}
       />
     );
@@ -81,6 +90,17 @@ function IconTile(props: IconTileProps) {
       {content}
     </View>
   );
+}
+
+function tileRadius(
+  radius: { lg: number; md: number; sm: number },
+  size: IconTileProps["size"],
+) {
+  if (size === "xxl") {
+    return radius.lg;
+  }
+
+  return size === "xl" ? radius.md : radius.sm;
 }
 
 export default IconTile;

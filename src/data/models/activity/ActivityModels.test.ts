@@ -81,6 +81,26 @@ describe("pageFromJSON", () => {
   });
 });
 
+it("SHOULD read the Routines module of an entry (spec 173)", () => {
+  const page = ActivityModels.pageFromJSON({
+    items: [
+      {
+        action: "UPDATE",
+        actor: { id: null, name: "Ana" },
+        entityId: "r-1",
+        entityType: "ROUTINE",
+        id: "a-1",
+        modules: ["ROUTINE"],
+        occurredAt: "2026-12-23T10:00:00Z",
+        owner: { id: "o", name: "", type: "USER" },
+        summary: { label: "House" },
+      },
+    ],
+  });
+
+  expect(page.items[0].modules).toEqual(["ROUTINE"]);
+});
+
 describe("batchPageFromJSON", () => {
   it("SHOULD map the header on the first page AND the items", () => {
     const page = ActivityModels.batchPageFromJSON({
