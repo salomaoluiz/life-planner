@@ -29,7 +29,7 @@ export type FinancialFinancingRepository = {
     },
   ): Promise<FinancingAmortizationResultEntity>;
   changeTerm(
-    params: FinancingContextParams & ChangeTermParams,
+    params: ChangeTermParams & FinancingContextParams,
   ): Promise<FinancingDetailEntity>;
   create(
     params: CreateFinancingRepositoryParams & FinancingContextParams,

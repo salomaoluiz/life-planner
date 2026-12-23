@@ -108,7 +108,7 @@ class FinancingModel {
       installments: Number(data.installments ?? 0),
       interestSaved: Number(data.interestSaved ?? 0),
       lastMonth: nullableString(data.lastMonth),
-      ...optionalNumber("nextAmortization", data.nextAmortization),
+      nextAmortization: Number(data.nextAmortization ?? 0),
       nextInstallment: Number(data.nextInstallment ?? 0),
     };
   }

@@ -25,6 +25,22 @@ interface StatusPill {
   tone: "accent" | "expense" | "income" | "neutral" | "warning";
 }
 
+// Spec 171 FR 3: "87 parcelas · última em mar/2034 · amortização de R$ X subindo até R$ Y".
+function amountHint(
+  preview: FinancingPreviewEntity,
+  languageTag: string,
+): FinancingText {
+  return {
+    key: "financial.financing.term.amountHint",
+    params: {
+      count: preview.installments,
+      first: formatMoney(preview.amortizationFirst, languageTag),
+      last: formatMoney(preview.amortizationNextToLast, languageTag),
+      month: shortMonthText(preview.lastMonth, languageTag),
+    },
+  };
+}
+
 // Spec 167 FR 29: the status pill of the current month's installment.
 function currentStatus(
   current: FinancingCurrentEntity | null,
@@ -48,39 +64,25 @@ function currentStatus(
   return { labelKey: "financial.financing.status.toRecord", tone: "warning" };
 }
 
-// Spec 171 FR 3: "87 parcelas · última em mar/2034 · amortização de R$ X subindo até R$ Y".
-function amountHint(
-  preview: FinancingPreviewEntity,
-  languageTag: string,
-): FinancingText {
-  return {
-    key: "financial.financing.term.amountHint",
-    params: {
-      count: preview.installments,
-      first: formatMoney(preview.amortizationFirst, languageTag),
-      last: formatMoney(preview.amortizationNextToLast, languageTag),
-      month: shortMonthText(preview.lastMonth, languageTag),
-    },
-  };
-}
-
 function dateText(date: string, languageTag: string): string {
   return new Intl.DateTimeFormat(languageTag, { timeZone: "UTC" }).format(
     new Date(`${date}T00:00:00Z`),
   );
 }
 
+function financingDetailPath(id: string): string {
+  return `/financial/financing/detail/${id}`;
+}
+
 // Spec 171 FR 9: what a typed amount other than the fixed installment does (record panel of the transaction modal).
-// `simulation` is the "Amortizar" simulation of the extra (reduce term); without `nextAmortization` the amortization of
-// the next month is estimated from the monthly rate (never more than a few cents off).
+// `simulation` is the "Amortizar" simulation of the extra (reduce term); it carries the amortization of the next month.
 function fixedRecordText(params: {
   amountCents: number;
   languageTag: string;
-  monthlyRate: number;
   next: FinancingScheduleRowEntity;
   simulation?: FinancingSimulationEntity;
 }): FinancingText | undefined {
-  const { amountCents, languageTag, monthlyRate, next, simulation } = params;
+  const { amountCents, languageTag, next, simulation } = params;
   const gap = amountCents - next.installment;
 
   if (amountCents <= 0 || gap === 0) {
@@ -101,18 +103,10 @@ function fixedRecordText(params: {
   if (!simulation) {
     return undefined;
   }
-  const estimated =
-    simulation.nextInstallment -
-    Math.round((simulation.balance * monthlyRate) / 100) -
-    next.fees;
-
   return {
     key: "financial.financing.panel.extraFixed",
     params: {
-      amortization: formatMoney(
-        simulation.nextAmortization ?? Math.max(0, estimated),
-        languageTag,
-      ),
+      amortization: formatMoney(simulation.nextAmortization, languageTag),
       amount: formatMoney(gap, languageTag),
       count: simulation.installments,
       month: monthText(nextMonth(next.month), languageTag),
@@ -120,19 +114,8 @@ function fixedRecordText(params: {
   };
 }
 
-function financingDetailPath(id: string): string {
-  return `/financial/financing/detail/${id}`;
-}
-
 function formatMoney(cents: number, languageTag: string): string {
   return formatAmount(cents, languageTag, "BRL");
-}
-
-function nextMonth(month: string): string {
-  const [year, value] = month.split("-").map(Number);
-  const index = year * 12 + value;
-
-  return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
 // "10,5" / "0,8355": up to 4 decimals, the locale's separator, no trailing zeros.
@@ -153,6 +136,13 @@ function monthText(
     month: "long",
     ...(withYear ? { year: "numeric" } : {}),
   }).format(new Date(year, value - 1, 1));
+}
+
+function nextMonth(month: string): string {
+  const [year, value] = month.split("-").map(Number);
+  const index = year * 12 + value;
+
+  return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
 // Accepts "10,5" and "10.5"; anything else is NaN.

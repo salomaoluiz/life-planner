@@ -14,10 +14,10 @@ import {
   SelectField,
   Text,
   TextField,
+  useDensity,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
-import { useBreakpoint } from "@presentation/theme";
 import {
   formatMoney,
   shortMonthText,
@@ -38,7 +38,7 @@ function toDate(value: string): Date {
 // Spec 167 section 8 and the "Amortizar, ajustar saldo e mudar parcelas" artboard: fields | "Depois desta mudança".
 function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
   const { t } = useTranslation();
-  const compact = useBreakpoint() === "compact";
+  const compact = useDensity().density === "compact";
   const tag = vm.languageTag;
   const financing = vm.financing;
   const fixedKinds = vm.isFixed;
@@ -174,10 +174,11 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
         value: "amount",
       },
     ];
-    const onKind = (value: string) =>
+    function onKind(value: string) {
       vm.onTermOption(
         value === "amount" || value === "amortization" ? value : "installments",
       );
+    }
 
     return (
       <>
@@ -226,15 +227,7 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
         {vm.termOption === "amount" ? (
           <AmountInput
             currency="BRL"
-            error={
-              vm.termMinimumError && vm.termMinimumInstallment
-                ? t("financial.financing.term.minimum", {
-                    amount: formatMoney(vm.termMinimumInstallment - 1, tag),
-                  })
-                : vm.termError
-                  ? t("financial.financing.form.errorTerm")
-                  : undefined
-            }
+            error={amountError()}
             label={t("financial.financing.term.amount")}
             onChange={vm.onInstallmentAmount}
             size="compact"
@@ -253,6 +246,16 @@ function Wide({ vm }: AdaptiveViewProps<FinancingActionsVM>) {
         />
       </>
     );
+  }
+
+  function amountError() {
+    if (vm.termMinimumError && vm.termMinimumInstallment) {
+      return t("financial.financing.term.minimum", {
+        amount: formatMoney(vm.termMinimumInstallment - 1, tag),
+      });
+    }
+
+    return vm.termError ? t("financial.financing.form.errorTerm") : undefined;
   }
 
   function renderRight() {

@@ -16,12 +16,12 @@ import {
   StatTile,
   Text,
   TextField,
+  useDensity,
   useTreePickerLabels,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
-import { useBreakpoint } from "@presentation/theme";
 import {
   amountHint,
   formatMoney,
@@ -45,7 +45,7 @@ import testIds from "../testIds";
 function Wide({ vm }: AdaptiveViewProps<FinancingFormVM>) {
   const { t } = useTranslation();
   const { styles } = useStyles();
-  const compact = useBreakpoint() === "compact";
+  const compact = useDensity().density === "compact";
   const categoryLabels = useTreePickerLabels("category");
   const [previewOpen, setPreviewOpen] = useState(false);
   const state = vm.state;
@@ -77,10 +77,11 @@ function Wide({ vm }: AdaptiveViewProps<FinancingFormVM>) {
         value: "amount",
       },
     ];
-    const onKind = (value: string) =>
+    function onKind(value: string) {
       vm.onTermKind(
         value === "amount" || value === "amortization" ? value : "installments",
       );
+    }
 
     return (
       <>

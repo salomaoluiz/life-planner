@@ -71,7 +71,6 @@ function FinancingPanel({ amountCents, financingId }: Props) {
     ? fixedRecordText({
         amountCents,
         languageTag,
-        monthlyRate: financing.monthlyRate,
         next,
         simulation: simulation.data,
       })

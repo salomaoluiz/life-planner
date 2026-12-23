@@ -132,11 +132,11 @@ describe("spec 171 texts", () => {
       installments: 86,
       interestSaved: 0,
       lastMonth: "2034-02",
+      nextAmortization: 143736,
       nextInstallment: 300000,
     };
     const params = {
       languageTag: "en-US",
-      monthlyRate: 0.8355,
       next,
       simulation,
     };
@@ -165,11 +165,7 @@ describe("spec 171 texts", () => {
     });
 
     it("SHOULD use the amortization the API sends AND wait for the simulation", () => {
-      const sent = fixedRecordText({
-        ...params,
-        amountCents: 350000,
-        simulation: { ...simulation, nextAmortization: 143736 },
-      });
+      const sent = fixedRecordText({ ...params, amountCents: 350000 });
 
       expect(String(sent?.params.amortization)).toContain("1,437.36");
       expect(

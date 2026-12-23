@@ -22,8 +22,8 @@ function useStyles() {
       previewRowCell: { flex: 1 },
       previewRowMonth: { flex: 1.2 },
       tile: { flexBasis: 140, flexGrow: 1 },
-      tileWide: { flexBasis: "100%", flexGrow: 1 },
       tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+      tileWide: { flexBasis: "100%", flexGrow: 1 },
     }),
   };
 }

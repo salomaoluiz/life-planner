@@ -25,6 +25,7 @@ const simulation = {
   installments: 23,
   interestSaved: 1,
   lastMonth: "2028-12",
+  nextAmortization: 150000,
   nextInstallment: 190000,
 };
 const queryMock = jest.mocked(useQuery);

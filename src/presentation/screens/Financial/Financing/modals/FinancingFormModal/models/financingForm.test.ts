@@ -131,10 +131,10 @@ describe("fixed installment (spec 171)", () => {
 
   it("SHOULD open a fixed installment financing on the amount option", () => {
     const state = stateFromDetail({
+      fees: [],
       installmentAmount: 300000,
       installments: 87,
       termKind: "FIXED_INSTALLMENT",
-      fees: [],
     } as never);
 
     expect(state).toMatchObject({

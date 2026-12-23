@@ -142,15 +142,25 @@ function useFinancingActionsViewModel() {
   );
   const amountValue = termAmountCents ?? financing?.installmentAmount ?? 0;
   const amortizationValue = termAmortizationCents ?? 0;
-  const termValid =
-    termOption === "amount"
-      ? amountValue > 0
-      : termOption === "amortization"
-        ? amortizationValue > 0 &&
-          Math.ceil((financing?.balance ?? 0) / amortizationValue) <= 600
-        : Number.isInteger(installmentsValue) &&
-          installmentsValue >= 1 &&
-          installmentsValue <= 600;
+  const termValid = isTermValid();
+
+  function isTermValid() {
+    if (termOption === "amount") {
+      return amountValue > 0;
+    }
+    if (termOption === "amortization") {
+      return (
+        amortizationValue > 0 &&
+        Math.ceil((financing?.balance ?? 0) / amortizationValue) <= 600
+      );
+    }
+
+    return (
+      Number.isInteger(installmentsValue) &&
+      installmentsValue >= 1 &&
+      installmentsValue <= 600
+    );
+  }
 
   // Spec 171 FR 16: the exact figures of an installment amount come from the preview of the balance today.
   const termPreview = useQuery<FinancingPreviewEntity>({
@@ -360,10 +370,10 @@ function useFinancingActionsViewModel() {
     onInstallmentAmount: setTermAmountCents,
     onInstallments: setInstallmentsText,
     onMode: setMode,
-    onTermAmortization: setTermAmortizationCents,
-    onTermOption: (value: FinancingTermOption) => setTermOption(value),
     onSubmit,
     onTab: (value: string) => setTab(value as FinancingActionTab),
+    onTermAmortization: setTermAmortizationCents,
+    onTermOption: (value: FinancingTermOption) => setTermOption(value),
     simulation: simulation.data,
     submitted,
     tab,

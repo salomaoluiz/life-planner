@@ -19,8 +19,8 @@ const financingFormTestIds = {
   previewBelow: "financial.financing.form.previewBelow",
   previewToggle: "financial.financing.form.previewToggle",
   rate: "financial.financing.form.rate",
-  sacComparison: "financial.financing.form.sacComparison",
   rateUnit: "financial.financing.form.rateUnit",
+  sacComparison: "financial.financing.form.sacComparison",
   save: "financial.financing.form.save",
   sheet: "financial.financing.form.sheet",
   term: (kind: "amortization" | "amount" | "installments") =>

@@ -124,6 +124,17 @@ function stateFromDetail(detail: FinancingDetailEntity): FinancingFormState {
   };
 }
 
+// Exactly one term field goes to the API (spec 171 FR 1).
+function termField(state: FinancingFormState) {
+  if (state.termKind === "amount") {
+    return { installmentAmount: state.installmentAmountCents };
+  }
+
+  return state.termKind === "installments"
+    ? { installments: Number(state.installmentsText) }
+    : { monthlyAmortization: state.amortizationCents };
+}
+
 function toComparable(state: FinancingFormState) {
   return {
     ...state,
@@ -151,17 +162,6 @@ function toFormParams(state: FinancingFormState) {
     startMonth: state.startMonth,
     ...termField(state),
   };
-}
-
-// Exactly one term field goes to the API (spec 171 FR 1).
-function termField(state: FinancingFormState) {
-  if (state.termKind === "amount") {
-    return { installmentAmount: state.installmentAmountCents };
-  }
-
-  return state.termKind === "installments"
-    ? { installments: Number(state.installmentsText) }
-    : { monthlyAmortization: state.amortizationCents };
 }
 
 function validate(state: FinancingFormState): FinancingFormErrors {

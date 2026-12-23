@@ -52,16 +52,16 @@ interface FinancingHistoryItemEntity {
   type: FinancingHistoryType;
 }
 
+interface FinancingHistoryPageEntity {
+  items: FinancingHistoryItemEntity[];
+  nextCursor: null | string;
+}
+
 // Spec 171 FR 12: what a TERM_CHANGE / PAYMENT_CHANGE replaced.
 interface FinancingHistoryPrevious {
   installmentAmount?: number;
   installments?: number;
   termKind: FinancingTermKind;
-}
-
-interface FinancingHistoryPageEntity {
-  items: FinancingHistoryItemEntity[];
-  nextCursor: null | string;
 }
 
 type FinancingHistoryType =
@@ -139,8 +139,8 @@ interface FinancingSimulationEntity {
   installments: number;
   interestSaved: number;
   lastMonth: null | string;
-  // Spec 171 FR 9: amortization of the month after the simulated payment (fixed installment); absent when the API does not send it.
-  nextAmortization?: number;
+  // Spec 171 FR 9: amortization of the month after the simulated payment.
+  nextAmortization: number;
   nextInstallment: number;
 }
 

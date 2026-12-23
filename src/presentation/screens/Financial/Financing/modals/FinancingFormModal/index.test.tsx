@@ -199,10 +199,13 @@ describe("spec 171", () => {
     expect(screen.getByTestId(testIds.term("installments"))).toBeOnTheScreen();
     expect(screen.getByTestId(testIds.term("amortization"))).toBeOnTheScreen();
 
+    // Pressing the selected option again does nothing.
     fireEvent.press(screen.getByTestId(testIds.term("amount")));
     expect(base.onTermKind).toHaveBeenCalledWith("amount");
     fireEvent.press(screen.getByTestId(testIds.term("amortization")));
     expect(base.onTermKind).toHaveBeenCalledWith("amortization");
+
+    setup({ state: { ...state, termKind: "amount" } });
     fireEvent.press(screen.getByTestId(testIds.term("installments")));
     expect(base.onTermKind).toHaveBeenCalledWith("installments");
   });
@@ -255,7 +258,9 @@ describe("spec 171", () => {
   it("SHOULD use the standard category field with the most used chips AND create from it", () => {
     setup();
 
-    expect(screen.getByTestId(`${testIds.category}-shell`)).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(`${testIds.category}-shell-label`),
+    ).toBeOnTheScreen();
     expect(
       screen.getByTestId(`${testIds.category}-category-1`),
     ).toBeOnTheScreen();

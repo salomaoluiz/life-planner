@@ -151,6 +151,7 @@ it("SHOULD map the preview, the simulation AND the amortization result", () => {
     installments: 3,
     interestSaved: 2,
     lastMonth: null,
+    nextAmortization: 0,
     nextInstallment: 0,
   });
   expect(
@@ -199,6 +200,7 @@ it("SHOULD default every field of an empty payload", () => {
     installments: 0,
     interestSaved: 0,
     lastMonth: null,
+    nextAmortization: 0,
     nextInstallment: 0,
   });
 });
@@ -354,7 +356,7 @@ describe("spec 171", () => {
           date: "2027-01-21",
           id: "t1",
           installments: 60,
-          previous: { termKind: "SAC", installments: 119 },
+          previous: { installments: 119, termKind: "SAC" },
           type: "TERM_CHANGE",
         },
       ],

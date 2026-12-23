@@ -41,16 +41,17 @@ function financingCategoryName(languageTag: string): string {
   return languageTag.startsWith("pt") ? "Financiamento" : "Financing";
 }
 
+function plainName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
 // Accent and case-insensitive, as the picker search is.
 function sameName(a: string, b: string): boolean {
-  const plain = (value: string) =>
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim()
-      .toLowerCase();
-
-  return plain(a) === plain(b);
+  return plainName(a) === plainName(b);
 }
 
 // Spec 167 FR 1-4, 24 and spec 171: the create / edit form with the live preview (SAC or fixed installment) and the
@@ -287,11 +288,11 @@ function useFinancingFormViewModel() {
     formErrorKey: getFinancialErrorMessageKey(
       createMutation.error ?? updateMutation.error ?? categoryMutation.error,
     ),
+    isBelowMinimum: !!preview.data?.belowMinimum,
     isDirty,
     isEditing,
     isLoading: !state,
     isNotFound: isEditing && !!detail.error && !detail.data,
-    isBelowMinimum: !!preview.data?.belowMinimum,
     isSaving: createMutation.isFetching || updateMutation.isFetching,
     languageTag,
     maxFees: MAX_FEES,

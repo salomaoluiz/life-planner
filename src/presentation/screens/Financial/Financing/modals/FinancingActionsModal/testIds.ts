@@ -10,11 +10,11 @@ const financingActionsTestIds = {
   mode: "financial.financing.actions.mode",
   sheet: "financial.financing.actions.sheet",
   submit: "financial.financing.actions.submit",
+  tab: (tab: "adjust" | "amortize" | "term") =>
+    `financial.financing.actions.tab.${tab}`,
   termAmortization: "financial.financing.actions.termAmortization",
   termKind: (kind: "amortization" | "amount" | "installments") =>
     `financial.financing.actions.term.kind.${kind}`,
-  tab: (tab: "adjust" | "amortize" | "term") =>
-    `financial.financing.actions.tab.${tab}`,
 } as const;
 
 export default financingActionsTestIds;

@@ -168,7 +168,6 @@ describe("spec 171", () => {
     expect(hasText("financial.financing.actions.changeInstallment")).toBe(true);
     fireEvent.press(screen.getByTestId(testIds.termKind("installments")));
     fireEvent.press(screen.getByTestId(testIds.termKind("amortization")));
-    fireEvent.press(screen.getByTestId(testIds.termKind("amount")));
     fireEvent.changeText(
       screen.getByTestId(testIds.installmentAmount),
       "350000",
@@ -176,7 +175,6 @@ describe("spec 171", () => {
 
     expect(base.onTermOption).toHaveBeenCalledWith("installments");
     expect(base.onTermOption).toHaveBeenCalledWith("amortization");
-    expect(base.onTermOption).toHaveBeenCalledWith("amount");
     expect(base.onInstallmentAmount).toHaveBeenCalledWith(350000);
   });
 
