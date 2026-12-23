@@ -1,4 +1,5 @@
 import RoutineModel from "@data/models/routine/RoutineModel";
+import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
 import { api } from "@infrastructure/api";
@@ -48,6 +49,17 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async deleteMark({ dueDate, taskId }) {
+    try {
+      await api.delete(`${BASE}/tasks/${taskId}/marks/${dueDate}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteMark",
+        dueDate,
+        taskId,
+      });
+    }
+  },
   async deleteRoutine(id) {
     try {
       await api.delete(`${BASE}/${id}`);
@@ -65,6 +77,19 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - deleteRoutineTask",
         id,
+      });
+    }
+  },
+  async getDay({ date, ownerId }) {
+    try {
+      return RoutineOccurrenceModel.toDay(
+        await api.get<Json>(`${BASE}/day${query({ date, ownerId })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getDay",
+        date,
+        ownerId,
       });
     }
   },
@@ -94,6 +119,22 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - getRoutines",
         ownerId,
       });
+    }
+  },
+  async setMark({ dueDate, input, taskId }) {
+    try {
+      const data = await api.put<{ item: Json }>(
+        `${BASE}/tasks/${taskId}/marks/${dueDate}`,
+        { ...input },
+      );
+
+      return RoutineOccurrenceModel.toOccurrence(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - setMark", dueDate, taskId },
+        { ...input },
+      );
     }
   },
   async updateRoutine({ id, ...body }) {

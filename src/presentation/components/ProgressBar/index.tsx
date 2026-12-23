@@ -9,8 +9,8 @@ export interface ProgressBarProps {
   /** 0..1, clamped */
   progress: number;
   testID?: string;
-  /** `warning`: near or over a limit (spec 170); the meaning is always also in a text next to the bar */
-  tone?: "accent" | "expense" | "warning";
+  /** `income`: a goal met or on its way, the green of Today's progress (spec 174); `warning`: near or over a limit (spec 170); the meaning is always also in a text next to the bar */
+  tone?: "accent" | "expense" | "income" | "warning";
 }
 
 const HEIGHT = 8;
@@ -29,6 +29,7 @@ function ProgressBar(props: ProgressBarProps) {
       backgroundColor: {
         accent: colors.accent,
         expense: colors.expense,
+        income: colors.income,
         warning: colors.warning,
       }[props.tone ?? "accent"],
       borderRadius: radius.full,

@@ -275,10 +275,13 @@ const repositoriesMocks: Repositories = {
   routineRepository: {
     createRoutine: jest.fn(),
     createRoutineTask: jest.fn(),
+    deleteMark: jest.fn(),
     deleteRoutine: jest.fn(),
     deleteRoutineTask: jest.fn(),
+    getDay: jest.fn(),
     getRoutine: jest.fn(),
     getRoutines: jest.fn(),
+    setMark: jest.fn(),
     updateRoutine: jest.fn(),
     updateRoutineTask: jest.fn(),
   },

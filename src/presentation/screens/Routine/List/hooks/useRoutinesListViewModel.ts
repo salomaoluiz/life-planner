@@ -53,7 +53,11 @@ function useRoutinesListViewModel() {
     items: RoutineSummary[];
   }>();
   const [loadingMore, setLoadingMore] = useState(false);
-  const [deleting, setDeleting] = useState<RoutineSummary>();
+  const [deleting, setDeleting] = useState<{
+    marks: number;
+    routine: RoutineSummary;
+  }>();
+  const [preparing, setPreparing] = useState<string>();
   const [actionError, setActionError] = useState<TranslationKeys>();
   const ownerId = filter === ALL_OWNERS ? undefined : filter;
   const ownQuery = filter !== ALL_OWNERS || archived;
@@ -225,11 +229,30 @@ function useRoutinesListViewModel() {
     onDeleteCancel: () => setDeleting(undefined),
     onDeleteConfirm: () => {
       if (deleting) {
-        remove.mutate(deleting.id);
+        remove.mutate(deleting.routine.id);
       }
     },
-    onDeletePress: (id: string) =>
-      setDeleting(items.find((item) => item.id === id)),
+    // The list carries no mark count: the detail is read once, only when the confirmation is about to open.
+    onDeletePress: async (id: string) => {
+      const routine = items.find((item) => item.id === id);
+
+      if (!routine || preparing) {
+        return;
+      }
+
+      setPreparing(id);
+      setActionError(undefined);
+
+      try {
+        const detail = await useCases.getRoutineUseCase.execute(id);
+
+        setDeleting({ marks: detail.markCount, routine });
+      } catch (error) {
+        setActionError(routineErrorKey(error));
+      } finally {
+        setPreparing(undefined);
+      }
+    },
     onFilterChange: (value: string) => {
       setActionError(undefined);
       setFilter(value);
@@ -238,6 +261,7 @@ function useRoutinesListViewModel() {
     onNewPress: () => openModal("routines_routine_form"),
     onReactivate: (id: string) => reactivate.mutate(id),
     onRetry: async () => query.refetch(),
+    preparingDeleteId: preparing,
     showChips: showOwner,
   };
 }

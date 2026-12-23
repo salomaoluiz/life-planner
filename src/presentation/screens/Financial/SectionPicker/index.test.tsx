@@ -153,3 +153,18 @@ describe("on a routines path (spec 173)", () => {
     expect(spies.replace).not.toHaveBeenCalled();
   });
 });
+
+describe("on the routines Today path (spec 174)", () => {
+  it("SHOULD list Today AND Routines, with Today selected", () => {
+    setup("/routines/today");
+
+    expect(
+      screen.getByTestId("routines.layout.section-sheet-today").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+    expect(
+      screen.getByTestId("routines.layout.section-sheet-routines").props
+        .accessibilityState,
+    ).toMatchObject({ selected: false });
+  });
+});

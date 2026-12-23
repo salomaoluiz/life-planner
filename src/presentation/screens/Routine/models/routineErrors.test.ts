@@ -17,3 +17,16 @@ it("SHOULD fall back to the generic message for an unknown code OR another error
   expect(routineErrorKey(new GenericError())).toBe("routines.errors.generic");
   expect(routineErrorKey(null)).toBe("routines.errors.generic");
 });
+
+it.each([
+  "DATE_OUT_OF_RANGE",
+  "MARK_DATE_NOT_DUE",
+  "MARK_DATE_OUT_OF_RANGE",
+  "MARK_DONE_BY_INVALID",
+  "SKIP_REASON_TOO_LONG",
+  "WEEK_TARGET_REACHED",
+])("SHOULD map the mark code %s to its message (spec 174)", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

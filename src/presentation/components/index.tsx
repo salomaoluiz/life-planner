@@ -93,6 +93,7 @@ export {
   default as CreditCardTile,
   CreditCardTileProps,
 } from "./CreditCardTile";
+export { default as DateChip, DateChipProps } from "./DateChip";
 export { default as DateField, DateFieldProps } from "./DateField";
 export { default as DatePicker, DatePickerProps } from "./DatePicker";
 export { default as Divider, DividerProps } from "./Divider";
@@ -184,6 +185,7 @@ export {
 } from "./ReadOnlyNotice";
 export { default as RemovableChip, RemovableChipProps } from "./RemovableChip";
 export { default as ResultsPanel, ResultsPanelProps } from "./ResultsPanel";
+export { default as RoundCheck, RoundCheckProps } from "./RoundCheck";
 export { default as Screen, ScreenProps } from "./Screen";
 export { default as ScreenHeader, ScreenHeaderProps } from "./ScreenHeader";
 export { default as ScrollBox, ScrollBoxProps } from "./ScrollBox";

@@ -1,0 +1,81 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-today-mark
+tags:
+  - routines
+  - spec-174
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 174: a personal routine with a daily task. Today lists it pending (nothing is written until the tap); one tap
+# marks it done with a toast and "Undo"; the toast's Undo brings it back; a tap on the done circle undoes it too.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Dishes
+- evalScript: ${output.DISHES = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+# The Routines tab lands on Today.
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.DISHES}.${output.DAY}"
+    timeout: 20000
+- assertVisible: "E2E Dishes"
+- assertVisible: "0 of 1 done today"
+# One tap: done, with the toast.
+- tapOn:
+    id: "routines.today.check.${output.DISHES}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "E2E Dishes done"
+    timeout: 10000
+- assertVisible: "1 of 1 done today"
+# Undo from the toast: back to pending.
+- tapOn:
+    id: "routines.today.toast-undo"
+- extendedWaitUntil:
+    visible: "0 of 1 done today"
+    timeout: 10000
+- assertVisible: "E2E Dishes"
+# Done again, then undo from the done circle (the done section is collapsed on a phone: open it first).
+- tapOn:
+    id: "routines.today.check.${output.DISHES}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "1 of 1 done today"
+    timeout: 10000
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.DISHES}.${output.DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- tapOn:
+    id: "routines.today.check.${output.DISHES}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "0 of 1 done today"
+    timeout: 10000

@@ -1,0 +1,88 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-today-days
+tags:
+  - routines
+  - spec-174
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 174: a task that started yesterday has yesterday's occurrence under "Previous days" and marking it records that
+# day; a task that starts tomorrow shows in "Next days": "Do it now" closes tomorrow's occurrence, and the next day
+# shows it as done ahead (with the future-day note).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Yesterday Task
+      START_OFFSET: "-1"
+- evalScript: ${output.PAST_TASK = output.TASK_ID}
+- evalScript: ${output.PAST_DAY = output.START_DATE}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Tomorrow Task
+      START_OFFSET: "1"
+- evalScript: ${output.FUTURE_TASK = output.TASK_ID}
+- evalScript: ${output.FUTURE_DAY = output.START_DATE}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+# Yesterday's occurrence is listed under Previous days and can be marked.
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.PAST_TASK}.${output.PAST_DAY}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.today.section.PREVIOUS"
+- tapOn:
+    id: "routines.today.check.${output.PAST_TASK}.${output.PAST_DAY}"
+- extendedWaitUntil:
+    visible: "E2E Yesterday Task done"
+    timeout: 10000
+- assertNotVisible:
+    id: "routines.today.section.PREVIOUS"
+# Tomorrow's occurrence is in the next days (a closed row on a phone): do it now.
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.next-do-now.${output.FUTURE_TASK}.${output.FUTURE_DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.next-toggle"
+- tapOn:
+    id: "routines.today.next-do-now.${output.FUTURE_TASK}.${output.FUTURE_DAY}"
+- tapOn:
+    id: "routines.today.day-next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.banner"
+    timeout: 20000
+- assertVisible: "Future day. Marking now records it as done ahead."
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.FUTURE_TASK}.${output.FUTURE_DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- assertVisible: ".*Done ahead.*"

@@ -4,10 +4,17 @@ import {
   ROUTINE_SECTIONS,
 } from "./routineSections";
 
-it("SHOULD have one section, Routines, at /routines", () => {
+it("SHOULD list Today first, then Routines (spec 174)", () => {
   expect(
     ROUTINE_SECTIONS.map((item) => [item.section, item.path, item.testID]),
-  ).toEqual([["routines", "/routines", "navigation-rail-routines-routines"]]);
+  ).toEqual([
+    ["today", "/routines/today", "navigation-rail-routines-today"],
+    ["routines", "/routines", "navigation-rail-routines-routines"],
+  ]);
+});
+
+it("SHOULD read Today at /routines/today", () => {
+  expect(getRoutineSection("/routines/today")).toBe("today");
 });
 
 it("SHOULD read the list AND the detail of a routine as the Routines section", () => {
@@ -18,6 +25,7 @@ it("SHOULD read the list AND the detail of a routine as the Routines section", (
 
 it("SHOULD give the path of a section", () => {
   expect(getRoutineSectionPath("routines")).toBe("/routines");
+  expect(getRoutineSectionPath("today")).toBe("/routines/today");
 });
 
 it("SHOULD fall back to the first path WHEN the section is unknown", () => {

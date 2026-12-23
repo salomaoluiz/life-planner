@@ -139,7 +139,7 @@ describe("WHEN the Routines tab is pressed (spec 173)", () => {
 
     fireEvent.press(screen.getByTestId("tab-routines"));
 
-    expect(spies.navigate).toHaveBeenCalledWith("/routines");
+    expect(spies.navigate).toHaveBeenCalledWith("/routines/today");
   });
 
   it("SHOULD open the section picker WHEN Routines is already active on the bottom bar", () => {

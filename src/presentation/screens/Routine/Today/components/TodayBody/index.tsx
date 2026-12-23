@@ -1,0 +1,143 @@
+import { View } from "react-native";
+
+import { EmptyState, ErrorState, Text } from "@components";
+import Skeleton from "@components/Skeleton";
+import { useTranslation } from "@presentation/i18n";
+import routineTestIds from "@screens/Routine/testIds";
+import { TodayVM } from "@screens/Routine/Today/hooks";
+import { OccurrenceUI } from "@screens/Routine/Today/models/OccurrenceUIModel";
+
+import OccurrenceRow from "../OccurrenceRow";
+import TodaySection from "../TodaySection";
+import useStyles from "./styles";
+
+export interface TodayBodyProps {
+  compact: boolean;
+  vm: TodayVM;
+}
+
+const ids = routineTestIds.today;
+
+// Spec 174 FR 20, 31: the states of the day and its sections (previous days, the groups, done and skipped, the week
+// goal), shared by the wide and the phone views.
+function TodayBody({ compact, vm }: TodayBodyProps) {
+  const { styles } = useStyles();
+  const { t } = useTranslation();
+
+  // "Done and skipped" is open on web and tablet, closed on the phone, until the user toggles it.
+  const doneOpen = vm.doneOpen ?? !compact;
+
+  function renderRow(model: OccurrenceUI) {
+    return (
+      <OccurrenceRow
+        compact={compact}
+        key={model.key}
+        model={model}
+        onCheck={vm.onCheck}
+        onMarkBy={vm.onMarkBy}
+        onOpenTask={vm.onOpenTask}
+        onSkip={vm.onSkip}
+        onUndo={vm.onUndo}
+      />
+    );
+  }
+
+  if (vm.isLoading) {
+    return (
+      <View style={styles.root} testID={ids.loading}>
+        <Skeleton.Card />
+        <Skeleton.Card />
+      </View>
+    );
+  }
+
+  if (vm.errorKey) {
+    return (
+      <ErrorState
+        message={t(vm.errorKey)}
+        onRetry={vm.onRetry}
+        retryLabel={t("common.actions.tryAgain")}
+        testID={ids.error}
+      />
+    );
+  }
+
+  if (vm.noRoutines) {
+    return (
+      <EmptyState
+        actionLabel={t("routines.list.new")}
+        icon="repeat"
+        message={t("routines.list.emptyBody")}
+        onAction={vm.onNewRoutine}
+        testID={ids.noRoutines}
+        title={t("routines.list.emptyTitle")}
+      />
+    );
+  }
+
+  if (vm.isEmpty) {
+    return (
+      <Text.Body
+        testID={ids.empty}
+        tone="secondary"
+        value={t("routines.today.empty")}
+      />
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      {vm.previous.length > 0 ? (
+        <TodaySection
+          testID={ids.section("PREVIOUS")}
+          title={vm.previousTitle}
+          tone="expense"
+        >
+          {vm.previous.map(renderRow)}
+        </TodaySection>
+      ) : null}
+      {vm.sections.map((section) => (
+        <TodaySection
+          key={section.key}
+          testID={ids.section(section.key)}
+          title={section.title}
+        >
+          {section.rows.map(renderRow)}
+        </TodaySection>
+      ))}
+      {vm.allDone ? (
+        <Text.Body
+          testID={ids.emptyDone}
+          tone="secondary"
+          value={t("routines.today.allDone")}
+        />
+      ) : null}
+      {vm.done.length > 0 ? (
+        <TodaySection
+          collapsible={{
+            onToggle: () => vm.onToggleDone(doneOpen),
+            open: doneOpen,
+            toggleTestID: ids.doneToggle,
+          }}
+          testID={ids.doneSection}
+          title={vm.doneTitle}
+          tone="income"
+        >
+          {vm.done.map(renderRow)}
+          <Text.Caption tone="secondary" value={t("routines.today.doneHint")} />
+        </TodaySection>
+      ) : null}
+      {vm.weekGoals.length > 0 ? (
+        <TodaySection
+          testID={ids.weekGoal}
+          title={vm.weekGoalTitle}
+          tone="income"
+        >
+          {vm.weekGoals.map(renderRow)}
+        </TodaySection>
+      ) : null}
+    </View>
+  );
+}
+
+export default TodayBody;

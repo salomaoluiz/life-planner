@@ -25,7 +25,7 @@ const routinesPage = {
 
 const routineDetail = {
   archivedTasks: [],
-  item: routineItem,
+  item: { ...routineItem, markCount: 0 },
   tasks: [
     {
       archivedAt: null,
@@ -38,6 +38,7 @@ const routineDetail = {
         weekdays: [1, 3, 5],
       },
       id: "task-1",
+      markCount: 0,
       name: "Take out the trash",
       notes: null,
       routineId: "routine-1",
@@ -47,4 +48,40 @@ const routineDetail = {
   ],
 };
 
-export { routineDetail, routineItem, routinesPage };
+// Spec 174: a day with one pending occurrence of the routine above (the Today screen and the skip / mark-by modals).
+const routineDay = {
+  date: "2026-12-21",
+  items: [
+    {
+      dueDate: "2026-12-21",
+      mark: null,
+      routineId: "routine-1",
+      state: "PENDING",
+      task: {
+        assigneeIds: [],
+        frequencyKind: "INTERVAL",
+        name: "Take out the trash",
+        time: { kind: "EXACT", time: "20:00" },
+      },
+      taskId: "task-1",
+      week: null,
+    },
+  ],
+  previous: [],
+  routines: {
+    "routine-1": {
+      color: routineItem.color,
+      icon: routineItem.icon,
+      name: routineItem.name,
+      owner: routineItem.owner,
+      readOnly: false,
+    },
+  },
+  summary: { done: 0, due: 1, skipped: 0 },
+  timeZone: "America/Sao_Paulo",
+  today: "2026-12-21",
+  upcoming: [],
+  weekGoals: [],
+};
+
+export { routineDay, routineDetail, routineItem, routinesPage };

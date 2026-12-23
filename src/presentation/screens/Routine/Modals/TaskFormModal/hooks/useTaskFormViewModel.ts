@@ -139,6 +139,7 @@ function useTaskFormViewModel() {
     isFamily,
     isLoading: isEditing && !existing && !loaded,
     isSaving: save.isFetching,
+    markCount: existing?.markCount ?? 0,
     members,
     nameTaken,
     onArchive: () => {

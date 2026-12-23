@@ -1,0 +1,157 @@
+import { useRef, useState } from "react";
+
+import { routineKeys } from "@application/queryKeys/routineKeys";
+import { useCases } from "@application/useCases";
+import {
+  RoutineDay,
+  RoutineOccurrence,
+  RoutineTaskMark,
+} from "@domain/entities/routine/RoutineEntities";
+import { RoutineClock } from "@domain/services/routine/routineOccurrence";
+import { updateCachedFetcherData } from "@infrastructure/fetcher";
+import { useTranslation } from "@presentation/i18n";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+
+import { applyMarkToDay, OccurrenceTarget } from "../models/occurrencePatch";
+
+export type OccurrenceMutationsVM = ReturnType<typeof useOccurrenceMutations>;
+
+export interface TodayToast {
+  id: number;
+  message: string;
+  // Undoes exactly the occurrence this toast is about (a later tap on another row never reaches it).
+  undo?: () => void;
+}
+
+export const TOAST_DURATION_MS = 5000;
+
+type Snapshot = [readonly unknown[], RoutineDay][];
+
+function keyOf(target: OccurrenceTarget): string {
+  return `${target.taskId}|${target.dueDate}`;
+}
+
+// Spec 174 FR 17, 28: one tap marks (optimistic, with a 5 s undo toast), a tap on a marked circle undoes, and an
+// error rolls the screen back with an error toast.
+function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
+  const { clock, meId } = input;
+  const { t } = useTranslation();
+  const [toast, setToast] = useState<null | TodayToast>(null);
+  const sequence = useRef(0);
+  // The latest write per occurrence: an older failure never rolls back a newer tap.
+  const latest = useRef(new Map<string, number>());
+
+  function showToast(message: string, undo?: () => void) {
+    sequence.current += 1;
+    setToast({ id: sequence.current, message, undo });
+  }
+
+  // Patches every cached day and returns what it replaced, so a failure can put it back.
+  function patch(
+    target: OccurrenceTarget,
+    mark: null | RoutineTaskMark,
+  ): Snapshot {
+    const snapshot: Snapshot = [];
+
+    updateCachedFetcherData<RoutineDay>(routineKeys.days(), (day, queryKey) => {
+      snapshot.push([queryKey, day]);
+
+      return applyMarkToDay(day, target, mark, clock);
+    });
+
+    return snapshot;
+  }
+
+  function rollback(snapshot: Snapshot) {
+    snapshot.forEach(([queryKey, day]) =>
+      updateCachedFetcherData<RoutineDay>(queryKey as string[], () => day),
+    );
+  }
+
+  async function write(
+    target: OccurrenceTarget,
+    mark: null | RoutineTaskMark,
+    request: () => Promise<unknown>,
+    announce: () => void,
+  ): Promise<void> {
+    sequence.current += 1;
+    const ticket = sequence.current;
+    latest.current.set(keyOf(target), ticket);
+    const snapshot = patch(target, mark);
+
+    announce();
+
+    try {
+      await request();
+      void invalidateRoutines();
+    } catch {
+      if (latest.current.get(keyOf(target)) === ticket) {
+        rollback(snapshot);
+      }
+      showToast(t("routines.today.toastError"));
+    }
+  }
+
+  function optimisticMark(
+    occurrence: RoutineOccurrence,
+    doneById: string,
+  ): RoutineTaskMark {
+    return {
+      doneById,
+      doneOn: clock.today,
+      id: `pending-${occurrence.taskId}-${occurrence.dueDate}`,
+      markedAt: new Date().toISOString(),
+      markedById: meId,
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+    };
+  }
+
+  async function undo(occurrence: RoutineOccurrence) {
+    const target = {
+      dueDate: occurrence.dueDate,
+      taskId: occurrence.taskId,
+    };
+    await write(
+      target,
+      null,
+      async () => useCases.deleteRoutineMarkUseCase.execute(target),
+      () =>
+        showToast(
+          t("routines.today.toastUndone", { name: occurrence.task.name }),
+        ),
+    );
+  }
+
+  async function markDone(occurrence: RoutineOccurrence, doneById?: string) {
+    const target = {
+      dueDate: occurrence.dueDate,
+      taskId: occurrence.taskId,
+    };
+    const input = doneById
+      ? ({ doneById, status: "DONE" } as const)
+      : ({ status: "DONE" } as const);
+    await write(
+      target,
+      optimisticMark(occurrence, doneById ?? meId),
+      async () => useCases.setRoutineMarkUseCase.execute({ ...target, input }),
+      () =>
+        showToast(
+          t("routines.today.toastDone", { name: occurrence.task.name }),
+          () => {
+            void undo(occurrence);
+          },
+        ),
+    );
+  }
+
+  return {
+    dismissToast: () => setToast(null),
+    markDone,
+    toast,
+    undo,
+  };
+}
+
+export default useOccurrenceMutations;

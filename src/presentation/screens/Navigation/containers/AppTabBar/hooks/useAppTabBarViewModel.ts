@@ -48,8 +48,8 @@ const TRAVEL_ROUTE = "travel";
 const TRAVEL_PATH = "/travel";
 
 const ROUTINES_ROUTE = "routines";
-// Spec 173 FR 29: Routines opens its Routines section (R1b makes Today the landing).
-const ROUTINES_PATH = "/routines";
+// Spec 174 FR 30: Routines opens Today.
+const ROUTINES_PATH = "/routines/today";
 
 const SECTIONED_LANDINGS: Record<string, string> = {
   [FINANCES_ROUTE]: FINANCES_PATH,

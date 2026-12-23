@@ -1,0 +1,357 @@
+import { useIsFocused } from "@react-navigation/native";
+import { router } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+
+import { useUser } from "@application/providers/user";
+import { routineKeys } from "@application/queryKeys/routineKeys";
+import { useCases } from "@application/useCases";
+import {
+  RoutineDay,
+  RoutineOccurrence,
+  RoutinesPage,
+} from "@domain/entities/routine/RoutineEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import {
+  groupRoutineDay,
+  ME_KEY,
+} from "@domain/services/routine/groupRoutineDay";
+import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
+import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
+import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
+import { addDays } from "@screens/Routine/models/dates";
+import { routineTimeLabel } from "@screens/Routine/models/routineSummary";
+import routineTestIds from "@screens/Routine/testIds";
+
+import { NextDayItem } from "../components/NextDaysCard";
+import {
+  formatShortDay,
+  OccurrenceUI,
+  toOccurrenceUIModel,
+} from "../models/OccurrenceUIModel";
+import useMinuteClock from "./useMinuteClock";
+import useOccurrenceMutations from "./useOccurrenceMutations";
+import useTodayUiState from "./useTodayUiState";
+
+export interface OwnerChip {
+  id: string;
+  label: string;
+  testID: string;
+  value: string;
+}
+
+export default useTodayViewModel;
+
+export interface SectionUI {
+  key: string;
+  rows: OccurrenceUI[];
+  title: string;
+  tone: "expense" | "secondary";
+}
+
+export type TodayVM = ReturnType<typeof useTodayViewModel>;
+
+const WINDOW_DAYS = 7;
+const PERIOD_TITLES: Record<string, TranslationKeys> = {
+  AFTERNOON: "routines.today.afternoon",
+  ANY: "routines.today.anyTime",
+  EVENING: "routines.today.evening",
+  MORNING: "routines.today.morning",
+};
+
+function dateLabel(day: string, languageTag: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Intl.DateTimeFormat(languageTag, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+    weekday: "short",
+  })
+    .format(new Date(Date.UTC(year, month - 1, date)))
+    .replace(/\./g, "");
+}
+
+// Spec 174 FR 7-9, 18-26, 30-31: the Today screen. The day comes from one read (today by default, 7 back, 7 ahead);
+// the grouping, "Only mine" and the owner chips are views over it; marks are optimistic.
+function useTodayViewModel() {
+  const isFocused = useIsFocused();
+  const { t } = useTranslation();
+  const languageTag = useLocaleTag();
+  const { openModal } = useModalNavigation();
+  const profile = useUser().data?.profile;
+  const meId = profile?.id ?? "";
+  const owners = useOwners().data;
+  const ui = useTodayUiState(meId);
+  const [date, setDate] = useState<string>();
+  const [ownerFilter, setOwnerFilter] = useState(ALL_OWNERS);
+  const [doneOpen, setDoneOpen] = useState<boolean>();
+  const [nextOpen, setNextOpen] = useState(false);
+  const query = useRoutineDay({ date });
+  const day = query.data;
+  const clock = useMinuteClock(day?.timeZone);
+  const mutations = useOccurrenceMutations({ clock, meId });
+  const today = day?.today ?? clock.today;
+  const current = day?.date ?? date ?? today;
+  const isToday = current === today;
+  const isFuture = current > today;
+
+  // "No routines at all" is only worth a read when the day came back empty.
+  const dayIsEmpty =
+    !!day &&
+    day.items.length + day.previous.length + day.upcoming.length === 0 &&
+    day.weekGoals.length === 0;
+  const routinesQuery = useQuery<RoutinesPage>({
+    cacheKey: routineKeys.list(ALL_OWNERS, false),
+    enabled: dayIsEmpty,
+    fetch: async () => useCases.getRoutinesUseCase.execute({ archived: false }),
+  });
+
+  // Refetch what went stale while another screen (the routine detail, a modal) was in front.
+  useEffect(() => {
+    if (isFocused) {
+      refetchStaleFetcherData([routineKeys.all()]);
+    }
+  }, [isFocused]);
+
+  const familyIds = useMemo(
+    () =>
+      Object.values(day?.routines ?? {})
+        .filter((ref) => ref.owner.type === OwnerType.FAMILY)
+        .map((ref) => ref.owner.id),
+    [day],
+  );
+  const membersById = useMembersByUser(familyIds);
+  const members = useMemo(
+    () =>
+      [...membersById.entries()]
+        .map(([id, member]) => ({ id, name: member.name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [membersById],
+  );
+  const ownerId = ownerFilter === ALL_OWNERS ? undefined : ownerFilter;
+  const grouped = useMemo(
+    () =>
+      day
+        ? groupRoutineDay({
+            day,
+            group: ui.group,
+            meId,
+            members,
+            onlyMine: ui.onlyMine,
+            ownerId,
+          })
+        : undefined,
+    [day, ui.group, ui.onlyMine, meId, members, ownerId],
+  );
+
+  function rowOf(
+    occurrence: RoutineOccurrence,
+    sectionKey?: string,
+  ): OccurrenceUI {
+    return toOccurrenceUIModel({
+      clock,
+      day: day as RoutineDay,
+      keyPrefix: sectionKey ? `${sectionKey}:` : undefined,
+      languageTag,
+      meId,
+      members: membersById,
+      occurrence,
+      sectionKey,
+      t,
+      timeZone: day?.timeZone,
+    });
+  }
+
+  function sectionTitle(key: string, count: number): string {
+    if (ui.group === "PERIOD") {
+      return t(PERIOD_TITLES[key]);
+    }
+
+    if (key === "ANY_MEMBER") {
+      return t("routines.today.section", {
+        count,
+        name: t("routines.today.anyMember"),
+      });
+    }
+
+    const name =
+      key === ME_KEY
+        ? t("routines.today.you")
+        : (membersById.get(key)?.name ?? t("routines.formerMember"));
+
+    return t("routines.today.section", { count, name });
+  }
+
+  const sections: SectionUI[] = (grouped?.sections ?? []).map((section) => ({
+    key: section.key,
+    rows: section.occurrences.map((occurrence) =>
+      rowOf(occurrence, ui.group === "PERSON" ? section.key : undefined),
+    ),
+    title: sectionTitle(section.key, section.occurrences.length),
+    tone: "secondary",
+  }));
+  const previous = (grouped?.previous ?? []).map((item) => rowOf(item));
+  const done = (grouped?.done ?? []).map((item) => rowOf(item));
+  const weekGoals = (grouped?.weekGoals ?? []).map((item) => ({
+    ...rowOf(item),
+    meta: t("routines.today.weekGoalMeta", {
+      done: item.week?.done ?? 0,
+      target: item.week?.target ?? 0,
+    }),
+  }));
+  const next: NextDayItem[] = (grouped?.next ?? []).map((item) => {
+    const row = rowOf(item);
+
+    return {
+      dueDate: item.dueDate,
+      label: `${formatShortDay(item.dueDate, t)} · ${routineTimeLabel(item.task.time, t)}`,
+      name: item.task.name,
+      readOnly: row.readOnly,
+      routineColor: row.routineColor,
+      routineIcon: row.routineIcon,
+      taskId: item.taskId,
+    };
+  });
+  const nextOccurrences = new Map(
+    (grouped?.next ?? []).map((item) => [
+      `${item.taskId}|${item.dueDate}`,
+      item,
+    ]),
+  );
+  const hasOpen = previous.length > 0 || sections.length > 0;
+  const hasAnything = hasOpen || done.length > 0 || weekGoals.length > 0;
+  const noRoutines = dayIsEmpty && routinesQuery.data?.counts.active === 0;
+
+  const readable = owners ?? [];
+  const personal = readable.find((owner) => owner.type === OwnerType.USER);
+  const families = readable
+    .filter((owner) => owner.type === OwnerType.FAMILY)
+    .sort(
+      (a, b) =>
+        Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name),
+    );
+  const chips: OwnerChip[] =
+    readable.length > 1
+      ? [
+          {
+            id: "all",
+            label: t("routines.today.chipAll"),
+            testID: routineTestIds.today.chipAll,
+            value: ALL_OWNERS,
+          },
+          ...(personal
+            ? [
+                {
+                  id: "personal",
+                  label: t("routines.today.chipPersonal"),
+                  testID: routineTestIds.today.chipPersonal,
+                  value: personal.id,
+                },
+              ]
+            : []),
+          ...families.map((family) => ({
+            id: family.id,
+            label: family.name,
+            testID: routineTestIds.today.chipOwner(family.id),
+            value: family.id,
+          })),
+        ]
+      : [];
+
+  function goTo(day: string) {
+    setDate(day === today ? undefined : day);
+  }
+
+  // Menu entries open a modal route: the menu has closed first, so the push waits one tick (a push right after a
+  // close is swallowed).
+  function openLater(open: () => void) {
+    setTimeout(open, 0);
+  }
+
+  function paramsOf(model: OccurrenceUI) {
+    return {
+      date: current,
+      dueDate: model.dueDate,
+      ownerId: day?.routines[model.occurrence.routineId]?.owner.id,
+      routineId: model.occurrence.routineId,
+      taskId: model.taskId,
+    };
+  }
+
+  return {
+    allDone: isToday && done.length > 0 && !hasOpen,
+    backToToday: () => goTo(today),
+    banner: isFuture,
+    canGoNext: current < addDays(today, WINDOW_DAYS),
+    canGoPrev: current > addDays(today, -WINDOW_DAYS),
+    chips,
+    dateLabel: dateLabel(current, languageTag),
+    done,
+    doneOpen,
+    doneTitle: t("routines.today.doneSection", { count: done.length }),
+    errorKey:
+      query.error && !day ? ("routines.today.errorLoad" as const) : undefined,
+    group: ui.group,
+    isEmpty: !!day && !hasAnything,
+    isLoading: query.isFetching && !day,
+    isToday,
+    mutations,
+    next,
+    nextOpen,
+    nextTitle: t("routines.today.next", { count: next.length }),
+    noRoutines,
+    onCheck: (model: OccurrenceUI) => {
+      if (model.readOnly) {
+        return;
+      }
+
+      void (model.marked
+        ? mutations.undo(model.occurrence)
+        : mutations.markDone(model.occurrence));
+    },
+    onDoNow: (item: NextDayItem) => {
+      const occurrence = nextOccurrences.get(`${item.taskId}|${item.dueDate}`);
+
+      if (occurrence) {
+        void mutations.markDone(occurrence);
+      }
+    },
+    onGroupChange: (value: string) =>
+      ui.setGroup(value === "PERSON" ? "PERSON" : "PERIOD"),
+    onlyMine: ui.onlyMine,
+    onMarkBy: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_mark_by", paramsOf(model))),
+    onNewRoutine: () => router.push("/routines" as never),
+    onNext: () => goTo(addDays(current, 1)),
+    onOnlyMineChange: () => ui.setOnlyMine(!ui.onlyMine),
+    onOpenTask: (model: OccurrenceUI) =>
+      openLater(() =>
+        openModal("routines_task_form", {
+          id: model.taskId,
+          routineId: model.occurrence.routineId,
+        }),
+      ),
+    onOwnerChange: setOwnerFilter,
+    onPrev: () => goTo(addDays(current, -1)),
+    onRetry: async () => query.refetch(),
+    onSkip: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_skip", paramsOf(model))),
+    onToggleDone: (open: boolean) => setDoneOpen(!open),
+    onToggleNext: () => setNextOpen(!nextOpen),
+    onUndo: (model: OccurrenceUI) => {
+      void mutations.undo(model.occurrence);
+    },
+    ownerFilter,
+    previous,
+    previousTitle: t("routines.today.previous", { count: previous.length }),
+    progress: grouped?.progress ?? { done: 0, skipped: 0, total: 0 },
+    sections,
+    weekGoals,
+    weekGoalTitle: `✓ ${t("routines.today.weekGoal")}`,
+  };
+}

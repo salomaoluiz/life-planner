@@ -5,6 +5,7 @@ const base = {
   assigneeIds: ["u-1"],
   endDate: null,
   id: "t-1",
+  markCount: 4,
   name: "Take out the trash",
   notes: "Recycling on Wednesday",
   routineId: "r-1",

@@ -24,6 +24,7 @@ describe("resolveActivityTarget", () => {
     ["FIXED_INCOME_TERMS", { path: "/investments/asset/e" }],
     ["ROUTINE", { path: "/routines/detail/e" }],
     ["ROUTINE_TASK", { path: "/routines" }],
+    ["ROUTINE_TASK_MARK", { path: "/routines/today" }],
     ["INSTALLMENT_PLAN", { path: "/financial/cards" }],
     ["INVOICE_PAYMENT", { path: "/financial/cards" }],
     [

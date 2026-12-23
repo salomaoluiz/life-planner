@@ -89,6 +89,9 @@ export function resolveActivityTarget(
     case "ROUTINE_TASK":
       // The snapshot of a task carries no routine id: the task opens the routines list.
       return { path: "/routines" };
+    case "ROUTINE_TASK_MARK":
+      // The snapshot of a mark carries no routine id either: it opens Today.
+      return { path: "/routines/today" };
     case "SPLIT":
       return { modal: "add_new_transaction", params: { splitId: id } };
     case "TAG":

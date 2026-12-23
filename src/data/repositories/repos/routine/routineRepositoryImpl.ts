@@ -8,10 +8,13 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
   return {
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineTask: async (params) => datasource.createRoutineTask(params),
+    deleteMark: async (params) => datasource.deleteMark(params),
     deleteRoutine: async (id) => datasource.deleteRoutine(id),
     deleteRoutineTask: async (id) => datasource.deleteRoutineTask(id),
+    getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutines: async (params) => datasource.getRoutines(params),
+    setMark: async (params) => datasource.setMark(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),
   };

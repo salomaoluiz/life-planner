@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.40.0] - 2026-12-23
+
+### Added
+
+- "Today" screen of Routines, now the module's landing: the occurrences of the day grouped by period or by person, "Only mine", owner filters and a day navigator for 7 days back and 7 ahead (spec 174).
+- Tick a task with one tap (with a 5 s "Undo" toast), skip it with a reason, mark it as done by another member, and undo from the circle or the row menu (spec 174).
+- Previous days leftovers, "Next days" with "Do it now" (done ahead), the week goal of "X times a week" tasks and the progress of the day (spec 174).
+- Deleting a routine or a task now says how many marks go with it, and the history lists the marks (spec 174).
+
 ## [5.39.0] - 2026-12-23
 
 ### Added

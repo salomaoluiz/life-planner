@@ -50,6 +50,7 @@ const mutate = jest.fn();
 const detail = {
   archivedTasks: [{ archivedAt: "2026-11-10T00:00:00Z", id: "a", name: "Old" }],
   item: routineFixture(),
+  markCount: 12,
   tasks: [taskFixture(), taskFixture({ id: "t-2", name: "Dishes" })],
 };
 
@@ -96,6 +97,7 @@ it("SHOULD build the task rows AND the totals of the delete message", () => {
     "Dishes",
   ]);
   expect(result.current.taskTotal).toBe(3);
+  expect(result.current.markTotal).toBe(12);
   expect(result.current.writable).toBe(true);
 });
 

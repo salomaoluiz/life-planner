@@ -56,6 +56,7 @@ it("SHOULD give the Finances, Investments, Stock Trips AND Routines items their 
     "navigation-rail-travel-packing-templates",
   ]);
   expect(withChildren[4].children?.map((child) => child.testID)).toEqual([
+    "navigation-rail-routines-today",
     "navigation-rail-routines-routines",
   ]);
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([

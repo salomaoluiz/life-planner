@@ -37,6 +37,7 @@ function setup(
     isFamily: true,
     isLoading: false,
     isMutating: false,
+    markTotal: 0,
     menuOpen: true,
     moveFamilyName: "Family One",
     onArchive: jest.fn(),

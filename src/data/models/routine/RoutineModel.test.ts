@@ -74,4 +74,34 @@ describe("toDetail", () => {
     expect(detail.tasks).toHaveLength(1);
     expect(detail.archivedTasks[0].name).toBe("Gutter");
   });
+
+  it("SHOULD read the mark counts of the routine AND of each task (spec 174)", () => {
+    const detail = RoutineModel.toDetail({
+      item: { ...summary, markCount: 12 },
+      tasks: [
+        {
+          id: "t",
+          markCount: 5,
+          name: "Dishes",
+          routineId: "r-1",
+          startDate: "2026-12-21",
+        },
+      ],
+    });
+
+    expect(detail.markCount).toBe(12);
+    expect(detail.tasks[0].markCount).toBe(5);
+  });
+
+  it("SHOULD default the mark counts to zero", () => {
+    const detail = RoutineModel.toDetail({
+      item: summary,
+      tasks: [
+        { id: "t", name: "Dishes", routineId: "r-1", startDate: "2026-12-21" },
+      ],
+    });
+
+    expect(detail.markCount).toBe(0);
+    expect(detail.tasks[0].markCount).toBe(0);
+  });
 });

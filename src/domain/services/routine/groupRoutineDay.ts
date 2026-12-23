@@ -1,0 +1,189 @@
+import {
+  RoutineDay,
+  RoutineOccurrence,
+} from "@domain/entities/routine/RoutineEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+import { routineOccurrencePeriod } from "./routineOccurrence";
+
+// Spec 174 FR 20-24: the pure grouping of the day read (period or person, only mine, owner filter, order, progress).
+export interface DaySection {
+  // `MORNING|AFTERNOON|EVENING|ANY` by period; `ME`, a user id or `ANY_MEMBER` by person.
+  key: string;
+  occurrences: RoutineOccurrence[];
+}
+
+export interface GroupedDay {
+  done: RoutineOccurrence[];
+  next: RoutineOccurrence[];
+  previous: RoutineOccurrence[];
+  progress: { done: number; skipped: number; total: number };
+  sections: DaySection[];
+  weekGoals: RoutineOccurrence[];
+}
+
+export interface GroupRoutineDayInput {
+  day: RoutineDay;
+  group: "PERIOD" | "PERSON";
+  meId: string;
+  members: { id: string; name: string }[];
+  onlyMine: boolean;
+  ownerId?: string;
+}
+
+export const ANY_MEMBER_KEY = "ANY_MEMBER";
+export const ME_KEY = "ME";
+
+const PERIODS = ["MORNING", "AFTERNOON", "EVENING", "ANY"] as const;
+const PERIOD_RANK: Record<string, number> = {
+  AFTERNOON: 1,
+  EVENING: 2,
+  MORNING: 0,
+};
+
+export function groupRoutineDay(input: GroupRoutineDayInput): GroupedDay {
+  const { day } = input;
+
+  function keep(occurrence: RoutineOccurrence): boolean {
+    return isKept(occurrence, input);
+  }
+  // The API lists only unmarked occurrences in `previous` and `upcoming`; one marked on the screen (optimistic) leaves.
+  function unmarked(occurrence: RoutineOccurrence): boolean {
+    return keep(occurrence) && occurrence.mark === null;
+  }
+  const items = day.items.filter(keep);
+  const previous = day.previous.filter(unmarked).sort(byDueDateThenOrder(day));
+  const done = items.filter((item) => item.mark !== null).sort(byMarkedAtDesc);
+  const open = items.filter((item) => item.mark === null).sort(byOrder(day));
+  const skipped = done.filter((item) => item.mark?.status === "SKIPPED").length;
+  const doneCount = done.length - skipped;
+  const total = items.length - skipped;
+  const base = {
+    done,
+    next: day.upcoming.filter(unmarked),
+    progress: { done: doneCount, skipped, total },
+    weekGoals: day.weekGoals.filter(
+      (occurrence) => keep(occurrence) && occurrence.mark !== null,
+    ),
+  };
+
+  if (input.group === "PERSON") {
+    return {
+      ...base,
+      previous: [],
+      sections: personSections([...previous, ...open], input),
+    };
+  }
+
+  return { ...base, previous, sections: periodSections(open) };
+}
+
+// Accent- and case-insensitive key of a name (FR 21).
+export function nameKey(name: string): string {
+  return name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+function assigneeKeys(
+  occurrence: RoutineOccurrence,
+  input: GroupRoutineDayInput,
+): string[] {
+  const ref = input.day.routines[occurrence.routineId];
+
+  if (ref?.owner.type === OwnerType.USER) {
+    return [ME_KEY];
+  }
+
+  const ids = occurrence.task.assigneeIds;
+
+  if (ids.length === 0) {
+    return [ANY_MEMBER_KEY];
+  }
+
+  return ids.map((id) => (id === input.meId ? ME_KEY : id));
+}
+
+function byDueDateThenOrder(day: RoutineDay) {
+  const order = byOrder(day);
+
+  return (a: RoutineOccurrence, b: RoutineOccurrence) =>
+    a.dueDate.localeCompare(b.dueDate) || order(a, b);
+}
+
+function byMarkedAtDesc(a: RoutineOccurrence, b: RoutineOccurrence): number {
+  return (b.mark?.markedAt ?? "").localeCompare(a.mark?.markedAt ?? "");
+}
+
+// FR 21: EXACT by time, then PERIOD (morning to evening), then ANY; ties by routine name, task name, task id.
+function byOrder(day: RoutineDay) {
+  return (a: RoutineOccurrence, b: RoutineOccurrence) =>
+    sortKey(a).localeCompare(sortKey(b)) ||
+    nameKey(day.routines[a.routineId]?.name ?? "").localeCompare(
+      nameKey(day.routines[b.routineId]?.name ?? ""),
+    ) ||
+    nameKey(a.task.name).localeCompare(nameKey(b.task.name)) ||
+    a.taskId.localeCompare(b.taskId);
+}
+
+// FR 22: assigned to me, no assignee (any member) or a personal routine.
+function isKept(
+  occurrence: RoutineOccurrence,
+  input: GroupRoutineDayInput,
+): boolean {
+  const ref = input.day.routines[occurrence.routineId];
+
+  if (input.ownerId && ref?.owner.id !== input.ownerId) {
+    return false;
+  }
+
+  if (!input.onlyMine || ref?.owner.type === OwnerType.USER) {
+    return true;
+  }
+
+  const ids = occurrence.task.assigneeIds;
+
+  return ids.length === 0 || ids.includes(input.meId);
+}
+
+function periodSections(open: RoutineOccurrence[]): DaySection[] {
+  return PERIODS.map((key) => ({
+    key,
+    occurrences: open.filter(
+      (item) => routineOccurrencePeriod(item.task.time) === key,
+    ),
+  })).filter((section) => section.occurrences.length > 0);
+}
+
+// Me first, then the members in the given order, then people the app does not know, then "any member".
+function personSections(
+  open: RoutineOccurrence[],
+  input: GroupRoutineDayInput,
+): DaySection[] {
+  const byKey = new Map<string, RoutineOccurrence[]>();
+
+  open.forEach((occurrence) => {
+    assigneeKeys(occurrence, input).forEach((key) => {
+      byKey.set(key, [...(byKey.get(key) ?? []), occurrence]);
+    });
+  });
+
+  const known = input.members
+    .map((member) => member.id)
+    .filter((id) => id !== input.meId);
+  const unknown = [...byKey.keys()].filter(
+    (key) => key !== ME_KEY && key !== ANY_MEMBER_KEY && !known.includes(key),
+  );
+
+  return [ME_KEY, ...known, ...unknown, ANY_MEMBER_KEY]
+    .map((key) => ({ key, occurrences: byKey.get(key) ?? [] }))
+    .filter((section) => section.occurrences.length > 0);
+}
+
+function sortKey(occurrence: RoutineOccurrence): string {
+  const time = occurrence.task.time;
+
+  if (time.kind === "EXACT") {
+    return `0-${time.time}`;
+  }
+
+  return time.kind === "PERIOD" ? `1-${PERIOD_RANK[time.period]}` : "2";
+}

@@ -51,6 +51,14 @@ it("SHOULD paint the fill with the expense color WHEN tone is expense", () => {
   ).toBe(lightTheme.colors.expense);
 });
 
+it("SHOULD paint the fill with the income color WHEN tone is income (spec 174)", () => {
+  setup({ tone: "income" });
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-fill").props.style)
+      .backgroundColor,
+  ).toBe(lightTheme.colors.income);
+});
+
 it("SHOULD paint the fill with the warning color WHEN tone is warning (spec 170)", () => {
   setup({ tone: "warning" });
   const color = StyleSheet.flatten(

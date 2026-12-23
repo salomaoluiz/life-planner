@@ -1,4 +1,13 @@
 {
+  "routine.mark-by.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_mark_by"
+  },
+  "routine.mark-by.render.mount": {
+    "maxCommits": 4
+  },
   "routine.move-family.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -35,6 +44,15 @@
   "routine.routines.render.mount": {
     "maxCommits": 5
   },
+  "routine.skip.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_skip"
+  },
+  "routine.skip.render.mount": {
+    "maxCommits": 4
+  },
   "routine.task-form.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -43,5 +61,14 @@
   },
   "routine.task-form.render.mount": {
     "maxCommits": 4
+  },
+  "routine.today.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/today.tsx"
+  },
+  "routine.today.render.mount": {
+    "maxCommits": 6
   }
 }

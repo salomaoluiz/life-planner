@@ -32,6 +32,22 @@ it("SHOULD give the name AND the number of tasks in the message", () => {
   expect(screen.getByText(/routines.delete.message/)).toBeOnTheScreen();
 });
 
+it("SHOULD count the marks already made WHEN there are some (spec 174)", () => {
+  setup({ marks: 12 });
+
+  expect(
+    screen.getByText(/routines.delete.messageWithMarks/),
+  ).toBeOnTheScreen();
+  expect(screen.getByText(/"marks":12/)).toBeOnTheScreen();
+});
+
+it("SHOULD keep the 173 text WHEN there are no marks", () => {
+  setup({ marks: 0 });
+
+  expect(screen.getByText(/routines.delete.message \{/)).toBeOnTheScreen();
+  expect(screen.queryByText(/messageWithMarks/)).toBeNull();
+});
+
 it.each(["dialog", "inline"] as const)(
   "SHOULD archive instead OR delete WHEN a button is pressed (%s)",
   (layout) => {
