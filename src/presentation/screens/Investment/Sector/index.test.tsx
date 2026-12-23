@@ -81,3 +81,33 @@ it("SHOULD hide the chips AND the way back WHEN there is nothing to offer, AND s
   expect(hasText("investment.asset.sector.tooLong")).toBe(true);
   expect(hasText("investment.errors.archived")).toBe(true);
 });
+
+it("SHOULD title the dialog with the asset name WHEN it has no ticker", () => {
+  const { unmount } = setup();
+
+  unmount();
+  jest.mocked(useSectorDialogViewModel).mockReturnValue({
+    canBackToAuto: false,
+    canSave: false,
+    failure: undefined,
+    isSaving: false,
+    onBackToAuto: jest.fn(),
+    onChange: jest.fn(),
+    onChip: jest.fn(),
+    onSave: jest.fn(),
+    sectors: [],
+    text: "",
+    tooLong: false,
+  });
+  render(
+    <SectorDialog
+      asset={{ ...asset, ticker: null }}
+      onClose={jest.fn()}
+      visible
+    />,
+  );
+
+  expect(
+    screen.getAllByText(/investment.asset.sector.edit/).length,
+  ).toBeGreaterThan(0);
+});

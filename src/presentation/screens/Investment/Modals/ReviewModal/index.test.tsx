@@ -525,6 +525,71 @@ describe("ReviewModal", () => {
       expect(panel.onSectorOpen).toHaveBeenCalled();
     });
 
+    it("SHOULD cover the other variants: over the limit, missing to the target, manual sector, quotes of another day, no positions", () => {
+      const base = makeReviewContext();
+      const panel = makePanel({
+        data: makeReviewContext({
+          assetClass: { ...base.assetClass, gapCents: 250000, status: "BELOW" },
+          concentration: {
+            ...base.concentration,
+            classBp: 2500,
+            classRoomCents: -50000,
+            maxClassBp: 2000,
+            portfolioRoomCents: 0,
+          },
+          quotes: { asOf: "2026-01-05T13:05:00Z", stale: true },
+          sector: { ...base.sector, source: "MANUAL" },
+          topPositions: [
+            {
+              assetId: "asset-7",
+              name: "Test Other",
+              portfolioBp: 300,
+              sameSector: false,
+              sector: null,
+              ticker: null,
+            },
+          ],
+        }),
+      });
+
+      setup({ matrix, panel });
+
+      expect(
+        screen.getByText(/investment.review.panel.overLimit/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(/investment.review.panel.gapMissing/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(/investment.review.panel.sectorManual/),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByTestId(reviewsTestIds.panel.topPosition("asset-7")),
+      ).toBeOnTheScreen();
+      expect(
+        screen.queryByText(/investment.review.panel.quoteToday/),
+      ).toBeNull();
+    });
+
+    it("SHOULD hide the positions title WHEN there are no positions AND show the surplus gap", () => {
+      const base = makeReviewContext();
+      const panel = makePanel({
+        data: makeReviewContext({
+          assetClass: { ...base.assetClass, currentBp: null as never },
+          topPositions: [],
+        }),
+      });
+
+      setup({ matrix, panel });
+
+      expect(
+        screen.queryByText("investment.review.panel.topPositions"),
+      ).toBeNull();
+      expect(
+        screen.getByText(/investment.review.panel.gapOver/),
+      ).toBeOnTheScreen();
+    });
+
     it("SHOULD show the empty states: no limit, no sector, no target, no history AND old quotes", () => {
       const base = makeReviewContext();
       const panel = makePanel({

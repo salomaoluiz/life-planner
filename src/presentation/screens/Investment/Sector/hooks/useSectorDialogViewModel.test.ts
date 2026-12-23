@@ -148,3 +148,47 @@ it("SHOULD forget what was typed WHEN the dialog opens again", () => {
   rerender({ visible: true });
   expect(result.current.text).toBe("Test banks");
 });
+
+it("SHOULD not save an unchanged OR too long sector", () => {
+  const { result } = setup();
+
+  act(() => result.current.onSave());
+  act(() => result.current.onChange("x".repeat(61)));
+  act(() => result.current.onSave());
+
+  expect(save.value.mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD start empty WHEN the asset has no sector AND no stored context", () => {
+  context.reset();
+  const { result } = setup({ sector: null, sectorSource: null });
+
+  expect(result.current.text).toBe("");
+  expect(result.current.sectors).toEqual([]);
+});
+
+it("SHOULD fetch the review context of the asset for today", async () => {
+  const { useCases } = jest.requireMock("@application/useCases");
+
+  setup();
+  const options = jest.mocked(useQuery).mock.calls[0]?.[0] as unknown as {
+    fetch: () => Promise<unknown>;
+  };
+
+  await options.fetch();
+
+  expect(
+    useCases.getInvestmentReviewContextUseCase.execute,
+  ).toHaveBeenCalledWith(expect.objectContaining({ assetId: "asset-1" }));
+});
+
+it("SHOULD send the way back to the automatic sector", () => {
+  const { result } = setup({ sectorSource: "MANUAL" });
+
+  act(() => result.current.onBackToAuto());
+
+  expect(save.value.mutate).toHaveBeenCalledWith({
+    id: "asset-1",
+    sectorAuto: true,
+  });
+});
