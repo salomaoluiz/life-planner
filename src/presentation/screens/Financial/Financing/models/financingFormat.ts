@@ -2,7 +2,10 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import {
   FinancingCurrentEntity,
   FinancingMode,
+  FinancingPreviewEntity,
   FinancingRateUnit,
+  FinancingScheduleRowEntity,
+  FinancingSimulationEntity,
 } from "@domain/entities/financial/FinancingEntity";
 import { TranslationKeys } from "@presentation/i18n/types";
 
@@ -11,9 +14,31 @@ const MODE_KEYS: Record<FinancingMode, TranslationKeys> = {
   REDUCE_TERM: "financial.financing.mode.reduceTerm",
 };
 
+// A translation key with its interpolation values (the helpers stay free of `t`).
+interface FinancingText {
+  key: TranslationKeys;
+  params: Record<string, number | string>;
+}
+
 interface StatusPill {
   labelKey: TranslationKeys;
   tone: "accent" | "expense" | "income" | "neutral" | "warning";
+}
+
+// Spec 171 FR 3: "87 parcelas · última em mar/2034 · amortização de R$ X subindo até R$ Y".
+function amountHint(
+  preview: FinancingPreviewEntity,
+  languageTag: string,
+): FinancingText {
+  return {
+    key: "financial.financing.term.amountHint",
+    params: {
+      count: preview.installments,
+      first: formatMoney(preview.amortizationFirst, languageTag),
+      last: formatMoney(preview.amortizationNextToLast, languageTag),
+      month: shortMonthText(preview.lastMonth, languageTag),
+    },
+  };
 }
 
 // Spec 167 FR 29: the status pill of the current month's installment.
@@ -49,6 +74,46 @@ function financingDetailPath(id: string): string {
   return `/financial/financing/detail/${id}`;
 }
 
+// Spec 171 FR 9: what a typed amount other than the fixed installment does (record panel of the transaction modal).
+// `simulation` is the "Amortizar" simulation of the extra (reduce term); it carries the amortization of the next month.
+function fixedRecordText(params: {
+  amountCents: number;
+  languageTag: string;
+  next: FinancingScheduleRowEntity;
+  simulation?: FinancingSimulationEntity;
+}): FinancingText | undefined {
+  const { amountCents, languageTag, next, simulation } = params;
+  const gap = amountCents - next.installment;
+
+  if (amountCents <= 0 || gap === 0) {
+    return undefined;
+  }
+  if (gap < 0) {
+    return {
+      key: "financial.financing.panel.shortFixed",
+      params: {
+        amortization: formatMoney(
+          Math.max(0, next.amortization + gap),
+          languageTag,
+        ),
+        amount: formatMoney(-gap, languageTag),
+      },
+    };
+  }
+  if (!simulation) {
+    return undefined;
+  }
+  return {
+    key: "financial.financing.panel.extraFixed",
+    params: {
+      amortization: formatMoney(simulation.nextAmortization, languageTag),
+      amount: formatMoney(gap, languageTag),
+      count: simulation.installments,
+      month: monthText(nextMonth(next.month), languageTag),
+    },
+  };
+}
+
 function formatMoney(cents: number, languageTag: string): string {
   return formatAmount(cents, languageTag, "BRL");
 }
@@ -73,6 +138,13 @@ function monthText(
   }).format(new Date(year, value - 1, 1));
 }
 
+function nextMonth(month: string): string {
+  const [year, value] = month.split("-").map(Number);
+  const index = year * 12 + value;
+
+  return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
+}
+
 // Accepts "10,5" and "10.5"; anything else is NaN.
 function parseRate(text: string): number {
   const normalized = text.trim().replace(",", ".");
@@ -88,6 +160,30 @@ function rateUnitKey(unit: FinancingRateUnit): TranslationKeys {
     : "financial.financing.rate.perYear";
 }
 
+// Spec 171 FR 14: the green note of the fixed-installment preview; undefined for SAC.
+function sacComparisonText(
+  preview: FinancingPreviewEntity,
+  languageTag: string,
+): FinancingText | undefined {
+  if (!preview.sacComparison) {
+    return undefined;
+  }
+
+  return {
+    key: "financial.financing.form.sacComparison",
+    params: {
+      count: preview.installments,
+      diff: formatMoney(
+        Math.abs(preview.interestTotal - preview.sacComparison.interestTotal),
+        languageTag,
+      ),
+      first: formatMoney(preview.sacComparison.firstInstallment, languageTag),
+      interest: formatMoney(preview.sacComparison.interestTotal, languageTag),
+      last: formatMoney(preview.lastInstallment, languageTag),
+    },
+  };
+}
+
 function shortMonthText(month: string, languageTag: string): string {
   const [year, value] = month.split("-").map(Number);
 
@@ -98,15 +194,19 @@ function shortMonthText(month: string, languageTag: string): string {
 }
 
 export {
+  amountHint,
   currentStatus,
   dateText,
   financingDetailPath,
+  fixedRecordText,
   formatMoney,
   formatRate,
   MODE_KEYS,
   monthText,
+  nextMonth,
   parseRate,
   rateUnitKey,
+  sacComparisonText,
   shortMonthText,
 };
-export type { StatusPill };
+export type { FinancingText, StatusPill };

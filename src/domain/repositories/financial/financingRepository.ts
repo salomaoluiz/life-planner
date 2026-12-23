@@ -29,7 +29,7 @@ export type FinancialFinancingRepository = {
     },
   ): Promise<FinancingAmortizationResultEntity>;
   changeTerm(
-    params: FinancingContextParams & { id: string; installments: number },
+    params: ChangeTermParams & FinancingContextParams,
   ): Promise<FinancingDetailEntity>;
   create(
     params: CreateFinancingRepositoryParams & FinancingContextParams,
@@ -69,6 +69,25 @@ export type FinancialFinancingRepository = {
   ): Promise<FinancingDetailEntity>;
 };
 
+// Spec 171 FR 11: exactly one of the three term fields.
+type ChangeTermParams = { id: string } & (
+  | {
+      installmentAmount: number;
+      installments?: never;
+      monthlyAmortization?: never;
+    }
+  | {
+      installmentAmount?: never;
+      installments: number;
+      monthlyAmortization?: never;
+    }
+  | {
+      installmentAmount?: never;
+      installments?: never;
+      monthlyAmortization: number;
+    }
+);
+
 interface CreateFinancingRepositoryParams extends FinancingFormParams {
   owner: "FAMILY" | "USER";
   ownerId: string;
@@ -87,6 +106,8 @@ interface FinancingFormParams {
   color?: null | string;
   fees: { amount: number; name: string }[];
   icon?: null | string;
+  // Exactly one of installments / monthlyAmortization / installmentAmount (spec 171 FR 1).
+  installmentAmount?: number;
   installments?: number;
   monthlyAmortization?: number;
   name: string;
@@ -104,6 +125,7 @@ interface UpdateFinancingRepositoryParams extends Partial<FinancingFormParams> {
 }
 
 export type {
+  ChangeTermParams,
   CreateFinancingRepositoryParams,
   FinancingContextParams,
   FinancingFormParams,

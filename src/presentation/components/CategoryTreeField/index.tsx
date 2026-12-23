@@ -21,10 +21,14 @@ import { normalizeCategoryColor } from "@presentation/constants/categoryColors";
 
 export type CategoryTreeFieldProps = {
   archivedLabel: string;
+  /** Closes the picker right after `onCreate` (the new category is selected without leaving it open) */
+  closeOnCreate?: boolean;
   contextLine?: string;
   disabled?: boolean;
   error?: string;
   helper?: string;
+  /** Search text the picker opens with (spec 171) */
+  initialQuery?: string;
   label: string;
   labels: TreePickerLabels;
   /** Most used nodes shown as chips before "More…" (single mode, up to 6) */
@@ -222,10 +226,20 @@ function CategoryTreeField(props: CategoryTreeFieldProps) {
                 value: props.value,
               })}
           contextLine={props.contextLine}
+          initialQuery={props.initialQuery}
           labels={labels}
           nodes={props.nodes}
           onClose={() => setOpen(false)}
-          onCreate={props.onCreate}
+          onCreate={
+            props.onCreate
+              ? (name) => {
+                  props.onCreate?.(name);
+                  if (props.closeOnCreate) {
+                    setOpen(false);
+                  }
+                }
+              : undefined
+          }
           testID={`${testID}-picker`}
           title={props.pickerTitle ?? props.label}
         />

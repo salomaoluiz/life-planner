@@ -43,9 +43,11 @@ interface FinancingHistoryItemEntity {
   difference?: number;
   extra?: number;
   id: string;
+  installmentAmount?: number;
   installments?: number;
   interest?: number;
   mode?: FinancingMode;
+  previous?: FinancingHistoryPrevious;
   transactionId?: string;
   type: FinancingHistoryType;
 }
@@ -55,10 +57,18 @@ interface FinancingHistoryPageEntity {
   nextCursor: null | string;
 }
 
+// Spec 171 FR 12: what a TERM_CHANGE / PAYMENT_CHANGE replaced.
+interface FinancingHistoryPrevious {
+  installmentAmount?: number;
+  installments?: number;
+  termKind: FinancingTermKind;
+}
+
 type FinancingHistoryType =
   | "BALANCE_ADJUSTMENT"
   | "EXTRA_PAYMENT"
   | "INSTALLMENT"
+  | "PAYMENT_CHANGE"
   | "TERM_CHANGE";
 
 // The panel of a FINANCING inbox item (spec 167 §7): what the installment is made of.
@@ -68,10 +78,12 @@ interface FinancingItemPanelEntity {
   fees: number;
   icon: null | string;
   id: string;
+  installmentAmount: null | number;
   interest: number;
   mode: FinancingMode;
   month: string;
   name: string;
+  termKind: FinancingTermKind;
 }
 
 interface FinancingListEntity {
@@ -83,19 +95,32 @@ interface FinancingListEntity {
 // `YYYY-MM-DD` (calendar days, never converted to instants).
 type FinancingMode = "REDUCE_INSTALLMENT" | "REDUCE_TERM";
 
+// Spec 171 §7: the fixed-installment fields are null / zero for a SAC preview.
 interface FinancingPreviewEntity {
+  amortizationFirst: number;
+  amortizationNextToLast: number;
+  belowMinimum: boolean;
   equivalentRate: number;
   firstInstallment: number;
+  installmentAmount: null | number;
   installments: number;
   interestTotal: number;
   lastInstallment: number;
   lastMonth: string;
+  minimumInstallment: null | number;
   monthlyAmortization: number;
   monthlyRate: number;
   rows: FinancingScheduleRowEntity[];
+  sacComparison: FinancingSacComparisonEntity | null;
+  termKind: FinancingTermKind;
 }
 
 type FinancingRateUnit = "MONTH" | "YEAR";
+
+interface FinancingSacComparisonEntity {
+  firstInstallment: number;
+  interestTotal: number;
+}
 
 interface FinancingScheduleRowEntity {
   amortization: number;
@@ -109,9 +134,13 @@ interface FinancingScheduleRowEntity {
 
 interface FinancingSimulationEntity {
   balance: number;
+  // Spec 171 §7: the amount after the simulated change (kept for reduce term, V' for reduce installment).
+  installmentAmount: null | number;
   installments: number;
   interestSaved: number;
   lastMonth: null | string;
+  // Spec 171 FR 9: amortization of the month after the simulated payment.
+  nextAmortization: number;
   nextInstallment: number;
 }
 
@@ -121,6 +150,7 @@ interface FinancingSummaryEntity {
   accountId: string;
   amortizedTotal: number;
   balance: number;
+  belowMinimum: boolean;
   categoryId: string;
   color: null | string;
   current: FinancingCurrentEntity | null;
@@ -128,8 +158,10 @@ interface FinancingSummaryEntity {
   feesTotal: number;
   icon: null | string;
   id: string;
+  installmentAmount: null | number;
   interestPaid: number;
   lastMonth: null | string;
+  minimumInstallment: null | number;
   mode: FinancingMode;
   monthlyRate: number;
   name: string;
@@ -143,7 +175,11 @@ interface FinancingSummaryEntity {
   rateValue: number;
   remainingInstallments: number;
   status: FinancingStatus;
+  termKind: FinancingTermKind;
 }
+
+// Spec 171: SAC (decreasing installment) or a fixed installment amount.
+type FinancingTermKind = "FIXED_INSTALLMENT" | "SAC";
 
 interface FinancingTotalsEntity {
   balance: number;
@@ -160,15 +196,18 @@ export type {
   FinancingFeeEntity,
   FinancingHistoryItemEntity,
   FinancingHistoryPageEntity,
+  FinancingHistoryPrevious,
   FinancingHistoryType,
   FinancingItemPanelEntity,
   FinancingListEntity,
   FinancingMode,
   FinancingPreviewEntity,
   FinancingRateUnit,
+  FinancingSacComparisonEntity,
   FinancingScheduleRowEntity,
   FinancingSimulationEntity,
   FinancingStatus,
   FinancingSummaryEntity,
+  FinancingTermKind,
   FinancingTotalsEntity,
 };

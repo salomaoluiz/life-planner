@@ -37,6 +37,7 @@ function FinancingCard({
   const pill = currentStatus(financing.current);
   const month = monthText(today.slice(0, 7), languageTag);
   const isDone = financing.status !== "ACTIVE";
+  const isFixed = financing.termKind === "FIXED_INSTALLMENT";
 
   return (
     <View style={styles.card}>
@@ -54,7 +55,9 @@ function FinancingCard({
                 value={t("financial.financing.card.meta", {
                   account: accountName ?? "",
                   day: financing.paymentDay,
-                  mode: t(MODE_KEYS[financing.mode]),
+                  mode: isFixed
+                    ? t("financial.financing.card.fixedMeta")
+                    : t(MODE_KEYS[financing.mode]),
                 })}
               />
             </View>
@@ -85,7 +88,11 @@ function FinancingCard({
                 <View>
                   <Text.Caption
                     tone="secondary"
-                    value={t("financial.financing.card.next", { month })}
+                    value={
+                      isFixed
+                        ? t("financial.financing.card.fixed")
+                        : t("financial.financing.card.next", { month })
+                    }
                   />
                   <Text.Heading
                     tone="expense"
@@ -125,6 +132,18 @@ function FinancingCard({
                   },
                 )}
               />
+              {isFixed && financing.current ? (
+                <Text.Caption
+                  testID={financingTestIds.cardAmortization(financing.id)}
+                  tone="secondary"
+                  value={t("financial.financing.card.amortizationRising", {
+                    amount: formatMoney(
+                      financing.current.amortization,
+                      languageTag,
+                    ),
+                  })}
+                />
+              ) : null}
             </>
           )}
           <View style={styles.cardFooter}>

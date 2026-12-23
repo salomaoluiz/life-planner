@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
@@ -9,6 +9,7 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { useLocaleTag } from "@presentation/i18n";
+import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
 import invalidateFinanceData from "@screens/Financial/hooks/invalidateFinanceData";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
 import {
@@ -21,6 +22,7 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import {
   createInitialState,
   FinancingFormState,
+  FinancingFormTermKind,
   isSameState,
   MAX_FEES,
   newFeeKey,
@@ -39,7 +41,21 @@ function financingCategoryName(languageTag: string): string {
   return languageTag.startsWith("pt") ? "Financiamento" : "Financing";
 }
 
-// Spec 167 FR 1-4, 24: the create / edit form with the live SAC preview.
+function plainName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+// Accent and case-insensitive, as the picker search is.
+function sameName(a: string, b: string): boolean {
+  return plainName(a) === plainName(b);
+}
+
+// Spec 167 FR 1-4, 24 and spec 171: the create / edit form with the live preview (SAC or fixed installment) and the
+// standard category picker.
 function useFinancingFormViewModel() {
   const { closeModal } = useModalNavigation();
   const languageTag = useLocaleTag();
@@ -111,6 +127,22 @@ function useFinancingFormViewModel() {
     cacheKey: [useCases.createFinancialCategoryUseCase.uniqueName],
     fetch: useCases.createFinancialCategoryUseCase.execute,
   });
+  // Spec 171 FR 17: the same most-used source as the transaction modal (EXPENSE of the selected owner).
+  const mostUsed = useQuery({
+    cacheKey: [
+      useCases.getMostUsedFinancialCategoriesUseCase.uniqueName,
+      state?.ownerId ?? "",
+      "EXPENSE",
+    ],
+    enabled: !!state?.ownerId,
+    fetch: async () =>
+      useCases.getMostUsedFinancialCategoriesUseCase.execute({
+        ownerId: state?.ownerId ?? "",
+        type: "EXPENSE",
+      }),
+  });
+  const [newCategoryName, setNewCategoryName] = useState<string>();
+  const knownCategoryIds = useRef<string[]>([]);
 
   useEffect(() => {
     if (
@@ -126,6 +158,24 @@ function useFinancingFormViewModel() {
       void categories.refetch();
     }
   }, [categoryMutation.status]);
+  // Spec 171 FR 18: the category created in the picker is selected as soon as it shows in the list.
+  useEffect(() => {
+    if (!newCategoryName || !state) {
+      return;
+    }
+    const created = (categories.data ?? []).find(
+      (category) =>
+        category.type === "EXPENSE" &&
+        category.ownerId === state.ownerId &&
+        !knownCategoryIds.current.includes(category.id) &&
+        sameName(category.name, newCategoryName),
+    );
+
+    if (created) {
+      setNewCategoryName(undefined);
+      patch({ categoryId: created.id });
+    }
+  }, [categories.data]);
 
   const errors = submitted && state ? validate(state) : {};
   const liveErrors = state ? validate(state) : {};
@@ -140,7 +190,7 @@ function useFinancingFormViewModel() {
   const ownerCategories = (categories.data ?? []).filter(
     (category) =>
       category.type === "EXPENSE" &&
-      category.status !== "ARCHIVED" &&
+      (category.status !== "ARCHIVED" || category.id === state?.categoryId) &&
       (category.ownerId === ownerId ||
         (category.scopeOwnerIds ?? []).includes(ownerId)),
   );
@@ -156,6 +206,10 @@ function useFinancingFormViewModel() {
     OwnerType.FAMILY
       ? "FAMILY"
       : "USER";
+  const categoryNodes = toTreeNodes(ownerCategories);
+  const mostUsedCategoryIds = (mostUsed.data ?? [])
+    .filter((category) => category.status !== "ARCHIVED")
+    .map((category) => category.id);
   const preview = useQuery<FinancingPreviewEntity>({
     cacheKey: financeKeys.financings.raw(
       "preview",
@@ -174,7 +228,8 @@ function useFinancingFormViewModel() {
 
   function onSave() {
     setSubmitted(true);
-    if (!state || !initial || hasLiveErrors) {
+    // Spec 171 FR 5/14: below the minimum Save does nothing (the field shows the error).
+    if (!state || !initial || hasLiveErrors || preview.data?.belowMinimum) {
       return;
     }
 
@@ -188,14 +243,30 @@ function useFinancingFormViewModel() {
     createMutation.mutate({ ...base, owner: ownerType, ownerId });
   }
 
-  function onCreateCategory() {
+  function onCreateCategory(name: string) {
+    const trimmed = name.trim() || financingCategoryName(languageTag);
+
+    knownCategoryIds.current = ownerCategories.map((category) => category.id);
+    setNewCategoryName(trimmed);
     categoryMutation.mutate({
       icon: "home-city-outline",
-      name: financingCategoryName(languageTag),
+      name: trimmed,
       owner: ownerType,
       ownerId,
       type: "EXPENSE",
     });
+  }
+
+  // Spec 171 FR 3: the amount option defaults "Ao amortizar" to reduce term, the SAC options to reduce installment.
+  function onTermKind(termKind: FinancingFormTermKind) {
+    patch(
+      isEditing
+        ? { termKind }
+        : {
+            mode: termKind === "amount" ? "REDUCE_TERM" : "REDUCE_INSTALLMENT",
+            termKind,
+          },
+    );
   }
 
   const ownerChoices = useMemo(
@@ -208,15 +279,16 @@ function useFinancingFormViewModel() {
       label: account.name,
       value: account.id,
     })),
-    categoryOptions: ownerCategories.map((category) => ({
-      label: category.name,
-      value: category.id,
-    })),
+    categoryNodes,
+    // Spec 171 FR 18: the picker's search starts with "Financiamento" while the owner has no such category.
+    categorySearch: hasFinancingCategory
+      ? undefined
+      : financingCategoryName(languageTag),
     errors,
     formErrorKey: getFinancialErrorMessageKey(
       createMutation.error ?? updateMutation.error ?? categoryMutation.error,
     ),
-    hasFinancingCategory,
+    isBelowMinimum: !!preview.data?.belowMinimum,
     isDirty,
     isEditing,
     isLoading: !state,
@@ -224,6 +296,7 @@ function useFinancingFormViewModel() {
     isSaving: createMutation.isFetching || updateMutation.isFetching,
     languageTag,
     maxFees: MAX_FEES,
+    mostUsedCategoryIds,
     onAddFee: () =>
       state &&
       patch({
@@ -248,6 +321,7 @@ function useFinancingFormViewModel() {
     onRemoveFee: (key: string) =>
       state && patch({ fees: state.fees.filter((fee) => fee.key !== key) }),
     onSave,
+    onTermKind,
     ownerChoices,
     patch,
     preview: preview.data,

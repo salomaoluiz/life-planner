@@ -26,6 +26,8 @@ import {
 
 export type CategoryTreePickerProps = {
   contextLine?: string;
+  /** Text the search starts with (spec 171: "Financiamento" so creating it is one tap) */
+  initialQuery?: string;
   labels: TreePickerLabels;
   nodes: TreeNode[];
   onClose: () => void;
@@ -42,7 +44,7 @@ function CategoryTreePicker(props: CategoryTreePickerProps) {
   const { breakpoint, colors, radius, sizes, spacing } = useKitTheme();
   const wide = breakpoint !== "compact";
   const { labels, testID } = props;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(props.initialQuery ?? "");
   const [draft, setDraft] = useState<string[]>(
     props.mode === "multiple" ? props.value : [],
   );

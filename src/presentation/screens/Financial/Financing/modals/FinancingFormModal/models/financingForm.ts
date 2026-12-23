@@ -31,6 +31,7 @@ interface FinancingFormState {
   amortizationCents: number;
   categoryId: string;
   fees: FeeState[];
+  installmentAmountCents: number;
   installmentsText: string;
   mode: FinancingMode;
   name: string;
@@ -40,12 +41,16 @@ interface FinancingFormState {
   rateText: string;
   rateUnit: FinancingRateUnit;
   startMonth: string;
-  termKind: "amortization" | "installments";
+  termKind: FinancingFormTermKind;
 }
+
+// Spec 171 FR 3: "Nº de parcelas" | "Amortização/mês" | "Valor da parcela".
+type FinancingFormTermKind = "amortization" | "amount" | "installments";
 
 const MAX_NAME = 60;
 const MAX_FEES = 10;
 const MAX_PRINCIPAL = 10000000000;
+const MAX_INSTALLMENT_AMOUNT = 10000000000;
 const RATE_LIMITS: Record<FinancingRateUnit, number> = { MONTH: 20, YEAR: 500 };
 
 function createInitialState(params: {
@@ -57,6 +62,7 @@ function createInitialState(params: {
     amortizationCents: 0,
     categoryId: "",
     fees: [],
+    installmentAmountCents: 0,
     installmentsText: "",
     mode: "REDUCE_INSTALLMENT",
     name: "",
@@ -88,7 +94,8 @@ function rewritesSchedule(
     state.startMonth !== initial.startMonth ||
     state.installmentsText !== initial.installmentsText ||
     state.termKind !== initial.termKind ||
-    state.amortizationCents !== initial.amortizationCents
+    state.amortizationCents !== initial.amortizationCents ||
+    state.installmentAmountCents !== initial.installmentAmountCents
   );
 }
 
@@ -102,6 +109,7 @@ function stateFromDetail(detail: FinancingDetailEntity): FinancingFormState {
       key: fee.id,
       name: fee.name,
     })),
+    installmentAmountCents: detail.installmentAmount ?? 0,
     installmentsText: String(detail.installments),
     mode: detail.mode,
     name: detail.name,
@@ -111,8 +119,20 @@ function stateFromDetail(detail: FinancingDetailEntity): FinancingFormState {
     rateText: String(detail.rateValue).replace(".", ","),
     rateUnit: detail.rateUnit,
     startMonth: detail.startMonth,
-    termKind: "installments",
+    termKind:
+      detail.termKind === "FIXED_INSTALLMENT" ? "amount" : "installments",
   };
+}
+
+// Exactly one term field goes to the API (spec 171 FR 1).
+function termField(state: FinancingFormState) {
+  if (state.termKind === "amount") {
+    return { installmentAmount: state.installmentAmountCents };
+  }
+
+  return state.termKind === "installments"
+    ? { installments: Number(state.installmentsText) }
+    : { monthlyAmortization: state.amortizationCents };
 }
 
 function toComparable(state: FinancingFormState) {
@@ -140,9 +160,7 @@ function toFormParams(state: FinancingFormState) {
     rateUnit: state.rateUnit,
     rateValue: parseRate(state.rateText),
     startMonth: state.startMonth,
-    ...(state.termKind === "installments"
-      ? { installments: Number(state.installmentsText) }
-      : { monthlyAmortization: state.amortizationCents }),
+    ...termField(state),
   };
 }
 
@@ -175,6 +193,13 @@ function validate(state: FinancingFormState): FinancingFormErrors {
     ) {
       errors.term = "financial.financing.form.errorTerm";
     }
+  } else if (state.termKind === "amount") {
+    if (
+      state.installmentAmountCents < 1 ||
+      state.installmentAmountCents > MAX_INSTALLMENT_AMOUNT
+    ) {
+      errors.term = "financial.financing.form.errorTerm";
+    }
   } else if (
     state.amortizationCents < 1 ||
     Math.ceil(state.principalCents / state.amortizationCents) > 600
@@ -195,8 +220,10 @@ export {
   createInitialState,
   FinancingFormErrors,
   FinancingFormState,
+  FinancingFormTermKind,
   isSameState,
   MAX_FEES,
+  MAX_INSTALLMENT_AMOUNT,
   MAX_NAME,
   newFeeKey,
   rewritesSchedule,

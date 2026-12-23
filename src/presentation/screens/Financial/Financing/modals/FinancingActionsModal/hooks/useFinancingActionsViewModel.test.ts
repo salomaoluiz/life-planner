@@ -6,7 +6,7 @@ import { useCases } from "@application/useCases";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 
-import { detail, row } from "../../../mocks/financing.mocks";
+import { detail, fixedDetail, row } from "../../../mocks/financing.mocks";
 import useFinancingActionsViewModel from "./useFinancingActionsViewModel";
 
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
@@ -36,6 +36,7 @@ jest.mock("@application/useCases", () => ({
     },
     getFinancialAccountsUseCase: { execute: jest.fn() },
     getFinancialFinancingUseCase: { execute: jest.fn() },
+    previewFinancialFinancingUseCase: { execute: jest.fn() },
     simulateFinancialFinancingUseCase: { execute: jest.fn() },
   },
 }));
@@ -200,4 +201,95 @@ it("SHOULD switch tabs, report a paid off financing AND wait for the financing t
 
   expect(loading.isLoading).toBe(true);
   act(() => loading.onSubmit());
+});
+
+describe("spec 171", () => {
+  it("SHOULD default a fixed installment financing to reduce term AND to defining by the amount", () => {
+    given(fixedDetail);
+    const { result } = setup();
+
+    expect(result.current.isFixed).toBe(true);
+    expect(result.current.mode).toBe("REDUCE_TERM");
+    expect(result.current.termOption).toBe("amount");
+    expect(result.current.installmentAmountCents).toBe(300000);
+    expect(
+      setup({ id: "f", mode: "REDUCE_INSTALLMENT" }).result.current.mode,
+    ).toBe("REDUCE_INSTALLMENT");
+  });
+
+  it("SHOULD submit the new installment amount AND show its effects AND the interest it changes", () => {
+    given(fixedDetail);
+    jest.mocked(useQuery).mockReturnValue({
+      data: {
+        amortizationFirst: 142130,
+        belowMinimum: false,
+        installments: 80,
+        interestTotal: 800000,
+        lastMonth: "2033-08",
+        minimumInstallment: 157871,
+      },
+    } as never);
+    const { result } = setup({ id: "financing-1", tab: "term" });
+
+    act(() => result.current.onInstallmentAmount(350000));
+
+    expect(result.current.effects.map((effect) => effect.key)).toEqual([
+      "afterInstallment",
+      "afterAmortization",
+      "afterRemaining",
+    ]);
+    expect(result.current.effects[2]).toMatchObject({
+      count: 80,
+      month: "2033-08",
+    });
+    expect(result.current.interestDelta).toBe(
+      fixedDetail.interestToPay - 800000,
+    );
+    act(() => result.current.onSubmit());
+    expect(mutations.term.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "financing-1", installmentAmount: 350000 }),
+    );
+  });
+
+  it("SHOULD NOT submit an amount below the minimum", () => {
+    given(fixedDetail);
+    jest.mocked(useQuery).mockReturnValue({
+      data: { belowMinimum: true, minimumInstallment: 157871 },
+    } as never);
+    const { result } = setup({ id: "financing-1", tab: "term" });
+
+    act(() => result.current.onInstallmentAmount(157870));
+    act(() => result.current.onSubmit());
+
+    expect(result.current.termMinimumError).toBe(true);
+    expect(result.current.termMinimumInstallment).toBe(157871);
+    expect(mutations.term.mutate).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD change the financing to SAC by the number of installments OR by the monthly amortization", () => {
+    given(fixedDetail);
+    const { result } = setup({ id: "financing-1", tab: "term" });
+
+    act(() => {
+      result.current.onTermOption("installments");
+      result.current.onInstallments("60");
+    });
+    act(() => result.current.onSubmit());
+    expect(mutations.term.mutate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ installments: 60 }),
+    );
+
+    act(() => {
+      result.current.onTermOption("amortization");
+      result.current.onTermAmortization(250000);
+    });
+    expect(result.current.effects.map((effect) => effect.key)).toEqual([
+      "afterLast",
+      "afterInstallment",
+    ]);
+    act(() => result.current.onSubmit());
+    expect(mutations.term.mutate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ monthlyAmortization: 250000 }),
+    );
+  });
 });

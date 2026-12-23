@@ -3,6 +3,17 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.37.0] - 2026-12-23
+
+### Added
+
+- Financings by a fixed installment: a new "Valor da parcela" option in the financing form, with a live preview (months, last installment, interest until the end and the comparison with SAC) and the minimum amount explained before saving (spec 171).
+- The monthly item and the card show the fixed amount; recording more or less than it explains the effect, "Amortizar" offers reduce term (keeps the amount) or reduce installment (new amount, same end), and "Mudar parcela" changes the amount or goes back to SAC, with undo in "Pagamentos feitos" (spec 171).
+
+### Changed
+
+- The financing form picks its category with the standard category picker (tree, most used, create in place) instead of a flat list (spec 171).
+
 ## [5.36.0] - 2026-12-22
 
 ### Added

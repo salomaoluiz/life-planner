@@ -1,5 +1,7 @@
 const financingTestIds = {
   card: (id: string) => `financial.financing.list.card.${id}`,
+  cardAmortization: (id: string) =>
+    `financial.financing.list.card.${id}.amortization`,
   empty: "financial.financing.list.empty",
   list: "financial.financing.list",
   newButton: "financial.financing.new",

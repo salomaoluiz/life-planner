@@ -147,9 +147,11 @@ it("SHOULD map the preview, the simulation AND the amortization result", () => {
     }),
   ).toEqual({
     balance: 5,
+    installmentAmount: null,
     installments: 3,
     interestSaved: 2,
     lastMonth: null,
+    nextAmortization: 0,
     nextInstallment: 0,
   });
   expect(
@@ -194,9 +196,11 @@ it("SHOULD default every field of an empty payload", () => {
   });
   expect(FinancingModel.simulationFromJSON({})).toEqual({
     balance: 0,
+    installmentAmount: null,
     installments: 0,
     interestSaved: 0,
     lastMonth: null,
+    nextAmortization: 0,
     nextInstallment: 0,
   });
 });
@@ -259,4 +263,112 @@ it("SHOULD default the amortization result AND read a missing history as empty",
     FinancingModel.amortizationFromJSON({ financing: {} }).transactionId,
   ).toBe("");
   expect(FinancingModel.listFromJSON({ items: [] }).items).toEqual([]);
+});
+
+describe("spec 171", () => {
+  it("SHOULD default a summary without the new fields to SAC", () => {
+    expect(
+      FinancingModel.listFromJSON({ items: [summary] }).items[0],
+    ).toMatchObject({
+      belowMinimum: false,
+      installmentAmount: null,
+      minimumInstallment: null,
+      termKind: "SAC",
+    });
+  });
+
+  it("SHOULD map a fixed installment summary", () => {
+    const item = FinancingModel.listFromJSON({
+      items: [
+        {
+          ...summary,
+          belowMinimum: true,
+          installmentAmount: 300000,
+          minimumInstallment: 157871,
+          termKind: "FIXED_INSTALLMENT",
+        },
+      ],
+    }).items[0];
+
+    expect(item).toMatchObject({
+      belowMinimum: true,
+      installmentAmount: 300000,
+      minimumInstallment: 157871,
+      termKind: "FIXED_INSTALLMENT",
+    });
+  });
+
+  it("SHOULD map the fixed installment preview AND the below minimum answer", () => {
+    expect(
+      FinancingModel.previewFromJSON({
+        amortizationFirst: 142130,
+        amortizationNextToLast: 288297,
+        installmentAmount: 300000,
+        minimumInstallment: 157871,
+        sacComparison: { firstInstallment: 363042, interestTotal: 6000000 },
+        termKind: "FIXED_INSTALLMENT",
+      }),
+    ).toMatchObject({
+      amortizationFirst: 142130,
+      amortizationNextToLast: 288297,
+      belowMinimum: false,
+      installmentAmount: 300000,
+      minimumInstallment: 157871,
+      sacComparison: { firstInstallment: 363042, interestTotal: 6000000 },
+      termKind: "FIXED_INSTALLMENT",
+    });
+    expect(
+      FinancingModel.previewFromJSON({
+        belowMinimum: true,
+        minimumInstallment: 157871,
+        termKind: "FIXED_INSTALLMENT",
+      }),
+    ).toMatchObject({ belowMinimum: true, rows: [], sacComparison: null });
+    expect(FinancingModel.previewFromJSON({})).toMatchObject({
+      sacComparison: null,
+      termKind: "SAC",
+    });
+  });
+
+  it("SHOULD map the simulated amount AND the next amortization when sent", () => {
+    expect(
+      FinancingModel.simulationFromJSON({
+        installmentAmount: 281871,
+        nextAmortization: 143736,
+      }),
+    ).toMatchObject({ installmentAmount: 281871, nextAmortization: 143736 });
+  });
+
+  it("SHOULD map a payment change AND a term change back from fixed", () => {
+    const { items } = FinancingModel.historyFromJSON({
+      items: [
+        {
+          date: "2027-01-20",
+          id: "p1",
+          installmentAmount: 350000,
+          previous: {
+            installmentAmount: 300000,
+            termKind: "FIXED_INSTALLMENT",
+          },
+          type: "PAYMENT_CHANGE",
+        },
+        {
+          date: "2027-01-21",
+          id: "t1",
+          installments: 60,
+          previous: { installments: 119, termKind: "SAC" },
+          type: "TERM_CHANGE",
+        },
+      ],
+    });
+
+    expect(items[0]).toEqual({
+      date: "2027-01-20",
+      id: "p1",
+      installmentAmount: 350000,
+      previous: { installmentAmount: 300000, termKind: "FIXED_INSTALLMENT" },
+      type: "PAYMENT_CHANGE",
+    });
+    expect(items[1].previous).toEqual({ installments: 119, termKind: "SAC" });
+  });
 });

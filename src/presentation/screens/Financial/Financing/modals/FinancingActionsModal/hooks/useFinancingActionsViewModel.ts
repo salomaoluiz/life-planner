@@ -6,8 +6,10 @@ import { useCases } from "@application/useCases";
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import {
   FinancingMode,
+  FinancingPreviewEntity,
   FinancingSimulationEntity,
 } from "@domain/entities/financial/FinancingEntity";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import useOwnerScopedQuery from "@presentation/hooks/useOwnerScopedQuery";
 import { useLocaleTag } from "@presentation/i18n";
@@ -17,8 +19,10 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 
 type FinancingActionsVM = ReturnType<typeof useFinancingActionsViewModel>;
 type FinancingActionTab = "adjust" | "amortize" | "term";
+// Spec 171 FR 11: "Definir por".
+type FinancingTermOption = "amortization" | "amount" | "installments";
 
-export type { FinancingActionsVM, FinancingActionTab };
+export type { FinancingActionsVM, FinancingActionTab, FinancingTermOption };
 export default useFinancingActionsViewModel;
 
 function addMonths(month: string, count: number): string {
@@ -28,7 +32,8 @@ function addMonths(month: string, count: number): string {
   return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
-// Spec 167 FR 19-24: "Amortizar" | "Ajustar saldo devedor" | "Mudar parcelas", with the "Depois desta mudança" panel.
+// Spec 167 FR 19-24 and spec 171 FR 10-11, 16: "Amortizar" | "Ajustar saldo devedor" | "Mudar parcela" (defined by the
+// number of installments, the monthly amortization or the installment amount), with the "Depois desta mudança" panel.
 function useFinancingActionsViewModel() {
   const { closeModal } = useModalNavigation();
   const languageTag = useLocaleTag();
@@ -48,11 +53,12 @@ function useFinancingActionsViewModel() {
   );
   const [date, setDate] = useState(today);
   const [accountId, setAccountId] = useState<string>();
-  const [mode, setMode] = useState<FinancingMode>(
-    params.mode === "REDUCE_TERM" ? "REDUCE_TERM" : "REDUCE_INSTALLMENT",
-  );
+  const [chosenMode, setMode] = useState<FinancingMode>();
   const [balanceCents, setBalanceCents] = useState<number>();
   const [installmentsText, setInstallmentsText] = useState<string>();
+  const [chosenOption, setTermOption] = useState<FinancingTermOption>();
+  const [termAmountCents, setTermAmountCents] = useState<number>();
+  const [termAmortizationCents, setTermAmortizationCents] = useState<number>();
   const [submitted, setSubmitted] = useState(false);
 
   const detail = useOwnerScopedQuery({
@@ -73,6 +79,18 @@ function useFinancingActionsViewModel() {
   });
   const financing = detail.data?.financing;
   const next = financing?.next ?? null;
+  const isFixed = financing?.termKind === "FIXED_INSTALLMENT";
+  // Spec 171 FR 10: a fixed installment financing amortizes by reducing the term unless told otherwise.
+  const defaultMode: FinancingMode = isFixed
+    ? "REDUCE_TERM"
+    : "REDUCE_INSTALLMENT";
+  const paramMode =
+    params.mode === "REDUCE_TERM" || params.mode === "REDUCE_INSTALLMENT"
+      ? params.mode
+      : undefined;
+  const mode = chosenMode ?? paramMode ?? defaultMode;
+  const termOption: FinancingTermOption =
+    chosenOption ?? (isFixed ? "amount" : "installments");
 
   const valid = amountCents > 0 && date <= today;
   const simulation = useQuery<FinancingSimulationEntity>({
@@ -122,10 +140,69 @@ function useFinancingActionsViewModel() {
   const installmentsValue = Number(
     installmentsText ?? financing?.remainingInstallments ?? 0,
   );
-  const termValid =
-    Number.isInteger(installmentsValue) &&
-    installmentsValue >= 1 &&
-    installmentsValue <= 600;
+  const amountValue = termAmountCents ?? financing?.installmentAmount ?? 0;
+  const amortizationValue = termAmortizationCents ?? 0;
+  const termValid = isTermValid();
+
+  function isTermValid() {
+    if (termOption === "amount") {
+      return amountValue > 0;
+    }
+    if (termOption === "amortization") {
+      return (
+        amortizationValue > 0 &&
+        Math.ceil((financing?.balance ?? 0) / amortizationValue) <= 600
+      );
+    }
+
+    return (
+      Number.isInteger(installmentsValue) &&
+      installmentsValue >= 1 &&
+      installmentsValue <= 600
+    );
+  }
+
+  // Spec 171 FR 16: the exact figures of an installment amount come from the preview of the balance today.
+  const termPreview = useQuery<FinancingPreviewEntity>({
+    cacheKey: financeKeys.financings.raw(
+      "term-preview",
+      id,
+      today,
+      String(amountValue),
+      String(financing?.balance ?? 0),
+    ),
+    enabled: tab === "term" && termOption === "amount" && termValid && !!next,
+    fetch: async () => {
+      const current = financing as NonNullable<typeof financing>;
+
+      return useCases.previewFinancialFinancingUseCase.execute({
+        accountId: current.accountId,
+        amortizationMode: current.mode,
+        categoryId: current.categoryId,
+        fees: (detail.data?.financing.fees ?? []).map((fee) => ({
+          amount: fee.amount,
+          name: fee.name,
+        })),
+        installmentAmount: amountValue,
+        locale: languageTag,
+        name: current.name,
+        owner: current.owner === OwnerType.FAMILY ? "FAMILY" : "USER",
+        ownerId: current.ownerId,
+        paymentDay: current.paymentDay,
+        principal: current.balance,
+        rateUnit: current.rateUnit,
+        rateValue: current.rateValue,
+        startMonth: (next as NonNullable<typeof next>).month,
+        today,
+      });
+    },
+  });
+  const projected = termPreview.data;
+  // Positive: interest saved until the end; negative: "Juros a mais até o fim".
+  const interestDelta =
+    tab === "term" && termOption === "amount" && projected && financing
+      ? financing.interestToPay - projected.interestTotal
+      : undefined;
   const effects = useMemo(() => {
     if (!financing || !next) {
       return [];
@@ -136,6 +213,47 @@ function useFinancingActionsViewModel() {
           key: "afterBalance" as const,
           now: balance,
           was: financing.balance,
+        },
+      ];
+    }
+    if (tab === "term" && termOption === "amount") {
+      return [
+        {
+          key: "afterInstallment" as const,
+          now: amountValue,
+          was: next.installment,
+        },
+        {
+          key: "afterAmortization" as const,
+          now: projected?.amortizationFirst,
+          was: next.amortization,
+        },
+        {
+          count: projected?.installments,
+          key: "afterRemaining" as const,
+          month: projected?.lastMonth,
+          was: financing.lastMonth ?? undefined,
+        },
+      ];
+    }
+    if (tab === "term" && termOption === "amortization") {
+      const count = termValid
+        ? Math.ceil(financing.balance / amortizationValue)
+        : undefined;
+
+      return [
+        {
+          key: "afterLast" as const,
+          month:
+            count === undefined ? undefined : addMonths(next.month, count - 1),
+          was: financing.lastMonth ?? undefined,
+        },
+        {
+          key: "afterInstallment" as const,
+          now: termValid
+            ? amortizationValue + next.interest + next.fees
+            : undefined,
+          was: next.installment,
         },
       ];
     }
@@ -161,7 +279,18 @@ function useFinancingActionsViewModel() {
     }
 
     return [];
-  }, [financing, next, tab, balance, installmentsValue, termValid]);
+  }, [
+    financing,
+    next,
+    tab,
+    balance,
+    installmentsValue,
+    termValid,
+    termOption,
+    amountValue,
+    amortizationValue,
+    projected,
+  ]);
 
   function onSubmit() {
     setSubmitted(true);
@@ -184,8 +313,17 @@ function useFinancingActionsViewModel() {
       if (date <= today) {
         adjustMutation.mutate({ ...base, balance, date });
       }
-    } else if (termValid) {
-      termMutation.mutate({ ...base, installments: installmentsValue });
+    } else if (termValid && !projected?.belowMinimum) {
+      if (termOption === "amount") {
+        termMutation.mutate({ ...base, installmentAmount: amountValue });
+      } else if (termOption === "amortization") {
+        termMutation.mutate({
+          ...base,
+          monthlyAmortization: amortizationValue,
+        });
+      } else {
+        termMutation.mutate({ ...base, installments: installmentsValue });
+      }
     }
   }
 
@@ -211,8 +349,11 @@ function useFinancingActionsViewModel() {
       amortizeMutation.error ?? adjustMutation.error ?? termMutation.error,
     ),
     financing,
+    installmentAmountCents: amountValue,
     installmentsText:
       installmentsText ?? String(financing?.remainingInstallments ?? ""),
+    interestDelta,
+    isFixed,
     isLoading: !financing,
     isPaidOff: !!financing && !next,
     isSaving:
@@ -226,14 +367,21 @@ function useFinancingActionsViewModel() {
     onBalance: setBalanceCents,
     onClose: closeModal,
     onDate: setDate,
+    onInstallmentAmount: setTermAmountCents,
     onInstallments: setInstallmentsText,
     onMode: setMode,
     onSubmit,
     onTab: (value: string) => setTab(value as FinancingActionTab),
+    onTermAmortization: setTermAmortizationCents,
+    onTermOption: (value: FinancingTermOption) => setTermOption(value),
     simulation: simulation.data,
     submitted,
     tab,
+    termAmortizationCents: amortizationValue,
     termError: submitted && !termValid,
+    termMinimumError: !!projected?.belowMinimum,
+    termMinimumInstallment: projected?.minimumInstallment ?? undefined,
+    termOption,
     today,
   };
 }

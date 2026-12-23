@@ -50,6 +50,8 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
 
   const month = monthText(vm.today.slice(0, 7), tag);
   const next = financing.next;
+  const isFixed = financing.termKind === "FIXED_INSTALLMENT";
+  const lastRow = vm.schedule[vm.schedule.length - 1];
   const rateText =
     financing.rateUnit === "MONTH"
       ? t("financial.financing.rate.summaryMonth", {
@@ -73,9 +75,34 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
       return t("financial.financing.detail.adjustRow");
     }
 
+    if (item.type === "PAYMENT_CHANGE") {
+      return t("financial.financing.history.paymentChange", {
+        amount: formatMoney(item.installmentAmount ?? 0, tag),
+      });
+    }
+    if (item.previous?.termKind === "FIXED_INSTALLMENT") {
+      return t("financial.financing.history.backToSac", {
+        count: item.installments ?? 0,
+      });
+    }
+
     return t("financial.financing.detail.termRow", {
       count: item.installments ?? 0,
     });
+  }
+  // Spec 171 FR 12: "antes R$ 3.000,00" or "antes 119 parcelas (SAC)".
+  function previousText(item: FinancingHistoryItemEntity) {
+    const previous = item.previous;
+
+    if (!previous) {
+      return "";
+    }
+
+    return previous.termKind === "FIXED_INSTALLMENT"
+      ? formatMoney(previous.installmentAmount ?? 0, tag)
+      : t("financial.financing.history.previousSac", {
+          count: previous.installments ?? 0,
+        });
   }
   function historyMeta(item: FinancingHistoryItemEntity) {
     const date = dateText(item.date, tag);
@@ -102,6 +129,13 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
     }
     if (item.type === "BALANCE_ADJUSTMENT") {
       return t("financial.financing.detail.adjustMeta", { date });
+    }
+
+    if (item.previous) {
+      return t("financial.financing.history.before", {
+        date,
+        previous: previousText(item),
+      });
     }
 
     return t("financial.financing.detail.termMeta", { date });
@@ -134,12 +168,17 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
           <Text.Title value={financing.name} />
           <Text.Caption
             tone="secondary"
-            value={t("financial.financing.detail.subtitle", {
-              account: vm.accountName,
-              category: vm.categoryName,
-              day: financing.paymentDay,
-              rate: rateText,
-            })}
+            value={t(
+              isFixed
+                ? "financial.financing.detail.subtitleFixed"
+                : "financial.financing.detail.subtitle",
+              {
+                account: vm.accountName,
+                category: vm.categoryName,
+                day: financing.paymentDay,
+                rate: rateText,
+              },
+            )}
           />
         </View>
         <View style={styles.actions}>
@@ -185,6 +224,19 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
             tone="expense"
           />
         </View>
+        {financing.belowMinimum ? (
+          <Callout testID={detailTestIds.belowMinimum} tone="expense">
+            <Text.Caption
+              tone="expense"
+              value={t("financial.financing.belowMinimum", {
+                amount: formatMoney(
+                  (financing.minimumInstallment ?? 1) - 1,
+                  tag,
+                ),
+              })}
+            />
+          </Callout>
+        ) : null}
         {vm.errorMessageKey ? (
           <Callout tone="expense">
             <Text.Caption tone="expense" value={t(vm.errorMessageKey)} />
@@ -216,9 +268,12 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
                     }
                   : undefined
               }
-              label={t("financial.financing.nextInstallment", {
-                month: next ? monthText(next.month, tag) : month,
-              })}
+              label={t(
+                isFixed
+                  ? "financial.financing.detail.fixedTile"
+                  : "financial.financing.nextInstallment",
+                { month: next ? monthText(next.month, tag) : month },
+              )}
               value={formatMoney(next?.installment ?? 0, tag)}
             />
           </View>
@@ -227,9 +282,15 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
               extra={
                 financing.lastMonth
                   ? {
-                      text: t("financial.financing.detail.lastIn", {
-                        month: shortMonthText(financing.lastMonth, tag),
-                      }),
+                      text:
+                        isFixed && lastRow
+                          ? t("financial.financing.detail.lastInFixed", {
+                              amount: formatMoney(lastRow.installment, tag),
+                              month: shortMonthText(financing.lastMonth, tag),
+                            })
+                          : t("financial.financing.detail.lastIn", {
+                              month: shortMonthText(financing.lastMonth, tag),
+                            }),
                     }
                   : undefined
               }
@@ -322,7 +383,11 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
               ) : null}
               <Text.Caption
                 tone="secondary"
-                value={t("financial.financing.detail.scheduleNote")}
+                value={t(
+                  isFixed
+                    ? "financial.financing.detail.scheduleNoteFixed"
+                    : "financial.financing.detail.scheduleNote",
+                )}
               />
             </Card>
           </View>
@@ -350,12 +415,20 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
                   }
                   options={[
                     {
-                      label: t("financial.financing.mode.reduceInstallment"),
+                      label: t(
+                        isFixed
+                          ? "financial.financing.mode.reduceInstallmentNew"
+                          : "financial.financing.mode.reduceInstallment",
+                      ),
                       testID: detailTestIds.simulateMode("inst"),
                       value: "inst",
                     },
                     {
-                      label: t("financial.financing.mode.reduceTerm"),
+                      label: t(
+                        isFixed
+                          ? "financial.financing.mode.reduceTermKeep"
+                          : "financial.financing.mode.reduceTerm",
+                      ),
                       testID: detailTestIds.simulateMode("term"),
                       value: "term",
                     },
@@ -372,7 +445,11 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
                         />
                         <Text.Heading
                           value={formatMoney(
-                            vm.simulation.nextInstallment,
+                            isFixed &&
+                              vm.mode === "REDUCE_INSTALLMENT" &&
+                              vm.simulation.installmentAmount
+                              ? vm.simulation.installmentAmount
+                              : vm.simulation.nextInstallment,
                             tag,
                           )}
                         />
@@ -443,7 +520,9 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
                     <View>
                       <Text.BodyStrong
                         tone={
-                          item.type === "BALANCE_ADJUSTMENT"
+                          item.type === "BALANCE_ADJUSTMENT" ||
+                          item.type === "PAYMENT_CHANGE" ||
+                          item.type === "TERM_CHANGE"
                             ? "primary"
                             : "expense"
                         }
@@ -460,6 +539,7 @@ function Wide({ vm }: AdaptiveViewProps<FinancingDetailVM>) {
                         />
                       ) : null}
                       {item.type === "BALANCE_ADJUSTMENT" ||
+                      item.type === "PAYMENT_CHANGE" ||
                       item.type === "TERM_CHANGE" ? (
                         <Button.Ghost
                           inline

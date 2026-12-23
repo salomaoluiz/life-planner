@@ -196,7 +196,7 @@ New and changed contract (additive, `includeInbox=false` restores the 165 number
 
 ## Financings (spec 167)
 
-`/v1/finance/financings` (list, detail, history, preview, simulate, amortizations, balance-adjustments, term, events), `?today=&locale=` on every call, 422 codes mapped to `FinancingRefused.reason`; payment rows carry `financingId` + `lookups.financings`; `PATCH /transactions/:id { financingId: null }` unlinks; inbox items carry `financingId`.
+`/v1/finance/financings` (list, detail, history, preview, simulate, amortizations, balance-adjustments, term, events), `?today=&locale=` on every call, 422 codes mapped to `FinancingRefused.reason`; payment rows carry `financingId` + `lookups.financings`; `PATCH /transactions/:id { financingId: null }` unlinks; inbox items carry `financingId`. Spec 171: create/update/preview/term bodies carry exactly one of `installments | monthlyAmortization | installmentAmount` (cents); responses add `termKind`, `installmentAmount`, `belowMinimum`, `minimumInstallment` (summary/detail), `amortizationFirst`, `amortizationNextToLast`, `sacComparison` (preview, `belowMinimum: true` without rows below the minimum), `installmentAmount` (simulate), history `PAYMENT_CHANGE` with `previous`; 422 `FINANCING_INSTALLMENT_TOO_LOW` maps to `FinancingRefused`.
 
 ## Goals (spec 168)
 

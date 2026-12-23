@@ -61,6 +61,7 @@ const FINANCING_REFUSED_KEYS: Record<
   FINANCING_ACCOUNT_INVALID: "financial.financing.form.accountInvalid",
   FINANCING_CATEGORY_INVALID: "financial.financing.form.categoryInvalid",
   FINANCING_DATE_IN_FUTURE: "financial.financing.errors.future",
+  FINANCING_INSTALLMENT_TOO_LOW: "financial.financing.errors.installmentTooLow",
   FINANCING_PAID_OFF: "financial.financing.errors.paidOff",
   FINANCING_TERM_INVALID: "financial.financing.form.termInvalid",
   UNKNOWN: "common.errors.generic",
