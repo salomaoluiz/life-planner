@@ -8,6 +8,10 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface ListItemProps {
   accessibilityLabel?: string;
+  /** The title in the expense color: a row that deletes something (spec 173) */
+  destructive?: boolean;
+  /** Dimmed and not pressable, still announced as a (disabled) button (a menu entry that does not apply, spec 173) */
+  disabled?: boolean;
   divider?: boolean;
   /** Tints the row (the favorite account, spec 094.2) */
   highlight?: boolean;
@@ -58,6 +62,7 @@ function ListItem(props: ListItemProps) {
               numberOfLines={1}
               strikethrough={props.strikethrough}
               testID={testID && `${testID}-title`}
+              tone={props.destructive ? "expense" : undefined}
               value={props.title}
             />
             {props.titleTrailing}
@@ -67,6 +72,7 @@ function ListItem(props: ListItemProps) {
             numberOfLines={1}
             strikethrough={props.strikethrough}
             testID={testID && `${testID}-title`}
+            tone={props.destructive ? "expense" : undefined}
             value={props.title}
           />
         )}
@@ -83,7 +89,8 @@ function ListItem(props: ListItemProps) {
     </>
   );
 
-  const interactive = !!props.onPress || !!props.onLongPress;
+  const interactive =
+    !!props.onPress || !!props.onLongPress || !!props.disabled;
 
   return (
     <View>
@@ -91,6 +98,7 @@ function ListItem(props: ListItemProps) {
         <Touchable
           accessibilityLabel={props.accessibilityLabel ?? props.title}
           accessibilityRole="button"
+          disabled={props.disabled}
           onLongPress={props.onLongPress}
           onPress={props.onPress}
           selected={props.selected}

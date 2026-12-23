@@ -7,6 +7,8 @@ import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface ChoiceTileGroupProps {
+  /** Tiles per row: 2 (default) or 3 (the frequency kinds of a routine task, spec 173) */
+  columns?: 2 | 3;
   disabled?: boolean;
   label?: string;
   onChange: (value: string) => void;
@@ -16,7 +18,8 @@ export interface ChoiceTileGroupProps {
 }
 
 export interface ChoiceTileOption {
-  icon: string;
+  /** Without an icon the label is centered in the tile (spec 173) */
+  icon?: string;
   label: string;
   /** Overrides `<group testID>-<value>` for this tile. */
   testID?: string;
@@ -26,6 +29,7 @@ export interface ChoiceTileOption {
 // A two-column grid of radio tiles (icon + label): the roomy twin of a chip row, for web and tablet.
 function ChoiceTileGroup(props: ChoiceTileGroupProps) {
   const { colors, radius, sizes, spacing } = useKitTheme();
+  const centered = props.options.every((option) => !option.icon);
   const styles = StyleSheet.create({
     grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     tile: {
@@ -34,10 +38,11 @@ function ChoiceTileGroup(props: ChoiceTileGroupProps) {
       borderColor: colors.border,
       borderRadius: radius.sm,
       borderWidth: 1,
-      flexBasis: "47%",
+      flexBasis: props.columns === 3 ? "30%" : "47%",
       flexDirection: "row",
       flexGrow: 1,
       gap: spacing.sm,
+      justifyContent: centered ? "center" : "flex-start",
       minHeight: sizes.touchTarget,
       paddingHorizontal: spacing.md,
     },
@@ -71,11 +76,13 @@ function ChoiceTileGroup(props: ChoiceTileGroupProps) {
                 (props.testID && `${props.testID}-${option.value}`)
               }
             >
-              <Icon
-                color={selected ? colors.accentText : colors.textPrimary}
-                name={option.icon}
-                size={20}
-              />
+              {option.icon ? (
+                <Icon
+                  color={selected ? colors.accentText : colors.textPrimary}
+                  name={option.icon}
+                  size={20}
+                />
+              ) : null}
               <Text.Body
                 tone={selected ? "accent" : "primary"}
                 value={option.label}

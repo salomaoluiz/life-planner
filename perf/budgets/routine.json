@@ -1,0 +1,47 @@
+{
+  "routine.move-family.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_move_family"
+  },
+  "routine.move-family.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.routine-detail.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/[id].tsx"
+  },
+  "routine.routine-detail.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.routine-form.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_routine_form"
+  },
+  "routine.routine-form.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.routines.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/index.tsx"
+  },
+  "routine.routines.render.mount": {
+    "maxCommits": 5
+  },
+  "routine.task-form.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_task_form"
+  },
+  "routine.task-form.render.mount": {
+    "maxCommits": 4
+  }
+}

@@ -1,0 +1,243 @@
+import { useIsFocused } from "@react-navigation/native";
+import { router } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+
+import { useUser } from "@application/providers/user";
+import { routineKeys } from "@application/queryKeys/routineKeys";
+import { useCases } from "@application/useCases";
+import {
+  RoutinesPage,
+  RoutineSummary,
+} from "@domain/entities/routine/RoutineEntities";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import {
+  refetchStaleFetcherData,
+  useMutation,
+  useQuery,
+} from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import { useTranslation } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
+import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
+import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+import routineTestIds from "@screens/Routine/testIds";
+
+import RoutineCardUIModel from "../models/RoutineCardUIModel";
+
+export interface OwnerChip {
+  id: string;
+  label: string;
+  testID: string;
+  value: string;
+}
+
+export type RoutinesListVM = ReturnType<typeof useRoutinesListViewModel>;
+
+export default useRoutinesListViewModel;
+
+// Spec 173 FR 20-22, 24: the routines the user reads (owner chips when there is more than one owner, the archived list
+// as a filter state), keyset pages of 50.
+function useRoutinesListViewModel() {
+  const isFocused = useIsFocused();
+  const { t } = useTranslation();
+  const { openModal } = useModalNavigation();
+  const owners = useOwners().data;
+  const selfId = useUser().data?.profile.id ?? "";
+  const [filter, setFilter] = useState(ALL_OWNERS);
+  const [archived, setArchived] = useState(false);
+  const [more, setMore] = useState<{
+    cursor: null | string;
+    items: RoutineSummary[];
+  }>();
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [deleting, setDeleting] = useState<RoutineSummary>();
+  const [actionError, setActionError] = useState<TranslationKeys>();
+  const ownerId = filter === ALL_OWNERS ? undefined : filter;
+  const ownQuery = filter !== ALL_OWNERS || archived;
+
+  // The chips count from the unfiltered active list, which is also the list itself until a filter is chosen.
+  const allQuery = useQuery<RoutinesPage>({
+    cacheKey: routineKeys.list(ALL_OWNERS, false),
+    fetch: async () => useCases.getRoutinesUseCase.execute({ archived: false }),
+  });
+  const filteredQuery = useQuery<RoutinesPage>({
+    cacheKey: routineKeys.list(filter, archived),
+    enabled: ownQuery,
+    fetch: async () =>
+      useCases.getRoutinesUseCase.execute({ archived, ownerId }),
+  });
+  const query = ownQuery ? filteredQuery : allQuery;
+
+  useEffect(() => {
+    setMore(undefined);
+  }, [query.data, filter, archived]);
+
+  useEffect(() => {
+    if (isFocused) {
+      refetchStaleFetcherData([routineKeys.all()]);
+    }
+  }, [isFocused]);
+
+  const items = useMemo(
+    () => [...(query.data?.items ?? []), ...(more?.items ?? [])],
+    [query.data, more],
+  );
+  const familyIds = useMemo(
+    () =>
+      items
+        .filter((item) => item.owner.type === OwnerType.FAMILY)
+        .map((item) => item.owner.id),
+    [items],
+  );
+  const members = useMembersByUser(familyIds);
+  const readable = owners ?? [];
+  const showOwner = readable.length > 1;
+  const nextCursor =
+    more === undefined ? (query.data?.nextCursor ?? null) : more.cursor;
+  const counts = query.data?.counts ?? { active: 0, archived: 0 };
+  const allItems = allQuery.data?.items ?? [];
+
+  function countOf(owner: { id: string; type: OwnerType }) {
+    return allItems.filter((item) =>
+      owner.type === OwnerType.USER
+        ? item.owner.type === OwnerType.USER
+        : item.owner.id === owner.id,
+    ).length;
+  }
+
+  const personal = readable.find((owner) => owner.type === OwnerType.USER);
+  const families = readable
+    .filter((owner) => owner.type === OwnerType.FAMILY)
+    .sort(
+      (a, b) =>
+        Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name),
+    );
+  const chips: OwnerChip[] = showOwner
+    ? [
+        {
+          id: "all",
+          label: t("routines.list.chipAll", {
+            count: allQuery.data?.counts.active ?? 0,
+          }),
+          testID: routineTestIds.list.chipAll,
+          value: ALL_OWNERS,
+        },
+        ...(personal
+          ? [
+              {
+                id: "personal",
+                label: t("routines.list.chipPersonal", {
+                  count: countOf(personal),
+                }),
+                testID: routineTestIds.list.chipPersonal,
+                value: personal.id,
+              },
+            ]
+          : []),
+        ...families.map((family) => ({
+          id: family.id,
+          label: t("routines.list.chipOwner", {
+            count: countOf(family),
+            name: family.name,
+          }),
+          testID: routineTestIds.list.chipOwner(family.id),
+          value: family.id,
+        })),
+      ]
+    : [];
+
+  const cards = items.map(
+    (item) => new RoutineCardUIModel(item, { members, selfId, showOwner, t }),
+  );
+
+  const reactivate = useMutation({
+    cacheKey: [useCases.reactivateRoutineUseCase.uniqueName],
+    fetch: async (id: string) => useCases.reactivateRoutineUseCase.execute(id),
+  });
+  const remove = useMutation({
+    cacheKey: [useCases.deleteRoutineUseCase.uniqueName],
+    fetch: async (id: string) => useCases.deleteRoutineUseCase.execute(id),
+  });
+
+  useEffect(() => {
+    if (reactivate.status === "success" || remove.status === "success") {
+      setDeleting(undefined);
+      setActionError(undefined);
+      void invalidateRoutines();
+    }
+  }, [reactivate.status, remove.status]);
+
+  useEffect(() => {
+    const error = reactivate.error ?? remove.error;
+
+    if (error) {
+      setDeleting(undefined);
+      setActionError(routineErrorKey(error));
+    }
+  }, [reactivate.error, remove.error]);
+
+  async function onLoadMore() {
+    if (!nextCursor || loadingMore) {
+      return;
+    }
+
+    setLoadingMore(true);
+
+    try {
+      const page = await useCases.getRoutinesUseCase.execute({
+        archived,
+        cursor: nextCursor,
+        ownerId,
+      });
+
+      setMore((current) => ({
+        cursor: page.nextCursor,
+        items: [...(current?.items ?? []), ...page.items],
+      }));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  return {
+    actionError,
+    archived,
+    archivedCount: counts.archived,
+    canLoadMore: !!nextCursor,
+    cards,
+    chips,
+    deleting,
+    errorKey:
+      query.error && !query.data ? ("routines.list.error" as const) : undefined,
+    filter,
+    isEmpty: !!query.data && items.length === 0,
+    isLoading: query.isFetching && !query.data,
+    isLoadingMore: loadingMore,
+    isMutating: reactivate.isFetching || remove.isFetching,
+    onArchivedToggle: () => {
+      setActionError(undefined);
+      setArchived((value) => !value);
+    },
+    onCardPress: (id: string) => router.push(`/routines/${id}` as never),
+    onDeleteCancel: () => setDeleting(undefined),
+    onDeleteConfirm: () => {
+      if (deleting) {
+        remove.mutate(deleting.id);
+      }
+    },
+    onDeletePress: (id: string) =>
+      setDeleting(items.find((item) => item.id === id)),
+    onFilterChange: (value: string) => {
+      setActionError(undefined);
+      setFilter(value);
+    },
+    onLoadMore,
+    onNewPress: () => openModal("routines_routine_form"),
+    onReactivate: (id: string) => reactivate.mutate(id),
+    onRetry: async () => query.refetch(),
+    showChips: showOwner,
+  };
+}

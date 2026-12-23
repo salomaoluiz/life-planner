@@ -99,6 +99,7 @@ function useStyles(
     grabberArea: { paddingVertical: spacing.xs },
     header: {
       alignItems: "center",
+      columnGap: spacing.sm,
       flexDirection: "row",
       justifyContent: "space-between",
       paddingHorizontal: spacing.lg,
@@ -106,6 +107,7 @@ function useStyles(
     },
     headerForm: {
       alignItems: "center",
+      columnGap: spacing.sm,
       flexDirection: "row",
       justifyContent: "space-between",
       paddingLeft: spacing.xxl,

@@ -19,6 +19,7 @@ export const migrationAllowList = [
 export const shellBreakpointAllowList = [
   "src/presentation/screens/Financial/Layout/**",
   "src/presentation/screens/Investment/Layout/**",
+  "src/presentation/screens/Routine/Layout/**",
   "src/presentation/screens/Stock/Layout/**",
   "src/presentation/screens/Travel/Layout/**",
   "src/presentation/screens/Navigation/containers/AppTabBar/**",
@@ -67,6 +68,8 @@ export const colorLiteralIgnores = [
   // the fixed color of each suggested packing category (spec 156 FR 6)
   "src/presentation/constants/packingColors.ts",
   "src/presentation/constants/tripCover.ts",
+  // stored routine colors are user data (spec 173)
+  "src/presentation/constants/routineAppearance.ts",
 ];
 
 const testsAndMocks = [

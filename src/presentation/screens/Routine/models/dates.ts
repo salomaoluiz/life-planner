@@ -1,0 +1,17 @@
+// Spec 173: calendar days travel as `YYYY-MM-DD`; the date picker works with local `Date`s at noon (no DST edge).
+export function localToday(now: Date = new Date()): string {
+  return toIsoDay(now);
+}
+
+export function toIsoDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function toPickerDate(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Date(year, month - 1, date, 12);
+}

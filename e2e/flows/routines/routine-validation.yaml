@@ -1,0 +1,54 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-validation
+tags:
+  - routines
+  - spec-173
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 173: with no routine the list invites to create one; a second routine with the name of an existing one is
+# refused under the name field and the form stays open.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-routines"
+# The empty state.
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000
+- assertVisible: "No routines yet"
+# One routine through the API, then the same name through the form.
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      USER_ID: ${output.USER_ID}
+      NAME: E2E Duplicate
+- tapOn:
+    id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.form.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.form.name"
+- inputText: "E2E Duplicate"
+- tapOn:
+    id: "routines.form.save"
+- extendedWaitUntil:
+    visible: "Another routine already has this name."
+    timeout: 20000
+# The form did not close.
+- assertVisible:
+    id: "routines.form.name"
