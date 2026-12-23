@@ -44,6 +44,23 @@ onFlowComplete:
 - tapOn:
     id: "investment.allocation.max-portfolio-input"
 - inputText: "10"
+# The class rows scroll inside the left column: swipe there (the screen center is the divider).
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
 - tapOn:
     id: "investment.allocation.targets-input-PRIVATE"
 - inputText: "100"
@@ -70,7 +87,7 @@ onFlowComplete:
           id: "investment.reviews.mark-reviewed"
 - extendedWaitUntil:
     visible:
-      id: "investment.reviews.panel-portfolio-bar"
+      id: "investment.reviews.panel-portfolio-room"
     timeout: 20000
 - assertVisible:
     id: "investment.reviews.panel-portfolio-room"

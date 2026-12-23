@@ -36,6 +36,10 @@ onFlowComplete:
     id: "investment.matrix.review-next-blank"
 - assertNotVisible:
     id: "investment.reviews.modal-answer-hint"
+# Narrow web: the panel sits above the score card in the right column; folding it brings the score into view (spec 170).
+- tapOn:
+    id: "investment.reviews.panel-toggle"
+    optional: true
 - assertVisible:
     id: "investment.matrix.review-score"
 # Tapping the chosen answer again clears it and the question is blank again.
