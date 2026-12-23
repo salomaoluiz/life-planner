@@ -45,6 +45,7 @@ it("SHOULD forward every method to the datasource and return its result", async 
     ["getAllocation", [{ ownerId: "a" }]],
     ["getReinvestmentSettings", [{ ownerId: "a" }]],
     ["getAssetReviews", [{ assetId: "a" }]],
+    ["getReviewContext", [{ assetId: "a" }]],
     ["getReviews", [{ ownerId: "a" }]],
     ["getReviewsSummary", [{}]],
     ["markReviewed", [{ assetId: "a" }]],

@@ -48,6 +48,7 @@ async function setContributionSettings(
   params: SetInvestmentContributionSettingsParams,
 ) {
   const body = {
+    maxAssetPortfolioBp: params.maxAssetPortfolioBp,
     maxAssets: params.maxAssets,
     minBlockCents: params.minBlockCents,
     ownerId: params.ownerId,
@@ -60,6 +61,11 @@ async function setContributionSettings(
     );
 
     return {
+      maxAssetPortfolioBp:
+        data.maxAssetPortfolioBp === null ||
+        data.maxAssetPortfolioBp === undefined
+          ? null
+          : Number(data.maxAssetPortfolioBp),
       maxAssets: Number(data.maxAssets),
       minBlockCents: Number(data.minBlockCents),
     };

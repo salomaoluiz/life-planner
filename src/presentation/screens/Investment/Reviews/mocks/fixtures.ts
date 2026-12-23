@@ -1,5 +1,6 @@
 import {
   InvestmentReview,
+  InvestmentReviewContext,
   InvestmentReviews,
   InvestmentReviewsSummary,
 } from "@domain/entities/investment/ReviewEntities";
@@ -24,6 +25,65 @@ function makeReview(
       score: 80,
       unitPriceCents: 15810,
     },
+    ...overrides,
+  };
+}
+
+// Spec 170: the numbers of the "data to answer" panel (fake tickers and sectors).
+function makeReviewContext(
+  overrides: Partial<InvestmentReviewContext> = {},
+): InvestmentReviewContext {
+  return {
+    assetClass: {
+      assetClass: "BR_STOCK" as never,
+      currentBp: 4310,
+      gapCents: -310000,
+      status: "ABOVE",
+      targetBp: 4000,
+    },
+    concentration: {
+      classBp: 1840,
+      classRoomCents: 170000,
+      idealInClassBp: 1500,
+      maxClassBp: 2000,
+      maxPortfolioBp: 1000,
+      portfolioBp: 720,
+      portfolioRoomCents: 690000,
+    },
+    price: {
+      averagePriceCents: 912,
+      change12mBp: 1240,
+      incomes12mCents: 31200,
+      resultBp: 1890,
+      unitPriceCents: 1084,
+      yieldOnCostBp: 410,
+    },
+    quotes: { asOf: "2026-12-22T13:05:00Z", stale: false },
+    sector: {
+      assetCount: 3,
+      name: "Test banks",
+      ownerSectors: ["Test banks", "Test energy"],
+      portfolioBp: 2150,
+      source: "AUTO",
+    },
+    topPositions: [
+      {
+        assetId: "asset-1",
+        name: "Test Bank One",
+        portfolioBp: 720,
+        sameSector: true,
+        sector: "Test banks",
+        ticker: "TEST3",
+      },
+      {
+        assetId: "asset-9",
+        name: "Test Energy",
+        portfolioBp: 610,
+        sameSector: false,
+        sector: "Test energy",
+        ticker: "TEST4",
+      },
+    ],
     ...overrides,
   };
 }
@@ -105,4 +165,4 @@ function makeSummary(
   };
 }
 
-export { makeReview, makeReviews, makeSummary };
+export { makeReview, makeReviewContext, makeReviews, makeSummary };

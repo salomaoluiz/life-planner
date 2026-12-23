@@ -6,6 +6,16 @@ import AssetModal from "../";
 import { AssetModalVM, useAssetModalViewModel } from "../hooks";
 
 jest.mock("../hooks");
+jest.mock("@screens/Investment/Sector", () => {
+  const { View } = jest.requireActual("react-native");
+
+  return {
+    __esModule: true,
+    default: (props: { visible: boolean }) => (
+      <View testID={`sector-dialog-${props.visible}`} />
+    ),
+  };
+});
 
 const defaultViewModel: AssetModalVM = {
   assetClass: InvestmentAssetClass.BR_STOCK,
@@ -46,6 +56,8 @@ const defaultViewModel: AssetModalVM = {
   onOwnerChange: jest.fn(),
   onSave: jest.fn(),
   onScoreChange: jest.fn(),
+  onSectorClose: jest.fn(),
+  onSectorOpen: jest.fn(),
   onTickerChange: jest.fn(),
   onTickerSelect: jest.fn(),
   ownerChoices: [{ labelKey: "financial.common.personal", value: "user-1" }],
@@ -54,6 +66,8 @@ const defaultViewModel: AssetModalVM = {
   quotedMarket: null,
   score: null,
   searchUnavailable: false,
+  sectorAsset: undefined,
+  sectorOpen: false,
   showCalculated: false,
   suggestions: [],
   ticker: "",

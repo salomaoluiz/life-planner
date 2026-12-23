@@ -22,6 +22,10 @@ jest.mock("@application/useCases", () => ({
       execute: jest.fn(),
       uniqueName: "set",
     },
+    setInvestmentContributionSettingsUseCase: {
+      execute: jest.fn(),
+      uniqueName: "settings",
+    },
   },
 }));
 
@@ -92,10 +96,10 @@ it("SHOULD save the classes with a target, leaving blanks out", () => {
   expect(mutation.value.mutate).toHaveBeenCalledWith({
     ownerId: "user-id",
     targets: [
-      { assetClass: "BR_STOCK", targetBp: 3500 },
-      { assetClass: "BR_REIT", targetBp: 3750 },
-      { assetClass: "FOREIGN_STOCK", targetBp: 1250 },
-      { assetClass: "FIXED_INCOME", targetBp: 1500 },
+      { assetClass: "BR_STOCK", maxAssetInClassBp: null, targetBp: 3500 },
+      { assetClass: "BR_REIT", maxAssetInClassBp: null, targetBp: 3750 },
+      { assetClass: "FOREIGN_STOCK", maxAssetInClassBp: null, targetBp: 1250 },
+      { assetClass: "FIXED_INCOME", maxAssetInClassBp: null, targetBp: 1500 },
     ],
   });
 });
@@ -129,4 +133,102 @@ it("SHOULD report loading AND not found", () => {
 
   query.reset().withError();
   expect(setup().result.current.isNotFound).toBe(true);
+});
+
+describe("limits (spec 170 FR 22)", () => {
+  it("SHOULD start from the saved limits AND leave the others blank", () => {
+    const base = makeAllocation();
+
+    query.reset().withData(
+      makeAllocation({
+        classes: base.classes.map((item, index) =>
+          index === 0 ? { ...item, maxAssetInClassBp: 2000 } : item,
+        ),
+        settings: { ...base.settings, maxAssetPortfolioBp: 1000 },
+      }),
+    );
+    const { result } = setup();
+
+    expect(result.current.portfolioText).toBe("10");
+    expect(result.current.rows[0]).toMatchObject({
+      maxBp: 2000,
+      maxText: "20",
+    });
+    expect(result.current.rows[1]).toMatchObject({ maxBp: null, maxText: "" });
+  });
+
+  it("SHOULD send the class limits with the targets AND the portfolio limit with the settings", () => {
+    const { result } = setup();
+
+    act(() => result.current.onMaxChange("BR_STOCK", "12,5"));
+    act(() => result.current.onPortfolioChange("10"));
+    act(() => result.current.onSave());
+
+    expect(mutation.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targets: expect.arrayContaining([
+          { assetClass: "BR_STOCK", maxAssetInClassBp: 1250, targetBp: 3500 },
+        ]),
+      }),
+    );
+    expect(mutation.value.mutate).toHaveBeenCalledWith({
+      maxAssetPortfolioBp: 1000,
+      maxAssets: 2,
+      minBlockCents: 50000,
+      ownerId: "user-id",
+    });
+  });
+
+  it("SHOULD not touch the settings WHEN the portfolio limit did not change", () => {
+    const { result } = setup();
+
+    act(() => result.current.onSave());
+
+    expect(mutation.value.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD clear a limit WHEN the field is emptied", () => {
+    const base = makeAllocation();
+
+    query.reset().withData(
+      makeAllocation({
+        settings: { ...base.settings, maxAssetPortfolioBp: 1000 },
+      }),
+    );
+    const { result } = setup();
+
+    act(() => result.current.onPortfolioChange(""));
+    act(() => result.current.onSave());
+
+    expect(mutation.value.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ maxAssetPortfolioBp: null }),
+    );
+  });
+
+  it.each(["0", "101", "abc", "0,001"])(
+    "SHOULD flag the limit %p as invalid AND block the save",
+    (text) => {
+      const { result } = setup();
+
+      act(() => result.current.onMaxChange("BR_STOCK", text));
+
+      expect(result.current.rows[0]?.maxInvalid).toBe(true);
+      expect(result.current.hasInvalidLimit).toBe(true);
+      expect(result.current.canSave).toBe(false);
+
+      act(() => result.current.onPortfolioChange(text));
+      expect(result.current.portfolioInvalid).toBe(true);
+    },
+  );
+
+  it("SHOULD wait for the settings too before closing WHEN the portfolio limit was saved", () => {
+    const { rerender, result } = setup();
+
+    act(() => result.current.onPortfolioChange("10"));
+    act(() => result.current.onSave());
+    mutation.withStatus("success");
+    rerender({});
+
+    expect(modalNavigation.closeModal).toHaveBeenCalled();
+  });
 });

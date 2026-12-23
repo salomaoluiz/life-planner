@@ -250,6 +250,8 @@ async function updateAsset(params: UpdateInvestmentAssetParams) {
     owner: params.owner,
     ownerId: params.ownerId,
     score: params.score,
+    sector: params.sector,
+    sectorAuto: params.sectorAuto,
     status: params.status,
     ticker: params.ticker,
   };

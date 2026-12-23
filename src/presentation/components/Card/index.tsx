@@ -16,6 +16,8 @@ export interface CardProps {
   /** `none` hands the padding to the children, so a Touchable inside reaches the card edge (spec 130) */
   padding?: "lg" | "md" | "none" | "sm";
   testID?: string;
+  /** Status tint (spec 170): the soft fill and border of a complete (`income`) or incomplete (`warning`) block */
+  tone?: "income" | "warning";
   /** `raised`: a lighter surface with no border, for a block nested in a card (spec 130) */
   variant?: "dashed" | "default" | "raised";
 }
@@ -33,6 +35,14 @@ function borderColorOf(
 
 function Card(props: CardProps) {
   const { colors, radius, spacing } = useKitTheme();
+  const tints = {
+    income: { backgroundColor: colors.incomeSoft, borderColor: colors.income },
+    warning: {
+      backgroundColor: colors.warningSoft,
+      borderColor: colors.warning,
+    },
+  };
+  const tint = props.tone ? tints[props.tone] : null;
   const styles = StyleSheet.create({
     root: {
       backgroundColor:
@@ -43,6 +53,7 @@ function Card(props: CardProps) {
       borderWidth: 1,
       ...(props.fill ? { flex: 1 } : {}),
       padding: props.padding === "none" ? 0 : spacing[props.padding ?? "md"],
+      ...tint,
     },
   });
 

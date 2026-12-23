@@ -26,6 +26,7 @@ import {
   InvestmentTooManyOccurrences,
   InvestmentUseConversionRoute,
   InvestmentUseFixedIncomeActions,
+  MatrixAnswersIncomplete,
   MatrixRefused,
   QuoteRefreshTooSoon,
   QuoteSourceUnavailable,
@@ -69,6 +70,14 @@ function handleInvestmentApiError(
       throw new InboxItemNotOpen();
     }
 
+    // Spec 170 FR 10: a review with blank questions lists the ids that still need an answer.
+    if (error.statusCode === 422 && code === "MATRIX_ANSWERS_INCOMPLETE") {
+      const missing = (error.body.details as { missing?: unknown })?.missing;
+
+      throw new MatrixAnswersIncomplete(
+        Array.isArray(missing) ? (missing as string[]) : [],
+      );
+    }
     // Spec 142: the matrix rules answer a `MATRIX_*` code.
     if (
       (error.statusCode === 409 || error.statusCode === 422) &&

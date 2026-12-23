@@ -37,6 +37,7 @@ import {
   InvestmentAssetReviews,
   InvestmentMarkReviewedResult,
   InvestmentPostponeResult,
+  InvestmentReviewContext,
   InvestmentReviews,
   InvestmentReviewSettingsResult,
   InvestmentReviewsSummary,
@@ -67,6 +68,7 @@ import {
   GetInvestmentMarketIndexHistoryParams,
   GetInvestmentPriceHistoryParams,
   GetInvestmentReinvestmentSettingsParams,
+  GetInvestmentReviewContextParams,
   GetInvestmentReviewsParams,
   GetInvestmentReviewsSummaryParams,
   GetInvestmentsDashboardParams,
@@ -188,6 +190,9 @@ export interface InvestmentDatasource extends MatrixRepository {
   getReinvestmentSettings(
     params: GetInvestmentReinvestmentSettingsParams,
   ): Promise<InvestmentReinvestmentSettingsEntity>;
+  getReviewContext(
+    params: GetInvestmentReviewContextParams,
+  ): Promise<InvestmentReviewContext>;
   getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
   getReviewsSummary(
     params: GetInvestmentReviewsSummaryParams,

@@ -45,6 +45,7 @@ export { default as getInvestmentMatrixTemplateUseCase } from "./getInvestmentMa
 export { default as getInvestmentOperationLinkUseCase } from "./getInvestmentOperationLinkUseCase";
 export { default as getInvestmentPriceHistoryUseCase } from "./getInvestmentPriceHistoryUseCase";
 export { default as getInvestmentReinvestmentSettingsUseCase } from "./getInvestmentReinvestmentSettingsUseCase";
+export { default as getInvestmentReviewContextUseCase } from "./getInvestmentReviewContextUseCase";
 export { default as getInvestmentReviewsSummaryUseCase } from "./getInvestmentReviewsSummaryUseCase";
 export { default as getInvestmentReviewsUseCase } from "./getInvestmentReviewsUseCase";
 export { default as getInvestmentsDashboardUseCase } from "./getInvestmentsDashboardUseCase";

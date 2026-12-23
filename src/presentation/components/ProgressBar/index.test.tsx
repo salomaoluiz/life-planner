@@ -51,6 +51,17 @@ it("SHOULD paint the fill with the expense color WHEN tone is expense", () => {
   ).toBe(lightTheme.colors.expense);
 });
 
+it("SHOULD paint the fill with the warning color WHEN tone is warning (spec 170)", () => {
+  setup({ tone: "warning" });
+  const color = StyleSheet.flatten(
+    screen.getByTestId("progress-fill").props.style,
+  ).backgroundColor;
+
+  expect(color).toBeDefined();
+  expect(color).not.toBe(lightTheme.colors.accent);
+  expect(color).not.toBe(lightTheme.colors.expense);
+});
+
 it("SHOULD draw no mark by default AND a mark at the given share on request (spec 132)", () => {
   setup();
   expect(screen.queryByTestId("progress-mark")).toBeNull();

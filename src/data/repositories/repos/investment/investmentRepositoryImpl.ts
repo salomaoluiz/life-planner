@@ -106,6 +106,8 @@ function investmentRepositoryImpl(
       investmentDatasource.getPriceHistory(params),
     getReinvestmentSettings: async (params) =>
       investmentDatasource.getReinvestmentSettings(params),
+    getReviewContext: async (params) =>
+      investmentDatasource.getReviewContext(params),
     getReviews: async (params) => investmentDatasource.getReviews(params),
     getReviewsSummary: async (params) =>
       investmentDatasource.getReviewsSummary(params),

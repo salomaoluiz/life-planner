@@ -235,6 +235,52 @@ export {
   reinvestmentSettings,
 };
 
+// Spec 170: the review "data to answer" panel (API shape).
+export const investmentReviewContext = {
+  assetClass: {
+    assetClass: "BR_STOCK",
+    currentBp: 4310,
+    gapCents: -310000,
+    status: "ABOVE",
+    targetBp: 4000,
+  },
+  concentration: {
+    classBp: 1840,
+    classRoomCents: 170000,
+    idealInClassBp: 1500,
+    maxClassBp: 2000,
+    maxPortfolioBp: 1000,
+    portfolioBp: 720,
+    portfolioRoomCents: 690000,
+  },
+  price: {
+    averagePriceCents: 912,
+    change12mBp: 1240,
+    incomes12mCents: 31200,
+    resultBp: 1890,
+    unitPriceCents: 1084,
+    yieldOnCostBp: 410,
+  },
+  quotes: { asOf: "2026-12-22T13:05:00Z", stale: false },
+  sector: {
+    assetCount: 2,
+    name: "Test banks",
+    ownerSectors: ["Test banks"],
+    portfolioBp: 1200,
+    source: "AUTO",
+  },
+  topPositions: [
+    {
+      assetId: "asset-1",
+      name: "Test Bank",
+      portfolioBp: 720,
+      sameSector: true,
+      sector: "Test banks",
+      ticker: "TEST3",
+    },
+  ],
+};
+
 // Spec 141: the reviews section, its summary and the history of an asset (API shape).
 const reviewSnapshot = {
   costCents: 790500,

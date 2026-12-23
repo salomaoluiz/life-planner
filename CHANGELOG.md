@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.36.0] - 2026-12-22
+
+### Added
+
+- Investment review: the matrix score now starts at 50 and each Yes or No moves it by the same amount; every question must be answered ("Don't know" counts) to mark the asset as reviewed, with complete and incomplete groups and a "next blank" shortcut (spec 170).
+- A "Data to answer" panel in the review (three columns on wide screens, a "Data" sheet on the phone): the asset's share of the portfolio and of its class against your limits, its sector with the largest positions, class versus target, price, result and income (spec 170).
+- Optional limits for the share of one asset in the portfolio and in each class (Allocation targets) and a sector per asset, filled automatically for Brazilian stocks and REITs and editable by hand (spec 170).
+
 ## [5.35.0] - 2026-12-22
 
 ### Changed

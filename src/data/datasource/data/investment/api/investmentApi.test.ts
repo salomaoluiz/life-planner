@@ -270,6 +270,32 @@ describe("assets", () => {
     expect(api.delete).toHaveBeenCalledWith("/v1/investments/assets/asset-1");
   });
 
+  it("SHOULD send the sector (manual) AND the back-to-automatic flag, AND read them (spec 170)", async () => {
+    jest.mocked(api.patch).mockResolvedValue({
+      ...apiAsset,
+      sector: "Banks",
+      sectorSource: "AUTO",
+    });
+
+    const asset = await investmentApi.updateAsset({
+      id: "asset-1",
+      sectorAuto: true,
+    });
+    await investmentApi.updateAsset({ id: "asset-1", sector: "Energy" });
+
+    expect(api.patch).toHaveBeenNthCalledWith(
+      1,
+      "/v1/investments/assets/asset-1",
+      expect.objectContaining({ sectorAuto: true }),
+    );
+    expect(api.patch).toHaveBeenNthCalledWith(
+      2,
+      "/v1/investments/assets/asset-1",
+      expect.objectContaining({ sector: "Energy" }),
+    );
+    expect(asset).toMatchObject({ sector: "Banks", sectorSource: "AUTO" });
+  });
+
   it.each([
     [
       "Class and currency can't change after the first operation",

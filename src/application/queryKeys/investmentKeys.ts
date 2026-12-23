@@ -62,6 +62,7 @@ export const investmentKeys = {
     "reinvestment-settings",
     ownerId,
   ],
+  reviewContext: (assetId: string): Key => [ROOT, "review-context", assetId],
   reviews: (ownerId: string): Key => [ROOT, "reviews", ownerId],
   reviewsSummary: (ownerKey: string): Key => [
     ROOT,

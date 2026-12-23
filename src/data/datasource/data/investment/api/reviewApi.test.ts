@@ -1,3 +1,4 @@
+import { ApiBusinessError } from "@domain/entities/errors";
 import { api } from "@infrastructure/api";
 
 import investmentApi from "./index";
@@ -141,6 +142,86 @@ describe("reviewApi", () => {
     expect(result.items[0]?.snapshot.quoteAsOf).toBeNull();
   });
 
+  it("SHOULD read the review context of an asset (spec 170) with its empty states", async () => {
+    (api.get as jest.Mock).mockResolvedValue({
+      assetClass: {
+        assetClass: "BR_STOCK",
+        currentBp: 4310,
+        gapCents: -310000,
+        status: "ABOVE",
+        targetBp: 4000,
+      },
+      concentration: {
+        classBp: 1840,
+        classRoomCents: 170000,
+        idealInClassBp: 1500,
+        maxClassBp: 2000,
+        maxPortfolioBp: 1000,
+        portfolioBp: 720,
+        portfolioRoomCents: 690000,
+      },
+      price: {
+        averagePriceCents: 912,
+        change12mBp: null,
+        incomes12mCents: 31200,
+        resultBp: 1890,
+        unitPriceCents: 1084,
+        yieldOnCostBp: 410,
+      },
+      quotes: { asOf: "2026-12-22T13:05:00Z", stale: false },
+      sector: {
+        assetCount: 3,
+        name: null,
+        ownerSectors: ["Banks"],
+        portfolioBp: 0,
+        source: null,
+      },
+      topPositions: [
+        {
+          assetId: "a-1",
+          name: "Test Bank",
+          portfolioBp: 720,
+          sameSector: false,
+          sector: null,
+          ticker: "TEST3",
+        },
+      ],
+    });
+
+    const result = await investmentApi.getReviewContext({
+      assetId: "a-1",
+      today: "2026-12-22",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/investments/assets/a-1/review-context?today=2026-12-22",
+    );
+    expect(result.concentration).toMatchObject({
+      maxPortfolioBp: 1000,
+      portfolioRoomCents: 690000,
+    });
+    expect(result.price.change12mBp).toBeNull();
+    expect(result.sector).toMatchObject({ name: null, source: null });
+    expect(result.topPositions[0]).toMatchObject({
+      sameSector: false,
+      ticker: "TEST3",
+    });
+
+    (api.get as jest.Mock).mockResolvedValue({});
+    const empty = await investmentApi.getReviewContext({ assetId: "a-2" });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/investments/assets/a-2/review-context",
+    );
+    expect(empty).toMatchObject({
+      assetClass: { status: "NO_TARGET", targetBp: null },
+      concentration: { maxPortfolioBp: null },
+      quotes: { asOf: null, stale: false },
+      sector: { assetCount: 0, ownerSectors: [], source: null },
+      topPositions: [],
+    });
+  });
+
   it("SHOULD write reviews, postpone, undo AND the settings", async () => {
     (api.post as jest.Mock)
       .mockResolvedValueOnce({ nextReviewOn: "2027-05-14", review })
@@ -192,6 +273,9 @@ describe("reviewApi", () => {
     ).rejects.toBeDefined();
     await expect(investmentApi.getReviewsSummary({})).rejects.toBeDefined();
     await expect(
+      investmentApi.getReviewContext({ assetId: "a" }),
+    ).rejects.toBeDefined();
+    await expect(
       investmentApi.getAssetReviews({ assetId: "a" }),
     ).rejects.toBeDefined();
     await expect(
@@ -208,5 +292,41 @@ describe("reviewApi", () => {
         windowMonths: 6,
       }),
     ).rejects.toBeDefined();
+  });
+
+  it("SHOULD turn the 422 of blank answers into MatrixAnswersIncomplete with the missing ids (spec 170)", async () => {
+    (api.post as jest.Mock).mockRejectedValue(
+      new ApiBusinessError(
+        "incomplete",
+        422,
+        {},
+        {
+          code: "MATRIX_ANSWERS_INCOMPLETE",
+          details: { missing: ["q-1", "q-4"] },
+        },
+      ),
+    );
+
+    await expect(
+      investmentApi.markReviewed({ answers: [], assetId: "a-1" }),
+    ).rejects.toMatchObject({
+      missing: ["q-1", "q-4"],
+      name: "MatrixAnswersIncomplete",
+    });
+
+    (api.post as jest.Mock).mockRejectedValue(
+      new ApiBusinessError(
+        "incomplete",
+        422,
+        {},
+        {
+          code: "MATRIX_ANSWERS_INCOMPLETE",
+        },
+      ),
+    );
+
+    await expect(
+      investmentApi.markReviewed({ assetId: "a-1" }),
+    ).rejects.toMatchObject({ missing: [] });
   });
 });
