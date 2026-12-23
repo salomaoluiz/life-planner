@@ -94,8 +94,8 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 30%
-- assertVisible:
-    id: "routines.taskForm.weight"
+# The radiogroup node itself is not exposed by id (the tiles are), so the field is asserted by its label and its radios.
+- assertVisible: "Weight"
 - assertVisible:
     id: "routines.taskForm.weight.2"
 - tapOn:
@@ -164,3 +164,6 @@ onFlowComplete:
     id: "routines.task.note"
 - assertNotVisible:
     id: "routines.taskForm.weight"
+- assertNotVisible:
+    id: "routines.taskForm.weight.2"
+- assertNotVisible: "Weight"
