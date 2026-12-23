@@ -34,10 +34,11 @@ function Wide({ vm }: AdaptiveViewProps<AllocationTargetsModalVM>) {
     row: {
       alignItems: "center",
       flexDirection: "row",
+      flexWrap: "wrap",
       gap: spacing.sm,
     },
-    rowInput: { width: 110 },
-    rowLabel: { flex: 1, gap: spacing.xxs },
+    rowInput: { width: 130 },
+    rowLabel: { flex: 1, flexBasis: 120, gap: spacing.xxs },
   });
   const ok = vm.sumBp === 10000;
   const sumPercent = vm.sumBp / 100;
@@ -78,6 +79,27 @@ function Wide({ vm }: AdaptiveViewProps<AllocationTargetsModalVM>) {
       <FormColumns
         left={
           <View style={styles.body}>
+            <Card variant="raised">
+              <View style={styles.body}>
+                <TextField
+                  error={
+                    vm.portfolioInvalid
+                      ? t("investment.allocation.limitInvalid")
+                      : undefined
+                  }
+                  helper={`% · ${t("investment.allocation.limitEmpty")}`}
+                  keyboardType="decimal-pad"
+                  label={t("investment.allocation.maxAssetPortfolio")}
+                  onChangeText={vm.onPortfolioChange}
+                  testID={allocationTestIds.maxPortfolioInput}
+                  value={vm.portfolioText}
+                />
+                <Text.Caption
+                  tone="secondary"
+                  value={t("investment.allocation.limitsHelp")}
+                />
+              </View>
+            </Card>
             {vm.rows.map((row) => {
               const label = t(`investment.classGroup.${row.assetClass}`);
 
@@ -112,6 +134,25 @@ function Wide({ vm }: AdaptiveViewProps<AllocationTargetsModalVM>) {
                         }
                         testID={allocationTestIds.targetsInput(row.assetClass)}
                         value={row.text}
+                      />
+                    </View>
+                    <View style={styles.rowInput}>
+                      <TextField
+                        error={
+                          row.maxInvalid
+                            ? t("investment.allocation.limitInvalid")
+                            : undefined
+                        }
+                        keyboardType="decimal-pad"
+                        label={t("investment.allocation.maxAssetInClass")}
+                        onChangeText={(value) =>
+                          vm.onMaxChange(row.assetClass, value)
+                        }
+                        placeholder="—"
+                        testID={allocationTestIds.maxInClassInput(
+                          row.assetClass,
+                        )}
+                        value={row.maxText}
                       />
                     </View>
                   </View>

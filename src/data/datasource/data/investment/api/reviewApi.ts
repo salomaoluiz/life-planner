@@ -1,6 +1,7 @@
 import ReviewModel from "@data/models/investment/ReviewModel";
 import {
   GetInvestmentAssetReviewsParams,
+  GetInvestmentReviewContextParams,
   GetInvestmentReviewsParams,
   GetInvestmentReviewsSummaryParams,
   MarkInvestmentReviewedParams,
@@ -24,6 +25,21 @@ async function getAssetReviews(params: GetInvestmentAssetReviewsParams) {
   } catch (error) {
     return handleInvestmentApiError(error, {
       datasource: "InvestmentDatasource - getAssetReviews",
+    });
+  }
+}
+
+// Spec 170 section 7: stored numbers only, the API never calls an external source for it.
+async function getReviewContext(params: GetInvestmentReviewContextParams) {
+  try {
+    return ReviewModel.toContext(
+      await api.get<Json>(
+        `/v1/investments/assets/${params.assetId}/review-context${query({ today: params.today })}`,
+      ),
+    );
+  } catch (error) {
+    return handleInvestmentApiError(error, {
+      datasource: "InvestmentDatasource - getReviewContext",
     });
   }
 }
@@ -144,6 +160,7 @@ async function undoPostponeReview(assetId: string) {
 
 export default {
   getAssetReviews,
+  getReviewContext,
   getReviews,
   getReviewsSummary,
   markReviewed,

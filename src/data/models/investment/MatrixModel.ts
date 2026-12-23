@@ -232,6 +232,8 @@ class MatrixModel {
       groupId: nullableString(item.groupId),
       kind: item.kind as MatrixKind,
       name: item.name as string,
+      no: Number(item.no ?? 0),
+      unknown: Number(item.unknown ?? 0),
       weight: nullableNumber(item.weight),
       yes: Number(item.yes),
     }));

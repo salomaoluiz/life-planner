@@ -155,3 +155,44 @@ it("SHOULD confirm the class change (spec 111)", () => {
   fireEvent.press(screen.getByTestId(`${ids.classChange}-confirm`));
   expect(vm.onClassChangeConfirm).toHaveBeenCalledTimes(1);
 });
+
+it("SHOULD offer the sector of an existing asset AND open the dialog (spec 170)", () => {
+  const sectorAsset = {
+    assetClass: InvestmentAssetClass.BR_STOCK,
+    id: "asset-1",
+    name: "Test Bank",
+    sector: "Test banks",
+    sectorSource: "AUTO" as const,
+    ticker: "TEST3",
+  };
+  const { vm } = setup({ isEditing: true, sectorAsset });
+
+  expect(screen.getByTestId(ids.sector)).toBeOnTheScreen();
+  expect(hasText("Test banks")).toBe(true);
+  expect(screen.getByTestId("sector-dialog-false")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId(ids.sectorEdit));
+  expect(vm.onSectorOpen).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD say there is no sector WHEN the asset has none, AND hide the field for a new asset", () => {
+  setup({
+    isEditing: true,
+    sectorAsset: {
+      assetClass: InvestmentAssetClass.FIXED_INCOME,
+      id: "asset-2",
+      name: "Test CDB",
+      sector: null,
+      sectorSource: null,
+      ticker: null,
+    },
+  });
+
+  expect(hasText("investment.asset.sector.none")).toBe(true);
+});
+
+it("SHOULD not show the sector field WHEN creating an asset", () => {
+  setup();
+
+  expect(screen.queryByTestId(ids.sector)).toBeNull();
+});

@@ -214,6 +214,7 @@ const repositoriesMocks: Repositories = {
     getOperationLink: jest.fn(),
     getPriceHistory: jest.fn(),
     getReinvestmentSettings: jest.fn(),
+    getReviewContext: jest.fn(),
     getReviews: jest.fn(),
     getReviewsSummary: jest.fn(),
     importMatrixTemplate: jest.fn(),

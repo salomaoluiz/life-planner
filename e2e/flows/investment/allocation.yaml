@@ -66,6 +66,11 @@ onFlowComplete:
 - tapOn:
     id: "investment.allocation.targets-input-BR_STOCK"
 - inputText: "60"
+# Spec 170 added the limit field above the classes: the FII row is below the fold, so scroll the left column first.
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 35%"
+    duration: 400
 - tapOn:
     id: "investment.allocation.targets-input-BR_REIT"
 - inputText: "30"

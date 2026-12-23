@@ -51,3 +51,42 @@ it("SHOULD show the failure, the loading AND the not found states", () => {
   fireEvent.press(screen.getAllByText("investment.form.close")[0] as never);
   expect(vm.onClose).toBeDefined();
 });
+
+it("SHOULD edit the portfolio limit AND the limit of a class (spec 170)", () => {
+  const { vm } = setup();
+
+  fireEvent.changeText(
+    screen.getByTestId(allocationTestIds.maxPortfolioInput),
+    "12",
+  );
+  fireEvent.changeText(
+    screen.getByTestId(allocationTestIds.maxInClassInput("BR_STOCK")),
+    "25",
+  );
+
+  expect(vm.onPortfolioChange).toHaveBeenCalledWith("12");
+  expect(vm.onMaxChange).toHaveBeenCalledWith("BR_STOCK", "25");
+  expect(hasText("investment.allocation.limitsHelp")).toBe(true);
+});
+
+it("SHOULD show the limit errors", () => {
+  setup({
+    portfolioInvalid: true,
+    rows: [
+      {
+        assetClass: "BR_STOCK" as never,
+        bp: 10000,
+        currentBp: 3800,
+        invalid: false,
+        maxBp: Number.NaN,
+        maxInvalid: true,
+        maxText: "abc",
+        text: "100",
+      },
+    ],
+  });
+
+  expect(
+    screen.getAllByText("investment.allocation.limitInvalid"),
+  ).toHaveLength(2);
+});

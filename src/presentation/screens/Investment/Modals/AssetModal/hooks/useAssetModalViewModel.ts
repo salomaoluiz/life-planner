@@ -104,6 +104,8 @@ function useAssetModalViewModel() {
   const [edited, setEdited] = useState<AssetFormState>();
   const [submitted, setSubmitted] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
+  // Spec 170 FR 25: the sector dialog saves by itself, so it is only offered for an asset that already exists.
+  const [sectorOpen, setSectorOpen] = useState(false);
   // Spec 111 rule 16: the update waiting for the "change class" confirmation.
   const [pendingChange, setPendingChange] =
     useState<UpdateInvestmentAssetParams>();
@@ -302,6 +304,8 @@ function useAssetModalViewModel() {
     onSave,
     onScoreChange: (value: null | number) =>
       state && update({ ...state, score: value }),
+    onSectorClose: () => setSectorOpen(false),
+    onSectorOpen: () => setSectorOpen(true),
     onTickerChange: (value: string) =>
       state && update(withTicker(state, value)),
     onTickerSelect: (ticker: string) => {
@@ -317,6 +321,18 @@ function useAssetModalViewModel() {
     quotedMarket: market ?? null,
     score: state?.score ?? null,
     searchUnavailable: search.error instanceof QuoteSourceUnavailable,
+    sectorAsset:
+      isEditing && existing
+        ? {
+            assetClass: existing.assetClass,
+            id: existing.id,
+            name: existing.name,
+            sector: existing.sector ?? null,
+            sectorSource: existing.sectorSource ?? null,
+            ticker: existing.ticker,
+          }
+        : undefined,
+    sectorOpen,
     showCalculated,
     suggestions,
     ticker: state?.ticker ?? "",

@@ -213,6 +213,7 @@ const useCases = {
   getInvestmentOperationLinkUseCase: expect.any(Function),
   getInvestmentPriceHistoryUseCase: expect.any(Function),
   getInvestmentReinvestmentSettingsUseCase: expect.any(Function),
+  getInvestmentReviewContextUseCase: expect.any(Function),
   getInvestmentReviewsSummaryUseCase: expect.any(Function),
   getInvestmentReviewsUseCase: expect.any(Function),
   getInvestmentsDashboardUseCase: expect.any(Function),

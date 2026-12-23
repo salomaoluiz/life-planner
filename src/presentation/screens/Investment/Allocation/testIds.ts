@@ -22,6 +22,9 @@ const allocationTestIds = {
   empty: "investment.allocation.empty",
   errorRetry: "investment.allocation.error-retry",
   furthest: "investment.allocation.furthest",
+  maxInClassInput: (assetClass: string) =>
+    `investment.allocation.max-in-class-input-${assetClass}`,
+  maxPortfolioInput: "investment.allocation.max-portfolio-input",
   noBlocks: "investment.allocation.no-blocks",
   ownerFilter: "investment.allocation.owner-filter",
   ownerTitle: (ownerId: string) =>

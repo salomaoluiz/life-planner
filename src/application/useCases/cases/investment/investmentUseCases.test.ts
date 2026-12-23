@@ -47,6 +47,7 @@ import getInvestmentMatrixTemplateUseCase from "./getInvestmentMatrixTemplateUse
 import getInvestmentOperationLinkUseCase from "./getInvestmentOperationLinkUseCase";
 import getInvestmentPriceHistoryUseCase from "./getInvestmentPriceHistoryUseCase";
 import getInvestmentReinvestmentSettingsUseCase from "./getInvestmentReinvestmentSettingsUseCase";
+import getInvestmentReviewContextUseCase from "./getInvestmentReviewContextUseCase";
 import getInvestmentReviewsSummaryUseCase from "./getInvestmentReviewsSummaryUseCase";
 import getInvestmentReviewsUseCase from "./getInvestmentReviewsUseCase";
 import getInvestmentsDashboardUseCase from "./getInvestmentsDashboardUseCase";
@@ -280,6 +281,11 @@ const cases: [Factory, keyof Repositories["investmentRepository"], string][] = [
     getInvestmentAssetReviewsUseCase,
     "getAssetReviews",
     "investment.getInvestmentAssetReviewsUseCase",
+  ],
+  [
+    getInvestmentReviewContextUseCase,
+    "getReviewContext",
+    "investment.getInvestmentReviewContextUseCase",
   ],
   [
     undoPostponeInvestmentReviewUseCase,

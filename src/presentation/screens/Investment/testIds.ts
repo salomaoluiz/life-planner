@@ -166,6 +166,8 @@ const investmentTestIds = {
       quoteBox: "investment.asset-modal.quote-box",
       save: "investment.asset-modal.save",
       score: "investment.asset-modal.score",
+      sector: "investment.asset-modal.sector",
+      sectorEdit: "investment.asset-modal.sector-edit",
       ticker: "investment.asset-modal.ticker",
     },
     contribution: {
@@ -336,6 +338,15 @@ const investmentTestIds = {
     modal: "investment.monthIncome.modal",
     received: "investment.monthIncome.received",
     toReceive: "investment.monthIncome.toReceive",
+  },
+  // Spec 170: the sector dialog (review panel and asset edit modal).
+  sector: {
+    backToAuto: "investment.sector.back-to-auto",
+    cancel: "investment.sector.cancel",
+    chip: (index: number) => `investment.sector.chip-${index}`,
+    dialog: "investment.sector.dialog",
+    input: "investment.sector.input",
+    save: "investment.sector.save",
   },
   suggestions: {
     approve: "investment.suggestions.approve",

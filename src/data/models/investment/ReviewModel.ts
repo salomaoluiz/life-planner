@@ -5,6 +5,7 @@ import {
   InvestmentMarkReviewedResult,
   InvestmentPostponeResult,
   InvestmentReview,
+  InvestmentReviewContext,
   InvestmentReviewCounts,
   InvestmentReviewQueueItem,
   InvestmentReviews,
@@ -25,6 +26,65 @@ class ReviewModel {
       ),
       nextCursor: nullableString(data.nextCursor),
       nextReviewOn: nullableString(data.nextReviewOn),
+    };
+  }
+
+  // Spec 170 section 7: the panel numbers; every nullable stays null (no limit, no target, no history).
+  static toContext(data: Json): InvestmentReviewContext {
+    const quotes = (data.quotes as Json) ?? {};
+    const concentration = (data.concentration as Json) ?? {};
+    const sector = (data.sector as Json) ?? {};
+    const assetClass = (data.assetClass as Json) ?? {};
+    const price = (data.price as Json) ?? {};
+
+    return {
+      assetClass: {
+        assetClass: assetClass.assetClass as InvestmentAssetClass,
+        currentBp: nullableNumber(assetClass.currentBp),
+        gapCents: nullableNumber(assetClass.gapCents),
+        status:
+          (assetClass.status as InvestmentReviewContext["assetClass"]["status"]) ??
+          "NO_TARGET",
+        targetBp: nullableNumber(assetClass.targetBp),
+      },
+      concentration: {
+        classBp: nullableNumber(concentration.classBp),
+        classRoomCents: nullableNumber(concentration.classRoomCents),
+        idealInClassBp: nullableNumber(concentration.idealInClassBp),
+        maxClassBp: nullableNumber(concentration.maxClassBp),
+        maxPortfolioBp: nullableNumber(concentration.maxPortfolioBp),
+        portfolioBp: nullableNumber(concentration.portfolioBp),
+        portfolioRoomCents: nullableNumber(concentration.portfolioRoomCents),
+      },
+      price: {
+        averagePriceCents: nullableNumber(price.averagePriceCents),
+        change12mBp: nullableNumber(price.change12mBp),
+        incomes12mCents: nullableNumber(price.incomes12mCents),
+        resultBp: nullableNumber(price.resultBp),
+        unitPriceCents: nullableNumber(price.unitPriceCents),
+        yieldOnCostBp: nullableNumber(price.yieldOnCostBp),
+      },
+      quotes: {
+        asOf: nullableString(quotes.asOf),
+        stale: quotes.stale === true,
+      },
+      sector: {
+        assetCount: Number(sector.assetCount ?? 0),
+        name: nullableString(sector.name),
+        ownerSectors: ((sector.ownerSectors as string[]) ?? []).map(String),
+        portfolioBp: Number(sector.portfolioBp ?? 0),
+        source:
+          (sector.source as InvestmentReviewContext["sector"]["source"]) ??
+          null,
+      },
+      topPositions: ((data.topPositions as Json[]) ?? []).map((item) => ({
+        assetId: item.assetId as string,
+        name: item.name as string,
+        portfolioBp: Number(item.portfolioBp),
+        sameSector: item.sameSector === true,
+        sector: nullableString(item.sector),
+        ticker: nullableString(item.ticker),
+      })),
     };
   }
 

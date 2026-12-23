@@ -68,6 +68,7 @@ import {
   InvestmentQuote,
   InvestmentQuotesRefresh,
   InvestmentsDashboard,
+  InvestmentSectorSource,
   InvestmentsHomeSummary,
   InvestmentTickerSuggestion,
   InvestmentValuation,
@@ -100,6 +101,7 @@ class InvestmentModel {
         assetClass: item.assetClass as InvestmentAssetClass,
         currentBp: item.currentBp === null ? null : Number(item.currentBp),
         gapCents: item.gapCents === null ? null : Number(item.gapCents),
+        maxAssetInClassBp: toNullableNumber(item.maxAssetInClassBp),
         status:
           item.status as InvestmentAllocation["classes"][number]["status"],
         targetBp: item.targetBp === null ? null : Number(item.targetBp),
@@ -113,6 +115,7 @@ class InvestmentModel {
       },
       referenceTotalCents: Number(data.referenceTotalCents),
       settings: {
+        maxAssetPortfolioBp: toNullableNumber(settings.maxAssetPortfolioBp),
         maxAssets: Number(settings.maxAssets),
         minBlockCents: Number(settings.minBlockCents),
       },
@@ -148,6 +151,10 @@ class InvestmentModel {
       priceSource: (data.currentPriceSource as InvestmentPriceSource) ?? null,
       quote: data.quote ? InvestmentModel.toQuote(data.quote as Json) : null,
       score: (data.score as null | number | undefined) ?? null,
+      sector: (data.sector as null | string | undefined) ?? null,
+      sectorSource:
+        (data.sectorSource as InvestmentSectorSource | null | undefined) ??
+        null,
       status: data.status as InvestmentAssetStatus,
       ticker: (data.ticker as null | string) ?? null,
     };

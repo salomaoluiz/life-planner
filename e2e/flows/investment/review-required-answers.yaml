@@ -1,0 +1,60 @@
+url: ${E2E_WEB_URL}
+name: investment/review-required-answers
+tags:
+  - investment
+  - spec-170
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- runFlow: ../../subflows/investment/open-review-with-matrix.yaml
+# Every question is blank: the counter, the shortcut and the hint show, and the save refuses to go on.
+- assertVisible:
+    id: "investment.matrix.review-missing"
+- assertVisible:
+    id: "investment.matrix.review-next-blank"
+- assertVisible:
+    id: "investment.reviews.modal-answer-hint"
+- tapOn:
+    id: "investment.reviews.modal-save"
+- assertVisible:
+    id: "investment.matrix.review"
+# The shortcut goes to the first blank question; the group stays orange until every question has an answer.
+- tapOn:
+    id: "investment.matrix.review-next-blank"
+- assertVisible:
+    id: "investment.matrix.answer-0-0-YES"
+- tapOn:
+    id: "investment.matrix.answer-0-0-YES"
+- assertVisible:
+    id: "investment.matrix.review-missing"
+# "Don't know" counts as an answer: the last blank is filled and the hint goes away.
+- tapOn:
+    id: "investment.matrix.answer-0-1-UNKNOWN"
+- assertNotVisible:
+    id: "investment.matrix.review-missing"
+- assertNotVisible:
+    id: "investment.matrix.review-next-blank"
+- assertNotVisible:
+    id: "investment.reviews.modal-answer-hint"
+# Narrow web: the panel sits above the score card in the right column; folding it brings the score into view (spec 170).
+- tapOn:
+    id: "investment.reviews.panel-toggle"
+    optional: true
+- assertVisible:
+    id: "investment.matrix.review-score"
+# Tapping the chosen answer again clears it and the question is blank again.
+- tapOn:
+    id: "investment.matrix.answer-0-1-UNKNOWN"
+- assertVisible:
+    id: "investment.matrix.review-missing"
+- tapOn:
+    id: "investment.matrix.answer-0-1-NO"
+- assertNotVisible:
+    id: "investment.matrix.review-missing"
+# With every answer given the review is saved and the modal closes.
+- tapOn:
+    id: "investment.reviews.modal-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.matrix.review"
+    timeout: 20000

@@ -143,3 +143,21 @@ it("SHOULD paint the accent border WHEN accent (spec 131) AND keep it transparen
     StyleSheet.flatten(screen.getByTestId("raised").props.style).borderColor,
   ).toBe("transparent");
 });
+
+it.each([
+  ["income", "incomeSoft", "income"],
+  ["warning", "warningSoft", "warning"],
+] as const)(
+  "SHOULD paint the %s tint on the fill and the border (spec 170)",
+  (tone, fill, border) => {
+    render(
+      <Card testID="card" tone={tone}>
+        <Text>child</Text>
+      </Card>,
+    );
+    const style = StyleSheet.flatten(screen.getByTestId("card").props.style);
+
+    expect(style.backgroundColor).toBe(lightTheme.colors[fill]);
+    expect(style.borderColor).toBe(lightTheme.colors[border]);
+  },
+);

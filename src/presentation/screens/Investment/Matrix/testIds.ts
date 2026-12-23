@@ -51,7 +51,14 @@ const matrixTestIds = {
     continue: "investment.matrix.review-continue",
     group: (groupId: string) => `investment.matrix.review-group-${groupId}`,
     groupsLink: "investment.matrix.review-groups-link",
+    groupStatus: (groupId: string) =>
+      `investment.matrix.review-group-status-${groupId}`,
+    missing: "investment.matrix.review-missing",
+    nextBlank: "investment.matrix.review-next-blank",
+    question: (questionId: string) =>
+      `investment.matrix.review-question-${questionId}`,
     root: "investment.matrix.review",
+    ruleChanged: "investment.matrix.review-rule-changed",
     score: "investment.matrix.review-score",
   },
   screen: "investment.matrix.screen",

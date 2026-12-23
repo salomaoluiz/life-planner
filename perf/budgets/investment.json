@@ -245,7 +245,7 @@
   "investment.review.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 4,
+    "maxRequests": 5,
     "modal": "investment_review"
   },
   "investment.review.render.mount": {

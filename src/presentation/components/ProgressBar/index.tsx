@@ -9,7 +9,8 @@ export interface ProgressBarProps {
   /** 0..1, clamped */
   progress: number;
   testID?: string;
-  tone?: "accent" | "expense";
+  /** `warning`: near or over a limit (spec 170); the meaning is always also in a text next to the bar */
+  tone?: "accent" | "expense" | "warning";
 }
 
 const HEIGHT = 8;
@@ -25,8 +26,11 @@ function ProgressBar(props: ProgressBarProps) {
   const clampedMark = Math.min(1, Math.max(0, props.markAt ?? 0));
   const styles = StyleSheet.create({
     fill: {
-      backgroundColor:
-        props.tone === "expense" ? colors.expense : colors.accent,
+      backgroundColor: {
+        accent: colors.accent,
+        expense: colors.expense,
+        warning: colors.warning,
+      }[props.tone ?? "accent"],
       borderRadius: radius.full,
       height: HEIGHT,
       width: `${percent}%`,

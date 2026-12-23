@@ -14,6 +14,10 @@ export interface FormColumnsProps {
   // Fluid sheet only: lets the screen scroll the left pane (spec 048 FR 29).
   leftScrollRef?: Ref<ScrollView>;
   leftWidth?: number;
+  // Spec 170, fluid sheet only: a third pane between left and right (its own scroll, `middleFlex` proportion). Without
+  // a fluid sheet the pane is not drawn: the caller puts the same content in `right`.
+  middle?: React.ReactNode;
+  middleFlex?: number;
   right: React.ReactNode;
   // Fluid sheet only (spec 048 FR 28): the proportion of the panes and their test ids.
   rightFlex?: number;
@@ -29,6 +33,7 @@ function FormColumns(props: FormColumnsProps) {
   const styles = useStyles(columns, props.leftWidth, props.compactGap, {
     fluid,
     leftFlex: props.leftFlex,
+    middleFlex: props.middleFlex,
     rightFlex: props.rightFlex,
   });
   const { testID } = props;
@@ -47,6 +52,17 @@ function FormColumns(props: FormColumnsProps) {
         >
           <View testID={testID && `${testID}-column-left`}>{props.left}</View>
         </ScrollView>
+        {props.middle ? (
+          <ScrollView
+            contentContainerStyle={styles.fluidContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={styles.fluidMiddle}
+            testID={testID && `${testID}-column-middle`}
+          >
+            {props.middle}
+          </ScrollView>
+        ) : null}
         <ScrollView
           contentContainerStyle={styles.fluidContent}
           keyboardShouldPersistTaps="handled"

@@ -94,6 +94,9 @@ export interface MatrixGroupResult {
   groupId: null | string;
   kind: MatrixKind;
   name: string;
+  // Spec 170: counts of No and of "Don't know" (blank keeps counting "Don't know" and empty).
+  no: number;
+  unknown: number;
   weight: null | number;
   yes: number;
 }

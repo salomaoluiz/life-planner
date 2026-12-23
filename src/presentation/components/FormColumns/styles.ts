@@ -6,7 +6,12 @@ function useStyles(
   columns: 1 | 2,
   leftWidth?: number,
   compactGap: "lg" | "md" = "md",
-  fluid: { fluid?: boolean; leftFlex?: number; rightFlex?: number } = {},
+  fluid: {
+    fluid?: boolean;
+    leftFlex?: number;
+    middleFlex?: number;
+    rightFlex?: number;
+  } = {},
 ) {
   const { colors, spacing } = useKitTheme();
   const wide = columns === 2;
@@ -14,6 +19,13 @@ function useStyles(
   return StyleSheet.create({
     fluidContent: { gap: spacing.lg, padding: spacing.xxl },
     fluidLeft: { flex: fluid.leftFlex ?? 1, minWidth: 0 },
+    fluidMiddle: {
+      backgroundColor: colors.surfaceRaised,
+      borderLeftColor: colors.border,
+      borderLeftWidth: 1,
+      flex: fluid.middleFlex ?? 1,
+      minWidth: 0,
+    },
     fluidRight: {
       borderLeftColor: colors.border,
       borderLeftWidth: 1,

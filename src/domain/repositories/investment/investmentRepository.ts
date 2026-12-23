@@ -65,6 +65,7 @@ import {
   InvestmentAssetReviews,
   InvestmentMarkReviewedResult,
   InvestmentPostponeResult,
+  InvestmentReviewContext,
   InvestmentReviews,
   InvestmentReviewSettingsResult,
   InvestmentReviewsSummary,
@@ -256,7 +257,6 @@ export interface GetInvestmentAllocationParams {
   ownerId: string;
 }
 
-// Spec 141: `today` is the client's local date (the API falls back to the São Paulo date).
 export interface GetInvestmentAssetReviewsParams {
   assetId: string;
   cursor?: string;
@@ -294,6 +294,7 @@ export interface GetInvestmentIncomesParams {
   to?: string;
   type?: InvestmentIncomeType;
 }
+
 export interface GetInvestmentIncomeSuggestionsParams {
   assetId?: string;
 }
@@ -307,9 +308,14 @@ export interface GetInvestmentPriceHistoryParams {
   id: string;
   range: InvestmentPriceRange;
 }
-
 export interface GetInvestmentReinvestmentSettingsParams {
   ownerId: string;
+}
+
+// Spec 141: `today` is the client's local date (the API falls back to the São Paulo date).
+export interface GetInvestmentReviewContextParams {
+  assetId: string;
+  today?: string;
 }
 
 export interface GetInvestmentReviewsParams {
@@ -478,6 +484,9 @@ export type InvestmentRepository = MatrixRepository & {
   getReinvestmentSettings(
     params: GetInvestmentReinvestmentSettingsParams,
   ): Promise<InvestmentReinvestmentSettingsEntity>;
+  getReviewContext(
+    params: GetInvestmentReviewContextParams,
+  ): Promise<InvestmentReviewContext>;
   getReviews(params: GetInvestmentReviewsParams): Promise<InvestmentReviews>;
   getReviewsSummary(
     params: GetInvestmentReviewsSummaryParams,
@@ -622,10 +631,17 @@ export interface SetAssetAnalysisGroupsParams {
 
 export interface SetInvestmentAllocationTargetsParams {
   ownerId: string;
-  targets: { assetClass: InvestmentAssetClass; targetBp: number }[];
+  targets: {
+    assetClass: InvestmentAssetClass;
+    // Spec 170: 1..10000, null clears the limit, omitted keeps it.
+    maxAssetInClassBp?: null | number;
+    targetBp: number;
+  }[];
 }
 
 export interface SetInvestmentContributionSettingsParams {
+  // Spec 170: 1..10000, null clears the limit, omitted keeps it.
+  maxAssetPortfolioBp?: null | number;
   maxAssets: number;
   minBlockCents: number;
   ownerId: string;
@@ -675,6 +691,10 @@ export interface UpdateInvestmentAssetParams {
   ownerId?: string;
   // Spec 139: 0..10, `null` clears it.
   score?: null | number;
+  // Spec 170: a string is stored as MANUAL, `null` clears the sector; never together with `sectorAuto`.
+  sector?: null | string;
+  // Spec 170: true drops the manual sector and reads the automatic one again.
+  sectorAuto?: boolean;
   status?: InvestmentAssetStatus;
   // `null` clears it.
   ticker?: null | string;

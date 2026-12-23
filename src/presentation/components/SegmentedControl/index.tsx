@@ -1,12 +1,21 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect, useRef } from "react";
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  StyleSheet,
+  View,
+} from "react-native";
 
 import Text from "@components/Text";
 import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
+import { isWeb } from "@utils/platform";
 
 export interface SegmentedControlProps {
   accessibilityLabel: string;
   disabled?: boolean;
+  /** Spec 170: when this number changes (and is above 0) the control takes the keyboard / screen reader focus */
+  focusToken?: number;
   onChange: (value: string) => void;
   // Called when the already selected segment is pressed again (e.g. to reopen the Custom period sheet)
   onSelectedPress?: (value: string) => void;
@@ -20,11 +29,38 @@ export interface SegmentedControlProps {
   value: string;
 }
 
+// The DOM node behind a web `View`.
+interface FocusableDomNode {
+  querySelector?: (selector: string) => null | { focus?: () => void };
+}
+
 type SegmentTone = "accent" | "expense" | "income";
 
 function SegmentedControl(props: SegmentedControlProps) {
   const { colors, isDark, radius, sizes, spacing } = useKitTheme();
-  const { testID } = props;
+  const { focusToken, testID } = props;
+  const trackRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (!focusToken || focusToken <= 0) {
+      return;
+    }
+
+    if (isWeb()) {
+      const node = trackRef.current as unknown as FocusableDomNode | null;
+
+      node?.querySelector?.('[role="tab"]')?.focus?.();
+
+      return;
+    }
+
+    const handle = findNodeHandle(trackRef.current);
+
+    if (handle) {
+      AccessibilityInfo.setAccessibilityFocus(handle);
+    }
+  }, [focusToken]);
+
   const toneColors: Record<SegmentTone, string> = {
     accent: colors.accentText,
     expense: colors.expense,
@@ -67,6 +103,7 @@ function SegmentedControl(props: SegmentedControlProps) {
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="tablist"
       nativeID={testID}
+      ref={trackRef}
       style={styles.track}
       testID={testID}
     >

@@ -3,6 +3,8 @@ import { useLocalSearchParams } from "expo-router";
 import { act, renderHook } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
+import useWindowSize from "@components/utils/useWindowSize";
+import { MatrixAnswersIncomplete } from "@domain/entities/errors";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
@@ -11,6 +13,7 @@ import { makeForm } from "@screens/Investment/Matrix/mocks/fixtures";
 import { makeDetail } from "@screens/Investment/mocks/fixtures";
 import {
   makeReview,
+  makeReviewContext,
   makeReviews,
 } from "@screens/Investment/Reviews/mocks/fixtures";
 
@@ -18,6 +21,10 @@ import useReviewModalViewModel from "./useReviewModalViewModel";
 
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
+jest.mock("@components/utils/useWindowSize", () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ height: 800, width: 750 })),
+}));
 jest.mock("@screens/Investment/hooks/invalidateInvestments");
 jest.mock("@application/useCases", () => ({
   useCases: {
@@ -27,6 +34,7 @@ jest.mock("@application/useCases", () => ({
     },
     getInvestmentAssetReviewsUseCase: { execute: jest.fn(), uniqueName: "h" },
     getInvestmentAssetUseCase: { execute: jest.fn(), uniqueName: "a" },
+    getInvestmentReviewContextUseCase: { execute: jest.fn(), uniqueName: "c" },
     getInvestmentReviewsUseCase: { execute: jest.fn(), uniqueName: "r" },
     markInvestmentReviewedUseCase: { execute: jest.fn(), uniqueName: "mark" },
     postponeInvestmentReviewUseCase: { execute: jest.fn(), uniqueName: "post" },
@@ -37,6 +45,7 @@ const asset = new UseQueryFixture<unknown>();
 const history = new UseQueryFixture<unknown>();
 const reviews = new UseQueryFixture<unknown>();
 const form = new UseQueryFixture<unknown>();
+const context = new UseQueryFixture<unknown>();
 const mark = new UseMutationFixture();
 const postpone = new UseMutationFixture();
 
@@ -51,6 +60,8 @@ beforeEach(() => {
   });
   reviews.reset().withData(makeReviews());
   form.reset().withData({ groups: [], previous: null });
+  context.reset().withData(makeReviewContext());
+  jest.mocked(useWindowSize).mockReturnValue({ height: 800, width: 750 });
   mark.reset();
   postpone.reset();
   jest
@@ -62,6 +73,9 @@ beforeEach(() => {
     }
     if (props.cacheKey[1] === "asset-analysis-form") {
       return form.build();
+    }
+    if (props.cacheKey[1] === "review-context") {
+      return context.build();
     }
 
     return props.cacheKey[1] === "asset-reviews"
@@ -156,7 +170,7 @@ describe("useReviewModalViewModel", () => {
     ).toBe(true);
   });
 
-  it("SHOULD pre-fill the answers AND the score from the matrix, send the answers AND suggest 0 when failed (spec 142)", () => {
+  it("SHOULD pre-fill the answers AND score by the balanced rule, block the save while a question is blank AND send every answer (spec 142, 170)", () => {
     form.reset().withData(makeForm());
 
     const { result } = renderHook(() => useReviewModalViewModel());
@@ -166,31 +180,42 @@ describe("useReviewModalViewModel", () => {
       "question-1": "YES",
     });
     expect(result.current.matrix.open).toEqual(["group-1"]);
-    expect(result.current.matrix.live.score).toBe(100);
-    expect(result.current.scoreText).toBe("100");
+    // One Yes of two questions of weight 2: 50 + 50 x 1 / 2.
+    expect(result.current.matrix.live.score).toBe(75);
+    expect(result.current.matrix.missing).toBe(1);
+    expect(result.current.matrix.hintCount).toBe(1);
+    expect(result.current.canSave).toBe(false);
+    expect(result.current.scoreText).toBe("75");
     expect(result.current.matrix.suggested).toBe(true);
+    act(() => result.current.onSave());
+    expect(mark.value.mutate).not.toHaveBeenCalled();
 
     act(() => result.current.onAnswer("question-2", "NO"));
     expect(result.current.matrix.live.score).toBe(50);
+    expect(result.current.matrix.missing).toBe(0);
+    expect(result.current.canSave).toBe(true);
     expect(result.current.scoreText).toBe("50");
 
     act(() => result.current.onAnswer("question-2", "NO"));
     expect(result.current.matrix.answers["question-2"]).toBeNull();
+    expect(result.current.canSave).toBe(false);
 
     act(() => result.current.onAnswer("question-1", "YES"));
     expect(result.current.matrix.answers["question-1"]).toBeNull();
-    expect(result.current.matrix.live.score).toBeNull();
-    expect(result.current.scoreText).toBe("80");
+    // Nothing answered, a weighted group: the neutral 50.
+    expect(result.current.matrix.live.score).toBe(50);
+    expect(result.current.scoreText).toBe("50");
 
     act(() => result.current.onAnswer("question-1", "YES"));
+    act(() => result.current.onAnswer("question-2", "UNKNOWN"));
     act(() => result.current.onSave());
     expect(mark.value.mutate).toHaveBeenCalledWith(
       expect.objectContaining({
         answers: [
           { answer: "YES", questionId: "question-1" },
-          { answer: null, questionId: "question-2" },
+          { answer: "UNKNOWN", questionId: "question-2" },
         ],
-        score: 100,
+        score: 75,
       }),
     );
 
@@ -199,6 +224,54 @@ describe("useReviewModalViewModel", () => {
     expect(mark.value.mutate).toHaveBeenLastCalledWith(
       expect.objectContaining({ score: 77 }),
     );
+  });
+
+  it("SHOULD open the group of the first blank question AND ask for the focus on every press (spec 170 FR 13)", () => {
+    form.reset().withData(makeForm());
+
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    act(() => result.current.onToggleGroup("group-1"));
+    expect(result.current.matrix.open).toEqual([]);
+
+    act(() => result.current.onNextBlank());
+    expect(result.current.matrix.open).toEqual(["group-1"]);
+    expect(result.current.matrix.focus).toEqual({
+      questionId: "question-2",
+      token: 1,
+    });
+
+    act(() => result.current.onNextBlank());
+    expect(result.current.matrix.open).toEqual(["group-1"]);
+    expect(result.current.matrix.focus?.token).toBe(2);
+
+    act(() => result.current.onAnswer("question-2", "YES"));
+    act(() => result.current.onNextBlank());
+    expect(result.current.matrix.focus?.token).toBe(2);
+  });
+
+  it("SHOULD keep the hint AND read the form again WHEN the API says answers are missing (spec 170 FR 10)", () => {
+    form.reset().withData(makeForm());
+    mark.value.error = new MatrixAnswersIncomplete([
+      "question-2",
+      "question-3",
+    ]);
+
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    act(() => result.current.onAnswer("question-2", "YES"));
+
+    expect(result.current.failure).toBeUndefined();
+    expect(result.current.matrix.hintCount).toBe(2);
+    expect(form.value.refetch).toHaveBeenCalled();
+  });
+
+  it("SHOULD flag the delta WHEN the previous review is older than the new rule", () => {
+    form.reset().withData(makeForm());
+
+    const { result } = renderHook(() => useReviewModalViewModel());
+
+    expect(result.current.matrix.ruleChanged).toBe(true);
   });
 
   it("SHOULD toggle the groups AND open the groups of the asset", () => {
@@ -226,5 +299,69 @@ describe("useReviewModalViewModel", () => {
     expect(result.current.step).toBe("details");
     act(() => result.current.onBackToMatrix());
     expect(result.current.step).toBe("matrix");
+  });
+
+  describe("support panel (spec 170)", () => {
+    it("SHOULD not read the numbers WHEN the asset has no matrix, AND show the loading until they arrive", () => {
+      const { result } = renderHook(() => useReviewModalViewModel());
+
+      expect(result.current.panel.isLoading).toBe(false);
+
+      form.reset().withData(makeForm());
+      context.reset();
+      expect(
+        renderHook(() => useReviewModalViewModel()).result.current.panel
+          .isLoading,
+      ).toBe(true);
+    });
+
+    it("SHOULD expose the numbers, the error with a retry AND the three-column switch", () => {
+      form.reset().withData(makeForm());
+      const first = renderHook(() => useReviewModalViewModel());
+
+      expect(first.result.current.panel.data).toBeDefined();
+      expect(first.result.current.threeColumns).toBe(false);
+
+      jest.mocked(useWindowSize).mockReturnValue({ height: 900, width: 1440 });
+      expect(
+        renderHook(() => useReviewModalViewModel()).result.current.threeColumns,
+      ).toBe(true);
+
+      context.reset().withError();
+      const failed = renderHook(() => useReviewModalViewModel());
+
+      expect(failed.result.current.panel.isError).toBe(true);
+      act(() => failed.result.current.panel.onRetry());
+      expect(context.value.refetch).toHaveBeenCalled();
+    });
+
+    it("SHOULD open the limits, the data sheet, the sector dialog AND fold the panel", () => {
+      form.reset().withData(makeForm());
+      const { result } = renderHook(() => useReviewModalViewModel());
+
+      act(() => result.current.panel.onAdjustLimits());
+      expect(modalNavigation.openModal).toHaveBeenCalledWith(
+        "investment_allocation_targets",
+        { ownerId: "user-id" },
+      );
+
+      act(() => result.current.panel.onSheetOpen());
+      expect(result.current.panel.sheetOpen).toBe(true);
+      act(() => result.current.panel.onSheetClose());
+      expect(result.current.panel.sheetOpen).toBe(false);
+
+      act(() => result.current.panel.onSectorOpen());
+      expect(result.current.panel.sectorOpen).toBe(true);
+      expect(result.current.panel.sectorAsset).toMatchObject({
+        id: "asset-1",
+        sector: "Test banks",
+        sectorSource: "AUTO",
+      });
+      act(() => result.current.panel.onSectorClose());
+      expect(result.current.panel.sectorOpen).toBe(false);
+
+      act(() => result.current.panel.onToggle());
+      expect(result.current.panel.hidden).toBe(true);
+    });
   });
 });

@@ -196,6 +196,27 @@ describe("editing", () => {
     expect(result.current.titleKey).toBe("investment.form.asset.editTitle");
   });
 
+  it("SHOULD offer the sector dialog of the loaded asset only (spec 170)", () => {
+    detailQuery.withData(
+      makeDetail({ sector: "Test banks", sectorSource: "MANUAL" }),
+    );
+    const { result } = setup();
+
+    expect(result.current.sectorAsset).toMatchObject({
+      id: "asset-1",
+      sector: "Test banks",
+      sectorSource: "MANUAL",
+    });
+    expect(result.current.sectorOpen).toBe(false);
+    act(() => result.current.onSectorOpen());
+    expect(result.current.sectorOpen).toBe(true);
+    act(() => result.current.onSectorClose());
+    expect(result.current.sectorOpen).toBe(false);
+
+    spies.params.mockReturnValue({});
+    expect(setup().result.current.sectorAsset).toBeUndefined();
+  });
+
   it("SHOULD keep the class locked after the first operation for the other classes", () => {
     detailQuery.withData(
       makeDetail({ assetClass: InvestmentAssetClass.FIXED_INCOME }),

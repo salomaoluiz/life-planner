@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: investment/review-support-panel
+tags:
+  - investment
+  - spec-170
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- runFlow: ../../subflows/investment/open-review-with-matrix.yaml
+# The "Data to answer" panel: the asset has no sector and no limit yet.
+- assertVisible:
+    id: "investment.reviews.panel"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.panel-adjust-limits"
+    timeout: 20000
+- assertNotVisible:
+    id: "investment.reviews.panel-portfolio-room"
+# The sector of the asset is set by hand from the panel, without leaving the review.
+- tapOn:
+    id: "investment.reviews.panel-sector-edit"
+- extendedWaitUntil:
+    visible:
+      id: "investment.sector.input"
+    timeout: 20000
+- tapOn:
+    id: "investment.sector.input"
+- inputText: "E2E sector"
+- tapOn:
+    id: "investment.sector.save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.panel-sector-name"
+    timeout: 20000
+- assertVisible:
+    id: "investment.matrix.review"
+# The limits are set in the allocation targets (the private class takes the whole target).
+- tapOn:
+    id: "investment.reviews.panel-adjust-limits"
+- extendedWaitUntil:
+    visible:
+      id: "investment.allocation.max-portfolio-input"
+    timeout: 20000
+- tapOn:
+    id: "investment.allocation.max-portfolio-input"
+- inputText: "10"
+# The class rows scroll inside the left column: swipe there (the screen center is the divider).
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- swipe:
+    start: "25%, 75%"
+    end: "25%, 25%"
+    duration: 400
+- tapOn:
+    id: "investment.allocation.targets-input-PRIVATE"
+- inputText: "100"
+- tapOn:
+    id: "investment.allocation.max-in-class-input-PRIVATE"
+- inputText: "50"
+- tapOn:
+    id: "investment.allocation.targets-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "investment.allocation.targets-save"
+    timeout: 20000
+# Back in the review the limits show with their room line (the review is reopened when the targets closed both).
+- runFlow:
+    when:
+      notVisible:
+        id: "investment.matrix.review"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "investment.reviews.mark-reviewed"
+          timeout: 20000
+      - tapOn:
+          id: "investment.reviews.mark-reviewed"
+- extendedWaitUntil:
+    visible:
+      id: "investment.reviews.panel-portfolio-room"
+    timeout: 20000
+- assertVisible:
+    id: "investment.reviews.panel-portfolio-room"
+- assertVisible:
+    id: "investment.reviews.panel-class-room"
+- assertVisible:
+    id: "investment.reviews.panel-sector-name"

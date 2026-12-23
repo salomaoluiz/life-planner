@@ -119,6 +119,10 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "investment.matrix.answer-0-0-YES"
+# Narrow web: the panel sits above the score card in the right column; folding it brings the score into view (spec 170).
+- tapOn:
+    id: "investment.reviews.panel-toggle"
+    optional: true
 - assertVisible:
     id: "investment.matrix.review-score"
 - tapOn:

@@ -16,6 +16,7 @@ import {
   investmentAssetReviews,
   investmentContribution,
   investmentDetail,
+  investmentReviewContext,
   investmentReviews,
   investmentReviewsSummary,
   investmentsDashboard,
@@ -122,6 +123,10 @@ function respond(method: Method, path: string): unknown {
   }
   if (/^\/v1\/investments\/assets\/[^/]+\/analysis/.test(path)) {
     return assetAnalysis;
+  }
+  // Spec 170: the "data to answer" panel of the review.
+  if (/^\/v1\/investments\/assets\/[^/]+\/review-context/.test(path)) {
+    return investmentReviewContext;
   }
   // Spec 141: the reviews of one owner, their summary and the history of one asset.
   if (path.startsWith("/v1/investments/reviews/summary")) {

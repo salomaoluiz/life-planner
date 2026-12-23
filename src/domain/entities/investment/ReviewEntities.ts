@@ -33,6 +33,62 @@ export interface InvestmentReview {
   snapshot: InvestmentReviewSnapshot;
 }
 
+// Spec 170 section 7: the numbers that help to answer the matrix in the review (stored quotes only, BRL cents, shares
+// in basis points). Every nullable field is "not applicable" (no limit, no target, no history), never an error.
+export interface InvestmentReviewContext {
+  assetClass: InvestmentReviewContextClass;
+  concentration: InvestmentReviewContextConcentration;
+  price: InvestmentReviewContextPrice;
+  quotes: { asOf: null | string; stale: boolean };
+  sector: InvestmentReviewContextSector;
+  topPositions: InvestmentReviewContextPosition[];
+}
+
+export interface InvestmentReviewContextClass {
+  assetClass: InvestmentAssetClass;
+  currentBp: null | number;
+  gapCents: null | number;
+  status: "ABOVE" | "BELOW" | "NO_TARGET" | "ON_TARGET";
+  targetBp: null | number;
+}
+
+export interface InvestmentReviewContextConcentration {
+  classBp: null | number;
+  // Negative when over the limit.
+  classRoomCents: null | number;
+  idealInClassBp: null | number;
+  maxClassBp: null | number;
+  maxPortfolioBp: null | number;
+  portfolioBp: null | number;
+  portfolioRoomCents: null | number;
+}
+
+export interface InvestmentReviewContextPosition {
+  assetId: string;
+  name: string;
+  portfolioBp: number;
+  sameSector: boolean;
+  sector: null | string;
+  ticker: null | string;
+}
+
+export interface InvestmentReviewContextPrice {
+  averagePriceCents: null | number;
+  change12mBp: null | number;
+  incomes12mCents: null | number;
+  resultBp: null | number;
+  unitPriceCents: null | number;
+  yieldOnCostBp: null | number;
+}
+
+export interface InvestmentReviewContextSector {
+  assetCount: number;
+  name: null | string;
+  ownerSectors: string[];
+  portfolioBp: number;
+  source: "AUTO" | "MANUAL" | null;
+}
+
 export interface InvestmentReviewCounts {
   dueToday: number;
   neverReviewed: number;

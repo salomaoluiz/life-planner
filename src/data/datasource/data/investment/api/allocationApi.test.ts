@@ -109,7 +109,51 @@ describe("allocationApi", () => {
         minBlockCents: 70000,
         ownerId: "owner-1",
       }),
-    ).toEqual({ maxAssets: 3, minBlockCents: 70000 });
+    ).toEqual({
+      maxAssetPortfolioBp: null,
+      maxAssets: 3,
+      minBlockCents: 70000,
+    });
+  });
+
+  it("SHOULD send AND read the per-asset limits (spec 170)", async () => {
+    (api.put as jest.Mock).mockResolvedValue({
+      maxAssetPortfolioBp: 1000,
+      maxAssets: 3,
+      minBlockCents: 70000,
+    });
+
+    const result = await investmentApi.setContributionSettings({
+      maxAssetPortfolioBp: 1000,
+      maxAssets: 3,
+      minBlockCents: 70000,
+      ownerId: "owner-1",
+    });
+
+    expect(api.put).toHaveBeenLastCalledWith(
+      "/v1/investments/allocation/settings",
+      expect.objectContaining({ maxAssetPortfolioBp: 1000 }),
+    );
+    expect(result.maxAssetPortfolioBp).toBe(1000);
+  });
+
+  it("SHOULD read the limits of the allocation, null when not set (spec 170)", async () => {
+    (api.get as jest.Mock).mockResolvedValue({
+      ...allocation,
+      classes: [
+        { ...allocation.classes[0], maxAssetInClassBp: 2000 },
+        allocation.classes[1],
+      ],
+      settings: { ...allocation.settings, maxAssetPortfolioBp: 1000 },
+    });
+
+    const result = await investmentApi.getAllocation({ ownerId: "owner-1" });
+
+    expect(result.settings.maxAssetPortfolioBp).toBe(1000);
+    expect(result.classes.map((item) => item.maxAssetInClassBp)).toEqual([
+      2000,
+      null,
+    ]);
   });
 
   it("SHOULD simulate AND map blocks, after rows AND notices", async () => {

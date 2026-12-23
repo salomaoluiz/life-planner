@@ -153,4 +153,35 @@ describe("fluid sheet (spec 048 FR 26-28)", () => {
       StyleSheet.flatten(screen.getByTestId("right-pane").props.style).flex,
     ).toBe(2);
   });
+
+  it("SHOULD draw a third pane with its own scroll WHEN middle is given (spec 170)", () => {
+    jest.mocked(theme.useBreakpoint).mockReturnValue("expanded");
+    jest.mocked(useWindowSize).mockReturnValue({ height: 1080, width: 1920 });
+    render(
+      <BottomSheet
+        closeLabel="Close"
+        onClose={jest.fn()}
+        size="fluid"
+        testID="sheet"
+        title="Title"
+        visible
+      >
+        <FormColumns
+          left={<Text>left</Text>}
+          leftFlex={1.4}
+          middle={<Text>middle</Text>}
+          middleFlex={1}
+          right={<Text>right</Text>}
+          rightFlex={0.85}
+          testID="three"
+        />
+      </BottomSheet>,
+    );
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("three-column-middle").props.style)
+        .flex,
+    ).toBe(1);
+    expect(screen.getByText("middle")).toBeTruthy();
+  });
 });

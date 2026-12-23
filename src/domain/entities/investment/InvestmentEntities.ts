@@ -46,6 +46,8 @@ export interface InvestmentAllocationClass {
   assetClass: InvestmentAssetClass;
   currentBp: null | number;
   gapCents: null | number;
+  // Spec 170: optional share of the class one asset should not pass, in basis points; null = no limit.
+  maxAssetInClassBp?: null | number;
   status: InvestmentAllocationStatus;
   targetBp: null | number;
   valueCents: number;
@@ -89,6 +91,9 @@ export interface InvestmentAsset {
   quote: InvestmentQuote | null;
   // Spec 139: 0..10, null = not scored (counts as 5 in the allocation).
   score?: null | number;
+  // Spec 170: free text 1-60 chars (automatic from brapi or typed by the owner); null without one.
+  sector?: null | string;
+  sectorSource?: InvestmentSectorSource | null;
   status: InvestmentAssetStatus;
   ticker: null | string;
 }
@@ -150,6 +155,8 @@ export type InvestmentContributionNotice =
   | { code: "NO_ELIGIBLE_TARGET" };
 
 export interface InvestmentContributionSettings {
+  // Spec 170: optional share of the portfolio one asset should not pass, in basis points (1..10000); null = no limit.
+  maxAssetPortfolioBp?: null | number;
   maxAssets: number;
   minBlockCents: number;
 }
@@ -403,6 +410,7 @@ export interface InvestmentFixedIncomeRate {
   spread: null | string;
   startDate: string;
 }
+
 export interface InvestmentFixedIncomeRedemptionPreview {
   gross: number;
   iof: number;
@@ -417,7 +425,6 @@ export interface InvestmentFixedIncomeRedemptionPreview {
   net: number;
   remaining: { gross: number; principal: number };
 }
-
 export interface InvestmentFixedIncomeReview {
   date: string;
   operationId: string;
@@ -798,6 +805,8 @@ export interface InvestmentsDashboard {
   series: InvestmentDashboardPoint[];
   summary: InvestmentDashboardSummary;
 }
+
+export type InvestmentSectorSource = "AUTO" | "MANUAL";
 
 // Spec 109: the home section in BRL cents. `resultBasisPoints` 1315 = 13.15%, undefined at zero cost.
 export interface InvestmentsHomeSummary {

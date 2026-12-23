@@ -105,6 +105,14 @@ onFlowComplete:
       id: "financial.accounts.row-title"
       text: ${output.ACCOUNT_NAME}
     timeout: 20000
+# The expanded Finances group pushes the Stock row under the fixed profile button on a short window: leaving the
+# section through Home folds the group first.
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
 - tapOn:
     id: "tab-stock"
 - extendedWaitUntil:
@@ -139,6 +147,12 @@ onFlowComplete:
 - assertNotVisible:
     id: "financial.accounts.row-title"
     text: ${output.ACCOUNT_NAME}
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
 - tapOn:
     id: "tab-stock"
 - extendedWaitUntil:

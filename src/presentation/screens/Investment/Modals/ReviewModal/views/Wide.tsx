@@ -1,4 +1,5 @@
-import { StyleSheet, View } from "react-native";
+import { useRef } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import {
   AdaptiveViewProps,
@@ -22,18 +23,24 @@ import {
   formatShare,
 } from "@screens/Investment/models/format";
 import reviewsTestIds from "@screens/Investment/Reviews/testIds";
+import SectorDialog from "@screens/Investment/Sector";
 
 import MatrixBlock from "../components/MatrixBlock";
 import MatrixScoreCard from "../components/MatrixScoreCard";
+import SupportPanel from "../components/SupportPanel";
 import { REVIEW_NOTE_MAX, ReviewModalVM } from "../hooks";
 
 // "Mark as reviewed": two columns on web and tablet (snapshot left, note and score right), one on the phone. With a
-// matrix the sheet is fluid (grows with the window) and the matrix pane gets 3/5 of the width so questions read in 1-2 lines.
+// matrix the sheet is fluid (grows with the window); spec 170: from 1200 px it has three columns (matrix 1.4, "Data to
+// answer" panel 1, score and note 0.85), below that the panel is the first block of the right column (collapsible) and
+// on the phone it is a sheet opened by the "Data" button.
 function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
   const { t } = useTranslation();
   const localeTag = useLocaleTag();
   const { spacing } = useKitTheme();
   const compact = useDensity().density === "compact";
+  const matrixScroll = useRef<ScrollView>(null);
+  const hasPanel = vm.matrix.hasMatrix && !compact;
   const styles = StyleSheet.create({
     bar: {
       alignItems: "center",
@@ -43,8 +50,14 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
     },
     barScore: { gap: spacing.xxs },
     body: { gap: spacing.md },
-    footer: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+    footer: {
+      alignItems: "center",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.sm,
+    },
     grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+    hint: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
     stat: { flexBasis: 140, flexGrow: 1, gap: spacing.xxs },
   });
   const detail = vm.detail;
@@ -145,8 +158,10 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
       </View>
     );
 
+    const panel = <SupportPanel collapsible={!vm.threeColumns} vm={vm} />;
     const details = (
       <View style={styles.body}>
+        {hasPanel && !vm.threeColumns ? panel : null}
         {vm.matrix.hasMatrix ? (
           <>
             <MatrixScoreCard vm={vm} />
@@ -205,12 +220,31 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
       return vm.step === "matrix" ? <MatrixBlock vm={vm} /> : details;
     }
 
+    const matrix = (
+      <MatrixBlock
+        onReveal={
+          compact
+            ? undefined
+            : (offset) =>
+                matrixScroll.current?.scrollTo({
+                  animated: true,
+                  y: Math.max(0, offset - spacing.lg),
+                })
+        }
+        vm={vm}
+      />
+    );
+    const three = hasPanel && vm.threeColumns;
+
     return (
       <FormColumns
-        left={vm.matrix.hasMatrix ? <MatrixBlock vm={vm} /> : snapshot}
-        leftFlex={3}
+        left={vm.matrix.hasMatrix ? matrix : snapshot}
+        leftFlex={three ? 1.4 : 3}
+        leftScrollRef={matrixScroll}
+        middle={three ? panel : undefined}
+        middleFlex={1}
         right={details}
-        rightFlex={2}
+        rightFlex={three ? 0.85 : 2}
         testID={reviewsTestIds.modal.root}
       />
     );
@@ -237,11 +271,21 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
               }
             />
           </View>
-          <Button.Primary
-            label={t("investment.matrix.continue")}
-            onPress={vm.onContinue}
-            testID={matrixTestIds.review.continue}
-          />
+          {vm.matrix.missing > 0 ? (
+            <Button.Secondary
+              label={t("investment.matrix.nextBlankCount", {
+                count: vm.matrix.missing,
+              })}
+              onPress={vm.onNextBlank}
+              testID={matrixTestIds.review.nextBlank}
+            />
+          ) : (
+            <Button.Primary
+              label={t("investment.matrix.continue")}
+              onPress={vm.onContinue}
+              testID={matrixTestIds.review.continue}
+            />
+          )}
         </View>
       );
     }
@@ -254,6 +298,17 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
             label={t("investment.matrix.backToMatrix")}
             onPress={vm.onBackToMatrix}
           />
+        ) : null}
+        {vm.matrix.hintCount > 0 ? (
+          <View style={styles.hint}>
+            <Text.Caption
+              testID={reviewsTestIds.modal.answerHint}
+              tone="warning"
+              value={t("investment.matrix.answerAll", {
+                count: vm.matrix.hintCount,
+              })}
+            />
+          </View>
         ) : null}
         <Button.Secondary
           disabled={vm.isSaving}
@@ -273,18 +328,41 @@ function Wide({ vm }: AdaptiveViewProps<ReviewModalVM>) {
     );
   }
 
+  const sector = vm.panel.sectorAsset;
+
   return (
-    <BottomSheet
-      closeLabel={t("investment.reviews.modal.cancel")}
-      footer={renderFooter()}
-      onClose={vm.onClose}
-      presentation="inline"
-      size={vm.matrix.hasMatrix ? "fluid" : "form"}
-      title={t("investment.reviews.modal.title", { name })}
-      visible
-    >
-      {renderBody()}
-    </BottomSheet>
+    <>
+      <BottomSheet
+        closeLabel={t("investment.reviews.modal.cancel")}
+        footer={renderFooter()}
+        onClose={vm.onClose}
+        presentation="inline"
+        size={vm.matrix.hasMatrix ? "fluid" : "form"}
+        title={t("investment.reviews.modal.title", { name })}
+        visible
+      >
+        {renderBody()}
+      </BottomSheet>
+      {compact && vm.matrix.hasMatrix ? (
+        <BottomSheet
+          closeLabel={t("investment.form.close")}
+          onClose={vm.panel.onSheetClose}
+          subtitle={name}
+          testID={reviewsTestIds.panel.sheet}
+          title={t("investment.review.panel.title")}
+          visible={vm.panel.sheetOpen}
+        >
+          <SupportPanel hideTitle vm={vm} />
+        </BottomSheet>
+      ) : null}
+      {sector && vm.matrix.hasMatrix ? (
+        <SectorDialog
+          asset={sector}
+          onClose={vm.panel.onSectorClose}
+          visible={vm.panel.sectorOpen}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -25,6 +25,7 @@ import {
   formatUnitPrice,
   resultTone,
 } from "@screens/Investment/models/format";
+import SectorDialog from "@screens/Investment/Sector";
 import investmentTestIds from "@screens/Investment/testIds";
 
 import { AssetModalVM } from "../hooks";
@@ -257,6 +258,24 @@ function Wide({ vm }: AdaptiveViewProps<AssetModalVM>) {
                   value={t("investment.form.asset.scoreHelp")}
                 />
               </View>
+              {vm.sectorAsset ? (
+                <View style={styles.field} testID={ids.sector}>
+                  <Text.Caption
+                    tone="secondary"
+                    value={t("investment.asset.sector.label")}
+                  />
+                  <Text.Body
+                    value={
+                      vm.sectorAsset.sector ?? t("investment.asset.sector.none")
+                    }
+                  />
+                  <Button.Secondary
+                    label={t("investment.review.panel.edit")}
+                    onPress={vm.onSectorOpen}
+                    testID={ids.sectorEdit}
+                  />
+                </View>
+              ) : null}
               {vm.isEditing ? null : (
                 <View style={styles.field}>
                   <TextField
@@ -312,6 +331,13 @@ function Wide({ vm }: AdaptiveViewProps<AssetModalVM>) {
       >
         {renderBody()}
       </BottomSheet>
+      {vm.sectorAsset ? (
+        <SectorDialog
+          asset={vm.sectorAsset}
+          onClose={vm.onSectorClose}
+          visible={vm.sectorOpen}
+        />
+      ) : null}
       <ConfirmDialog
         cancelLabel={t("investment.form.asset.classChange.cancel")}
         closeLabel={t("investment.form.close")}

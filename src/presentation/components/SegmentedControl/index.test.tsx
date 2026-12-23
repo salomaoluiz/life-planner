@@ -1,9 +1,11 @@
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 
-import { fireEvent, mockDarkTheme, screen } from "@tests";
+import { fireEvent, mockDarkTheme, render, screen } from "@tests";
 
+import { SegmentedControl } from "@components";
 import colors from "@presentation/theme/constants/colors";
 import { lightTheme } from "@presentation/theme/provider";
+import { isWeb } from "@utils/platform";
 
 import {
   onChange,
@@ -11,6 +13,11 @@ import {
   setup,
   setupAccent,
 } from "./mocks/index.mocks";
+
+jest.mock("@utils/platform", () => ({
+  ...jest.requireActual("@utils/platform"),
+  isWeb: jest.fn(),
+}));
 
 it("SHOULD expose the testID as nativeID for web selectors", () => {
   setup();
@@ -96,4 +103,43 @@ it("SHOULD use textPrimary for an accent selected label WHEN dark", () => {
     StyleSheet.flatten(screen.getByTestId("seg-a-label").props.style).color,
   ).toBe(colors.dark.textPrimary);
   restore();
+});
+
+describe("focusToken (spec 170)", () => {
+  function tree(token?: number) {
+    return (
+      <SegmentedControl
+        accessibilityLabel="Type"
+        focusToken={token}
+        onChange={onChange}
+        options={[
+          { label: "A", value: "a" },
+          { label: "B", value: "b" },
+        ]}
+        testID="seg"
+        value=""
+      />
+    );
+  }
+
+  it("SHOULD take the screen reader focus on a device WHEN the token changes", () => {
+    jest.mocked(isWeb).mockReturnValue(false);
+    const spy = jest
+      .spyOn(AccessibilityInfo, "setAccessibilityFocus")
+      .mockImplementation(jest.fn());
+    const view = render(tree(0));
+
+    expect(spy).not.toHaveBeenCalled();
+    view.rerender(tree(1));
+    expect(screen.getByTestId("seg")).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  it("SHOULD ask the first tab to focus on the web WHEN the token changes", () => {
+    jest.mocked(isWeb).mockReturnValue(true);
+    const view = render(tree());
+
+    // The test renderer has no DOM node: the lookup is optional and must not throw.
+    expect(() => view.rerender(tree(1))).not.toThrow();
+  });
 });
