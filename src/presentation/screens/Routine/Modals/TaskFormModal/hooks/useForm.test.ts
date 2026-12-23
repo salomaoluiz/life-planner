@@ -133,3 +133,12 @@ describe("rotation (spec 175)", () => {
     expect(result.current.state.rotationStartId).toBe("u-5");
   });
 });
+
+it("SHOULD start at weight 2 AND change it (spec 176)", () => {
+  const { result } = renderHook(() => useForm("2026-12-21"));
+
+  expect(result.current.state.weight).toBe(2);
+  act(() => result.current.onWeightChange(5));
+
+  expect(result.current.state.weight).toBe(5);
+});

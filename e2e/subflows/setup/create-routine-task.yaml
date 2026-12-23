@@ -4,7 +4,7 @@ url: ${E2E_WEB_URL}
 # TIME ("HH:MM", any time by default), ASSIGNEES (comma separated user ids, none by default) and START_OFFSET (days
 # from today, may be negative, 0 by default), and for a rotation (spec 175) ROTATION_MEMBERS (comma separated user ids,
 # in order), ROTATION_UNIT (OCCURRENCE default, WEEK or MONTH) and ROTATION_START (a user id, the first member by
-# default). Output: TASK_ID, START_DATE, TODAY, OTHER_DAY and OTHER_PREV (see the
+# default), and WEIGHT (1 to 5, spec 176; the API default 2 when absent). Output: TASK_ID, START_DATE, TODAY, OTHER_DAY and OTHER_PREV (see the
 # script).
 - runScript:
     file: ../../scripts/setup/create-routine-task.js

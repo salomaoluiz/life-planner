@@ -245,6 +245,7 @@ const useCases = {
   getPlaceCategoriesUseCase: expect.any(Function),
   getPurchaseUseCase: expect.any(Function),
   getRestockSummaryUseCase: expect.any(Function),
+  getRoutineBalanceUseCase: expect.any(Function),
   getRoutineDayUseCase: expect.any(Function),
   getRoutinesUseCase: expect.any(Function),
   getRoutineUseCase: expect.any(Function),

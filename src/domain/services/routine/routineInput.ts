@@ -83,7 +83,10 @@ export function normalizeTaskInput<
     throw new RoutineRefused("ROTATION_WITH_ASSIGNEES");
   }
 
-  return {
+  // Spec 176 FR 10: the guard only makes sense with the new assignees it protects.
+  const dropGuard =
+    "expectedAssigneeIds" in input && (input.assigneeIds?.length ?? 0) === 0;
+  const result = {
     ...input,
     ...(rotation === undefined ? {} : { rotation }),
     ...(frequency ? { frequency } : {}),
@@ -91,4 +94,10 @@ export function normalizeTaskInput<
     ...(input.name === undefined ? {} : { name: input.name.trim() }),
     ...(input.notes === undefined ? {} : { notes: emptyToNull(input.notes) }),
   };
+
+  if (dropGuard) {
+    delete (result as UpdateRoutineTaskInput).expectedAssigneeIds;
+  }
+
+  return result;
 }

@@ -9,6 +9,8 @@ export interface NavigationChild {
   icon: string;
   labelKey: TranslationKeys;
   path: string;
+  // Spec 176: a section that needs the user to belong to a family (the rail hides it otherwise).
+  requiresFamily?: boolean;
   section: string;
   testID: string;
 }

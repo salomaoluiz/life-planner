@@ -21,7 +21,8 @@ export interface ButtonProps {
   /** Truncates the label to this many lines (RN ellipsizes at the tail); the accessibility label stays complete */
   numberOfLines?: number;
   onPress: () => void;
-  size?: "lg" | "md";
+  /** `sm` (spec 176): 44 px high, radius 12, the Apply of a card row */
+  size?: "lg" | "md" | "sm";
   /** Style of the container, for layout only (for example `flex: 1` in a row) */
   style?: StyleProp<ViewStyle>;
   testID?: string;

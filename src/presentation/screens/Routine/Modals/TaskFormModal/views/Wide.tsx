@@ -4,6 +4,7 @@ import {
   AdaptiveViewProps,
   BottomSheet,
   Button,
+  Callout,
   ConfirmDialog,
   FormColumns,
   IconTile,
@@ -24,8 +25,10 @@ import DateRangeFields from "../components/DateRangeFields";
 import FrequencyFields from "../components/FrequencyFields";
 import RotationFields from "../components/RotationFields";
 import RotationNextTurns from "../components/RotationNextTurns";
+import TaskLoadBox from "../components/TaskLoadBox";
 import TaskSummaryBox from "../components/TaskSummaryBox";
 import TimeOfDayField from "../components/TimeOfDayField";
+import WeightField from "../components/WeightField";
 import { TaskFormVM } from "../hooks";
 
 const ids = routineTestIds.task;
@@ -160,6 +163,26 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const rotationNext = vm.isRotation ? (
     <RotationNextTurns compact={compact} turns={vm.rotationNext} />
   ) : null;
+  // Spec 176 FR 11: the weight (below the assignees) and the "Task load" box with its note; family routines only.
+  const weightField = vm.showWeight ? (
+    <WeightField
+      compact={compact}
+      onChange={vm.onWeightChange}
+      value={vm.weight}
+    />
+  ) : null;
+  const loadBox = vm.showWeight ? (
+    <TaskLoadBox compact={compact} load={vm.taskLoad} weight={vm.weight} />
+  ) : null;
+  const loadNote = vm.showWeight ? (
+    <Callout tone="warning">
+      <Text.Caption
+        testID={routineTestIds.taskForm.loadNote}
+        tone="warning"
+        value={t("routines.tasks.form.load.note")}
+      />
+    </Callout>
+  ) : null;
   const timeField = (
     <TimeOfDayField
       choice={state.timeChoice}
@@ -207,6 +230,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {nameField}
       {assignMode}
       {rotationFields}
+      {weightField}
       {noteField}
     </View>
   ) : (
@@ -215,6 +239,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {noteField}
       {assignMode}
       {assignees}
+      {weightField}
       {timeField}
     </View>
   );
@@ -223,12 +248,16 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {frequency}
       {timeField}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
+      {loadBox}
+      {loadNote}
       {rotationNext}
     </View>
   ) : (
     <View style={column}>
       {frequency}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
+      {loadBox}
+      {loadNote}
     </View>
   );
   // One column on the phone, in the order of the sheet artboard: the sticky footer carries the summary.
@@ -240,6 +269,9 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {assignees}
       {rotationFields}
       {rotationNext}
+      {weightField}
+      {loadBox}
+      {loadNote}
       {timeField}
       {noteField}
     </View>

@@ -15,6 +15,7 @@ const dictionary: Record<string, string> = {
   "activity.field.amountCents": "Amount",
   "activity.field.rotationMembers": "Rotation order",
   "activity.field.turn": "Turn of",
+  "activity.field.weight": "Weight",
   "activity.itemDeleted": "deleted",
   "activity.items.count_other": "{{count}} items",
   "activity.no": "No",
@@ -32,6 +33,8 @@ const dictionary: Record<string, string> = {
   "routines.tasks.form.assignMode.people": "People",
   "routines.tasks.form.assignMode.rotation": "Rotation",
   "routines.tasks.form.rotation.unit.WEEK": "Each week",
+  "routines.tasks.form.weight.4": "Heavy",
+  "routines.tasks.form.weight.selected": "{{weight}} · {{label}}",
 };
 function t(key: Parameters<Translate>[0], options?: Record<string, unknown>) {
   return (dictionary[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
@@ -227,6 +230,13 @@ describe("helpers", () => {
     expect(formatChangeValue("rotationStart", null, context)).toBe("—");
     expect(formatChangeValue("turn", "Bia", context)).toBe("Bia");
     expect(fieldLabel("turn", t)).toBe("Turn of");
+  });
+
+  it("SHOULD write the weight of a task or a mark as number and label (spec 176)", () => {
+    expect(formatChangeValue("weight", 4, context)).toBe("4 · Heavy");
+    expect(formatChangeValue("weight", null, context)).toBe("—");
+    expect(formatChangeValue("weight", 9, context)).toBe("9");
+    expect(fieldLabel("weight", t)).toBe("Weight");
   });
 
   it("SHOULD fall back to the raw field name WHEN there is no label", () => {

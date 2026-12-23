@@ -161,3 +161,39 @@ it.each([
     expect(style.borderColor).toBe(lightTheme.colors[border]);
   },
 );
+
+it("SHOULD round the corners by the large token OR by cornerRadius (spec 176)", () => {
+  const { rerender } = render(
+    <Card testID="card">
+      <Text>x</Text>
+    </Card>,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("card").props.style).borderRadius,
+  ).toBe(20);
+
+  rerender(
+    <Card cornerRadius={18} testID="card">
+      <Text>x</Text>
+    </Card>,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("card").props.style).borderRadius,
+  ).toBe(18);
+});
+
+it("SHOULD paint the soft accent with a line WHEN tone is accent, AND mark a pressable card selected (spec 176)", () => {
+  render(
+    <Card onPress={jest.fn()} selected testID="card" tone="accent">
+      <Text>x</Text>
+    </Card>,
+  );
+  const style = StyleSheet.flatten(screen.getByTestId("card").props.style);
+
+  expect(style.backgroundColor).toBe(lightTheme.colors.accentSoft);
+  expect(style.borderColor).toBe(lightTheme.colors.focusRing);
+  expect(screen.getByTestId("card").props.accessibilityState).toMatchObject({
+    selected: true,
+  });
+});

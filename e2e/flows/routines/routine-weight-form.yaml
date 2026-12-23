@@ -1,0 +1,176 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-weight-form
+tags:
+  - routines
+  - spec-176
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 176: a family task gets a weight in its form (the field is under the assignees) and the "Task load" box follows
+# it: a daily task of weight 4 is 28 points a week (7 x 4; the task started a week ago, so the week is full whatever the
+# weekday). The routine detail shows "weight 4" and the form reads it back. A personal routine has no weight field.
+# The 1024x625 dialog is one scrolling column: `scrollUntilVisible` does not move it, so the flow swipes with explicit
+# coordinates. An element with an id exposes only its own text, so the number is asserted on the id'd element.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Weighted Task
+      ASSIGNEES: ${output.OWNER_USER_ID}
+      START_OFFSET: "-7"
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Personal
+- evalScript: ${output.PERSONAL = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.PERSONAL}
+      NAME: E2E Personal Task
+- evalScript: ${output.PERSONAL_TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.task.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+# The weight field is under the assignees: swipe the dialog until the radios show (default 2 is the stored one).
+- repeat:
+    while:
+      notVisible:
+        id: "routines.taskForm.weight.4"
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 20%
+- assertVisible:
+    id: "routines.taskForm.weight"
+- assertVisible:
+    id: "routines.taskForm.weight.2"
+- tapOn:
+    id: "routines.taskForm.weight.4"
+# The load box follows: 4 x 7 days = 28 points a week.
+- assertVisible:
+    id: "routines.taskForm.load.points"
+    text: ".*28.*"
+- tapOn:
+    id: "routines.task.save"
+# The detail row says the weight (the id'd element carries the text).
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}.weight"
+      text: "weight 4"
+    timeout: 20000
+# Reopening reads it back.
+- tapOn:
+    id: "routines.detail.task.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "routines.taskForm.weight.4"
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 20%
+- assertVisible:
+    id: "routines.taskForm.load.points"
+    text: ".*28.*"
+- tapOn:
+    id: "routines.task.cancel"
+# A personal routine has no weight: the form is complete (the note field, last) and the radios are not there.
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.PERSONAL}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.PERSONAL}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.PERSONAL_TASK}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.detail.task.${output.PERSONAL_TASK}"
+- assertNotVisible:
+    id: "routines.detail.task.${output.PERSONAL_TASK}.weight"
+- tapOn:
+    id: "routines.detail.task.${output.PERSONAL_TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- assertVisible:
+    id: "routines.task.note"
+- assertNotVisible:
+    id: "routines.taskForm.weight"

@@ -33,6 +33,7 @@ function mark(status: "DONE" | "SKIPPED" = "DONE"): RoutineTaskMark {
     skipReasonKey: null,
     status,
     turnUserId: null,
+    weight: null,
   };
 }
 

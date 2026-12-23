@@ -158,6 +158,7 @@ it("SHOULD build the sections of the day AND the progress", () => {
             skipReasonKey: null,
             status: "DONE",
             turnUserId: null,
+            weight: null,
           },
         }),
       ],

@@ -12,6 +12,7 @@ const base = {
   rotation: null,
   routineId: "r-1",
   startDate: "2026-12-21",
+  weight: 2,
 };
 
 describe("toTask", () => {
@@ -171,5 +172,24 @@ describe("toTask rotation (spec 175)", () => {
       assignmentMode: "ASSIGNEES",
       rotation: null,
     });
+  });
+});
+
+describe("weight (spec 176)", () => {
+  it("SHOULD read the weight AND default an absent or invalid one to 2", () => {
+    const frequency = { kind: "ONCE" };
+
+    expect(
+      RoutineTaskModel.toTask({ ...base, frequency, weight: 4 }).weight,
+    ).toBe(4);
+    expect(
+      RoutineTaskModel.toTask({ ...base, frequency, weight: undefined }).weight,
+    ).toBe(2);
+    expect(
+      RoutineTaskModel.toTask({ ...base, frequency, weight: 9 }).weight,
+    ).toBe(2);
+    expect(
+      RoutineTaskModel.toTask({ ...base, frequency, weight: "x" }).weight,
+    ).toBe(2);
   });
 });

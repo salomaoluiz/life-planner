@@ -71,9 +71,18 @@ it("SHOULD render Ghost without fill", () => {
 it.each([
   ["md", 48],
   ["lg", 54],
+  ["sm", 44],
 ] as const)("SHOULD use height for size %s", (size, height) => {
   setup({ size });
   expect(rootStyle().height).toBe(height);
+});
+
+it("SHOULD round the small button by 12 with 18 of padding (spec 176)", () => {
+  setup({ size: "sm" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    paddingHorizontal: 18,
+  });
 });
 
 it("SHOULD stretch WHEN fullWidth", () => {

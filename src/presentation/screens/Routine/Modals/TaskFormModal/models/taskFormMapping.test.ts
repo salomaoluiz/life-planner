@@ -228,7 +228,15 @@ describe("toTaskInput", () => {
       notes: null,
       startDate: today,
       time: { kind: "EXACT", time: "20:00" },
+      weight: 2,
     });
+  });
+
+  it("SHOULD send the weight of a family task AND none for a personal one (spec 176)", () => {
+    expect(toTaskInput(form({ weight: 4 }), true).weight).toBe(4);
+    expect(toTaskInput(form({ weight: 4 }), false)).not.toHaveProperty(
+      "weight",
+    );
   });
 
   it("SHOULD send no assignee on a personal routine AND no end date for a one-time task", () => {
@@ -382,5 +390,12 @@ describe("rotation (spec 175)", () => {
         rotationMemberIds: [],
       });
     });
+  });
+});
+
+describe("weight (spec 176)", () => {
+  it("SHOULD start at the default 2 AND read the stored weight on an edit", () => {
+    expect(defaultTaskForm(today).weight).toBe(2);
+    expect(fromTask(taskFixture({ weight: 5 }), today).weight).toBe(5);
   });
 });

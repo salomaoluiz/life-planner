@@ -26,6 +26,7 @@ import {
   collapseFrequency,
   normalizeWeekdays,
 } from "@domain/services/routine/routineWeekdays";
+import { ROUTINE_WEIGHT } from "@domain/services/routine/routineWeight";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
 export type EveryUnit = "DAY" | "MONTH" | "YEAR";
@@ -68,6 +69,8 @@ export interface TaskFormState {
   timeText: string;
   weekdays: number[];
   weeks: number;
+  // Spec 176: 1-5 (family routines only, the picker is hidden on a personal one).
+  weight: number;
 }
 
 export type TimeChoice = "any" | "exact" | "period";
@@ -94,6 +97,7 @@ export function defaultTaskForm(today: string): TaskFormState {
     timeText: "",
     weekdays: [isoWeekday(today)],
     weeks: 1,
+    weight: ROUTINE_WEIGHT.DEFAULT,
   };
 }
 
@@ -117,6 +121,7 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     notes: task.notes ?? "",
     startDate: task.startDate,
     weekdays: [isoWeekday(task.startDate)],
+    weight: task.weight,
   };
   const withTime = applyTime(applyRotation(base, task, today), task.time);
   const { frequency } = task;
@@ -236,6 +241,8 @@ export function toTaskInput(
     notes: emptyToNull(state.notes),
     startDate: state.startDate,
     time: toTaskTime(state),
+    // Spec 176 FR 2: a personal task sends no weight (the API keeps 2 and refuses another value).
+    ...(isFamily ? { weight: state.weight } : {}),
   };
 
   // Spec 175 FR 2, 4: a rotation sends no assignees; going back to People on an edit sends `rotation: null`.

@@ -20,6 +20,7 @@ import {
   NAVIGATION_ITEMS,
   SETTINGS_PATH,
 } from "@screens/Navigation/models/navigationItems";
+import useVisibleRoutineSections from "@screens/Routine/hooks/useVisibleRoutineSections";
 import {
   getRoutineSection,
   getRoutineSectionPath,
@@ -91,18 +92,26 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
   // Spec 165 FR 35: the badge is hidden at 0.
   const inboxCount = useFinancialInboxCount();
   const inboxBadge = inboxCount > 0 ? String(inboxCount) : undefined;
+  // Spec 176 FR 13: "Split" is hidden without a family (and while the owners load).
+  const visibleRoutinePaths = new Set(
+    useVisibleRoutineSections().map((section) => section.path),
+  );
 
   const activeRouteName = state.routes[state.index].name;
   const activeChildPath = activeChildPathOf(activeRouteName, pathname);
 
   const items: NavigationRailItem[] = NAVIGATION_ITEMS.map((item) => ({
     badge: item.routeName === FINANCES_ROUTE ? inboxBadge : undefined,
-    children: item.children?.map((child) => ({
-      badge: child.section === "inbox" ? inboxBadge : undefined,
-      label: t(child.labelKey),
-      path: child.path,
-      testID: child.testID,
-    })),
+    children: item.children
+      ?.filter(
+        (child) => !child.requiresFamily || visibleRoutinePaths.has(child.path),
+      )
+      .map((child) => ({
+        badge: child.section === "inbox" ? inboxBadge : undefined,
+        label: t(child.labelKey),
+        path: child.path,
+        testID: child.testID,
+      })),
     icon: item.icon,
     label: t(item.labelKey),
     routeName: item.routeName,

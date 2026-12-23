@@ -107,6 +107,8 @@ function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
       status: "DONE",
       // Spec 175 FR 12: the mark keeps whose turn it was.
       turnUserId: occurrence.turnUserId,
+      // Spec 176: the server writes the weight; a pending mark has none yet.
+      weight: null,
     };
   }
 

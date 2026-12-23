@@ -60,6 +60,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     onTimeTextChange: jest.fn(),
     onWeekdaysChange: jest.fn(),
     onWeeksChange: jest.fn(),
+    onWeightChange: jest.fn(),
     rangeOpen: false,
     rotationCandidates: [],
     rotationDisabledReason: null,
@@ -68,11 +69,23 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     rotationNext: [],
     rotationStartOptions: [],
     routine: routineFixture(),
+    showWeight: true,
     state: { ...defaultTaskForm("2026-12-21"), name: "Dishes" },
     summaryLine: "Every day · Any time",
+    taskLoad: {
+      count: 7,
+      mine: { assigneeId: "u-1", mean: 11.3, points: 21 },
+      mineIsSelf: true,
+      mineName: "Ana",
+      mode: "ASSIGNEES",
+      ownerNames: ["Ana"],
+      perMonth: false,
+      points: 28,
+    },
     today: "2026-12-21",
     triedSave: false,
     unitOptions: ["OCCURRENCE", "WEEK", "MONTH"],
+    weight: 4,
     ...overrides,
   } as unknown as TaskFormVM;
 
@@ -347,5 +360,27 @@ describe("rotation (spec 175)", () => {
     expect(
       screen.getByText("routines.tasks.form.rotation.onceDisabled"),
     ).toBeOnTheScreen();
+  });
+});
+
+describe("weight and load (spec 176)", () => {
+  it("SHOULD show the weight radios AND the load box, and pick a weight", () => {
+    const vm = setup();
+
+    expect(screen.getByTestId("routines.taskForm.weight")).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId("routines.taskForm.weight.5"));
+    expect(vm.onWeightChange).toHaveBeenCalledWith(5);
+    expect(screen.getByTestId("routines.taskForm.load")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.load.points"),
+    ).toHaveTextContent(/"points":28/);
+    expect(screen.getByTestId("routines.taskForm.load.note")).toBeOnTheScreen();
+  });
+
+  it("SHOULD hide the weight AND the load box on a personal routine", () => {
+    setup({ isFamily: false, showWeight: false });
+
+    expect(screen.queryByTestId("routines.taskForm.weight")).toBeNull();
+    expect(screen.queryByTestId("routines.taskForm.load")).toBeNull();
   });
 });

@@ -73,3 +73,19 @@ it("SHOULD build the spec 175 rotation ids", () => {
     "routines.today.row.t1.2026-12-21.turn",
   );
 });
+
+it("SHOULD build the spec 176 ids", () => {
+  expect(routineTestIds.balance.suggestionApply("t-1")).toBe(
+    "routines.balance.suggestion.t-1.apply",
+  );
+  expect(routineTestIds.balance.member("u-1")).toBe(
+    "routines.balance.member.u-1",
+  );
+  expect(routineTestIds.taskForm.weightOption(4)).toBe(
+    "routines.taskForm.weight.4",
+  );
+  expect(routineTestIds.detail.weight("t-1")).toBe(
+    "routines.detail.task.t-1.weight",
+  );
+  expect(routineTestIds.balance.week.prev).toBe("routines.balance.week.prev");
+});

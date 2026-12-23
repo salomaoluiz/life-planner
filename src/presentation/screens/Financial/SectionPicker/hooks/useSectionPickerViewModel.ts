@@ -11,10 +11,8 @@ import {
 } from "@screens/Investment/Layout/models/investmentSections";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import { screenPath } from "@screens/Navigation/models/modalPath";
-import {
-  getRoutineSection,
-  ROUTINE_SECTIONS,
-} from "@screens/Routine/Layout/models/routineSections";
+import useVisibleRoutineSections from "@screens/Routine/hooks/useVisibleRoutineSections";
+import { getRoutineSection } from "@screens/Routine/Layout/models/routineSections";
 import {
   getStockSection,
   STOCK_SECTIONS,
@@ -54,10 +52,14 @@ function useSectionPickerViewModel() {
   const path = screenPath(usePathname());
   // Spec 110 and 118: the same sheet serves the investments and stock sections; the path says which module is open.
   const module = moduleOf(path);
+  // Spec 176: only the Routines sheet needs the owners (Split is hidden without a family).
+  const routineSections = useVisibleRoutineSections({
+    enabled: module === "routines",
+  });
   const sections = {
     financial: FINANCIAL_SECTIONS,
     investment: INVESTMENT_SECTIONS,
-    routines: ROUTINE_SECTIONS,
+    routines: routineSections,
     stock: STOCK_SECTIONS,
     travel: TRAVEL_SECTIONS,
   }[module];

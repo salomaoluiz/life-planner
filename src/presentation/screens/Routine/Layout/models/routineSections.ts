@@ -1,18 +1,20 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 import routineTestIds from "@screens/Routine/testIds";
 
-export type RoutineSection = "routines" | "today";
+export type RoutineSection = "balance" | "routines" | "today";
 
 export interface RoutineSectionItem {
   icon: string;
   labelKey: TranslationKeys;
   path: string;
+  // Spec 176 FR 13: hidden for a user who belongs to no family (see `useVisibleRoutineSections`).
+  requiresFamily?: boolean;
   section: RoutineSection;
   testID: string;
 }
 
 // Spec 173 FR 29 and spec 174 FR 30: Routines is a module with sections like Finances, Investments, Stock and Trips.
-// "Today" is first and the landing of the module. Order = menu and picker order.
+// "Today" is first and the landing of the module; spec 176 adds "Split" (families only). Order = menu and picker order.
 export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
   {
     icon: "calendar-check",
@@ -27,6 +29,14 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
     path: "/routines",
     section: "routines",
     testID: routineTestIds.nav.railItem,
+  },
+  {
+    icon: "scale-balance",
+    labelKey: "routines.sections.balance",
+    path: "/routines/balance",
+    requiresFamily: true,
+    section: "balance",
+    testID: routineTestIds.nav.railItemBalance,
   },
 ];
 

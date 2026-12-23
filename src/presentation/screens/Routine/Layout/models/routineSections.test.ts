@@ -4,17 +4,31 @@ import {
   ROUTINE_SECTIONS,
 } from "./routineSections";
 
-it("SHOULD list Today first, then Routines (spec 174)", () => {
+it("SHOULD list Today, Routines, then Split (specs 174 and 176)", () => {
   expect(
     ROUTINE_SECTIONS.map((item) => [item.section, item.path, item.testID]),
   ).toEqual([
     ["today", "/routines/today", "navigation-rail-routines-today"],
     ["routines", "/routines", "navigation-rail-routines-routines"],
+    ["balance", "/routines/balance", "navigation-rail-routines-balance"],
   ]);
+});
+
+it("SHOULD ask for a family only on Split (spec 176)", () => {
+  expect(
+    ROUTINE_SECTIONS.filter((item) => item.requiresFamily).map(
+      (item) => item.section,
+    ),
+  ).toEqual(["balance"]);
 });
 
 it("SHOULD read Today at /routines/today", () => {
   expect(getRoutineSection("/routines/today")).toBe("today");
+});
+
+it("SHOULD read Split at /routines/balance, never as a routine id (spec 176)", () => {
+  expect(getRoutineSection("/routines/balance")).toBe("balance");
+  expect(getRoutineSectionPath("balance")).toBe("/routines/balance");
 });
 
 it("SHOULD read the list AND the detail of a routine as the Routines section", () => {

@@ -10,6 +10,7 @@ import {
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { isValidWeight } from "@domain/services/routine/routineWeight";
 
 import RoutineTaskModel from "./RoutineTaskModel";
 
@@ -75,6 +76,7 @@ class RoutineOccurrenceModel {
       skipReasonKey: REASONS.includes(key) ? key : null,
       status,
       turnUserId: typeof data.turnUserId === "string" ? data.turnUserId : null,
+      weight: isValidWeight(Number(data.weight)) ? Number(data.weight) : null,
     };
   }
 

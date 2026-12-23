@@ -1,4 +1,8 @@
-import { ApiBusinessError, RoutineRefused } from "@domain/entities/errors";
+import {
+  ApiBusinessError,
+  RoutineRefused,
+  RoutineStale,
+} from "@domain/entities/errors";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { api } from "@infrastructure/api";
 
@@ -342,5 +346,84 @@ describe("marks and the day (spec 174)", () => {
         taskId: "t",
       }),
     ).rejects.toMatchObject({ routineCode: "WEEK_TARGET_REACHED" });
+  });
+});
+
+describe("balance and weights (spec 176)", () => {
+  it("SHOULD read the balance of a family AND week", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      balance: null,
+      familyId: "f-1",
+      week: { from: "2026-12-21", phase: "PAST", to: "2026-12-27" },
+    });
+
+    const result = await routineApi.getBalance({
+      familyId: "f-1",
+      week: "2026-12-21",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/balance?familyId=f-1&week=2026-12-21",
+    );
+    expect(result.week.phase).toBe("PAST");
+  });
+
+  it("SHOULD read the current week without a week param", async () => {
+    jest.mocked(api.get).mockResolvedValue({ familyId: "f-1" });
+
+    await routineApi.getBalance({ familyId: "f-1" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/balance?familyId=f-1");
+  });
+
+  it("SHOULD send the weight on create AND the weight with the guard on update", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: { id: "t-1" } });
+    jest.mocked(api.patch).mockResolvedValue({ item: { id: "t-1" } });
+
+    await routineApi.createRoutineTask({
+      frequency: { kind: "ONCE" },
+      name: "x",
+      routineId: "r-1",
+      startDate: "2026-12-21",
+      time: { kind: "ANY" },
+      weight: 4,
+    });
+    await routineApi.updateRoutineTask({
+      assigneeIds: ["u-2"],
+      expectedAssigneeIds: ["u-1"],
+      id: "t-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/r-1/tasks",
+      expect.objectContaining({ weight: 4 }),
+    );
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/tasks/t-1", {
+      assigneeIds: ["u-2"],
+      expectedAssigneeIds: ["u-1"],
+    });
+  });
+
+  it.each([
+    "WEIGHT_INVALID",
+    "WEIGHT_NOT_ALLOWED",
+    "WEEK_NOT_MONDAY",
+    "WEEK_OUT_OF_RANGE",
+  ])("SHOULD map %s to a RoutineRefused", async (code) => {
+    jest.mocked(api.get).mockRejectedValue(refusal(code));
+
+    await expect(
+      routineApi.getBalance({ familyId: "f-1" }),
+    ).rejects.toMatchObject({ routineCode: code });
+  });
+
+  it("SHOULD map a 409 TASK_ASSIGNEES_CHANGED to a RoutineStale", async () => {
+    jest
+      .mocked(api.patch)
+      .mockRejectedValue(refusal("TASK_ASSIGNEES_CHANGED", 409));
+
+    await expect(
+      routineApi.updateRoutineTask({ id: "t-1", weight: 3 }),
+    ).rejects.toBeInstanceOf(RoutineStale);
   });
 });

@@ -1,5 +1,35 @@
 // Spec 173: every id is `routines.<screen>.<element>`; the rail and tab ids follow the navigation convention.
 const routineTestIds = {
+  // Spec 176: the Split screen (`/routines/balance`); the chips and the suggestions are wrapper views (the kit ids are
+  // only prefixes).
+  balance: {
+    empty: "routines.balance.empty",
+    // The kit empty state names its action `<id>-action`.
+    emptyLink: "routines.balance.empty-action",
+    error: "routines.balance.error",
+    families: "routines.balance.families",
+    family: (id: string) => `routines.balance.family.${id}`,
+    loading: "routines.balance.loading",
+    member: (userId: string) => `routines.balance.member.${userId}`,
+    memberTasks: (userId: string) => `routines.balance.member.${userId}.tasks`,
+    readOnly: "routines.balance.readOnly",
+    screen: "routines.balance.screen",
+    status: "routines.balance.status",
+    statusText: "routines.balance.statusText",
+    suggestionApply: (taskId: string) =>
+      `routines.balance.suggestion.${taskId}.apply`,
+    suggestions: "routines.balance.suggestions",
+    suggestionsEmpty: "routines.balance.suggestionsEmpty",
+    toast: "routines.balance.toast",
+    toastUndo: "routines.balance.toast.undo",
+    unassigned: "routines.balance.unassigned",
+    week: {
+      current: "routines.balance.week.current",
+      label: "routines.balance.week.label",
+      next: "routines.balance.week.next",
+      prev: "routines.balance.week.prev",
+    },
+  },
   detail: {
     archivedRow: "routines.detail.archived-row",
     archivedTask: (id: string) => `routines.detail.archived-task.${id}`,
@@ -23,6 +53,7 @@ const routineTestIds = {
     taskRow: (id: string) => `routines.detail.task.${id}`,
     title: "routines.detail.title",
     turn: (taskId: string) => `routines.detail.task.${taskId}.turn`,
+    weight: (taskId: string) => `routines.detail.task.${taskId}.weight`,
   },
   form: {
     cancel: "routines.form.cancel",
@@ -69,6 +100,7 @@ const routineTestIds = {
   },
   nav: {
     railItem: "navigation-rail-routines-routines",
+    railItemBalance: "navigation-rail-routines-balance",
     railItemToday: "navigation-rail-routines-today",
     tab: "tab-routines",
   },
@@ -119,6 +151,9 @@ const routineTestIds = {
   taskForm: {
     assignMode: "routines.taskForm.assignMode",
     assignModeOption: (mode: string) => `routines.taskForm.assignMode.${mode}`,
+    load: "routines.taskForm.load",
+    loadNote: "routines.taskForm.load.note",
+    loadPoints: "routines.taskForm.load.points",
     rotation: {
       add: (userId: string) => `routines.taskForm.rotation.add.${userId}`,
       error: "routines.taskForm.rotation.error",
@@ -136,6 +171,8 @@ const routineTestIds = {
       unit: (unit: string) => `routines.taskForm.rotation.unit.${unit}`,
       units: "routines.taskForm.rotation.units",
     },
+    weight: "routines.taskForm.weight",
+    weightOption: (weight: number) => `routines.taskForm.weight.${weight}`,
   },
   today: {
     backToToday: "routines.today.back-to-today",

@@ -43,6 +43,8 @@ class TaskRowUIModel {
   readonly rotationUnit: null | RoutineRotationUnit;
   readonly summary: string;
   readonly turnChip: null | string;
+  // Spec 176 FR 12: "weight 4" on a family task; a personal routine shows none.
+  readonly weightText: null | string;
 
   constructor(task: RoutineTask, context: TaskRowContext) {
     this.id = task.id;
@@ -68,6 +70,9 @@ class TaskRowUIModel {
     this.summary = rotation
       ? `${routineSummaryLine(task, context)} · ${context.t(SUMMARY_KEYS[rotation.unit])}`
       : routineSummaryLine(task, context);
+    this.weightText = context.isFamily
+      ? context.t("routines.detail.weight", { weight: task.weight })
+      : null;
     this.people = context.isFamily
       ? task.assigneeIds
           .map((id) => context.members.get(id))

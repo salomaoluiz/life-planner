@@ -116,3 +116,32 @@ describe("rotation (spec 175)", () => {
     expect(model.rotationPeople).toEqual([]);
   });
 });
+
+describe("weight (spec 176)", () => {
+  function weightOf(isFamily: boolean, weight: number) {
+    return new TaskRowUIModel(taskFixture({ weight }), {
+      isFamily,
+      languageTag: "en-US",
+      members,
+      t: ((key: string, params?: { weight: number }) =>
+        `${key}:${params?.weight}`) as never,
+    }).weightText;
+  }
+
+  it("SHOULD say the weight of a family task", () => {
+    expect(weightOf(true, 4)).toBe("routines.detail.weight:4");
+  });
+
+  it("SHOULD say nothing on a personal routine", () => {
+    expect(weightOf(false, 4)).toBeNull();
+  });
+
+  it("SHOULD word the weight in both languages", () => {
+    expect(translations["en-US"].translation.routines.detail.weight).toBe(
+      "weight {{weight}}",
+    );
+    expect(translations["pt-BR"].translation.routines.detail.weight).toBe(
+      "peso {{weight}}",
+    );
+  });
+});

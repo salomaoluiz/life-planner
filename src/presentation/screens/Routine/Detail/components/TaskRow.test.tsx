@@ -103,3 +103,24 @@ describe("rotation (spec 175)", () => {
     ).toBeOnTheScreen();
   });
 });
+
+it("SHOULD show the weight of a family task in the meta line (spec 176)", () => {
+  setup(["u-1"]);
+
+  expect(
+    screen.getByTestId("routines.detail.task.t-1.weight"),
+  ).toHaveTextContent("routines.detail.weight");
+});
+
+it("SHOULD show no weight on a personal routine (spec 176)", () => {
+  const model = new TaskRowUIModel(taskFixture(), {
+    isFamily: false,
+    languageTag: "en-US",
+    members,
+    t: ((key: string) => key) as never,
+  });
+
+  render(<TaskRow compact={false} model={model} />);
+
+  expect(screen.queryByTestId("routines.detail.task.t-1.weight")).toBeNull();
+});

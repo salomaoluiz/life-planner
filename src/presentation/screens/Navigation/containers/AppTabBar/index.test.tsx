@@ -1,11 +1,14 @@
 import { fireEvent, screen } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
+import { ROUTINE_SECTIONS } from "@screens/Routine/Layout/models/routineSections";
+
 import {
   setBreakpoint,
   setInboxCount,
   setup,
   spies,
+  useVisibleRoutineSections,
 } from "./mocks/index.mocks";
 
 it.each(["compact", "medium"] as const)(
@@ -158,6 +161,31 @@ describe("WHEN the Routines tab is pressed (spec 173)", () => {
       screen.getByTestId("navigation-rail-routines-routines").props
         .accessibilityState,
     ).toMatchObject({ selected: true });
+  });
+});
+
+describe("the Split rail item (spec 176)", () => {
+  it("SHOULD show Split on the rail WHEN the user has a family", () => {
+    setBreakpoint("expanded");
+    setup(6, "/routines/balance");
+
+    expect(
+      screen.getByTestId("navigation-rail-routines-balance").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+
+  it("SHOULD hide Split WHEN the user has no family (or the owners still load)", () => {
+    jest
+      .mocked(useVisibleRoutineSections)
+      .mockReturnValue(ROUTINE_SECTIONS.filter((item) => !item.requiresFamily));
+    setBreakpoint("expanded");
+    setup(6, "/routines/today");
+
+    expect(screen.queryByTestId("navigation-rail-routines-balance")).toBeNull();
+    expect(
+      screen.getByTestId("navigation-rail-routines-today"),
+    ).toBeOnTheScreen();
   });
 });
 

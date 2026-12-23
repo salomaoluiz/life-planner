@@ -18,10 +18,67 @@ export interface CreateRoutineTaskInput {
   rotation?: RoutineRotationInput;
   startDate: string;
   time: TaskTime;
+  // Spec 176: 1-5 (family routines only; absent = 2 on create, kept on update).
+  weight?: number;
 }
 
 // Spec 175 FR 1: a family task is assigned to people (173) or to a rotation.
 export type RoutineAssignmentMode = "ASSIGNEES" | "ROTATION";
+
+// Spec 176 FR 7: the weekly split of one family (computed by the API on read).
+export interface RoutineBalance {
+  balance: null | RoutineBalanceStatus;
+  familyId: string;
+  members: RoutineBalanceMember[];
+  readOnly: boolean;
+  suggestions: RoutineSuggestion[];
+  unassigned: RoutineBalanceUnassigned;
+  week: { from: string; phase: RoutineBalancePhase; to: string };
+}
+
+export interface RoutineBalanceMember {
+  done: number;
+  name: string;
+  planned: number;
+  taskCount: number;
+  tasks: RoutineBalanceTask[];
+  userId: string;
+}
+
+export type RoutineBalancePhase = "CURRENT" | "FUTURE" | "PAST";
+
+export interface RoutineBalanceStatus {
+  balanced: boolean;
+  mean: number;
+  spread: number;
+  tolerance: number;
+}
+
+export interface RoutineBalanceTask {
+  name: string;
+  occurrences: number;
+  points: number;
+  routineId: string;
+  routineName: string;
+  taskId: string;
+  via: "ASSIGNEE" | "ROTATION";
+  weight: number;
+}
+
+export interface RoutineBalanceUnassigned {
+  planned: number;
+  tasks: RoutineBalanceUnassignedTask[];
+}
+
+export interface RoutineBalanceUnassignedTask {
+  assigneeIds: string[];
+  name: string;
+  occurrences: number;
+  points: number;
+  routineName: string;
+  taskId: string;
+  weight: number;
+}
 
 // Spec 174 FR 27: the day read. `time` is the task time of the occurrence, `week` is set for TIMES_PER_WEEK only.
 export interface RoutineDay {
@@ -119,6 +176,20 @@ export interface RoutinesPage {
   nextCursor: null | string;
 }
 
+// Spec 176 FR 8: move one single-assignee task to a lighter member.
+export interface RoutineSuggestion {
+  fromUserId: string;
+  occurrences: number;
+  points: number;
+  routineName: string;
+  spreadAfter: number;
+  spreadBefore: number;
+  taskId: string;
+  taskName: string;
+  toUserId: string;
+  weight: number;
+}
+
 export interface RoutineSummary {
   archivedAt: null | string;
   assigneeIds: string[];
@@ -149,6 +220,8 @@ export interface RoutineTask {
   routineId: string;
   startDate: string;
   time: TaskTime;
+  // Spec 176: 1-5, default 2 (personal tasks always carry 2).
+  weight: number;
 }
 
 export interface RoutineTaskMark {
@@ -162,6 +235,8 @@ export interface RoutineTaskMark {
   status: RoutineMarkStatus;
   // Spec 175 FR 12: whose turn it was when the mark was first written; null on ASSIGNEES tasks and for a former member.
   turnUserId: null | string;
+  // Spec 176 FR 3: the weight the task had when the mark was written; null on personal tasks and older marks.
+  weight: null | number;
 }
 
 export type RoutineTimeKind = "ANY" | "EXACT" | "PERIOD";
@@ -195,6 +270,8 @@ export type UpdateRoutineTaskInput = Partial<
   Omit<CreateRoutineTaskInput, "rotation">
 > & {
   archived?: boolean;
+  // Spec 176 FR 10: the assignees the client saw; a different current set answers 409 TASK_ASSIGNEES_CHANGED.
+  expectedAssigneeIds?: string[];
   // Spec 175: a rotation replaces the old one in full; `null` switches the task back to ASSIGNEES.
   rotation?: null | RoutineRotationInput;
 };

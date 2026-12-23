@@ -10,6 +10,7 @@ const doneMark = {
   skipReasonKey: null,
   status: "DONE",
   turnUserId: null,
+  weight: null,
 };
 
 const occurrence = {
@@ -244,5 +245,13 @@ describe("rotation fields (spec 175)", () => {
 
     expect(result.task.rotationNext).toBeNull();
     expect(result.task.rotationUnit).toBeNull();
+  });
+});
+
+describe("mark weight (spec 176)", () => {
+  it("SHOULD read the stored weight AND keep null when absent or invalid", () => {
+    expect(RoutineOccurrenceModel.toMark({ weight: 4 }).weight).toBe(4);
+    expect(RoutineOccurrenceModel.toMark({}).weight).toBeNull();
+    expect(RoutineOccurrenceModel.toMark({ weight: 7 }).weight).toBeNull();
   });
 });

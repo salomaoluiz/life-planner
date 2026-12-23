@@ -11,6 +11,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     deleteMark: async (params) => datasource.deleteMark(params),
     deleteRoutine: async (id) => datasource.deleteRoutine(id),
     deleteRoutineTask: async (id) => datasource.deleteRoutineTask(id),
+    getBalance: async (params) => datasource.getBalance(params),
     getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutines: async (params) => datasource.getRoutines(params),

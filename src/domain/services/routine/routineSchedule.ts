@@ -12,6 +12,10 @@ const DAY_MS = 86_400_000;
 // The farthest due date looked for by `nextDueDates` (a `YEAR` x 10 task needs a little over ten years).
 const NEXT_HORIZON_DAYS = 3_700;
 
+export function addDays(day: string, days: number): string {
+  return fromMs(toMs(day) + days * DAY_MS);
+}
+
 // Spec 175: how many due days fall in `[from, toExclusive)`; closed form for DAY and WEEK, a loop over the steps for MONTH
 // and YEAR (mirror of the API `countDueBetween`).
 export function countDueBetween(
@@ -155,6 +159,10 @@ export function isoWeekday(day: string): number {
   return value === 0 ? 7 : value;
 }
 
+export function mondayOf(day: string): string {
+  return fromMs(toMs(day) - (isoWeekday(day) - 1) * DAY_MS);
+}
+
 // Spec 175: the first due day strictly after `date`.
 export function nextDueAfter(task: ScheduledTask, date: string): null | string {
   return firstDueOnOrAfter(task, addDays(date, 1));
@@ -194,10 +202,6 @@ export function weekTarget(task: ScheduledTask): null | number {
   return task.frequency.kind === "TIMES_PER_WEEK"
     ? task.frequency.timesPerWeek
     : null;
-}
-
-function addDays(day: string, days: number): string {
-  return fromMs(toMs(day) + days * DAY_MS);
 }
 
 function countInWeek(
@@ -290,10 +294,6 @@ function daysInMonth(year: number, month: number): number {
 
 function fromMs(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
-}
-
-function mondayOf(day: string): string {
-  return fromMs(toMs(day) - (isoWeekday(day) - 1) * DAY_MS);
 }
 
 function monthIndex(day: string): number {

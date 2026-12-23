@@ -1,0 +1,58 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-balance-empty
+tags:
+  - routines
+  - spec-176
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 176: a family with a routine and no task has nothing to split: "No family tasks this week." with a link to the
+# Routines list. The "Split" item is in the menu because the user belongs to a family. The kit empty state names its
+# action `<id>-action`.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/balance
+- extendedWaitUntil:
+    visible:
+      id: "routines.balance.empty"
+    timeout: 20000
+- assertVisible: "No family tasks this week."
+- assertVisible:
+    id: "navigation-rail-routines-balance"
+- tapOn:
+    id: "routines.balance.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.screen"
+    timeout: 20000

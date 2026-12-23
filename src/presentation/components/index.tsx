@@ -143,6 +143,7 @@ export {
   InvoiceFieldOption,
   InvoiceFieldProps,
 } from "./InvoiceField";
+export { default as LegendKey, LegendKeyProps } from "./LegendKey";
 export { default as LimitBar, LimitBarProps } from "./LimitBar";
 export {
   default as LineChart,
@@ -152,6 +153,7 @@ export {
 } from "./LineChart";
 export { default as LinkBand, LinkBandProps } from "./LinkBand";
 export { default as ListItem, ListItemProps } from "./ListItem";
+export { default as MarkerBar, MarkerBarProps } from "./MarkerBar";
 export { default as Menu, MenuProps } from "./Menu";
 export { default as MetricBlock, MetricBlockProps } from "./MetricBlock";
 export { default as MonthStrip, MonthStripProps } from "./MonthStrip";
@@ -212,6 +214,7 @@ export {
 } from "./StackedColumns";
 export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
+export { default as StatusPanel, StatusPanelProps } from "./StatusPanel";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";
 export { default as Switch, SwitchProps } from "./Switch";
 export { default as SwitchRow, SwitchRowProps } from "./SwitchRow";
@@ -229,8 +232,8 @@ export { default as Toast, ToastProps } from "./Toast";
 export { default as ToneDot, ToneDotProps } from "./ToneDot";
 export { default as Tooltip, TooltipProps } from "./Tooltip";
 export { default as Touchable, TouchableProps } from "./Touchable";
-export { default as TreeItem, TreeItemProps } from "./TreeItem";
 
+export { default as TreeItem, TreeItemProps } from "./TreeItem";
 export { default as TruncatedText, TruncatedTextProps } from "./TruncatedText";
 export { WeekBar, default as WeekBars, WeekBarsProps } from "./WeekBars";
 export {
@@ -238,3 +241,4 @@ export {
   WeekdayPickerOption,
   WeekdayPickerProps,
 } from "./WeekdayPicker";
+export { default as WeightPicker, WeightPickerProps } from "./WeightPicker";
