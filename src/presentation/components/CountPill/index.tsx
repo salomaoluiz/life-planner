@@ -40,6 +40,7 @@ function CountPill(props: CountPillProps) {
   return (
     <View
       accessibilityLabel={props.accessibilityLabel}
+      nativeID={props.testID}
       style={styles.root}
       testID={props.testID}
     >
