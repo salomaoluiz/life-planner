@@ -73,6 +73,8 @@ onFlowComplete:
       id: "notifications.settings.screen"
     timeout: 20000
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.routines"
@@ -85,16 +87,25 @@ onFlowComplete:
     id: "notifications.settings.type-switch-ROUTINE_DAY"
 - assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_ALERT"
+# The preview lists the pushes of today: 2 reminders and 2 overdue ones (plus the summary line).
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - assertVisible:
     id: "notifications.settings.quiet-hint"
-# The preview lists the pushes of today: 2 reminders and 2 overdue ones (plus the summary line).
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-row-3"
     timeout: 20000
 # On-time reminder off: the reminder rows go, the overdue rows stay (at most the summary and 2 overdue rows are left).
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - extendedWaitUntil:
     notVisible:
       id: "notifications.settings.preview-row-3"
@@ -102,19 +113,31 @@ onFlowComplete:
 - assertVisible:
     id: "notifications.settings.preview-row-1"
 # Back on: the rows come back.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-row-3"
     timeout: 20000
 # All three off: the empty text.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_DAY"
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_ALERT"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-empty"
@@ -126,7 +149,7 @@ onFlowComplete:
     visible:
       id: "notifications.settings.screen"
     timeout: 20000
-- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-empty"
