@@ -73,3 +73,33 @@ it("SHOULD NOT render the action without onAction", () => {
   setup({ actionLabel: "Try again", actionTestID: "toast-action" });
   expect(screen.queryByTestId("toast-action")).toBeNull();
 });
+
+it("SHOULD draw the Home toast: no icon, radius 14, min 52 px, 14/700 (spec 181)", () => {
+  setup({ actionLabel: "Undo", onAction: jest.fn(), variant: "home" });
+
+  expect(StyleSheet.flatten(screen.getByTestId("toast").props.style)).toEqual(
+    expect.objectContaining({
+      borderRadius: 14,
+      gap: 16,
+      minHeight: 52,
+      paddingLeft: 18,
+      paddingRight: 8,
+    }),
+  );
+  expect(
+    StyleSheet.flatten(screen.getByText("Transaction saved").props.style),
+  ).toEqual(expect.objectContaining({ fontSize: 14, fontWeight: "700" }));
+});
+
+it("SHOULD draw the phone Home toast full width with a 12 px action padding (spec 181)", () => {
+  setup({ actionLabel: "Undo", onAction: jest.fn(), variant: "homeCompact" });
+
+  expect(StyleSheet.flatten(screen.getByTestId("toast").props.style)).toEqual(
+    expect.objectContaining({
+      alignSelf: "stretch",
+      gap: 10,
+      paddingLeft: 16,
+      paddingRight: 6,
+    }),
+  );
+});

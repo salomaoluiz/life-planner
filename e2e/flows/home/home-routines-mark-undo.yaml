@@ -1,0 +1,114 @@
+url: ${E2E_WEB_URL}
+name: home/home-routines-mark-undo
+tags:
+  - home
+  - routines
+  - spec-181
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 181: the Routines card of the Home. A personal routine with two daily tasks and a 3-times-a-week goal: the card
+# shows "0 of 2 done", the two rows and the Gym week line (the web layout has the "Week" group, so the line reads the
+# task name). One tap marks Dishes done (row struck, "1 of 2 done", the toast with Undo); Undo from the toast brings it
+# back; marking it again and waiting 4 s makes the row leave; "See all" opens Today where it is done. Traps of
+# 173-180: (4) an id exposes only its a11y label, so texts are asserted apart from ids; (5) the Home is a long scroll at
+# 1024x625: the card sits right under the filter, so its top rows are in view without a swipe; (6) both users are
+# "E2E User", no name is asserted; (7) TODAY comes from the host clock; (10) rows are tapped by their testID.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Dishes
+- evalScript: ${output.DISHES = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Plants
+- evalScript: ${output.PLANTS = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Gym
+      KIND: TIMES
+      WEEK_TIMES: "3"
+- evalScript: ${output.GYM = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.routines.section"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.routines.row.${output.DISHES}"
+    timeout: 20000
+- assertVisible: "0 of 2 done"
+- assertVisible:
+    id: "home.routines.row.${output.PLANTS}"
+# The goal is not met yet: its line shows under the "Week" group.
+- assertVisible:
+    id: "home.routines.week.${output.GYM}"
+- assertVisible: "E2E Gym"
+# One tap: the row is struck, the progress goes up and the toast offers Undo.
+- tapOn:
+    id: "home.routines.check.${output.DISHES}"
+- extendedWaitUntil:
+    visible: "1 of 2 done"
+    timeout: 10000
+- assertVisible: "E2E Dishes done"
+# Undo from the toast: back to 0 of 2.
+- tapOn:
+    id: "home.routines.toastUndo"
+- extendedWaitUntil:
+    visible: "0 of 2 done"
+    timeout: 10000
+- assertVisible:
+    id: "home.routines.row.${output.DISHES}"
+# Mark again and wait for the 4 s linger: the row leaves.
+- tapOn:
+    id: "home.routines.check.${output.DISHES}"
+- extendedWaitUntil:
+    visible: "1 of 2 done"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "home.routines.row.${output.DISHES}"
+    timeout: 10000
+# "See all" opens Today, where the task is done.
+- tapOn:
+    id: "home.routines.section-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.DISHES}.${output.DAY}"
+    timeout: 20000
+- assertVisible: "1 of 2 done today"

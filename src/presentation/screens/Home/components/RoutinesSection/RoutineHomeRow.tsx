@@ -1,0 +1,93 @@
+import { View } from "react-native";
+
+import { Badge, Divider, RoundCheck, Text, Touchable } from "@components";
+import ColorDot from "@components/ColorDot";
+import { RoutineHomeRowUIModel } from "@screens/Home/models/RoutineHomeRowUIModel";
+import homeTestIds from "@screens/Home/testIds";
+
+import useStyles from "./styles";
+
+interface Props {
+  isSplitLayout: boolean;
+  onOpen: (taskId: string) => void;
+  onToggle: (taskId: string, dueDate: string) => void;
+  row: RoutineHomeRowUIModel;
+}
+
+const DOT_WEB = 10;
+const DOT_PHONE = 8;
+const CHECK = 44;
+const GLYPH = 18;
+
+// Spec 181 FR 7: circle (44 px), routine dot, name, routine line, "Any member" badge and the time on the right.
+// On the phone the dot and the badge sit inside the second line.
+function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
+  const { styles } = useStyles();
+  const dot = row.dotTint ? (
+    <ColorDot
+      color={row.dotTint}
+      shape="circle"
+      size={isSplitLayout ? DOT_WEB : DOT_PHONE}
+    />
+  ) : null;
+  const badge = row.anyMember ? (
+    <Badge
+      label={row.anyMemberLabel}
+      size={isSplitLayout ? "home" : "tagCompact"}
+    />
+  ) : null;
+
+  return (
+    <View testID={homeTestIds.routinesRow(row.taskId)}>
+      <Divider />
+      <View style={[styles.row, isSplitLayout ? undefined : styles.rowPhone]}>
+        <RoundCheck
+          accessibilityLabel={row.checkLabel}
+          diameter={CHECK}
+          glyph={GLYPH}
+          onPress={() => onToggle(row.taskId, row.dueDate)}
+          state={row.struck ? "done" : "pending"}
+          testID={homeTestIds.routinesCheck(row.taskId)}
+        />
+        {isSplitLayout ? dot : null}
+        <Touchable
+          accessibilityLabel={row.name}
+          accessibilityRole="link"
+          onPress={() => onOpen(row.taskId)}
+          style={styles.nameTarget}
+          testID={homeTestIds.routinesName(row.taskId)}
+        >
+          <View style={isSplitLayout ? styles.texts : styles.textsPhone}>
+            <Text.Body
+              numberOfLines={2}
+              size={15}
+              strikethrough={row.struck}
+              tone={row.struck ? "secondary" : "primary"}
+              value={row.name}
+              weight="800"
+            />
+            <View style={styles.line}>
+              {isSplitLayout ? null : dot}
+              <Text.Caption
+                numberOfLines={1}
+                size={12}
+                value={row.routineLine}
+                weight="600"
+              />
+              {isSplitLayout ? null : badge}
+            </View>
+          </View>
+        </Touchable>
+        {isSplitLayout ? badge : null}
+        <Text.Caption
+          size={13}
+          tone={row.overdue ? "warning" : "primary"}
+          value={row.timeLabel}
+          weight="800"
+        />
+      </View>
+    </View>
+  );
+}
+
+export default RoutineHomeRow;

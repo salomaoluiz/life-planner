@@ -1,0 +1,60 @@
+url: ${E2E_WEB_URL}
+name: home/home-routines-overdue-line
+tags:
+  - home
+  - routines
+  - spec-181
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 181 FR 12 and 14: a one-time task that was due yesterday is overdue from an earlier day (a once task has no next
+# occurrence, so it is never missed): nothing is due today, so the card is the compact "Nothing for today" row, and the
+# "1 overdue from earlier days" line opens the Overdue screen. (An overdue task of today turning "Overdue" within a minute
+# and the swap request line cannot be provoked from Maestro: they are unit tested.)
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Filter
+      KIND: ONCE
+      START_OFFSET: "-1"
+- evalScript: ${output.FILTER = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.routines.nothingToday"
+    timeout: 20000
+- assertVisible: "Nothing for today"
+- extendedWaitUntil:
+    visible:
+      id: "home.routines.overdue"
+    timeout: 20000
+- assertVisible: "1 overdue from earlier days"
+- tapOn:
+    id: "home.routines.overdue"
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.screen"
+    timeout: 20000

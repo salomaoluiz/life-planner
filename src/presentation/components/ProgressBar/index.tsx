@@ -10,6 +10,8 @@ export interface ProgressBarProps {
   markAt?: number;
   /** 0..1, clamped */
   progress: number;
+  /** Spec 181: `home` is the 10 px bar of the Home card (radius 5); default 8 px */
+  size?: "default" | "home";
   testID?: string;
   /** Spec 178: 6 px high (the "This week" goals of the week grid, the band chip and the phone card), the track an accent tint */
   thin?: boolean;
@@ -19,13 +21,22 @@ export interface ProgressBarProps {
 
 const HEIGHT = 8;
 const HEIGHT_THIN = 6;
+const HEIGHT_HOME = 10;
 const TRACK_TINT = 0.2;
 const MARK_WIDTH = 2;
 const MARK_OVERFLOW = 4;
 
+function heightOf(props: ProgressBarProps): number {
+  if (props.thin) {
+    return HEIGHT_THIN;
+  }
+
+  return props.size === "home" ? HEIGHT_HOME : HEIGHT;
+}
+
 function ProgressBar(props: ProgressBarProps) {
   const { colors, radius } = useKitTheme();
-  const height = props.thin ? HEIGHT_THIN : HEIGHT;
+  const height = heightOf(props);
   const accent = parseColor(colors.accent);
   const clamped = Number.isFinite(props.progress)
     ? Math.min(1, Math.max(0, props.progress))

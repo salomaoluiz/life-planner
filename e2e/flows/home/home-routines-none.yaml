@@ -1,0 +1,29 @@
+url: ${E2E_WEB_URL}
+name: home/home-routines-none
+tags:
+  - home
+  - routines
+  - spec-181
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 181 FR 13: a user with no routine sees no Routines section (the Home does not change). The check waits for the
+# Finance section first, so "absent" is not asserted before the Home finished loading.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.finance.section"
+    timeout: 20000
+- assertNotVisible:
+    id: "home.routines.section"

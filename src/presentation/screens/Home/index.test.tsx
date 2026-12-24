@@ -5,6 +5,8 @@ import ProfileButton from "@screens/Navigation/containers/ProfileButton";
 
 import Home from "./";
 import { useHomeViewModel } from "./hooks";
+import { fakeT, routineHome } from "./models/mocks/routinesHome.fixture";
+import { buildRoutinesHomeSection } from "./models/RoutinesHomeSectionUIModel";
 import homeTestIds from "./testIds";
 
 jest.mock("@screens/Stock/hooks/useCurrentUserId", () => ({
@@ -87,6 +89,22 @@ function givenViewModel(overrides: Record<string, unknown> = {}) {
     onStockSeeAllPress: jest.fn(),
     onUpcomingItemPress: jest.fn(),
     onUpcomingSeeAllPress: jest.fn(),
+    routines: {
+      data: undefined,
+      dismissToast: jest.fn(),
+      isError: false,
+      isLoading: false,
+      lastSeen: false,
+      onRetry: jest.fn(),
+      onRoutineOpen: jest.fn(),
+      onRoutineOverdue: jest.fn(),
+      onRoutineRequests: jest.fn(),
+      onRoutinesSeeAll: jest.fn(),
+      onRoutineToggle: jest.fn(),
+      onRoutineWeek: jest.fn(),
+      refetch: jest.fn(),
+      toast: null,
+    },
     shoppingList: state,
     stock: state,
     travel: {
@@ -392,4 +410,125 @@ it("SHOULD show the read-only toast WHEN an archived family is selected (spec 16
   render(<Home />);
 
   expect(screen.getByText("family.archived.readOnly")).toBeOnTheScreen();
+});
+
+describe("routines section (spec 181)", () => {
+  const section = buildRoutinesHomeSection({
+    clock: { minutes: 600, today: "2026-12-24" },
+    home: routineHome(),
+    struck: [],
+    t: fakeT,
+  });
+
+  function givenRoutines(overrides: Record<string, unknown>) {
+    givenViewModel({
+      routines: {
+        data: section ?? undefined,
+        dismissToast: jest.fn(),
+        isError: false,
+        isLoading: false,
+        lastSeen: false,
+        onRetry: jest.fn(),
+        onRoutineOpen: jest.fn(),
+        onRoutineOverdue: jest.fn(),
+        onRoutineRequests: jest.fn(),
+        onRoutinesSeeAll: jest.fn(),
+        onRoutineToggle: jest.fn(),
+        onRoutineWeek: jest.fn(),
+        refetch: jest.fn(),
+        toast: null,
+        ...overrides,
+      },
+    });
+  }
+
+  it("SHOULD put the section right above Finance", () => {
+    givenRoutines({});
+
+    render(<Home />);
+
+    const ids = testIdsInOrder(screen.toJSON());
+
+    expect(ids.indexOf(homeTestIds.routinesSection)).toBeGreaterThanOrEqual(0);
+    expect(ids.indexOf(homeTestIds.routinesSection)).toBeLessThan(
+      ids.indexOf(homeTestIds.financeSection),
+    );
+  });
+
+  it("SHOULD keep the trip section first WHEN it is on top", () => {
+    givenViewModel({
+      routines: {
+        data: section ?? undefined,
+        dismissToast: jest.fn(),
+        isLoading: false,
+        lastSeen: false,
+        onRoutinesSeeAll: jest.fn(),
+        toast: null,
+      },
+      travel: {
+        copied: false,
+        data: {
+          cards: [],
+          hasMore: false,
+          isEmpty: false,
+          placement: "TOP",
+          seeAllCount: 0,
+        },
+        isError: false,
+        isLoading: false,
+        lastPlacement: "TOP",
+        onCopied: jest.fn(),
+        onSeeAll: jest.fn(),
+        placement: "TOP",
+      },
+    });
+
+    render(<Home />);
+
+    const ids = testIdsInOrder(screen.toJSON());
+
+    expect(ids.indexOf(homeTestIds.travelSection)).toBeLessThan(
+      ids.indexOf(homeTestIds.routinesSection),
+    );
+    expect(ids.indexOf(homeTestIds.routinesSection)).toBeLessThan(
+      ids.indexOf(homeTestIds.financeSection),
+    );
+  });
+
+  it("SHOULD show no section WHEN there is nothing to show AND a skeleton only where it was seen", () => {
+    givenRoutines({ data: undefined });
+
+    const { rerender } = render(<Home />);
+
+    expect(screen.queryByTestId(homeTestIds.routinesSection)).toBeNull();
+
+    givenRoutines({ data: undefined, isLoading: true, lastSeen: true });
+    rerender(<Home />);
+
+    expect(screen.getByTestId(homeTestIds.routinesSection)).toBeOnTheScreen();
+    expect(screen.getByTestId(homeTestIds.routinesLoading)).toBeOnTheScreen();
+
+    givenRoutines({ data: undefined, isLoading: true, lastSeen: false });
+    rerender(<Home />);
+
+    expect(screen.queryByTestId(homeTestIds.routinesSection)).toBeNull();
+  });
+
+  it("SHOULD open Today from See all AND show the routine toast with Undo", () => {
+    const onRoutinesSeeAll = jest.fn();
+    const undo = jest.fn();
+    givenRoutines({
+      onRoutinesSeeAll,
+      toast: { id: 1, message: "Task a done", undo },
+    });
+
+    render(<Home />);
+
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesSeeAll));
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesToastUndo));
+
+    expect(onRoutinesSeeAll).toHaveBeenCalledTimes(1);
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Task a done")).toBeOnTheScreen();
+  });
 });

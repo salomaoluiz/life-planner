@@ -1,4 +1,5 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
+import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
@@ -164,6 +165,22 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - getRoutine",
         id,
+      });
+    }
+  },
+  async getRoutineHome({ ownerIds }) {
+    try {
+      return RoutineHomeModel.toHome(
+        await api.get<Json>(
+          `${BASE}/home${query({
+            ownerIds: ownerIds.length > 0 ? ownerIds.join(",") : undefined,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineHome",
+        ownerIds,
       });
     }
   },

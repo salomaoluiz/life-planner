@@ -198,6 +198,7 @@ const useCases = {
   getFinancialTransferUseCase: expect.any(Function),
   getFrequentStockItemsUseCase: expect.any(Function),
   getFxRateUseCase: expect.any(Function),
+  getHomeRoutinesUseCase: expect.any(Function),
   getHomeTripsUseCase: expect.any(Function),
   getInvestmentAllocationUseCase: expect.any(Function),
   getInvestmentAssetAnalysisFormUseCase: expect.any(Function),

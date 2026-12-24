@@ -3,6 +3,7 @@ import { modalNavigation } from "@tests/modalNavigation";
 import AccountDTO from "@application/dto/financial/AccountDTO";
 import OwnerDTO from "@application/dto/user/OwnerDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
+import { routineKeys } from "@application/queryKeys/routineKeys";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { InboxItemNotOpen } from "@domain/entities/errors";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
@@ -270,6 +271,7 @@ describe("refresh", () => {
       financeKeys.upcoming.all(),
       financeKeys.inbox.all(),
       travelKeys.allHome(),
+      routineKeys.homes(),
     ]);
     expect(queries.stock.value.refetch).not.toHaveBeenCalled();
     expect(queries.user.value.refetch).not.toHaveBeenCalled();
@@ -633,6 +635,33 @@ describe("travel block (spec 154)", () => {
     await act(async () => result.current.onRefresh());
 
     expect(travel.refetch).toHaveBeenCalled();
+  });
+});
+
+describe("routines block (spec 181)", () => {
+  it("SHOULD hand the owners to the routines card AND return it", () => {
+    const { result } = setup(loaded);
+    const routinesHook = jest.requireMock("./useRoutineHomeViewModel").default;
+
+    expect(routinesHook).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enabled: true,
+        ownerIds: expect.any(Array),
+        ownersKey: expect.any(String),
+      }),
+    );
+    expect(result.current.routines).toBeDefined();
+  });
+
+  it("SHOULD refetch the routines card WHEN the Home is refreshed", async () => {
+    const { result } = setup(loaded);
+    const routines = result.current.routines as unknown as {
+      refetch: jest.Mock;
+    };
+
+    await act(async () => result.current.onRefresh());
+
+    expect(routines.refetch).toHaveBeenCalled();
   });
 });
 

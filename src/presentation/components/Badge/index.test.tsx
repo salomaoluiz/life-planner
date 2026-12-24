@@ -159,3 +159,17 @@ it("SHOULD NOT strike the label WHEN not struck", () => {
   setup({ size: "pill" });
   expect(label().textDecorationLine).toBeUndefined();
 });
+
+it("SHOULD be the 22 px Home badge: radius 11, padding 0x8, 11/800 (spec 181)", () => {
+  setup({ size: "home" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 11,
+      height: 22,
+      paddingHorizontal: 8,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
+  );
+});

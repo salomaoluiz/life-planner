@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.47.0] - 2026-12-30
+
+### Added
+
+- A "Routines" card on the Home, right above Finance: today's progress ("4 of 9 done"), the next 3 tasks that are yours with a one-tap check, "Undo" for 4 seconds and "+N on Today" (spec 181).
+- Week goal ("Week: Gym 2 of 3"), "N overdue from earlier days" and "N swap requests for you" lines that open Week, Overdue and Today (spec 181).
+- Compact cards for "Nothing for today" (with tomorrow's count) and "All done today"; no card at all without routines (spec 181).
+
 ## [5.46.0] - 2026-12-30
 
 ### Added

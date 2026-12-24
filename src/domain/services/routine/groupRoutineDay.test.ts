@@ -6,7 +6,7 @@ import {
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
-import { groupRoutineDay, nameKey } from "./groupRoutineDay";
+import { groupRoutineDay, nameKey, routineIsMine } from "./groupRoutineDay";
 
 const ME = "u-me";
 const MARINA = "u-marina";
@@ -582,5 +582,41 @@ describe("groupRoutineDay owners (spec 177)", () => {
     const result = group(dayOf({ items: [row] }), { group: "PERSON" });
 
     expect(result.sections.map((section) => section.key)).toEqual([MARINA]);
+  });
+});
+
+// Spec 181: the same table as the API `OnlyMine`, so the Home card and Today never disagree.
+describe("routineIsMine (spec 181)", () => {
+  function task(
+    assigneeIds: string[],
+    assignmentMode: "ASSIGNEES" | "ROTATION" = "ASSIGNEES",
+  ) {
+    return { assigneeIds, assignmentMode };
+  }
+  const family = { meId: "me", personal: false };
+
+  it.each([
+    ["personal routine", null, task([]), { meId: "me", personal: true }, true],
+    [
+      "personal routine even with another assignee",
+      null,
+      task(["x"]),
+      { meId: "me", personal: true },
+      true,
+    ],
+    ["owner is me", "me", task(["me"]), family, true],
+    ["owner is someone else", "x", task(["me", "x"]), family, false],
+    ["override away from me", "x", task(["me"]), family, false],
+    ["override to me", "me", task(["x"]), family, true],
+    ["rotation turn is mine", "me", task([], "ROTATION"), family, true],
+    ["rotation turn is not mine", "x", task([], "ROTATION"), family, false],
+    ["rotation without a turn", null, task([], "ROTATION"), family, false],
+    ["family any member", null, task([]), family, true],
+    ["several assignees with me", null, task(["x", "me"]), family, true],
+    ["several assignees without me", null, task(["x", "y"]), family, false],
+  ])("SHOULD decide %s", (_name, ownerUserId, taskInput, context, expected) => {
+    expect(routineIsMine({ ownerUserId, task: taskInput }, context)).toBe(
+      expected,
+    );
   });
 });

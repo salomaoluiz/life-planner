@@ -110,6 +110,33 @@ export function nameKey(name: string): string {
   return name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
+// Spec 181: the "Only mine" predicate (spec 174 FR 22, 175 FR 19, 177 FR 1), shared with the Home card and mirrored in
+// the API `OnlyMine`: a personal routine is mine; an occurrence with an owner (rotation turn, single assignee, override)
+// is mine only when the owner is the user; a rotation with nobody on the turn is not; else no assignee (any member) or
+// the user among several assignees.
+export function routineIsMine(
+  occurrence: Pick<RoutineOccurrence, "ownerUserId"> & {
+    task: Pick<RoutineOccurrence["task"], "assigneeIds" | "assignmentMode">;
+  },
+  context: { meId: string; personal: boolean },
+): boolean {
+  if (context.personal) {
+    return true;
+  }
+
+  if (occurrence.ownerUserId !== null) {
+    return occurrence.ownerUserId === context.meId;
+  }
+
+  if (occurrence.task.assignmentMode === "ROTATION") {
+    return false;
+  }
+
+  const ids = occurrence.task.assigneeIds;
+
+  return ids.length === 0 || ids.includes(context.meId);
+}
+
 function assigneeKeys(
   occurrence: RoutineOccurrence,
   input: GroupRoutineDayInput,
@@ -164,22 +191,14 @@ function isKept(
     return false;
   }
 
-  if (!input.onlyMine || ref?.owner.type === OwnerType.USER) {
+  if (!input.onlyMine) {
     return true;
   }
 
-  // Spec 175 FR 19 and spec 177 FR 1: an occurrence with an owner is kept only when the owner is the user.
-  if (occurrence.ownerUserId !== null) {
-    return occurrence.ownerUserId === input.meId;
-  }
-
-  if (occurrence.task.assignmentMode === "ROTATION") {
-    return false;
-  }
-
-  const ids = occurrence.task.assigneeIds;
-
-  return ids.length === 0 || ids.includes(input.meId);
+  return routineIsMine(occurrence, {
+    meId: input.meId,
+    personal: ref?.owner.type === OwnerType.USER,
+  });
 }
 
 function periodSections(open: RoutineOccurrence[]): DaySection[] {

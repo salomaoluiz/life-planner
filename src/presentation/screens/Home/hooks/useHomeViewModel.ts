@@ -14,6 +14,7 @@ import UpcomingDTO, {
 import UserDTO from "@application/dto/user/UserDTO";
 import { financeKeys } from "@application/queryKeys/financeKeys";
 import { investmentKeys } from "@application/queryKeys/investmentKeys";
+import { routineKeys } from "@application/queryKeys/routineKeys";
 import { travelKeys } from "@application/queryKeys/travelKeys";
 import { useCases } from "@application/useCases";
 import { InboxItemNotOpen } from "@domain/entities/errors";
@@ -52,6 +53,7 @@ import ShoppingListSummaryUIModel from "../models/ShoppingListSummaryUIModel";
 import StockAttentionUIModel from "../models/StockAttentionUIModel";
 import UpcomingUIModel from "../models/UpcomingUIModel";
 import { useHomeOwnerFilter } from "./homeOwnerFilterStore";
+import useRoutineHomeViewModel from "./useRoutineHomeViewModel";
 import useTravelHomeViewModel from "./useTravelHomeViewModel";
 
 export interface BlockState<T> {
@@ -291,6 +293,13 @@ function useHomeViewModel() {
     today: localDateKey(now),
   });
 
+  // Spec 181: the Routines card (own request, own states; the section hides on error).
+  const routines = useRoutineHomeViewModel({
+    enabled: ownersReady,
+    ownerIds,
+    ownersKey,
+  });
+
   async function refetchAll() {
     await Promise.all([
       owners.refetch(),
@@ -307,6 +316,7 @@ function useHomeViewModel() {
             upcoming.refetch(),
             inbox.refetch(),
             travel.refetch(),
+            routines.refetch(),
           ]
         : []),
     ]);
@@ -326,6 +336,7 @@ function useHomeViewModel() {
         financeKeys.upcoming.all(),
         financeKeys.inbox.all(),
         travelKeys.allHome(),
+        routineKeys.homes(),
       ]);
     }
   }, [isFocused]);
@@ -597,6 +608,7 @@ function useHomeViewModel() {
       push({ params: { filter: "EXPIRING" }, pathname: "/stock" }),
     onUpcomingItemPress,
     onUpcomingSeeAllPress: () => push("/financial/transaction"),
+    routines,
     shoppingList: shoppingListState,
     stock: stockState,
     travel,

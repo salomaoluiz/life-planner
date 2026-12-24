@@ -105,4 +105,52 @@ const routineWeek = {
   weekGoals: [],
 };
 
-export { routineDay, routineDetail, routineItem, routinesPage, routineWeek };
+// Spec 181: the Home card read (4 pending rows, a week goal, one overdue from an earlier day).
+const routineHome = {
+  hasRoutines: true,
+  pending: ["task-1", "task-2", "task-3", "task-4"].map((taskId, index) => ({
+    anyMember: false,
+    dayPeriod: null,
+    dueDate: "2026-12-24",
+    name: `Task ${index + 1}`,
+    ownerUserId: "8a6e0804-2bd0-4672-b79d-d97027f9071a",
+    routineId: "routine-1",
+    state: "PENDING",
+    taskId,
+    timeKind: "EXACT",
+    timeOfDay: `1${index}:00`,
+  })),
+  pendingTotal: 4,
+  routines: {
+    "routine-1": { color: "#4F5BD5", icon: "clock-outline", name: "House" },
+  },
+  summary: {
+    done: 1,
+    due: 5,
+    incomingRequests: 0,
+    myOverdue: 1,
+    skipped: 0,
+    tomorrowDue: 3,
+  },
+  timeZone: "America/Sao_Paulo",
+  today: "2026-12-24",
+  weekGoals: [
+    {
+      done: 1,
+      name: "Gym",
+      routineId: "routine-1",
+      target: 3,
+      taskId: "task-5",
+    },
+  ],
+  weekGoalsTotal: 1,
+};
+
+export {
+  routineDay,
+  routineDetail,
+  routineHome,
+  routineItem,
+  routinesPage,
+  routineWeek,
+};

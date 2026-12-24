@@ -14,9 +14,11 @@ export interface BadgeProps {
   /** Spec 177: `compact` is the phone row badge (radius 9, padding 3x8, 11/800); with `variant="soft"` it keeps that size */
   /** Spec 179: `tag` is the 22 px list tag (radius 11, padding 0x8, 12/800), `tagCompact` the 20 px phone tag (radius 10, padding 0x7, 11/800), `note` the wrapping alert line (radius 8, padding 4x6, 11/800) */
   /** Spec 180: `notice` is the notice center badge (22 px, radius 11, padding 0x8, 11/800, letter spacing 0.05em, uppercase), `pill` the 32 px type chip (radius 16, padding 0x12, 13/800), `pillCompact` the 28 px sheet chip (radius 14, padding 0x10, 12/800) */
+  /** Spec 181: `home` is the "Any member" badge of the Home rows on web (22 px, radius 11, padding 0x8, 11/800); the phone one is `tagCompact` (same numbers) */
   size?:
     | "compact"
     | "default"
+    | "home"
     | "note"
     | "notice"
     | "pill"
@@ -72,6 +74,15 @@ const TAG_COMPACT: ExactBadge = {
   paddingHorizontal: 7,
   paddingVertical: 0,
   radius: 10,
+};
+
+// Spec 181 (artboard "Web · Home com o card de Rotinas").
+const HOME: ExactBadge = {
+  fontSize: 11,
+  height: 22,
+  paddingHorizontal: 8,
+  paddingVertical: 0,
+  radius: 11,
 };
 
 // Spec 180 (artboards "Central de avisos", "Avisos desta rotina" web and sheet).
@@ -175,6 +186,10 @@ function Badge(props: BadgeProps) {
 }
 
 function exactOf(props: BadgeProps): ExactBadge | null {
+  if (props.size === "home") {
+    return HOME;
+  }
+
   if (props.size === "notice") {
     return NOTICE;
   }

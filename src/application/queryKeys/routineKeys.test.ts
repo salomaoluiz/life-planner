@@ -47,3 +47,8 @@ it("SHOULD key the notices modal by routine AND the today preview (spec 180)", (
   expect(routineKeys.notices("r-1")).toEqual(["routines", "notices", "r-1"]);
   expect(routineKeys.noticesToday()).toEqual(["routines", "notices-today"]);
 });
+
+it("SHOULD key the Home card by owner filter under the routines root (spec 181)", () => {
+  expect(routineKeys.home("ALL")).toEqual(["routines", "home", "ALL"]);
+  expect(routineKeys.homes()).toEqual(["routines", "home"]);
+});

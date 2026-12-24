@@ -40,6 +40,15 @@ jest.mock("../useTravelHomeViewModel", () => ({
     refetch: jest.fn(),
   })),
 }));
+jest.mock("../useRoutineHomeViewModel", () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    lastSeen: false,
+    refetch: jest.fn(),
+  })),
+}));
 jest.mock("@presentation/theme", () => ({ useBreakpoint: jest.fn() }));
 jest.mock(
   "@screens/Financial/Transactions/hooks/useTransactionFilters",
