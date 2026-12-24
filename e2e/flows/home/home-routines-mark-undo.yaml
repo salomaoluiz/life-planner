@@ -111,4 +111,5 @@ onFlowComplete:
     visible:
       id: "routines.today.row.${output.DISHES}.${output.DAY}"
     timeout: 20000
-- assertVisible: "1 of 2 done today"
+# Today counts the weekly goal (Gym) as an open occurrence too: 3 due, the Home card counts the 2 daily ones.
+- assertVisible: "1 of 3 done today"
