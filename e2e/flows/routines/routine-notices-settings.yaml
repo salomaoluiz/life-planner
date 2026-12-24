@@ -75,6 +75,9 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.routines"
@@ -91,6 +94,9 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - assertVisible:
     id: "notifications.settings.quiet-hint"
 - extendedWaitUntil:
@@ -101,8 +107,14 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
@@ -116,8 +128,14 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
@@ -129,12 +147,18 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_DAY"
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_ALERT"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
