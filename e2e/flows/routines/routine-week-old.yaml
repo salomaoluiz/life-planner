@@ -31,6 +31,7 @@ onFlowComplete:
       ROUTINE_ID: ${output.ROUTINE}
       NAME: E2E Old Task
       START_OFFSET: "-30"
+- evalScript: ${output.TASK = output.TASK_ID}
 - runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
@@ -63,7 +64,9 @@ onFlowComplete:
     timeout: 20000
 - assertVisible: ".*Not done.*"
 # The first "Not done" item opens a detail with only "See task" and the reason.
-- tapOn: ".*Not done.*"
+# The banner text also says "Not done", so the item is tapped by its id (any day of the week).
+- tapOn:
+    id: "routines.week.item.${output.TASK}.*"
 - swipe:
     start: 45%, 70%
     end: 45%, 30%
