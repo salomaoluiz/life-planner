@@ -34,6 +34,8 @@ import { RoutineDetailVM } from "../hooks";
 import useStyles from "../styles";
 
 const ids = routineTestIds.detail;
+// The flash starts counting once the routine is on screen (not while the skeleton shows) and stays long enough to be read.
+const FLASH_MS = 6000;
 
 function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
   const { styles } = useStyles();
@@ -375,13 +377,13 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
         </View>
       </Screen>
       <Toast
-        durationMs={4000}
+        durationMs={FLASH_MS}
         icon="check"
         key={vm.flash ? `${vm.flash.message}-${vm.flash.count}` : "none"}
         message={vm.flash ? flashText(vm.flash, t) : ""}
         onHide={vm.onFlashDismiss}
         testID={ids.toast}
-        visible={vm.flash !== null}
+        visible={vm.flash !== null && Boolean(routine)}
       />
       {compact && vm.writable ? (
         <Fab

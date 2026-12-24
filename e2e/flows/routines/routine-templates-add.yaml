@@ -7,7 +7,7 @@ onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
 # Spec 184: "Add tasks from a template" on a family routine that has two of the six tasks of "Weekly cleaning": four are
-# added, the two repeated names are listed apart and the toast says so; the second time nothing is left to add.
+# added, the two repeated names are listed apart and the toast counts the four; the second time nothing is left to add.
 - launchApp:
     clearState: true
 - runFlow: ../../subflows/signup-via-api.yaml
@@ -84,8 +84,11 @@ onFlowComplete:
 - tapOn:
     id: "routines.addTemplate.confirm"
 - extendedWaitUntil:
-    visible: "4 tasks added, 2 already existed"
+    visible:
+      id: "routines.detail.toast"
     timeout: 20000
+# The two repeated names were already left out of the request by the modal, so the server skipped none: no ", 2 already existed".
+- assertVisible: "4 tasks added"
 - runFlow:
     file: ../../subflows/assert/assert-routine-tasks.yaml
     env:

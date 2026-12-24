@@ -130,11 +130,10 @@ it("SHOULD remember the filter per user AND hide the presets for Your templates"
   expect(result.current.model?.showApp).toBe(false);
 });
 
-it("SHOULD let the group param win once AND clear it", () => {
+it("SHOULD let the group param win until a chip is tapped", () => {
   const { result } = setup({ group: "PET" });
 
   expect(result.current.filter).toBe("PET");
-  expect(router.setParams).toHaveBeenCalledWith({ group: undefined });
 });
 
 it("SHOULD open the review with a preset key or a template id", () => {

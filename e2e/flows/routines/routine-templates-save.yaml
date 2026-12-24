@@ -79,8 +79,10 @@ onFlowComplete:
 - tapOn:
     id: "routines.saveTemplate.confirm"
 - extendedWaitUntil:
-    visible: "Template saved"
+    visible:
+      id: "routines.detail.toast"
     timeout: 20000
+- assertVisible: "Template saved"
 - runFlow:
     file: ../../subflows/assert/assert-routine-template.yaml
     env:
@@ -130,8 +132,10 @@ onFlowComplete:
 - tapOn:
     id: "routines.saveTemplate.confirm"
 - extendedWaitUntil:
-    visible: "Template replaced"
+    visible:
+      id: "routines.detail.toast"
     timeout: 20000
+- assertVisible: "Template replaced"
 - runFlow:
     file: ../../subflows/assert/assert-routine-template.yaml
     env:

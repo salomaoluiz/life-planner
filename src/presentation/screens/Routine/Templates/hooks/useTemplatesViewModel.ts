@@ -31,8 +31,8 @@ function useTemplatesViewModel() {
   const { openModal } = useModalNavigation();
   const meId = useUser().data?.profile?.id ?? "";
   const ui = useTemplatesUiState(meId);
-  // Spec 184 FR 21: a group tile of the empty list opens `/routines/templates?group=PET`: that filter wins once, then the
-  // param goes (the stored chip is left alone).
+  // Spec 184 FR 21: a group tile of the empty list opens `/routines/templates?group=PET`: that filter wins once, then a
+  // chip tap takes over (the stored chip is left alone). The param is not cleared (clearing it with setParams lost the filter on web).
   const params = useLocalSearchParams<{ group?: string }>();
   const [override, setOverride] = useState<TemplatesFilter>();
   const [menuFor, setMenuFor] = useState<null | string>(null);
@@ -47,7 +47,6 @@ function useTemplatesViewModel() {
     if (params.group) {
       const next = parseTemplatesFilter(params.group);
       setOverride(next);
-      router.setParams({ group: undefined });
     }
   }, [params.group]);
 
