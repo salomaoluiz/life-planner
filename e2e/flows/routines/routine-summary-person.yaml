@@ -56,6 +56,10 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.summary.person.${output.MEMBER_ID}"
+# The scroll stops at the first visible pixel of the card: its centre can still be below the fold, so nudge the page.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 40%
 - tapOn:
     id: "routines.summary.person.${output.MEMBER_ID}"
 - extendedWaitUntil:
@@ -64,16 +68,16 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "routines.personReport.filter.ALL"
-    text: "${output.EXP_FOCUS_ALL}"
+- assertVisible: "${output.EXP_FOCUS_ALL}"
 - assertVisible:
     id: "routines.personReport.filter.MISSED"
-    text: "${output.EXP_FOCUS_MISSED}"
+- assertVisible: "${output.EXP_FOCUS_MISSED}"
 - assertVisible:
     id: "routines.personReport.filter.SKIPPED"
-    text: "${output.EXP_FOCUS_SKIPPED}"
+- assertVisible: "${output.EXP_FOCUS_SKIPPED}"
 - assertVisible:
     id: "routines.personReport.filter.COVERED"
-    text: "${output.EXP_FOCUS_COVERED}"
+- assertVisible: "${output.EXP_FOCUS_COVERED}"
 # Missed: the newest miss of the member is a row; the counts of the chips stay.
 - tapOn:
     id: "routines.personReport.filter.MISSED"
@@ -83,7 +87,7 @@ onFlowComplete:
     timeout: 20000
 - assertVisible:
     id: "routines.personReport.filter.ALL"
-    text: "${output.EXP_FOCUS_ALL}"
+- assertVisible: "${output.EXP_FOCUS_ALL}"
 - tapOn:
     id: "routines.personReport.item.${output.DISHES}.${output.EXP_FOCUS_NEWEST_MISSED}"
 - extendedWaitUntil:

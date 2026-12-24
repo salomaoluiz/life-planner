@@ -59,8 +59,9 @@ onFlowComplete:
 - extendedWaitUntil:
     visible:
       id: "routines.summary.kind.WEEK"
-      text: "Week"
     timeout: 20000
+# The chip label is its a11y label (not text), so the visible text is asserted apart.
+- assertVisible: "Week"
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.rate"
@@ -89,6 +90,10 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.summary.person.${output.OWNER_USER_ID}"
+# The scroll stops at the first visible pixel of the card: bring the whole card above the fold.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
 - assertVisible:
     id: "routines.summary.person.${output.OWNER_USER_ID}"
 - assertVisible:

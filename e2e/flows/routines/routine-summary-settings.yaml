@@ -34,7 +34,13 @@ onFlowComplete:
       - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_REPORT"
-    checked: false
+# Maestro web cannot read `checked`: the saved preference is asserted through the API.
+- runScript:
+    file: ../../scripts/assert/assert-notification-type.js
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TYPE: ROUTINE_REPORT
+      EXPECTED: "false"
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REPORT"
 # Kept after a reload.
@@ -52,4 +58,10 @@ onFlowComplete:
       - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_REPORT"
-    checked: true
+# Maestro web cannot read `checked`: the saved preference is asserted through the API.
+- runScript:
+    file: ../../scripts/assert/assert-notification-type.js
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TYPE: ROUTINE_REPORT
+      EXPECTED: "true"
