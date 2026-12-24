@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { RoutineTask } from "@domain/entities/routine/RoutineEntities";
+
 import { taskFixture } from "../../mocks/fixtures";
 import TaskRowUIModel from "../models/TaskRowUIModel";
 import TaskRow from "./TaskRow";
@@ -145,4 +147,104 @@ it("SHOULD show no alert line WHEN there is none (spec 179)", () => {
   setup(["u-1"]);
 
   expect(screen.queryByTestId("routines.detail.task.t-1.alert")).toBeNull();
+});
+
+describe("chips AND menu (spec 182)", () => {
+  function setupChips(
+    history: RoutineTask["history"],
+    extra: {
+      compact?: boolean;
+      onPress?: jest.Mock;
+      onTurns?: jest.Mock;
+      onViewHistory?: jest.Mock;
+    } = {},
+  ) {
+    const model = new TaskRowUIModel(taskFixture({ history }), {
+      isFamily: true,
+      languageTag: "en-US",
+      members,
+      t: ((key: string) => key) as never,
+    });
+
+    render(
+      <TaskRow
+        compact={extra.compact ?? false}
+        model={model}
+        onPress={extra.onPress}
+        onTurns={extra.onTurns}
+        onViewHistory={extra.onViewHistory}
+      />,
+    );
+  }
+
+  it("SHOULD show the streak AND the rate chips with their labels AND ids", () => {
+    setupChips({ rate30: 92, streak: 4, streakCapped: false });
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.streak"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("routines.detail.task.streakLabel"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("92%")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.rate").props.nativeID,
+    ).toBe("routines.detail.task.t-1.rate");
+  });
+
+  it("SHOULD show no chip for a ONCE task", () => {
+    setupChips(null);
+
+    expect(screen.queryByTestId("routines.detail.task.t-1.streak")).toBeNull();
+    expect(screen.queryByTestId("routines.detail.task.t-1.rate")).toBeNull();
+  });
+
+  it("SHOULD put the chips under the name on the phone", () => {
+    setupChips(
+      { rate30: 50, streak: 0, streakCapped: false },
+      { compact: true },
+    );
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.rate"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD open the menu with Edit, View history AND the turns entry", () => {
+    const onPress = jest.fn();
+    const onViewHistory = jest.fn();
+
+    setupChips(null, { onPress, onViewHistory });
+    fireEvent.press(screen.getByTestId("routines.detail.task.t-1.menu"));
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.menu.edit"),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(
+      screen.getByTestId("routines.detail.task.t-1.menu.history"),
+    );
+
+    expect(onViewHistory).toHaveBeenCalledWith("t-1");
+  });
+
+  it("SHOULD keep View history in a read-only routine AND hide Edit", () => {
+    setupChips(null, { onViewHistory: jest.fn() });
+    fireEvent.press(screen.getByTestId("routines.detail.task.t-1.menu"));
+
+    expect(
+      screen.queryByTestId("routines.detail.task.t-1.menu.edit"),
+    ).toBeNull();
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.menu.history"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the turns icon next to the menu", () => {
+    setupChips(null, { onTurns: jest.fn(), onViewHistory: jest.fn() });
+
+    expect(
+      screen.getByTestId("routines.detail.task.t-1.turns"),
+    ).toBeOnTheScreen();
+  });
 });

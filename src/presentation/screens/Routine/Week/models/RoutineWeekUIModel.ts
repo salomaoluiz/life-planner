@@ -113,6 +113,7 @@ const ACTION_LABELS: Record<WeekAction, TranslationKeys> = {
   change: "routines.swap.menu.change",
   done: "routines.week.action.done",
   doNow: "routines.week.action.doNow",
+  history: "routines.occurrenceMenu.history",
   markBy: "routines.menu.markBy",
   open: "routines.menu.openTask",
   pass: "routines.swap.menu.pass",

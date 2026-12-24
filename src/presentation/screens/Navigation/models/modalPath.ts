@@ -126,6 +126,8 @@ const GOAL_DETAIL = /^\/financial\/goals\/detail\/[^/]+$/;
 const INVESTMENT_DETAIL = /^\/investments\/asset\/[^/]+$/;
 // Spec 173: a modal opens over the detail of a routine: `/routines/detail/<id>` (under `detail/` so `/routines/<modal>` is never read as an id).
 const ROUTINE_DETAIL = /^\/routines\/detail\/[^/]+$/;
+// Spec 182: and over the history of a task: `/routines/tasks/<id>/history` (the task form and the skip modal open over it).
+const ROUTINE_TASK_HISTORY = /^\/routines\/tasks\/[^/]+\/history$/;
 // And over the detail of a trip: `/travel/trip/<id>` (singular, so `/travel/<modal>` is never read as an id), spec 143.
 const TRAVEL_TRIP_DETAIL = /^\/travel\/trip\/[^/]+$/;
 // And over its report (spec 148: "Create budget").
@@ -188,6 +190,7 @@ export function isValidBase(base: string): boolean {
     GOAL_DETAIL.test(normalized) ||
     INVESTMENT_DETAIL.test(normalized) ||
     ROUTINE_DETAIL.test(normalized) ||
+    ROUTINE_TASK_HISTORY.test(normalized) ||
     STOCK_LIST_DETAIL.test(normalized) ||
     TRAVEL_TRIP_DETAIL.test(normalized) ||
     TRAVEL_TRIP_REPORT.test(normalized) ||

@@ -113,3 +113,22 @@ it("SHOULD build the spec 179 overdue ids", () => {
   expect(week.alert("u-1")).toBe("routines.week.alert.u-1");
   expect(detail.alert("t-1")).toBe("routines.detail.task.t-1.alert");
 });
+
+it("SHOULD build the history ids (spec 182)", () => {
+  expect(routineTestIds.history.day("2026-12-21")).toBe(
+    "routines.history.day.2026-12-21",
+  );
+  expect(routineTestIds.history.period("90D")).toBe(
+    "routines.history.period.90D",
+  );
+  expect(routineTestIds.history.doer("u-1")).toBe("routines.history.doer.u-1");
+  expect(routineTestIds.detail.taskMenuHistory("t-1")).toBe(
+    "routines.detail.task.t-1.menu.history",
+  );
+  expect(routineTestIds.detail.archivedHistory("t-1")).toBe(
+    "routines.detail.archived.t-1.history",
+  );
+  expect(routineTestIds.occurrenceMenu.history).toBe(
+    "routines.occurrenceMenu.history",
+  );
+});

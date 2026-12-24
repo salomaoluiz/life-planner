@@ -13,6 +13,8 @@ export interface ArchivedTasksRowProps {
   expanded: boolean;
   onReactivate?: (id: string) => void;
   onToggle: () => void;
+  // Spec 182 FR 2: "View history" next to "Reactivate" (a read: it stays on a read-only routine).
+  onViewHistory?: (id: string) => void;
   tasks: ArchivedRoutineTask[];
 }
 
@@ -23,6 +25,20 @@ function ArchivedTasksRow(props: ArchivedTasksRowProps) {
   const { t } = useTranslation();
   const languageTag = useLocaleTag();
   const ids = routineTestIds.detail;
+
+  // Spec 182 FR 25: "Archived on 30 Nov · streak frozen at 3 · 75% in the 30 days before archiving" (a ONCE task has no
+  // numbers: the plain "since" line).
+  function caption(task: ArchivedRoutineTask): string {
+    const date = formatMonthDay(task.archivedAt.slice(0, 10), languageTag);
+
+    return task.history
+      ? t("routines.detail.archived.frozen", {
+          date,
+          rate: task.history.rate30 === null ? "—" : `${task.history.rate30}%`,
+          streak: task.history.streak,
+        })
+      : t("routines.detail.since", { date });
+  }
 
   return (
     <View>
@@ -59,16 +75,17 @@ function ArchivedTasksRow(props: ArchivedTasksRowProps) {
             >
               <View style={styles.taskText}>
                 <Text.Body tone="secondary" value={task.name} />
-                <Text.Caption
-                  tone="secondary"
-                  value={t("routines.detail.since", {
-                    date: formatMonthDay(
-                      task.archivedAt.slice(0, 10),
-                      languageTag,
-                    ),
-                  })}
-                />
+                <Text.Caption tone="secondary" value={caption(task)} />
               </View>
+              {props.onViewHistory ? (
+                <Button.Secondary
+                  label={t("routines.detail.archived.history")}
+                  onPress={() => props.onViewHistory?.(task.id)}
+                  size="row"
+                  strong
+                  testID={ids.archivedHistory(task.id)}
+                />
+              ) : null}
               {props.onReactivate ? (
                 <Button.Ghost
                   inline

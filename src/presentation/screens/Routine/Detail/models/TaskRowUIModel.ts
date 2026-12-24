@@ -32,6 +32,20 @@ const SUMMARY_KEYS = {
   WEEK: "routines.detail.rotation.summaryWeek",
 } as const;
 
+// Spec 182 FR 25: the streak chip (from 2) and the 30 day rate chip of a task row.
+export interface RateChipUI {
+  a11y: string;
+  label: string;
+  tone: "income" | "neutral" | "warning";
+}
+
+export interface StreakChipUI {
+  a11y: string;
+  label: string;
+}
+
+const RATE_GOOD = 80;
+
 // Spec 173 FR 23: name, "frequency · time", and who does it.
 class TaskRowUIModel {
   readonly assigneeMode: AssigneeMode;
@@ -40,9 +54,13 @@ class TaskRowUIModel {
   readonly id: string;
   readonly name: string;
   readonly people: TaskPerson[];
+  // Spec 182: null for a ONCE task (no history).
+  readonly rateChip: null | RateChipUI;
   // Spec 175 FR 17: the members in order (the unknown ones dropped), the rotation unit and the turn chip text.
   readonly rotationPeople: TaskPerson[];
   readonly rotationUnit: null | RoutineRotationUnit;
+  // Spec 182: only from a streak of 2 (or a capped one).
+  readonly streakChip: null | StreakChipUI;
   readonly summary: string;
   readonly turnChip: null | string;
   // Spec 176 FR 12: "weight 4" on a family task; a personal routine shows none.
@@ -80,6 +98,38 @@ class TaskRowUIModel {
           .map((id) => context.members.get(id))
           .filter((person): person is TaskPerson => person !== undefined)
       : [];
+
+    const history = task.history;
+
+    this.streakChip =
+      history && (history.streak >= 2 || history.streakCapped)
+        ? {
+            a11y: context.t("routines.detail.task.streakLabel", {
+              count: history.streak,
+            }),
+            label: history.streakCapped
+              ? context.t("routines.detail.task.streakCapped")
+              : String(history.streak),
+          }
+        : null;
+
+    if (history === null) {
+      this.rateChip = null;
+    } else if (history.rate30 === null) {
+      this.rateChip = {
+        a11y: context.t("routines.detail.task.rateNone"),
+        label: "—",
+        tone: "neutral",
+      };
+    } else {
+      this.rateChip = {
+        a11y: context.t("routines.detail.task.rateLabel", {
+          rate: `${history.rate30}%`,
+        }),
+        label: `${history.rate30}%`,
+        tone: history.rate30 >= RATE_GOOD ? "income" : "warning",
+      };
+    }
 
     this.hasTurns =
       context.isFamily &&

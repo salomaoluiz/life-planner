@@ -245,6 +245,18 @@ describe("actions", () => {
     );
   });
 
+  it("SHOULD open the history of the task one tick later (spec 182)", () => {
+    const { result } = setup();
+    const model = result.current.groups[0].rows[0].ui;
+
+    result.current.onViewHistory(model);
+    expect(router.push).not.toHaveBeenCalled();
+
+    act(() => jest.runOnlyPendingTimers());
+
+    expect(router.push).toHaveBeenCalledWith("/routines/tasks/mine/history");
+  });
+
   it("SHOULD open the modals one tick later", () => {
     const { result } = setup();
     const model = result.current.groups[0].rows[0].ui;

@@ -200,6 +200,13 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
         onChange={vm.onFrequencyChange}
         value={state.frequency}
       />
+      {vm.isEditing && vm.markCount > 0 ? (
+        <Text.Caption
+          testID={routineTestIds.taskForm.scheduleHint}
+          tone="secondary"
+          value={t("routines.tasks.form.scheduleHint")}
+        />
+      ) : null}
       <FrequencyFields
         onEveryIntervalChange={vm.onEveryIntervalChange}
         onEveryUnitChange={vm.onEveryUnitChange}

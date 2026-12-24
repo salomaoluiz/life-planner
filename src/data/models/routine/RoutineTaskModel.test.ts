@@ -5,12 +5,14 @@ const base = {
   assigneeIds: ["u-1"],
   assignmentMode: "ASSIGNEES",
   endDate: null,
+  history: null,
   id: "t-1",
   markCount: 4,
   name: "Take out the trash",
   notes: "Recycling on Wednesday",
   rotation: null,
   routineId: "r-1",
+  scheduleChangedOn: null,
   startDate: "2026-12-21",
   weight: 2,
 };
@@ -121,7 +123,12 @@ describe("toArchived", () => {
         id: "t",
         name: "Gutter",
       }),
-    ).toEqual({ archivedAt: "2026-11-10T10:00:00Z", id: "t", name: "Gutter" });
+    ).toEqual({
+      archivedAt: "2026-11-10T10:00:00Z",
+      history: null,
+      id: "t",
+      name: "Gutter",
+    });
   });
 });
 
@@ -191,5 +198,49 @@ describe("weight (spec 176)", () => {
     expect(
       RoutineTaskModel.toTask({ ...base, frequency, weight: "x" }).weight,
     ).toBe(2);
+  });
+});
+
+describe("history (spec 182)", () => {
+  it("SHOULD read the chips AND the schedule change date of a task", () => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...base,
+        history: { rate30: 92, streak: 4, streakCapped: false },
+        scheduleChangedOn: "2026-12-10",
+      }),
+    ).toMatchObject({
+      history: { rate30: 92, streak: 4, streakCapped: false },
+      scheduleChangedOn: "2026-12-10",
+    });
+  });
+
+  it("SHOULD keep a null rate AND read no history from an older API", () => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...base,
+        history: { rate30: null, streak: 0, streakCapped: true },
+      }).history,
+    ).toEqual({ rate30: null, streak: 0, streakCapped: true });
+    expect(RoutineTaskModel.toTask(base).history).toBeNull();
+  });
+
+  it("SHOULD freeze the numbers of an archived task", () => {
+    expect(
+      RoutineTaskModel.toArchived({
+        archivedAt: "2026-11-30T10:00:00Z",
+        history: { rate30: 75, streak: 3 },
+        id: "t-9",
+        name: "Gutters",
+      }),
+    ).toEqual({
+      archivedAt: "2026-11-30T10:00:00Z",
+      history: { rate30: 75, streak: 3 },
+      id: "t-9",
+      name: "Gutters",
+    });
+    expect(
+      RoutineTaskModel.toArchived({ archivedAt: "x", id: "t-9" }).history,
+    ).toBeNull();
   });
 });

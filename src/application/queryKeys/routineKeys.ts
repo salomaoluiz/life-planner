@@ -51,6 +51,13 @@ export const routineKeys = {
     "swap-requests",
     familyId ?? "all",
   ],
+  // Spec 182: the history of one task (`month` undefined = the current one, `period` is the chip).
+  taskHistories: (taskId: string): Key => [ROOT, "task-history", taskId],
+  taskHistory: (
+    taskId: string,
+    month: string | undefined,
+    period: string,
+  ): Key => [ROOT, "task-history", taskId, month ?? "current", period],
   turns: (taskId: string, from: string, to: string): Key => [
     ROOT,
     "turns",

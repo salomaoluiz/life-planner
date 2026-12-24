@@ -1,3 +1,4 @@
+import { RoutineTask } from "@domain/entities/routine/RoutineEntities";
 import { translations } from "@presentation/i18n/translations";
 
 import { taskFixture } from "../../mocks/fixtures";
@@ -143,5 +144,60 @@ describe("weight (spec 176)", () => {
     expect(translations["pt-BR"].translation.routines.detail.weight).toBe(
       "peso {{weight}}",
     );
+  });
+});
+
+describe("history chips (spec 182 FR 25)", () => {
+  function chipsOf(history: RoutineTask["history"]) {
+    const model = new TaskRowUIModel(taskFixture({ history }), {
+      isFamily: true,
+      languageTag: "en-US",
+      members,
+      t: ((key: string, params?: Record<string, unknown>) =>
+        params ? `${key}:${JSON.stringify(params)}` : key) as never,
+    });
+
+    return { rate: model.rateChip, streak: model.streakChip };
+  }
+
+  it("SHOULD show the streak from 2 AND the good rate for 4 times in a row at 92%", () => {
+    const chips = chipsOf({ rate30: 92, streak: 4, streakCapped: false });
+
+    expect(chips.streak).toEqual({
+      a11y: 'routines.detail.task.streakLabel:{"count":4}',
+      label: "4",
+    });
+    expect(chips.rate).toEqual({
+      a11y: 'routines.detail.task.rateLabel:{"rate":"92%"}',
+      label: "92%",
+      tone: "income",
+    });
+  });
+
+  it("SHOULD show no streak chip for a streak of 1 AND the warning tone below 80%", () => {
+    const chips = chipsOf({ rate30: 67, streak: 1, streakCapped: false });
+
+    expect(chips.streak).toBeNull();
+    expect(chips.rate?.tone).toBe("warning");
+    expect(
+      chipsOf({ rate30: 80, streak: 0, streakCapped: false }).rate?.tone,
+    ).toBe("income");
+  });
+
+  it("SHOULD show a neutral dash WHEN there is no closed time AND 12 months+ WHEN capped", () => {
+    expect(
+      chipsOf({ rate30: null, streak: 0, streakCapped: false }).rate,
+    ).toEqual({
+      a11y: "routines.detail.task.rateNone",
+      label: "—",
+      tone: "neutral",
+    });
+    expect(
+      chipsOf({ rate30: 100, streak: 365, streakCapped: true }).streak?.label,
+    ).toBe("routines.detail.task.streakCapped");
+  });
+
+  it("SHOULD show neither chip for a ONCE task", () => {
+    expect(chipsOf(null)).toEqual({ rate: null, streak: null });
   });
 });

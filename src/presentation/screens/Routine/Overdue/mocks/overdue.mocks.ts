@@ -96,6 +96,7 @@ export function overdueVm(
     onSkip: jest.fn(),
     onSkipAll: jest.fn(),
     onToggleMissed: jest.fn(),
+    onViewHistory: jest.fn(),
     ownerChips: [],
     ownerFilter: "ALL",
     person: "all",

@@ -1,4 +1,4 @@
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { fireEvent, render, screen } from "@tests";
 
@@ -50,4 +50,45 @@ it("SHOULD not act on a disabled entry", () => {
 
   expect(onPress).not.toHaveBeenCalled();
   expect(screen.getByTestId("m").props.accessibilityState.disabled).toBe(true);
+});
+
+describe("task variant (spec 182)", () => {
+  it.each([true, false])(
+    "SHOULD draw 44 px entries AND the emphasised History entry, closing before it acts (wide: %s)",
+    (wide) => {
+      jest.mocked(useIsWideLayout).mockReturnValue(wide);
+      const onClose = jest.fn();
+      const onPress = jest.fn();
+
+      render(
+        <RoutineMenu
+          anchor={<Text>anchor</Text>}
+          closeLabel="Close"
+          items={[
+            { key: "e", label: "Edit task", onPress: jest.fn(), testID: "e" },
+            {
+              emphasis: true,
+              icon: "calendar-month-outline",
+              key: "h",
+              label: "View history",
+              onPress,
+              testID: "h",
+            },
+          ]}
+          onClose={onClose}
+          title="Menu"
+          variant="task"
+          visible
+        />,
+      );
+
+      fireEvent.press(screen.getByTestId("h"));
+
+      expect(onClose).toHaveBeenCalled();
+      expect(onPress).toHaveBeenCalledTimes(1);
+      expect(
+        StyleSheet.flatten(screen.getByTestId("e").props.style).height,
+      ).toBe(44);
+    },
+  );
 });

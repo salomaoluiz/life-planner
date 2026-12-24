@@ -63,6 +63,7 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
       onSkip={noop}
       onSwap={noop}
       onUndo={noop}
+      onViewHistory={() => vm.onViewHistory(model)}
       today={vm.today}
       visible={menuOpen}
     />

@@ -58,3 +58,7 @@ it("SHOULD keep Today highlighted at /routines/overdue, which is not a section (
     ROUTINE_SECTIONS.some((item) => item.path === "/routines/overdue"),
   ).toBe(false);
 });
+
+it("SHOULD keep the history of a task in the Routines section, never Today (spec 182)", () => {
+  expect(getRoutineSection("/routines/tasks/task-1/history")).toBe("routines");
+});

@@ -5,6 +5,8 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 // Spec 173: a routine groups tasks; a task has a frequency, a time of day and assignees.
 export interface ArchivedRoutineTask {
   archivedAt: string;
+  // Spec 182: frozen at the archive date (null for a ONCE task or an older API).
+  history: null | RoutineArchivedHistory;
   id: string;
   name: string;
 }
@@ -21,6 +23,12 @@ export interface CreateRoutineTaskInput {
   time: TaskTime;
   // Spec 176: 1-5 (family routines only; absent = 2 on create, kept on update).
   weight?: number;
+}
+
+// Spec 182 FR 25: the streak and the 30 day rate of an archived task, frozen at its archive date.
+export interface RoutineArchivedHistory {
+  rate30: null | number;
+  streak: number;
 }
 
 // Spec 175 FR 1: a family task is assigned to people (173) or to a rotation.
@@ -345,6 +353,8 @@ export interface RoutineTask {
   assignmentMode: RoutineAssignmentMode;
   endDate: null | string;
   frequency: TaskFrequency;
+  // Spec 182: the streak and the 30 day rate (the detail read only; null otherwise and for ONCE).
+  history: null | RoutineTaskHistorySummary;
   id: string;
   // Spec 174 FR 29: the marks of the task, for the delete confirmation.
   markCount: number;
@@ -353,10 +363,19 @@ export interface RoutineTask {
   // Spec 175: null on ASSIGNEES tasks.
   rotation: null | RoutineRotation;
   routineId: string;
+  // Spec 182 FR 26: the day the due dates last changed (frequency or start date); null = never.
+  scheduleChangedOn: null | string;
   startDate: string;
   time: TaskTime;
   // Spec 176: 1-5, default 2 (personal tasks always carry 2).
   weight: number;
+}
+
+// Spec 182 FR 25: the chips of the routine detail; `streakCapped` = "12 months+". Null for a ONCE task.
+export interface RoutineTaskHistorySummary {
+  rate30: null | number;
+  streak: number;
+  streakCapped: boolean;
 }
 
 export interface RoutineTaskMark {
@@ -548,6 +567,75 @@ export const ROUTINE_SKIP_REASONS: RoutineSkipReason[] = [
   "TRAVELING",
 ];
 
+// Spec 182: the history of one task (`GET /routines/tasks/:taskId/history`).
+export type RoutineHistoryAction = "MARK_DONE" | "SKIP" | "UNDO";
+
+export interface RoutineHistoryDay {
+  actions: RoutineHistoryAction[];
+  date: string;
+  // Spec 182 FR 7: how many days before its due date the mark was made (0 = not ahead).
+  daysEarly: number;
+  kind: "DUE" | "OFF_SCHEDULE";
+  mark: null | RoutineHistoryMark;
+  ownerUserId: null | string;
+  reason: "BEFORE_SCHEDULE_CHANGE" | "NOT_DUE" | null;
+  state: RoutineOccurrenceState;
+}
+
+export interface RoutineHistoryDoer {
+  count: number;
+  former: boolean;
+  name: string;
+  userId: null | string;
+}
+
+export interface RoutineHistoryMark {
+  doneById: null | string;
+  doneOn: string;
+  markedAt: string;
+  markedById: null | string;
+  skipReason: null | string;
+  skipReasonKey: null | RoutineSkipReason;
+  status: RoutineMarkStatus;
+  turnUserId: null | string;
+}
+
+export type RoutineHistoryPeriod = "12M" | "30D" | "90D";
+
+export interface RoutineHistoryPerson {
+  kind: "MEMBER" | "VIEWER";
+  name: string;
+}
+
+export interface RoutineHistoryStats {
+  closedInLookback: number;
+  coveredCount: null | number;
+  doers: null | RoutineHistoryDoer[];
+  period: {
+    cutByCountFrom: boolean;
+    done: number;
+    from: string;
+    key: RoutineHistoryPeriod;
+    missed: number;
+    rate: null | number;
+    skipped: number;
+    to: string;
+    unit: "OCCURRENCE" | "WEEK";
+  };
+  record: {
+    capped: boolean;
+    from: null | string;
+    length: number;
+    to: null | string;
+  };
+  streak: {
+    brokenOn: null | string;
+    capped: boolean;
+    current: number;
+    since: null | string;
+  };
+}
+
 // Spec 180: `GET|PUT /routines/:id/notices`, the data of the "Routine notices" modal.
 export interface RoutineNotices {
   muted: boolean;
@@ -597,3 +685,16 @@ export interface RoutineNoticeUpcoming {
 
 // Spec 180: who an upcoming reminder is for, and why a row is greyed out.
 export type RoutineNoticeWhose = "ANY_MEMBER" | "MINE" | "PERSONAL" | "SEVERAL";
+
+export interface RoutineTaskHistory {
+  countFrom: string;
+  days: RoutineHistoryDay[];
+  month: string;
+  people: Record<string, RoutineHistoryPerson>;
+  range: { firstMonth: string; lastMonth: string };
+  routine: RoutineRef & { id: string };
+  stats: null | RoutineHistoryStats;
+  task: RoutineTask & { archivedOn: null | string };
+  timeZone: string;
+  today: string;
+}

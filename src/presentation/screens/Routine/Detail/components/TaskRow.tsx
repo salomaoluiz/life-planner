@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { View } from "react-native";
 
 import { AvatarStack, Badge, IconButton, Text, Touchable } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import RoutineMenu from "@screens/Routine/components/RoutineMenu";
 import routineTestIds from "@screens/Routine/testIds";
 
 import TaskRowUIModel from "../models/TaskRowUIModel";
@@ -16,13 +18,23 @@ export interface TaskRowProps {
   onPress?: (id: string) => void;
   // Spec 177 FR 23: opens the "Next 14 days" list of the task.
   onTurns?: (id: string) => void;
+  // Spec 182 FR 2: opens the history of the task (the entry stays in a read-only family: a read does not write).
+  onViewHistory?: (id: string) => void;
 }
 
 // Spec 173 FR 23: the name, "frequency · time", and on the right who does it: "Any member" when nobody is assigned,
 // avatars for one person, "Anyone" and avatars for several.
-function TaskRow({ alert, compact, model, onPress, onTurns }: TaskRowProps) {
+function TaskRow({
+  alert,
+  compact,
+  model,
+  onPress,
+  onTurns,
+  onViewHistory,
+}: TaskRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const several = model.assigneeMode === "several";
   const summary =
     several && compact
@@ -92,6 +104,90 @@ function TaskRow({ alert, compact, model, onPress, onTurns }: TaskRowProps) {
       />
     ) : null;
 
+  // Spec 182 FR 25: the streak chip (flame, from 2) and the 30 day rate chip; a ONCE task shows neither.
+  const chips =
+    model.streakChip || model.rateChip ? (
+      <View style={styles.chips}>
+        {model.streakChip ? (
+          <Badge
+            accessibilityLabel={model.streakChip.a11y}
+            icon="fire"
+            label={model.streakChip.label}
+            size="chip"
+            testID={routineTestIds.detail.streak(model.id)}
+            tone="warning"
+          />
+        ) : null}
+        {model.rateChip ? (
+          <Badge
+            accessibilityLabel={model.rateChip.a11y}
+            label={model.rateChip.label}
+            size="chip"
+            testID={routineTestIds.detail.rate(model.id)}
+            tone={model.rateChip.tone}
+          />
+        ) : null}
+      </View>
+    ) : null;
+
+  // Spec 182 decision 7: "Edit task", "View history" and "Next 14 days" (the turns icon stays too).
+  const menuItems = [
+    ...(onPress
+      ? [
+          {
+            key: "edit",
+            label: t("routines.detail.task.edit"),
+            onPress: () => onPress(model.id),
+            testID: routineTestIds.detail.taskMenuEdit(model.id),
+          },
+        ]
+      : []),
+    ...(onViewHistory
+      ? [
+          {
+            emphasis: true,
+            icon: "calendar-month-outline",
+            key: "history",
+            label: t("routines.detail.task.viewHistory"),
+            onPress: () => onViewHistory(model.id),
+            testID: routineTestIds.detail.taskMenuHistory(model.id),
+          },
+        ]
+      : []),
+    ...(model.hasTurns && onTurns
+      ? [
+          {
+            key: "turns",
+            label: t("routines.turns.title"),
+            onPress: () => onTurns(model.id),
+            testID: routineTestIds.detail.taskMenuTurns(model.id),
+          },
+        ]
+      : []),
+  ];
+  const menu =
+    menuItems.length > 0 ? (
+      <RoutineMenu
+        anchor={
+          <IconButton
+            accessibilityLabel={t("routines.detail.task.menu")}
+            cornerRadius={12}
+            name="dots-horizontal"
+            onPress={() => setMenuOpen(true)}
+            size={18}
+            testID={routineTestIds.detail.taskMenu(model.id)}
+            variant="outlined"
+          />
+        }
+        closeLabel={t("common.actions.close")}
+        items={menuItems}
+        onClose={() => setMenuOpen(false)}
+        title={model.name}
+        variant="task"
+        visible={menuOpen}
+      />
+    ) : null;
+
   return (
     <View style={styles.taskLine}>
       <Touchable
@@ -118,6 +214,7 @@ function TaskRow({ alert, compact, model, onPress, onTurns }: TaskRowProps) {
             ) : null}
           </Text.Caption>
           {compact ? chip : null}
+          {compact ? chips : null}
           {alert ? (
             <Badge
               icon="exclamation-thick"
@@ -130,7 +227,9 @@ function TaskRow({ alert, compact, model, onPress, onTurns }: TaskRowProps) {
         </View>
         {renderAssignees()}
       </Touchable>
+      {compact ? null : chips}
       {turns}
+      {menu}
     </View>
   );
 }

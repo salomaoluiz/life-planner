@@ -1,0 +1,48 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 182. Params: TOKEN, ROUTINE_ID. Seeds the task every history flow reads: a daily "E2E History" task that started 6
+# days ago (marks only fit the -7/+7 window, so the seed cannot be older): done D6, skipped D5, D4 left unmarked (it is
+# MISSED once D3 arrived), done D3, D2 and D1. Streak 3 since D3, record "the current one", 30-day rate 80% (4 of 5
+# closed times), counts 4 / 1 / 1. Outputs: HISTORY_TASK plus D0..D6, D1_PREV..D6_PREV (history-dates.js); dates are never
+# hard-coded (trap 7: they come from the host clock).
+- runScript: ../../scripts/history-dates.js
+- runFlow:
+    file: create-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      NAME: E2E History
+      KIND: DAILY
+      START_OFFSET: "-6"
+- evalScript: ${output.HISTORY_TASK = output.TASK_ID}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.HISTORY_TASK}
+      DUE_DATE: ${output.D6}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.HISTORY_TASK}
+      DUE_DATE: ${output.D5}
+      STATUS: SKIPPED
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.HISTORY_TASK}
+      DUE_DATE: ${output.D3}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.HISTORY_TASK}
+      DUE_DATE: ${output.D2}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.HISTORY_TASK}
+      DUE_DATE: ${output.D1}

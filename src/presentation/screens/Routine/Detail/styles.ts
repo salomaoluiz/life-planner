@@ -34,6 +34,7 @@ function useStyles() {
         flexWrap: "wrap",
         gap: spacing.md,
       },
+      chips: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
       empty: {
         alignItems: "flex-start",
         gap: spacing.sm,
@@ -61,6 +62,7 @@ function useStyles() {
       taskLine: {
         alignItems: "center",
         flexDirection: "row",
+        gap: spacing.xs,
         paddingRight: spacing.xs,
       },
       taskRow: {

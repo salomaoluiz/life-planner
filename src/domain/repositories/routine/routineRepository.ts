@@ -3,6 +3,7 @@ import {
   RoutineBalance,
   RoutineDay,
   RoutineDetail,
+  RoutineHistoryPeriod,
   RoutineNotices,
   RoutineNoticesToday,
   RoutineOccurrence,
@@ -14,6 +15,7 @@ import {
   RoutineSwapRequest,
   RoutineSwapRequests,
   RoutineTask,
+  RoutineTaskHistory,
   RoutineTaskTurns,
   RoutineTurnOverride,
   RoutineWeek,
@@ -80,6 +82,13 @@ export interface GetRoutinesParams {
   ownerId?: string;
 }
 
+// Spec 182: the history of one task; `month` (YYYY-MM) and `period` are the API defaults when absent.
+export interface GetRoutineTaskHistoryParams {
+  month?: string;
+  period?: RoutineHistoryPeriod;
+  taskId: string;
+}
+
 // Spec 178 FR 1: one Monday-Sunday week (the API default is the current one); `ownerId` narrows to one owner.
 export interface GetRoutineWeekParams {
   ownerId?: string;
@@ -126,6 +135,9 @@ export type RoutineRepository = {
   getRoutineNoticesToday(): Promise<RoutineNoticesToday>;
   getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
+  getRoutineTaskHistory(
+    params: GetRoutineTaskHistoryParams,
+  ): Promise<RoutineTaskHistory>;
   getRoutineWeek(params: GetRoutineWeekParams): Promise<RoutineWeek>;
   getSwapOptions(
     params: GetSwapOptionsParams,

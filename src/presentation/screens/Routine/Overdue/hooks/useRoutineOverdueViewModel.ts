@@ -324,6 +324,11 @@ function useRoutineOverdueViewModel() {
       );
     },
     onToggleMissed: (open: boolean) => setMissedOpen(!open),
+    // Spec 182 FR 2: the menu has closed first, so the push waits one tick (a screen, not a modal).
+    onViewHistory: (model: OccurrenceUI) =>
+      openLater(() =>
+        router.push(`/routines/tasks/${model.taskId}/history` as never),
+      ),
     ownerChips,
     ownerFilter,
     person: grouped?.person ?? OVERDUE_ALL,

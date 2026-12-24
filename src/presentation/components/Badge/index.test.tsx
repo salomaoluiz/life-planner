@@ -173,3 +173,28 @@ it("SHOULD be the 22 px Home badge: radius 11, padding 0x8, 11/800 (spec 181)", 
     expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
   );
 });
+
+it("SHOULD be the 28 px task chip: radius 14, padding 0x10, gap 5, 13/800 AND carry the native id (spec 182)", () => {
+  setup({
+    accessibilityLabel: "Current streak: 4 times",
+    icon: "fire",
+    size: "chip",
+  });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 14,
+      gap: 5,
+      height: 28,
+      paddingHorizontal: 10,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 13, fontWeight: "800" }),
+  );
+  expect(screen.getByTestId("badge").props.nativeID).toBe("badge");
+});
+
+it("SHOULD NOT set a native id on the other sizes", () => {
+  setup({ size: "pill" });
+  expect(screen.getByTestId("badge").props.nativeID).toBeUndefined();
+});

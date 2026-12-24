@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Params: TOKEN, TASK_ID; optional FREQUENCY (WEEKDAYS = Mon/Wed/Fri) and ARCHIVED ("true"), spec 182.
+- runScript:
+    file: ../../scripts/setup/update-routine-task.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}

@@ -1,0 +1,56 @@
+import { StyleSheet, Text } from "react-native";
+
+import { render, screen } from "@tests";
+
+import SurfaceBlock from "./index";
+
+function style() {
+  return StyleSheet.flatten(screen.getByTestId("block").props.style);
+}
+
+it("SHOULD draw the web block with radius 18, padding 18x20 AND the gap", () => {
+  render(
+    <SurfaceBlock gap={14} testID="block">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: 18,
+      gap: 14,
+      paddingHorizontal: 20,
+      paddingVertical: 18,
+    }),
+  );
+});
+
+it("SHOULD draw the phone blocks with padding 14x16 AND 14x12", () => {
+  const { rerender } = render(
+    <SurfaceBlock testID="block" variant="phone">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({ paddingHorizontal: 16, paddingVertical: 14 }),
+  );
+
+  rerender(
+    <SurfaceBlock testID="block" variant="phoneTight">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(expect.objectContaining({ paddingHorizontal: 12 }));
+});
+
+it("SHOULD set the native id WHEN it has an accessibility label", () => {
+  render(
+    <SurfaceBlock accessibilityLabel="Calendar" testID="block">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(screen.getByTestId("block").props.nativeID).toBe("block");
+});

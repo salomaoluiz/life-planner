@@ -162,6 +162,22 @@ it("SHOULD offer Archive task AND Delete task WHEN editing, with a delete confir
   expect(vm.onDeleteConfirm).toHaveBeenCalled();
 });
 
+it("SHOULD show the schedule hint only WHEN editing a task that has marks (spec 182)", () => {
+  setup({ isEditing: true, markCount: 3 });
+
+  expect(
+    screen.getByTestId("routines.taskForm.scheduleHint"),
+  ).toBeOnTheScreen();
+  screen.unmount();
+
+  setup({ isEditing: true, markCount: 0 });
+  expect(screen.queryByTestId("routines.taskForm.scheduleHint")).toBeNull();
+  screen.unmount();
+
+  setup({ isEditing: false, markCount: 3 });
+  expect(screen.queryByTestId("routines.taskForm.scheduleHint")).toBeNull();
+});
+
 it("SHOULD count the marks of the task in the delete confirmation (spec 174)", () => {
   setup({ confirmDelete: true, isEditing: true, markCount: 9 });
 

@@ -146,3 +146,10 @@ it("SHOULD draw a trailing icon after the label (spec 178)", () => {
   setup({ trailingIcon: "chevron-down" });
   expect(screen.getByTestId("chip-trailing")).toBeTruthy();
 });
+
+it("SHOULD keep the unselected ink label at 800 WHEN strong (spec 182)", () => {
+  setup({ strong: true, variant: "ink" });
+  expect(
+    StyleSheet.flatten(screen.getByText("Food").props.style).fontWeight,
+  ).toBe("800");
+});

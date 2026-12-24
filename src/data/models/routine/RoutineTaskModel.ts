@@ -5,6 +5,7 @@ import {
   RoutineRotation,
   RoutineRotationUnit,
   RoutineTask,
+  RoutineTaskHistorySummary,
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
@@ -25,8 +26,23 @@ class RoutineTaskModel {
   static toArchived(data: Json): ArchivedRoutineTask {
     return {
       archivedAt: String(data.archivedAt ?? ""),
+      history: RoutineTaskModel.toArchivedHistory(data.history),
       id: String(data.id),
       name: String(data.name ?? ""),
+    };
+  }
+
+  // Spec 182 FR 25: frozen at the archive date; absent (an older API) or malformed = no numbers.
+  static toArchivedHistory(data: unknown): ArchivedRoutineTask["history"] {
+    const value = (data ?? null) as Json | null;
+
+    if (value === null || !Number.isFinite(Number(value.streak))) {
+      return null;
+    }
+
+    return {
+      rate30: typeof value.rate30 === "number" ? value.rate30 : null,
+      streak: Number(value.streak),
     };
   }
 
@@ -72,6 +88,21 @@ class RoutineTaskModel {
   }
 
   // Spec 175 FR 5: validated defensively; anything malformed is no rotation.
+  // Spec 182 FR 25: the chips of the routine detail; null for a ONCE task or an older API.
+  static toHistory(data: unknown): null | RoutineTaskHistorySummary {
+    const value = (data ?? null) as Json | null;
+
+    if (value === null || !Number.isFinite(Number(value.streak))) {
+      return null;
+    }
+
+    return {
+      rate30: typeof value.rate30 === "number" ? value.rate30 : null,
+      streak: Number(value.streak),
+      streakCapped: value.streakCapped === true,
+    };
+  }
+
   static toRotation(data: unknown): null | RoutineRotation {
     const value = (data ?? null) as Json | null;
 
@@ -105,12 +136,17 @@ class RoutineTaskModel {
       ),
       endDate: typeof data.endDate === "string" ? data.endDate : null,
       frequency: RoutineTaskModel.toFrequency(data.frequency),
+      history: RoutineTaskModel.toHistory(data.history),
       id: String(data.id),
       markCount: Number(data.markCount ?? 0),
       name: String(data.name ?? ""),
       notes: typeof data.notes === "string" ? data.notes : null,
       rotation,
       routineId: String(data.routineId),
+      scheduleChangedOn:
+        typeof data.scheduleChangedOn === "string"
+          ? data.scheduleChangedOn
+          : null,
       startDate: String(data.startDate ?? ""),
       time: RoutineTaskModel.toTime(data.time),
       weight: RoutineTaskModel.toWeight(data.weight),

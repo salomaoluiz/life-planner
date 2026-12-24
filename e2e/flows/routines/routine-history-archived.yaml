@@ -1,0 +1,96 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-history-archived
+tags:
+  - routines
+  - spec-182
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 182: the history of an archived task is read only. The archived row of the routine detail says the numbers are
+# frozen ("streak frozen at 3") and "View history" opens the screen: it has the "Archived on" tag and no Edit task, and a
+# day shows its detail without Undo. Traps of 173-181: (4) texts are asserted apart from ids; (5) the page is swiped with
+# explicit coordinates; (7) dates come from the host clock; the browser session does not learn about the API write, so the
+# flow signs in after it.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-history.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+- evalScript: ${output.TASK = output.HISTORY_TASK}
+- runFlow:
+    file: ../../subflows/setup/update-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      ARCHIVED: "true"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.archived-row"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.archived-row"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.archived-task.${output.TASK}"
+    timeout: 20000
+- assertVisible: ".*streak frozen at 3.*"
+- tapOn:
+    id: "routines.detail.archived.${output.TASK}.history"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.history.archived"
+- assertVisible: ".*Archived on.*"
+- assertNotVisible:
+    id: "routines.history.edit"
+# A day opens its detail but offers no Undo.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.month.prev"
+- runFlow:
+    when:
+      true: ${output.D1_PREV == "true"}
+    commands:
+      - tapOn:
+          id: "routines.history.month.prev"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.D1}"
+- tapOn:
+    id: "routines.history.day.${output.D1}"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail"
+- assertVisible: ".*Done by You.*"
+- assertNotVisible:
+    id: "routines.history.dayDetail.undo"

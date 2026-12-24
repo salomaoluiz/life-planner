@@ -243,6 +243,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
                 model={model}
                 onPress={onPress}
                 onTurns={vm.onTurns}
+                onViewHistory={vm.onViewHistory}
               />
             </Fragment>
           ))
@@ -254,6 +255,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
               expanded={vm.archivedOpen}
               onReactivate={vm.writable ? vm.onReactivateTask : undefined}
               onToggle={vm.onArchivedToggle}
+              onViewHistory={vm.onViewHistory}
               tasks={vm.archivedTasks}
             />
           </>

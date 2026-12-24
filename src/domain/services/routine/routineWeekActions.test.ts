@@ -19,7 +19,16 @@ function actions(
 describe("routineWeekActions (FR 15-16)", () => {
   it("SHOULD offer everything for my pending item today, in the artboard order", () => {
     expect(actions("2026-12-23")).toEqual({
-      actions: ["done", "skip", "change", "pass", "swap", "markBy", "open"],
+      actions: [
+        "done",
+        "skip",
+        "change",
+        "pass",
+        "swap",
+        "markBy",
+        "open",
+        "history",
+      ],
       reason: null,
     });
   });
@@ -42,7 +51,7 @@ describe("routineWeekActions (FR 15-16)", () => {
 
   it("SHOULD offer only See task with the reason three weeks back", () => {
     expect(actions("2026-12-01")).toEqual({
-      actions: ["open"],
+      actions: ["open", "history"],
       reason: "OUT_OF_WINDOW",
     });
   });
@@ -63,7 +72,7 @@ describe("routineWeekActions (FR 15-16)", () => {
 
   it("SHOULD offer undo AND See task on a marked item", () => {
     expect(actions("2026-12-22", { mark: weekMark() })).toEqual({
-      actions: ["undo", "open"],
+      actions: ["undo", "open", "history"],
       reason: null,
     });
   });
@@ -71,12 +80,13 @@ describe("routineWeekActions (FR 15-16)", () => {
   it("SHOULD NOT offer undo of a mark outside the window", () => {
     expect(actions("2026-12-01", { mark: weekMark() }).actions).toEqual([
       "open",
+      "history",
     ]);
   });
 
-  it("SHOULD offer only See task in a read-only family", () => {
+  it("SHOULD offer only See task AND the history in a read-only family", () => {
     expect(actions("2026-12-23", {}, { readOnly: true })).toEqual({
-      actions: ["open"],
+      actions: ["open", "history"],
       reason: null,
     });
   });
@@ -86,6 +96,7 @@ describe("routineWeekActions (FR 15-16)", () => {
       "done",
       "skip",
       "open",
+      "history",
     ]);
   });
 

@@ -116,6 +116,15 @@
   "routine.task-form.render.mount": {
     "maxCommits": 4
   },
+  "routine.task-history.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/tasks/[taskId]/history.tsx"
+  },
+  "routine.task-history.render.mount": {
+    "maxCommits": 5
+  },
   "routine.task-turns.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

@@ -1,6 +1,8 @@
 // Maestro runScript (GraalJS). Marks one occurrence of a routine task done through the API (spec 174).
 // Reads E2E_API_URL, TOKEN, TASK_ID and DUE_DATE ("YYYY-MM-DD") from env. The mark is done by the token's user.
+// Spec 182: the optional caller-scoped STATUS (DONE by default, or SKIPPED) so older flows are unchanged.
 // Never logs the token.
+var status = typeof STATUS === "undefined" || STATUS === "" ? "DONE" : STATUS;
 var response = http.put(
   E2E_API_URL + "/v1/routines/tasks/" + TASK_ID + "/marks/" + DUE_DATE,
   {
@@ -8,7 +10,7 @@ var response = http.put(
       "Content-Type": "application/json",
       Authorization: "Bearer " + TOKEN,
     },
-    body: JSON.stringify({ status: "DONE" }),
+    body: JSON.stringify({ status: status }),
   },
 );
 if (!response.ok) {

@@ -1,0 +1,265 @@
+import { act, renderHook } from "@testing-library/react-native";
+import { router } from "expo-router";
+
+import { modalNavigation } from "@tests/modalNavigation";
+
+import { useUser } from "@application/providers/user";
+import { useMutation } from "@infrastructure/fetcher";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
+import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
+
+import { historyFixture, ME, SAM } from "../mocks/history.mocks";
+import useRoutineTaskHistoryViewModel from "./useRoutineTaskHistoryViewModel";
+
+let mockFocused = true;
+
+jest.mock("@application/providers/user");
+jest.mock("@infrastructure/fetcher", () => ({
+  refetchStaleFetcherData: jest.fn(),
+  useMutation: jest.fn(),
+}));
+jest.mock("@application/useCases", () => ({
+  useCases: {
+    deleteRoutineMarkUseCase: { execute: jest.fn(), uniqueName: "delete-mark" },
+    setRoutineMarkUseCase: { execute: jest.fn(), uniqueName: "set-mark" },
+  },
+}));
+jest.mock("@screens/Routine/hooks/invalidateRoutines", () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+jest.mock("@screens/Routine/hooks/useRoutineMembers");
+jest.mock("@screens/Routine/hooks/useRoutineTaskHistory");
+jest.mock("expo-router", () => ({
+  router: {
+    back: jest.fn(),
+    canGoBack: jest.fn(),
+    push: jest.fn(),
+    replace: jest.fn(),
+  },
+  useLocalSearchParams: () => ({ taskId: "t-1" }),
+}));
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual("@react-navigation/native"),
+  useIsFocused: () => mockFocused,
+}));
+jest.mock("@presentation/i18n", () => ({
+  useLocaleTag: () => "en-US",
+  useTranslation: () => ({
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key} ${JSON.stringify(params)}` : key,
+  }),
+}));
+
+const undo = {
+  error: null,
+  isFetching: false,
+  mutate: jest.fn(),
+  reset: jest.fn(),
+  status: "idle",
+};
+const markDone = {
+  error: null,
+  isFetching: false,
+  mutate: jest.fn(),
+  reset: jest.fn(),
+  status: "idle",
+};
+const refetch = jest.fn();
+
+function setup(
+  options: { data?: ReturnType<typeof historyFixture>; error?: Error } = {},
+) {
+  jest
+    .mocked(useUser)
+    .mockReturnValue({ data: { profile: { id: ME } } } as never);
+  jest.mocked(useRoutineMembers).mockReturnValue({
+    isLoading: false,
+    members: [
+      { isSelf: true, name: "Alex", userId: ME },
+      { isSelf: false, name: "Sam", userId: SAM },
+    ],
+  });
+  jest
+    .mocked(useMutation)
+    .mockReturnValueOnce(undo as never)
+    .mockReturnValueOnce(markDone as never)
+    .mockReturnValue(undo as never);
+  jest.mocked(useRoutineTaskHistory).mockReturnValue({
+    data: "data" in options ? options.data : historyFixture(),
+    error: options.error,
+    isFetching: false,
+    refetch,
+  } as never);
+
+  return renderHook(() => useRoutineTaskHistoryViewModel());
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.useFakeTimers();
+  mockFocused = true;
+  undo.status = "idle";
+  markDone.status = "idle";
+});
+
+afterEach(() => jest.useRealTimers());
+
+describe("the read", () => {
+  it("SHOULD open on 30 days of the current month for the task of the route", () => {
+    const { result } = setup();
+
+    expect(useRoutineTaskHistory).toHaveBeenCalledWith(
+      expect.objectContaining({
+        month: undefined,
+        period: "30D",
+        taskId: "t-1",
+      }),
+    );
+    expect(result.current.model?.title).toBe("Take out the trash");
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("SHOULD change the key WHEN a period is picked", () => {
+    const { result } = setup();
+
+    act(() => result.current.onPeriod("90D"));
+
+    expect(useRoutineTaskHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ period: "90D" }),
+    );
+    expect(result.current.period).toBe("90D");
+  });
+
+  it("SHOULD step the month with the arrows AND clear the selection", () => {
+    const { result } = setup();
+
+    act(() => result.current.onSelect("2026-12-22"));
+    expect(result.current.selected).toBe("2026-12-22");
+
+    act(() => result.current.onPrevMonth());
+
+    expect(useRoutineTaskHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ month: "2026-11" }),
+    );
+    expect(result.current.selected).toBeNull();
+
+    act(() => result.current.onNextMonth());
+    expect(useRoutineTaskHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ month: "2027-01" }),
+    );
+  });
+
+  it("SHOULD preselect the newest closed day only for the web card", () => {
+    const { result } = setup();
+
+    expect(result.current.selected).toBeNull();
+    expect(result.current.selectedDefault).toBe("2026-12-22");
+    expect(result.current.detailDefault?.title).toBe(
+      "routines.history.day.title.DONE",
+    );
+    expect(result.current.detail).toBeNull();
+  });
+
+  it("SHOULD forget a selection that is not in the month shown", () => {
+    const { result } = setup();
+
+    act(() => result.current.onSelect("2026-12-02"));
+
+    expect(result.current.selected).toBeNull();
+  });
+
+  it("SHOULD say loading WHEN there is no data yet AND the error WHEN the read failed", () => {
+    expect(setup({ data: undefined }).result.current.model).toBeUndefined();
+    expect(
+      setup({ data: undefined, error: new Error("x") }).result.current.errorKey,
+    ).toBe("routines.history.error");
+  });
+
+  it("SHOULD retry through the query", async () => {
+    const { result } = setup();
+
+    await result.current.onRetry();
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the actions", () => {
+  it("SHOULD undo AND mark done through the mark use cases", () => {
+    const { result } = setup();
+
+    act(() => result.current.onUndo("2026-12-22"));
+    act(() => result.current.onMarkDone("2026-12-23"));
+
+    expect(undo.mutate).toHaveBeenCalledWith("2026-12-22");
+    expect(markDone.mutate).toHaveBeenCalledWith("2026-12-23");
+  });
+
+  it("SHOULD refetch everything AND close the sheet WHEN a write succeeds", () => {
+    const { rerender, result } = setup();
+
+    act(() => result.current.onSelect("2026-12-22"));
+    undo.status = "success";
+    rerender({});
+
+    expect(invalidateRoutines).toHaveBeenCalled();
+    expect(result.current.selected).toBeNull();
+  });
+
+  it("SHOULD show the error toast text WHEN a write fails", () => {
+    undo.error = new Error("x") as never;
+    const { result } = setup();
+
+    expect(result.current.actionError).toBe("routines.today.toastError");
+    undo.error = null;
+  });
+
+  it("SHOULD open the skip modal after the sheet closed", () => {
+    const { result } = setup();
+
+    act(() => result.current.onSkip("2026-12-23"));
+    expect(modalNavigation.openModal).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_skip", {
+      date: "2026-12-23",
+      dueDate: "2026-12-23",
+      ownerId: "f-1",
+      routineId: "r-1",
+      taskId: "t-1",
+    });
+  });
+
+  it("SHOULD open the task form from Edit task", () => {
+    const { result } = setup();
+
+    act(() => result.current.onEdit());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_task_form",
+      {
+        id: "t-1",
+        routineId: "r-1",
+      },
+    );
+  });
+});
+
+describe("back", () => {
+  it("SHOULD go back WHEN there is a history AND to the routine otherwise", () => {
+    const { result } = setup();
+
+    jest.mocked(router.canGoBack).mockReturnValue(true);
+    act(() => result.current.onBack());
+    expect(router.back).toHaveBeenCalled();
+
+    jest.mocked(router.canGoBack).mockReturnValue(false);
+    act(() => result.current.onBack());
+    expect(router.replace).toHaveBeenCalledWith("/routines/detail/r-1");
+  });
+});

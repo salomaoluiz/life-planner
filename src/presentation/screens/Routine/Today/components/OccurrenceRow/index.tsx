@@ -36,6 +36,7 @@ export interface OccurrenceRowProps {
   onSkip: (model: OccurrenceUI) => void;
   onSwap: (model: OccurrenceUI) => void;
   onUndo: (model: OccurrenceUI) => void;
+  onViewHistory: (model: OccurrenceUI) => void;
   today: string;
 }
 
@@ -184,6 +185,7 @@ function OccurrenceRow(props: OccurrenceRowProps) {
               onSkip={() => props.onSkip(model)}
               onSwap={() => props.onSwap(model)}
               onUndo={() => props.onUndo(model)}
+              onViewHistory={() => props.onViewHistory(model)}
               today={props.today}
               visible={menuOpen}
             />

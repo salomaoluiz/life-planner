@@ -251,6 +251,9 @@ function useRoutineDetailViewModel() {
       }
     },
     onTurns: (taskId: string) => openModal("routines_task_turns", { taskId }),
+    // Spec 182 FR 2: the history of a task is a screen of its own (also for archived tasks and a read-only routine).
+    onViewHistory: (taskId: string) =>
+      router.push(`/routines/tasks/${taskId}/history` as never),
     readOnly,
     rotationCount,
     routine,

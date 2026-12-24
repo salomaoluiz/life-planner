@@ -25,6 +25,8 @@ export interface ChipProps {
   small?: boolean;
   /** Spec 175: the selected chip is filled with the accent (the unit choice of the rotation), not tinted */
   solid?: boolean;
+  /** Spec 182 `ink`: every label is 800, selected or not (the period chips of the history) */
+  strong?: boolean;
   /** Spec 175: 40 px high, the roomy chip of a form; the hit area still reaches 44 px */
   tall?: boolean;
   testID?: string;
@@ -116,7 +118,10 @@ function Chip(props: ChipProps) {
     }
 
     if (ink) {
-      return { size: props.small ? 12 : 13, weight: selected ? "800" : "700" };
+      return {
+        size: props.small ? 12 : 13,
+        weight: selected || props.strong ? "800" : "700",
+      };
     }
 
     return {};
