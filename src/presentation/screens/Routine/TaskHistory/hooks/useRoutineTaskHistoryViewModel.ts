@@ -13,6 +13,7 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
+import { localToday } from "@screens/Routine/models/dates";
 
 import RoutineTaskHistoryUIModel from "../models/RoutineTaskHistoryUIModel";
 
@@ -20,16 +21,43 @@ export type RoutineTaskHistoryVM = ReturnType<
   typeof useRoutineTaskHistoryViewModel
 >;
 
+const HISTORY_MONTHS_BACK = 12;
+
+// `YYYY-MM` inside [today - 12 months, today's month], else undefined.
+export function validHistoryMonth(
+  value: unknown,
+  today: string,
+): string | undefined {
+  if (typeof value !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) {
+    return undefined;
+  }
+
+  function index(month: string) {
+    return Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
+  }
+
+  const distance = index(today.slice(0, 7)) - index(value);
+
+  return distance >= 0 && distance <= HISTORY_MONTHS_BACK ? value : undefined;
+}
+
 // Spec 182: the history of one task. One read per month and period; the model turns it into tiles, cells and the day
 // detail, the arrows and the chips only change the key. The period is a client choice, 30 days on every open (FR 16).
 function useRoutineTaskHistoryViewModel() {
-  const { taskId } = useLocalSearchParams<{ taskId: string }>();
+  const { month: monthParam, taskId } = useLocalSearchParams<{
+    month?: string;
+    taskId: string;
+  }>();
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const languageTag = useLocaleTag();
   const { openModal } = useModalNavigation();
   const meId = useUser().data?.profile?.id ?? "";
-  const [month, setMonth] = useState<string>();
+  // Spec 183: the person report opens the history on the month of a due date; a month outside the 12 months of the API is
+  // ignored (the current month opens).
+  const [month, setMonth] = useState<string | undefined>(() =>
+    validHistoryMonth(monthParam, localToday()),
+  );
   const [period, setPeriod] = useState<RoutineHistoryPeriod>("30D");
   const [selected, setSelected] = useState<null | string>(null);
   const [actionError, setActionError] = useState(false);

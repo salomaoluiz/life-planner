@@ -8,26 +8,68 @@ export interface SurfaceBlockProps {
   /** The space between the children in px (the design asks for 8 to 16 depending on the block) */
   gap?: number;
   testID?: string;
-  /** `web`: radius 18, padding 18x20; `phone`: radius 18, padding 14x16; `phoneTight`: radius 18, padding 14x12 (the phone calendar) */
-  variant?: "phone" | "phoneTight" | "web";
+  /** `web`: radius 18, padding 18x20; `phone`: radius 18, padding 14x16; `phoneTight`: radius 18, padding 14x12 (the phone calendar).
+   * Spec 183 (the summary): `summaryPhone` radius 16, padding 14; `card` radius 18, padding 16x18 with a 1 px line (the web
+   * person card); `cardPhone` radius 16, padding 14 (the phone person card); `dashed` radius 14, padding 12x16 with a 1 px
+   * dashed line (the "No fixed owner" line); `dashedPhone` radius 14, padding 12x14; `bar` radius 18, padding 12x16 (the
+   * period bar), `barPhone` radius 16, padding 10 */
+  variant?:
+    | "bar"
+    | "barPhone"
+    | "card"
+    | "cardPhone"
+    | "dashed"
+    | "dashedPhone"
+    | "phone"
+    | "phoneTight"
+    | "summaryPhone"
+    | "web";
 }
 
 const PADDING = {
+  bar: { horizontal: 16, vertical: 12 },
+  barPhone: { horizontal: 10, vertical: 10 },
+  card: { horizontal: 18, vertical: 16 },
+  cardPhone: { horizontal: 14, vertical: 14 },
+  dashed: { horizontal: 16, vertical: 12 },
+  dashedPhone: { horizontal: 14, vertical: 12 },
   phone: { horizontal: 16, vertical: 14 },
   phoneTight: { horizontal: 12, vertical: 14 },
+  summaryPhone: { horizontal: 14, vertical: 14 },
   web: { horizontal: 20, vertical: 18 },
 };
-const RADIUS = 18;
+const RADIUS = {
+  bar: 18,
+  barPhone: 16,
+  card: 18,
+  cardPhone: 16,
+  dashed: 14,
+  dashedPhone: 14,
+  phone: 18,
+  phoneTight: 18,
+  summaryPhone: 16,
+  web: 18,
+};
 
 /** Spec 182 (artboards "Histórico da tarefa"): a white block with no line on the page background, the card of the
  * calendar, the day detail and "Who did it". */
 function SurfaceBlock(props: SurfaceBlockProps) {
   const { colors } = useKitTheme();
-  const padding = PADDING[props.variant ?? "web"];
+  const variant = props.variant ?? "web";
+  const padding = PADDING[variant];
+  const lined = variant === "card";
+  const dashed = variant === "dashed" || variant === "dashedPhone";
   const styles = StyleSheet.create({
     root: {
       backgroundColor: colors.surface,
-      borderRadius: RADIUS,
+      ...(lined || dashed
+        ? {
+            borderColor: colors.border,
+            borderStyle: dashed ? ("dashed" as const) : ("solid" as const),
+            borderWidth: 1,
+          }
+        : {}),
+      borderRadius: RADIUS[variant],
       gap: props.gap,
       paddingHorizontal: padding.horizontal,
       paddingVertical: padding.vertical,

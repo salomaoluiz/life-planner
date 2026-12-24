@@ -4,8 +4,10 @@ import Text from "@components/Text";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface LegendKeyProps {
-  /** `planned`: a 14x10 bar swatch in the accent, `done`: a 14x6 one in income, `mean`: a 2x14 tick */
-  kind: "done" | "mean" | "planned";
+  /** `planned`: a 14x10 bar swatch in the accent, `done`: a 14x6 one in income, `mean`: a 2x14 tick; spec 183 (the summary
+   * chart): `summaryDone` a 12x12 solid square in income, `summaryMissed` a 12x12 one with the soft red fill and a 1.5 px
+   * dashed line, radius 3 */
+  kind: "done" | "mean" | "planned" | "summaryDone" | "summaryMissed";
   label: string;
   testID?: string;
 }
@@ -26,6 +28,21 @@ function LegendKey(props: LegendKeyProps) {
       borderRadius: 3,
       height: 10,
       width: 14,
+    },
+    summaryDone: {
+      backgroundColor: colors.income,
+      borderRadius: 3,
+      height: 12,
+      width: 12,
+    },
+    summaryMissed: {
+      backgroundColor: colors.expenseSoft,
+      borderColor: colors.expense,
+      borderRadius: 3,
+      borderStyle: "dashed" as const,
+      borderWidth: 1.5,
+      height: 12,
+      width: 12,
     },
   };
   const styles = StyleSheet.create({

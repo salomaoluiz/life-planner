@@ -698,3 +698,154 @@ export interface RoutineTaskHistory {
   timeZone: string;
   today: string;
 }
+
+// Spec 183: the weekly / monthly report (`GET /routines/report`) and the occurrences of one person
+// (`GET /routines/report/person/:userKey`). The client renders the API numbers; it never recomputes them.
+export const REPORT_LOOKBACK_MONTHS = 12;
+export const REPORT_PERSON_LIMIT = 500;
+
+export type RoutinePersonFilter = "ALL" | "COVERED" | "MISSED" | "SKIPPED";
+
+export interface RoutinePersonItem {
+  daysEarly: null | number;
+  doneById: null | string;
+  dueDate: string;
+  ownerUserId: null | string;
+  relation: RoutinePersonRelation;
+  routineColor: string;
+  routineIcon: string;
+  routineId: string;
+  routineName: string;
+  skipReason: null | string;
+  skipReasonKey: null | string;
+  state: "DONE" | "MISSED" | "SKIPPED";
+  taskId: string;
+  taskName: string;
+}
+
+export type RoutinePersonRelation =
+  | "BY_OTHER_ON_TURN"
+  | "IN_PLACE_OF"
+  | "OWN"
+  | "UNOWNED";
+
+export interface RoutinePersonReport {
+  counts: { all: number; covered: number; missed: number; skipped: number };
+  items: RoutinePersonItem[];
+  people: Record<string, { kind: "MEMBER" | "VIEWER"; name: null | string }>;
+  period: Omit<RoutineReportPeriod, "range">;
+  person: RoutineReportPerson & { fairShare: null | number };
+  timeZone?: string;
+  today: string;
+  truncated: boolean;
+}
+
+export interface RoutineReport {
+  fairShare: null | number;
+  hasRoutines: boolean;
+  highlights: RoutineReportHighlights;
+  overview: RoutineReportCounts & {
+    previous: RoutineReportCounts;
+    rateDelta: null | number;
+  };
+  owners: { id: string; name: null | string; type: OwnerType }[];
+  people: RoutineReportPerson[];
+  period: RoutineReportPeriod;
+  previous: { end: string; start: string };
+  routines: RoutineReportRoutine[];
+  series: RoutineReportBucket[];
+  timeZone?: string;
+  today: string;
+  unowned: null | { hasTasks: boolean; missed: number; skipped: number };
+}
+
+export interface RoutineReportAlert {
+  count: number;
+  endedById: null | string;
+  endedOn: null | string;
+  endedState: "DONE" | "SKIPPED" | null;
+  from: string;
+  name: string;
+  taskId: string;
+  to: string;
+  userId: null | string;
+}
+
+export interface RoutineReportBucket {
+  done: number;
+  from: string;
+  future: boolean;
+  missed: number;
+  to: string;
+}
+
+export interface RoutineReportCounts {
+  done: number;
+  missed: number;
+  rate: null | number;
+  skipped: number;
+}
+
+export interface RoutineReportHighlights {
+  alerts: RoutineReportAlert[];
+  mostMissed: RoutineReportMostMissed[];
+  streaks: RoutineReportStreak[];
+}
+
+export type RoutineReportKind = "MONTH" | "WEEK";
+
+export interface RoutineReportMostMissed {
+  missed: number;
+  name: string;
+  routineId: string;
+  taskId: string;
+}
+
+export interface RoutineReportPeriod {
+  countUntil: string;
+  current: boolean;
+  end: string;
+  kind: RoutineReportKind;
+  range: { first: string; last: string };
+  start: string;
+}
+
+export interface RoutineReportPerson {
+  coveredByOthers: null | number;
+  coveredOthers: null | number;
+  done: number;
+  kind: RoutineReportPersonKind;
+  load: null | number;
+  missed: number;
+  name: null | string;
+  ownDone: number;
+  rate: null | number;
+  skipped: number;
+  userId: null | string;
+  // The user id, or the `formerKey` of a former member: the key of the person route and of the card.
+  userKey: string;
+}
+
+export type RoutineReportPersonKind = "FORMER_MEMBER" | "MEMBER" | "VIEWER";
+
+export interface RoutineReportRoutine {
+  archived: boolean;
+  color: string;
+  done: number;
+  icon: string;
+  id: string;
+  missed: number;
+  name: string;
+  owner: { id: string; type: OwnerType };
+  rate: null | number;
+  skipped: number;
+}
+
+export interface RoutineReportStreak {
+  capped: boolean;
+  length: number;
+  name: string;
+  routineId: string;
+  taskId: string;
+  unit: "OCCURRENCE" | "WEEK";
+}

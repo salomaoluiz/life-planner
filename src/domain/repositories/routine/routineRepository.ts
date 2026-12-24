@@ -8,6 +8,10 @@ import {
   RoutineNoticesToday,
   RoutineOccurrence,
   RoutineOverdue,
+  RoutinePersonFilter,
+  RoutinePersonReport,
+  RoutineReport,
+  RoutineReportKind,
   RoutinesPage,
   RoutineSummary,
   RoutineSwapKind,
@@ -76,6 +80,20 @@ export interface GetRoutineOverdueParams {
   ownerId?: string;
 }
 
+// Spec 183: the occurrences of one person of the report (`userKey` = user id or `formerKey`).
+export interface GetRoutinePersonReportParams extends GetRoutineReportParams {
+  filter?: RoutinePersonFilter;
+  userKey: string;
+}
+
+// Spec 183: the weekly / monthly report; `ownerId` is ALL (default), PERSONAL or a family id, `start` a Monday (WEEK) or a
+// 1st (MONTH), both defaulting to the current period.
+export interface GetRoutineReportParams {
+  ownerId?: string;
+  period: RoutineReportKind;
+  start?: string;
+}
+
 export interface GetRoutinesParams {
   archived?: boolean;
   cursor?: string;
@@ -134,6 +152,10 @@ export type RoutineRepository = {
   getRoutineNotices(routineId: string): Promise<RoutineNotices>;
   getRoutineNoticesToday(): Promise<RoutineNoticesToday>;
   getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;
+  getRoutinePersonReport(
+    params: GetRoutinePersonReportParams,
+  ): Promise<RoutinePersonReport>;
+  getRoutineReport(params: GetRoutineReportParams): Promise<RoutineReport>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
   getRoutineTaskHistory(
     params: GetRoutineTaskHistoryParams,

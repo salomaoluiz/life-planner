@@ -1,0 +1,55 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-summary-settings
+tags:
+  - routines
+  - spec-183
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 183: Settings > Notifications > Routines has the "Weekly and monthly report" switch, last of the routine types and OFF by
+# default; turning it on is kept after a reload. The push itself (Monday and day 1, at the summary time) cannot be provoked by
+# Maestro: the collector, the copy and the dedupe are unit tested in the back repo. Traps: (5) the Routines card is below the fold of
+# the settings screen, so the page is swiped with explicit coordinates until the switch shows; (6) names are never asserted.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.screen"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "notifications.settings.type-switch-ROUTINE_REPORT"
+    times: 14
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_REPORT"
+    checked: false
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_REPORT"
+# Kept after a reload.
+- openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.screen"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "notifications.settings.type-switch-ROUTINE_REPORT"
+    times: 14
+    commands:
+      - runFlow: ../../subflows/financial/scroll-list-down.yaml
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_REPORT"
+    checked: true

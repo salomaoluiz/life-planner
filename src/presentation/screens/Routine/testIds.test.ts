@@ -132,3 +132,24 @@ it("SHOULD build the history ids (spec 182)", () => {
     "routines.occurrenceMenu.history",
   );
 });
+
+it("SHOULD build the summary and person report ids (spec 183)", () => {
+  const { nav, personReport, summary } = routineTestIds;
+
+  expect(nav.railItemSummary).toBe("navigation-rail-routines-summary");
+  expect(summary.screen).toBe("routines.summary.screen");
+  expect(summary.kind("MONTH")).toBe("routines.summary.kind.MONTH");
+  expect(summary.owner("PERSONAL")).toBe("routines.summary.owner.PERSONAL");
+  expect(summary.person("u-1")).toBe("routines.summary.person.u-1");
+  expect(summary.personCoveredBy("u-1")).toBe(
+    "routines.summary.person.u-1.coveredBy",
+  );
+  expect(summary.routine("r-1")).toBe("routines.summary.routine.r-1");
+  expect(personReport.filter("MISSED")).toBe(
+    "routines.personReport.filter.MISSED",
+  );
+  expect(personReport.item("t-1", "2026-12-21")).toBe(
+    "routines.personReport.item.t-1.2026-12-21",
+  );
+  expect(personReport.close).toBe("routines.personReport.modal-close");
+});

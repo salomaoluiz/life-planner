@@ -1,0 +1,225 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-summary-overview
+tags:
+  - routines
+  - spec-183
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 183: Routines > Summary, happy path of a family. The overview tiles, the cards in the order of the API and the Week | Month
+# switch with the arrows. Numbers are asserted by id + text (the tile value, the card figures carry the id on the text node)
+# and they come from scripts/report-expected.js, never from constants: the 6-day seed can straddle a week or a month edge, so a
+# looser pattern would hide a wrong number. Counters differ by screen on purpose (trap 14): Summary counts CLOSED units, Today
+# counts what is due, Home only the daily ones; this flow asserts the Summary ones. Traps: (3) the owner chips and the kind switch
+# are wrapper views with per-option ids; (4) the Week | Month switch is plain buttons asserted by id + visible text, the card
+# links are asserted by id; (5) the page is a long scroll at 1024x625, swiped with explicit coordinates (subflows/routines/scroll-to);
+# (6) both users are "E2E User": names are never asserted; (7) the dates come from the host clock against the account zone;
+# at 1024 wide the person cards are two per row, so the member card sits to the RIGHT of the owner card.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-report.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      FAMILY_ID: ${output.FAMILY_ID}
+      OWNER_USER_ID: ${output.OWNER_USER_ID}
+      MEMBER_USER_ID: ${output.MEMBER_ID}
+- runScript: ../../scripts/report-expected.js
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/summary
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.screen"
+    timeout: 20000
+# Week is the default kind; the arrow to the next period is disabled on the current one (nothing to compare here: the title
+# and the numbers must stay).
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.kind.WEEK"
+      text: "Week"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.rate"
+      text: "${output.EXP_W0_OVERALL_RATE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.done"
+      text: "${output.EXP_W0_OVERALL_DONE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.missed"
+      text: "${output.EXP_W0_OVERALL_MISSED}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.skipped"
+      text: "${output.EXP_W0_OVERALL_SKIPPED}"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.summary.chart"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.summary.person.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.summary.person.${output.MEMBER_ID}"
+    rightOf:
+      id: "routines.summary.person.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}.done"
+    text: "${output.EXP_W0_OWNER_DONE}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}.skipped"
+    text: "${output.EXP_W0_OWNER_SKIPPED}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}.missed"
+    text: "${output.EXP_W0_OWNER_MISSED}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}.rate"
+    text: "${output.EXP_W0_OWNER_RATE}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}.covered"
+    text: "${output.EXP_W0_OWNER_COVERED}"
+- assertVisible:
+    id: "routines.summary.person.${output.MEMBER_ID}.missed"
+    text: "${output.EXP_W0_MEMBER_MISSED}"
+- assertVisible:
+    id: "routines.summary.person.${output.MEMBER_ID}.rate"
+    text: "${output.EXP_W0_MEMBER_RATE}"
+- assertVisible:
+    id: "routines.summary.person.${output.MEMBER_ID}.coveredBy"
+    text: "${output.EXP_W0_MEMBER_COVERED_BY}"
+# The seed has no task without an owner: no "No fixed owner" line.
+- assertNotVisible:
+    id: "routines.summary.unowned"
+# Month: the same cards, the numbers of the month.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.summary.kind.MONTH"
+- tapOn:
+    id: "routines.summary.kind.MONTH"
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.rate"
+      text: "${output.EXP_M0_OVERALL_RATE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.done"
+      text: "${output.EXP_M0_OVERALL_DONE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.missed"
+      text: "${output.EXP_M0_OVERALL_MISSED}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.skipped"
+      text: "${output.EXP_M0_OVERALL_SKIPPED}"
+    timeout: 20000
+# One period back (the month before: the seed may be empty there, then the tiles read "—" and the empty note shows).
+- tapOn:
+    id: "routines.summary.period.prev"
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.rate"
+      text: "${output.EXP_M1_OVERALL_RATE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.done"
+      text: "${output.EXP_M1_OVERALL_DONE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.missed"
+      text: "${output.EXP_M1_OVERALL_MISSED}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.skipped"
+      text: "${output.EXP_M1_OVERALL_SKIPPED}"
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${output.EXP_M1_EMPTY == "true"}
+    commands:
+      - assertVisible:
+          id: "routines.summary.nothingClosed"
+# Forward again: the month of today; its next arrow is disabled, so a tap leaves the numbers as they are.
+- tapOn:
+    id: "routines.summary.period.next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.rate"
+      text: "${output.EXP_M0_OVERALL_RATE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.done"
+      text: "${output.EXP_M0_OVERALL_DONE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.missed"
+      text: "${output.EXP_M0_OVERALL_MISSED}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.skipped"
+      text: "${output.EXP_M0_OVERALL_SKIPPED}"
+    timeout: 20000
+- tapOn:
+    id: "routines.summary.period.next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.rate"
+      text: "${output.EXP_M0_OVERALL_RATE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.done"
+      text: "${output.EXP_M0_OVERALL_DONE}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.missed"
+      text: "${output.EXP_M0_OVERALL_MISSED}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.overview.skipped"
+      text: "${output.EXP_M0_OVERALL_SKIPPED}"
+    timeout: 20000

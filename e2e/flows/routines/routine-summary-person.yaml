@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-summary-person
+tags:
+  - routines
+  - spec-183
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 183: the occurrences of a person. The deep link of the report push (`?kind=&start=&owner=`) opens the period that holds the
+# member's misses (the week of today, else the week before: report-expected.js), the member card opens the dialog, the chips show
+# the counts of the whole list, Missed keeps the member's misses and a row opens the history of the task on the month of its due
+# date. Traps: (2) the dialog closes before the history opens (the push waits one tick: 20 s wait); (3) the filter chips are a wrapper
+# view with per-chip ids, asserted by id + visible text; (4) rows are tapped by item id; (5) the dialog is built to fit 1024x625, so the
+# chips and the first rows are in view without a swipe, the history is a long scroll (scroll-to); (6) names are never asserted;
+# (7) every date comes from the host clock through report-expected.js; (13) rows are tapped by testID.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-report.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      FAMILY_ID: ${output.FAMILY_ID}
+      OWNER_USER_ID: ${output.OWNER_USER_ID}
+      MEMBER_USER_ID: ${output.MEMBER_ID}
+- runScript: ../../scripts/report-expected.js
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/summary?kind=WEEK&start=${output.EXP_FOCUS_START}&owner=${output.FAMILY_ID}
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.screen"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.summary.person.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.summary.person.${output.MEMBER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.personReport.modal"
+    timeout: 20000
+- assertVisible:
+    id: "routines.personReport.filter.ALL"
+    text: "${output.EXP_FOCUS_ALL}"
+- assertVisible:
+    id: "routines.personReport.filter.MISSED"
+    text: "${output.EXP_FOCUS_MISSED}"
+- assertVisible:
+    id: "routines.personReport.filter.SKIPPED"
+    text: "${output.EXP_FOCUS_SKIPPED}"
+- assertVisible:
+    id: "routines.personReport.filter.COVERED"
+    text: "${output.EXP_FOCUS_COVERED}"
+# Missed: the newest miss of the member is a row; the counts of the chips stay.
+- tapOn:
+    id: "routines.personReport.filter.MISSED"
+- extendedWaitUntil:
+    visible:
+      id: "routines.personReport.item.${output.DISHES}.${output.EXP_FOCUS_NEWEST_MISSED}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.personReport.filter.ALL"
+    text: "${output.EXP_FOCUS_ALL}"
+- tapOn:
+    id: "routines.personReport.item.${output.DISHES}.${output.EXP_FOCUS_NEWEST_MISSED}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.screen"
+    timeout: 20000
+# The history opens on the month of the due date: its day cell is on the calendar.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.EXP_FOCUS_NEWEST_MISSED}"

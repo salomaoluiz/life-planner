@@ -58,6 +58,7 @@ export const MODAL_NAMES = [
   "routines_mark_by",
   "routines_move_family",
   "routines_notices",
+  "routines_person_report",
   "routines_routine_form",
   "routines_skip",
   "routines_skip_all",

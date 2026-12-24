@@ -38,6 +38,29 @@ export const routineKeys = {
   // Spec 179: the overdue read (`ownerId` undefined = every readable owner).
   overdue: (ownerId?: string): Key => [ROOT, "overdue", ownerId ?? "all"],
   overdues: (): Key => [ROOT, "overdue"],
+  // Spec 183: the person report (`filter` is part of the key; `start` undefined = the current period).
+  personReport: (
+    userKey: string,
+    period: string,
+    start: string | undefined,
+    ownerId: string | undefined,
+    filter: string | undefined,
+  ): Key => [
+    ROOT,
+    "report",
+    "person",
+    userKey,
+    period,
+    start ?? "current",
+    ownerId ?? "ALL",
+    filter ?? "ALL",
+  ],
+  // Spec 183: the weekly / monthly report (`start` undefined = the current period, `ownerId` undefined = ALL).
+  report: (
+    period: string,
+    start: string | undefined,
+    ownerId: string | undefined,
+  ): Key => [ROOT, "report", period, start ?? "current", ownerId ?? "ALL"],
   // Spec 177: the swap options of one person of a family, and the turns of one task over a range.
   swapOptions: (familyId: string, userId: string): Key => [
     ROOT,

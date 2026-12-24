@@ -23,6 +23,8 @@ export interface ChipProps {
   selected?: boolean;
   /** Spec 176: 32 px high, the "This week" chip of the Split header; the hit area still reaches 44 px */
   small?: boolean;
+  /** Spec 183 `ink`: padding 0 12 instead of 0 14 (the filter chips of the person occurrences dialog) */
+  snug?: boolean;
   /** Spec 175: the selected chip is filled with the accent (the unit choice of the rotation), not tinted */
   solid?: boolean;
   /** Spec 182 `ink`: every label is 800, selected or not (the period chips of the history) */
@@ -99,7 +101,8 @@ function Chip(props: ChipProps) {
             paddingStart: PERSON_PADDING_START,
           }
         : {
-            paddingHorizontal: ink && !props.small ? INK_PADDING : spacing.sm,
+            paddingHorizontal:
+              ink && !props.small && !props.snug ? INK_PADDING : spacing.sm,
           }),
     },
   });

@@ -25,6 +25,10 @@ const NOTICES = {
   sheet: { bottom: 24, gap: 12, horizontal: 16, top: 12 },
 };
 
+// Spec 183 (artboard "Web · Ocorrências da pessoa"): the notices frame with a header of padding 20x28 and a line under it;
+// the two columns of the body are drawn by the screen (the body has no padding of its own on the dialog).
+const PERSON = { header: { horizontal: 28, vertical: 20 } };
+
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
     ? {
@@ -47,9 +51,10 @@ function useStyles(
   fluid?: { height: number; width: number },
   paneHeight?: number,
   wideMaxWidth?: number,
-  frame?: "notices" | "request",
+  frame?: "notices" | "person" | "request",
 ) {
-  const notices = frame === "notices";
+  const person = frame === "person";
+  const notices = frame === "notices" || person;
   const request = frame === "request" || notices;
   const { colors, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
@@ -237,14 +242,25 @@ function useStyles(
         paddingHorizontal: NOTICES.sheet.horizontal,
         paddingTop: NOTICES.sheet.top,
       },
-      headerForm: {
-        alignItems: "center",
-        columnGap: 14,
-        flexDirection: "row",
-        justifyContent: "space-between",
-        paddingHorizontal: NOTICES.header.horizontal,
-        paddingTop: NOTICES.header.top,
-      },
+      headerForm: person
+        ? {
+            alignItems: "center",
+            borderBottomColor: colors.border,
+            borderBottomWidth: 1,
+            columnGap: 12,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            paddingHorizontal: PERSON.header.horizontal,
+            paddingVertical: PERSON.header.vertical,
+          }
+        : {
+            alignItems: "center",
+            columnGap: 14,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            paddingHorizontal: NOTICES.header.horizontal,
+            paddingTop: NOTICES.header.top,
+          },
     });
   }
 

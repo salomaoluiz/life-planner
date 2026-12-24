@@ -148,6 +148,7 @@ const notifications = {
         'Routine lines in the daily summary: your tasks today and the overdue ones, with "last chance today".',
       ROUTINE_REMINDER:
         "Tasks with an exact time, at that time. For whose turn it is; with several people, each of them; for any member, everyone. Several at the same minute become one push.",
+      ROUTINE_REPORT: "Monday and day 1, at the summary time",
       ROUTINE_SWAP:
         "Urgent notice when someone asks you to take or swap a task, answers your request or changes whose turn it is",
     },
@@ -222,6 +223,7 @@ const notifications = {
     ROUTINE_ALERT: "Overdue and missed turns",
     ROUTINE_DAY: "Today's tasks",
     ROUTINE_REMINDER: "On-time reminder",
+    ROUTINE_REPORT: "Weekly and monthly report",
     ROUTINE_SWAP: "Swaps",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",

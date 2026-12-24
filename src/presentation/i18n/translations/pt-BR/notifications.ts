@@ -149,6 +149,7 @@ const notifications = {
         'Linhas de Rotinas no resumo diário: suas tarefas de hoje e as atrasadas, com "última chance hoje".',
       ROUTINE_REMINDER:
         'Tarefas com hora exata, na hora marcada. Para quem é a vez; em "vários", cada responsável; em "qualquer membro", todos. Várias no mesmo minuto viram um push só.',
+      ROUTINE_REPORT: "Segunda e dia 1, no horário do resumo",
       ROUTINE_SWAP:
         "Aviso urgente quando alguém pede para você pegar ou trocar uma tarefa, responde ao seu pedido ou muda de quem é a vez",
     },
@@ -223,6 +224,7 @@ const notifications = {
     ROUTINE_ALERT: "Atrasos e vez não feita",
     ROUTINE_DAY: "Tarefas do dia",
     ROUTINE_REMINDER: "Lembrete na hora",
+    ROUTINE_REPORT: "Relatório da semana e do mês",
     ROUTINE_SWAP: "Trocas",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",

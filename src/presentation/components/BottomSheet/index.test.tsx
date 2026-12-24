@@ -595,3 +595,33 @@ describe("notices frame (spec 180)", () => {
     expect(screen.queryByTestId("sheet-close")).toBeNull();
   });
 });
+
+describe("person frame (spec 183)", () => {
+  it("SHOULD draw the wide dialog like the notices one with a 20/800 title, a 13/700 subtitle AND an outlined close button", () => {
+    setup({ frame: "person", size: "form", subtitle: "December" }, "expanded");
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 22, paddingTop: 0 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 20, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-subtitle").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 13, fontWeight: "700" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({ borderRadius: 12, height: 44, width: 44 }),
+    );
+  });
+
+  it("SHOULD draw the phone sheet like the notices one (18/800 title, no close button)", () => {
+    setup({ frame: "person", headerTrailing: <Text>rate</Text> });
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 18, fontWeight: "800" }));
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+  });
+});

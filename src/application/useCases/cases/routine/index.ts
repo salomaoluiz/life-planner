@@ -13,6 +13,8 @@ export { default as getRoutineDayUseCase } from "./getRoutineDayUseCase";
 export { default as getRoutineNoticesTodayUseCase } from "./getRoutineNoticesTodayUseCase";
 export { default as getRoutineNoticesUseCase } from "./getRoutineNoticesUseCase";
 export { default as getRoutineOverdueUseCase } from "./getRoutineOverdueUseCase";
+export { default as getRoutinePersonReportUseCase } from "./getRoutinePersonReportUseCase";
+export { default as getRoutineReportUseCase } from "./getRoutineReportUseCase";
 export { default as getRoutinesUseCase } from "./getRoutinesUseCase";
 export { default as getRoutineTaskHistoryUseCase } from "./getRoutineTaskHistoryUseCase";
 export { default as getRoutineUseCase } from "./getRoutineUseCase";

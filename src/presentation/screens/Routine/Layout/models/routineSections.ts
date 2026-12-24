@@ -1,7 +1,12 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 import routineTestIds from "@screens/Routine/testIds";
 
-export type RoutineSection = "balance" | "routines" | "today" | "week";
+export type RoutineSection =
+  | "balance"
+  | "routines"
+  | "summary"
+  | "today"
+  | "week";
 
 export interface RoutineSectionItem {
   icon: string;
@@ -44,6 +49,15 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
     requiresFamily: true,
     section: "balance",
     testID: routineTestIds.nav.railItemBalance,
+  },
+  // Spec 183: the per-person summary and the weekly / monthly report, for every user (a personal-only user sees only
+  // themself).
+  {
+    icon: "chart-box-outline",
+    labelKey: "routines.sections.summary",
+    path: "/routines/summary",
+    section: "summary",
+    testID: routineTestIds.nav.railItemSummary,
   },
 ];
 

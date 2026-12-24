@@ -73,6 +73,7 @@ describe("preferencesFromJSON", () => {
       ROUTINE_ALERT: true,
       ROUTINE_DAY: true,
       ROUTINE_REMINDER: true,
+      ROUTINE_REPORT: false,
       ROUTINE_SWAP: true,
       STOCK_EXPIRING: true,
       STOCK_OPENED_EXPIRING: true,

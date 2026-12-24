@@ -1,4 +1,8 @@
+import { StyleSheet } from "react-native";
+
 import { render, screen } from "@tests";
+
+import { lightTheme } from "@presentation/theme/provider";
 
 import StackedColumns from "./index";
 
@@ -35,5 +39,95 @@ describe("StackedColumns (spec 172)", () => {
     );
 
     expect(screen.getByTestId("empty")).toBeOnTheScreen();
+  });
+});
+
+describe("StackedColumns summary variants (spec 183)", () => {
+  function setup() {
+    render(
+      <StackedColumns
+        accessibilityLabel="Done and missed per day"
+        columns={[
+          {
+            dimmed: false,
+            key: "a",
+            label: "mon 21",
+            segments: [
+              { radius: 0, tone: "income", value: 6 },
+              { dashed: true, tone: "expense", value: 1 },
+            ],
+            topLabel: "6 · 1",
+          },
+          {
+            dimmed: true,
+            key: "b",
+            label: "tue 22",
+            placeholder: true,
+            segments: [],
+            topLabel: "—",
+          },
+        ]}
+        gap={12}
+        height={170}
+        maxBarWidth={56}
+        scaleHeight={130}
+        testID="chart"
+      />,
+    );
+  }
+
+  it("SHOULD render the labels above AND under the bars with ids", () => {
+    setup();
+
+    expect(screen.getByTestId("chart-a-top").props.children).toBe("6 · 1");
+    expect(screen.getByTestId("chart-a-label").props.children).toBe("mon 21");
+    expect(screen.getByTestId("chart-b-top").props.children).toBe("—");
+  });
+
+  it("SHOULD draw the missed segment dashed with the soft fill AND no bottom border", () => {
+    setup();
+
+    function flat(id: string) {
+      return StyleSheet.flatten(screen.getByTestId(id).props.style);
+    }
+    const missed = "chart-a-expense";
+    const done = "chart-a-income";
+
+    expect(flat(missed)).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.expenseSoft,
+        borderBottomWidth: 0,
+        borderColor: lightTheme.colors.expense,
+        borderStyle: "dashed",
+        borderTopLeftRadius: 6,
+        borderWidth: 1.5,
+        height: 130 * (1 / 7),
+      }),
+    );
+    expect(flat(done)).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.income,
+        height: 130 * (6 / 7),
+      }),
+    );
+  });
+
+  it("SHOULD dim a column AND draw the 4 px placeholder", () => {
+    setup();
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("chart-b").props.style),
+    ).toEqual(expect.objectContaining({ opacity: 0.35 }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("chart-b-placeholder").props.style),
+    ).toEqual(expect.objectContaining({ height: 4 }));
+  });
+
+  it("SHOULD cap the bar width AND keep the label on the root", () => {
+    setup();
+
+    expect(screen.getByTestId("chart").props.accessibilityLabel).toBe(
+      "Done and missed per day",
+    );
   });
 });

@@ -1,0 +1,80 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 183. Params: TOKEN (the owner), FAMILY_ID, OWNER_USER_ID, MEMBER_USER_ID. Seeds the family the Summary flows read:
+# routine "E2E House" with two daily tasks that started 6 days ago (marks only fit the -7/+7 window, so the seed cannot be
+# older); D0 is open and never counts.
+#   E2E Trash  (the owner):  D6 done, D5 skipped, D4 missed, D3 done, D2 done, D1 done
+#   E2E Dishes (the member): D6..D3 missed, D2 and D1 done BY THE OWNER on the member's turn (covering both ways)
+# The expected numbers of any period come from scripts/report-expected.js (the seed can straddle a week or a month edge, so the
+# flows never assert a constant). Outputs: ROUTINE, TRASH, DISHES plus D0..D6 (history-dates.js).
+- runScript: ../../scripts/history-dates.js
+- runFlow:
+    file: create-routine.yaml
+    env:
+      TOKEN: ${TOKEN}
+      USER_ID: ${OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: create-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Trash
+      ASSIGNEES: ${OWNER_USER_ID}
+      START_OFFSET: "-6"
+- evalScript: ${output.TRASH = output.TASK_ID}
+- runFlow:
+    file: create-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Dishes
+      ASSIGNEES: ${MEMBER_USER_ID}
+      START_OFFSET: "-6"
+- evalScript: ${output.DISHES = output.TASK_ID}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.TRASH}
+      DUE_DATE: ${output.D6}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.TRASH}
+      DUE_DATE: ${output.D5}
+      STATUS: SKIPPED
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.TRASH}
+      DUE_DATE: ${output.D3}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.TRASH}
+      DUE_DATE: ${output.D2}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.TRASH}
+      DUE_DATE: ${output.D1}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.DISHES}
+      DUE_DATE: ${output.D2}
+- runFlow:
+    file: mark-routine-task.yaml
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${output.DISHES}
+      DUE_DATE: ${output.D1}

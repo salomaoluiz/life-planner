@@ -12,6 +12,9 @@ export interface AvatarViewProps {
   /** Spec 177: the exact diameter in px of a design that asks for one (24, 26, 32, 36); the initial is 11/800 up to 26,
    * 12/800 at 32, 13/800 from 36. Wins over `size`. */
   diameter?: number;
+  /** Spec 183: the exact size of the initial in px (14 on the 36 px card avatar, 15 on the 40 px one); wins over the
+   * size derived from `diameter` */
+  initialSize?: number;
   name?: string;
   /** Spec 178: the gray neutral tone whatever the name (the "No fixed owner" row shows "·") */
   neutral?: boolean;
@@ -19,6 +22,9 @@ export interface AvatarViewProps {
   photoUrl?: string;
   /** xs (28) is the assignee stack of a routine (spec 173) */
   size?: "lg" | "md" | "sm" | "xs";
+  /** Spec 183: a solid disc in the tone colour with the initial on it (the person cards of the summary) instead of the
+   * soft tone */
+  solid?: "accent" | "income" | "warning";
   testID?: string;
 }
 
@@ -35,12 +41,15 @@ function AvatarView(props: AvatarViewProps) {
       name && !props.neutral ? getAvatarTone(name) : "neutral"
     ];
   const size = props.diameter ?? SIZES[props.size ?? "md"];
+  const solid = props.solid ? getToneColors(colors)[props.solid] : undefined;
   const showPhoto = !!props.photoUrl && !failed && !props.pending;
   const styles = StyleSheet.create({
     image: { borderRadius: radius.full, height: size, width: size },
     root: {
       alignItems: "center",
-      backgroundColor: props.pending ? colors.surface : tone.background,
+      backgroundColor: props.pending
+        ? colors.surface
+        : (solid?.foreground ?? tone.background),
       borderColor: colors.border,
       borderRadius: radius.full,
       borderStyle: props.pending ? "dashed" : "solid",
@@ -53,8 +62,9 @@ function AvatarView(props: AvatarViewProps) {
   });
   let content = (
     <InitialText
-      color={tone.foreground}
+      color={solid ? colors.onAccent : tone.foreground}
       diameter={props.diameter}
+      initialSize={props.initialSize}
       small={props.size === "xs"}
       testID={testID && `${testID}-initial`}
       value={initial}
@@ -100,6 +110,7 @@ function initialSizeOf(diameter: number): number {
 function InitialText(props: {
   color: string;
   diameter?: number;
+  initialSize?: number;
   small: boolean;
   testID?: string;
   value: string;
@@ -110,7 +121,7 @@ function InitialText(props: {
     return (
       <Label
         color={props.color}
-        size={initialSizeOf(props.diameter)}
+        size={props.initialSize ?? initialSizeOf(props.diameter)}
         testID={props.testID}
         value={props.value}
         weight="800"

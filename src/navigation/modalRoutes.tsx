@@ -192,6 +192,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_notices: lazyModal(
     async () => import("@screens/Routine/Modals/NoticesModal"),
   ),
+  routines_person_report: lazyModal(
+    async () => import("@screens/Routine/Modals/PersonReportModal"),
+  ),
   routines_routine_form: lazyModal(
     async () => import("@screens/Routine/Modals/RoutineFormModal"),
   ),

@@ -17,6 +17,7 @@ type NotificationType =
   | "ROUTINE_ALERT"
   | "ROUTINE_DAY"
   | "ROUTINE_REMINDER"
+  | "ROUTINE_REPORT"
   | "ROUTINE_SWAP"
   | "STOCK_EXPIRING"
   | "STOCK_OPENED_EXPIRING"
@@ -55,6 +56,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "ROUTINE_REMINDER",
   "ROUTINE_DAY",
   "ROUTINE_ALERT",
+  "ROUTINE_REPORT",
 ];
 
 // Spec 157: the types of the "Trips" card of the settings.
@@ -74,6 +76,7 @@ const ROUTINE_TYPES: NotificationType[] = [
   "ROUTINE_REMINDER",
   "ROUTINE_DAY",
   "ROUTINE_ALERT",
+  "ROUTINE_REPORT",
 ];
 
 // Spec 180 decision 17: the "New" chip of the three routine types shows until this day (30 days after the release).

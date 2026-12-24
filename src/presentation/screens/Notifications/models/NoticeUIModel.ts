@@ -153,7 +153,8 @@ function isRoutineNotice(notice: NotificationEntity): boolean {
     (item) =>
       item.type === "ROUTINE_REMINDER" ||
       item.type === "ROUTINE_ALERT" ||
-      item.type === "ROUTINE_DAY",
+      item.type === "ROUTINE_DAY" ||
+      item.type === "ROUTINE_REPORT",
   );
 }
 

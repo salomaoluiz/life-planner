@@ -53,6 +53,15 @@
   "routine.overdue.render.mount": {
     "maxCommits": 5
   },
+  "routine.person-report.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_person_report"
+  },
+  "routine.person-report.render.mount": {
+    "maxCommits": 4
+  },
   "routine.routine-detail.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -97,6 +106,15 @@
   },
   "routine.skip.render.mount": {
     "maxCommits": 4
+  },
+  "routine.summary.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/summary.tsx"
+  },
+  "routine.summary.render.mount": {
+    "maxCommits": 5
   },
   "routine.swap-request.mount.cold": {
     "maxDepth": 1,

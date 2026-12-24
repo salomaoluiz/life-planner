@@ -54,3 +54,59 @@ it("SHOULD set the native id WHEN it has an accessibility label", () => {
 
   expect(screen.getByTestId("block").props.nativeID).toBe("block");
 });
+
+it.each([
+  ["bar", { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 }],
+  [
+    "barPhone",
+    { borderRadius: 16, paddingHorizontal: 10, paddingVertical: 10 },
+  ],
+  [
+    "summaryPhone",
+    { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14 },
+  ],
+  [
+    "card",
+    {
+      borderRadius: 18,
+      borderStyle: "solid",
+      borderWidth: 1,
+      paddingHorizontal: 18,
+      paddingVertical: 16,
+    },
+  ],
+  [
+    "cardPhone",
+    { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14 },
+  ],
+  [
+    "dashed",
+    {
+      borderRadius: 14,
+      borderStyle: "dashed",
+      borderWidth: 1,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+  ],
+  [
+    "dashedPhone",
+    {
+      borderRadius: 14,
+      borderStyle: "dashed",
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    },
+  ],
+] as const)(
+  "SHOULD draw the summary variant %s exactly (spec 183)",
+  (variant, expected) => {
+    render(
+      <SurfaceBlock testID="block" variant={variant}>
+        <Text>x</Text>
+      </SurfaceBlock>,
+    );
+
+    expect(style()).toEqual(expect.objectContaining(expected));
+  },
+);

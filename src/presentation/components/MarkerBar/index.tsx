@@ -3,6 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface MarkerBarProps {
+  /** Spec 183: the exact fill colour of a routine (its own colour); wins over `tone` */
+  color?: string;
   /** 0..1, clamped: the share of the track that is filled */
   fillRatio: number;
   /** Track height in px: 12 (planned load, web), 10 (planned load, phone) or 6 (done load). @default 12 */
@@ -12,8 +14,9 @@ export interface MarkerBarProps {
   /** 0..1, clamped: where the vertical marker (the family average) stands; no marker when absent */
   markerRatio?: number;
   testID?: string;
-  /** `planned`: the accent of a load still to do; `done`: the green of what is done (spec 176) */
-  tone?: "done" | "planned";
+  /** `planned`: the accent of a load still to do; `done`: the green of what is done (spec 176); `accent`, `income` and
+   * `warning` are the fill of a person card (spec 183) */
+  tone?: "accent" | "done" | "income" | "planned" | "warning";
 }
 
 const DEFAULT_HEIGHT = 12;
@@ -29,9 +32,16 @@ function MarkerBar(props: MarkerBarProps) {
   const { colors } = useKitTheme();
   const height = props.height ?? DEFAULT_HEIGHT;
   const fill = clamp(props.fillRatio);
+  const fillColor = {
+    accent: colors.accent,
+    done: colors.income,
+    income: colors.income,
+    planned: colors.accent,
+    warning: colors.warning,
+  }[props.tone ?? "planned"];
   const styles = StyleSheet.create({
     fill: {
-      backgroundColor: props.tone === "done" ? colors.income : colors.accent,
+      backgroundColor: props.color ?? fillColor,
       borderRadius: height / 2,
       height,
       width: `${fill * 100}%`,
