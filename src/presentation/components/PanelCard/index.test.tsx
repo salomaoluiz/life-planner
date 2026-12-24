@@ -26,9 +26,7 @@ it("SHOULD be an 18 px radius block with padding 16, gap 12 AND a 16/800 title (
   expect(style("panel-title")).toEqual(
     expect.objectContaining({ fontSize: 16, fontWeight: "800" }),
   );
-  expect(screen.getByTestId("panel").props.accessibilityLabel).toBe(
-    "Requests · 2",
-  );
+  expect(screen.getByText("Requests · 2")).toBeTruthy();
 });
 
 it("SHOULD be a 16 px radius block with padding 14, gap 10 AND a 15/800 title WHEN compact", () => {

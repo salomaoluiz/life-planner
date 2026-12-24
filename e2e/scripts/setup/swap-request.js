@@ -16,6 +16,9 @@ function call(method, path, body) {
   };
   if (typeof body !== "undefined") {
     options.body = JSON.stringify(body);
+  } else if (method === "POST") {
+    // GraalJS http: a POST must carry a body, even when the endpoint takes none.
+    options.body = "{}";
   }
   var response = http.request(E2E_API_URL + "/v1/routines" + path, {
     method: method,
@@ -24,14 +27,19 @@ function call(method, path, body) {
   });
   if (!response.ok) {
     throw new Error(
-      "E2E setup: swap request " + ACTION + " failed with status " + response.status,
+      "E2E setup: swap request " +
+        ACTION +
+        " failed with status " +
+        response.status,
     );
   }
 
   return response.body ? json(response.body) : {};
 }
 var action = ACTION;
-var requestId = param(typeof REQUEST_ID === "undefined" ? undefined : REQUEST_ID);
+var requestId = param(
+  typeof REQUEST_ID === "undefined" ? undefined : REQUEST_ID,
+);
 var first = param(typeof FIRST === "undefined" ? undefined : FIRST) === "true";
 if (action === "create") {
   var body = {
@@ -39,10 +47,13 @@ if (action === "create") {
     kind: param(typeof KIND === "undefined" ? undefined : KIND) || "PASS",
     taskId: TASK_ID,
     targetUserId:
-      param(typeof TARGET_USER_ID === "undefined" ? undefined : TARGET_USER_ID) ||
-      null,
+      param(
+        typeof TARGET_USER_ID === "undefined" ? undefined : TARGET_USER_ID,
+      ) || null,
   };
-  var swapTask = param(typeof SWAP_TASK_ID === "undefined" ? undefined : SWAP_TASK_ID);
+  var swapTask = param(
+    typeof SWAP_TASK_ID === "undefined" ? undefined : SWAP_TASK_ID,
+  );
   if (swapTask !== "") {
     body.swapTaskId = swapTask;
     body.swapDueDate = SWAP_DUE_DATE;

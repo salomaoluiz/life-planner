@@ -15,8 +15,8 @@ export interface PanelCardProps {
   title: string;
 }
 
-// Spec 177: a white block with a soft accent ring and a heading, the "Requests for you" block of Today. A region labelled
-// by its title.
+// Spec 177: a white block with a soft accent ring and a heading, the "Requests for you" block of Today. The heading carries the title for
+// assistive tech (a label on the container made Maestro web miss its id).
 function PanelCard(props: PanelCardProps) {
   const { colors, sizes, spacing } = useKitTheme();
   const compact = !!props.compact;
@@ -35,8 +35,7 @@ function PanelCard(props: PanelCardProps) {
 
   return (
     <View
-      accessibilityLabel={props.accessibilityLabel ?? props.title}
-      accessibilityRole="summary"
+      accessibilityLabel={props.accessibilityLabel}
       style={styles.root}
       testID={props.testID}
     >

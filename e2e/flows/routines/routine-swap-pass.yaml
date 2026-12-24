@@ -175,8 +175,13 @@ onFlowComplete:
     visible:
       id: "routines.today.row.${output.TASK_B}.${output.DAY}.menu.pass"
     timeout: 20000
+# The open menu has a full-screen backdrop: a tap away from the menu closes it (a second tap on the anchor hits the menu).
 - tapOn:
-    id: "routines.today.overflow.${output.TASK_B}.${output.DAY}"
+    point: "55%,6%"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.row.${output.TASK_B}.${output.DAY}.menu.pass"
+    timeout: 20000
 - tapOn:
     id: "routines.today.overflow.${output.TASK_C}.${output.DAY}"
 - tapOn:
