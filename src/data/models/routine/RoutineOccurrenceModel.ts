@@ -3,6 +3,8 @@ import {
   RoutineFrequencyKind,
   RoutineMarkStatus,
   RoutineOccurrence,
+  RoutineOccurrenceOverride,
+  RoutineOccurrenceRequest,
   RoutineOccurrenceState,
   RoutineRef,
   RoutineRotationUnit,
@@ -12,6 +14,7 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { isValidWeight } from "@domain/services/routine/routineWeight";
 
+import RoutineSwapModel from "./RoutineSwapModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
 type Json = Record<string, unknown>;
@@ -52,6 +55,8 @@ class RoutineOccurrenceModel {
       summary: {
         done: Number(summary.done ?? 0),
         due: Number(summary.due ?? 0),
+        // Spec 177: an older API sends none.
+        incomingRequests: Number(summary.incomingRequests ?? 0),
         skipped: Number(summary.skipped ?? 0),
       },
       timeZone: typeof data.timeZone === "string" ? data.timeZone : undefined,
@@ -87,15 +92,27 @@ class RoutineOccurrenceModel {
     const unit = task.rotationUnit as RoutineRotationUnit;
     const next = (task.rotationNext ?? null) as Json | null;
 
+    const turnUserId =
+      typeof data.turnUserId === "string" ? data.turnUserId : null;
+    const assigneeIds = ((task.assigneeIds as string[]) ?? []).map(String);
+
     return {
+      // Spec 177 (additive fields): an older API sends no owner, so it falls back to the turn, then the single assignee.
+      canRequest: data.canRequest === true,
       dueDate: String(data.dueDate),
       mark: data.mark ? RoutineOccurrenceModel.toMark(data.mark as Json) : null,
+      override: RoutineOccurrenceModel.toOverride(data.override),
+      ownerUserId:
+        typeof data.ownerUserId === "string"
+          ? data.ownerUserId
+          : (turnUserId ?? (assigneeIds.length === 1 ? assigneeIds[0] : null)),
+      request: RoutineOccurrenceModel.toRequest(data.request),
       routineId: String(data.routineId),
       state: STATES.includes(data.state as RoutineOccurrenceState)
         ? (data.state as RoutineOccurrenceState)
         : "PENDING",
       task: {
-        assigneeIds: ((task.assigneeIds as string[]) ?? []).map(String),
+        assigneeIds,
         // Spec 175 (additive fields): an older API sends none, so the task is an ASSIGNEES one.
         assignmentMode:
           task.assignmentMode === "ROTATION" ? "ROTATION" : "ASSIGNEES",
@@ -109,12 +126,31 @@ class RoutineOccurrenceModel {
             : null,
         rotationUnit: ROTATION_UNITS.includes(unit) ? unit : null,
         time: RoutineTaskModel.toTime(task.time),
+        weight: RoutineTaskModel.toWeight(task.weight),
       },
       taskId: String(data.taskId),
-      turnUserId: typeof data.turnUserId === "string" ? data.turnUserId : null,
+      turnUserId,
       week: week
         ? { done: Number(week.done ?? 0), target: Number(week.target ?? 1) }
         : null,
+    };
+  }
+
+  // Spec 177 FR 4: the per-date override of the owner.
+  static toOverride(data: unknown): null | RoutineOccurrenceOverride {
+    const value = data as Json | null | undefined;
+
+    if (!value || typeof value.userId !== "string") {
+      return null;
+    }
+
+    return {
+      changedById:
+        typeof value.changedById === "string" ? value.changedById : null,
+      previousUserId:
+        typeof value.previousUserId === "string" ? value.previousUserId : null,
+      source: value.source === "DIRECT" ? "DIRECT" : "REQUEST",
+      userId: value.userId,
     };
   }
 
@@ -131,6 +167,27 @@ class RoutineOccurrenceModel {
         type: owner.type as OwnerType,
       },
       readOnly: data.readOnly === true,
+    };
+  }
+
+  // Spec 177 FR 20: the viewer's outgoing request on the occurrence.
+  static toRequest(data: unknown): null | RoutineOccurrenceRequest {
+    const value = data as Json | null | undefined;
+
+    if (!value || typeof value.id !== "string") {
+      return null;
+    }
+
+    return {
+      expiresAt: String(value.expiresAt ?? ""),
+      id: value.id,
+      kind: RoutineSwapModel.toKind(value.kind),
+      nobodyLeft: value.nobodyLeft === true,
+      refusedById:
+        typeof value.refusedById === "string" ? value.refusedById : null,
+      status: RoutineSwapModel.toStatus(value.status),
+      targetUserId:
+        typeof value.targetUserId === "string" ? value.targetUserId : null,
     };
   }
 }

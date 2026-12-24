@@ -16,6 +16,8 @@ export const ROUTINE_ERROR_CODES = [
   "MARK_DATE_NOT_DUE",
   "MARK_DATE_OUT_OF_RANGE",
   "MARK_DONE_BY_INVALID",
+  "MESSAGE_TOO_LONG",
+  "OWNER_NOT_MEMBER",
   "ROTATION_MEMBER_DUPLICATED",
   "ROTATION_MEMBER_NOT_MEMBER",
   "ROTATION_MEMBERS_COUNT",
@@ -28,6 +30,10 @@ export const ROUTINE_ERROR_CODES = [
   "ROUTINE_NAME_TAKEN",
   "ROUTINE_OWNER_CHANGE_NOT_ALLOWED",
   "SKIP_REASON_TOO_LONG",
+  "SWAP_COUNTERPART_INVALID",
+  "SWAP_NOT_ALLOWED",
+  "SWAP_TARGET_INVALID",
+  "SWAP_TARGET_REQUIRED",
   "TASK_ARCHIVED",
   "TASK_DATES_INVALID",
   "TASK_LIMIT",
@@ -54,17 +60,30 @@ function handleRoutineApiError(
   ) {
     const code = error.body?.code;
 
-    // Spec 176 FR 10: a stale suggestion is not a form error.
-    if (error.statusCode === 409 && code === "TASK_ASSIGNEES_CHANGED") {
+    // Spec 176 FR 10: a stale suggestion is not a form error. Spec 177 FR 12: a request that is no longer open (or
+    // whose occurrence moved) is the same: the screen refetches.
+    if (
+      error.statusCode === 409 &&
+      (code === "TASK_ASSIGNEES_CHANGED" ||
+        code === "SWAP_REQUEST_NOT_OPEN" ||
+        code === "SWAP_REQUEST_STALE")
+    ) {
       throw new RoutineStale();
     }
 
     if (typeof code === "string" && CODES.has(code)) {
-      throw new RoutineRefused(code, error.details);
+      throw new RoutineRefused(code, error.details, reasonOf(error.body));
     }
   }
 
   return handleFinancialApiError(error, context, { fields });
+}
+
+// `details.reason` of the error body (a code such as `NOT_OWNER`), never free text.
+function reasonOf(body: Record<string, unknown>): string | undefined {
+  const details = body.details as Record<string, unknown> | undefined;
+
+  return typeof details?.reason === "string" ? details.reason : undefined;
 }
 
 export default handleRoutineApiError;

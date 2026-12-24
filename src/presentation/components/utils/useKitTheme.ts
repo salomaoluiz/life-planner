@@ -9,6 +9,7 @@ export function useKitTheme() {
   return {
     breakpoint,
     colors: theme.colors,
+    fontsLoaded: theme.fontsLoaded,
     isDark,
     radius: theme.sizes.borderRadius,
     sizes: theme.sizes.size,

@@ -58,8 +58,14 @@ function useStyles() {
         paddingTop: spacing.sm,
       },
       screen: { gap: spacing.md },
+      taskLine: {
+        alignItems: "center",
+        flexDirection: "row",
+        paddingRight: spacing.xs,
+      },
       taskRow: {
         alignItems: "center",
+        flex: 1,
         flexDirection: "row",
         gap: spacing.md,
         paddingHorizontal: spacing.lg,

@@ -32,7 +32,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 0, skipped: 0 },
+    summary: { done: 0, due: 0, incomingRequests: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -69,8 +69,12 @@ function occurrence(
   const { assigneeIds, name, time, ...rest } = overrides;
 
   return {
+    canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    override: null,
+    ownerUserId: assigneeIds?.length === 1 ? assigneeIds[0] : null,
+    request: null,
     routineId: "r-family",
     state: "PENDING",
     task: {
@@ -81,6 +85,7 @@ function occurrence(
       rotationNext: null,
       rotationUnit: null,
       time: time ?? { kind: "ANY" },
+      weight: 2,
     },
     taskId,
     turnUserId: null,
@@ -408,6 +413,7 @@ describe("groupRoutineDay rotation (spec 175)", () => {
 
     return {
       ...base,
+      ownerUserId: turn,
       task: { ...base.task, assignmentMode: "ROTATION" as const },
       turnUserId: turn,
     };
@@ -506,5 +512,54 @@ describe("groupRoutineDay rotation (spec 175)", () => {
 describe("nameKey", () => {
   it("SHOULD ignore accents and case", () => {
     expect(nameKey("Água Fria")).toBe("agua fria");
+  });
+});
+
+describe("groupRoutineDay owners (spec 177)", () => {
+  const override = {
+    changedById: MARINA,
+    previousUserId: MARINA,
+    source: "DIRECT" as const,
+    userId: ME,
+  };
+
+  it("SHOULD group a single-assignee task with an override under the new owner", () => {
+    const row = occurrence("moved", {
+      assigneeIds: [MARINA],
+      override,
+      ownerUserId: ME,
+    });
+    const result = group(dayOf({ items: [row] }), { group: "PERSON" });
+
+    expect(result.sections.map((section) => section.key)).toEqual(["ME"]);
+  });
+
+  it("SHOULD keep Only mine on the owner after an override", () => {
+    const moved = occurrence("moved", {
+      assigneeIds: [MARINA],
+      override,
+      ownerUserId: ME,
+    });
+    const lost = occurrence("lost", {
+      assigneeIds: [ME],
+      ownerUserId: MARINA,
+    });
+    const result = group(dayOf({ items: [moved, lost] }), { onlyMine: true });
+
+    expect(
+      result.sections.flatMap((section) =>
+        section.occurrences.map((item) => item.taskId),
+      ),
+    ).toEqual(["moved"]);
+  });
+
+  it("SHOULD not move a row for an incoming request", () => {
+    const row = occurrence("asked", {
+      assigneeIds: [MARINA],
+      ownerUserId: MARINA,
+    });
+    const result = group(dayOf({ items: [row] }), { group: "PERSON" });
+
+    expect(result.sections.map((section) => section.key)).toEqual([MARINA]);
   });
 });

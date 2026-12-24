@@ -9,6 +9,7 @@ const STOCK_ITEM = /^\/stock\/items\/([^/?]+)(?:\?(.*))?$/;
 const TRANSACTION = /^\/finance\/transactions\/([^/?]+)$/;
 const INVOICE = /^\/credit-cards\/([^/]+)\/invoices\/(\d{4}-\d{2})$/;
 const OCCURRENCE = /^\/finance\/recurrences\//;
+const ROUTINE_TODAY = /^\/routines\/today(?:\?(.*))?$/;
 const DATA_SOURCES = "/investments/data-sources";
 const TRAVEL_TRIP = /^\/travel\/trip\/([^/?]+)(\/[a-z]+)?(?:\?(.*))?$/;
 
@@ -56,6 +57,18 @@ export function resolveNoticeTarget(route: string): NoticeTarget {
     return {
       params: { id: trip[1], ...params },
       pathname: `/travel/trip/[id]${trip[2] ?? ""}`,
+    };
+  }
+
+  // Spec 177: a routine swap notice opens Today on the date of the occurrence (and scrolls to the request).
+  const routine = ROUTINE_TODAY.exec(route);
+
+  if (routine) {
+    const params = Object.fromEntries(new URLSearchParams(routine[1] ?? ""));
+
+    return {
+      params: Object.keys(params).length > 0 ? params : undefined,
+      pathname: "/routines/today",
     };
   }
 

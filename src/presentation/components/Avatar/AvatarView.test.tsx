@@ -59,3 +59,22 @@ it("SHOULD keep the legacy sized variants", () => {
   expect(typeof Avatar.Regular).toBe("function");
   expect(typeof Avatar.Small).toBe("function");
 });
+
+it.each([
+  [24, 11],
+  [26, 11],
+  [32, 12],
+  [36, 13],
+] as const)(
+  "SHOULD draw a %i px circle with a %i/800 initial (spec 177)",
+  (diameter, fontSize) => {
+    render(<Avatar diameter={diameter} name="Ana" testID="avatar" />);
+
+    expect(style()).toEqual(
+      expect.objectContaining({ height: diameter, width: diameter }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("avatar-initial").props.style),
+    ).toEqual(expect.objectContaining({ fontSize, fontWeight: "800" }));
+  },
+);

@@ -16,6 +16,10 @@ jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
 jest.mock("@screens/Routine/hooks/useRoutineBalance");
+jest.mock("@screens/Routine/hooks/useTaskTurns", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
 jest.mock("@screens/Routine/hooks/useRoutineMembers");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
 jest.mock("@presentation/i18n", () => ({

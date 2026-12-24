@@ -30,6 +30,16 @@ const routineTestIds = {
       prev: "routines.balance.week.prev",
     },
   },
+  // Spec 177: the change-owner modal (`routines_change_owner`).
+  changeOwner: {
+    cancel: "routines.changeOwner.cancel",
+    error: "routines.changeOwner.error",
+    member: (userId: string) => `routines.changeOwner.member.${userId}`,
+    reason: "routines.changeOwner.reason",
+    screen: "routines.changeOwner.screen",
+    submit: "routines.changeOwner.submit",
+    summary: "routines.changeOwner.summary",
+  },
   detail: {
     archivedRow: "routines.detail.archived-row",
     archivedTask: (id: string) => `routines.detail.archived-task.${id}`,
@@ -53,6 +63,9 @@ const routineTestIds = {
     taskRow: (id: string) => `routines.detail.task.${id}`,
     title: "routines.detail.title",
     turn: (taskId: string) => `routines.detail.task.${taskId}.turn`,
+    turns: (taskId: string) => `routines.detail.task.${taskId}.turns`,
+    turnsRow: (taskId: string, date: string) =>
+      `routines.detail.task.${taskId}.turns.${date}`,
     weight: (taskId: string) => `routines.detail.task.${taskId}.weight`,
   },
   form: {
@@ -113,6 +126,22 @@ const routineTestIds = {
     screen: "routines.skip.screen",
     submit: "routines.skip.submit",
     text: "routines.skip.text",
+  },
+  // Spec 177: the request modal (`routines_swap_request`); the targets are a wrapper view, each chip has its own id.
+  swapModal: {
+    cancel: "routines.swapModal.cancel",
+    empty: "routines.swapModal.empty",
+    error: "routines.swapModal.error",
+    kind: (kind: string) => `routines.swapModal.kind.${kind}`,
+    note: "routines.swapModal.note",
+    option: (taskId: string, dueDate: string) =>
+      `routines.swapModal.option.${taskId}.${dueDate}`,
+    options: "routines.swapModal.options",
+    screen: "routines.swapModal.screen",
+    send: "routines.swapModal.send",
+    summary: "routines.swapModal.summary",
+    target: (id: string) => `routines.swapModal.target.${id}`,
+    targets: "routines.swapModal.targets",
   },
   task: {
     archive: "routines.task.archive",
@@ -195,10 +224,19 @@ const routineTestIds = {
     groupPeriod: "routines.today.group-period",
     groupPerson: "routines.today.group-person",
     loading: "routines.today.loading",
+    menuCancel: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.menu.cancel`,
+    menuChange: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.menu.change`,
     menuMarkBy: "routines.today.menu-mark-by",
     menuOpenTask: "routines.today.menu-open-task",
+    menuPass: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.menu.pass`,
     menuSkip: "routines.today.menu-skip",
+    menuSwap: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.menu.swap`,
     menuUndo: "routines.today.menu-undo",
+    navBadge: "routines.today.nav-badge",
     nextCard: "routines.today.next-card",
     nextToggle: "routines.today.next-toggle",
     noRoutines: "routines.today.no-routines",
@@ -209,9 +247,20 @@ const routineTestIds = {
     progress: "routines.today.progress",
     progressSkipped: "routines.today.progress-skipped",
     readOnly: "routines.today.read-only",
+    request: (id: string) => `routines.today.request.${id}`,
+    requestAccept: (id: string) => `routines.today.request.${id}.accept`,
+    requestRefuse: (id: string) => `routines.today.request.${id}.refuse`,
+    requestResult: (id: string) => `routines.today.request.${id}.result`,
+    requestResultAction: (id: string) =>
+      `routines.today.request.${id}.result.action`,
+    requests: "routines.today.requests",
     retry: "routines.today.retry",
     row: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}`,
+    rowBadge: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.swap`,
+    rowRequest: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.request`,
     screen: "routines.today.screen",
     section: (key: string) => `routines.today.section.${key}`,
     toast: "routines.today.toast",
@@ -219,6 +268,13 @@ const routineTestIds = {
     turn: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.turn`,
     weekGoal: "routines.today.week-goal",
+  },
+  // Spec 177: the "Next 14 days" list of a task (`routines_task_turns`).
+  turns: {
+    row: (date: string) => `routines.turns.row.${date}`,
+    rowBadge: (date: string) => `routines.turns.row.${date}.badge`,
+    rowMenu: (date: string) => `routines.turns.row.${date}.menu`,
+    screen: "routines.turns.screen",
   },
 };
 

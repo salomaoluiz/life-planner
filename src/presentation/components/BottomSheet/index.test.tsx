@@ -447,3 +447,81 @@ it("SHOULD keep one scrolling body WHEN paneScroll on a compact window or withou
     screen.getByTestId("sheet-body").props.contentContainerStyle,
   ).toBeDefined();
 });
+
+describe("request frame (spec 177)", () => {
+  it("SHOULD draw the wide dialog with radius 24, a 24x32x18 header with a line, 28x32 body AND 18x32x24 footer", () => {
+    setup(
+      {
+        footer: <Text>send</Text>,
+        frame: "request",
+        size: "form",
+        subtitle: "Task",
+      },
+      "expanded",
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 24, paddingTop: 0 }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-body").props.contentContainerStyle,
+      ),
+    ).toEqual(
+      expect.objectContaining({ paddingHorizontal: 32, paddingVertical: 28 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        borderTopWidth: 1,
+        paddingBottom: 24,
+        paddingHorizontal: 32,
+        paddingTop: 18,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 22, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-subtitle").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 13, fontWeight: "700" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.background,
+        borderRadius: 12,
+        height: 44,
+        width: 44,
+      }),
+    );
+  });
+
+  it("SHOULD draw the phone sheet with radius 24 on top, a 40x5 grabber AND a 20/800 title", () => {
+    setup({ footer: <Text>send</Text>, frame: "request" });
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-grabber", { hidden: true }).props.children
+          .props.style,
+      ),
+    ).toEqual(
+      expect.objectContaining({ borderRadius: 3, height: 5, width: 40 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 20, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({ paddingBottom: 20, paddingHorizontal: 16 }),
+    );
+  });
+});

@@ -9,6 +9,8 @@ export interface RotationNextTurn {
   date: string;
   dateLabel: string;
   isToday: boolean;
+  // Spec 177: "swapped", "changed" or "Request sent" on a date of a saved task.
+  mark?: string;
   name: string;
   photoUrl?: string;
 }
@@ -49,6 +51,9 @@ function RotationNextTurns({ compact, turns }: RotationNextTurnsProps) {
                 <View style={{ flex: 1 }}>
                   <Text.BodyStrong numberOfLines={1} value={turn.name} />
                 </View>
+                {turn.mark ? (
+                  <Badge label={turn.mark} tone="warning" variant="soft" />
+                ) : null}
                 {turn.isToday ? (
                   <Badge
                     label={t("routines.tasks.form.rotation.today")}

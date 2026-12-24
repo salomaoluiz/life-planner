@@ -181,3 +181,52 @@ it("SHOULD render a trailing node inside the button WHEN given", () => {
 
   expect(screen.getByTestId("trailing-chip")).toBeTruthy();
 });
+
+describe("request dialog buttons (spec 177)", () => {
+  it("SHOULD paint Outline with the surface fill AND the line", () => {
+    setup({ variant: "Outline" });
+    expect(rootStyle()).toMatchObject({
+      backgroundColor: lightTheme.colors.surface,
+      borderColor: lightTheme.colors.border,
+      borderWidth: 1,
+    });
+  });
+
+  it("SHOULD be 48 px, radius 12, padding 24 (dialog) AND 20 on Outline", () => {
+    setup({ size: "dialog" });
+    expect(rootStyle()).toMatchObject({
+      borderRadius: 12,
+      height: 48,
+      paddingHorizontal: 24,
+    });
+  });
+
+  it("SHOULD use 20 of padding on the dialog Outline", () => {
+    setup({ size: "dialog", variant: "Outline" });
+    expect(rootStyle().paddingHorizontal).toBe(20);
+  });
+
+  it("SHOULD be 52 px with radius 14 (sheet)", () => {
+    setup({ size: "sheet" });
+    expect(rootStyle()).toMatchObject({
+      borderRadius: lightTheme.sizes.borderRadius.md,
+      height: 52,
+    });
+  });
+
+  it("SHOULD set the label 14/800 on sm AND 15/800 elsewhere WHEN strong", () => {
+    setup({ size: "sm", strong: true });
+    expect(StyleSheet.flatten(label().props.style)).toMatchObject({
+      fontSize: 14,
+      fontWeight: "800",
+    });
+  });
+
+  it("SHOULD set the label 15/800 on dialog WHEN strong", () => {
+    setup({ size: "dialog", strong: true });
+    expect(StyleSheet.flatten(label().props.style)).toMatchObject({
+      fontSize: 15,
+      fontWeight: "800",
+    });
+  });
+});

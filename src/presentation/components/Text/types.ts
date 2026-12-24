@@ -21,9 +21,14 @@ export interface TextProps {
   children?: ReactNode;
   /** Legacy for screens, kept until spec 014: use `tone`. Kit internals may pass token colors. */
   color?: string;
+  /** Spec 177: the line height in px when the design asks for one (1.5 on the summary lines); with `size` only */
+  lineHeight?: number;
   /** Monospace face for codes and token prefixes (spec 165) */
   monospace?: boolean;
   numberOfLines?: number;
+  /** Spec 177: the exact size in px of a design that asks for a step the scale lacks (11-16 and 22-28: the badge, the
+   * request card, the dialog title); the line height follows (x 1.4). Pair it with `weight`. */
+  size?: number;
   /** Spec 061: a row that is being deleted. */
   strikethrough?: boolean;
   tabular?: boolean;
@@ -32,6 +37,8 @@ export interface TextProps {
   textAlign?: "center" | "left" | "right";
   tone?: TextTone;
   value?: string;
+  /** Spec 177: the Manrope weight (500-800) of that design step; keeps the family of the loaded font file */
+  weight?: "500" | "600" | "700" | "800";
 }
 
 export type TextTone =

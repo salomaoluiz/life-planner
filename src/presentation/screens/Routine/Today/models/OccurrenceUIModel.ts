@@ -10,6 +10,7 @@ import {
   RoutineClock,
   routineEffectiveState,
 } from "@domain/services/routine/routineOccurrence";
+import { expiryLabel } from "@domain/services/routine/routineSwapExpiry";
 import { TranslationKeys } from "@presentation/i18n/types";
 import {
   formatMonthDay,
@@ -21,6 +22,14 @@ export interface OccurrenceBadge {
   key: "ahead" | "any" | "overdue" | "week";
   label: string;
   tone: "accent" | "expense" | "income" | "neutral";
+}
+
+// Spec 177 FR 20: the swap badge of a row: a request sent ("Request sent", "Nobody accepted yet", "<name> refused") or an
+// owner that changed ("Your turn · swapped", "<name>'s turn · changed"). It replaces the rotation turn badge.
+export interface OccurrenceSwapBadge {
+  kind: "changed" | "nobody" | "refused" | "sent" | "swapped";
+  label: string;
+  tone: "accent" | "expense" | "warning";
 }
 
 // The badge of a rotation row: "Your turn", "<name>'s turn", "In place of <name>" or the former member.
@@ -48,6 +57,8 @@ export interface OccurrenceUI {
   routineColor: string;
   routineIcon: string;
   state: RoutineOccurrenceState;
+  // Spec 177 FR 20: null when there is no request and no override on the row.
+  swap: null | OccurrenceSwapBadge;
   taskId: string;
   // Spec 175 FR 18: the turn badge of a rotation occurrence; null on an ASSIGNEES task and on a done row by the turn person.
   turn: null | OccurrenceTurn;
@@ -61,6 +72,8 @@ export interface OccurrenceUIInput {
   languageTag: string;
   meId: string;
   members: Map<string, { name: string; photoUrl?: string }>;
+  // The clock of the expiry labels (defaults to the device clock).
+  now?: Date;
   occurrence: RoutineOccurrence;
   // The person section the row is in: the other assignees read "also in <name>".
   sectionKey?: string;
@@ -130,8 +143,11 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
   }
 
   const rotating = occurrence.task.assignmentMode === "ROTATION";
-  const turnId = occurrence.turnUserId;
+  // Spec 177 FR 1: whose it is after the per-date override; a mark keeps the stored turn.
+  const ownerId = occurrence.ownerUserId;
+  const turnId = marked ? occurrence.turnUserId : ownerId;
   const turnMine = turnId !== null && turnId === input.meId;
+  const swap = swapBadge();
   const turnName = person(turnId);
 
   function metaOf(): string {
@@ -152,9 +168,105 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
       });
     }
 
-    return [routine, routineTimeLabel(occurrence.task.time, t), rotationMeta()]
+    return [
+      routine,
+      routineTimeLabel(occurrence.task.time, t),
+      swapMeta() || rotationMeta(),
+    ]
       .filter(Boolean)
       .join(" · ");
+  }
+
+  // Spec 177 FR 20: "was <previous>'s, passed by <name>" / "changed by <name>" and the request line of a sent request.
+  function swapMeta(): string {
+    const { override, request } = occurrence;
+
+    if (override !== null) {
+      return override.source === "DIRECT"
+        ? t("routines.swap.row.changedBy", {
+            name: person(override.changedById),
+          })
+        : t("routines.swap.row.wasPassed", {
+            name: person(override.changedById),
+            previous: person(override.previousUserId),
+          });
+    }
+
+    if (request?.status !== "OPEN") {
+      return "";
+    }
+
+    const when = whenText(request.expiresAt);
+
+    return request.targetUserId === null
+      ? t("routines.swap.row.metaOpen", { when })
+      : t("routines.swap.row.metaTo", {
+          name: person(request.targetUserId),
+          when,
+        });
+  }
+
+  function whenText(expiresAt: string): string {
+    const label = expiryLabel(
+      expiresAt,
+      input.now ?? new Date(),
+      input.languageTag,
+      input.timeZone,
+    );
+
+    return t(`routines.swap.when.${label.key}` as TranslationKeys, {
+      date: label.date ?? "",
+      time: label.time,
+    });
+  }
+
+  function swapBadge(): null | OccurrenceSwapBadge {
+    const { override, request } = occurrence;
+
+    if (marked) {
+      return null;
+    }
+
+    if (override !== null) {
+      const mine = ownerId === input.meId;
+      const owner = mine
+        ? t("routines.swap.row.yourTurn")
+        : t("routines.swap.row.turnOf", { name: person(ownerId) });
+      const changed = override.source === "DIRECT";
+
+      return {
+        kind: changed ? "changed" : "swapped",
+        label: t(
+          changed ? "routines.swap.row.changed" : "routines.swap.row.swapped",
+          { owner },
+        ),
+        tone: mine ? "accent" : "expense",
+      };
+    }
+
+    if (request?.status === "OPEN") {
+      const nobody = request.nobodyLeft;
+
+      return {
+        kind: nobody ? "nobody" : "sent",
+        label: t(
+          nobody ? "routines.swap.row.nobody" : "routines.swap.row.sent",
+        ),
+        tone: "warning",
+      };
+    }
+
+    if (request?.status === "REFUSED") {
+      return {
+        kind: "refused",
+        label: t("routines.swap.row.refusedBy", {
+          name: person(request.refusedById ?? request.targetUserId),
+        }),
+        tone: "expense",
+      };
+    }
+
+    return null;
   }
 
   // FR 18: "next: Fri 25, Pedro" (each occurrence), "Marina's week (21–27 dec)" or "Marina's month".
@@ -295,12 +407,13 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
   }
 
   const turnPerson =
-    rotating && turnId !== null
+    (rotating || occurrence.override !== null) && turnId !== null
       ? { name: turnName, photoUrl: input.members.get(turnId)?.photoUrl }
       : null;
 
   function assigneesOf(): OccurrenceUI["assignees"] {
-    if (rotating) {
+    // Spec 177 FR 20: the avatar is the new owner after an override.
+    if (rotating || (occurrence.override !== null && !marked)) {
       return turnPerson ? [turnPerson] : [];
     }
 
@@ -333,8 +446,9 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     routineColor: ref?.color ?? "",
     routineIcon: ref?.icon ?? "",
     state,
+    swap,
     taskId: occurrence.taskId,
-    turn: rotating ? turnOf() : null,
+    turn: rotating && swap === null ? turnOf() : null,
   };
 
   function turnOf(): null | OccurrenceTurn {

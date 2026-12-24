@@ -86,7 +86,13 @@ export interface RoutineDay {
   items: RoutineOccurrence[];
   previous: RoutineOccurrence[];
   routines: Record<string, RoutineRef>;
-  summary: { done: number; due: number; skipped: number };
+  summary: {
+    done: number;
+    due: number;
+    // Spec 177 FR 20: the pending incoming requests of the readable families (feeds the "Today" nav badge).
+    incomingRequests: number;
+    skipped: number;
+  };
   // The user's zone (additive to the spec contract); absent from an older API, then the device zone is used.
   timeZone?: string;
   today: string;
@@ -109,8 +115,16 @@ export type RoutineFrequencyKind = "INTERVAL" | "ONCE" | "TIMES_PER_WEEK";
 export type RoutineMarkStatus = "DONE" | "SKIPPED";
 
 export interface RoutineOccurrence {
+  // Spec 177 FR 2: the viewer may ask for this occurrence to be taken or swapped (the API decides).
+  canRequest: boolean;
   dueDate: string;
   mark: null | RoutineTaskMark;
+  // Spec 177 FR 4: the per-date override of the owner, when there is one.
+  override: null | RoutineOccurrenceOverride;
+  // Spec 177 FR 1: who has it after the per-date overrides; null when nobody has it.
+  ownerUserId: null | string;
+  // Spec 177 FR 20: the viewer's outgoing request on this occurrence (main side), when there is one.
+  request: null | RoutineOccurrenceRequest;
   routineId: string;
   state: RoutineOccurrenceState;
   task: {
@@ -122,11 +136,30 @@ export interface RoutineOccurrence {
     rotationNext: null | { date: string; userId: string };
     rotationUnit: null | RoutineRotationUnit;
     time: TaskTime;
+    // Spec 177: the weight of the task (the change-owner modal shows the load move).
+    weight: number;
   };
   taskId: string;
   // Spec 175 FR 8: whose turn it is on the due date (the stored one when marked); null on ASSIGNEES tasks.
   turnUserId: null | string;
   week: null | { done: number; target: number };
+}
+
+export interface RoutineOccurrenceOverride {
+  changedById: null | string;
+  previousUserId: null | string;
+  source: RoutineTurnOverrideSource;
+  userId: string;
+}
+
+export interface RoutineOccurrenceRequest {
+  expiresAt: string;
+  id: string;
+  kind: RoutineSwapKind;
+  nobodyLeft: boolean;
+  refusedById: null | string;
+  status: RoutineSwapStatus;
+  targetUserId: null | string;
 }
 
 export type RoutineOccurrenceState = "DONE" | "OVERDUE" | "PENDING" | "SKIPPED";
@@ -204,6 +237,65 @@ export interface RoutineSummary {
   taskPreview: string[];
 }
 
+export type RoutineSwapKind = "PASS" | "SWAP";
+
+// Spec 177 FR 7: one occurrence offered in a request (also a row of the swap options).
+export interface RoutineSwapOccurrence {
+  dueDate: string;
+  routineId: string;
+  routineName: string;
+  taskId: string;
+  taskName: string;
+  time: TaskTime;
+  weight: number;
+}
+
+export interface RoutineSwapPerson {
+  id: string;
+  name: string;
+}
+
+// Spec 177 FR 7-14: a request to take an occurrence (PASS) or to trade two (SWAP).
+export interface RoutineSwapRequest {
+  createdAt: string;
+  expiresAt: string;
+  familyId: string;
+  id: string;
+  kind: RoutineSwapKind;
+  message: null | string;
+  // OPEN to the family and every eligible member refused.
+  nobodyLeft: boolean;
+  occurrence: RoutineSwapOccurrence;
+  // Null when the requester left.
+  requester: null | RoutineSwapPerson;
+  resolvedAt: null | string;
+  resolvedBy: null | RoutineSwapPerson;
+  status: RoutineSwapStatus;
+  swapOccurrence: null | RoutineSwapOccurrence;
+  // Null = open to the family (PASS) or the target left.
+  target: null | RoutineSwapPerson;
+}
+
+export interface RoutineSwapRequests {
+  incoming: RoutineSwapRequest[];
+  outgoing: RoutineSwapRequest[];
+}
+
+export type RoutineSwapResolution =
+  | "BY_REQUESTER"
+  | "MARKED"
+  | "MEMBER_LEFT"
+  | "SUPERSEDED"
+  | "TASK_EDITED"
+  | "TIME";
+
+export type RoutineSwapStatus =
+  | "ACCEPTED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "OPEN"
+  | "REFUSED";
+
 export interface RoutineTask {
   archivedAt: null | string;
   assigneeIds: string[];
@@ -239,9 +331,45 @@ export interface RoutineTaskMark {
   weight: null | number;
 }
 
+// Spec 177 `GET /routines/tasks/:taskId/turns`: the task and its due dates with owner, override and request.
+export interface RoutineTaskTurns {
+  items: RoutineTurnRow[];
+  task: {
+    familyId: string;
+    id: string;
+    name: string;
+    routineId: string;
+    routineName: string;
+    time: TaskTime;
+    weight: number;
+  };
+}
+
 export type RoutineTimeKind = "ANY" | "EXACT" | "PERIOD";
 
 // Spec 174 FR 15-16: a done mark (as the user or for a member) or a skip with an optional reason.
+// Spec 177 FR 4: a stored per-date change of the owner.
+export interface RoutineTurnOverride {
+  changedAt: string;
+  changedById: null | string;
+  dueDate: string;
+  previousUserId: null | string;
+  reason: null | string;
+  source: RoutineTurnOverrideSource;
+  taskId: string;
+  userId: string;
+}
+
+export type RoutineTurnOverrideSource = "DIRECT" | "REQUEST";
+
+export interface RoutineTurnRow {
+  canRequest: boolean;
+  dueDate: string;
+  override: null | RoutineTurnOverride;
+  ownerUserId: null | string;
+  request: null | RoutineSwapRequest;
+}
+
 export type SetMarkInput =
   | { doneById?: string; status: "DONE" }
   | {
@@ -309,6 +437,9 @@ export const ROUTINE_MAX_DATE = "2100-12-31";
 // Spec 174 FR 15 and 11: the skip text limit and the mark window around today (mirror of the API constants).
 export const ROUTINE_SKIP_REASON_MAX = 200;
 export const ROUTINE_MARK_WINDOW_DAYS = 7;
+// Spec 177: how far ahead a request or a direct change reaches, and the note/reason limit (mirror of the API constants).
+export const SWAP_REQUEST_DAYS_AHEAD = 14;
+export const SWAP_MESSAGE_MAX = 200;
 export const ROUTINE_SKIP_REASONS: RoutineSkipReason[] = [
   "NO_TIME",
   "NOT_NEEDED",

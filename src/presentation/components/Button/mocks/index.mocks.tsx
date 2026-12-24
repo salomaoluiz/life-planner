@@ -8,7 +8,7 @@ const defaultProps = {
   testID: "default-button",
 };
 
-type Variant = "Destructive" | "Ghost" | "Primary" | "Secondary";
+type Variant = "Destructive" | "Ghost" | "Outline" | "Primary" | "Secondary";
 
 function setup(props?: Partial<ButtonProps> & { variant?: Variant }) {
   const Component = Button[props?.variant ?? "Primary"];

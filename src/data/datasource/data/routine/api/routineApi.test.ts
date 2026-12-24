@@ -427,3 +427,174 @@ describe("balance and weights (spec 176)", () => {
     ).rejects.toBeInstanceOf(RoutineStale);
   });
 });
+
+describe("swap requests (spec 177)", () => {
+  const request = { id: "q-1", kind: "PASS", status: "OPEN" };
+
+  it("SHOULD read the requests of a family", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ incoming: [request], outgoing: [] });
+
+    const result = await routineApi.getSwapRequests({ familyId: "f-1" });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/swap-requests?familyId=f-1",
+    );
+    expect(result.incoming[0].id).toBe("q-1");
+    await routineApi.getSwapRequests({});
+    expect(api.get).toHaveBeenLastCalledWith("/v1/routines/swap-requests");
+  });
+
+  it("SHOULD send targetUserId null for the whole family AND the counterpart of a swap", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: request });
+
+    await routineApi.createSwapRequest({
+      dueDate: "2026-12-25",
+      kind: "PASS",
+      targetUserId: null,
+      taskId: "t-1",
+    });
+    expect(api.post).toHaveBeenLastCalledWith("/v1/routines/swap-requests", {
+      dueDate: "2026-12-25",
+      kind: "PASS",
+      targetUserId: null,
+      taskId: "t-1",
+    });
+
+    await routineApi.createSwapRequest({
+      dueDate: "2026-12-25",
+      kind: "SWAP",
+      swapDueDate: "2026-12-26",
+      swapTaskId: "t-2",
+      targetUserId: "u-2",
+      taskId: "t-1",
+    });
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/routines/swap-requests",
+      expect.objectContaining({ swapDueDate: "2026-12-26", swapTaskId: "t-2" }),
+    );
+  });
+
+  it("SHOULD accept with the overrides AND refuse AND cancel", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      item: request,
+      overrides: [{ dueDate: "2026-12-25", taskId: "t-1", userId: "u-2" }],
+    });
+
+    const accepted = await routineApi.acceptSwapRequest("q-1");
+
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/routines/swap-requests/q-1/accept",
+    );
+    expect(accepted.overrides).toHaveLength(1);
+
+    jest.mocked(api.post).mockResolvedValue({ item: request });
+    await routineApi.refuseSwapRequest("q-1");
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/routines/swap-requests/q-1/refuse",
+    );
+    await routineApi.cancelSwapRequest("q-1");
+    expect(api.post).toHaveBeenLastCalledWith(
+      "/v1/routines/swap-requests/q-1/cancel",
+    );
+  });
+
+  it("SHOULD read the swap options AND the turns of a task", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [{ taskId: "t-2" }] });
+
+    const options = await routineApi.getSwapOptions({
+      familyId: "f-1",
+      userId: "u-2",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/routines/swap-options?familyId=f-1&userId=u-2",
+    );
+    expect(options[0].taskId).toBe("t-2");
+
+    jest.mocked(api.get).mockResolvedValue({ items: [], task: { id: "t-1" } });
+    await routineApi.getTaskTurns({
+      from: "2026-12-23",
+      taskId: "t-1",
+      to: "2026-12-23",
+    });
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/routines/tasks/t-1/turns?from=2026-12-23&to=2026-12-23",
+    );
+  });
+
+  it("SHOULD change the owner of one date AND read null as back to the computed owner", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      override: { dueDate: "2026-12-25", taskId: "t-1", userId: "u-2" },
+    });
+
+    const result = await routineApi.setOccurrenceOwner({
+      dueDate: "2026-12-25",
+      reason: "ok",
+      taskId: "t-1",
+      userId: "u-2",
+    });
+
+    expect(api.put).toHaveBeenLastCalledWith(
+      "/v1/routines/tasks/t-1/occurrences/2026-12-25/owner",
+      { reason: "ok", userId: "u-2" },
+    );
+    expect(result?.userId).toBe("u-2");
+
+    jest.mocked(api.put).mockResolvedValue({ override: null });
+    expect(
+      await routineApi.setOccurrenceOwner({
+        dueDate: "2026-12-25",
+        taskId: "t-1",
+        userId: "u-1",
+      }),
+    ).toBeNull();
+  });
+
+  it("SHOULD map a stale request (409) to RoutineStale", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 409, {}, { code: "SWAP_REQUEST_NOT_OPEN" }),
+      );
+
+    await expect(routineApi.acceptSwapRequest("q-1")).rejects.toBeInstanceOf(
+      RoutineStale,
+    );
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError("x", 409, {}, { code: "SWAP_REQUEST_STALE" }),
+      );
+    await expect(routineApi.acceptSwapRequest("q-1")).rejects.toBeInstanceOf(
+      RoutineStale,
+    );
+  });
+
+  it("SHOULD carry the reason of SWAP_NOT_ALLOWED", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError(
+          "x",
+          422,
+          {},
+          { code: "SWAP_NOT_ALLOWED", details: { reason: "MARKED" } },
+        ),
+      );
+
+    await expect(
+      routineApi.createSwapRequest({
+        dueDate: "2026-12-25",
+        kind: "PASS",
+        targetUserId: null,
+        taskId: "t-1",
+      }),
+    ).rejects.toMatchObject({
+      reason: "MARKED",
+      routineCode: "SWAP_NOT_ALLOWED",
+    });
+  });
+});

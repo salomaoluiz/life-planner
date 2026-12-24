@@ -1,11 +1,15 @@
 import { Platform, TextStyle } from "react-native";
 
 import { useKitTheme } from "@components/utils/useKitTheme";
+import { getFontStyle } from "@presentation/theme/constants/typography";
 
 import { TextMode, TextProps, TextTone } from "./types";
 
+// Spec 177: the line height of an exact `size` (13 -> 18, 14 -> 20, 16 -> 22 like the scale).
+const LINE_HEIGHT_RATIO = 1.4;
+
 export function useTextStyle(mode: TextMode, props: TextProps): TextStyle {
-  const { colors, typography } = useKitTheme();
+  const { colors, fontsLoaded, typography } = useKitTheme();
 
   const toneColors: Record<TextTone, string> = {
     accent: colors.accentText,
@@ -20,6 +24,14 @@ export function useTextStyle(mode: TextMode, props: TextProps): TextStyle {
 
   return {
     ...typography[mode],
+    ...(props.size
+      ? {
+          fontSize: props.size,
+          lineHeight:
+            props.lineHeight ?? Math.round(props.size * LINE_HEIGHT_RATIO),
+        }
+      : {}),
+    ...(props.weight ? getFontStyle(props.weight, fontsLoaded) : {}),
     color: props.color ?? toneColors[props.tone ?? defaultTone],
     ...(props.bold ? { fontWeight: "bold" } : {}),
     ...(props.monospace

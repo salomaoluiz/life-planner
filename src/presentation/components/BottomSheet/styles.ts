@@ -5,6 +5,29 @@ import { isWeb } from "@utils/platform";
 
 const FOOTER_BUTTON_MIN_WIDTH = 200;
 const GRABBER = { height: 4, width: 40 };
+// Spec 177 (artboards "Pedir troca"): the request frame, radius 24, header 24x32x18 with a line, body 28x32, footer
+// 18x32x24 on the wide dialog; grabber 40x5 radius 3, padding 12x16x20, gap 16 on the phone sheet.
+const REQUEST = {
+  body: { horizontal: 32, vertical: 28 },
+  footer: { bottom: 24, horizontal: 32, top: 18 },
+  grabber: { height: 5, radius: 3, top: 12 },
+  header: { bottom: 18, horizontal: 32, top: 24 },
+  radius: 24,
+};
+
+function requestFooter(wide: boolean, borderColor: string): ViewStyle {
+  return wide
+    ? {
+        alignItems: "center",
+        borderTopColor: borderColor,
+        borderTopWidth: 1,
+        flexDirection: "row",
+        paddingBottom: REQUEST.footer.bottom,
+        paddingHorizontal: REQUEST.footer.horizontal,
+        paddingTop: REQUEST.footer.top,
+      }
+    : { gap: 8, paddingBottom: 20, paddingHorizontal: 16, paddingTop: 0 };
+}
 
 function useStyles(
   wide: boolean,
@@ -14,6 +37,7 @@ function useStyles(
   fluid?: { height: number; width: number },
   paneHeight?: number,
   wideMaxWidth?: number,
+  request = false,
 ) {
   const { colors, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
@@ -39,18 +63,18 @@ function useStyles(
   const wideSheet = {
     alignSelf: "center",
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: request ? REQUEST.radius : radius.lg,
     height: paneHeight,
     maxHeight: "90%",
     maxWidth,
     // Outer breathing room: the close button never touches the dialog border.
-    paddingTop: spacing.xs,
+    paddingTop: request ? 0 : spacing.xs,
     width: "100%",
   } as const;
   const compactSheet = {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
+    borderTopLeftRadius: request ? REQUEST.radius : radius.sheet,
+    borderTopRightRadius: request ? REQUEST.radius : radius.sheet,
     maxHeight: "90%",
   } as const;
   let sheetStyle: ViewStyle = compactSheet;
@@ -61,59 +85,92 @@ function useStyles(
     sheetStyle = wideSheet;
   }
 
+  const defaultBody: ViewStyle = wideForm
+    ? {
+        gap: spacing.md,
+        paddingHorizontal: spacing.xxl,
+        paddingVertical: spacing.xl,
+      }
+    : { gap: spacing.md, padding: spacing.lg };
+  const defaultFooter: ViewStyle = wideForm
+    ? {
+        alignItems: "center",
+        borderTopColor: colors.border,
+        borderTopWidth: 1,
+        flexDirection: "row",
+        paddingHorizontal: spacing.xxl,
+        paddingVertical: spacing.lg,
+      }
+    : { gap: spacing.xs, padding: spacing.lg };
+
   return StyleSheet.create({
     backdrop: {
       ...StyleSheet.absoluteFillObject,
       backgroundColor: colors.scrim,
     },
-    body: wideForm
-      ? {
-          gap: spacing.md,
-          paddingHorizontal: spacing.xxl,
-          paddingVertical: spacing.xl,
-        }
-      : { gap: spacing.md, padding: spacing.lg },
+    body: request ? requestBody(wideForm) : defaultBody,
     // Spec 048: a fluid sheet is as tall as the window allows; the header and the footer never scroll.
     fluidBody: { flex: 1, minHeight: 0 },
-    footer: wideForm
-      ? {
-          alignItems: "center",
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-          flexDirection: "row",
-          paddingHorizontal: spacing.xxl,
-          paddingVertical: spacing.lg,
-        }
-      : { gap: spacing.xs, padding: spacing.lg },
-    footerAction: { minWidth: FOOTER_BUTTON_MIN_WIDTH },
+    footer: request ? requestFooter(wideForm, colors.border) : defaultFooter,
+    footerAction: request ? {} : { minWidth: FOOTER_BUTTON_MIN_WIDTH },
     // A fullWidth primary button is not stretched on a wide form.
-    footerEnd: { flexDirection: "row", gap: spacing.md },
-    grabber: {
-      alignSelf: "center",
-      backgroundColor: colors.border,
-      borderRadius: radius.full,
-      height: GRABBER.height,
-      marginVertical: spacing.xs,
-      width: GRABBER.width,
-    },
-    grabberArea: { paddingVertical: spacing.xs },
-    header: {
-      alignItems: "center",
-      columnGap: spacing.sm,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      paddingHorizontal: spacing.lg,
-      paddingTop: spacing.sm,
-    },
-    headerForm: {
-      alignItems: "center",
-      columnGap: spacing.sm,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      paddingLeft: spacing.xxl,
-      paddingRight: spacing.lg,
-      paddingTop: spacing.lg,
-    },
+    footerEnd: { flexDirection: "row", gap: request ? spacing.sm : spacing.md },
+    grabber: request
+      ? {
+          alignSelf: "center",
+          backgroundColor: colors.border,
+          borderRadius: REQUEST.grabber.radius,
+          height: REQUEST.grabber.height,
+          marginTop: REQUEST.grabber.top,
+          width: GRABBER.width,
+        }
+      : {
+          alignSelf: "center",
+          backgroundColor: colors.border,
+          borderRadius: radius.full,
+          height: GRABBER.height,
+          marginVertical: spacing.xs,
+          width: GRABBER.width,
+        },
+    grabberArea: { paddingVertical: request ? 0 : spacing.xs },
+    header: request
+      ? {
+          alignItems: "flex-start",
+          columnGap: spacing.sm,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingHorizontal: spacing.md,
+          paddingTop: spacing.md,
+        }
+      : {
+          alignItems: "center",
+          columnGap: spacing.sm,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingHorizontal: spacing.lg,
+          paddingTop: spacing.sm,
+        },
+    headerForm: request
+      ? {
+          alignItems: "flex-start",
+          borderBottomColor: colors.border,
+          borderBottomWidth: 1,
+          columnGap: spacing.sm,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingBottom: REQUEST.header.bottom,
+          paddingHorizontal: REQUEST.header.horizontal,
+          paddingTop: REQUEST.header.top,
+        }
+      : {
+          alignItems: "center",
+          columnGap: spacing.sm,
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingLeft: spacing.xxl,
+          paddingRight: spacing.lg,
+          paddingTop: spacing.lg,
+        },
     // Wide: the dialog keeps `spacing.xl` of air on both sides of a narrow window.
     overlay: wide
       ? { flex: 1, justifyContent: "center", paddingHorizontal: spacing.xl }
@@ -123,8 +180,18 @@ function useStyles(
       ? ({ scrollbarColor: `${colors.border} transparent` } as ViewStyle)
       : {},
     sheet: sheetStyle,
-    title: { flex: 1 },
+    title: { flex: 1, gap: request ? spacing.xxs : 0 },
   });
+
+  function requestBody(wide: boolean): ViewStyle {
+    return wide
+      ? {
+          gap: spacing.md,
+          paddingHorizontal: REQUEST.body.horizontal,
+          paddingVertical: REQUEST.body.vertical,
+        }
+      : { gap: spacing.md, padding: spacing.md };
+  }
 }
 
 export default useStyles;

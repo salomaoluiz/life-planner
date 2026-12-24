@@ -36,7 +36,12 @@ describe("toOccurrence", () => {
   it("SHOULD read a pending occurrence with its week counters", () => {
     expect(RoutineOccurrenceModel.toOccurrence(occurrence)).toEqual({
       ...occurrence,
+      canRequest: false,
       mark: null,
+      override: null,
+      ownerUserId: "u-1",
+      request: null,
+      task: { ...occurrence.task, weight: 2 },
     });
   });
 
@@ -110,7 +115,7 @@ describe("toDay", () => {
           readOnly: true,
         },
       },
-      summary: { done: 2, due: 9, skipped: 1 },
+      summary: { done: 2, due: 9, incomingRequests: 3, skipped: 1 },
       timeZone: "America/Sao_Paulo",
       today: "2026-12-21",
       upcoming: [occurrence],
@@ -123,7 +128,12 @@ describe("toDay", () => {
       name: "House",
       readOnly: true,
     });
-    expect(day.summary).toEqual({ done: 2, due: 9, skipped: 1 });
+    expect(day.summary).toEqual({
+      done: 2,
+      due: 9,
+      incomingRequests: 3,
+      skipped: 1,
+    });
     expect(day.timeZone).toBe("America/Sao_Paulo");
   });
 
@@ -135,7 +145,12 @@ describe("toDay", () => {
 
     expect(day.timeZone).toBeUndefined();
     expect(day.items).toEqual([]);
-    expect(day.summary).toEqual({ done: 0, due: 0, skipped: 0 });
+    expect(day.summary).toEqual({
+      done: 0,
+      due: 0,
+      incomingRequests: 0,
+      skipped: 0,
+    });
   });
 });
 
@@ -254,5 +269,76 @@ describe("mark weight (spec 176)", () => {
     expect(RoutineOccurrenceModel.toMark({ weight: 4 }).weight).toBe(4);
     expect(RoutineOccurrenceModel.toMark({}).weight).toBeNull();
     expect(RoutineOccurrenceModel.toMark({ weight: 7 }).weight).toBeNull();
+  });
+});
+
+describe("owner fields (spec 177)", () => {
+  it("SHOULD read the owner, the override, the request, canRequest AND the weight", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      canRequest: true,
+      override: {
+        changedById: "u-1",
+        previousUserId: "u-1",
+        source: "DIRECT",
+        userId: "u-2",
+      },
+      ownerUserId: "u-2",
+      request: {
+        expiresAt: "2026-12-23T23:00:00.000Z",
+        id: "q-1",
+        kind: "SWAP",
+        nobodyLeft: true,
+        refusedById: "u-3",
+        status: "OPEN",
+        targetUserId: null,
+      },
+      task: { ...occurrence.task, weight: 4 },
+    });
+
+    expect(result.canRequest).toBe(true);
+    expect(result.ownerUserId).toBe("u-2");
+    expect(result.override).toEqual({
+      changedById: "u-1",
+      previousUserId: "u-1",
+      source: "DIRECT",
+      userId: "u-2",
+    });
+    expect(result.request).toEqual({
+      expiresAt: "2026-12-23T23:00:00.000Z",
+      id: "q-1",
+      kind: "SWAP",
+      nobodyLeft: true,
+      refusedById: "u-3",
+      status: "OPEN",
+      targetUserId: null,
+    });
+    expect(result.task.weight).toBe(4);
+  });
+
+  it("SHOULD fall back to the turn, then to the single assignee, for an older API", () => {
+    expect(
+      RoutineOccurrenceModel.toOccurrence({ ...occurrence, turnUserId: "u-3" })
+        .ownerUserId,
+    ).toBe("u-3");
+    expect(
+      RoutineOccurrenceModel.toOccurrence({
+        ...occurrence,
+        task: { ...occurrence.task, assigneeIds: ["u-4"] },
+        turnUserId: undefined,
+      }).ownerUserId,
+    ).toBe("u-4");
+
+    const none = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      task: { ...occurrence.task, assigneeIds: ["a", "b"] },
+      turnUserId: undefined,
+    });
+
+    expect(none.ownerUserId).toBeNull();
+    expect(none.override).toBeNull();
+    expect(none.request).toBeNull();
+    expect(none.canRequest).toBe(false);
+    expect(none.task.weight).toBe(2);
   });
 });

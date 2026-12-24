@@ -162,3 +162,46 @@ describe("WHEN an item or child has a badge (spec 165 FR 35)", () => {
     expect(screen.queryByTestId("tab-finances-badge")).toBeNull();
   });
 });
+
+describe("a count on a child (spec 177)", () => {
+  function setupWithCount(count: number) {
+    setup({
+      activeRouteName: "financial",
+      items: mocks.items.map((item) =>
+        item.routeName === "financial"
+          ? {
+              ...item,
+              children: mocks.financeChildren.map((child, index) =>
+                index === 0
+                  ? {
+                      ...child,
+                      count,
+                      countLabel: `Today, ${count} requests`,
+                      countTestID: "count-pill",
+                    }
+                  : child,
+              ),
+            }
+          : item,
+      ),
+    });
+  }
+
+  it("SHOULD draw a 22 px pill with the number AND speak the label", () => {
+    setupWithCount(2);
+
+    expect(screen.getByTestId("count-pill")).toBeOnTheScreen();
+    expect(screen.getByText("2")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Today, 2 requests")).toBeOnTheScreen();
+  });
+
+  it("SHOULD cap the number at 99+ AND draw nothing at 0", () => {
+    setupWithCount(120);
+    expect(screen.getByText("99+")).toBeOnTheScreen();
+  });
+
+  it("SHOULD hide the pill WHEN the count is 0", () => {
+    setupWithCount(0);
+    expect(screen.queryByTestId("count-pill")).toBeNull();
+  });
+});

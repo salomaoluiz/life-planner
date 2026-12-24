@@ -22,6 +22,7 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     routineColor: "#0E6B4F",
     routineIcon: "home",
     state: "OVERDUE",
+    swap: null,
     taskId: "t-1",
     turn: null,
     ...overrides,
@@ -30,14 +31,26 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
 
 function setup(value: OccurrenceUI, compact = false) {
   const handlers = {
+    onCancelRequest: jest.fn(),
+    onChange: jest.fn(),
     onCheck: jest.fn(),
     onMarkBy: jest.fn(),
     onOpenTask: jest.fn(),
+    onPass: jest.fn(),
     onSkip: jest.fn(),
+    onSwap: jest.fn(),
     onUndo: jest.fn(),
   };
 
-  render(<OccurrenceRow compact={compact} model={value} {...handlers} />);
+  render(
+    <OccurrenceRow
+      compact={compact}
+      meId="u-1"
+      model={value}
+      today="2026-12-21"
+      {...handlers}
+    />,
+  );
 
   return handlers;
 }
@@ -144,4 +157,25 @@ describe("turn (spec 175)", () => {
       expect(screen.getByText(`Badge ${badge}`)).toBeOnTheScreen();
     },
   );
+});
+
+it("SHOULD show the request badge with its id AND the swapped badge with its own", () => {
+  setup(
+    model({ swap: { kind: "sent", label: "Request sent", tone: "warning" } }),
+  );
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.request"),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("Request sent")).toBeOnTheScreen();
+});
+
+it("SHOULD use the swap badge id for a swapped row", () => {
+  setup(
+    model({
+      swap: { kind: "swapped", label: "Your turn · swapped", tone: "accent" },
+    }),
+  );
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.swap"),
+  ).toBeOnTheScreen();
 });

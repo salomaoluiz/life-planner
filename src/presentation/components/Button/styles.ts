@@ -6,19 +6,33 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 const SMALL_PADDING = 18;
 const SMALL_RADIUS = 12;
 
-export type ButtonVariant = "destructive" | "ghost" | "primary" | "secondary";
+// Spec 177: `dialog` is the footer button of the request dialogs (48 px, radius 12, padding 24; 20 for the outline Cancel)
+// and `sheet` the full-width send button of the phone sheet (52 px, radius 14).
+const DIALOG_PADDING = 24;
+const DIALOG_OUTLINE_PADDING = 20;
+const SHEET_HEIGHT = 52;
+
+export type ButtonSize = "dialog" | "lg" | "md" | "sheet" | "sm";
+export type ButtonVariant =
+  | "destructive"
+  | "ghost"
+  | "outline"
+  | "primary"
+  | "secondary";
 
 function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
   return {
+    dialog: sizes.buttonHeight,
     lg: sizes.buttonHeight + 6,
     md: sizes.buttonHeight,
+    sheet: SHEET_HEIGHT,
     sm: sizes.touchTarget,
   };
 }
 
 function useStyles(
   variant: ButtonVariant,
-  size: "lg" | "md" | "sm",
+  size: ButtonSize,
   fullWidth: boolean,
   tone?: "expense",
   inline?: boolean,
@@ -29,6 +43,10 @@ function useStyles(
   function paddingOf() {
     if (variant === "ghost" && inline) {
       return 0;
+    }
+
+    if (size === "dialog") {
+      return variant === "outline" ? DIALOG_OUTLINE_PADDING : DIALOG_PADDING;
     }
 
     return size === "sm" ? SMALL_PADDING : spacing.md;
@@ -45,6 +63,11 @@ function useStyles(
       background: undefined,
       border: undefined,
       label: tone === "expense" ? colors.expense : colors.accentText,
+    },
+    outline: {
+      background: colors.surface,
+      border: colors.border,
+      label: colors.textPrimary,
     },
     primary: {
       background: colors.accent,
@@ -72,7 +95,8 @@ function useStyles(
         ...(!fullWidth && variant === "ghost" && inline
           ? { alignSelf: "flex-start" as const }
           : {}),
-        borderRadius: size === "sm" ? SMALL_RADIUS : radius.md,
+        borderRadius:
+          size === "sm" || size === "dialog" ? SMALL_RADIUS : radius.md,
         flexDirection: "row",
         gap: spacing.xs,
         height: HEIGHTS(sizes)[size],

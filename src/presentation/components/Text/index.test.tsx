@@ -103,3 +103,19 @@ it("SHOULD map the deprecated Headline to Heading and Label to Caption", () => {
   expect(Text.Headline).toBe(Text.Heading);
   expect(Text.Label).toBe(Text.Caption);
 });
+
+it("SHOULD use the exact size AND weight of a design step (spec 177)", () => {
+  setup({ size: 14, weight: "800" });
+  expect(style()).toEqual(
+    expect.objectContaining({
+      fontSize: 14,
+      fontWeight: "800",
+      lineHeight: 20,
+    }),
+  );
+});
+
+it("SHOULD keep the scale WHEN no size or weight is given", () => {
+  setup();
+  expect(style().fontSize).toBe(lightTheme.typography.body.fontSize);
+});

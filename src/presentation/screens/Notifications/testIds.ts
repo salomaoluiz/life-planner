@@ -35,6 +35,7 @@ export const notificationSettingsTestIds = {
   leadDays: "notifications.settings.lead-days",
   quietEnd: "notifications.settings.quiet-end",
   quietStart: "notifications.settings.quiet-start",
+  routines: "notifications.settings.routines",
   screen: "notifications.settings.screen",
   summaryTime: "notifications.settings.summary-time",
   test: "notifications.settings.test",

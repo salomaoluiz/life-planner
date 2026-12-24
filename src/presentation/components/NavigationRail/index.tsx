@@ -13,6 +13,11 @@ const CHEVRON_SIZE = 16;
 
 export interface NavigationRailChild {
   badge?: string;
+  /** Spec 177: a numeric pill (min 22 px, radius 11, accent fill, 12/800; "99+" above 99), hidden at 0 */
+  count?: number;
+  /** Spoken for the row when it carries a count ("Today, 2 requests") */
+  countLabel?: string;
+  countTestID?: string;
   label: string;
   path: string;
   testID: string;
@@ -49,7 +54,7 @@ function NavigationRail(props: NavigationRailProps) {
 
     return (
       <Touchable
-        accessibilityLabel={child.label}
+        accessibilityLabel={child.countLabel ?? child.label}
         accessibilityRole={"tab"}
         key={child.path}
         onPress={() => props.onChildPress?.(child.path)}
@@ -65,6 +70,16 @@ function NavigationRail(props: NavigationRailProps) {
         ) : (
           <Text.Body color={theme.colors.textSecondary} value={child.label} />
         )}
+        {child.count ? (
+          <View style={styles.countPill} testID={child.countTestID}>
+            <Text.Caption
+              color={theme.colors.onAccent}
+              size={12}
+              value={child.count > 99 ? "99+" : String(child.count)}
+              weight="800"
+            />
+          </View>
+        ) : null}
         {child.badge ? (
           <View style={styles.badge}>
             <Badge

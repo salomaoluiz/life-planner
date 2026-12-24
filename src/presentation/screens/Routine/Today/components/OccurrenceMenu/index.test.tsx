@@ -12,6 +12,7 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     isFamily: true,
     marked: false,
     name: "Dishes",
+    occurrence: { mark: null, task: { frequencyKind: "INTERVAL" } } as never,
     readOnly: false,
     ...overrides,
   } as OccurrenceUI;
@@ -19,17 +20,23 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
 
 function setup(value: OccurrenceUI) {
   const handlers = {
+    onCancelRequest: jest.fn(),
+    onChange: jest.fn(),
     onClose: jest.fn(),
     onMarkBy: jest.fn(),
     onOpenTask: jest.fn(),
+    onPass: jest.fn(),
     onSkip: jest.fn(),
+    onSwap: jest.fn(),
     onUndo: jest.fn(),
   };
 
   render(
     <OccurrenceMenu
       anchor={<Text>anchor</Text>}
+      meId="u-1"
       model={value}
+      today="2026-12-21"
       visible
       {...handlers}
     />,
@@ -76,4 +83,32 @@ it("SHOULD offer only open task WHEN the family is read-only", () => {
   expect(screen.queryByTestId("routines.today.menu-undo")).toBeNull();
   expect(screen.queryByTestId("routines.today.menu-skip")).toBeNull();
   expect(screen.getByTestId("routines.today.menu-open-task")).toBeOnTheScreen();
+});
+
+it("SHOULD put the request items first AND call them (spec 177)", () => {
+  const handlers = setup(
+    model({
+      dueDate: "2026-12-21",
+      occurrence: {
+        canRequest: true,
+        dueDate: "2026-12-21",
+        mark: null,
+        ownerUserId: "u-1",
+        request: null,
+        task: { frequencyKind: "INTERVAL" },
+      } as never,
+      taskId: "t-1",
+    }),
+  );
+
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.menu.pass"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.menu.swap"),
+  ).toBeOnTheScreen();
+  fireEvent.press(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.menu.change"),
+  );
+  expect(handlers.onChange).toHaveBeenCalledTimes(1);
 });

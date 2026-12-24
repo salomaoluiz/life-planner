@@ -1,0 +1,165 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-swap-change-owner
+tags:
+  - routines
+  - spec-177
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 177: any member changes whose turn one occurrence is, with no acceptance: the row reads "<name>'s turn · changed",
+# choosing the computed owner again undoes it ("Back to ..."), and a direct change supersedes an open request.
+# Traps honored (specs 173-176): (1) a modal path is never matched by the dynamic detail route; (2) closeModal() then
+# router.push() runs inside a setTimeout; (3) a ChipGroup id is only a prefix, ids are on wrapper views and per-chip
+# pressables; (4) an element with an id exposes only its a11y label, so the text is asserted separately, and radiogroup
+# ids are not found by id on web (tiles and text are used); (5) lists below the fold need a swipe with explicit
+# coordinates, `scrollUntilVisible` never scrolls a 1024x625 dialog; (6) both users are named "E2E User": the flows
+# assert ".*'s turn" and use ids with the member id, never a name; (7) TODAY is the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- evalScript: ${output.MEMBER_API_TOKEN = output.MEMBER_TOKEN}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- evalScript: ${output.PAIR = output.OWNER_USER_ID + "," + output.MEMBER_ID}
+- evalScript: ${output.PAIR_REVERSED = output.MEMBER_ID + "," + output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Change A
+      KIND: ONCE
+      ASSIGNEES: ${output.OWNER_USER_ID}
+- evalScript: ${output.TASK_A = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Change B
+      KIND: ONCE
+      ASSIGNEES: ${output.OWNER_USER_ID}
+- evalScript: ${output.TASK_B = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_A}.${output.DAY}"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.overflow.${output.TASK_A}.${output.DAY}"
+- tapOn:
+    id: "routines.today.row.${output.TASK_A}.${output.DAY}.menu.change"
+- extendedWaitUntil:
+    visible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.changeOwner.member.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.changeOwner.reason"
+- inputText: "agreed live"
+- tapOn:
+    id: "routines.changeOwner.submit"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_A}.${output.DAY}.swap"
+    timeout: 20000
+- assertVisible: ".*'s turn · changed"
+- assertVisible: ".*changed by.*"
+- tapOn:
+    id: "routines.today.overflow.${output.TASK_A}.${output.DAY}"
+- tapOn:
+    id: "routines.today.row.${output.TASK_A}.${output.DAY}.menu.change"
+- extendedWaitUntil:
+    visible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.changeOwner.member.${output.OWNER_USER_ID}"
+- assertVisible: "Back to .*"
+- tapOn:
+    id: "routines.changeOwner.submit"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.row.${output.TASK_A}.${output.DAY}.swap"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.overflow.${output.TASK_B}.${output.DAY}"
+- tapOn:
+    id: "routines.today.row.${output.TASK_B}.${output.DAY}.menu.pass"
+- extendedWaitUntil:
+    visible:
+      id: "routines.swapModal.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.swapModal.target.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.swapModal.send"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_B}.${output.DAY}.request"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.overflow.${output.TASK_B}.${output.DAY}"
+- tapOn:
+    id: "routines.today.row.${output.TASK_B}.${output.DAY}.menu.change"
+- extendedWaitUntil:
+    visible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.changeOwner.member.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.changeOwner.submit"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.changeOwner.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_B}.${output.DAY}.swap"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.row.${output.TASK_B}.${output.DAY}.request"
+    timeout: 20000

@@ -81,3 +81,37 @@ it("SHOULD be 32 px high when small (spec 176)", () => {
 
   expect(style()).toEqual(expect.objectContaining({ height: 32 }));
 });
+
+describe("person variant (spec 177)", () => {
+  it("SHOULD be a 44 px pill with the avatar, padding 0 16 0 8", () => {
+    setup({ avatarName: "Ana", label: "Ana", variant: "person" });
+    expect(style()).toEqual(
+      expect.objectContaining({
+        borderRadius: lightTheme.sizes.borderRadius.full,
+        borderWidth: 1,
+        height: 44,
+        paddingEnd: 16,
+        paddingStart: 8,
+      }),
+    );
+    expect(screen.getByTestId("chip-avatar")).toBeTruthy();
+  });
+
+  it("SHOULD have a 2 px accent border WHEN selected", () => {
+    setup({ selected: true, variant: "person" });
+    expect(style()).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.accentSoft,
+        borderColor: lightTheme.colors.accent,
+        borderWidth: 2,
+      }),
+    );
+  });
+
+  it("SHOULD be drawn at 45% WHEN disabled AND not call onPress", () => {
+    setup({ disabled: true, variant: "person" });
+    expect(style().opacity).toBe(0.45);
+    fireEvent.press(chip());
+    expect(defaultProps.onPress).not.toHaveBeenCalled();
+  });
+});

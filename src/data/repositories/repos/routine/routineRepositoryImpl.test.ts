@@ -3,8 +3,11 @@ import { Datasources } from "@data/datasource";
 import routineRepositoryImpl from "./routineRepositoryImpl";
 
 const methods = [
+  "acceptSwapRequest",
+  "cancelSwapRequest",
   "createRoutine",
   "createRoutineTask",
+  "createSwapRequest",
   "deleteMark",
   "deleteRoutine",
   "deleteRoutineTask",
@@ -12,7 +15,12 @@ const methods = [
   "getDay",
   "getRoutine",
   "getRoutines",
+  "getSwapOptions",
+  "getSwapRequests",
+  "getTaskTurns",
+  "refuseSwapRequest",
   "setMark",
+  "setOccurrenceOwner",
   "updateRoutine",
   "updateRoutineTask",
 ] as const;

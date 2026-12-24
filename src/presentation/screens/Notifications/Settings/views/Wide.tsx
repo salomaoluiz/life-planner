@@ -16,6 +16,7 @@ import {
 } from "@components";
 import {
   NOTIFICATION_TYPES,
+  ROUTINE_TYPES,
   TRAVEL_TYPES,
 } from "@domain/entities/notification/NotificationEntity";
 import { useTranslation } from "@presentation/i18n";
@@ -44,7 +45,8 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
         <View style={styles.section}>
           <Text.BodyStrong value={t("notifications.settings.types")} />
           {NOTIFICATION_TYPES.filter(
-            (type) => !TRAVEL_TYPES.includes(type),
+            (type) =>
+              !TRAVEL_TYPES.includes(type) && !ROUTINE_TYPES.includes(type),
           ).map((type) => {
             const isFinance = type.startsWith("FINANCE");
 
@@ -115,6 +117,27 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
             tone="secondary"
             value={t("notifications.settings.travelHelp")}
           />
+        </View>
+      </Card>
+    );
+  }
+
+  // Spec 177: the "Routines" card (requests to take or swap a task, and changes of whose turn it is).
+  function renderRoutines() {
+    return (
+      <Card padding="lg" testID={notificationSettingsTestIds.routines}>
+        <View style={styles.section}>
+          <Text.BodyStrong value={t("notifications.settings.routineGroup")} />
+          {ROUTINE_TYPES.map((type) => (
+            <SwitchRow
+              hint={t("notifications.settings.routineHint")}
+              key={type}
+              label={t(`notifications.type.${type}`)}
+              onToggle={(value) => vm.onTypeToggle(type, value)}
+              testID={`${notificationSettingsTestIds.typeSwitch}-${type}`}
+              value={data?.types[type] ?? true}
+            />
+          ))}
         </View>
       </Card>
     );
@@ -301,6 +324,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
         <View style={styles.column}>
           {renderTypes()}
           {renderTravel()}
+          {renderRoutines()}
           {renderFamilies()}
         </View>
         <View style={styles.column}>

@@ -66,6 +66,7 @@ export {
 export { default as Checkbox, CheckboxProps } from "./Checkbox";
 export { default as Chip, ChipProps } from "./Chip";
 export { default as ChipGroup, ChipGroupProps, ChipOption } from "./ChipGroup";
+export { default as ChoiceTile, ChoiceTileProps } from "./ChoiceTile";
 export {
   default as ChoiceTileGroup,
   ChoiceTileGroupProps,
@@ -93,6 +94,7 @@ export {
   default as CreditCardTile,
   CreditCardTileProps,
 } from "./CreditCardTile";
+export { default as DashedNote, DashedNoteProps } from "./DashedNote";
 export { default as DateChip, DateChipProps } from "./DateChip";
 export { default as DateField, DateFieldProps } from "./DateField";
 export { default as DatePicker, DatePickerProps } from "./DatePicker";
@@ -138,6 +140,7 @@ export {
   ImageViewerLabels,
   ImageViewerProps,
 } from "./ImageViewer";
+export { default as InfoPanel, InfoPanelProps } from "./InfoPanel";
 export {
   default as InvoiceField,
   InvoiceFieldOption,
@@ -166,6 +169,7 @@ export {
 export { default as NumberStepper, NumberStepperProps } from "./NumberStepper";
 export { default as OptionRow, OptionRowProps } from "./OptionRow";
 export { default as PaceStrip, PaceStripProps } from "./PaceStrip";
+export { default as PanelCard, PanelCardProps } from "./PanelCard";
 export {
   default as PendingItemsDialog,
   PendingItemsDialogProps,
@@ -187,6 +191,12 @@ export {
 } from "./ReadOnlyNotice";
 export { default as RemovableChip, RemovableChipProps } from "./RemovableChip";
 export { default as ReorderList, ReorderListProps } from "./ReorderList";
+export {
+  default as RequestCard,
+  RequestCardAction,
+  RequestCardProps,
+} from "./RequestCard";
+export { default as ResultCard, ResultCardProps } from "./ResultCard";
 export { default as ResultsPanel, ResultsPanelProps } from "./ResultsPanel";
 export { default as RoundCheck, RoundCheckProps } from "./RoundCheck";
 export { default as Screen, ScreenProps } from "./Screen";

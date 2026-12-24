@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
+import Avatar from "@components/Avatar";
 import Icon from "@components/Icon";
 import Text from "@components/Text";
 import Touchable from "@components/Touchable";
@@ -8,6 +9,8 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 
 export interface ChipProps {
   accessibilityLabel?: string;
+  /** Spec 177: the person chip (`variant="person"`) shows this person's avatar; `photoUrl` is optional */
+  avatarName?: string;
   colorDot?: string;
   count?: number;
   /** Spec 175: a dashed border, the "+ add" chip of a list that can grow */
@@ -16,6 +19,7 @@ export interface ChipProps {
   icon?: string;
   label: string;
   onPress: () => void;
+  photoUrl?: string;
   selected?: boolean;
   /** Spec 176: 32 px high, the "This week" chip of the Split header; the hit area still reaches 44 px */
   small?: boolean;
@@ -24,21 +28,28 @@ export interface ChipProps {
   /** Spec 175: 40 px high, the roomy chip of a form; the hit area still reaches 44 px */
   tall?: boolean;
   testID?: string;
-  variant?: "add" | "default";
+  /** Spec 177 `person`: the "To whom" chip of the request modal: 44 px pill, avatar 28, padding 0 16 0 8, 14/800, the
+   * selected one has a 2 px accent border; disabled is drawn at 45% */
+  variant?: "add" | "default" | "person";
 }
 
 const CHIP_HEIGHT = 36;
 const CHIP_HEIGHT_SMALL = 32;
 const CHIP_HEIGHT_TALL = 40;
 const DOT_SIZE = 8;
+const PERSON_HEIGHT = 44;
+const PERSON_DISABLED_OPACITY = 0.45;
+const PERSON_PADDING_END = 16;
+const PERSON_PADDING_START = 8;
 
 function Chip(props: ChipProps) {
   const { colors, radius, sizes, spacing } = useKitTheme();
   const { testID } = props;
   const selected = !!props.selected;
+  const person = props.variant === "person";
   const iconName = props.variant === "add" ? "plus" : props.icon;
   const filled = selected && !!props.solid;
-  const height = heightOf(props);
+  const height = person ? PERSON_HEIGHT : heightOf(props);
   let foreground = colors.textPrimary;
   let background = colors.surface;
 
@@ -63,11 +74,17 @@ function Chip(props: ChipProps) {
       borderColor: selected ? colors.accent : colors.border,
       borderRadius: radius.full,
       borderStyle: props.dashed && !selected ? "dashed" : "solid",
-      borderWidth: 1,
+      borderWidth: person && selected ? 2 : 1,
       flexDirection: "row",
       gap: spacing.xs,
       height,
-      paddingHorizontal: spacing.sm,
+      ...(person
+        ? {
+            opacity: props.disabled ? PERSON_DISABLED_OPACITY : 1,
+            paddingEnd: PERSON_PADDING_END,
+            paddingStart: PERSON_PADDING_START,
+          }
+        : { paddingHorizontal: spacing.sm }),
     },
   });
 
@@ -75,6 +92,7 @@ function Chip(props: ChipProps) {
     <Touchable
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       accessibilityRole="button"
+      dimWhenDisabled={!person}
       disabled={props.disabled}
       focusRadius={radius.full}
       hitSlop={getHitSlop({ height }, sizes.touchTarget)}
@@ -84,6 +102,14 @@ function Chip(props: ChipProps) {
       style={styles.root}
       testID={testID}
     >
+      {person ? (
+        <Avatar
+          name={props.avatarName ?? props.label}
+          photoUrl={props.photoUrl}
+          size="xs"
+          testID={testID && `${testID}-avatar`}
+        />
+      ) : null}
       {props.colorDot ? (
         <View style={styles.dot} testID={testID && `${testID}-dot`} />
       ) : null}
@@ -98,6 +124,7 @@ function Chip(props: ChipProps) {
       <Text.BodyStrong
         color={foreground}
         numberOfLines={1}
+        {...(person ? { size: 14, weight: "800" as const } : {})}
         value={props.label}
       />
       {props.count !== undefined ? (

@@ -59,3 +59,16 @@ it("SHOULD open the trip, its checklist or its bookings for a travel notice (spe
     pathname: "/travel/trip/[id]",
   });
 });
+
+it("SHOULD open Today on the date AND the request of a routine swap notice (spec 177)", () => {
+  expect(
+    resolveNoticeTarget("/routines/today?date=2026-12-25&request=abc"),
+  ).toEqual({
+    params: { date: "2026-12-25", request: "abc" },
+    pathname: "/routines/today",
+  });
+  expect(resolveNoticeTarget("/routines/today")).toEqual({
+    params: undefined,
+    pathname: "/routines/today",
+  });
+});

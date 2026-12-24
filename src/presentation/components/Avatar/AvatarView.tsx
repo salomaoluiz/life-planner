@@ -9,6 +9,9 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 import { getAvatarTone } from "./getAvatarTone";
 
 export interface AvatarViewProps {
+  /** Spec 177: the exact diameter in px of a design that asks for one (24, 26, 32, 36); the initial is 11/800 up to 26,
+   * 12/800 at 32, 13/800 from 36. Wins over `size`. */
+  diameter?: number;
   name?: string;
   pending?: boolean;
   photoUrl?: string;
@@ -26,7 +29,7 @@ function AvatarView(props: AvatarViewProps) {
   const name = props.name?.trim() ?? "";
   const initial = name ? Array.from(name)[0].toUpperCase() : "";
   const tone = getToneColors(colors)[name ? getAvatarTone(name) : "neutral"];
-  const size = SIZES[props.size ?? "md"];
+  const size = props.diameter ?? SIZES[props.size ?? "md"];
   const showPhoto = !!props.photoUrl && !failed && !props.pending;
   const styles = StyleSheet.create({
     image: { borderRadius: radius.full, height: size, width: size },
@@ -46,6 +49,7 @@ function AvatarView(props: AvatarViewProps) {
   let content = (
     <InitialText
       color={tone.foreground}
+      diameter={props.diameter}
       small={props.size === "xs"}
       testID={testID && `${testID}-initial`}
       value={initial}
@@ -80,13 +84,34 @@ function AvatarView(props: AvatarViewProps) {
   );
 }
 
+function initialSizeOf(diameter: number): number {
+  if (diameter >= 36) {
+    return 13;
+  }
+
+  return diameter >= 32 ? 12 : 11;
+}
+
 function InitialText(props: {
   color: string;
+  diameter?: number;
   small: boolean;
   testID?: string;
   value: string;
 }) {
   const Label = props.small ? Text.Caption : Text.BodyStrong;
+
+  if (props.diameter !== undefined) {
+    return (
+      <Label
+        color={props.color}
+        size={initialSizeOf(props.diameter)}
+        testID={props.testID}
+        value={props.value}
+        weight="800"
+      />
+    );
+  }
 
   return (
     <Label color={props.color} testID={props.testID} value={props.value} />

@@ -50,3 +50,32 @@ it("SHOULD draw no icon by default", () => {
 
   expect(screen.queryByTestId("badge-icon")).toBeNull();
 });
+
+it("SHOULD be the soft row badge: radius 10, padding 4x10, 12/800 (spec 177)", () => {
+  setup({ tone: "warning", variant: "soft" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 12, fontWeight: "800" }),
+  );
+  expect(root().backgroundColor).toBe(lightTheme.colors.warningSoft);
+});
+
+it("SHOULD be the compact phone badge: radius 9, padding 3x8, 11/800 (spec 177)", () => {
+  setup({ size: "compact", variant: "soft" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 9,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
+  );
+});

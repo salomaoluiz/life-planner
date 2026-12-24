@@ -143,3 +143,29 @@ describe("focusToken (spec 170)", () => {
     expect(() => view.rerender(tree(1))).not.toThrow();
   });
 });
+
+it("SHOULD round the dense track by 12 AND the segments by 9 with 14/800 labels (spec 177)", () => {
+  render(
+    <SegmentedControl
+      accessibilityLabel="Kind"
+      dense
+      onChange={jest.fn()}
+      options={[
+        { label: "Pass", value: "PASS" },
+        { label: "Swap", value: "SWAP" },
+      ]}
+      testID="seg"
+      value="PASS"
+    />,
+  );
+
+  expect(StyleSheet.flatten(screen.getByTestId("seg").props.style)).toEqual(
+    expect.objectContaining({ borderRadius: 12, padding: 4 }),
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("seg-PASS").props.style),
+  ).toEqual(expect.objectContaining({ borderRadius: 9, minHeight: 40 }));
+  expect(
+    StyleSheet.flatten(screen.getByTestId("seg-PASS-label").props.style),
+  ).toEqual(expect.objectContaining({ fontSize: 14, fontWeight: "800" }));
+});

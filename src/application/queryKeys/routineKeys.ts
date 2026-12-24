@@ -29,4 +29,24 @@ export const routineKeys = {
     ownerId,
     String(archived),
   ],
+  // Spec 177: the swap options of one person of a family, and the turns of one task over a range.
+  swapOptions: (familyId: string, userId: string): Key => [
+    ROOT,
+    "swap-options",
+    familyId,
+    userId,
+  ],
+  // Spec 177: the requests of one family (or every readable one).
+  swapRequests: (familyId?: string): Key => [
+    ROOT,
+    "swap-requests",
+    familyId ?? "all",
+  ],
+  turns: (taskId: string, from: string, to: string): Key => [
+    ROOT,
+    "turns",
+    taskId,
+    from,
+    to,
+  ],
 };

@@ -6,7 +6,13 @@ import {
   RoutineOccurrence,
   RoutinesPage,
   RoutineSummary,
+  RoutineSwapKind,
+  RoutineSwapOccurrence,
+  RoutineSwapRequest,
+  RoutineSwapRequests,
   RoutineTask,
+  RoutineTaskTurns,
+  RoutineTurnOverride,
   SetMarkInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
@@ -24,6 +30,17 @@ export interface CreateRoutineParams {
 export type CreateRoutineTaskParams = CreateRoutineTaskInput & {
   routineId: string;
 };
+
+// Spec 177 FR 7: `targetUserId: null` is "the whole family" (PASS), always sent; a SWAP adds the counterpart.
+export interface CreateSwapRequestParams {
+  dueDate: string;
+  kind: RoutineSwapKind;
+  message?: string;
+  swapDueDate?: string;
+  swapTaskId?: string;
+  targetUserId: null | string;
+  taskId: string;
+}
 
 export interface DeleteMarkParams {
   dueDate: string;
@@ -48,10 +65,34 @@ export interface GetRoutinesParams {
   ownerId?: string;
 }
 
+// Spec 177 FR 7: the target's occurrences a swap can take (the next 14 days).
+export interface GetSwapOptionsParams {
+  familyId: string;
+  userId: string;
+}
+
+// Spec 177 FR 20: the requests of one family (default: every readable family).
+export interface GetSwapRequestsParams {
+  familyId?: string;
+}
+
+// Spec 177 `GET /routines/tasks/:taskId/turns`: default `[today, today + 14]`.
+export interface GetTaskTurnsParams {
+  from?: string;
+  taskId: string;
+  to?: string;
+}
+
 // Spec 173 section 7: the routines API is the only source (React Query caches the reads).
 export type RoutineRepository = {
+  // Spec 177 FR 12: the acceptor gets the request and the overrides it wrote.
+  acceptSwapRequest(id: string): Promise<SwapRequestResult>;
+  cancelSwapRequest(id: string): Promise<RoutineSwapRequest>;
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
   createRoutineTask(params: CreateRoutineTaskParams): Promise<RoutineTask>;
+  createSwapRequest(
+    params: CreateSwapRequestParams,
+  ): Promise<RoutineSwapRequest>;
   deleteMark(params: DeleteMarkParams): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
   deleteRoutineTask(id: string): Promise<void>;
@@ -59,7 +100,17 @@ export type RoutineRepository = {
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
+  getSwapOptions(
+    params: GetSwapOptionsParams,
+  ): Promise<RoutineSwapOccurrence[]>;
+  getSwapRequests(params: GetSwapRequestsParams): Promise<RoutineSwapRequests>;
+  getTaskTurns(params: GetTaskTurnsParams): Promise<RoutineTaskTurns>;
+  refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
   setMark(params: SetMarkParams): Promise<RoutineOccurrence>;
+  // Spec 177 FR 15: `null` = back to the computed owner.
+  setOccurrenceOwner(
+    params: SetOccurrenceOwnerParams,
+  ): Promise<null | RoutineTurnOverride>;
   updateRoutine(params: UpdateRoutineParams): Promise<RoutineSummary>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;
 };
@@ -68,6 +119,18 @@ export interface SetMarkParams {
   dueDate: string;
   input: SetMarkInput;
   taskId: string;
+}
+
+export interface SetOccurrenceOwnerParams {
+  dueDate: string;
+  reason?: string;
+  taskId: string;
+  userId: string;
+}
+
+export interface SwapRequestResult {
+  item: RoutineSwapRequest;
+  overrides: RoutineTurnOverride[];
 }
 
 // `archived` and a move (`ownerType` + `ownerId`) travel alone, as the API requires.

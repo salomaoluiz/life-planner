@@ -70,8 +70,12 @@ describe("routineClockIn", () => {
 describe("routineEffectiveState", () => {
   const clock = { minutes: 13 * 60, today: "2026-12-21" };
   const weekly: RoutineOccurrence = {
+    canRequest: false,
     dueDate: "2026-12-20",
     mark: null,
+    override: null,
+    ownerUserId: null,
+    request: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -82,6 +86,7 @@ describe("routineEffectiveState", () => {
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "ANY" },
+      weight: 2,
     },
     taskId: "t-1",
     turnUserId: null,

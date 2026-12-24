@@ -6,6 +6,7 @@ import {
   RoutineAssignmentMode,
   RoutineRotationUnit,
   RoutineTask,
+  RoutineTurnRow,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import {
@@ -24,6 +25,7 @@ import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useTaskTurns from "@screens/Routine/hooks/useTaskTurns";
 import { localToday } from "@screens/Routine/models/dates";
 import {
   routineErrorCode,
@@ -229,6 +231,20 @@ function useTaskFormViewModel() {
     t,
     today,
   });
+  // Spec 177 FR 23: a saved task marks the dates that were swapped or changed; the form state is never touched.
+  const savedTurns = useTaskTurns(
+    isEditing && wasRotation ? editingId : undefined,
+  );
+  const marks = new Map(
+    (savedTurns.data?.items ?? []).map((item) => [
+      item.dueDate,
+      savedMark(item, t),
+    ]),
+  );
+  rotation.rotationNext = rotation.rotationNext.map((turn) => ({
+    ...turn,
+    mark: marks.get(turn.date),
+  }));
   const isRotation = isFamily && form.state.assignMode === "ROTATION";
   const taskLoad = toTaskLoad({
     assigneeIds: form.state.assigneeIds,
@@ -336,3 +352,21 @@ function useTaskFormViewModel() {
 }
 
 const ROTATION_NEXT_COUNT = 6;
+
+// Spec 177 FR 23: "swapped", "changed" or "Request sent" on a date of a saved task.
+function savedMark(
+  item: RoutineTurnRow,
+  t: (key: TranslationKeys) => string,
+): string | undefined {
+  if (item.override) {
+    return t(
+      item.override.source === "DIRECT"
+        ? "routines.swap.mark.changed"
+        : "routines.swap.mark.swapped",
+    );
+  }
+
+  return item.request?.status === "OPEN"
+    ? t("routines.swap.row.sent")
+    : undefined;
+}
