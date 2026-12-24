@@ -1,0 +1,168 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-week-grid
+tags:
+  - routines
+  - spec-178
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 178: the week grid. A family with a joined member and a personal "3 times a week" goal: the viewer row, the member
+# row, "No fixed owner" and the goal band show for the current week with today's header; one tap on an item opens the
+# detail bar, "Mark done" turns it done (the same chip then offers "Undo") and undo brings it back; an item of nobody
+# keeps the "Mark done" action; the arrows move the week and "Today" comes back. Both users are named "E2E User": the
+# flow asserts ids. Traps of 173-177: (4) an id exposes only its a11y label, texts are asserted apart; (5) the detail bar
+# sits below the grid, so the page is swiped with explicit coordinates (`start: 45%, 70%`, `end: 45%, 30%`); (6) names
+# are never asserted; (7) TODAY is the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Task A
+      ASSIGNEES: ${output.OWNER_USER_ID}
+      START_OFFSET: "-2"
+- evalScript: ${output.TASK_A = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Task B
+      START_OFFSET: "-2"
+- evalScript: ${output.TASK_B = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Workout
+- evalScript: ${output.PERSONAL = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.PERSONAL}
+      NAME: E2E Gym
+      KIND: TIMES
+      WEEK_TIMES: "3"
+      ASSIGNEES: ${output.OWNER_USER_ID}
+      START_OFFSET: "-2"
+- evalScript: ${output.GYM = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/week
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.grid"
+    timeout: 20000
+# The Week section sits in the rail; the grid has today's column, the viewer and member rows and the goal.
+- assertVisible:
+    id: "navigation-rail-routines-week"
+- assertVisible:
+    id: "routines.week.day.${output.DAY}"
+- assertVisible:
+    id: "routines.week.row.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.week.row.${output.MEMBER}"
+- assertVisible:
+    id: "routines.week.goal.${output.GYM}"
+- assertVisible: "0/3"
+- assertNotVisible:
+    id: "routines.week.current"
+# Open the detail of the viewer's item: the detail bar is under the grid.
+- tapOn:
+    id: "routines.week.item.${output.TASK_A}.${output.DAY}"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail"
+    timeout: 20000
+- assertVisible:
+    id: "routines.week.detail.action.skip"
+# Mark it done: the same item then offers Undo; undo brings "Mark done" back.
+- tapOn:
+    id: "routines.week.detail.action.done"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail.action.undo"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.week.detail.action.done"
+- tapOn:
+    id: "routines.week.detail.action.undo"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail.action.done"
+    timeout: 20000
+# An item of nobody sits in "No fixed owner" and keeps the same actions.
+- assertVisible:
+    id: "routines.week.row.unassigned"
+- assertVisible: "No fixed owner"
+- tapOn:
+    id: "routines.week.item.${output.TASK_B}.${output.DAY}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail.action.done"
+    timeout: 20000
+# The arrows: next week, "Today" appears and brings the current week back.
+- swipe:
+    start: 45%, 30%
+    end: 45%, 70%
+- tapOn:
+    id: "routines.week.next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.current"
+    timeout: 20000
+- tapOn:
+    id: "routines.week.current"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.week.current"
+    timeout: 20000
+- assertVisible:
+    id: "routines.week.day.${output.DAY}"

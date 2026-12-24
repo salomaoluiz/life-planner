@@ -14,6 +14,7 @@ const methods = [
   "getBalance",
   "getDay",
   "getRoutine",
+  "getRoutineWeek",
   "getRoutines",
   "getSwapOptions",
   "getSwapRequests",

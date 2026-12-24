@@ -11,10 +11,10 @@ import {
   Text,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
+import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
-import { OccurrenceUI } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
-import OccurrenceMenu from "../OccurrenceMenu";
 import useStyles from "./styles";
 
 export interface OccurrenceRowProps {

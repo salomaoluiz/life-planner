@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@tests";
 
+import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
+
 import Today from "./";
 import { TodayVM, useTodayViewModel } from "./hooks";
-import { OccurrenceUI } from "./models/OccurrenceUIModel";
 
 jest.mock("./hooks");
 jest.mock(

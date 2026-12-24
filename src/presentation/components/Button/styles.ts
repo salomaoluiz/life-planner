@@ -12,7 +12,10 @@ const DIALOG_PADDING = 24;
 const DIALOG_OUTLINE_PADDING = 20;
 const SHEET_HEIGHT = 52;
 
-export type ButtonSize = "dialog" | "lg" | "md" | "sheet" | "sm";
+// Spec 178: `detail` is the action button of the week detail bar and sheet: 44 px, radius 12, padding 16 (18 on the primary).
+const DETAIL_PADDING = 16;
+
+export type ButtonSize = "detail" | "dialog" | "lg" | "md" | "sheet" | "sm";
 export type ButtonVariant =
   | "destructive"
   | "ghost"
@@ -22,6 +25,7 @@ export type ButtonVariant =
 
 function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
   return {
+    detail: sizes.touchTarget,
     dialog: sizes.buttonHeight,
     lg: sizes.buttonHeight + 6,
     md: sizes.buttonHeight,
@@ -47,6 +51,10 @@ function useStyles(
 
     if (size === "dialog") {
       return variant === "outline" ? DIALOG_OUTLINE_PADDING : DIALOG_PADDING;
+    }
+
+    if (size === "detail") {
+      return variant === "primary" ? SMALL_PADDING : DETAIL_PADDING;
     }
 
     return size === "sm" ? SMALL_PADDING : spacing.md;
@@ -96,7 +104,9 @@ function useStyles(
           ? { alignSelf: "flex-start" as const }
           : {}),
         borderRadius:
-          size === "sm" || size === "dialog" ? SMALL_RADIUS : radius.md,
+          size === "sm" || size === "dialog" || size === "detail"
+            ? SMALL_RADIUS
+            : radius.md,
         flexDirection: "row",
         gap: spacing.xs,
         height: HEIGHTS(sizes)[size],

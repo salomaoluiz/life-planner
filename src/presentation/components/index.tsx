@@ -98,6 +98,12 @@ export { default as DashedNote, DashedNoteProps } from "./DashedNote";
 export { default as DateChip, DateChipProps } from "./DateChip";
 export { default as DateField, DateFieldProps } from "./DateField";
 export { default as DatePicker, DatePickerProps } from "./DatePicker";
+export {
+  DayPill,
+  DayPillDot,
+  default as DayPillStrip,
+  DayPillStripProps,
+} from "./DayPillStrip";
 export { default as Divider, DividerProps } from "./Divider";
 export {
   default as DonutChart,
@@ -167,6 +173,11 @@ export {
   NavigationRailProps,
 } from "./NavigationRail";
 export { default as NumberStepper, NumberStepperProps } from "./NumberStepper";
+export {
+  default as OccurrenceChip,
+  OccurrenceChipProps,
+  OccurrenceChipState,
+} from "./OccurrenceChip";
 export { default as OptionRow, OptionRowProps } from "./OptionRow";
 export { default as PaceStrip, PaceStripProps } from "./PaceStrip";
 export { default as PanelCard, PanelCardProps } from "./PanelCard";
@@ -251,4 +262,12 @@ export {
   WeekdayPickerOption,
   WeekdayPickerProps,
 } from "./WeekdayPicker";
+export { default as WeekGoalChip, WeekGoalChipProps } from "./WeekGoalChip";
+export {
+  default as WeekGrid,
+  WeekGridCell,
+  WeekGridColumn,
+  WeekGridProps,
+  WeekGridRow,
+} from "./WeekGrid";
 export { default as WeightPicker, WeightPickerProps } from "./WeightPicker";

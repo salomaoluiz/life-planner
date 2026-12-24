@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.44.0] - 2026-12-30
+
+### Added
+
+- The new "Week" section of Routines: the whole week as a person x day grid (a list by day with a day selector on the phone), with each task's state, day and week totals and a "This week" band for "X times a week" tasks (spec 178).
+- Mark, skip, undo, hand over or swap a task straight from the week, with the same menu and windows as Today (spec 178).
+- Step through the weeks (26 weeks back and ahead); a past week shows what was left undone as "Not done" and explains the 7-day mark window (spec 178).
+- Filter the week by owner and by routine (spec 178).
+
 ## [5.43.0] - 2026-12-30
 
 ### Added

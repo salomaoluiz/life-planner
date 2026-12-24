@@ -55,8 +55,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the thirty-five bases (Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(35);
+  it("SHOULD accept exactly the thirty-six bases (Routines Week joined in spec 178, Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(36);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -135,6 +135,7 @@ describe("isValidBase", () => {
     expect(isValidBase("/routines/detail/routine-1")).toBe(true);
     expect(isValidBase("/routines/detail/routine-1/extra")).toBe(false);
     expect(isValidBase("/routines/today")).toBe(true);
+    expect(isValidBase("/routines/week")).toBe(true);
     expect(isValidBase("/routines/routines_routine_form")).toBe(false);
     expect(splitModalPath("/routines/today/routines_skip")).toMatchObject({
       base: "/routines/today",

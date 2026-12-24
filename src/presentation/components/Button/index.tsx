@@ -21,7 +21,8 @@ export interface ButtonProps {
   /** Truncates the label to this many lines (RN ellipsizes at the tail); the accessibility label stays complete */
   numberOfLines?: number;
   onPress: () => void;
-  /** `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
+  /** `detail` (spec 178): 44 px, radius 12, padding 16 (18 on the primary), the action of the week detail bar; pair with `strong`.
+   * `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
    * button of a request dialog; `sheet`: 52 px, radius 14, the full-width send button of the phone sheet */
   size?: ButtonSize;
   /** Spec 177: the 800 weight of the design's buttons (14 px on `sm`, 15 px otherwise) */
@@ -90,7 +91,10 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
         color={labelColor}
         numberOfLines={props.numberOfLines}
         {...(props.strong
-          ? { size: props.size === "sm" ? 14 : 15, weight: "800" as const }
+          ? {
+              size: props.size === "sm" || props.size === "detail" ? 14 : 15,
+              weight: "800" as const,
+            }
           : {})}
         testID={testID && `${testID}-label`}
         value={props.label}

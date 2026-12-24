@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@tests";
 
-import { RequestCardUI } from "@screens/Routine/Today/models/requestUIModel";
+import { RequestCardUI } from "@screens/Routine/models/requestUIModel";
 
 import RequestsBlock from "./index";
 

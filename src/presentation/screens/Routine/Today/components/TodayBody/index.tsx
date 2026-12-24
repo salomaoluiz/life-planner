@@ -3,9 +3,9 @@ import { View } from "react-native";
 import { EmptyState, ErrorState, Text } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
+import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
 import { TodayVM } from "@screens/Routine/Today/hooks";
-import { OccurrenceUI } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
 import OccurrenceRow from "../OccurrenceRow";
 import RequestsBlock from "../RequestsBlock";

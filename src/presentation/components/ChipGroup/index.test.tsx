@@ -1,3 +1,5 @@
+import { StyleSheet } from "react-native";
+
 import { fireEvent, render, screen } from "@tests";
 
 import ChipGroup from "./index";
@@ -80,4 +82,21 @@ it("SHOULD pass the scroll styles to the ScrollView in scroll layout", () => {
     expect.objectContaining({ marginRight: -9 }),
   );
   expect(scroll.props.contentContainerStyle).toEqual({ paddingRight: 7 });
+});
+
+it("SHOULD draw 32 px chips WHEN small (spec 178)", () => {
+  render(
+    <ChipGroup
+      mode={"single"}
+      onChange={onChange}
+      options={[{ label: "A", value: "a", variant: "ink" }]}
+      small
+      testID={"group"}
+      value={"a"}
+    />,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("group-a").props.style).height,
+  ).toBe(32);
 });

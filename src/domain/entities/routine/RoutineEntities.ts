@@ -370,6 +370,41 @@ export interface RoutineTurnRow {
   request: null | RoutineSwapRequest;
 }
 
+// Spec 178 section 7: the week read (Monday to Sunday). Totals are computed by the client.
+export interface RoutineWeek {
+  days: string[];
+  items: RoutineWeekItem[];
+  people: RoutineWeekPerson[];
+  routines: Record<string, RoutineRef>;
+  showUnassigned: boolean;
+  timeZone?: string;
+  today: string;
+  week: string;
+  weekGoals: RoutineWeekGoal[];
+}
+
+// Spec 178 FR 11: the "X times per week" band of one row.
+export interface RoutineWeekGoal {
+  done: number;
+  routineId: string;
+  rowUserId: null | string;
+  target: number;
+  task: { frequencyKind: "TIMES_PER_WEEK"; name: string };
+  taskId: string;
+}
+
+// Spec 178 FR 4: a day-read occurrence plus the row it sits in (`null` = "No fixed owner").
+export type RoutineWeekItem = RoutineOccurrence & { rowUserId: null | string };
+
+export interface RoutineWeekPerson {
+  kind: RoutineWeekPersonKind;
+  name: string;
+  userId: string;
+}
+
+// Spec 178 FR 3-6: the people of the week grid, in row order (the API sorts them).
+export type RoutineWeekPersonKind = "FORMER_MEMBER" | "MEMBER" | "VIEWER";
+
 export type SetMarkInput =
   | { doneById?: string; status: "DONE" }
   | {

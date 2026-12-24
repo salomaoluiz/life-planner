@@ -1,6 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
+import { parseColor } from "@components/IconTile/contrast";
 import { useKitTheme } from "@components/utils/useKitTheme";
+import toRgba from "@presentation/theme/constants/utils/rgba";
 
 export interface ProgressBarProps {
   accessibilityLabel: string;
@@ -9,16 +11,22 @@ export interface ProgressBarProps {
   /** 0..1, clamped */
   progress: number;
   testID?: string;
+  /** Spec 178: 6 px high (the "This week" goals of the week grid, the band chip and the phone card), the track an accent tint */
+  thin?: boolean;
   /** `income`: a goal met or on its way, the green of Today's progress (spec 174); `warning`: near or over a limit (spec 170); the meaning is always also in a text next to the bar */
   tone?: "accent" | "expense" | "income" | "warning";
 }
 
 const HEIGHT = 8;
+const HEIGHT_THIN = 6;
+const TRACK_TINT = 0.2;
 const MARK_WIDTH = 2;
 const MARK_OVERFLOW = 4;
 
 function ProgressBar(props: ProgressBarProps) {
   const { colors, radius } = useKitTheme();
+  const height = props.thin ? HEIGHT_THIN : HEIGHT;
+  const accent = parseColor(colors.accent);
   const clamped = Number.isFinite(props.progress)
     ? Math.min(1, Math.max(0, props.progress))
     : 0;
@@ -33,7 +41,7 @@ function ProgressBar(props: ProgressBarProps) {
         warning: colors.warning,
       }[props.tone ?? "accent"],
       borderRadius: radius.full,
-      height: HEIGHT,
+      height,
       width: `${percent}%`,
     },
     mark: {
@@ -46,9 +54,12 @@ function ProgressBar(props: ProgressBarProps) {
     },
     root: { position: "relative" },
     track: {
-      backgroundColor: colors.surfaceRaised,
+      backgroundColor:
+        props.thin && accent
+          ? toRgba(accent, TRACK_TINT)
+          : colors.surfaceRaised,
       borderRadius: radius.full,
-      height: HEIGHT,
+      height,
       overflow: "hidden",
     },
   });

@@ -349,6 +349,47 @@ describe("marks and the day (spec 174)", () => {
   });
 });
 
+describe("week read (spec 178)", () => {
+  it("SHOULD read the week of an owner AND adapt the people and items", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      days: ["2026-12-21"],
+      items: [
+        {
+          dueDate: "2026-12-21",
+          routineId: "r",
+          rowUserId: "u-1",
+          task: {},
+          taskId: "t",
+        },
+      ],
+      people: [{ kind: "VIEWER", name: "Alex", userId: "u-1" }],
+      showUnassigned: true,
+      today: "2026-12-23",
+      week: "2026-12-21",
+    });
+
+    const result = await routineApi.getRoutineWeek({
+      ownerId: "o-1",
+      week: "2026-12-21",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/week?ownerId=o-1&week=2026-12-21",
+    );
+    expect(result.people[0].kind).toBe("VIEWER");
+    expect(result.items[0].rowUserId).toBe("u-1");
+    expect(result.showUnassigned).toBe(true);
+  });
+
+  it("SHOULD read the current week without params", async () => {
+    jest.mocked(api.get).mockResolvedValue({ week: "2026-12-21" });
+
+    await routineApi.getRoutineWeek({});
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/week");
+  });
+});
+
 describe("balance and weights (spec 176)", () => {
   it("SHOULD read the balance of a family AND week", async () => {
     jest.mocked(api.get).mockResolvedValue({

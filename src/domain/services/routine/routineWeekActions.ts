@@ -1,0 +1,100 @@
+import {
+  ROUTINE_MARK_WINDOW_DAYS,
+  RoutineWeekItem,
+} from "@domain/entities/routine/RoutineEntities";
+
+import { addDays } from "./routineSchedule";
+import { swapMenuItems } from "./routineSwapRules";
+
+// Spec 178 FR 15-16: the actions of one occurrence of the week, in the order of the artboard.
+export type WeekAction =
+  | "cancel"
+  | "change"
+  | "done"
+  | "doNow"
+  | "markBy"
+  | "open"
+  | "pass"
+  | "skip"
+  | "swap"
+  | "undo";
+
+export interface WeekActions {
+  actions: WeekAction[];
+  // Why nothing can be done to the item (the detail says it); null when the window is open.
+  reason: "OUT_OF_WINDOW" | null;
+}
+
+export interface WeekActionsInput {
+  isFamily: boolean;
+  item: RoutineWeekItem;
+  meId: string;
+  readOnly: boolean;
+  today: string;
+}
+
+// FR 16: mark, skip, undo and mark by are for `[today - 7, today + 7]` (a pending ONCE stays markable, spec 174).
+export function inMarkWindow(item: RoutineWeekItem, today: string): boolean {
+  const inside =
+    item.dueDate >= addDays(today, -ROUTINE_MARK_WINDOW_DAYS) &&
+    item.dueDate <= addDays(today, ROUTINE_MARK_WINDOW_DAYS);
+
+  return inside || (item.task.frequencyKind === "ONCE" && item.mark === null);
+}
+
+export function routineWeekActions(input: WeekActionsInput): WeekActions {
+  const { isFamily, item, meId, readOnly, today } = input;
+
+  if (readOnly) {
+    return { actions: ["open"], reason: null };
+  }
+
+  const requests = swapMenuItems({
+    isFamily,
+    meId,
+    occurrence: item,
+    readOnly,
+    today,
+  });
+  const marking = inMarkWindow(item, today);
+  const marked = item.mark !== null;
+  const actions: WeekAction[] = [];
+
+  if (marking && !marked) {
+    actions.push(item.dueDate > today ? "doNow" : "done", "skip");
+  }
+
+  if (requests.includes("change")) {
+    actions.push("change");
+  }
+
+  if (requests.includes("pass")) {
+    actions.push("pass");
+  }
+
+  if (requests.includes("swap")) {
+    actions.push("swap");
+  }
+
+  if (marking && !marked && isFamily) {
+    actions.push("markBy");
+  }
+
+  if (requests.includes("cancel")) {
+    actions.push("cancel");
+  }
+
+  if (marking && marked) {
+    actions.push("undo");
+  }
+
+  actions.push("open");
+
+  return {
+    actions,
+    reason:
+      !marking && !actions.some((action) => action !== "open")
+        ? "OUT_OF_WINDOW"
+        : null,
+  };
+}

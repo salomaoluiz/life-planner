@@ -1,5 +1,11 @@
 import { FlashListProps } from "@shopify/flash-list";
-import { cloneElement, ReactElement, ReactNode, useState } from "react";
+import {
+  cloneElement,
+  ReactElement,
+  ReactNode,
+  RefObject,
+  useState,
+} from "react";
 import {
   LayoutChangeEvent,
   RefreshControl,
@@ -24,6 +30,8 @@ export interface ScreenProps {
   overlay?: ReactNode;
   refreshing?: boolean;
   scroll?: boolean;
+  /** Spec 178: the ref of the scroll view of a `scroll` screen (the phone week scrolls to a day) */
+  scrollRef?: RefObject<ScrollView>;
   testID?: string;
 }
 
@@ -90,6 +98,7 @@ function Screen(props: ScreenProps) {
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          ref={props.scrollRef}
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
           testID={testID && `${testID}-scroll`}

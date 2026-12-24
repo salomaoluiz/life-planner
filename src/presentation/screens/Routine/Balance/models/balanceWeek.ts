@@ -1,4 +1,5 @@
 import { addDays, mondayOf } from "@domain/services/routine/routineSchedule";
+import { monthName } from "@screens/Routine/models/dates";
 import { Translate } from "@screens/Routine/models/routineSummary";
 
 // Spec 176 FR 6, 13: the week of the Split screen is Monday to Sunday, 26 weeks back and 26 ahead of the current one.
@@ -55,15 +56,4 @@ export function weekOf(date: string): WeekRange {
   const from = mondayOf(date);
 
   return { from, to: addDays(from, 6) };
-}
-
-function monthName(day: string, languageTag: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-
-  return new Intl.DateTimeFormat(languageTag, {
-    month: "short",
-    timeZone: "UTC",
-  })
-    .format(new Date(Date.UTC(year, month - 1, date)))
-    .replace(/\./g, "");
 }

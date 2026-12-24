@@ -115,3 +115,34 @@ describe("person variant (spec 177)", () => {
     expect(defaultProps.onPress).not.toHaveBeenCalled();
   });
 });
+
+it("SHOULD fill the selected ink chip with the text color AND keep the line on the others (spec 178)", () => {
+  setup({ selected: true, variant: "ink" });
+  expect(style().backgroundColor).toBe(lightTheme.colors.textPrimary);
+  expect(style().borderColor).toBe(lightTheme.colors.textPrimary);
+  expect(style().paddingHorizontal).toBe(14);
+  expect(StyleSheet.flatten(screen.getByText("Food").props.style)).toEqual(
+    expect.objectContaining({ color: lightTheme.colors.surface, fontSize: 13 }),
+  );
+});
+
+it("SHOULD draw an unselected ink chip with the surface AND the border", () => {
+  setup({ variant: "ink" });
+  expect(style().backgroundColor).toBe(lightTheme.colors.surface);
+  expect(style().borderColor).toBe(lightTheme.colors.border);
+});
+
+it("SHOULD shrink the ink chip to 32 px, padding 12 AND 12 px text when small", () => {
+  setup({ small: true, variant: "ink" });
+  expect(style()).toEqual(
+    expect.objectContaining({ height: 32, paddingHorizontal: 12 }),
+  );
+  expect(
+    StyleSheet.flatten(screen.getByText("Food").props.style).fontSize,
+  ).toBe(12);
+});
+
+it("SHOULD draw a trailing icon after the label (spec 178)", () => {
+  setup({ trailingIcon: "chevron-down" });
+  expect(screen.getByTestId("chip-trailing")).toBeTruthy();
+});

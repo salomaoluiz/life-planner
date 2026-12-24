@@ -18,6 +18,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutines: async (params) => datasource.getRoutines(params),
+    getRoutineWeek: async (params) => datasource.getRoutineWeek(params),
     getSwapOptions: async (params) => datasource.getSwapOptions(params),
     getSwapRequests: async (params) => datasource.getSwapRequests(params),
     getTaskTurns: async (params) => datasource.getTaskTurns(params),

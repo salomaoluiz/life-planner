@@ -37,7 +37,7 @@ jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@screens/Routine/hooks/useMembersByUser");
 jest.mock("@screens/Routine/hooks/useRoutineDay");
-jest.mock("./useOccurrenceMutations", () => ({
+jest.mock("@screens/Routine/hooks/useOccurrenceMutations", () => ({
   __esModule: true,
   default: () => mockMutations,
   TOAST_DURATION_MS: 5000,
@@ -46,7 +46,7 @@ jest.mock("./useTodayUiState", () => ({
   __esModule: true,
   default: () => mockUi,
 }));
-jest.mock("./useMinuteClock", () => ({
+jest.mock("@screens/Routine/hooks/useMinuteClock", () => ({
   __esModule: true,
   default: () => ({ minutes: 13 * 60, today: "2026-12-21" }),
 }));
@@ -62,7 +62,7 @@ jest.mock("@screens/Routine/hooks/useSwapRequests", () => ({
   __esModule: true,
   default: () => ({ data: { incoming: [], outgoing: [] } }),
 }));
-jest.mock("./useRequestMutations", () => ({
+jest.mock("@screens/Routine/hooks/useRequestMutations", () => ({
   __esModule: true,
   default: () => ({
     accept: jest.fn(),

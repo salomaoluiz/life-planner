@@ -41,6 +41,17 @@ const PERIOD_RANK: Record<string, number> = {
   MORNING: 0,
 };
 
+// FR 21 (and spec 178 FR 7, the week cells): EXACT by time, then PERIOD (morning to evening), then ANY; ties by routine name, task name, task id.
+export function byOrder(day: Pick<RoutineDay, "routines">) {
+  return (a: RoutineOccurrence, b: RoutineOccurrence) =>
+    sortKey(a).localeCompare(sortKey(b)) ||
+    nameKey(day.routines[a.routineId]?.name ?? "").localeCompare(
+      nameKey(day.routines[b.routineId]?.name ?? ""),
+    ) ||
+    nameKey(a.task.name).localeCompare(nameKey(b.task.name)) ||
+    a.taskId.localeCompare(b.taskId);
+}
+
 export function groupRoutineDay(input: GroupRoutineDayInput): GroupedDay {
   const { day } = input;
 
@@ -124,17 +135,6 @@ function byDueDateThenOrder(day: RoutineDay) {
 function byMarkedAtDesc(a: RoutineOccurrence, b: RoutineOccurrence): number {
   // Only marked occurrences reach this sort, so the fallback text never decides an order.
   return String(b.mark?.markedAt).localeCompare(String(a.mark?.markedAt));
-}
-
-// FR 21: EXACT by time, then PERIOD (morning to evening), then ANY; ties by routine name, task name, task id.
-function byOrder(day: RoutineDay) {
-  return (a: RoutineOccurrence, b: RoutineOccurrence) =>
-    sortKey(a).localeCompare(sortKey(b)) ||
-    nameKey(day.routines[a.routineId]?.name ?? "").localeCompare(
-      nameKey(day.routines[b.routineId]?.name ?? ""),
-    ) ||
-    nameKey(a.task.name).localeCompare(nameKey(b.task.name)) ||
-    a.taskId.localeCompare(b.taskId);
 }
 
 // FR 22: assigned to me, no assignee (any member) or a personal routine.

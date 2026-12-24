@@ -6,8 +6,8 @@ import {
 } from "@domain/services/routine/routineSwapRules";
 import { useTranslation } from "@presentation/i18n";
 import RoutineMenu from "@screens/Routine/components/RoutineMenu";
+import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
-import { OccurrenceUI } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
 export interface OccurrenceMenuProps {
   anchor: ReactNode;

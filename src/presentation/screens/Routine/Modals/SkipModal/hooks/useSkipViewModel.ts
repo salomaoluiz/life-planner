@@ -14,12 +14,12 @@ import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useOccurrenceParam from "@screens/Routine/hooks/useOccurrenceParam";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import { formatShortDay } from "@screens/Routine/models/OccurrenceUIModel";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 import {
   routineFrequencySummary,
   routineTimeLabel,
 } from "@screens/Routine/models/routineSummary";
-import { formatShortDay } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
 export type SkipVM = ReturnType<typeof useSkipViewModel>;
 

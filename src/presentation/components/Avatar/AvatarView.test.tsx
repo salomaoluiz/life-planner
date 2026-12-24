@@ -78,3 +78,8 @@ it.each([
     ).toEqual(expect.objectContaining({ fontSize, fontWeight: "800" }));
   },
 );
+
+it("SHOULD draw the neutral tone WHEN neutral is set, whatever the name (spec 178)", () => {
+  render(<Avatar name="·" neutral testID="avatar" />);
+  expect(style().backgroundColor).toBe(lightTheme.colors.surfaceRaised);
+});

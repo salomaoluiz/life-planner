@@ -28,7 +28,12 @@ import {
   matrixTemplate,
   reinvestmentSettings,
 } from "./fixtures/investment";
-import { routineDay, routineDetail, routinesPage } from "./fixtures/routine";
+import {
+  routineDay,
+  routineDetail,
+  routinesPage,
+  routineWeek,
+} from "./fixtures/routine";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
   bookingAttachments,
@@ -154,6 +159,10 @@ function respond(method: Method, path: string): unknown {
   // Spec 174: one day of occurrences (before the routine detail, whose pattern would read `day` as an id).
   if (path.startsWith("/v1/routines/day")) {
     return routineDay;
+  }
+  // Spec 178: the week read (before the routine detail, whose pattern would read `week` as an id).
+  if (path.startsWith("/v1/routines/week")) {
+    return routineWeek;
   }
   // Spec 173: the routines list and one routine with its tasks.
   if (/^\/v1\/routines\/[^/?]+(\?|$)/.test(path)) {

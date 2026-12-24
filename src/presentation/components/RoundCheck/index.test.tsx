@@ -1,3 +1,5 @@
+import { StyleSheet } from "react-native";
+
 import { fireEvent, render, screen } from "@tests";
 
 import RoundCheck from "./index";
@@ -46,5 +48,24 @@ describe("RoundCheck (spec 174)", () => {
     fireEvent.press(screen.getByTestId("check"));
 
     expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe("RoundCheck decorative (spec 178)", () => {
+  it("SHOULD draw only the circle at the given diameter, no button", () => {
+    render(
+      <RoundCheck
+        accessibilityLabel="Check"
+        decorative
+        diameter={24}
+        state="pending"
+        testID="check"
+      />,
+    );
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId("check").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 12, height: 24, width: 24 }),
+    );
   });
 });

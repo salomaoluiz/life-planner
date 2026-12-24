@@ -12,6 +12,7 @@ export { default as getRoutineBalanceUseCase } from "./getRoutineBalanceUseCase"
 export { default as getRoutineDayUseCase } from "./getRoutineDayUseCase";
 export { default as getRoutinesUseCase } from "./getRoutinesUseCase";
 export { default as getRoutineUseCase } from "./getRoutineUseCase";
+export { default as getRoutineWeekUseCase } from "./getRoutineWeekUseCase";
 export { default as getSwapOptionsUseCase } from "./getSwapOptionsUseCase";
 export { default as getSwapRequestsUseCase } from "./getSwapRequestsUseCase";
 export { default as getTaskTurnsUseCase } from "./getTaskTurnsUseCase";

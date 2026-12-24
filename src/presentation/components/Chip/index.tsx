@@ -28,15 +28,23 @@ export interface ChipProps {
   /** Spec 175: 40 px high, the roomy chip of a form; the hit area still reaches 44 px */
   tall?: boolean;
   testID?: string;
+  /** Spec 178: a 14 px icon after the label (the chevron of the routine filter) */
+  trailingIcon?: string;
   /** Spec 177 `person`: the "To whom" chip of the request modal: 44 px pill, avatar 28, padding 0 16 0 8, 14/800, the
-   * selected one has a 2 px accent border; disabled is drawn at 45% */
-  variant?: "add" | "default" | "person";
+   * selected one has a 2 px accent border; disabled is drawn at 45%.
+   * Spec 178 `ink`: the owner chip of the week screen: the selected one is filled with the ink (text color) and 800, the
+   * others have the line and 700; 13 px text and padding 0 14 (12 px and 0 12 when `small`) */
+  /** Spec 178 `ink`: the owner chip of the week screen: the selected one is filled with the ink (the text color) and
+   * 800, the others keep the line and 700; 13 px text and padding 0 14 (12 px and 0 12 when `small`) */
+  variant?: "add" | "default" | "ink" | "person";
 }
 
 const CHIP_HEIGHT = 36;
 const CHIP_HEIGHT_SMALL = 32;
 const CHIP_HEIGHT_TALL = 40;
 const DOT_SIZE = 8;
+const INK_PADDING = 14;
+const TRAILING_ICON = 14;
 const PERSON_HEIGHT = 44;
 const PERSON_DISABLED_OPACITY = 0.45;
 const PERSON_PADDING_END = 16;
@@ -47,16 +55,20 @@ function Chip(props: ChipProps) {
   const { testID } = props;
   const selected = !!props.selected;
   const person = props.variant === "person";
+  const ink = props.variant === "ink";
   const iconName = props.variant === "add" ? "plus" : props.icon;
   const filled = selected && !!props.solid;
   const height = person ? PERSON_HEIGHT : heightOf(props);
   let foreground = colors.textPrimary;
   let background = colors.surface;
 
-  if (filled) {
+  if (ink && selected) {
+    foreground = colors.surface;
+    background = colors.textPrimary;
+  } else if (filled) {
     foreground = colors.onAccent;
     background = colors.accent;
-  } else if (selected) {
+  } else if (selected && !ink) {
     foreground = colors.accentText;
     background = colors.accentSoft;
   }
@@ -71,7 +83,7 @@ function Chip(props: ChipProps) {
     root: {
       alignItems: "center",
       backgroundColor: background,
-      borderColor: selected ? colors.accent : colors.border,
+      borderColor: inkBorder(),
       borderRadius: radius.full,
       borderStyle: props.dashed && !selected ? "dashed" : "solid",
       borderWidth: person && selected ? 2 : 1,
@@ -84,9 +96,31 @@ function Chip(props: ChipProps) {
             paddingEnd: PERSON_PADDING_END,
             paddingStart: PERSON_PADDING_START,
           }
-        : { paddingHorizontal: spacing.sm }),
+        : {
+            paddingHorizontal: ink && !props.small ? INK_PADDING : spacing.sm,
+          }),
     },
   });
+
+  function inkBorder(): string {
+    if (ink) {
+      return selected ? colors.textPrimary : colors.border;
+    }
+
+    return selected ? colors.accent : colors.border;
+  }
+
+  function textLook(): { size?: number; weight?: "700" | "800" } {
+    if (person) {
+      return { size: 14, weight: "800" };
+    }
+
+    if (ink) {
+      return { size: props.small ? 12 : 13, weight: selected ? "800" : "700" };
+    }
+
+    return {};
+  }
 
   return (
     <Touchable
@@ -124,9 +158,17 @@ function Chip(props: ChipProps) {
       <Text.BodyStrong
         color={foreground}
         numberOfLines={1}
-        {...(person ? { size: 14, weight: "800" as const } : {})}
+        {...textLook()}
         value={props.label}
       />
+      {props.trailingIcon ? (
+        <Icon
+          color={foreground}
+          name={props.trailingIcon}
+          size={TRAILING_ICON}
+          testID={testID && `${testID}-trailing`}
+        />
+      ) : null}
       {props.count !== undefined ? (
         <Text.Caption
           color={selected ? foreground : colors.textSecondary}

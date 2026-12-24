@@ -57,6 +57,7 @@ it("SHOULD give the Finances, Investments, Stock Trips AND Routines items their 
   ]);
   expect(withChildren[4].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-routines-today",
+    "navigation-rail-routines-week",
     "navigation-rail-routines-routines",
     "navigation-rail-routines-balance",
   ]);
