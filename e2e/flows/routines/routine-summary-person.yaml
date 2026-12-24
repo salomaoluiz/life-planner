@@ -59,7 +59,7 @@ onFlowComplete:
 # The scroll stops at the first visible pixel of the card: its centre can still be below the fold, so nudge the page.
 - swipe:
     start: 45%, 70%
-    end: 45%, 40%
+    end: 45%, 20%
 - tapOn:
     id: "routines.summary.person.${output.MEMBER_ID}"
 - extendedWaitUntil:
