@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
@@ -48,7 +48,9 @@ jest.mock("expo-router", () => ({
     canGoBack: jest.fn(),
     push: jest.fn(),
     replace: jest.fn(),
+    setParams: jest.fn(),
   },
+  useLocalSearchParams: jest.fn(() => ({})),
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
@@ -429,5 +431,39 @@ describe("more of the read AND the actions", () => {
         taskId: "ghost",
       },
     );
+  });
+});
+
+describe("the person param (spec 180)", () => {
+  it("SHOULD select the chip of the person AND clear the param", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ person: OVERDUE_SAM } as never);
+
+    setup();
+
+    expect(setPerson).toHaveBeenCalledWith(OVERDUE_SAM);
+    expect(router.setParams).toHaveBeenCalledWith({ person: undefined });
+  });
+
+  it("SHOULD show All WHEN the person is unknown, without touching the stored chip", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ person: "someone-else" } as never);
+
+    const { result } = setup({ person: OVERDUE_SAM });
+
+    expect(setPerson).not.toHaveBeenCalled();
+    expect(result.current.person).toBe("all");
+    expect(router.setParams).toHaveBeenCalledWith({ person: undefined });
+  });
+
+  it("SHOULD do nothing WHEN there is no param", () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({} as never);
+
+    setup();
+
+    expect(setPerson).not.toHaveBeenCalled();
+    expect(router.setParams).not.toHaveBeenCalled();
   });
 });

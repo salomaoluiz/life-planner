@@ -62,6 +62,46 @@ const notifications = {
     title: "Receba avisos de validade e contas",
   },
   reminderBadge: "LEMBRETE · {{time}}",
+  routineNotice: {
+    action: {
+      overdue: "Ver atrasadas",
+      summary: "Abrir resumo",
+      today: "Abrir na Hoje",
+    },
+    and: "e",
+    andMore: "e mais {{count}}",
+    badge: {
+      LATE: "ATRASO",
+      REMINDER: "LEMBRETE · {{time}}",
+      SUMMARY: "RESUMO",
+      TURN: "VEZ NÃO FEITA",
+    },
+    body: {
+      lastChance: "última chance hoje",
+      late: "Era às {{time}}",
+      summaryOverdue: "{{count}} atrasadas",
+      summaryToday: "Rotinas hoje: {{count}} suas ({{timed}} com hora)",
+      turnHint: "Se não der, peça uma troca.",
+      turnMissed: "perdidas {{dates}}",
+    },
+    mode: {
+      ASSIGNEE: "responsável",
+      ROTATION: "rodízio",
+    },
+    title: {
+      lateMany: "{{count}} tarefas atrasadas",
+      lateOne: "{{task}} está atrasada",
+      nowMany: "{{count}} tarefas agora",
+      turnOther: "{{name}} não fez {{task}} nas últimas {{count}} vezes",
+      turnSelf: "Você não fez {{task}} nas últimas {{count}} vezes",
+    },
+    whose: {
+      ANY_MEMBER: "qualquer um pode fazer",
+      MINE: "sua vez",
+      PERSONAL: "",
+      SEVERAL: "você e {{name}}",
+    },
+  },
   routineSwap: {
     accepted: '{{name}} pegou "{{task}}" {{when}}.',
     changed: '{{name}} mudou "{{task}}" {{when}} para {{owner}}.',
@@ -89,13 +129,32 @@ const notifications = {
       IOS: "iPhone/iPad",
       WEB: "Web",
     },
+    previewKind: {
+      LATE: "Atraso de 1 hora, se não marcar",
+      REMINDER: "Lembrete na hora",
+      REMINDER_GROUP: "Lembrete na hora, agrupado",
+      SUMMARY: "Tarefas do dia, dentro do resumo",
+    },
     quiet: "Horário silencioso",
     quietFrom: "Silêncio a partir de",
     quietTo: "Até",
     remove: "Remover",
+    routineFoot:
+      'Desligar aqui vale para todas as rotinas. Para calar uma rotina só para você, use o sino "Avisos desta rotina" no detalhe dela.',
     routineGroup: "Rotinas",
-    routineHint:
-      "Aviso urgente quando alguém pede para você pegar ou trocar uma tarefa, responde ao seu pedido ou muda de quem é a vez",
+    routineHint: {
+      ROUTINE_ALERT:
+        "Um push quando a tarefa com hora fica 1 hora sem marcação, e quando alguém da família não fez a vez dele 3 vezes seguidas.",
+      ROUTINE_DAY:
+        'Linhas de Rotinas no resumo diário: suas tarefas de hoje e as atrasadas, com "última chance hoje".',
+      ROUTINE_REMINDER:
+        'Tarefas com hora exata, na hora marcada. Para quem é a vez; em "vários", cada responsável; em "qualquer membro", todos. Várias no mesmo minuto viram um push só.',
+      ROUTINE_SWAP:
+        "Aviso urgente quando alguém pede para você pegar ou trocar uma tarefa, responde ao seu pedido ou muda de quem é a vez",
+    },
+    routineNew: "NOVO",
+    routineQuietHint:
+      "Lembrete de rotina que cai no horário silencioso não é enviado: a tarefa já está no resumo da manhã.",
     summaryInQuiet: "Escolha um horário fora do silêncio",
     summaryTime: "Resumo diário às",
     test: "Enviar aviso de teste",
@@ -103,6 +162,8 @@ const notifications = {
     thisDevice: "este",
     timeZone: "Fuso horário (deste aparelho)",
     title: "Notificações",
+    todayPreview: "Hoje você receberia",
+    todayPreviewEmpty: "Nenhum aviso de rotina com os tipos desligados.",
     travelGroup: "Viagens",
     travelHelp:
       "Aviso com hora marcada só para reservas. O resto vem no resumo diário, menos dois avisos urgentes durante a viagem. Abra o app ao chegar para os avisos seguirem o fuso de lá.",
@@ -159,7 +220,10 @@ const notifications = {
     FINANCE_INVOICE_DUE: "Fatura vencendo",
     INVESTMENT_REVIEW_DUE: "Revisões de investimentos",
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
-    ROUTINE_SWAP: "Pedidos de rotina",
+    ROUTINE_ALERT: "Atrasos e vez não feita",
+    ROUTINE_DAY: "Tarefas do dia",
+    ROUTINE_REMINDER: "Lembrete na hora",
+    ROUTINE_SWAP: "Trocas",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",
     TRAVEL_BOOKING: "Reservas",

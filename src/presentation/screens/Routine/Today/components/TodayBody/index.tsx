@@ -32,6 +32,10 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
     return (
       <OccurrenceRow
         compact={compact}
+        highlighted={
+          vm.focus?.taskId === model.taskId &&
+          vm.focus.dueDate === model.dueDate
+        }
         key={model.key}
         meId={vm.meId}
         model={model}
@@ -41,6 +45,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
         onMarkBy={vm.onMarkBy}
         onOpenTask={vm.onOpenTask}
         onPass={vm.onPass}
+        onReveal={vm.onReveal}
         onSkip={vm.onSkip}
         onSwap={vm.onSwap}
         onUndo={vm.onUndo}

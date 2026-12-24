@@ -1,6 +1,6 @@
 import { useIsFocused } from "@react-navigation/native";
 import { act, renderHook } from "@testing-library/react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
@@ -738,5 +738,46 @@ describe("overdue shortcuts (spec 179)", () => {
       setup(dayOf({ previousTotal: 0 })).result.current.previousSeeAll,
     ).toBeNull();
     expect(setup(undefined).result.current.previousSeeAll).toBeNull();
+  });
+});
+
+describe("the task param (spec 180)", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
+  });
+
+  it("SHOULD select the date, focus the task for 2 seconds AND clear the params", () => {
+    jest.useFakeTimers();
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ date: "2026-12-22", task: "a" } as never);
+
+    const { result } = setup();
+
+    expect(useRoutineDay).toHaveBeenLastCalledWith({ date: "2026-12-22" });
+    expect(result.current.focus).toEqual({
+      dueDate: "2026-12-22",
+      taskId: "a",
+    });
+    expect(router.setParams).toHaveBeenCalledWith({
+      date: undefined,
+      request: undefined,
+      task: undefined,
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+
+    expect(result.current.focus).toBeNull();
+  });
+
+  it("SHOULD NOT focus anything WHEN there is no task", () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ date: "2026-12-22" } as never);
+
+    expect(setup().result.current.focus).toBeNull();
   });
 });

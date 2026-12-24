@@ -525,3 +525,73 @@ describe("request frame (spec 177)", () => {
     );
   });
 });
+
+describe("notices frame (spec 180)", () => {
+  it("SHOULD draw the wide dialog with radius 22, a header without a line, a 22/800 title, an outlined close button AND a 28x32 body", () => {
+    setup({ frame: "notices", size: "form", subtitle: "Casa" }, "expanded");
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 22, paddingTop: 0 }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-body").props.contentContainerStyle,
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        gap: 20,
+        paddingBottom: 28,
+        paddingHorizontal: 32,
+        paddingTop: 20,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 22, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-subtitle").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 13, fontWeight: "600" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.surface,
+        borderRadius: 12,
+        borderWidth: 1,
+        height: 44,
+        width: 44,
+      }),
+    );
+  });
+
+  it("SHOULD draw the phone sheet with radius 22, a 40x4 grabber, an 18/800 title, the trailing switch AND no close button", () => {
+    setup({
+      frame: "notices",
+      headerTrailing: <Text>switch</Text>,
+      subtitle: "Casa",
+    });
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-grabber", { hidden: true }).props.children
+          .props.style,
+      ),
+    ).toEqual(
+      expect.objectContaining({ borderRadius: 2, height: 4, width: 40 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 18, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-subtitle").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 12, fontWeight: "600" }));
+    expect(screen.getByText("switch")).toBeOnTheScreen();
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+  });
+});

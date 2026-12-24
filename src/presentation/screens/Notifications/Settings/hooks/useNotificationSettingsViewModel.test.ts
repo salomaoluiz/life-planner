@@ -136,3 +136,39 @@ it("SHOULD report the test as sent", () => {
 
   expect(setup().result.current.testSent).toBe(true);
 });
+
+it("SHOULD expose the routine preview filtered by the switches AND the New flag (spec 180)", () => {
+  jest.useFakeTimers().setSystemTime(new Date("2026-12-26T12:00:00Z"));
+
+  const { routine } = setup({
+    items: [
+      {
+        count: 1,
+        kind: "REMINDER",
+        time: "19:00",
+        title: "Water",
+        type: "ROUTINE_REMINDER",
+      },
+      {
+        count: 1,
+        kind: "LATE",
+        time: "21:00",
+        title: "Trash",
+        type: "ROUTINE_ALERT",
+      },
+    ],
+    tickMinutes: 30,
+    timeZone: "UTC",
+    types: { ROUTINE_REMINDER: false },
+  }).result.current;
+
+  jest.useRealTimers();
+
+  expect(routine.preview).toEqual([
+    { kind: "LATE", time: "21:00", title: "Trash" },
+  ]);
+  expect(routine.isNew("ROUTINE_DAY")).toBe(true);
+  expect(routine.isNew("ROUTINE_SWAP")).toBe(false);
+  expect(routine.previewLoading).toBe(false);
+  expect(routine.previewFailed).toBe(false);
+});

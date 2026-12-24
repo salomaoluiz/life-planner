@@ -175,3 +175,54 @@ it("SHOULD tell a data source warning from its reason, not from a name (spec 132
   ).toBeOnTheScreen();
   expect(screen.queryByText("BRAPI_RESERVED")).toBeNull();
 });
+
+it("SHOULD draw a routine notice as a routine card with its action (spec 180)", () => {
+  const routineRow = {
+    groups: [
+      {
+        items: [
+          {
+            detail: "",
+            dueLabel: "",
+            key: "r1",
+            label: "Trash",
+            route: "/routines/today?date=2026-11-23&task=t-1",
+            snapshot: {
+              description: "Trash",
+              routineEvent: "REMINDER",
+              routineName: "House",
+              taskName: "Trash",
+              timeOfDay: "20:00",
+              whose: "MINE",
+            },
+            state: "DUE_TODAY",
+            type: "ROUTINE_REMINDER",
+          },
+        ],
+        state: "DUE_TODAY",
+      },
+    ],
+    id: "n-2",
+    isReminder: true,
+    isUnread: true,
+    isUrgent: false,
+    itemCount: 1,
+    routine: true,
+    time: "20:00",
+    title: "Trash",
+  };
+
+  setup({
+    days: [{ key: "2026-11-23", label: "Hoje", rows: [routineRow] }],
+  });
+
+  expect(
+    screen.getByText(/notifications.routineNotice.badge.REMINDER/),
+  ).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId(notificationsTestIds.noticeAction("n-2")));
+
+  expect(vm.onItemPress).toHaveBeenCalledWith(
+    "/routines/today?date=2026-11-23&task=t-1",
+  );
+});

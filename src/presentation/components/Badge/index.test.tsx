@@ -122,3 +122,40 @@ it("SHOULD be the 20 px phone tag: radius 10, padding 0x7, 11/800 (spec 179)", (
     expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
   );
 });
+
+it.each([
+  ["notice", 22, 11, 8, 11],
+  ["pill", 32, 16, 12, 13],
+  ["pillCompact", 28, 14, 10, 12],
+] as const)(
+  "SHOULD be the %s badge: height %i, radius %i, padding 0x%i, %ipx / 800 (spec 180)",
+  (size, height, borderRadius, paddingHorizontal, fontSize) => {
+    setup({ size });
+    expect(root()).toEqual(
+      expect.objectContaining({
+        borderRadius,
+        height,
+        paddingHorizontal,
+        paddingVertical: 0,
+      }),
+    );
+    expect(label().fontSize).toBe(fontSize);
+    expect(label().fontWeight).toBe("800");
+  },
+);
+
+it("SHOULD uppercase the notice badge with a 0.05em letter spacing (spec 180)", () => {
+  setup({ size: "notice" });
+  expect(label().textTransform).toBe("uppercase");
+  expect(label().letterSpacing).toBeCloseTo(0.55);
+});
+
+it("SHOULD strike the label through WHEN struck (spec 180)", () => {
+  setup({ size: "pill", struck: true });
+  expect(label().textDecorationLine).toBe("line-through");
+});
+
+it("SHOULD NOT strike the label WHEN not struck", () => {
+  setup({ size: "pill" });
+  expect(label().textDecorationLine).toBeUndefined();
+});

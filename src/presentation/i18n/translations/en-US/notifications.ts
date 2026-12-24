@@ -61,6 +61,46 @@ const notifications = {
     title: "Get expiry and bill notices",
   },
   reminderBadge: "REMINDER · {{time}}",
+  routineNotice: {
+    action: {
+      overdue: "See overdue",
+      summary: "Open summary",
+      today: "Open in Today",
+    },
+    and: "and",
+    andMore: "and {{count}} more",
+    badge: {
+      LATE: "OVERDUE",
+      REMINDER: "REMINDER · {{time}}",
+      SUMMARY: "SUMMARY",
+      TURN: "MISSED TURN",
+    },
+    body: {
+      lastChance: "last chance today",
+      late: "It was at {{time}}",
+      summaryOverdue: "{{count}} overdue",
+      summaryToday: "Routines today: {{count}} yours ({{timed}} with a time)",
+      turnHint: "If you can't, ask for a swap.",
+      turnMissed: "missed {{dates}}",
+    },
+    mode: {
+      ASSIGNEE: "assignee",
+      ROTATION: "rotation",
+    },
+    title: {
+      lateMany: "{{count}} tasks overdue",
+      lateOne: "{{task}} is overdue",
+      nowMany: "{{count}} tasks now",
+      turnOther: "{{name}} did not do {{task}} the last {{count}} times",
+      turnSelf: "You did not do {{task}} the last {{count}} times",
+    },
+    whose: {
+      ANY_MEMBER: "anyone can do it",
+      MINE: "your turn",
+      PERSONAL: "",
+      SEVERAL: "you and {{name}}",
+    },
+  },
   routineSwap: {
     accepted: '{{name}} took "{{task}}" {{when}}.',
     changed: '{{name}} changed "{{task}}" {{when}} to {{owner}}.',
@@ -88,13 +128,32 @@ const notifications = {
       IOS: "iPhone/iPad",
       WEB: "Web",
     },
+    previewKind: {
+      LATE: "1 hour overdue, if not marked",
+      REMINDER: "On-time reminder",
+      REMINDER_GROUP: "On-time reminder, grouped",
+      SUMMARY: "Today's tasks, inside the summary",
+    },
     quiet: "Quiet hours",
     quietFrom: "Quiet from",
     quietTo: "Until",
     remove: "Remove",
+    routineFoot:
+      'Turning a type off here applies to every routine. To mute one routine only for you, use the bell "Routine notices" on its detail.',
     routineGroup: "Routines",
-    routineHint:
-      "Urgent notice when someone asks you to take or swap a task, answers your request or changes whose turn it is",
+    routineHint: {
+      ROUTINE_ALERT:
+        "One push when a timed task is 1 hour without a mark, and when someone in the family missed their turn 3 times in a row.",
+      ROUTINE_DAY:
+        'Routine lines in the daily summary: your tasks today and the overdue ones, with "last chance today".',
+      ROUTINE_REMINDER:
+        "Tasks with an exact time, at that time. For whose turn it is; with several people, each of them; for any member, everyone. Several at the same minute become one push.",
+      ROUTINE_SWAP:
+        "Urgent notice when someone asks you to take or swap a task, answers your request or changes whose turn it is",
+    },
+    routineNew: "NEW",
+    routineQuietHint:
+      "A routine reminder inside quiet hours is not sent: the task is already in the morning summary.",
     summaryInQuiet: "Choose a time outside quiet hours",
     summaryTime: "Daily summary at",
     test: "Send test notice",
@@ -102,6 +161,8 @@ const notifications = {
     thisDevice: "this one",
     timeZone: "Time zone (this device)",
     title: "Notifications",
+    todayPreview: "You would receive today",
+    todayPreviewEmpty: "No routine notice with the types turned off.",
     travelGroup: "Trips",
     travelHelp:
       "Timed pushes only for bookings. Everything else comes in the daily summary, except two urgent notices during the trip. Open the app when you arrive so reminders follow the local time.",
@@ -158,7 +219,10 @@ const notifications = {
     FINANCE_INVOICE_DUE: "Invoice due",
     INVESTMENT_REVIEW_DUE: "Investment reviews",
     MARKET_DATA_SOURCE: "Market data sources",
-    ROUTINE_SWAP: "Routine requests",
+    ROUTINE_ALERT: "Overdue and missed turns",
+    ROUTINE_DAY: "Today's tasks",
+    ROUTINE_REMINDER: "On-time reminder",
+    ROUTINE_SWAP: "Swaps",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",
     TRAVEL_BOOKING: "Bookings",

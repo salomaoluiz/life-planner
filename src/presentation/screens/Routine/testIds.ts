@@ -59,6 +59,8 @@ const routineTestIds = {
     menuMove: "routines.detail.menu-move",
     menuReactivate: "routines.detail.menu-reactivate",
     newTask: "routines.detail.new-task",
+    // Spec 180: the bell that opens the routine notices modal.
+    notices: "routines.detail.notices",
     overflow: "routines.detail.overflow",
     reactivateTask: (id: string) => `routines.detail.reactivate-task.${id}`,
     screen: "routines.detail.screen",
@@ -123,6 +125,28 @@ const routineTestIds = {
     tab: "tab-routines",
   },
   // Spec 179: the Overdue screen (`/routines/overdue`); the chips are a wrapper view (the kit ids are only prefixes).
+  // Spec 180: the "Routine notices" modal (`routines_notices`); the chips are a wrapper view (the pill ids below).
+  notices: {
+    chip: (type: string) => `routines.notices.chip.${type}`,
+    chips: "routines.notices.chips",
+    // The close button of the dialog frame is `<screen id>-close`.
+    close: "routines.notices.screen-close",
+    empty: "routines.notices.empty",
+    error: "routines.notices.error",
+    foot: "routines.notices.foot",
+    loading: "routines.notices.loading",
+    mute: "routines.notices.mute",
+    muted: "routines.notices.muted",
+    muteHint: "routines.notices.muteHint",
+    row: (taskId: string, date: string) =>
+      `routines.notices.row.${taskId}.${date}`,
+    rowReason: (taskId: string, date: string) =>
+      `routines.notices.row.${taskId}.${date}-sub`,
+    screen: "routines.notices.screen",
+    settingsLink: "routines.notices.settingsLink",
+    tz: "routines.notices.tz",
+    upcoming: "routines.notices.upcoming",
+  },
   overdue: {
     alert: (taskId: string, userId: string) =>
       `routines.overdue.alert.${taskId}.${userId}`,

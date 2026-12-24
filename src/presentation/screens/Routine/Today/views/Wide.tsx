@@ -46,6 +46,7 @@ function Wide({ vm }: AdaptiveViewProps<TodayVM>) {
         />
       }
       scroll
+      scrollRef={vm.scrollRef}
       testID={ids.screen}
     >
       <View style={styles.screen}>

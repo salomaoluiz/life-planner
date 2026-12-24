@@ -72,3 +72,23 @@ it("SHOULD open Today on the date AND the request of a routine swap notice (spec
     pathname: "/routines/today",
   });
 });
+
+it("SHOULD open Today on the date AND the task of a routine reminder (spec 180)", () => {
+  expect(
+    resolveNoticeTarget("/routines/today?date=2026-12-25&task=t-1"),
+  ).toEqual({
+    params: { date: "2026-12-25", task: "t-1" },
+    pathname: "/routines/today",
+  });
+});
+
+it("SHOULD open Overdue on the person of a turn alert (spec 180)", () => {
+  expect(resolveNoticeTarget("/routines/overdue?person=u-2")).toEqual({
+    params: { person: "u-2" },
+    pathname: "/routines/overdue",
+  });
+  expect(resolveNoticeTarget("/routines/overdue")).toEqual({
+    params: undefined,
+    pathname: "/routines/overdue",
+  });
+});

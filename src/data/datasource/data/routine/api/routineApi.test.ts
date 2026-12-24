@@ -432,6 +432,29 @@ describe("overdue and skip batch (spec 179)", () => {
     );
   });
 
+  it("SHOULD read the notices of a routine, the today preview AND put the mute (spec 180)", async () => {
+    jest.mocked(api.get).mockResolvedValue({ muted: true });
+    jest.mocked(api.put).mockResolvedValue({ muted: false });
+
+    expect((await routineApi.getRoutineNotices("r-1")).muted).toBe(true);
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/r-1/notices");
+
+    jest.mocked(api.get).mockResolvedValue({ items: [] });
+
+    expect(await routineApi.getRoutineNoticesToday()).toEqual({ items: [] });
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/notices/today");
+
+    const result = await routineApi.setRoutineNoticesMute({
+      muted: false,
+      routineId: "r-1",
+    });
+
+    expect(api.put).toHaveBeenCalledWith("/v1/routines/r-1/notices", {
+      muted: false,
+    });
+    expect(result.muted).toBe(false);
+  });
+
   it("SHOULD post the dates with the reason AND return the occurrences", async () => {
     jest.mocked(api.post).mockResolvedValue({
       items: [{ dueDate: "2026-12-21", routineId: "r-1", taskId: "t-1" }],

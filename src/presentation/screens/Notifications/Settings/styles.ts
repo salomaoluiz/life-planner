@@ -31,6 +31,8 @@ function useStyles() {
         gap: theme.sizes.spacing.sm,
         justifyContent: "space-between",
       },
+      // Spec 180: the "Routines" card has no gap of its own, its rows carry the 14 px padding.
+      routineCard: { gap: theme.sizes.spacing.xxs },
       section: { gap: theme.sizes.spacing.sm },
     }),
     theme,

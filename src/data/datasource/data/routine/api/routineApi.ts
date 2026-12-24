@@ -1,5 +1,6 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
+import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
@@ -166,6 +167,29 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async getRoutineNotices(routineId) {
+    try {
+      return RoutineNoticesModel.toNotices(
+        await api.get<Json>(`${BASE}/${routineId}/notices`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineNotices",
+        routineId,
+      });
+    }
+  },
+  async getRoutineNoticesToday() {
+    try {
+      return RoutineNoticesModel.toToday(
+        await api.get<Json>(`${BASE}/notices/today`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineNoticesToday",
+      });
+    }
+  },
   async getRoutineOverdue({ ownerId }) {
     try {
       return RoutineOverdueModel.toOverdue(
@@ -296,6 +320,22 @@ export const routineApi: RoutineDatasource = {
           taskId,
         },
         body,
+      );
+    }
+  },
+  async setRoutineNoticesMute({ muted, routineId }) {
+    try {
+      return RoutineNoticesModel.toNotices(
+        await api.put<Json>(`${BASE}/${routineId}/notices`, { muted }),
+      );
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        {
+          datasource: "RoutineDatasource - setRoutineNoticesMute",
+          routineId,
+        },
+        { muted },
       );
     }
   },

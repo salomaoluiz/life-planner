@@ -1,0 +1,169 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-notices-modal
+tags:
+  - routines
+  - spec-180
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 180: the bell of the routine detail opens "Routine notices": the types that are on, the next timed reminders (a
+# 19:00 task for any member and a 23:00 task that falls in the default quiet hours, so it is greyed out and not sent),
+# the mute switch (saved, kept after a reload) and the link to the settings. A second routine with an any-time task has
+# no timed reminder: the empty state. Pushes and notices only exist after the tick job, which Maestro cannot trigger, so
+# the collectors and the center cards are unit tested. Traps: (2) the settings link pushes inside a timeout, (4) ids
+# expose only their a11y label, texts are asserted apart, (5) the dialog scrolls with explicit swipes, (6) both users are
+# named "E2E User", (7) the dates come from the script outputs.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Plants
+      TIME: "19:00"
+- evalScript: ${output.PLANTS = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Sweep
+      TIME: "23:00"
+- evalScript: ${output.SWEEP = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Quiet
+- evalScript: ${output.QUIET_ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.QUIET_ROUTINE}
+      NAME: E2E Anytime
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "1"
+- evalScript: ${output.TOMORROW = output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/detail/${output.ROUTINE}
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.screen"
+    timeout: 20000
+# The bell opens the modal over the detail.
+- tapOn:
+    id: "routines.detail.notices"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.notices.chips"
+- assertVisible:
+    id: "routines.notices.chip.ROUTINE_REMINDER"
+- assertVisible:
+    id: "routines.notices.chip.ROUTINE_ALERT"
+# The 19:00 task for any member is a normal row; the 23:00 one falls in the default quiet hours.
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.row.${output.PLANTS}.${output.TOMORROW}"
+    timeout: 20000
+- assertVisible: ".*any member.*"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.row.${output.SWEEP}.${output.TOMORROW}"
+    timeout: 20000
+- assertVisible: ".*in quiet hours · not sent.*"
+# Mute: the list gives way to the muted state, and the choice is kept after a reload.
+- tapOn:
+    id: "routines.notices.mute"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.muted"
+    timeout: 20000
+- assertVisible: ".*Routine muted: no reminders.*"
+- assertNotVisible:
+    id: "routines.notices.row.${output.PLANTS}.${output.TOMORROW}"
+- tapOn:
+    id: "routines.notices.screen-close"
+- assertNotVisible:
+    id: "routines.notices.screen"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/detail/${output.ROUTINE}
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.notices"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.muted"
+    timeout: 20000
+# Unmute: the rows come back.
+- tapOn:
+    id: "routines.notices.mute"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.row.${output.PLANTS}.${output.TOMORROW}"
+    timeout: 20000
+# The settings link closes the dialog and opens Settings > Notifications (the push waits one tick).
+- tapOn:
+    id: "routines.notices.settingsLink"
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.screen"
+    timeout: 20000
+# A routine with only an any-time task has no timed reminder: the empty state.
+- openLink: ${E2E_WEB_URL}/routines/detail/${output.QUIET_ROUTINE}
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.notices"
+- extendedWaitUntil:
+    visible:
+      id: "routines.notices.empty"
+    timeout: 20000
+- assertVisible: ".*No timed reminder in the next 7 days.*"

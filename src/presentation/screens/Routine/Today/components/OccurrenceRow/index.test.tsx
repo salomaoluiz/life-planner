@@ -1,3 +1,5 @@
+import { View } from "react-native";
+
 import { fireEvent, render, screen } from "@tests";
 
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
@@ -179,4 +181,37 @@ it("SHOULD use the swap badge id for a swapped row", () => {
   expect(
     screen.getByTestId("routines.today.row.t-1.2026-12-21.swap"),
   ).toBeOnTheScreen();
+});
+
+it("SHOULD outline the row WHEN highlighted AND report its y to scroll (spec 180)", () => {
+  const onReveal = jest.fn();
+  const measureInWindow = jest.fn((callback: (x: number, y: number) => void) =>
+    callback(0, 320),
+  );
+
+  jest
+    .spyOn(View.prototype, "measureInWindow" as never)
+    .mockImplementation(measureInWindow as never);
+
+  render(
+    <OccurrenceRow
+      compact={false}
+      highlighted
+      meId="u-1"
+      model={model()}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onCheck={jest.fn()}
+      onMarkBy={jest.fn()}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onReveal={onReveal}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      today="2026-12-21"
+    />,
+  );
+
+  expect(onReveal).toHaveBeenCalledWith(320);
 });

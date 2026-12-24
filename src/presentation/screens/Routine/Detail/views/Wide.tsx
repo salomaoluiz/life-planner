@@ -109,9 +109,29 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
     );
   }
 
+  // Spec 180: the bell opens "Routine notices"; it shows the muted state and is hidden for a read-only routine.
+  function renderBell() {
+    if (vm.readOnly) {
+      return null;
+    }
+
+    return (
+      <IconButton
+        accessibilityLabel={t("routines.detail.notices")}
+        cornerRadius={12}
+        name={vm.muted ? "bell-off-outline" : "bell-outline"}
+        onPress={vm.onNotices}
+        selected={vm.muted}
+        testID={ids.notices}
+        variant="outlined"
+      />
+    );
+  }
+
   function renderActions() {
     return (
       <View style={styles.headerActions}>
+        {renderBell()}
         {vm.writable ? (
           <Button.Secondary
             label={t("routines.detail.edit")}
