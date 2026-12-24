@@ -1,0 +1,68 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-templates-empty
+tags:
+  - routines
+  - spec-184
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 184: a user with no routine sees the five group shortcuts; "Pet" opens the Templates screen filtered by Pet; once a
+# routine exists the shortcuts are gone.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000
+- assertVisible: "You don't have routines yet"
+- assertVisible:
+    id: "routines.list.emptyGroup.HOME"
+- assertVisible:
+    id: "routines.list.emptyGroup.PET"
+- assertVisible:
+    id: "routines.list.emptyGroup.WORKOUT"
+- assertVisible:
+    id: "routines.list.emptyGroup.HEALTH"
+- assertVisible:
+    id: "routines.list.emptyGroup.STUDY"
+- assertVisible: "House"
+- assertVisible: "Pet"
+- tapOn:
+    id: "routines.list.emptyGroup.PET"
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.templates.use.PET_DOG"
+- assertNotVisible:
+    id: "routines.templates.use.HOME_WEEKLY_CLEANING"
+# With one routine the usual list shows.
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E First
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.list.empty"

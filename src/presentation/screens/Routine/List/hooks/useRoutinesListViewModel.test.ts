@@ -14,11 +14,13 @@ import {
 } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
+import useRoutineTemplates from "@screens/Routine/hooks/useRoutineTemplates";
 
 import { ownersFixture, routineFixture } from "../../mocks/fixtures";
 import useRoutinesListViewModel from "./useRoutinesListViewModel";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("@screens/Routine/hooks/useRoutineTemplates");
 jest.mock("@infrastructure/fetcher");
 jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
@@ -43,6 +45,7 @@ const personal = routineFixture({
 const family = routineFixture({ id: "r-f" });
 const counts = { active: 2, archived: 1 };
 const refetch = jest.fn();
+let templatesData: unknown;
 const mutate = jest.fn();
 
 function page(items = [personal, family], nextCursor: null | string = null) {
@@ -60,6 +63,9 @@ function setup(
     .mockReturnValue({ data: { profile: { id: "u-1" } } } as never);
   jest.mocked(useMembersByUser).mockReturnValue(new Map());
   jest
+    .mocked(useRoutineTemplates)
+    .mockReturnValue({ data: templatesData } as never);
+  jest
     .mocked(useQuery)
     .mockReturnValue({ data, isFetching: false, refetch } as never);
   jest.mocked(useMutation).mockReturnValue({
@@ -75,6 +81,7 @@ function setup(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  templatesData = undefined;
   jest.mocked(useIsFocused).mockReturnValue(true);
 });
 
@@ -163,16 +170,109 @@ it("SHOULD say the list is empty AND loading AND failed", () => {
   expect(result.current.errorKey).toBe("routines.list.error");
 });
 
-it("SHOULD navigate to the detail AND open the form modal", () => {
+it("SHOULD navigate to the detail AND open the New routine choice (spec 184)", () => {
   const { result } = setup();
 
   result.current.onCardPress("r-p");
   result.current.onNewPress();
+  result.current.onScratch();
 
   expect(router.push).toHaveBeenCalledWith("/routines/detail/r-p");
-  expect(modalNavigation.openModal).toHaveBeenCalledWith(
+  expect(modalNavigation.openModal).toHaveBeenNthCalledWith(1, "routines_new", {
+    ownerId: undefined,
+  });
+  expect(modalNavigation.openModal).toHaveBeenNthCalledWith(
+    2,
     "routines_routine_form",
   );
+});
+
+it("SHOULD pass the selected writable owner to New routine, never a read-only one (spec 184)", () => {
+  const { result } = setup();
+
+  act(() => result.current.onFilterChange("f-1"));
+  result.current.onNewPress();
+
+  expect(modalNavigation.openModal).toHaveBeenLastCalledWith("routines_new", {
+    ownerId: "f-1",
+  });
+
+  const archivedOwners = ownersFixture.map((owner) =>
+    owner.id === "f-1" ? { ...owner, archived: true } : owner,
+  );
+  const archived = setup(page(), {}, archivedOwners);
+
+  act(() => archived.result.current.onFilterChange("f-1"));
+  archived.result.current.onNewPress();
+
+  expect(modalNavigation.openModal).toHaveBeenLastCalledWith("routines_new", {
+    ownerId: undefined,
+  });
+});
+
+it("SHOULD push the Templates screen AND the group filter of a tile (spec 184)", () => {
+  const { result } = setup();
+
+  result.current.onTemplatesPress();
+  result.current.onGroupTile("PET");
+
+  expect(router.push).toHaveBeenNthCalledWith(1, "/routines/templates");
+  expect(router.push).toHaveBeenNthCalledWith(2, {
+    params: { group: "PET" },
+    pathname: "/routines/templates",
+  });
+});
+
+it("SHOULD offer the five group tiles ONLY WHEN the user reads no routine at all (spec 184)", () => {
+  templatesData = {
+    groups: [{ key: "PET", name: "Pet" }],
+    items: [],
+    presets: [
+      {
+        color: "#B45309",
+        group: "PET",
+        icon: "dog",
+        key: "PET_DOG",
+        tasks: [],
+      },
+      {
+        color: "#B45309",
+        group: "PET",
+        icon: "cat",
+        key: "PET_CAT",
+        tasks: [],
+      },
+    ],
+  };
+  const none = setup({
+    counts: { active: 0, archived: 0 },
+    items: [],
+    nextCursor: null,
+  });
+
+  expect(none.result.current.hasNoRoutines).toBe(true);
+  expect(jest.mocked(useRoutineTemplates)).toHaveBeenCalledWith({
+    enabled: true,
+  });
+  expect(none.result.current.groupTiles).toEqual([
+    expect.objectContaining({
+      count: 'routines.empty.templatesCount_other {"count":2}',
+      key: "PET",
+      testID: "routines.list.emptyGroup.PET",
+      tint: "#FFF4E0",
+    }),
+  ]);
+
+  const archivedOnly = setup({
+    counts: { active: 0, archived: 1 },
+    items: [],
+    nextCursor: null,
+  });
+
+  expect(archivedOnly.result.current.hasNoRoutines).toBe(false);
+  expect(jest.mocked(useRoutineTemplates)).toHaveBeenLastCalledWith({
+    enabled: false,
+  });
 });
 
 it("SHOULD reactivate through the use case mutation AND ask before a delete, with the marks of the routine", async () => {

@@ -34,12 +34,15 @@ export interface BottomSheetProps {
   footerStart?: React.ReactNode;
   /** Spec 177: `request` draws the frame of the request dialogs exactly (radius 24, header with a line, 22/800 title,
    * square close button, body and footer paddings; on the phone grabber 40x5, padding 12x16x20, title 20/800) */
-  frame?: "notices" | "person" | "request";
+  frame?: "notices" | "person" | "request" | "templates";
   /** Spec 180: `notices` draws the routine notices dialog exactly (radius 22, header without a line, 22/800 title, outlined
    * 44 px close button, body 20x32x28 with gap 20; on the phone grabber 40x4, padding 10x16x24, gap 12, 18/800 title and
    * no close button: the sheet closes by the backdrop or a swipe) */
   /** Spec 183: `person` is the notices frame with a header of padding 20x28 and a line under it, a 20/800 title and a 13/700
    * subtitle on the dialog; the body of the dialog has no padding (the views draw their columns) */
+  /** Spec 184: `templates` is the request frame of the template dialogs (header 22x28 with a line, 22/800 title, 40 px close
+   * button of radius 12, body without padding for the two columns, footer 16x28 with a line; on the phone a 40x4 grabber,
+   * header 10x16x12, 19/800 title, no close button and a footer 12x16x24 with a line) */
   headerTrailing?: React.ReactNode;
   /** Drawn before the title in the header, e.g. the tile of the routine a task belongs to (spec 173) */
   leading?: React.ReactNode;
@@ -54,6 +57,8 @@ export interface BottomSheetProps {
   testID?: string;
   title: string;
   visible: boolean;
+  /** Spec 184: wide `form` with `paneScroll` only: the dialog height in px (820, 740), clamped to the window */
+  wideHeight?: number;
   /** Wide `form` only: overrides the default max width (720 on medium, 880 on expanded), e.g. 960 for the idea form (spec 164) */
   wideMaxWidth?: number;
 }
@@ -67,7 +72,7 @@ const SLIDE_OFFSET = 600;
 const SWIPE_CLOSE_DISTANCE = 80;
 
 function BottomSheet(props: BottomSheetProps) {
-  const { breakpoint } = useKitTheme();
+  const { breakpoint, spacing } = useKitTheme();
   const wide = breakpoint !== "compact";
   const window = useWindowSize();
   const isForm =
@@ -75,7 +80,8 @@ function BottomSheet(props: BottomSheetProps) {
   const wideForm = wide && isForm;
   const person = props.frame === "person";
   const notices = props.frame === "notices" || person;
-  const request = props.frame === "request" || notices;
+  const templates = props.frame === "templates";
+  const request = props.frame === "request" || notices || templates;
   const fluid =
     wideForm && props.size === "fluid" ? fluidSheetSize(window) : undefined;
   const panes = wideForm && !fluid && !!props.paneScroll;
@@ -85,12 +91,18 @@ function BottomSheet(props: BottomSheetProps) {
     breakpoint === "medium",
     props.size === "wizard" || props.size === "fluid",
     fluid,
-    panes
-      ? Math.min(window.height * PANE_HEIGHT_RATIO, PANE_MAX_HEIGHT)
-      : undefined,
+    panes ? paneHeight() : undefined,
     props.wideMaxWidth,
     props.frame,
   );
+  function paneHeight() {
+    if (props.wideHeight !== undefined) {
+      return Math.min(props.wideHeight, window.height - 2 * spacing.xl);
+    }
+
+    return Math.min(window.height * PANE_HEIGHT_RATIO, PANE_MAX_HEIGHT);
+  }
+
   const layout = useMemo(
     () => ({
       columns: wideForm ? (2 as const) : (1 as const),
@@ -156,6 +168,10 @@ function BottomSheet(props: BottomSheetProps) {
   }
 
   function titleSize() {
+    if (templates) {
+      return wideForm ? 22 : 19;
+    }
+
     if (wideForm) {
       return person ? 20 : 22;
     }
@@ -164,6 +180,10 @@ function BottomSheet(props: BottomSheetProps) {
   }
 
   function subtitleStyle() {
+    if (templates) {
+      return { size: 13, weight: "600" as const };
+    }
+
     if (notices) {
       return {
         size: wideForm ? 13 : 12,
@@ -177,7 +197,7 @@ function BottomSheet(props: BottomSheetProps) {
   // The close button; the notices sheet on the phone has none (it closes by the backdrop or a swipe) and shows its own
   // trailing switch instead.
   function renderHeaderEnd() {
-    if (notices && !wideForm) {
+    if ((notices || templates) && !wideForm) {
       return props.headerTrailing;
     }
 
@@ -185,6 +205,7 @@ function BottomSheet(props: BottomSheetProps) {
       <IconButton
         accessibilityLabel={props.closeLabel}
         {...(request && wideForm ? { cornerRadius: 12 } : {})}
+        {...(templates ? { diameter: 40, size: 18 } : {})}
         name="close"
         onPress={props.onClose}
         testID={testID && `${testID}-close`}
@@ -198,7 +219,7 @@ function BottomSheet(props: BottomSheetProps) {
       return "plain" as const;
     }
 
-    return notices ? ("outlined" as const) : ("soft" as const);
+    return notices && !templates ? ("outlined" as const) : ("soft" as const);
   }
 
   function renderFooter() {

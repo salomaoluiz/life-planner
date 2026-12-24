@@ -111,6 +111,42 @@ it("SHOULD draw the row button 44 px, radius 12, padding 14 AND 16 on the primar
   expect(rootStyle().paddingHorizontal).toBe(16);
 });
 
+it("SHOULD draw the template dialog buttons: footer 44/12/18 (20 primary), card 36/10/14, adjust 36/10/12, pick 40/12/16, cta 48/14 (spec 184)", () => {
+  setup({ size: "footer", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    height: 44,
+    paddingHorizontal: 18,
+  });
+  screen.unmount();
+  setup({ size: "footer" });
+  expect(rootStyle().paddingHorizontal).toBe(20);
+  screen.unmount();
+  setup({ size: "card", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 36,
+    paddingHorizontal: 14,
+  });
+  screen.unmount();
+  setup({ size: "adjust", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 36,
+    paddingHorizontal: 12,
+  });
+  screen.unmount();
+  setup({ size: "pick" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    height: 40,
+    paddingHorizontal: 16,
+  });
+  screen.unmount();
+  setup({ size: "cta" });
+  expect(rootStyle()).toMatchObject({ borderRadius: 14, height: 48 });
+});
+
 it("SHOULD stretch WHEN fullWidth", () => {
   setup({ fullWidth: true });
   expect(rootStyle().alignSelf).toBe("stretch");

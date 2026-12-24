@@ -27,9 +27,16 @@ onFlowComplete:
     visible:
       id: "routines.list.empty"
     timeout: 20000
-# The routine form: a name and the defaults of the color and icon.
+# The routine form: a name and the defaults of the color and icon. Spec 184: "New routine" opens the choice first; "Start from
+# scratch" opens the same form.
 - tapOn:
     id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.new.scratch"
+    timeout: 20000
+- tapOn:
+    id: "routines.new.scratch"
 - extendedWaitUntil:
     visible:
       id: "routines.form.name"

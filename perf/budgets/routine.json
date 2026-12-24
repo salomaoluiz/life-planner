@@ -1,4 +1,13 @@
 {
+  "routine.add-template.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_add_template"
+  },
+  "routine.add-template.render.mount": {
+    "maxCommits": 5
+  },
   "routine.balance.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -34,6 +43,15 @@
   },
   "routine.move-family.render.mount": {
     "maxCommits": 4
+  },
+  "routine.new-routine.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_new"
+  },
+  "routine.new-routine.render.mount": {
+    "maxCommits": 5
   },
   "routine.notices.mount.cold": {
     "maxDepth": 1,
@@ -87,6 +105,15 @@
     "route": "app/(app)/(tabs)/routines/index.tsx"
   },
   "routine.routines.render.mount": {
+    "maxCommits": 5
+  },
+  "routine.save-template.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_save_template"
+  },
+  "routine.save-template.render.mount": {
     "maxCommits": 5
   },
   "routine.skip-all.mount.cold": {
@@ -151,6 +178,24 @@
   },
   "routine.task-turns.render.mount": {
     "maxCommits": 4
+  },
+  "routine.template-edit.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "routines_template_edit"
+  },
+  "routine.template-edit.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.templates.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "route": "app/(app)/(tabs)/routines/templates.tsx"
+  },
+  "routine.templates.render.mount": {
+    "maxCommits": 5
   },
   "routine.today.mount.cold": {
     "maxDepth": 2,

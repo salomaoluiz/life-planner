@@ -110,6 +110,15 @@ export function formatTimeInput(text: string): string {
     : digits;
 }
 
+// Spec 184 FR 11: the frequency and the time of a template task as a form (the review adjusts them with the 173 fields).
+export function formFromFrequencyTime(
+  frequency: TaskFrequency,
+  time: TaskTime,
+  today: string,
+): TaskFormState {
+  return applyFrequency(applyTime(defaultTaskForm(today), time), frequency);
+}
+
 // An edit reads the stored task back into the form. `INTERVAL DAY 1` is "Every day" (it is NOT expanded to seven
 // weekdays again); the weekday and interval fields keep their defaults for the kinds the task does not use.
 export function fromTask(task: RoutineTask, today: string): TaskFormState {
@@ -123,40 +132,10 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     weekdays: [isoWeekday(task.startDate)],
     weight: task.weight,
   };
-  const withTime = applyTime(applyRotation(base, task, today), task.time);
-  const { frequency } = task;
-
-  if (frequency.kind === "ONCE") {
-    return { ...withTime, frequency: "once" };
-  }
-
-  if (frequency.kind === "TIMES_PER_WEEK") {
-    return {
-      ...withTime,
-      frequency: "timesPerWeek",
-      times: frequency.timesPerWeek,
-    };
-  }
-
-  if (frequency.unit === "WEEK") {
-    return {
-      ...withTime,
-      frequency: "weekdays",
-      weekdays: frequency.weekdays,
-      weeks: frequency.interval,
-    };
-  }
-
-  if (frequency.unit === "DAY" && frequency.interval === 1) {
-    return { ...withTime, frequency: "daily" };
-  }
-
-  return {
-    ...withTime,
-    everyInterval: frequency.interval,
-    everyUnit: frequency.unit,
-    frequency: "every",
-  };
+  return applyFrequency(
+    applyTime(applyRotation(base, task, today), task.time),
+    task.frequency,
+  );
 }
 
 export function isTaskFormValid(state: TaskFormState): boolean {
@@ -273,6 +252,43 @@ export function toTaskTime(state: TaskFormState): TaskTime {
   return state.timeChoice === "period"
     ? { kind: "PERIOD", period: state.period }
     : { kind: "ANY" };
+}
+
+function applyFrequency(
+  withTime: TaskFormState,
+  frequency: TaskFrequency,
+): TaskFormState {
+  if (frequency.kind === "ONCE") {
+    return { ...withTime, frequency: "once" };
+  }
+
+  if (frequency.kind === "TIMES_PER_WEEK") {
+    return {
+      ...withTime,
+      frequency: "timesPerWeek",
+      times: frequency.timesPerWeek,
+    };
+  }
+
+  if (frequency.unit === "WEEK") {
+    return {
+      ...withTime,
+      frequency: "weekdays",
+      weekdays: frequency.weekdays,
+      weeks: frequency.interval,
+    };
+  }
+
+  if (frequency.unit === "DAY" && frequency.interval === 1) {
+    return { ...withTime, frequency: "daily" };
+  }
+
+  return {
+    ...withTime,
+    everyInterval: frequency.interval,
+    everyUnit: frequency.unit,
+    frequency: "every",
+  };
 }
 
 // Spec 175 FR 10, 16: an edit shows the order as stored and "Starts with" = whoever has the turn on the anchor date under

@@ -29,6 +29,20 @@ const NOTICES = {
 // the two columns of the body are drawn by the screen (the body has no padding of its own on the dialog).
 const PERSON = { header: { horizontal: 28, vertical: 20 } };
 
+// Spec 184 (artboards "Web · Nova rotina", "Web · Salvar como modelo", "Web · Adicionar tarefas de um modelo" and "Celular ·
+// Nova rotina por modelo"): the request frame with a header of padding 22x28 and a line, a body without padding on the dialog
+// (the screens draw their two columns), a footer of padding 16x28 with a line and a gap of 12; the phone sheet has a 40x4
+// grabber 8 px from the top, a header of padding 10x16x12 with gap 10, a body of padding 0x16x16 with gap 10 and a footer of
+// padding 12x16x24 with a line.
+const TEMPLATES = {
+  body: { bottom: 16, gap: 10, horizontal: 16 },
+  footer: { gap: 12, horizontal: 28, vertical: 16 },
+  grabberTop: 8,
+  header: { gap: 12, horizontal: 28, vertical: 22 },
+  sheetFooter: { bottom: 24, horizontal: 16, top: 12 },
+  sheetHeader: { bottom: 12, gap: 10, horizontal: 16, top: 10 },
+};
+
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
     ? {
@@ -51,11 +65,12 @@ function useStyles(
   fluid?: { height: number; width: number },
   paneHeight?: number,
   wideMaxWidth?: number,
-  frame?: "notices" | "person" | "request",
+  frame?: "notices" | "person" | "request" | "templates",
 ) {
+  const templates = frame === "templates";
   const person = frame === "person";
   const notices = frame === "notices" || person;
-  const request = frame === "request" || notices;
+  const request = frame === "request" || notices || templates;
   const { colors, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
   let maxWidth = sizes.formMaxWidth;
@@ -201,7 +216,68 @@ function useStyles(
   });
 
   // The notices frame only replaces the body, the grabber and the two headers of the request frame.
+  if (templates) {
+    return { ...base, ...templatesStyles(wideForm) };
+  }
+
   return notices ? { ...base, ...noticesStyles(wideForm) } : base;
+
+  function templatesStyles(wide: boolean) {
+    return StyleSheet.create({
+      body: wide
+        ? { gap: 0 }
+        : {
+            gap: TEMPLATES.body.gap,
+            paddingBottom: TEMPLATES.body.bottom,
+            paddingHorizontal: TEMPLATES.body.horizontal,
+          },
+      footer: wide
+        ? {
+            alignItems: "center",
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            flexDirection: "row",
+            paddingHorizontal: TEMPLATES.footer.horizontal,
+            paddingVertical: TEMPLATES.footer.vertical,
+          }
+        : {
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            gap: spacing.xs,
+            paddingBottom: TEMPLATES.sheetFooter.bottom,
+            paddingHorizontal: TEMPLATES.sheetFooter.horizontal,
+            paddingTop: TEMPLATES.sheetFooter.top,
+          },
+      footerEnd: { flexDirection: "row", gap: TEMPLATES.footer.gap },
+      grabber: {
+        alignSelf: "center",
+        backgroundColor: colors.border,
+        borderRadius: NOTICES.grabber.radius,
+        height: NOTICES.grabber.height,
+        marginTop: TEMPLATES.grabberTop,
+        width: GRABBER.width,
+      },
+      header: {
+        alignItems: "center",
+        columnGap: TEMPLATES.sheetHeader.gap,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingBottom: TEMPLATES.sheetHeader.bottom,
+        paddingHorizontal: TEMPLATES.sheetHeader.horizontal,
+        paddingTop: TEMPLATES.sheetHeader.top,
+      },
+      headerForm: {
+        alignItems: "center",
+        borderBottomColor: colors.border,
+        borderBottomWidth: 1,
+        columnGap: TEMPLATES.header.gap,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: TEMPLATES.header.horizontal,
+        paddingVertical: TEMPLATES.header.vertical,
+      },
+    });
+  }
 
   function frameRadius() {
     if (notices) {

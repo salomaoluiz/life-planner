@@ -25,6 +25,9 @@ export interface IconTileProps {
   /** xl (56) and xxl (72) are the list and detail tiles of a routine (spec 173) */
   size?: "lg" | "md" | "sm" | "xl" | "xxl";
   testID?: string;
+  /** Spec 184: the exact background of a design that asks for one (the tile tints of the ready-made routine templates);
+   * wins over the 16% tint of `color` */
+  tint?: string;
   tone?: Tone;
 }
 
@@ -93,6 +96,10 @@ function IconTile(props: IconTileProps) {
   function backgroundOf(): string {
     if (props.missed) {
       return colors.background;
+    }
+
+    if (props.tint && !props.dashed) {
+      return props.tint;
     }
 
     return props.dashed ? "transparent" : background;

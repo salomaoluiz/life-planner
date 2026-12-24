@@ -1,0 +1,11 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 184. Params: TOKEN, USER_ID, ROUTINE_ID, NAME; optional OWNER (USER default, or FAMILY) and OWNER_ID (the user by
+# default). Output: TEMPLATE_ID.
+- runScript:
+    file: ../../scripts/setup/create-routine-template.js
+    env:
+      TOKEN: ${TOKEN}
+      USER_ID: ${USER_ID}
+      ROUTINE_ID: ${ROUTINE_ID}
+      NAME: ${NAME}

@@ -180,6 +180,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     "PrepaymentModal",
   ),
   quick_add: lazyModal(async () => import("@screens/QuickAdd")),
+  routines_add_template: lazyModal(
+    async () => import("@screens/Routine/Modals/AddFromTemplateModal"),
+  ),
   routines_change_owner: lazyModal(
     async () => import("@screens/Routine/Modals/ChangeOwnerModal"),
   ),
@@ -189,6 +192,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_move_family: lazyModal(
     async () => import("@screens/Routine/Modals/MoveToFamilyModal"),
   ),
+  routines_new: lazyModal(
+    async () => import("@screens/Routine/Modals/NewRoutineModal"),
+  ),
   routines_notices: lazyModal(
     async () => import("@screens/Routine/Modals/NoticesModal"),
   ),
@@ -197,6 +203,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   ),
   routines_routine_form: lazyModal(
     async () => import("@screens/Routine/Modals/RoutineFormModal"),
+  ),
+  routines_save_template: lazyModal(
+    async () => import("@screens/Routine/Modals/SaveTemplateModal"),
   ),
   routines_skip: lazyModal(
     async () => import("@screens/Routine/Modals/SkipModal"),
@@ -212,6 +221,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   ),
   routines_task_turns: lazyModal(
     async () => import("@screens/Routine/Modals/TaskTurnsModal"),
+  ),
+  routines_template_edit: lazyModal(
+    async () => import("@screens/Routine/Modals/TemplateEditModal"),
   ),
   section_picker: lazyModal(
     async () => import("@screens/Financial/SectionPicker"),

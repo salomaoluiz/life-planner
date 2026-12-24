@@ -1,0 +1,54 @@
+import { act, renderHook } from "@testing-library/react-native";
+
+import { flashText, setRoutineFlash, useRoutineFlash } from "./routineFlash";
+
+it("SHOULD hand a flash to a subscriber AND clear it on dismiss", () => {
+  const { result } = renderHook(() => useRoutineFlash());
+
+  expect(result.current.flash).toBeNull();
+
+  act(() => setRoutineFlash({ count: 7, message: "routines.review.created" }));
+
+  expect(result.current.flash).toEqual({
+    count: 7,
+    message: "routines.review.created",
+  });
+
+  act(() => result.current.dismiss());
+
+  expect(result.current.flash).toBeNull();
+});
+
+it("SHOULD replace the first flash with a second one AND show it to a late reader", () => {
+  act(() =>
+    setRoutineFlash({ count: 1, message: "routines.addTemplate.done" }),
+  );
+  act(() =>
+    setRoutineFlash({ count: 2, message: "routines.addTemplate.done" }),
+  );
+
+  const { result } = renderHook(() => useRoutineFlash());
+
+  expect(result.current.flash?.count).toBe(2);
+
+  act(() => result.current.dismiss());
+});
+
+it("SHOULD pick the plural form of a counted message AND leave a plain one alone", () => {
+  function t(key: string, params?: Record<string, unknown>) {
+    return params ? `${key} ${JSON.stringify(params)}` : key;
+  }
+
+  expect(
+    flashText({ count: 1, message: "routines.review.created" }, t as never),
+  ).toBe('routines.review.created_one {"count":1,"skipped":0}');
+  expect(
+    flashText(
+      { count: 4, message: "routines.addTemplate.doneSkipped", skipped: 2 },
+      t as never,
+    ),
+  ).toBe('routines.addTemplate.doneSkipped_other {"count":4,"skipped":2}');
+  expect(flashText({ message: "routines.saveTemplate.done" }, t as never)).toBe(
+    "routines.saveTemplate.done",
+  );
+});

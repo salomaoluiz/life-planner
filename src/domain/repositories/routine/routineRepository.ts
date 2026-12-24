@@ -28,7 +28,31 @@ import {
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
+import {
+  RoutineTemplateDetail,
+  RoutineTemplateItem,
+  RoutineTemplates,
+  SaveAsTemplateInput,
+  TemplateTaskInput,
+} from "@domain/entities/routine/RoutineTemplateEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+export interface AddTemplateTasksParams {
+  routineId: string;
+  tasks: TemplateTaskInput[];
+}
+
+export interface AddTemplateTasksResult {
+  created: number;
+  items: RoutineTask[];
+  skipped: string[];
+}
+
+// Spec 184 FR 13: the routine and its ticked tasks in one request (`templateName` is for the activity history only).
+export type CreateRoutineFromTemplateParams = CreateRoutineParams & {
+  tasks: TemplateTaskInput[];
+  templateName?: string;
+};
 
 export interface CreateRoutineParams {
   color?: string;
@@ -107,6 +131,11 @@ export interface GetRoutineTaskHistoryParams {
   taskId: string;
 }
 
+// Spec 184: the app presets come in the language of the app.
+export interface GetRoutineTemplatesParams {
+  locale: string;
+}
+
 // Spec 178 FR 1: one Monday-Sunday week (the API default is the current one); `ownerId` narrows to one owner.
 export interface GetRoutineWeekParams {
   ownerId?: string;
@@ -135,8 +164,15 @@ export interface GetTaskTurnsParams {
 export type RoutineRepository = {
   // Spec 177 FR 12: the acceptor gets the request and the overrides it wrote.
   acceptSwapRequest(id: string): Promise<SwapRequestResult>;
+  // Spec 184 FR 25: `skipped` lists the names that already existed (never created twice).
+  addTemplateTasks(
+    params: AddTemplateTasksParams,
+  ): Promise<AddTemplateTasksResult>;
   cancelSwapRequest(id: string): Promise<RoutineSwapRequest>;
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
+  createRoutineFromTemplate(
+    params: CreateRoutineFromTemplateParams,
+  ): Promise<{ item: RoutineSummary; taskCount: number }>;
   createRoutineTask(params: CreateRoutineTaskParams): Promise<RoutineTask>;
   createSwapRequest(
     params: CreateSwapRequestParams,
@@ -144,6 +180,7 @@ export type RoutineRepository = {
   deleteMark(params: DeleteMarkParams): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
   deleteRoutineTask(id: string): Promise<void>;
+  deleteRoutineTemplate(id: string): Promise<void>;
   getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
@@ -160,6 +197,10 @@ export type RoutineRepository = {
   getRoutineTaskHistory(
     params: GetRoutineTaskHistoryParams,
   ): Promise<RoutineTaskHistory>;
+  getRoutineTemplate(id: string): Promise<RoutineTemplateDetail>;
+  getRoutineTemplates(
+    params: GetRoutineTemplatesParams,
+  ): Promise<RoutineTemplates>;
   getRoutineWeek(params: GetRoutineWeekParams): Promise<RoutineWeek>;
   getSwapOptions(
     params: GetSwapOptionsParams,
@@ -167,6 +208,9 @@ export type RoutineRepository = {
   getSwapRequests(params: GetSwapRequestsParams): Promise<RoutineSwapRequests>;
   getTaskTurns(params: GetTaskTurnsParams): Promise<RoutineTaskTurns>;
   refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
+  saveRoutineAsTemplate(
+    params: SaveRoutineAsTemplateParams,
+  ): Promise<RoutineTemplateItem>;
   setMark(params: SetMarkParams): Promise<RoutineOccurrence>;
   // Spec 177 FR 15: `null` = back to the computed owner.
   setOccurrenceOwner(
@@ -180,7 +224,15 @@ export type RoutineRepository = {
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
   updateRoutine(params: UpdateRoutineParams): Promise<RoutineSummary>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;
+  updateRoutineTemplate(
+    params: UpdateRoutineTemplateParams,
+  ): Promise<RoutineTemplateItem>;
 };
+
+export interface SaveRoutineAsTemplateParams {
+  input: SaveAsTemplateInput;
+  routineId: string;
+}
 
 export interface SetMarkParams {
   dueDate: string;
@@ -221,3 +273,9 @@ export interface UpdateRoutineParams {
 export type UpdateRoutineTaskParams = UpdateRoutineTaskInput & {
   id: string;
 };
+
+export interface UpdateRoutineTemplateParams {
+  description?: null | string;
+  id: string;
+  name?: string;
+}

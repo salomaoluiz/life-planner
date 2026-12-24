@@ -153,3 +153,18 @@ it("SHOULD build the summary and person report ids (spec 183)", () => {
   );
   expect(personReport.close).toBe("routines.personReport.modal-close");
 });
+
+it("SHOULD build the template ids (spec 184)", () => {
+  expect(routineTestIds.templates.use("PET_DOG")).toBe(
+    "routines.templates.use.PET_DOG",
+  );
+  expect(routineTestIds.review.taskWeight(0)).toBe(
+    "routines.review.task.0-weight",
+  );
+  expect(routineTestIds.review.ownerChip("f-1")).toBe(
+    "routines.review.owner.f-1",
+  );
+  expect(routineTestIds.list.emptyGroup("PET")).toBe(
+    "routines.list.emptyGroup.PET",
+  );
+});

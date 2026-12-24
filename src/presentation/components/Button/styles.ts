@@ -25,11 +25,31 @@ const SLIM_HEIGHT = 40;
 const SLIM_PADDING = 14;
 const SLIM_COMPACT_PADDING = 12;
 
+// Spec 184 (the template dialogs): `footer` is the footer button of a dialog (44 px, radius 12, padding 18, 20 on the primary,
+// 14/800), `card` the "Use template" button of a card (36 px, radius 10, padding 14, 13/800), `adjust` the "Adjust" button of
+// a task row (36 px, radius 10, padding 12, 13/800), `pick` the "Use" button of a template of the choose step (40 px, radius
+// 12, padding 16, 14/800) and `cta` the full-width button of the phone sheet footer (48 px, radius 14, 15/800).
+const FOOTER_PADDING = 18;
+const FOOTER_PRIMARY_PADDING = 20;
+const CARD_PADDING = 14;
+const ADJUST_PADDING = 12;
+const PICK_PADDING = 16;
+const CARD_HEIGHT = 36;
+const PICK_HEIGHT = 40;
+const CTA_HEIGHT = 48;
+const CARD_RADIUS = 10;
+const CTA_RADIUS = 14;
+
 export type ButtonSize =
+  | "adjust"
+  | "card"
+  | "cta"
   | "detail"
   | "dialog"
+  | "footer"
   | "lg"
   | "md"
+  | "pick"
   | "row"
   | "sheet"
   | "slim"
@@ -44,10 +64,15 @@ export type ButtonVariant =
 
 function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
   return {
+    adjust: CARD_HEIGHT,
+    card: CARD_HEIGHT,
+    cta: CTA_HEIGHT,
     detail: sizes.touchTarget,
     dialog: sizes.buttonHeight,
+    footer: sizes.touchTarget,
     lg: sizes.buttonHeight + 6,
     md: sizes.buttonHeight,
+    pick: PICK_HEIGHT,
     row: sizes.touchTarget,
     sheet: SHEET_HEIGHT,
     slim: SLIM_HEIGHT,
@@ -77,6 +102,22 @@ function useStyles(
 
     if (size === "detail") {
       return variant === "primary" ? SMALL_PADDING : DETAIL_PADDING;
+    }
+
+    if (size === "footer") {
+      return variant === "primary" ? FOOTER_PRIMARY_PADDING : FOOTER_PADDING;
+    }
+
+    if (size === "card") {
+      return CARD_PADDING;
+    }
+
+    if (size === "adjust") {
+      return ADJUST_PADDING;
+    }
+
+    if (size === "pick" || size === "cta") {
+      return PICK_PADDING;
     }
 
     if (size === "slim") {
@@ -137,15 +178,7 @@ function useStyles(
         ...(!fullWidth && variant === "ghost" && inline
           ? { alignSelf: "flex-start" as const }
           : {}),
-        borderRadius:
-          size === "sm" ||
-          size === "dialog" ||
-          size === "detail" ||
-          size === "row" ||
-          size === "slim" ||
-          size === "slimCompact"
-            ? SMALL_RADIUS
-            : radius.md,
+        borderRadius: cornerOf(),
         flexDirection: "row",
         gap: spacing.xs,
         height: HEIGHTS(sizes)[size],
@@ -158,6 +191,27 @@ function useStyles(
       },
     }),
   };
+
+  function cornerOf() {
+    if (size === "card" || size === "adjust") {
+      return CARD_RADIUS;
+    }
+
+    if (size === "cta") {
+      return CTA_RADIUS;
+    }
+
+    return size === "sm" ||
+      size === "dialog" ||
+      size === "detail" ||
+      size === "footer" ||
+      size === "pick" ||
+      size === "row" ||
+      size === "slim" ||
+      size === "slimCompact"
+      ? SMALL_RADIUS
+      : radius.md;
+  }
 }
 
 export default useStyles;

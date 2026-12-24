@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 184. Params: TOKEN, NAME, EXPECTED_TASKS ("-1" = the template must be absent); optional OWNER_TYPE (USER or FAMILY).
+# Output: TEMPLATE_ID.
+- runScript:
+    file: ../../scripts/assert/assert-routine-template.js
+    env:
+      TOKEN: ${TOKEN}
+      NAME: ${NAME}
+      EXPECTED_TASKS: ${EXPECTED_TASKS}

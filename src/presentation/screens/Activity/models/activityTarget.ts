@@ -96,6 +96,9 @@ export function resolveActivityTarget(
     case "ROUTINE_TASK_MARK":
       // The snapshot of a mark carries no routine id either: it opens Today.
       return { path: "/routines/today" };
+    case "ROUTINE_TEMPLATE":
+      // Spec 184: a template (saved, replaced, renamed, deleted) opens the Templates screen.
+      return { path: "/routines/templates" };
     case "SPLIT":
       return { modal: "add_new_transaction", params: { splitId: id } };
     case "TAG":

@@ -2,6 +2,17 @@
 const routineTestIds = {
   // Spec 176: the Split screen (`/routines/balance`); the chips and the suggestions are wrapper views (the kit ids are
   // only prefixes).
+  // Spec 184: the "Add tasks from a template" modal (`routines_add_template`).
+  addTemplate: {
+    cancel: "routines.addTemplate.cancel",
+    confirm: "routines.addTemplate.confirm",
+    count: "routines.addTemplate.count",
+    error: "routines.addTemplate.error",
+    existing: "routines.addTemplate.existing",
+    pick: (idOrKey: string) => `routines.addTemplate.pick.${idOrKey}`,
+    screen: "routines.addTemplate.screen",
+    task: (index: number) => `routines.addTemplate.task.${index}`,
+  },
   balance: {
     empty: "routines.balance.empty",
     // The kit empty state names its action `<id>-action`.
@@ -57,10 +68,12 @@ const routineTestIds = {
     error: "routines.detail.error",
     loading: "routines.detail.loading",
     menu: "routines.detail.menu",
+    menuAddTemplate: "routines.detail.menu-add-template",
     menuArchive: "routines.detail.menu-archive",
     menuDelete: "routines.detail.menu-delete",
     menuMove: "routines.detail.menu-move",
     menuReactivate: "routines.detail.menu-reactivate",
+    menuSaveTemplate: "routines.detail.menu-save-template",
     newTask: "routines.detail.new-task",
     // Spec 180: the bell that opens the routine notices modal.
     notices: "routines.detail.notices",
@@ -81,6 +94,8 @@ const routineTestIds = {
       `routines.detail.task.${taskId}.menu.turns`,
     taskRow: (id: string) => `routines.detail.task.${id}`,
     title: "routines.detail.title",
+    // Spec 184: the one-shot message after a routine is created from a template or tasks are added.
+    toast: "routines.detail.toast",
     turn: (taskId: string) => `routines.detail.task.${taskId}.turn`,
     turns: (taskId: string) => `routines.detail.task.${taskId}.turns`,
     turnsRow: (taskId: string, date: string) =>
@@ -148,12 +163,17 @@ const routineTestIds = {
     chipPersonal: "routines.list.chip-personal",
     chips: "routines.list.chips",
     empty: "routines.list.empty",
+    // Spec 184: the five group tiles, "Create from scratch" and "See all templates" of the empty state, and the header button.
+    emptyGroup: (group: string) => `routines.list.emptyGroup.${group}`,
+    emptyScratch: "routines.list.emptyScratch",
+    emptyTemplates: "routines.list.emptyTemplates",
     error: "routines.list.error",
     loading: "routines.list.loading",
     loadMore: "routines.list.load-more",
     new: "routines.list.new",
     readOnlyBadge: "routines.list.read-only-badge",
     screen: "routines.list.screen",
+    templates: "routines.list.templates",
   },
   markBy: {
     cancel: "routines.markBy.cancel",
@@ -179,6 +199,15 @@ const routineTestIds = {
   },
   // Spec 179: the Overdue screen (`/routines/overdue`); the chips are a wrapper view (the kit ids are only prefixes).
   // Spec 180: the "Routine notices" modal (`routines_notices`); the chips are a wrapper view (the pill ids below).
+  // Spec 184: the "New routine" modal (`routines_new`), choose step.
+  newRoutine: {
+    back: "routines.new.back",
+    group: (key: string) => `routines.new.group.${key}`,
+    list: "routines.new.list",
+    scratch: "routines.new.scratch",
+    screen: "routines.new.screen",
+    use: (idOrKey: string) => `routines.new.use.${idOrKey}`,
+  },
   notices: {
     chip: (type: string) => `routines.notices.chip.${type}`,
     chips: "routines.notices.chips",
@@ -263,6 +292,41 @@ const routineTestIds = {
     rate: "routines.personReport.rate",
     skipped: "routines.personReport.skipped",
     truncated: "routines.personReport.truncated",
+  },
+  // Spec 184: the review step of "New routine"; the owner chips sit in a wrapper view (the kit ids are only prefixes) and the
+  // task rows carry the name on `<id>-name` and the weight on `<id>-weight`.
+  review: {
+    adjust: (index: number) => `routines.review.adjust.${index}`,
+    adjustPanel: (index: number) => `routines.review.adjustPanel.${index}`,
+    count: "routines.review.count",
+    create: "routines.review.create",
+    description: "routines.review.description",
+    error: "routines.review.error",
+    icon: "routines.review.icon",
+    iconChange: "routines.review.iconChange",
+    name: "routines.review.name",
+    owner: "routines.review.owner",
+    ownerChip: (ownerId: string) => `routines.review.owner.${ownerId}`,
+    screen: "routines.review.screen",
+    swatches: "routines.review.swatches",
+    task: (index: number) => `routines.review.task.${index}`,
+    taskName: (index: number) => `routines.review.task.${index}-name`,
+    taskWeight: (index: number) => `routines.review.task.${index}-weight`,
+  },
+  // Spec 184: the "Save as template" modal (`routines_save_template`).
+  saveTemplate: {
+    cancel: "routines.saveTemplate.cancel",
+    confirm: "routines.saveTemplate.confirm",
+    description: "routines.saveTemplate.description",
+    error: "routines.saveTemplate.error",
+    mode: (mode: string) => `routines.saveTemplate.mode.${mode}`,
+    name: "routines.saveTemplate.name",
+    owner: "routines.saveTemplate.owner",
+    ownerChip: (ownerId: string) => `routines.saveTemplate.owner.${ownerId}`,
+    screen: "routines.saveTemplate.screen",
+    target: "routines.saveTemplate.target",
+    tasks: "routines.saveTemplate.tasks",
+    warning: "routines.saveTemplate.warning",
   },
   skip: {
     cancel: "routines.skip.cancel",
@@ -403,6 +467,36 @@ const routineTestIds = {
     scheduleHint: "routines.taskForm.scheduleHint",
     weight: "routines.taskForm.weight",
     weightOption: (weight: number) => `routines.taskForm.weight.${weight}`,
+  },
+  // Spec 184: the rename modal (`routines_template_edit`).
+  templateEdit: {
+    cancel: "routines.templateEdit.cancel",
+    description: "routines.templateEdit.description",
+    error: "routines.templateEdit.error",
+    name: "routines.templateEdit.name",
+    save: "routines.templateEdit.save",
+    screen: "routines.templateEdit.screen",
+  },
+  // Spec 184: the Templates screen (`/routines/templates`); the filter chips sit in a wrapper view (the kit ids are only
+  // prefixes).
+  templates: {
+    back: "routines.templates.back",
+    card: (idOrKey: string) => `routines.templates.card.${idOrKey}`,
+    chip: (key: string) => `routines.templates.chip.${key}`,
+    chips: "routines.templates.chips",
+    deleteConfirm: "routines.templates.deleteConfirm",
+    error: "routines.templates.error",
+    loading: "routines.templates.loading",
+    menu: (id: string) => `routines.templates.menu.${id}`,
+    menuDelete: (id: string) => `routines.templates.menuDelete.${id}`,
+    menuRename: (id: string) => `routines.templates.menuRename.${id}`,
+    menuUse: (id: string) => `routines.templates.menuUse.${id}`,
+    mineEmpty: "routines.templates.mineEmpty",
+    new: "routines.templates.new",
+    owner: (id: string) => `routines.templates.owner.${id}`,
+    saveCard: "routines.templates.saveCard",
+    screen: "routines.templates.screen",
+    use: (idOrKey: string) => `routines.templates.use.${idOrKey}`,
   },
   today: {
     backToToday: "routines.today.back-to-today",

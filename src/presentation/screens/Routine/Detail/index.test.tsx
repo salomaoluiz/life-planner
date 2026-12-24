@@ -32,8 +32,10 @@ function setup(
       { archivedAt: "2026-11-10T00:00:00Z", id: "a", name: "Old" },
     ],
     canMove: false,
+    canSaveTemplate: true,
     confirm: undefined,
     errorKey: undefined,
+    flash: null,
     isArchived: false,
     isFamily: true,
     isLoading: false,
@@ -42,6 +44,7 @@ function setup(
     menuOpen: true,
     moveFamilyName: "Family One",
     muted: false,
+    onAddFromTemplate: jest.fn(),
     onArchive: jest.fn(),
     onArchivedToggle: jest.fn(),
     onBack: jest.fn(),
@@ -49,6 +52,7 @@ function setup(
     onDeleteConfirm: jest.fn(),
     onDeleteRequest: jest.fn(),
     onEdit: jest.fn(),
+    onFlashDismiss: jest.fn(),
     onMenuClose: jest.fn(),
     onMenuOpen: jest.fn(),
     onMoveConfirm: jest.fn(),
@@ -58,6 +62,7 @@ function setup(
     onReactivate: jest.fn(),
     onReactivateTask: jest.fn(),
     onRetry: jest.fn(),
+    onSaveAsTemplate: jest.fn(),
     onTaskPress: jest.fn(),
     readOnly: false,
     routine: routineFixture({ description: "Chores" }),
@@ -128,14 +133,16 @@ it("SHOULD offer Reactivate instead of Archive AND hide the edits on an archived
   expect(screen.getByTestId("routines.detail.banner")).toBeOnTheScreen();
 });
 
-it("SHOULD hide the menu AND say it is read only WHEN the family is archived", () => {
+// Spec 184: the menu of a read-only routine keeps only "Save as template" (nothing is written to the routine).
+it("SHOULD hide every editing entry AND say it is read only WHEN the family is archived", () => {
   setup({
     readOnly: true,
     routine: routineFixture({ readOnly: true }),
     writable: false,
   });
 
-  expect(screen.queryByTestId("routines.detail.menu")).toBeNull();
+  expect(screen.queryByTestId("routines.detail.menu-archive")).toBeNull();
+  expect(screen.queryByTestId("routines.detail.menu-delete")).toBeNull();
   expect(screen.getByText("routines.archived.readOnly")).toBeOnTheScreen();
 });
 
@@ -309,4 +316,42 @@ it("SHOULD hide the bell WHEN the routine is read only (spec 180)", () => {
   setup({ readOnly: true, routine: routineFixture({ readOnly: true }) });
 
   expect(screen.queryByTestId("routines.detail.notices")).toBeNull();
+});
+
+it("SHOULD add the template entries to the menu of a writable routine (spec 184)", () => {
+  const vm = setup();
+
+  fireEvent.press(screen.getByTestId("routines.detail.menu-add-template"));
+  fireEvent.press(screen.getByTestId("routines.detail.menu-save-template"));
+
+  expect(vm.onAddFromTemplate).toHaveBeenCalled();
+  expect(vm.onSaveAsTemplate).toHaveBeenCalled();
+});
+
+it("SHOULD hide Add tasks from a template on a routine the user cannot write, but keep Save as template (spec 184)", () => {
+  setup({
+    readOnly: true,
+    routine: routineFixture({ readOnly: true }),
+    writable: false,
+  });
+
+  expect(screen.queryByTestId("routines.detail.menu-add-template")).toBeNull();
+  expect(
+    screen.getByTestId("routines.detail.menu-save-template"),
+  ).toBeOnTheScreen();
+  expect(screen.queryByTestId("routines.detail.menu-archive")).toBeNull();
+});
+
+it("SHOULD hide Save as template on an archived routine (spec 184)", () => {
+  setup({ canSaveTemplate: false, isArchived: true, writable: false });
+
+  expect(screen.queryByTestId("routines.detail.menu-save-template")).toBeNull();
+  expect(screen.queryByTestId("routines.detail.menu-add-template")).toBeNull();
+});
+
+it("SHOULD show the one-shot message of the flash store (spec 184)", () => {
+  setup({ flash: { count: 7, message: "routines.review.created" } });
+
+  expect(screen.getByTestId("routines.detail.toast")).toBeOnTheScreen();
+  expect(screen.getByText(/routines.review.created_other/)).toBeOnTheScreen();
 });

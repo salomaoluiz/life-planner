@@ -52,6 +52,7 @@ const activity = {
     ROUTINE_SWAP_REQUEST: "the swap request",
     ROUTINE_TASK: "the routine task",
     ROUTINE_TASK_MARK: "the task mark",
+    ROUTINE_TEMPLATE: "the template",
     ROUTINE_TURN_OVERRIDE: "the turn of",
     SPLIT: "the split",
     STOCK_PURCHASE_POSTING: "the purchase",

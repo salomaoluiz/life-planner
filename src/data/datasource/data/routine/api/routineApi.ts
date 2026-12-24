@@ -8,6 +8,7 @@ import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
 import RoutineReportModel from "@data/models/routine/RoutineReportModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
+import RoutineTemplateModel from "@data/models/routine/RoutineTemplateModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
 import { api } from "@infrastructure/api";
@@ -45,6 +46,27 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async addTemplateTasks({ routineId, tasks }) {
+    try {
+      const data = await api.post<Json>(`${BASE}/${routineId}/tasks/batch`, {
+        tasks,
+      });
+
+      return {
+        created: Number(data.created ?? 0),
+        items: ((data.items as Json[]) ?? []).map((item) =>
+          RoutineTaskModel.toTask(item),
+        ),
+        skipped: ((data.skipped as unknown[]) ?? []).map(String),
+      };
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - addTemplateTasks", routineId },
+        { tasks },
+      );
+    }
+  },
   async cancelSwapRequest(id) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -68,6 +90,22 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(
         error,
         { datasource: "RoutineDatasource - createRoutine" },
+        { ...body },
+      );
+    }
+  },
+  async createRoutineFromTemplate(body) {
+    try {
+      const data = await api.post<Json>(BASE, { ...body });
+
+      return {
+        item: RoutineModel.toSummary(data.item as Json),
+        taskCount: Number(data.taskCount ?? 0),
+      };
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - createRoutineFromTemplate" },
         { ...body },
       );
     }
@@ -130,6 +168,16 @@ export const routineApi: RoutineDatasource = {
     } catch (error) {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - deleteRoutineTask",
+        id,
+      });
+    }
+  },
+  async deleteRoutineTemplate(id) {
+    try {
+      await api.delete(`${BASE}/templates/${id}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteRoutineTemplate",
         id,
       });
     }
@@ -286,6 +334,29 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async getRoutineTemplate(id) {
+    try {
+      return RoutineTemplateModel.toDetail(
+        await api.get<Json>(`${BASE}/templates/${id}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineTemplate",
+        id,
+      });
+    }
+  },
+  async getRoutineTemplates({ locale }) {
+    try {
+      return RoutineTemplateModel.toTemplates(
+        await api.get<Json>(`${BASE}/templates${query({ locale })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineTemplates",
+      });
+    }
+  },
   async getRoutineWeek({ ownerId, week }) {
     try {
       return RoutineWeekModel.toWeek(
@@ -351,6 +422,22 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - refuseSwapRequest",
         id,
       });
+    }
+  },
+  async saveRoutineAsTemplate({ input, routineId }) {
+    try {
+      const data = await api.post<{ template: Json }>(
+        `${BASE}/${routineId}/save-as-template`,
+        { ...input },
+      );
+
+      return RoutineTemplateModel.toItem(data.template);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - saveRoutineAsTemplate", routineId },
+        { ...input },
+      );
     }
   },
   async setMark({ dueDate, input, taskId }) {
@@ -449,6 +536,22 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(
         error,
         { datasource: "RoutineDatasource - updateRoutineTask", id },
+        body,
+      );
+    }
+  },
+  async updateRoutineTemplate({ id, ...body }) {
+    try {
+      const data = await api.patch<{ template: Json }>(
+        `${BASE}/templates/${id}`,
+        body,
+      );
+
+      return RoutineTemplateModel.toItem(data.template);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - updateRoutineTemplate", id },
         body,
       );
     }

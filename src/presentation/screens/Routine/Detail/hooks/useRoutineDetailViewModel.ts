@@ -10,6 +10,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineOverdue from "@screens/Routine/hooks/useRoutineOverdue";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
@@ -40,6 +41,8 @@ function useRoutineDetailViewModel() {
   const [confirm, setConfirm] = useState<Confirm>();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [actionError, setActionError] = useState<TranslationKeys>();
+  // Spec 184 decision 11: "Routine created with N tasks" / "N tasks added", handed over by the modal that just closed.
+  const { dismiss: dismissFlash, flash } = useRoutineFlash();
 
   const archive = useMutation({
     cacheKey: [useCases.archiveRoutineUseCase.uniqueName],
@@ -186,11 +189,14 @@ function useRoutineDetailViewModel() {
     archivedOpen,
     archivedTasks: detail?.archivedTasks ?? [],
     canMove: writable && !isFamily && families.length > 0,
+    // Spec 184 decision 16: any routine that is not archived can be saved as a template (a read-only one writes nothing to the routine).
+    canSaveTemplate: !!routine && !isArchived,
     confirm,
     errorKey:
       query.error && !query.data
         ? ("routines.detail.error" as const)
         : undefined,
+    flash,
     isArchived,
     isFamily,
     isLoading: query.isFetching && !query.data,
@@ -200,6 +206,11 @@ function useRoutineDetailViewModel() {
     moveFamilyName: families[0]?.name ?? "",
     // Spec 180: the bell of the header shows whether this routine is muted for the viewer.
     muted: detail?.muted === true,
+    onAddFromTemplate: () => {
+      if (routine) {
+        openModal("routines_add_template", { routineId: routine.id });
+      }
+    },
     onArchive: () => {
       setConfirm(undefined);
       if (routine) {
@@ -220,6 +231,7 @@ function useRoutineDetailViewModel() {
         openModal("routines_routine_form", { id: routine.id });
       }
     },
+    onFlashDismiss: dismissFlash,
     onMenuClose: () => setMenuOpen(false),
     onMenuOpen: () => setMenuOpen(true),
     onMoveConfirm: () => {
@@ -245,6 +257,11 @@ function useRoutineDetailViewModel() {
     },
     onReactivateTask: (taskId: string) => reactivateTask.mutate(taskId),
     onRetry: async () => query.refetch(),
+    onSaveAsTemplate: () => {
+      if (routine) {
+        openModal("routines_save_template", { routineId: routine.id });
+      }
+    },
     onTaskPress: (taskId: string) => {
       if (routine) {
         openModal("routines_task_form", { id: taskId, routineId: routine.id });

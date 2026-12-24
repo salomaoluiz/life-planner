@@ -834,3 +834,126 @@ describe("swap requests (spec 177)", () => {
     });
   });
 });
+
+describe("templates (spec 184)", () => {
+  const template = {
+    id: "t-1",
+    name: "Mel",
+    owner: { id: "u-1", type: "USER" },
+  };
+
+  it("SHOULD read the templates in the locale", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ groups: [], items: [], presets: [] });
+
+    await routineApi.getRoutineTemplates({ locale: "pt-BR" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/templates?locale=pt-BR");
+  });
+
+  it("SHOULD read one template", async () => {
+    jest.mocked(api.get).mockResolvedValue({ canWrite: true, template });
+
+    const detail = await routineApi.getRoutineTemplate("t-1");
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/templates/t-1");
+    expect(detail.template.id).toBe("t-1");
+  });
+
+  it("SHOULD create a routine with its tasks", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item, taskCount: 7 });
+
+    const result = await routineApi.createRoutineFromTemplate({
+      name: "Dog",
+      ownerId: "u-1",
+      ownerType: OwnerType.USER,
+      tasks: [],
+      templateName: "Dog care",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines",
+      expect.objectContaining({ templateName: "Dog care" }),
+    );
+    expect(result.taskCount).toBe(7);
+  });
+
+  it("SHOULD add the tasks of a template", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ created: 4, items: [], skipped: ["A"] });
+
+    const result = await routineApi.addTemplateTasks({
+      routineId: "r-1",
+      tasks: [],
+    });
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/tasks/batch", {
+      tasks: [],
+    });
+    expect(result).toEqual({ created: 4, items: [], skipped: ["A"] });
+  });
+
+  it("SHOULD save as a new template and as a replacement", async () => {
+    jest.mocked(api.post).mockResolvedValue({ template });
+
+    await routineApi.saveRoutineAsTemplate({
+      input: {
+        mode: "NEW",
+        name: "Mel",
+        ownerId: "u-1",
+        ownerType: OwnerType.USER,
+      },
+      routineId: "r-1",
+    });
+    await routineApi.saveRoutineAsTemplate({
+      input: { mode: "REPLACE", templateId: "t-1" },
+      routineId: "r-1",
+    });
+
+    expect(api.post).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/r-1/save-as-template",
+      expect.objectContaining({ mode: "NEW" }),
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/r-1/save-as-template",
+      {
+        mode: "REPLACE",
+        templateId: "t-1",
+      },
+    );
+  });
+
+  it("SHOULD rename and delete a template", async () => {
+    jest.mocked(api.patch).mockResolvedValue({ template });
+
+    await routineApi.updateRoutineTemplate({
+      description: null,
+      id: "t-1",
+      name: "B",
+    });
+    await routineApi.deleteRoutineTemplate("t-1");
+
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/templates/t-1", {
+      description: null,
+      name: "B",
+    });
+    expect(api.delete).toHaveBeenCalledWith("/v1/routines/templates/t-1");
+  });
+
+  it("SHOULD turn a template code into a RoutineRefused", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(refusal("ROUTINE_TEMPLATE_NAME_TAKEN", 409));
+
+    await expect(
+      routineApi.saveRoutineAsTemplate({
+        input: { mode: "REPLACE", templateId: "t-1" },
+        routineId: "r-1",
+      }),
+    ).rejects.toBeInstanceOf(RoutineRefused);
+  });
+});

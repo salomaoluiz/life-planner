@@ -1,4 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+
+import { lightTheme } from "@presentation/theme/provider";
 
 import { defaultProps, setup } from "./mocks/index.mocks";
 
@@ -57,5 +60,25 @@ it("SHOULD NOT render the Custom swatch WHEN onCustomPress is not given", () => 
   expect(screen.queryByTestId("swatches-custom")).toBeNull();
   expect(screen.getAllByTestId(/^swatches-swatch-/)).toHaveLength(
     defaultProps.options.length,
+  );
+});
+
+it("SHOULD draw the ring variant: 36 px circles with a 3 px ring AND no check (spec 184)", () => {
+  setup({ value: "#EF4444", variant: "ring" });
+
+  const selected = screen.getByTestId("swatches-swatch-#EF4444");
+  const other = screen.getByTestId("swatches-swatch-#F59E0B");
+
+  expect(StyleSheet.flatten(selected.props.style)).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#EF4444",
+      borderColor: lightTheme.colors.textPrimary,
+      borderWidth: 3,
+      height: 36,
+      width: 36,
+    }),
+  );
+  expect(StyleSheet.flatten(other.props.style)).toEqual(
+    expect.objectContaining({ borderColor: lightTheme.colors.surface }),
   );
 });

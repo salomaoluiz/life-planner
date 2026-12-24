@@ -70,6 +70,7 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/tripCover.ts",
   // stored routine colors are user data (spec 173)
   "src/presentation/constants/routineAppearance.ts",
+  "src/presentation/constants/templateAppearance.ts",
 ];
 
 const testsAndMocks = [

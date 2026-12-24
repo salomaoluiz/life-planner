@@ -46,6 +46,18 @@ function setup(overrides: Partial<RoutinesListVM> = {}) {
     deleting: undefined,
     errorKey: undefined,
     filter: "ALL",
+    groupTiles: [
+      {
+        color: "#B45309",
+        count: "2 templates",
+        icon: "paw",
+        key: "PET",
+        label: "Pet",
+        testID: "routines.list.emptyGroup.PET",
+        tint: "#FFF4E0",
+      },
+    ],
+    hasNoRoutines: false,
     isEmpty: false,
     isLoading: false,
     isLoadingMore: false,
@@ -56,10 +68,13 @@ function setup(overrides: Partial<RoutinesListVM> = {}) {
     onDeleteConfirm: jest.fn(),
     onDeletePress: jest.fn(),
     onFilterChange: jest.fn(),
+    onGroupTile: jest.fn(),
     onLoadMore: jest.fn(),
     onNewPress: jest.fn(),
     onReactivate: jest.fn(),
     onRetry: jest.fn(),
+    onScratch: jest.fn(),
+    onTemplatesPress: jest.fn(),
     showChips: true,
     ...overrides,
   } as unknown as RoutinesListVM;
@@ -167,4 +182,34 @@ it("SHOULD load more, show an action error AND confirm a delete", () => {
   ).toBeOnTheScreen();
   expect(vm.onLoadMore).toHaveBeenCalled();
   expect(vm.onDeleteConfirm).toHaveBeenCalled();
+});
+
+it("SHOULD show the Templates button next to New routine (spec 184)", () => {
+  const vm = setup();
+
+  fireEvent.press(screen.getByTestId("routines.list.templates"));
+
+  expect(vm.onTemplatesPress).toHaveBeenCalled();
+});
+
+it("SHOULD show the group tiles AND the two buttons WHEN the user has no routine at all (spec 184)", () => {
+  const vm = setup({ cards: [], hasNoRoutines: true, isEmpty: true });
+
+  expect(screen.getByTestId("routines.list.empty")).toBeOnTheScreen();
+  expect(screen.getByText("routines.empty.title")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("routines.list.emptyGroup.PET"));
+  fireEvent.press(screen.getByTestId("routines.list.emptyScratch"));
+  fireEvent.press(screen.getByTestId("routines.list.emptyTemplates"));
+
+  expect(vm.onGroupTile).toHaveBeenCalledWith("PET");
+  expect(vm.onScratch).toHaveBeenCalled();
+  expect(vm.onTemplatesPress).toHaveBeenCalled();
+});
+
+it("SHOULD keep the 173 empty card WHEN only archived routines exist (spec 184)", () => {
+  setup({ cards: [], hasNoRoutines: false, isEmpty: true });
+
+  expect(screen.getByText("routines.list.emptyTitle")).toBeOnTheScreen();
+  expect(screen.queryByTestId("routines.list.emptyGroup.PET")).toBeNull();
 });
