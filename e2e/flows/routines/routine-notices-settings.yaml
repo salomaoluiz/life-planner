@@ -103,6 +103,7 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - assertVisible:
     id: "notifications.settings.quiet-hint"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-row-3"
@@ -122,6 +123,7 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     notVisible:
       id: "notifications.settings.preview-row-3"
@@ -143,6 +145,7 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-row-3"
@@ -166,6 +169,7 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "notifications.settings.preview-empty"
