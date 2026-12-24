@@ -1,0 +1,131 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-overdue-week-missed
+tags:
+  - routines
+  - spec-179
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 179: missed items in the week. A daily personal task started 3 days ago has missed days; the Week legend names the
+# state and a missed chip inside the mark window still offers "Mark done" (one tap turns it done). A task that started
+# 20 days ago has missed days older than 7 days in the week before last: tapped there, its detail offers only "See
+# task" and the reason. Yesterday can fall in the previous week on a Monday, so the flow goes back one week only when
+# the item is not in this one. Traps: (4) ids expose only their a11y label, texts are
+# asserted apart; (5) the detail bar is below the grid, so the page is swiped with explicit coordinates; (7) dates come
+# from the script outputs.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Recent
+      START_OFFSET: "-1"
+- evalScript: ${output.RECENT = output.TASK_ID}
+- evalScript: ${output.MISSED_DAY = output.START_DATE}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Old
+      START_OFFSET: "-20"
+- evalScript: ${output.OLD = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/week
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.grid"
+    timeout: 20000
+- assertVisible:
+    id: "routines.week.legendMissed"
+# Yesterday may sit in the previous week (a Monday): go there when it is not in this one.
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.week.item.${output.RECENT}.${output.MISSED_DAY}"
+    commands:
+      - tapOn:
+          id: "routines.week.prev"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.item.${output.RECENT}.${output.MISSED_DAY}"
+    timeout: 20000
+- assertVisible: "Missed"
+- tapOn:
+    id: "routines.week.item.${output.RECENT}.${output.MISSED_DAY}"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail.action.done"
+    timeout: 20000
+- assertVisible: ".*you can still mark it done or skip it.*"
+- tapOn:
+    id: "routines.week.detail.action.done"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail.action.undo"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.week.detail.action.done"
+# The week before last: every item is older than 7 days, so the detail offers only "See task" and the reason.
+- runFlow:
+    when:
+      visible:
+        id: "routines.week.current"
+    commands:
+      - tapOn:
+          id: "routines.week.current"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.week.current"
+    timeout: 20000
+- tapOn:
+    id: "routines.week.prev"
+- tapOn:
+    id: "routines.week.prev"
+- extendedWaitUntil:
+    visible: ".*2 weeks ago.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.banner"
+    timeout: 20000
+- tapOn:
+    id: "routines.week.item.${output.OLD}.*"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail"
+    timeout: 20000
+- assertVisible:
+    id: "routines.week.detail.action.open"
+- assertNotVisible:
+    id: "routines.week.detail.action.done"
+- assertNotVisible:
+    id: "routines.week.detail.action.skip"
+- assertVisible: ".*outside the mark window.*"

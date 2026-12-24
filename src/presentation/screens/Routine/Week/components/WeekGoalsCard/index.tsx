@@ -47,7 +47,7 @@ function WeekGoalsCard({ rows }: WeekGoalsCardProps) {
               <Text.BodyStrong
                 numberOfLines={1}
                 size={13}
-                value={goal.label}
+                value={goal.missedLabel ?? goal.label}
                 weight="800"
               />
             </View>

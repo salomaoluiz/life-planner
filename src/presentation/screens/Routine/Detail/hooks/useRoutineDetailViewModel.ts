@@ -11,6 +11,7 @@ import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
+import useRoutineOverdue from "@screens/Routine/hooks/useRoutineOverdue";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import { localToday } from "@screens/Routine/models/dates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
@@ -107,6 +108,11 @@ function useRoutineDetailViewModel() {
   ]);
 
   const isFamily = routine?.owner.type === OwnerType.FAMILY;
+  // Spec 179 decision 5: the turn alerts come from the overdue read, only for a family routine (no change to the detail).
+  const overdue = useRoutineOverdue({
+    enabled: isFamily,
+    ownerId: routine?.owner.id,
+  }).data;
   const isArchived = !!routine?.archivedAt;
   const readOnly = !!routine?.readOnly;
   const writable = !!routine && !isArchived && !readOnly;
@@ -140,6 +146,21 @@ function useRoutineDetailViewModel() {
         today,
       }),
   );
+  const alertLines = Object.fromEntries(
+    (overdue?.alerts ?? [])
+      .filter((alert) => alert.routineId === routine?.id)
+      .map((alert) => [
+        alert.taskId,
+        t("routines.alert.line", {
+          count: alert.count,
+          name:
+            alert.userId === meId
+              ? t("routines.today.you")
+              : (memberMap.get(alert.userId)?.name ??
+                t("routines.formerMember")),
+        }),
+      ]),
+  );
   const rotationCount = (detail?.tasks ?? []).filter(
     (task) => task.assignmentMode === "ROTATION",
   ).length;
@@ -161,6 +182,7 @@ function useRoutineDetailViewModel() {
 
   return {
     actionError,
+    alertLines,
     archivedOpen,
     archivedTasks: detail?.archivedTasks ?? [],
     canMove: writable && !isFamily && families.length > 0,

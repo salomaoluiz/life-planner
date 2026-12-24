@@ -1,4 +1,13 @@
 const routines = {
+  alert: {
+    dates: "Missed on {{dates}}",
+    line: "{{name}} did not do the last {{count}} times",
+    openTask: "Open task",
+    rule: "Shows after 3 misses in a row by whose turn it was. Done by someone else is not a miss; a skip resets the count.",
+    seeWeek: "See in Week",
+    taskLine: "{{name}} did not do the last {{count}} times of {{task}}",
+    title: "The turn is not being done",
+  },
   archived: {
     banner: "Archived routine. Reactivate it to edit.",
     family: "Archived family",
@@ -141,6 +150,8 @@ const routines = {
     MARK_DATE_NOT_DUE: "This task is not due on that day.",
     MARK_DATE_OUT_OF_RANGE: "That day is too far from today to be marked.",
     MARK_DONE_BY_INVALID: "That person can't be marked as having done it.",
+    MARK_NOT_ALLOWED:
+      "One of these dates can no longer be skipped. Reload and try again.",
     MESSAGE_TOO_LONG: "The note is longer than 200 characters.",
     OWNER_NOT_MEMBER: "That person is not a member of this family.",
     ROTATION_MEMBER_DUPLICATED: "A person is repeated in the rotation.",
@@ -244,6 +255,74 @@ const routines = {
   },
   nav: {
     todayBadge: "Today, {{count}} requests",
+    todayBadgeBoth:
+      "Today, {{overdue}} overdue of yours and {{requests}} requests",
+    todayBadgeOverdue: "Today, {{count}} overdue of yours",
+  },
+  overdue: {
+    age: {
+      days: "{{count}} days ago",
+      today: "today",
+      yesterday: "yesterday",
+    },
+    back: "Back to Today",
+    chip: {
+      all: "All · {{count}}",
+      mine: "Mine · {{count}}",
+      person: "{{name}} · {{count}}",
+      unassigned: "No fixed owner · {{count}}",
+    },
+    deadline: {
+      days: "Becomes missed {{date}} (7 days)",
+      next: "Becomes missed {{date}} (next time)",
+      once: "Once: stays here until done or skipped",
+    },
+    deadlineShort: {
+      days: "Becomes missed {{date}}",
+      next: "Becomes missed {{date}}",
+      once: "Once: stays until done or skipped",
+    },
+    doneToast: "{{task}} marked as done today",
+    doNow: "Do it now",
+    empty: {
+      body: "Everything that was due was done or skipped.",
+      title: "Nothing overdue here",
+    },
+    errorLoad: "Could not load what is overdue.",
+    filter: {
+      a11y: "Filter by routine",
+      routinesAll: "Routines: all",
+      routinesSome: "Routines: {{count}}",
+    },
+    group: {
+      count: "{{count}} overdue",
+      countOne: "1 overdue",
+      unassigned: "No fixed owner",
+    },
+    markDone: "Mark done",
+    meta: {
+      due: "due {{date}}",
+      once: "Once",
+      turnOf: "{{name}}'s turn",
+    },
+    missed: {
+      hint: "you can still fix them",
+      statusMissed: "Missed",
+      tag: "Missed",
+      tagMany: "{{count}} missed",
+      title: "Missed in the last 7 days · {{count}}",
+    },
+    rule: {
+      body: "At midnight of the task's next time, in your time zone, or 7 days after it was due, whichever comes first.",
+      special:
+        '"Once" never becomes missed. "X times per week" is not listed here: a missed goal shows in Week.',
+      title: "When it becomes missed",
+    },
+    skipAll: "Skip all",
+    subtitle:
+      "What was due and is not done or skipped yet. It becomes missed when the task's next time arrives, or after 7 days.",
+    tag: "Overdue · {{age}}",
+    title: "Overdue",
   },
   sections: {
     balance: "Split",
@@ -271,6 +350,24 @@ const routines = {
     traveling: "Traveling",
     undoHint: "You can undo it later, in Done and skipped.",
     write: "Or write",
+  },
+  skipAll: {
+    body: "The open and missed dates of the last 7 days of this task become skipped, with the same reason.",
+    cancel: "Cancel",
+    close: "Close",
+    confirm: "Skip {{count}}",
+    dateLine: "{{date}} · {{state}}",
+    dates: "Occurrences · {{selected}} of {{total}}",
+    noteLabel: "Other reason",
+    notePlaceholder: "Up to 200 characters",
+    reasonLabel: "Reason (optional)",
+    state: {
+      missed: "Missed",
+      overdue: "Overdue",
+    },
+    title: 'Skip all of "{{task}}"',
+    windowHint:
+      'Only dates inside the mark window (up to 7 days back). Skipping resets the "did not do the last times" count.',
   },
   summary: {
     everyDay: "Every day",
@@ -332,6 +429,7 @@ const routines = {
         ALREADY_REQUESTED: "This occurrence already has an open request.",
         ASSIGNMENT_MODE: "This task has no single owner to pass.",
         MARKED: "This occurrence is already marked.",
+        MISSED: "A missed turn cannot be handed over.",
         NOT_FAMILY: "Only family routines have requests.",
         NOT_OWNER: "Only whoever has the turn can ask.",
         OUT_OF_RANGE: "Requests reach up to 14 days ahead.",
@@ -596,6 +694,7 @@ const routines = {
     markedBy: "marked by {{name}}",
     menuA11y: "More actions for {{name}}",
     menuClose: "Close",
+    missed: "Missed",
     morning: "Morning",
     next: "Next days · {{count}}",
     nextHint:
@@ -604,7 +703,10 @@ const routines = {
     onlyMine: "Only mine",
     overdue: "Overdue",
     previous: "Previous days · {{count}}",
+    previousBadge: "{{count}} overdue of yours",
     previousMeta: "{{routine}} · {{date}}",
+    previousSeeAll: "See all ({{count}})",
+    previousTitle: "From previous days",
     progress: "{{done}} of {{total}} done today",
     readOnly: "Archived family, read only",
     rotationMonth: "{{name}}'s month",
@@ -657,6 +759,9 @@ const routines = {
       doNow: "Do it now",
       undo: "Undo",
     },
+    alert: {
+      under: "Did not do the last {{count}} times of {{task}}",
+    },
     clearFilter: "Clear filter",
     dayToday: "{{day}} · today",
     doneCount: "{{done}}/{{total}} done",
@@ -674,10 +779,12 @@ const routines = {
       title: "Routines",
     },
     formerMember: "Former member",
+    goalMissed: "{{done}} of {{target}} · {{missing}} missing",
     hintViewer: "You",
     leftFamily: "Left the family",
     legend: {
       done: "Done",
+      missed: "Missed",
       overdue: "Overdue",
       pending: "Pending",
       skipped: "Skipped",
@@ -686,7 +793,7 @@ const routines = {
     nextWeek: "Next week",
     outOfWindow: {
       mark: "You can mark up to 7 days back (since {{date}}).",
-      week: 'View only: you can mark up to 7 days back (since {{date}}). Past occurrences without a mark show as "Not done".',
+      week: 'View only: you can mark up to 7 days back (since {{date}}). Older occurrences without a mark show as "Missed".',
     },
     person: "Person",
     pickHint: "Tap a task to see it and act.",
@@ -696,9 +803,10 @@ const routines = {
     showLess: "Show less",
     state: {
       done: "Done",
-      notDone: "Not done",
-      notDoneDetail:
-        "Not done · outside the mark window (up to 7 days back), so it can't be marked or skipped anymore",
+      missed: "Missed",
+      missedDetail: "Missed · you can still mark it done or skip it",
+      missedOutOfWindow:
+        "Missed · outside the mark window (up to 7 days back), so it can no longer be marked or skipped",
       overdue: "Overdue",
       overdueSince: "Overdue since {{date}}",
       pending: "Pending",

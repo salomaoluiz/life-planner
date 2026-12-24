@@ -89,3 +89,27 @@ it("SHOULD build the spec 176 ids", () => {
   );
   expect(routineTestIds.balance.week.prev).toBe("routines.balance.week.prev");
 });
+
+it("SHOULD build the spec 179 overdue ids", () => {
+  const { detail, nav, overdue, skipAll, today, week } = routineTestIds;
+
+  expect(overdue.item("t-1", "2026-12-20")).toBe(
+    "routines.overdue.item.t-1.2026-12-20",
+  );
+  expect(overdue.itemDoNow("t-1", "2026-12-20")).toBe(
+    "routines.overdue.item.t-1.2026-12-20.doNow",
+  );
+  expect(overdue.missedSkipAll("t-1")).toBe(
+    "routines.overdue.missed.t-1.skipAll",
+  );
+  expect(overdue.alert("t-1", "u-1")).toBe("routines.overdue.alert.t-1.u-1");
+  expect(overdue.chip("all")).toBe("routines.overdue.chip.all");
+  expect(skipAll.date("2026-12-20")).toBe("routines.skipAll.date.2026-12-20");
+  expect(skipAll.reasonChip("TRAVELING")).toBe(
+    "routines.skipAll.reason.TRAVELING",
+  );
+  expect(today.previousSeeAll).toBe("routines.today.previous.seeAll");
+  expect(nav.menuTodayBadge).toBe("routines.menu.today.badge");
+  expect(week.alert("u-1")).toBe("routines.week.alert.u-1");
+  expect(detail.alert("t-1")).toBe("routines.detail.task.t-1.alert");
+});

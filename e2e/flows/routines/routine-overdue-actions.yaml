@@ -1,0 +1,85 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-overdue-actions
+tags:
+  - routines
+  - spec-179
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 179: the Overdue screen, happy path. A personal one-time task that was due 3 days ago stays overdue: Today lists it
+# under "From previous days" with the danger count (1) and "See all (1)", the link opens Overdue where the item shows
+# its age and that a once task stays until done or skipped; "Do it now" closes it (the toast says so, the empty card
+# shows) and the toast Undo brings it back. Traps of 173-178: (4) an id exposes only its a11y label, so the texts are
+# asserted apart from the ids; (7) dates come from the script outputs; (13) the item is tapped by its testID, never by
+# text a banner can match first.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Filter
+      KIND: ONCE
+      START_OFFSET: "-3"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DUE = output.START_DATE}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000
+# Today: the section has the danger count and the link to Overdue.
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.previous.badge"
+    timeout: 20000
+- assertVisible: "From previous days"
+- tapOn:
+    id: "routines.today.previous.seeAll"
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.item.${output.TASK}.${output.DUE}"
+    timeout: 20000
+- assertVisible: ".*3 days ago.*"
+- assertVisible: ".*stays here until done or skipped.*"
+# Do it now: the toast names the task, the list is empty; Undo brings the item back.
+- tapOn:
+    id: "routines.overdue.item.${output.TASK}.${output.DUE}.doNow"
+- extendedWaitUntil:
+    visible: "E2E Filter marked as done today"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.empty"
+    timeout: 20000
+- assertVisible: "Nothing overdue here"
+- tapOn:
+    id: "routines.overdue.toast.undo"
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.item.${output.TASK}.${output.DUE}"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.overdue.empty"

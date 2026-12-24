@@ -1,5 +1,4 @@
 import {
-  ROUTINE_MARK_WINDOW_DAYS,
   RoutineOccurrenceState,
   RoutineWeek,
   RoutineWeekGoal,
@@ -9,7 +8,6 @@ import {
 
 import { byOrder } from "./groupRoutineDay";
 import { RoutineClock, routineEffectiveState } from "./routineOccurrence";
-import { addDays } from "./routineSchedule";
 
 export interface GroupRoutineWeekInput {
   clock: RoutineClock;
@@ -23,6 +21,7 @@ export interface GroupRoutineWeekInput {
 export interface WeekDayTotal {
   date: string;
   done: number;
+  hasMissed: boolean;
   hasOverdue: boolean;
   isToday: boolean;
   total: number;
@@ -30,6 +29,8 @@ export interface WeekDayTotal {
 
 export interface WeekGoalUI {
   done: number;
+  // Spec 179 FR 16a: the shortfall of an ended week (`target - done`), else null.
+  missed: null | number;
   name: string;
   routineId: string;
   target: number;
@@ -51,7 +52,7 @@ export interface WeekRow {
   userId: null | string;
 }
 
-// Spec 178 FR 3-14: the pure grouping of the week read (rows, cells, totals, "Not done", "+N").
+// Spec 178 FR 3-14: the pure grouping of the week read (rows, cells, totals, "+N").
 export type WeekRowKind = "FORMER_MEMBER" | "MEMBER" | "UNASSIGNED" | "VIEWER";
 
 export const CELL_LIMIT = 4;
@@ -113,16 +114,6 @@ export function groupRoutineWeek(input: GroupRoutineWeekInput): WeekGrid {
   };
 }
 
-// Spec 178 FR 8: an unmarked past occurrence outside the mark window; a pending ONCE stays markable (174), so it is
-// only "Overdue".
-export function isNotDone(item: RoutineWeekItem, clock: RoutineClock): boolean {
-  return (
-    weekItemState(item, clock) === "OVERDUE" &&
-    item.dueDate < addDays(clock.today, -ROUTINE_MARK_WINDOW_DAYS) &&
-    item.task.frequencyKind !== "ONCE"
-  );
-}
-
 export function weekItemState(
   item: RoutineWeekItem,
   clock: RoutineClock,
@@ -141,6 +132,8 @@ function dayTotal(
   return {
     date,
     done: states.filter((state) => state === "DONE").length,
+    // Spec 179: a missed item keeps the day dot neutral (only OVERDUE paints it danger).
+    hasMissed: states.includes("MISSED"),
     hasOverdue: states.includes("OVERDUE"),
     isToday: date === clock.today,
     total: ofDay.length,
@@ -174,6 +167,7 @@ function fillRow(
       goals.reduce((sum, goal) => sum + Math.min(goal.done, goal.target), 0),
     goals: goals.map((goal) => ({
       done: goal.done,
+      missed: goal.missed,
       name: goal.task.name,
       routineId: goal.routineId,
       target: goal.target,

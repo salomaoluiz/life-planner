@@ -83,6 +83,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     date: "2026-12-21",
     items: [occurrence("a")],
     previous: [],
+    previousTotal: 0,
     routines: {
       "r-1": {
         color: "#0E6B4F",
@@ -92,7 +93,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 1, incomingRequests: 0, skipped: 0 },
+    summary: { done: 0, due: 1, incomingRequests: 0, myOverdue: 0, skipped: 0 },
     timeZone: "UTC",
     today: "2026-12-21",
     upcoming: [],
@@ -109,6 +110,7 @@ function occurrence(
     canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,

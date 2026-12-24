@@ -17,6 +17,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getBalance: async (params) => datasource.getBalance(params),
     getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
+    getRoutineOverdue: async (params) => datasource.getRoutineOverdue(params),
     getRoutines: async (params) => datasource.getRoutines(params),
     getRoutineWeek: async (params) => datasource.getRoutineWeek(params),
     getSwapOptions: async (params) => datasource.getSwapOptions(params),
@@ -25,6 +26,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
     setMark: async (params) => datasource.setMark(params),
     setOccurrenceOwner: async (params) => datasource.setOccurrenceOwner(params),
+    skipTaskMarksBatch: async (params) => datasource.skipTaskMarksBatch(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),
   };

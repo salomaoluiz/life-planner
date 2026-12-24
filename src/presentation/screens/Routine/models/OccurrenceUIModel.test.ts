@@ -38,6 +38,7 @@ const day: RoutineDay = {
   date: "2026-12-21",
   items: [],
   previous: [],
+  previousTotal: 0,
   routines: {
     "r-archived": {
       color: "#0E6B4F",
@@ -61,7 +62,7 @@ const day: RoutineDay = {
       readOnly: false,
     },
   },
-  summary: { done: 0, due: 0, incomingRequests: 0, skipped: 0 },
+  summary: { done: 0, due: 0, incomingRequests: 0, myOverdue: 0, skipped: 0 },
   today: "2026-12-21",
   upcoming: [],
   weekGoals: [],
@@ -108,6 +109,7 @@ function occurrence(
     canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,

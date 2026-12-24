@@ -54,6 +54,8 @@ function OccurrenceRow(props: OccurrenceRowProps) {
   const sizeOf = props.compact ? "compact" : "default";
   const checkState = {
     DONE: "done",
+    // Spec 179: a missed row reads as the grey circle next to its "Missed" tag.
+    MISSED: "skipped",
     OVERDUE: "overdue",
     PENDING: "pending",
     SKIPPED: "skipped",

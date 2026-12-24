@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 
 import Badge from "@components/Badge";
 import Button from "@components/Button";
+import CountPill from "@components/CountPill";
 import Icon from "@components/Icon";
 import Text from "@components/Text";
 import Touchable from "@components/Touchable";
@@ -18,6 +19,8 @@ export interface NavigationRailChild {
   /** Spoken for the row when it carries a count ("Today, 2 requests") */
   countLabel?: string;
   countTestID?: string;
+  /** Spec 179: `danger` is the overdue pill of the Today item (default `accent`, the requests pill) */
+  countTone?: "accent" | "danger";
   label: string;
   path: string;
   testID: string;
@@ -71,12 +74,11 @@ function NavigationRail(props: NavigationRailProps) {
           <Text.Body color={theme.colors.textSecondary} value={child.label} />
         )}
         {child.count ? (
-          <View style={styles.countPill} testID={child.countTestID}>
-            <Text.Caption
-              color={theme.colors.onAccent}
-              size={12}
-              value={child.count > 99 ? "99+" : String(child.count)}
-              weight="800"
+          <View style={styles.countPill}>
+            <CountPill
+              count={child.count}
+              testID={child.countTestID}
+              tone={child.countTone}
             />
           </View>
         ) : null}

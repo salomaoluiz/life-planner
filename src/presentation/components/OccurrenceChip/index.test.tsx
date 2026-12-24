@@ -70,12 +70,24 @@ it.each([
   expect(screen.getByTestId("chip-icon")).toBeTruthy();
 });
 
-it("SHOULD draw the Not done look with a dashed border", () => {
-  setup({ label: "Not done · Dishes", state: "muted" });
+it("SHOULD draw the missed look: dashed 1.5 px border, page fill, cross icon AND the sub-label", () => {
+  setup({ label: "Dishes", state: "missed", subLabel: "Missed" });
 
   expect(style().borderStyle).toBe("dashed");
-  expect(style().borderWidth).toBe(1);
-  expect(style().backgroundColor).toBe(lightTheme.colors.surfaceRaised);
+  expect(style().borderWidth).toBe(1.5);
+  expect(style().backgroundColor).toBe(lightTheme.colors.background);
+  expect(screen.getByTestId("chip-icon")).toBeTruthy();
+  const sub = screen.getByText("Missed");
+
+  expect(StyleSheet.flatten(sub.props.style)).toEqual(
+    expect.objectContaining({ fontSize: 11, lineHeight: 14 }),
+  );
+});
+
+it("SHOULD NOT draw a sub-label WHEN none is given", () => {
+  setup({ state: "missed" });
+
+  expect(screen.queryByText("Missed")).toBeNull();
 });
 
 it("SHOULD draw the accent ring only WHEN selected", () => {

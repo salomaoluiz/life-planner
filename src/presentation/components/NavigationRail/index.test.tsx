@@ -1,4 +1,8 @@
+import { StyleSheet } from "react-native";
+
 import { fireEvent, screen } from "@tests";
+
+import { lightTheme } from "@presentation/theme/provider";
 
 import type { NavigationRailProps } from "./";
 import { mocks, setup } from "./mocks/index.mocks";
@@ -198,6 +202,34 @@ describe("a count on a child (spec 177)", () => {
   it("SHOULD cap the number at 99+ AND draw nothing at 0", () => {
     setupWithCount(120);
     expect(screen.getByText("99+")).toBeOnTheScreen();
+  });
+
+  it("SHOULD draw the danger pill WHEN the child asks for the danger tone (spec 179)", () => {
+    setup({
+      activeRouteName: "financial",
+      items: mocks.items.map((item) =>
+        item.routeName === "financial"
+          ? {
+              ...item,
+              children: mocks.financeChildren.map((child, index) =>
+                index === 0
+                  ? {
+                      ...child,
+                      count: 4,
+                      countTestID: "count-pill",
+                      countTone: "danger" as const,
+                    }
+                  : child,
+              ),
+            }
+          : item,
+      ),
+    });
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("count-pill").props.style)
+        .backgroundColor,
+    ).toBe(lightTheme.colors.expense);
   });
 
   it("SHOULD hide the pill WHEN the count is 0", () => {

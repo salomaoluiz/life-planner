@@ -47,6 +47,7 @@ function WeekCell(props: WeekCellProps) {
           onPress={() => props.onSelect(chip)}
           selected={props.selectedKey === chip.key}
           state={chip.state}
+          subLabel={chip.subLabel}
           testID={ids.item(chip.item.taskId, chip.item.dueDate)}
         />
       ))}

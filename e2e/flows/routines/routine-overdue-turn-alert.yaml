@@ -1,0 +1,118 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-overdue-turn-alert
+tags:
+  - routines
+  - spec-179
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 179: the turn alert. A family task rotates by occurrence between the owner and a member, starting 6 days ago with
+# the owner: the owner's turns (-6, -4, -2) are marked done and the member's (-5, -3, -1) stay unmarked, so they are
+# three missed turns in a row. Overdue shows "did not do the last 3 times" for that task and person, "See in Week" opens
+# the week where the same line sits under the person's name. Both users are named "E2E User", so the flow asserts ids
+# and the line text, never a name (trap 6). The "done by another person resets" and "skip resets" cases are covered by
+# the back unit tests only. Traps: (4) ids expose only their a11y label, texts are asserted apart; (7) dates come from
+# the script outputs.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- evalScript: ${output.PAIR = output.OWNER_USER_ID + "," + output.MEMBER}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Trash
+      ROTATION_MEMBERS: ${output.PAIR}
+      ROTATION_UNIT: OCCURRENCE
+      ROTATION_START: ${output.OWNER_USER_ID}
+      START_OFFSET: "-6"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.FIRST_DAY = output.START_DATE}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-4"
+- evalScript: ${output.THIRD_DAY = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-2"
+- evalScript: ${output.FIFTH_DAY = output.DAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.FIRST_DAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.THIRD_DAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.FIFTH_DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/overdue
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.alert.${output.TASK}.${output.MEMBER}"
+    timeout: 20000
+- assertVisible: ".*did not do the last 3 times.*"
+- assertVisible: "The turn is not being done"
+# "See in Week" opens the week, where the same line sits under the person.
+- tapOn:
+    id: "routines.overdue.alert.${output.TASK}.${output.MEMBER}.week"
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.grid"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.alert.${output.MEMBER}"
+    timeout: 20000
+- assertVisible: ".*Did not do the last 3 times of E2E Trash.*"

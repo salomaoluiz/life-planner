@@ -1,4 +1,5 @@
 import {
+  RoutineTurnAlert,
   RoutineWeek,
   RoutineWeekGoal,
   RoutineWeekItem,
@@ -15,11 +16,25 @@ const KINDS: RoutineWeekPersonKind[] = ["FORMER_MEMBER", "MEMBER", "VIEWER"];
 // Spec 178 section 7: the week read. The items are the day-read occurrences plus `rowUserId`; an unknown person kind
 // falls back to MEMBER and a missing list to an empty one.
 class RoutineWeekModel {
+  // Spec 179 FR 17-21: also read by the overdue model.
+  static toAlert(data: Json): RoutineTurnAlert {
+    return {
+      count: Number(data.count ?? 0),
+      dueDates: ((data.dueDates as unknown[]) ?? []).map(String),
+      routineId: String(data.routineId),
+      taskId: String(data.taskId),
+      taskName: String(data.taskName ?? ""),
+      userId: String(data.userId),
+    };
+  }
+
   static toGoal(data: Json): RoutineWeekGoal {
     const task = (data.task ?? {}) as Json;
 
     return {
       done: Number(data.done ?? 0),
+      // Spec 179 FR 16a: an older API sends none.
+      missed: typeof data.missed === "number" ? data.missed : null,
       routineId: String(data.routineId),
       rowUserId: typeof data.rowUserId === "string" ? data.rowUserId : null,
       target: Number(data.target ?? 1),
@@ -49,6 +64,9 @@ class RoutineWeekModel {
     const routines = (data.routines ?? {}) as Record<string, Json>;
 
     return {
+      alerts: ((data.alerts as Json[]) ?? []).map((alert) =>
+        RoutineWeekModel.toAlert(alert),
+      ),
       days: ((data.days as unknown[]) ?? []).map(String),
       items: ((data.items as Json[]) ?? []).map((item) =>
         RoutineWeekModel.toItem(item),

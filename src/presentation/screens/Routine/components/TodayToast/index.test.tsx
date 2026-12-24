@@ -50,3 +50,16 @@ it("SHOULD draw nothing without a toast", () => {
 
   expect(screen.queryByTestId("routines.today.toast")).toBeNull();
 });
+
+it("SHOULD use the ids it is given WHEN a screen has its own (spec 179)", () => {
+  render(
+    <TodayToast
+      onHide={jest.fn()}
+      testIDs={{ toast: "custom.toast", undo: "custom.undo" }}
+      toast={{ id: 1, message: "Done", undo: jest.fn() }}
+    />,
+  );
+
+  expect(screen.getByTestId("custom.toast")).toBeOnTheScreen();
+  expect(screen.getByTestId("custom.undo")).toBeOnTheScreen();
+});

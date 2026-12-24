@@ -10,9 +10,17 @@ import { ensureContrast, parseColor } from "./contrast";
 
 export interface IconTileProps {
   color?: string;
+  /** Spec 179: the exact corner radius in px of a design that asks for one (12 on the overdue rows, 10 on the phone) */
+  cornerRadius?: number;
   /** Spec 166: a dashed ring in the tone color on a transparent tile: a value that is not recorded yet */
   dashed?: boolean;
+  /** Spec 179: the exact side in px (36 on the phone missed rows); wins over `size` */
+  diameter?: number;
+  /** Spec 179: the glyph size in px (20 on the routine tile, 18 and 16 on the missed one) */
+  glyphSize?: number;
   label?: string;
+  /** Spec 179: a missed occurrence: dashed 1.5 px line, page fill and a cross in the secondary color */
+  missed?: boolean;
   name?: string;
   /** xl (56) and xxl (72) are the list and detail tiles of a routine (spec 173) */
   size?: "lg" | "md" | "sm" | "xl" | "xxl";
@@ -30,6 +38,10 @@ const GLYPH = {
   xxl: "iconLg",
 } as const;
 const CATEGORY_TINT = 0.16;
+// Spec 179: the dashed line of a missed tile is the secondary text color at half strength.
+const MISSED_BORDER_OPACITY = 0.5;
+const MISSED_BORDER_WIDTH = 1.5;
+const MISSED_GLYPH = 18;
 
 function IconTile(props: IconTileProps) {
   const { colors, radius, sizes } = useKitTheme();
@@ -45,12 +57,24 @@ function IconTile(props: IconTileProps) {
   const background = shownRgb
     ? toRgba(shownRgb, CATEGORY_TINT)
     : tone.background;
-  const size = TILE[props.size ?? "md"];
+  const size = props.diameter ?? TILE[props.size ?? "md"];
+  const secondary = parseColor(colors.textSecondary);
   const styles = StyleSheet.create({
     root: {
       alignItems: "center",
-      backgroundColor: props.dashed ? "transparent" : background,
-      borderRadius: props.dashed ? size / 2 : tileRadius(radius, props.size),
+      backgroundColor: backgroundOf(),
+      borderRadius: props.dashed
+        ? size / 2
+        : (props.cornerRadius ?? tileRadius(radius, props.size)),
+      ...(props.missed
+        ? {
+            borderColor: secondary
+              ? toRgba(secondary, MISSED_BORDER_OPACITY)
+              : colors.border,
+            borderStyle: "dashed" as const,
+            borderWidth: MISSED_BORDER_WIDTH,
+          }
+        : {}),
       ...(props.dashed
         ? {
             borderColor: tone.foreground,
@@ -66,6 +90,14 @@ function IconTile(props: IconTileProps) {
   const testID = props.testID;
   let content = null;
 
+  function backgroundOf(): string {
+    if (props.missed) {
+      return colors.background;
+    }
+
+    return props.dashed ? "transparent" : background;
+  }
+
   if (props.label) {
     content = (
       <Text.BodyStrong
@@ -74,12 +106,21 @@ function IconTile(props: IconTileProps) {
         value={Array.from(props.label)[0]}
       />
     );
+  } else if (props.missed) {
+    content = (
+      <Icon
+        color={colors.textSecondary}
+        name="close-thick"
+        size={props.glyphSize ?? MISSED_GLYPH}
+        testID={testID && `${testID}-icon`}
+      />
+    );
   } else if (props.name) {
     content = (
       <Icon
         color={iconColor}
         name={props.name}
-        size={sizes[GLYPH[props.size ?? "md"]]}
+        size={props.glyphSize ?? sizes[GLYPH[props.size ?? "md"]]}
         testID={testID && `${testID}-icon`}
       />
     );

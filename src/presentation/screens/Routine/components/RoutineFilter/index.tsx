@@ -1,19 +1,28 @@
 import { BottomSheet, Button, Chip, ChipGroup } from "@components";
 import { useTranslation } from "@presentation/i18n";
-import routineTestIds from "@screens/Routine/testIds";
-import { RoutineWeekVM } from "@screens/Routine/Week/hooks/useRoutineWeekViewModel";
 
 export interface RoutineFilterProps {
-  filter: RoutineWeekVM["filter"];
+  filter: RoutineFilterVM;
   // The phone opens it from the icon button of the header, so no trigger chip.
   hideTrigger?: boolean;
+  // The id of the trigger chip; the sheet and the apply button derive from it.
+  testID: string;
 }
 
-const ids = routineTestIds.week;
+export interface RoutineFilterVM {
+  label: string;
+  onApply: () => void;
+  onChange: (value: string[]) => void;
+  onClose: () => void;
+  onOpen: () => void;
+  open: boolean;
+  options: { label: string; testID: string; value: string }[];
+  selected: string[];
+}
 
-// Spec 178 FR 2: "Routines: all" opens a multi-select of the routines present in the week; it filters on the client and
-// resets when the screen loses focus.
-function RoutineFilter({ filter, hideTrigger }: RoutineFilterProps) {
+// Specs 178 and 179: "Routines: all" opens a multi-select of the routines present in the read; it filters on the
+// client and resets when the screen loses focus.
+function RoutineFilter({ filter, hideTrigger, testID }: RoutineFilterProps) {
   const { t } = useTranslation();
 
   if (filter.options.length === 0) {
@@ -27,7 +36,7 @@ function RoutineFilter({ filter, hideTrigger }: RoutineFilterProps) {
           label={filter.label}
           onPress={filter.onOpen}
           selected={false}
-          testID={ids.filter}
+          testID={testID}
           trailingIcon="chevron-down"
           variant="ink"
         />
@@ -38,12 +47,12 @@ function RoutineFilter({ filter, hideTrigger }: RoutineFilterProps) {
           <Button.Primary
             label={t("routines.week.filter.apply")}
             onPress={filter.onApply}
-            testID={`${ids.filter}.apply`}
+            testID={`${testID}.apply`}
           />
         }
         onClose={filter.onClose}
         size="dialog"
-        testID={`${ids.filter}.sheet`}
+        testID={`${testID}.sheet`}
         title={t("routines.week.filter.title")}
         visible={filter.open}
       >

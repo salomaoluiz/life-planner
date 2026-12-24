@@ -1,0 +1,63 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-overdue-empty
+tags:
+  - routines
+  - spec-179
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 179: nothing overdue. A daily task that starts today and is done today has no past occurrence: the Overdue screen
+# says "Nothing overdue here" and, with nothing missed either, has no "Missed in the last 7 days" section. Traps: (4) the
+# empty id exposes only its label, the texts are asserted apart; (7) TODAY comes from the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Daily
+      START_OFFSET: "0"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/overdue
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.empty"
+    timeout: 20000
+- assertVisible: "Nothing overdue here"
+- assertVisible: "Everything that was due was done or skipped."
+- assertNotVisible:
+    id: "routines.overdue.missed.toggle"
+# The rule card explains when something becomes missed.
+- assertVisible: ".*When it becomes missed.*"

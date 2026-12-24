@@ -26,6 +26,7 @@ function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
     canRequest: false,
     dueDate,
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
@@ -55,8 +56,9 @@ function day(): RoutineDay {
     date: "2026-12-21",
     items: [occurrence("a"), occurrence("b")],
     previous: [],
+    previousTotal: 0,
     routines: {},
-    summary: { done: 0, due: 2, incomingRequests: 0, skipped: 0 },
+    summary: { done: 0, due: 2, incomingRequests: 0, myOverdue: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -74,7 +76,10 @@ beforeEach(() => {
     _key: string[],
     update: (data: RoutineDay, key: readonly unknown[]) => RoutineDay,
   ) => {
-    cache.forEach((value, key) => cache.set(key, update(value, [key])));
+    // Only the day reads are in this cache; the overdue reads (spec 179) have their own test.
+    if (_key[1] !== "overdue") {
+      cache.forEach((value, key) => cache.set(key, update(value, [key])));
+    }
   }) as never);
   jest
     .mocked(useCases.setRoutineMarkUseCase.execute)
@@ -100,6 +105,20 @@ it("SHOULD patch the day AT ONCE, show the toast AND refresh after the write", a
   });
   expect(result.current.toast?.message).toContain("routines.today.toastDone");
   expect(invalidateRoutines).toHaveBeenCalled();
+});
+
+it("SHOULD patch the cached overdue reads too AND say marked as done today on the Overdue screen (spec 179)", async () => {
+  const { result } = renderHook(() =>
+    useOccurrenceMutations({ clock, doneToast: "overdue", meId: "u-1" }),
+  );
+
+  await act(async () => result.current.markDone(occurrence("a")));
+
+  expect(updateCachedFetcherData).toHaveBeenCalledWith(
+    ["routines", "overdue"],
+    expect.any(Function),
+  );
+  expect(result.current.toast?.message).toContain("routines.overdue.doneToast");
 });
 
 it("SHOULD send the person WHEN it is marked by someone else", async () => {

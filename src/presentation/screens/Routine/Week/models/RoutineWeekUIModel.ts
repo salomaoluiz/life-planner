@@ -7,7 +7,6 @@ import {
   RoutineWeekPerson,
 } from "@domain/entities/routine/RoutineEntities";
 import {
-  isNotDone,
   WeekDayTotal,
   weekItemState,
   WeekRow,
@@ -38,6 +37,8 @@ export interface WeekChipUI {
   key: string;
   label: string;
   state: OccurrenceChipState;
+  // Spec 179: "Missed" under the name of a missed chip.
+  subLabel?: string;
 }
 
 // Spec 178 FR 19: a day of the phone list: the people with an item that day, each with their items.
@@ -76,11 +77,15 @@ export interface WeekGoalRowUI {
   count: string;
   key: string;
   label: string;
+  // Spec 179 FR 16a: set for an ended week with a shortfall ("Walk · 3 of 4 · 1 missing"): drawn as the dashed band chip.
+  missedLabel: null | string;
   progress: number;
   taskId: string;
 }
 
 export interface WeekRowUI {
+  // Spec 179 FR 19: "Did not do the last N times of <task>" under the name of the person.
+  alerts: { key: string; label: string; userId: string }[];
   cells: Record<string, WeekChipUI[]>;
   end: string;
   goals: WeekGoalRowUI[];
@@ -118,6 +123,7 @@ const ACTION_LABELS: Record<WeekAction, TranslationKeys> = {
 
 const STATE_KEYS: Record<string, TranslationKeys> = {
   DONE: "routines.week.state.done",
+  MISSED: "routines.week.state.missed",
   OVERDUE: "routines.week.state.overdue",
   PENDING: "routines.week.state.pending",
   SKIPPED: "routines.week.state.skipped",
@@ -159,11 +165,9 @@ export function toChipUI(
   ctx: WeekUIContext,
 ): WeekChipUI {
   const { clock, t } = ctx;
-  const notDone = isNotDone(item, clock);
   const state = weekItemState(item, clock);
-  const stateLabel = notDone
-    ? t("routines.week.state.notDone")
-    : t(STATE_KEYS[state]);
+  const missed = state === "MISSED";
+  const stateLabel = t(STATE_KEYS[state]);
 
   return {
     accessibilityLabel: t("routines.week.a11y.item", {
@@ -174,10 +178,9 @@ export function toChipUI(
     }),
     item,
     key: itemKey(item),
-    label: notDone
-      ? `${t("routines.week.state.notDone")} · ${item.task.name}`
-      : item.task.name,
-    state: notDone ? "muted" : (state.toLowerCase() as OccurrenceChipState),
+    label: item.task.name,
+    state: state.toLowerCase() as OccurrenceChipState,
+    subLabel: missed ? stateLabel : undefined,
   };
 }
 
@@ -238,9 +241,8 @@ export function toDetailUI(
     today: clock.today,
   });
   const state = weekItemState(item, clock);
-  const notDone = isNotDone(item, clock);
   const showDate = item.mark !== null || item.dueDate >= clock.today;
-  const stateLine = stateLineOf(state, notDone, item, ctx);
+  const stateLine = stateLineOf(state, item, ctx);
 
   return {
     actions: result.actions.map((name) => ({
@@ -282,6 +284,16 @@ export function toRowUI(row: WeekRow, ctx: WeekUIContext): WeekRowUI {
   };
 
   return {
+    alerts: ctx.week.alerts
+      .filter((alert) => row.userId !== null && alert.userId === row.userId)
+      .map((alert) => ({
+        key: `${alert.taskId}|${alert.userId}`,
+        label: t("routines.week.alert.under", {
+          count: alert.count,
+          task: alert.taskName,
+        }),
+        userId: alert.userId,
+      })),
     cells: Object.fromEntries(
       Object.entries(row.cells).map(([date, items]) => [
         date,
@@ -293,6 +305,14 @@ export function toRowUI(row: WeekRow, ctx: WeekUIContext): WeekRowUI {
       count: `${goal.done}/${goal.target}`,
       key: goal.taskId,
       label: goal.name,
+      missedLabel:
+        goal.missed !== null && goal.missed > 0
+          ? `${goal.name} · ${t("routines.week.goalMissed", {
+              done: goal.done,
+              missing: goal.missed,
+              target: goal.target,
+            })}`
+          : null,
       progress:
         goal.target > 0 ? Math.min(goal.done, goal.target) / goal.target : 0,
       taskId: goal.taskId,
@@ -314,8 +334,9 @@ export function weekToDay(week: RoutineWeek): RoutineDay {
     date: week.today,
     items: week.items,
     previous: [],
+    previousTotal: 0,
     routines: week.routines,
-    summary: { done: 0, due: 0, incomingRequests: 0, skipped: 0 },
+    summary: { done: 0, due: 0, incomingRequests: 0, myOverdue: 0, skipped: 0 },
     timeZone: week.timeZone,
     today: week.today,
     upcoming: [],
@@ -325,14 +346,20 @@ export function weekToDay(week: RoutineWeek): RoutineDay {
 
 function stateLineOf(
   state: string,
-  notDone: boolean,
   item: RoutineWeekItem,
   ctx: WeekUIContext,
 ): { label: string; tone: WeekDetailUI["stateTone"] } {
   const { t } = ctx;
 
-  if (notDone) {
-    return { label: t("routines.week.state.notDoneDetail"), tone: "expense" };
+  if (state === "MISSED") {
+    // Spec 179 FR 6: inside the mark window it can still be marked done or skipped; older ones are view only.
+    return {
+      label:
+        item.dueDate >= sinceOf(ctx.clock.today)
+          ? t("routines.week.state.missedDetail")
+          : t("routines.week.state.missedOutOfWindow"),
+      tone: "secondary",
+    };
   }
 
   if (state === "OVERDUE") {
@@ -376,16 +403,13 @@ function toCompactItem(
     tag: mine
       ? { label: t("routines.swap.row.yourTurn"), tone: "accent" }
       : {
-          label:
-            chip.state === "muted"
-              ? t("routines.week.state.notDone")
-              : t(
-                  STATE_KEYS[
-                    chip.item.mark
-                      ? chip.item.mark.status
-                      : weekItemState(chip.item, ctx.clock)
-                  ],
-                ),
+          label: t(
+            STATE_KEYS[
+              chip.item.mark
+                ? chip.item.mark.status
+                : weekItemState(chip.item, ctx.clock)
+            ],
+          ),
           tone: "neutral",
         },
   };

@@ -7,10 +7,10 @@ onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
 # Spec 178: an old week is read-only past the mark window. A daily personal task that started 30 days ago: three weeks
-# back every item is unmarked and older than 7 days, so it shows "Not done" (muted), the banner explains the window and
-# the detail offers only "See task" with the reason; coming back to this week removes the banner. Traps of 173-177: (4)
-# an id exposes only its a11y label, so the "Not done" text is asserted apart from the chip id; (5) swipes use explicit
-# coordinates; (7) dates come from the host clock.
+# back every item is unmarked and older than 7 days, so it shows "Missed" (spec 179 renamed the old "Not done"), the
+# banner explains the window and the detail offers only "See task" with the reason; coming back to this week removes
+# the banner. Traps of 173-177: (4) an id exposes only its a11y label, so the "Missed" text is asserted apart from the
+# chip id; (5) swipes use explicit coordinates; (7) dates come from the host clock.
 - launchApp:
     clearState: true
 - runFlow: ../../subflows/signup-via-api.yaml
@@ -62,9 +62,9 @@ onFlowComplete:
     visible:
       id: "routines.week.banner"
     timeout: 20000
-- assertVisible: ".*Not done.*"
-# The first "Not done" item opens a detail with only "See task" and the reason.
-# The banner text also says "Not done", so the item is tapped by its id (any day of the week).
+- assertVisible: ".*Missed.*"
+# The first missed item opens a detail with only "See task" and the reason.
+# The banner text also says "Missed", so the item is tapped by its id (any day of the week).
 - tapOn:
     id: "routines.week.item.${output.TASK}.*"
 - swipe:
@@ -81,6 +81,7 @@ onFlowComplete:
 - assertNotVisible:
     id: "routines.week.detail.action.skip"
 - assertVisible: ".*You can mark up to 7 days back.*"
+- assertVisible: ".*outside the mark window.*"
 # Back to this week: no banner.
 - swipe:
     start: 45%, 30%

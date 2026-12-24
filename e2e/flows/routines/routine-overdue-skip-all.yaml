@@ -1,0 +1,126 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-overdue-skip-all
+tags:
+  - routines
+  - spec-179
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 179: "Skip all of this task". A personal daily task that started 3 days ago has three missed dates (-3, -2, -1)
+# and today pending, so Overdue shows the empty card and the missed section with one "Skip all" row. The modal lists the
+# three dates (all selected), a reason chip is picked and "Skip 3" writes them all; the list empties and the Week shows
+# the three days as skipped chips. Traps of 173-178: (3) the reason chips are a wrapper view with per-chip ids; (4) ids
+# expose only their a11y label, so texts are asserted apart; (5) the missed section is open on the web and folded on the
+# phone, so it is opened only when the toggle says closed; (7) dates come from script outputs.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Dishes
+      START_OFFSET: "-3"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY_3 = output.START_DATE}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-2"
+- evalScript: ${output.DAY_2 = output.DAY}
+- runScript:
+    file: ../../scripts/setup/day-label.js
+    env:
+      OFFSET: "-1"
+- evalScript: ${output.DAY_1 = output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/overdue
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.empty"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.overdue.missed.toggle"
+    timeout: 20000
+- assertVisible: ".*Missed in the last 7 days · 3.*"
+# Open the section when it is folded (the phone); the web has it open.
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.overdue.missed.${output.TASK}.skipAll"
+    commands:
+      - tapOn:
+          id: "routines.overdue.missed.toggle"
+- assertVisible: ".*3 missed.*"
+- tapOn:
+    id: "routines.overdue.missed.${output.TASK}.skipAll"
+- extendedWaitUntil:
+    visible:
+      id: "routines.skipAll.modal"
+    timeout: 20000
+- assertVisible:
+    id: "routines.skipAll.date.${output.DAY_3}"
+- assertVisible:
+    id: "routines.skipAll.date.${output.DAY_2}"
+- assertVisible:
+    id: "routines.skipAll.date.${output.DAY_1}"
+- assertVisible: ".*Occurrences · 3 of 3.*"
+- tapOn:
+    id: "routines.skipAll.reason.TRAVELING"
+# The confirm sits in the sticky footer of the dialog: it counts as visible.
+- tapOn:
+    id: "routines.skipAll.confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.skipAll.modal"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.overdue.missed.toggle"
+    timeout: 20000
+- assertVisible:
+    id: "routines.overdue.empty"
+# The three days were stored as skipped: yesterday's row is in the done and skipped section of Today.
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.day-prev"
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.TASK}.${output.DAY_1}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.check.${output.TASK}.${output.DAY_1}"
+    timeout: 20000
+- assertVisible: ".*Skipped.*"

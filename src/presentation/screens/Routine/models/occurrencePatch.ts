@@ -1,6 +1,8 @@
 import {
   RoutineDay,
   RoutineOccurrence,
+  RoutineOverdue,
+  RoutineOverdueItem,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
 import {
@@ -79,10 +81,63 @@ export function applyMarkToDay(
       done: items.filter((item) => item.mark?.status === "DONE").length,
       due: items.length - skipped.length,
       incomingRequests: day.summary.incomingRequests,
+      myOverdue: day.summary.myOverdue,
       skipped: skipped.length,
     },
     upcoming: day.upcoming.map(patch),
     weekGoals,
+  };
+}
+
+// Spec 179: a mark (done or skipped) takes the item out of the cached overdue read and the counts follow. An undo
+// (`mark` null) cannot rebuild the item, so the caller refetches.
+export function applyMarkToOverdue(
+  overdue: RoutineOverdue,
+  target: OccurrenceTarget,
+  mark: null | RoutineTaskMark,
+  meId: string,
+): RoutineOverdue {
+  if (mark === null) {
+    return overdue;
+  }
+
+  const gone = overdue.overdue.find((item) => isTarget(item, target));
+  const goneMissed = overdue.missed.find((item) => isTarget(item, target));
+  const item: RoutineOverdueItem | undefined = gone ?? goneMissed;
+
+  if (!item) {
+    return overdue;
+  }
+
+  const personal = overdue.routines[item.routineId]?.owner.type === "USER";
+  const mine = personal || item.ownerUserId === meId;
+  const byUser = { ...overdue.counts.byUser };
+
+  if (gone && item.ownerUserId !== null && item.ownerUserId in byUser) {
+    byUser[item.ownerUserId] = Math.max(0, byUser[item.ownerUserId] - 1);
+  }
+
+  return {
+    ...overdue,
+    counts: {
+      byUser,
+      mine:
+        gone && mine
+          ? Math.max(0, overdue.counts.mine - 1)
+          : overdue.counts.mine,
+      missed: goneMissed
+        ? Math.max(0, overdue.counts.missed - 1)
+        : overdue.counts.missed,
+      total: gone
+        ? Math.max(0, overdue.counts.total - 1)
+        : overdue.counts.total,
+      unassigned:
+        gone && item.ownerUserId === null && !personal
+          ? Math.max(0, overdue.counts.unassigned - 1)
+          : overdue.counts.unassigned,
+    },
+    missed: overdue.missed.filter((entry) => !isTarget(entry, target)),
+    overdue: overdue.overdue.filter((entry) => !isTarget(entry, target)),
   };
 }
 

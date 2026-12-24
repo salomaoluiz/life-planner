@@ -22,6 +22,8 @@ export interface ButtonProps {
   numberOfLines?: number;
   onPress: () => void;
   /** `detail` (spec 178): 44 px, radius 12, padding 16 (18 on the primary), the action of the week detail bar; pair with `strong`.
+   * `slim` / `slimCompact` (spec 179): 40 px, radius 12, 13/800, padding 14 / 12 (alert card, phone missed rows); pair with `strong`.
+   * `row` (spec 179): 44 px, radius 12, padding 14 (16 on the primary), the action of an overdue row; pair with `strong`.
    * `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
    * button of a request dialog; `sheet`: 52 px, radius 14, the full-width send button of the phone sheet */
   size?: ButtonSize;
@@ -92,7 +94,7 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
         numberOfLines={props.numberOfLines}
         {...(props.strong
           ? {
-              size: props.size === "sm" || props.size === "detail" ? 14 : 15,
+              size: strongSize(props.size),
               weight: "800" as const,
             }
           : {})}
@@ -107,6 +109,7 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
 function Destructive(props: ButtonProps) {
   return <ButtonBase {...props} variant="destructive" />;
 }
+
 function Ghost(props: ButtonProps) {
   return <ButtonBase {...props} variant="ghost" />;
 }
@@ -119,6 +122,14 @@ function Primary(props: ButtonProps) {
 }
 function Secondary(props: ButtonProps) {
   return <ButtonBase {...props} variant="secondary" />;
+}
+// The 800 weight of the design's buttons: 14 px on `sm`, `detail` and `row`, 13 px on the slim ones, 15 px otherwise.
+function strongSize(size: ButtonProps["size"]): number {
+  if (size === "sm" || size === "detail" || size === "row") {
+    return 14;
+  }
+
+  return size === "slim" || size === "slimCompact" ? 13 : 15;
 }
 
 /**

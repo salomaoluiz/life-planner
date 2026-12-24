@@ -109,6 +109,9 @@ onFlowComplete:
 - assertVisible:
     id: "routines.week.goal.${output.GYM}"
 - assertVisible: "0/3"
+# Spec 179: the legend names the missed state next to done, skipped, pending and overdue.
+- assertVisible:
+    id: "routines.week.legendMissed"
 - assertNotVisible:
     id: "routines.week.current"
 # Open the detail of the viewer's item: the detail bar is under the grid.

@@ -79,3 +79,46 @@ it("SHOULD be the compact phone badge: radius 9, padding 3x8, 11/800 (spec 177)"
     expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
   );
 });
+
+it("SHOULD be the 22 px list tag: radius 11, padding 0x8, 12/800 (spec 179)", () => {
+  setup({ size: "tag" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 11,
+      height: 22,
+      paddingHorizontal: 8,
+      paddingVertical: 0,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 12, fontWeight: "800" }),
+  );
+});
+
+it("SHOULD be the wrapping alert note: radius 8, padding 4x6, 11/800 (spec 179)", () => {
+  setup({ size: "note", tone: "warning" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 8,
+      paddingHorizontal: 6,
+      paddingVertical: 4,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
+  );
+});
+
+it("SHOULD be the 20 px phone tag: radius 10, padding 0x7, 11/800 (spec 179)", () => {
+  setup({ size: "tagCompact" });
+  expect(root()).toEqual(
+    expect.objectContaining({
+      borderRadius: 10,
+      height: 20,
+      paddingHorizontal: 7,
+    }),
+  );
+  expect(label()).toEqual(
+    expect.objectContaining({ fontSize: 11, fontWeight: "800" }),
+  );
+});

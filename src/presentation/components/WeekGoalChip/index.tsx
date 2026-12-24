@@ -17,10 +17,15 @@ export interface WeekGoalChipProps {
   /** 0..1 */
   progress: number;
   testID?: string;
+  /** Spec 179: `missed` is the dashed band chip of an ended week with a shortfall (no bar, the label has the counts) */
+  tone?: "default" | "missed";
 }
 
 const BAR_WIDTH = 44;
 const BORDER_OPACITY = 0.3;
+const MISSED_BORDER_WIDTH = 1.5;
+// The dashed border is the secondary text color at half strength (the artboard grey on the page grey).
+const MISSED_BORDER_OPACITY = 0.5;
 const GAP = 8;
 const HEIGHT = 28;
 const PADDING_HORIZONTAL = 10;
@@ -31,14 +36,23 @@ const RADIUS = 14;
 function WeekGoalChip(props: WeekGoalChipProps) {
   const { colors, sizes } = useKitTheme();
   const accent = parseColor(colors.accent);
+  const secondary = parseColor(colors.textSecondary);
+  const missed = props.tone === "missed";
+  function borderColorOf(): string {
+    const base = missed ? secondary : accent;
+    const opacity = missed ? MISSED_BORDER_OPACITY : BORDER_OPACITY;
+
+    return base ? toRgba(base, opacity) : colors.border;
+  }
   const styles = StyleSheet.create({
     bar: { width: BAR_WIDTH },
     root: {
       alignItems: "center",
-      backgroundColor: colors.accentSoft,
-      borderColor: accent ? toRgba(accent, BORDER_OPACITY) : colors.border,
+      backgroundColor: missed ? colors.background : colors.accentSoft,
+      borderColor: borderColorOf(),
       borderRadius: RADIUS,
-      borderWidth: 1,
+      borderStyle: missed ? "dashed" : "solid",
+      borderWidth: missed ? MISSED_BORDER_WIDTH : 1,
       flexDirection: "row",
       gap: GAP,
       height: HEIGHT,
@@ -48,26 +62,30 @@ function WeekGoalChip(props: WeekGoalChipProps) {
   const content = (
     <>
       <Text.Caption
-        color={colors.accentText}
+        color={missed ? colors.textSecondary : colors.accentText}
         numberOfLines={1}
         size={12}
         value={props.label}
         weight="800"
       />
-      <View style={styles.bar}>
-        <ProgressBar
-          accessibilityLabel={props.count}
-          progress={props.progress}
-          thin
-        />
-      </View>
-      <Text.Caption
-        color={colors.accentText}
-        size={12}
-        tabular
-        value={props.count}
-        weight="800"
-      />
+      {missed ? null : (
+        <>
+          <View style={styles.bar}>
+            <ProgressBar
+              accessibilityLabel={props.count}
+              progress={props.progress}
+              thin
+            />
+          </View>
+          <Text.Caption
+            color={colors.accentText}
+            size={12}
+            tabular
+            value={props.count}
+            weight="800"
+          />
+        </>
+      )}
     </>
   );
 

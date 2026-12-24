@@ -23,17 +23,8 @@ function useStyles() {
         paddingLeft: spacing.sm + ROW_ICON_SIZE + spacing.sm,
         paddingRight: spacing.sm,
       },
-      // Spec 177 (artboard "Hoje com pedidos"): min-width 22, height 22, radius 11, accent fill.
-      countPill: {
-        alignItems: "center",
-        backgroundColor: theme.colors.accent,
-        borderRadius: 11,
-        height: 22,
-        justifyContent: "center",
-        marginLeft: "auto",
-        minWidth: 22,
-        paddingHorizontal: 6,
-      },
+      // The pill itself is the kit CountPill (specs 177 and 179); this only pushes it to the end of the row.
+      countPill: { marginLeft: "auto" },
       header: { gap: spacing.md },
       items: { flex: 1 },
       rail: {

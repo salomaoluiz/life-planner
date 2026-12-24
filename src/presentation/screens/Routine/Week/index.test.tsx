@@ -118,7 +118,10 @@ describe("Wide (the grid)", () => {
   });
 
   it("SHOULD show the banner AND only See task with the reason for an old item", () => {
-    const old = weekItem("old", "2026-12-01", { name: "Old" });
+    const old = weekItem("old", "2026-12-01", {
+      missedOn: "2026-12-02",
+      name: "Old",
+    });
     const week = buildWeek({ items: [old] });
 
     setup(
@@ -133,7 +136,9 @@ describe("Wide (the grid)", () => {
     expect(screen.getByTestId("routines.week.detail.reason")).toBeTruthy();
     expect(screen.getByTestId("routines.week.detail.action.open")).toBeTruthy();
     expect(screen.queryByTestId("routines.week.detail.action.done")).toBeNull();
-    expect(screen.getByText("routines.week.state.notDoneDetail")).toBeTruthy();
+    expect(
+      screen.getByText("routines.week.state.missedOutOfWindow"),
+    ).toBeTruthy();
   });
 
   it("SHOULD highlight today AND hide actions in a read-only family", () => {

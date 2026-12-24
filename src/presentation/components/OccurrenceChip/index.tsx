@@ -10,50 +10,60 @@ import toRgba from "@presentation/theme/constants/utils/rgba";
 export interface OccurrenceChipProps {
   /** Task, state, person and date (the grid is read by screen readers cell by cell) */
   accessibilityLabel: string;
-  /** The task name (the caller prefixes "Not done · " on `muted`); two lines, then an ellipsis */
+  /** The task name; two lines, then an ellipsis */
   label: string;
   onPress: () => void;
   /** The 2 px accent ring of the occurrence whose detail is open */
   selected?: boolean;
-  /** `done`/`skipped` have no border, `pending` a solid one, `overdue` the danger tint, `muted` ("Not done") a dashed one */
+  /** `done`/`skipped` have no border, `pending` a solid one, `overdue` the danger tint, `missed` (spec 179) a dashed one */
   state: OccurrenceChipState;
+  /** A second line under the name (11/700, secondary): the "Missed" word of the `missed` chip */
+  subLabel?: string;
   testID?: string;
 }
 
 export type OccurrenceChipState =
   | "done"
-  | "muted"
+  | "missed"
   | "overdue"
   | "pending"
   | "skipped";
 
 const ICONS: Record<OccurrenceChipState, string> = {
   done: "check-bold",
-  muted: "circle-outline",
+  missed: "close-thick",
   overdue: "exclamation-thick",
   pending: "circle-outline",
   skipped: "minus-thick",
 };
 
 const ICON_SIZE = 14;
+// Spec 179: the cross of a missed chip is 13 px inside a 14 px slot.
+const MISSED_ICON_SIZE = 13;
+const ICON_SLOT = 14;
+const SUB_LINE_HEIGHT = 14;
 const LINE_HEIGHT = 16;
 const MIN_HEIGHT = 48;
 const PADDING_HORIZONTAL = 8;
 const PADDING_VERTICAL = 6;
 const GAP = 7;
 const RING = 2;
-const MUTED_BORDER_OPACITY = 0.5;
+const MISSED_BORDER_WIDTH = 1.5;
+// The dashed border is the secondary text color at half strength (the artboard grey on the page grey).
+const MISSED_BORDER_OPACITY = 0.5;
 
 // Spec 178 FR 7-9: one occurrence in a cell of the week grid: min 48 px, radius 10, 12/800, the state icon centered with
 // the text and the name in up to two lines.
 function OccurrenceChip(props: OccurrenceChipProps) {
   const { colors, radius } = useKitTheme();
-  const danger = parseColor(colors.expense);
+  const secondary = parseColor(colors.textSecondary);
   const look = {
     done: { bg: colors.incomeSoft, border: undefined, fg: colors.income },
-    muted: {
-      bg: colors.surfaceRaised,
-      border: danger ? toRgba(danger, MUTED_BORDER_OPACITY) : colors.border,
+    missed: {
+      bg: colors.background,
+      border: secondary
+        ? toRgba(secondary, MISSED_BORDER_OPACITY)
+        : colors.border,
       fg: colors.textSecondary,
     },
     overdue: { bg: colors.expenseSoft, border: undefined, fg: colors.expense },
@@ -68,6 +78,13 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       fg: colors.textSecondary,
     },
   }[props.state];
+  function borderWidthOf(): number {
+    if (!look.border) {
+      return 0;
+    }
+
+    return props.state === "missed" ? MISSED_BORDER_WIDTH : 1;
+  }
   const iconColor = props.state === "pending" ? colors.textSecondary : look.fg;
   const styles = StyleSheet.create({
     ring: {
@@ -85,8 +102,8 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       backgroundColor: look.bg,
       borderColor: look.border,
       borderRadius: radius.sm,
-      borderStyle: props.state === "muted" ? "dashed" : "solid",
-      borderWidth: look.border ? 1 : 0,
+      borderStyle: props.state === "missed" ? "dashed" : "solid",
+      borderWidth: borderWidthOf(),
       flexDirection: "row",
       gap: GAP,
       minHeight: MIN_HEIGHT,
@@ -94,6 +111,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       paddingVertical: PADDING_VERTICAL,
       width: "100%",
     },
+    slot: { alignItems: "center", width: ICON_SLOT },
     text: { flex: 1, minWidth: 0 },
   });
 
@@ -108,12 +126,14 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       style={styles.root}
       testID={props.testID}
     >
-      <Icon
-        color={iconColor}
-        name={ICONS[props.state]}
-        size={ICON_SIZE}
-        testID={props.testID && `${props.testID}-icon`}
-      />
+      <View style={styles.slot}>
+        <Icon
+          color={iconColor}
+          name={ICONS[props.state]}
+          size={props.state === "missed" ? MISSED_ICON_SIZE : ICON_SIZE}
+          testID={props.testID && `${props.testID}-icon`}
+        />
+      </View>
       <View style={styles.text}>
         <Text.Caption
           color={look.fg}
@@ -123,6 +143,15 @@ function OccurrenceChip(props: OccurrenceChipProps) {
           value={props.label}
           weight="800"
         />
+        {props.subLabel ? (
+          <Text.Caption
+            color={colors.textSecondary}
+            lineHeight={SUB_LINE_HEIGHT}
+            size={11}
+            value={props.subLabel}
+            weight="700"
+          />
+        ) : null}
       </View>
       {props.selected ? (
         <View

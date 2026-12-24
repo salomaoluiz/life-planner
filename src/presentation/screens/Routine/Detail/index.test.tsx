@@ -26,6 +26,7 @@ function setup(
 ) {
   const vm = {
     actionError: undefined,
+    alertLines: {},
     archivedOpen: false,
     archivedTasks: [
       { archivedAt: "2026-11-10T00:00:00Z", id: "a", name: "Old" },

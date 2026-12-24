@@ -398,6 +398,58 @@ describe("week read (spec 178)", () => {
   });
 });
 
+describe("overdue and skip batch (spec 179)", () => {
+  it("SHOULD read the overdue list with the owner filter", async () => {
+    jest.mocked(api.get).mockResolvedValue({ today: "2026-12-24" });
+
+    const result = await routineApi.getRoutineOverdue({ ownerId: "o-1" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/overdue?ownerId=o-1");
+    expect(result.today).toBe("2026-12-24");
+  });
+
+  it("SHOULD post the dates with the reason AND return the occurrences", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      items: [{ dueDate: "2026-12-21", routineId: "r-1", taskId: "t-1" }],
+    });
+
+    const result = await routineApi.skipTaskMarksBatch({
+      dueDates: ["2026-12-21"],
+      skipReasonKey: "TRAVELING",
+      taskId: "t-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/skip-batch",
+      { dueDates: ["2026-12-21"], reason: null, reasonKey: "TRAVELING" },
+    );
+    expect(result).toHaveLength(1);
+  });
+
+  it("SHOULD turn MARK_NOT_ALLOWED into a RoutineRefused with the reason", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError(
+          "refused",
+          422,
+          {},
+          { code: "MARK_NOT_ALLOWED", details: { reason: "MARKED" } },
+        ),
+      );
+
+    await expect(
+      routineApi.skipTaskMarksBatch({
+        dueDates: ["2026-12-21"],
+        taskId: "t-1",
+      }),
+    ).rejects.toMatchObject({
+      reason: "MARKED",
+      routineCode: "MARK_NOT_ALLOWED",
+    });
+  });
+});
+
 describe("balance and weights (spec 176)", () => {
   it("SHOULD read the balance of a family AND week", async () => {
     jest.mocked(api.get).mockResolvedValue({

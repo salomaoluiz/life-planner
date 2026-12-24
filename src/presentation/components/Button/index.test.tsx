@@ -99,6 +99,18 @@ it("SHOULD pad the primary detail button by 18 (spec 178)", () => {
   expect(rootStyle().paddingHorizontal).toBe(18);
 });
 
+it("SHOULD draw the row button 44 px, radius 12, padding 14 AND 16 on the primary (spec 179)", () => {
+  setup({ size: "row", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    height: 44,
+    paddingHorizontal: 14,
+  });
+  screen.unmount();
+  setup({ size: "row" });
+  expect(rootStyle().paddingHorizontal).toBe(16);
+});
+
 it("SHOULD stretch WHEN fullWidth", () => {
   setup({ fullWidth: true });
   expect(rootStyle().alignSelf).toBe("stretch");
@@ -243,4 +255,16 @@ describe("request dialog buttons (spec 177)", () => {
       fontWeight: "800",
     });
   });
+});
+
+it("SHOULD draw the slim buttons 40 px, radius 12, padding 14 AND 12 (spec 179)", () => {
+  setup({ size: "slim", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    height: 40,
+    paddingHorizontal: 14,
+  });
+  screen.unmount();
+  setup({ size: "slimCompact", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({ height: 40, paddingHorizontal: 12 });
 });

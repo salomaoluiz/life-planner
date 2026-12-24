@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.45.0] - 2026-12-30
+
+### Added
+
+- The new "Overdue" screen of Routines (opened from "See all" on Today): everything that was due and is not done or skipped, grouped by person, with "Do it now", "Skip" and the task menu, and the missed of the last 7 days (spec 179).
+- An unmarked repeating occurrence becomes "Missed" when the task's next time arrives, or after 7 days; the Week and the past days show "Missed" (it replaces "Not done") and it can still be marked done or skipped inside the mark window (spec 179).
+- "Skip all of this task": skip every open and missed date of the last 7 days at once, with the same reason (spec 179).
+- The alert "did not do the last 3 times" on Overdue, Week and the routine detail, and a count of your own overdue on "From previous days" (at most 5 rows) and on the "Today" item of the menu (spec 179).
+
 ## [5.44.0] - 2026-12-30
 
 ### Added

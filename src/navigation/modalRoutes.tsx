@@ -195,6 +195,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_skip: lazyModal(
     async () => import("@screens/Routine/Modals/SkipModal"),
   ),
+  routines_skip_all: lazyModal(
+    async () => import("@screens/Routine/Modals/SkipAllModal"),
+  ),
   routines_swap_request: lazyModal(
     async () => import("@screens/Routine/Modals/SwapRequestModal"),
   ),

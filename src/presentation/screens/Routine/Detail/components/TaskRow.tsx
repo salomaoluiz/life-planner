@@ -8,6 +8,8 @@ import TaskRowUIModel from "../models/TaskRowUIModel";
 import useStyles from "../styles";
 
 export interface TaskRowProps {
+  // Spec 179: "<name> did not do the last N times" under the task (a family task with a turn alert).
+  alert?: string;
   compact: boolean;
   model: TaskRowUIModel;
   // Without it the row is not pressable (an archived routine or a read-only family).
@@ -18,7 +20,7 @@ export interface TaskRowProps {
 
 // Spec 173 FR 23: the name, "frequency · time", and on the right who does it: "Any member" when nobody is assigned,
 // avatars for one person, "Anyone" and avatars for several.
-function TaskRow({ compact, model, onPress, onTurns }: TaskRowProps) {
+function TaskRow({ alert, compact, model, onPress, onTurns }: TaskRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const several = model.assigneeMode === "several";
@@ -116,6 +118,15 @@ function TaskRow({ compact, model, onPress, onTurns }: TaskRowProps) {
             ) : null}
           </Text.Caption>
           {compact ? chip : null}
+          {alert ? (
+            <Badge
+              icon="exclamation-thick"
+              label={alert}
+              size="note"
+              testID={routineTestIds.detail.alert(model.id)}
+              tone="warning"
+            />
+          ) : null}
         </View>
         {renderAssignees()}
       </Touchable>

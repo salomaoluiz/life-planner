@@ -3,8 +3,14 @@ import {
   RoutineOccurrence,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
+import {
+  buildOverdue,
+  OVERDUE_ME,
+  OVERDUE_SAM,
+  overdueItem,
+} from "@domain/services/routine/routineOverdueFixtures";
 
-import { applyMarkToDay } from "./occurrencePatch";
+import { applyMarkToDay, applyMarkToOverdue } from "./occurrencePatch";
 
 const clock = { minutes: 9 * 60, today: "2026-12-21" };
 
@@ -13,8 +19,9 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     date: "2026-12-21",
     items: [occurrence()],
     previous: [],
+    previousTotal: 0,
     routines: {},
-    summary: { done: 0, due: 1, incomingRequests: 0, skipped: 0 },
+    summary: { done: 0, due: 1, incomingRequests: 0, myOverdue: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -44,6 +51,7 @@ function occurrence(
     canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
@@ -76,6 +84,7 @@ it("SHOULD mark the occurrence AND recount the summary", () => {
     done: 1,
     due: 1,
     incomingRequests: 0,
+    myOverdue: 0,
     skipped: 0,
   });
 });
@@ -87,6 +96,7 @@ it("SHOULD count a skipped occurrence out of the due ones", () => {
     done: 0,
     due: 0,
     incomingRequests: 0,
+    myOverdue: 0,
     skipped: 1,
   });
 });
@@ -216,4 +226,72 @@ it("SHOULD keep the turn of the occurrence AND of the mark WHEN a rotation occur
   const undone = applyMarkToDay(done, target, null, clock);
 
   expect(undone.items[0]).toMatchObject({ mark: null, turnUserId: "u-2" });
+});
+
+describe("applyMarkToOverdue (spec 179)", () => {
+  const target = { dueDate: "2026-12-20", taskId: "t-mine" };
+
+  function overdueOf() {
+    return buildOverdue({
+      counts: {
+        byUser: { [OVERDUE_SAM]: 1 },
+        mine: 1,
+        missed: 1,
+        total: 2,
+        unassigned: 0,
+      },
+      missed: [overdueItem("t-missed", "2026-12-19", { state: "MISSED" })],
+      overdue: [
+        overdueItem("t-mine", "2026-12-20"),
+        overdueItem("t-sam", "2026-12-21", { ownerUserId: OVERDUE_SAM }),
+      ],
+    });
+  }
+
+  it("SHOULD take a marked item out AND follow the counts", () => {
+    const result = applyMarkToOverdue(overdueOf(), target, mark(), OVERDUE_ME);
+
+    expect(result.overdue.map((item) => item.taskId)).toEqual(["t-sam"]);
+    expect(result.counts).toMatchObject({ mine: 0, total: 1 });
+    expect(result.counts.byUser[OVERDUE_SAM]).toBe(1);
+  });
+
+  it("SHOULD decrement the person count WHEN someone else's item is marked", () => {
+    const result = applyMarkToOverdue(
+      overdueOf(),
+      { dueDate: "2026-12-21", taskId: "t-sam" },
+      mark("SKIPPED"),
+      OVERDUE_ME,
+    );
+
+    expect(result.counts.byUser[OVERDUE_SAM]).toBe(0);
+    expect(result.counts.total).toBe(1);
+    expect(result.counts.mine).toBe(1);
+  });
+
+  it("SHOULD take a missed item out of the missed list", () => {
+    const result = applyMarkToOverdue(
+      overdueOf(),
+      { dueDate: "2026-12-19", taskId: "t-missed" },
+      mark(),
+      OVERDUE_ME,
+    );
+
+    expect(result.missed).toEqual([]);
+    expect(result.counts).toMatchObject({ missed: 0, total: 2 });
+  });
+
+  it("SHOULD leave the read alone on an undo OR an unknown target", () => {
+    const base = overdueOf();
+
+    expect(applyMarkToOverdue(base, target, null, OVERDUE_ME)).toBe(base);
+    expect(
+      applyMarkToOverdue(
+        base,
+        { dueDate: "2026-01-01", taskId: "nope" },
+        mark(),
+        OVERDUE_ME,
+      ),
+    ).toBe(base);
+  });
 });

@@ -112,3 +112,38 @@ it("SHOULD put the request items first AND call them (spec 177)", () => {
   );
   expect(handlers.onChange).toHaveBeenCalledTimes(1);
 });
+
+it("SHOULD leave Skip out WHEN hideSkip AND offer a first Mark done entry (spec 179)", () => {
+  const onMarkDone = jest.fn();
+
+  render(
+    <OccurrenceMenu
+      anchor={<Text>anchor</Text>}
+      hideSkip
+      meId="u-1"
+      model={model()}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onClose={jest.fn()}
+      onMarkBy={jest.fn()}
+      onMarkDone={{
+        label: "Mark done",
+        onPress: onMarkDone,
+        testID: "mark-done",
+      }}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      today="2026-12-21"
+      visible
+    />,
+  );
+
+  expect(screen.queryByTestId("routines.today.menu-skip")).toBeNull();
+
+  fireEvent.press(screen.getByTestId("mark-done"));
+
+  expect(onMarkDone).toHaveBeenCalledTimes(1);
+});

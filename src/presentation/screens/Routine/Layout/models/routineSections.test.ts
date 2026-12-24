@@ -51,3 +51,10 @@ it("SHOULD give the path of a section", () => {
 it("SHOULD fall back to the first path WHEN the section is unknown", () => {
   expect(getRoutineSectionPath("other" as never)).toBe("/routines");
 });
+
+it("SHOULD keep Today highlighted at /routines/overdue, which is not a section (spec 179)", () => {
+  expect(getRoutineSection("/routines/overdue")).toBe("today");
+  expect(
+    ROUTINE_SECTIONS.some((item) => item.path === "/routines/overdue"),
+  ).toBe(false);
+});

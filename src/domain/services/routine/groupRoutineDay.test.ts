@@ -16,6 +16,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     date: "2026-12-21",
     items: [],
     previous: [],
+    previousTotal: 0,
     routines: {
       "r-family": {
         color: "#0E6B4F",
@@ -32,7 +33,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 0, incomingRequests: 0, skipped: 0 },
+    summary: { done: 0, due: 0, incomingRequests: 0, myOverdue: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -72,6 +73,7 @@ function occurrence(
     canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: assigneeIds?.length === 1 ? assigneeIds[0] : null,
     request: null,
@@ -184,6 +186,25 @@ describe("by period", () => {
 
     expect(result.previous.map((item) => item.taskId)).toEqual(["a", "b"]);
     expect(result.sections).toEqual([]);
+  });
+
+  it("SHOULD list only OVERDUE in the previous days: a MISSED one from a stale cache, or one that turned missed at midnight, leaves (spec 179)", () => {
+    const result = group(
+      dayOf({
+        previous: [
+          occurrence("keep", { dueDate: "2026-12-20", state: "OVERDUE" }),
+          occurrence("stale", { dueDate: "2026-12-19", state: "MISSED" }),
+          occurrence("flip", {
+            dueDate: "2026-12-20",
+            missedOn: "2026-12-21",
+            state: "OVERDUE",
+          }),
+        ],
+      }),
+      { clock: { minutes: 60, today: "2026-12-21" } },
+    );
+
+    expect(result.previous.map((item) => item.taskId)).toEqual(["keep"]);
   });
 
   it("SHOULD move marked items to done (latest first) AND count progress without the skipped", () => {

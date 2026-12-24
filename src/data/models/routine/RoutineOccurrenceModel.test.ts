@@ -38,6 +38,7 @@ describe("toOccurrence", () => {
       ...occurrence,
       canRequest: false,
       mark: null,
+      missedOn: null,
       override: null,
       ownerUserId: "u-1",
       request: null,
@@ -106,6 +107,7 @@ describe("toDay", () => {
       date: "2026-12-21",
       items: [occurrence],
       previous: [],
+      previousTotal: 7,
       routines: {
         "r-1": {
           color: "#0E6B4F",
@@ -115,7 +117,13 @@ describe("toDay", () => {
           readOnly: true,
         },
       },
-      summary: { done: 2, due: 9, incomingRequests: 3, skipped: 1 },
+      summary: {
+        done: 2,
+        due: 9,
+        incomingRequests: 3,
+        myOverdue: 4,
+        skipped: 1,
+      },
       timeZone: "America/Sao_Paulo",
       today: "2026-12-21",
       upcoming: [occurrence],
@@ -132,8 +140,10 @@ describe("toDay", () => {
       done: 2,
       due: 9,
       incomingRequests: 3,
+      myOverdue: 4,
       skipped: 1,
     });
+    expect(day.previousTotal).toBe(7);
     expect(day.timeZone).toBe("America/Sao_Paulo");
   });
 
@@ -149,8 +159,28 @@ describe("toDay", () => {
       done: 0,
       due: 0,
       incomingRequests: 0,
+      myOverdue: 0,
       skipped: 0,
     });
+    expect(day.previousTotal).toBe(0);
+  });
+});
+
+describe("missed fields (spec 179)", () => {
+  it("SHOULD read MISSED with its missed day AND default an older API to null", () => {
+    expect(
+      RoutineOccurrenceModel.toOccurrence({
+        ...occurrence,
+        missedOn: "2026-12-23",
+        state: "MISSED",
+      }),
+    ).toMatchObject({ missedOn: "2026-12-23", state: "MISSED" });
+    expect(
+      RoutineOccurrenceModel.toOccurrence({
+        ...occurrence,
+        missedOn: undefined,
+      }).missedOn,
+    ).toBeNull();
   });
 });
 

@@ -46,6 +46,29 @@ describe("RoutineWeekModel", () => {
     expect(week.timeZone).toBe("America/Sao_Paulo");
   });
 
+  it("SHOULD read the alerts AND the missing count of a goal (spec 179)", () => {
+    const week = RoutineWeekModel.toWeek({
+      alerts: [
+        {
+          count: 3,
+          dueDates: ["2026-12-21"],
+          routineId: "r-1",
+          taskId: "t-1",
+          taskName: "Trash",
+          userId: "u-1",
+        },
+      ],
+      today: "2026-12-24",
+      week: "2026-12-21",
+      weekGoals: [
+        { done: 3, missed: 1, routineId: "r-1", target: 4, taskId: "t-2" },
+      ],
+    });
+
+    expect(week.alerts[0]).toMatchObject({ count: 3, taskName: "Trash" });
+    expect(week.weekGoals[0].missed).toBe(1);
+  });
+
   it("SHOULD be defensive with missing data", () => {
     const week = RoutineWeekModel.toWeek({
       items: [{ dueDate: "2026-12-21", task: {}, taskId: "t" }],
@@ -56,6 +79,7 @@ describe("RoutineWeekModel", () => {
 
     expect(week.days).toEqual([]);
     expect(week.weekGoals).toEqual([]);
+    expect(week.alerts).toEqual([]);
     expect(week.showUnassigned).toBe(false);
     expect(week.timeZone).toBeUndefined();
     expect(week.items[0].rowUserId).toBeNull();

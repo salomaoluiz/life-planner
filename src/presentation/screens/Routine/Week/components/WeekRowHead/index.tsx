@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
-import { Avatar, Text } from "@components";
+import { Avatar, Badge, Text } from "@components";
+import routineTestIds from "@screens/Routine/testIds";
 import { WeekRowUI } from "@screens/Routine/Week/models/RoutineWeekUIModel";
 import useStyles from "@screens/Routine/Week/styles";
 
@@ -38,6 +39,15 @@ function WeekRowHead({ row }: WeekRowHeadProps) {
             weight="700"
           />
         ) : null}
+        {row.alerts.map((alert) => (
+          <Badge
+            key={alert.key}
+            label={alert.label}
+            size="note"
+            testID={routineTestIds.week.alert(alert.userId)}
+            tone="warning"
+          />
+        ))}
       </View>
     </View>
   );

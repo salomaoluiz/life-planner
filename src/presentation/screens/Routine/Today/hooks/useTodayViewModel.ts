@@ -159,6 +159,7 @@ function useTodayViewModel() {
     () =>
       day
         ? groupRoutineDay({
+            clock,
             day,
             group: ui.group,
             meId,
@@ -167,7 +168,7 @@ function useTodayViewModel() {
             ownerId,
           })
         : undefined,
-    [day, ui.group, ui.onlyMine, meId, members, ownerId],
+    [clock, day, ui.group, ui.onlyMine, meId, members, ownerId],
   );
 
   function rowOf(
@@ -412,6 +413,7 @@ function useTodayViewModel() {
     onRefuseRequest: (card: RequestCardUI) =>
       void requestMutations.refuse(card.request),
     onRetry: async () => query.refetch(),
+    onSeeAllOverdue: () => router.push("/routines/overdue" as never),
     onSkip: (model: OccurrenceUI) =>
       openLater(() => openModal("routines_skip", paramsOf(model))),
     onSwap: (model: OccurrenceUI) =>
@@ -430,7 +432,19 @@ function useTodayViewModel() {
     onUndoRequest: (id: string) => void requestMutations.undo(id),
     ownerFilter,
     previous,
-    previousTitle: t("routines.today.previous", { count: previous.length }),
+    // Spec 179 FR 16: the title says "From previous days"; the pill counts the viewer's own overdue and the link says
+    // how many there are in all (only on today).
+    previousBadge: {
+      count: day?.summary.myOverdue ?? 0,
+      label: t("routines.today.previousBadge", {
+        count: day?.summary.myOverdue ?? 0,
+      }),
+    },
+    previousSeeAll:
+      isToday && (day?.previousTotal ?? 0) > 0
+        ? t("routines.today.previousSeeAll", { count: day?.previousTotal ?? 0 })
+        : null,
+    previousTitle: t("routines.today.previousTitle"),
     progress: grouped?.progress ?? { done: 0, skipped: 0, total: 0 },
     requestBusyId: requestMutations.busy,
     requestCards,

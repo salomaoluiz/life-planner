@@ -15,7 +15,26 @@ const SHEET_HEIGHT = 52;
 // Spec 178: `detail` is the action button of the week detail bar and sheet: 44 px, radius 12, padding 16 (18 on the primary).
 const DETAIL_PADDING = 16;
 
-export type ButtonSize = "detail" | "dialog" | "lg" | "md" | "sheet" | "sm";
+// Spec 179: `row` is the action button of an overdue row: 44 px, radius 12, padding 14 (16 on the primary), 14/800.
+const ROW_PADDING = 14;
+const ROW_PRIMARY_PADDING = 16;
+
+// Spec 179: `slim` and `slimCompact` are the 40 px buttons of the alert card (padding 14) and of the phone missed rows
+// (padding 12): radius 12, 13/800.
+const SLIM_HEIGHT = 40;
+const SLIM_PADDING = 14;
+const SLIM_COMPACT_PADDING = 12;
+
+export type ButtonSize =
+  | "detail"
+  | "dialog"
+  | "lg"
+  | "md"
+  | "row"
+  | "sheet"
+  | "slim"
+  | "slimCompact"
+  | "sm";
 export type ButtonVariant =
   | "destructive"
   | "ghost"
@@ -29,7 +48,10 @@ function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
     dialog: sizes.buttonHeight,
     lg: sizes.buttonHeight + 6,
     md: sizes.buttonHeight,
+    row: sizes.touchTarget,
     sheet: SHEET_HEIGHT,
+    slim: SLIM_HEIGHT,
+    slimCompact: SLIM_HEIGHT,
     sm: sizes.touchTarget,
   };
 }
@@ -55,6 +77,18 @@ function useStyles(
 
     if (size === "detail") {
       return variant === "primary" ? SMALL_PADDING : DETAIL_PADDING;
+    }
+
+    if (size === "slim") {
+      return SLIM_PADDING;
+    }
+
+    if (size === "slimCompact") {
+      return SLIM_COMPACT_PADDING;
+    }
+
+    if (size === "row") {
+      return variant === "primary" ? ROW_PRIMARY_PADDING : ROW_PADDING;
     }
 
     return size === "sm" ? SMALL_PADDING : spacing.md;
@@ -104,7 +138,12 @@ function useStyles(
           ? { alignSelf: "flex-start" as const }
           : {}),
         borderRadius:
-          size === "sm" || size === "dialog" || size === "detail"
+          size === "sm" ||
+          size === "dialog" ||
+          size === "detail" ||
+          size === "row" ||
+          size === "slim" ||
+          size === "slimCompact"
             ? SMALL_RADIUS
             : radius.md,
         flexDirection: "row",

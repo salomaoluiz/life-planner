@@ -10,6 +10,8 @@ export interface TodayToastProps {
   // Distance from the bottom: above the bottom bar on the phone.
   bottom?: number;
   onHide: () => void;
+  // Spec 179: the Overdue screen has its own ids (`routines.overdue.toast`); Today is the default.
+  testIDs?: { toast: string; undo: string };
   toast: null | ToastState;
 }
 
@@ -24,7 +26,7 @@ function TodayToast(props: TodayToastProps) {
   return (
     <Toast
       actionLabel={t("routines.today.undo")}
-      actionTestID={ids.toastUndo}
+      actionTestID={props.testIDs?.undo ?? ids.toastUndo}
       bottom={props.bottom}
       durationMs={TOAST_DURATION_MS}
       icon={undo ? "check" : "information-outline"}
@@ -39,7 +41,7 @@ function TodayToast(props: TodayToastProps) {
           : undefined
       }
       onHide={props.onHide}
-      testID={ids.toast}
+      testID={props.testIDs?.toast ?? ids.toast}
       visible={toast !== null}
     />
   );
