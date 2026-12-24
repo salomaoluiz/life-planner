@@ -207,6 +207,7 @@ function StackedColumns(props: StackedColumnsProps) {
     <View
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="image"
+      nativeID={props.testID}
       style={styles.root}
       testID={props.testID}
     >

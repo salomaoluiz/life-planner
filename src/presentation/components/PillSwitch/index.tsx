@@ -52,6 +52,7 @@ function PillSwitch(props: PillSwitchProps) {
     <View
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="toolbar"
+      nativeID={props.testID}
       style={styles.root}
       testID={props.testID}
     >

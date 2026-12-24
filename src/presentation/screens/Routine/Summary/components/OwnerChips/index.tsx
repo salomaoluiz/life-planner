@@ -35,7 +35,11 @@ function OwnerChips({ compact, vm }: OwnerChipsProps) {
   ));
 
   return (
-    <View accessibilityLabel={t("routines.summary.owners")} testID={ids.owners}>
+    <View
+      accessibilityLabel={t("routines.summary.owners")}
+      nativeID={ids.owners}
+      testID={ids.owners}
+    >
       {compact ? (
         <ScrollView
           contentContainerStyle={styles.chipsScroll}
