@@ -83,13 +83,17 @@ onFlowComplete:
       id: "notifications.settings.routines"
     timeout: 20000
 - assertVisible:
-    id: "notifications.settings.type-switch-ROUTINE_SWAP"
-- assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_DAY"
 - assertVisible:
     id: "notifications.settings.type-switch-ROUTINE_ALERT"
+# A short nudge up brings the first switch (Swaps) into view.
+- swipe:
+    start: 50%, 40%
+    end: 50%, 60%
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_SWAP"
 # The preview lists the pushes of today: 2 reminders and 2 overdue ones (plus the summary line).
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
