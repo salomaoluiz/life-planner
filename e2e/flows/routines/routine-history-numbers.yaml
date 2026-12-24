@@ -51,13 +51,13 @@ onFlowComplete:
     visible:
       id: "routines.detail.task.${output.TASK}"
     timeout: 20000
-# The chips of the task row: the label text is the accessible name (the id exposes only it).
+# The chips of the task row: Maestro web reads the visible text of the chip ("3", "80%"), not its aria-label; the labels are unit tested.
 - assertVisible:
-    id: "routines.detail.task.${output.TASK}.streak"
-- assertVisible: ".*Current streak: 3 times.*"
+    id: "routines.detail.task.${output.TASK}.streak-label"
+    text: "3"
 - assertVisible:
-    id: "routines.detail.task.${output.TASK}.rate"
-- assertVisible: ".*Completion in the last 30 days: 80%.*"
+    id: "routines.detail.task.${output.TASK}.rate-label"
+    text: "80%"
 # The task menu: View history opens the screen.
 - tapOn:
     id: "routines.detail.task.${output.TASK}.menu"
@@ -92,12 +92,13 @@ onFlowComplete:
 - assertVisible:
     id: "routines.history.counts-Missed"
     text: "1"
-# The 90 days chip changes the period of the rate (the title names it).
+# The 90 days chip changes the period of the rate. The data is younger than 30 days, so the period is cut by the start of
+# the task and the title reads "since <date>" (FR 14) instead of naming the period.
 - tapOn:
     id: "routines.history.period.90D"
 - assertVisible:
     id: "routines.history.rate-title"
-    text: ".*90 days.*"
+    text: ".*since.*"
 - assertVisible:
     id: "routines.history.rate"
     text: "80%"
@@ -122,6 +123,9 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.history.dayDetail"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 40%
 - assertVisible: ".*Done by You.*"
 # D4: nobody marked it, and it is inside the 7-day window, so Mark done and Skip are offered.
 - runFlow:

@@ -91,6 +91,9 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.history.dayDetail"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 40%
 - assertVisible: ".*Done by You.*"
 - assertNotVisible:
     id: "routines.history.dayDetail.undo"
