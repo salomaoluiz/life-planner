@@ -200,6 +200,39 @@ describe("the actions", () => {
     expect(markDone.mutate).toHaveBeenCalledWith("2026-12-23");
   });
 
+  it("SHOULD open the ask modal instead of writing WHEN the task asks before taking out of the stock (spec 186)", () => {
+    const fixture = historyFixture();
+    const { result } = setup({
+      data: {
+        ...fixture,
+        task: {
+          ...fixture.task,
+          stockItems: [
+            {
+              description: "Dog food",
+              forecastEmptyDate: null,
+              itemId: "item-1",
+              quantity: 0.2,
+              state: "OK",
+              stockQuantity: 1.2,
+              timesLeft: 6,
+              unit: "kilogram",
+            },
+          ],
+          stockMode: "ASK",
+        },
+      },
+    });
+
+    act(() => result.current.onMarkDone("2026-12-23"));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_mark_stock",
+      expect.objectContaining({ dueDate: "2026-12-23" }),
+    );
+    expect(markDone.mutate).not.toHaveBeenCalled();
+  });
+
   it("SHOULD refetch everything AND close the sheet WHEN a write succeeds", () => {
     const { rerender, result } = setup();
 

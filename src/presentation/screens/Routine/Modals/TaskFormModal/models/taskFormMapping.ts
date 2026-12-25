@@ -18,6 +18,7 @@ import {
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineStockMode } from "@domain/entities/routine/RoutineStockEntities";
 import { emptyToNull } from "@domain/services/routine/routineInput";
 import { isMaintenance } from "@domain/services/routine/routineMaintenanceRule";
 import {
@@ -32,6 +33,8 @@ import {
 import { ROUTINE_WEIGHT } from "@domain/services/routine/routineWeight";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 import { localToday } from "@screens/Routine/models/dates";
+
+import { linksFromTask, StockFormLink, toStockInputs } from "./stockTaskForm";
 
 export type EveryUnit = "DAY" | "MONTH" | "YEAR";
 // What the saved task was, for the body of an edit (a create has none of these).
@@ -86,6 +89,11 @@ export interface TaskFormState {
   // Spec 185 FR 10: a calendar task or one that counts from the last time done.
   scheduleMode: RoutineScheduleMode;
   startDate: string;
+  // Spec 186 FR 3-6: the stock items the task takes out (up to 5), how, and whether the list changed in this form (an edit that
+  // never touched it sends nothing, so the links stay as they are).
+  stockItems: StockFormLink[];
+  stockMode: RoutineStockMode;
+  stockTouched: boolean;
   timeChoice: TimeChoice;
   times: number;
   timeText: string;
@@ -131,6 +139,9 @@ export function defaultTaskForm(today: string): TaskFormState {
     rotationUnit: "OCCURRENCE",
     scheduleMode: "CALENDAR",
     startDate: today,
+    stockItems: [],
+    stockMode: "AUTO",
+    stockTouched: false,
     timeChoice: "any",
     times: 2,
     timeText: "",
@@ -182,6 +193,8 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     roomId: task.roomId,
     scheduleMode: task.scheduleMode,
     startDate: task.startDate,
+    stockItems: linksFromTask(task.stockItems),
+    stockMode: task.stockMode,
     weekdays: [isoWeekday(task.startDate)],
     weight: task.weight,
   };
@@ -310,6 +323,7 @@ export function toTaskInput(
       ? { roomId: state.roomId }
       : {}),
     ...(state.maintenanceTouched ? { maintenance: state.maintenance } : {}),
+    ...stockFields(state, existing),
     time: toTaskTime(state),
     // Spec 176 FR 2: a personal task sends no weight (the API keeps 2 and refuses another value).
     ...(isFamily ? { weight: state.weight } : {}),
@@ -469,5 +483,17 @@ function scheduleFields(state: TaskFormState, existing: ExistingTask) {
     ...(existing.wasFloating
       ? { lastDoneBefore: null, scheduleMode: "CALENDAR" as const }
       : {}),
+  };
+}
+
+// Spec 186 FR 3-6: the mode always (it is only used with a link); the whole list only when the form changed it (`[]` clears it),
+// and a create sends it only when there is a link.
+function stockFields(state: TaskFormState, existing: ExistingTask) {
+  const sendList =
+    state.stockTouched && (existing.editing || state.stockItems.length > 0);
+
+  return {
+    stockMode: state.stockMode,
+    ...(sendList ? { stockItems: toStockInputs(state.stockItems) } : {}),
   };
 }

@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { RoutineRefused } from "@domain/entities/errors";
-import { useMutation } from "@infrastructure/fetcher";
+import { useMutation, useQuery } from "@infrastructure/fetcher";
 import {
   clearTaskFormDraft,
   setTaskFormDraft,
@@ -43,12 +43,14 @@ jest.mock("@application/useCases", () => {
       archiveRoutineTaskUseCase: useCase("archive"),
       createRoutineTaskUseCase: useCase("create"),
       deleteRoutineTaskUseCase: useCase("delete"),
+      getStockItemsUseCase: useCase("stock-items"),
       updateRoutineTaskUseCase: useCase("update"),
     },
   };
 });
 
 const mutate = jest.fn();
+let stockList: undefined | unknown[];
 let rooms: unknown[] = [];
 const family = routineFixture();
 const personal = routineFixture({
@@ -60,10 +62,11 @@ function setup(
   mutation: Record<string, unknown> = {},
   item = family,
   members = [{ isSelf: true, name: "Ana", userId: "u-1" }],
+  task = taskFixture(),
 ) {
   jest.mocked(useLocalSearchParams).mockReturnValue(params);
   jest.mocked(useRoutineQuery).mockReturnValue({
-    data: { archivedTasks: [], item, tasks: [taskFixture()] },
+    data: { archivedTasks: [], item, tasks: [task] },
   } as never);
   jest.mocked(useRoutineBalance).mockReturnValue({ data: undefined } as never);
   jest
@@ -73,6 +76,7 @@ function setup(
     isLoading: false,
     members,
   });
+  jest.mocked(useQuery).mockReturnValue({ data: stockList } as never);
   jest.mocked(useMutation).mockReturnValue({
     error: null,
     isFetching: false,
@@ -87,6 +91,7 @@ function setup(
 beforeEach(() => {
   jest.clearAllMocks();
   rooms = [];
+  stockList = undefined;
   clearTaskFormDraft();
 });
 
@@ -804,5 +809,177 @@ describe("rooms, count from the last time done and maintenance (spec 185)", () =
     const { result } = setup({ routineId: "r-1" });
 
     expect(result.current.state.name).toBe("");
+  });
+});
+
+describe("stock links (spec 186)", () => {
+  const dogFood = {
+    description: "Dog food",
+    id: "item-1",
+    quantity: 1.2,
+    unit: "kilogram",
+  };
+  const sponge = {
+    description: "Sponge",
+    id: "item-2",
+    quantity: 5,
+    unit: "unit",
+  };
+
+  it("SHOULD read the lean stock list of the owner AND offer the items that are not linked", () => {
+    stockList = [dogFood, sponge];
+    const { result } = setup();
+
+    expect(jest.mocked(useQuery)).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: true }),
+    );
+    expect(result.current.stock.canAdd).toBe(true);
+    expect(result.current.stock.pickable.map((item) => item.id)).toEqual([
+      "item-1",
+      "item-2",
+    ]);
+
+    act(() => result.current.onStockAdd(result.current.stock.pickable[0]));
+
+    expect(result.current.stock.pickable.map((item) => item.id)).toEqual([
+      "item-2",
+    ]);
+    expect(result.current.stock.rows).toEqual([
+      expect.objectContaining({
+        description: "Dog food",
+        quantityText: "100",
+        unitLabel: "g",
+      }),
+    ]);
+  });
+
+  it("SHOULD show the empty line WHEN the owner has no items AND no links", () => {
+    stockList = [];
+
+    expect(setup().result.current.stock.isEmpty).toBe(true);
+    expect(setup().result.current.stock.canAdd).toBe(false);
+  });
+
+  it("SHOULD send the quantity of a new link in storage units AND the mode", () => {
+    stockList = [dogFood];
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Feed");
+      result.current.onStockAdd(dogFood as never);
+    });
+    act(() => result.current.onStockQuantityChange("item-1", "250"));
+    act(() => result.current.onStockModeChange("ASK"));
+    act(() => result.current.onSave());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stockItems: [{ itemId: "item-1", quantity: 0.25 }],
+        stockMode: "ASK",
+      }),
+    );
+  });
+
+  it("SHOULD send no list WHEN an edit never touched it AND [] WHEN the last link is removed", () => {
+    stockList = [dogFood];
+    const stored = taskFixture({
+      stockItems: [
+        {
+          description: "Dog food",
+          forecastEmptyDate: "2026-12-30",
+          itemId: "item-1",
+          quantity: 0.2,
+          state: "OK",
+          stockQuantity: 1.2,
+          timesLeft: 6,
+          unit: "kilogram",
+        },
+      ],
+    });
+    const first = setup(
+      { id: "t-1", routineId: "r-1" },
+      {},
+      family,
+      undefined,
+      stored,
+    );
+
+    act(() => first.result.current.onSave());
+
+    expect(mutate.mock.calls[0][0]).not.toHaveProperty("stockItems");
+    expect(first.result.current.stock.forecastLine).toBe(
+      "routines.stock.forecast.runsOut",
+    );
+
+    act(() => first.result.current.onStockRemove("item-1"));
+    act(() => first.result.current.onSave());
+
+    expect(mutate.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ stockItems: [] }),
+    );
+  });
+
+  it("SHOULD refuse to save a quantity of zero AND say so under the rows", () => {
+    stockList = [dogFood];
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Feed");
+      result.current.onStockAdd(dogFood as never);
+    });
+    act(() => result.current.onStockQuantityChange("item-1", "0"));
+    act(() => result.current.onSave());
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(result.current.stock.invalid).toBe(true);
+    expect(result.current.stock.errorText).toBe(
+      "routines.errors.STOCK_QUANTITY_INVALID",
+    );
+  });
+
+  it("SHOULD type a paused link in the unit the item has now", () => {
+    stockList = [{ ...dogFood, unit: "liter" }];
+    const stored = taskFixture({
+      stockItems: [
+        {
+          description: "Dog food",
+          forecastEmptyDate: null,
+          itemId: "item-1",
+          quantity: 0.2,
+          state: "PAUSED",
+          stockQuantity: 1.2,
+          timesLeft: 0,
+          unit: "kilogram",
+        },
+      ],
+    });
+    const { result } = setup(
+      { id: "t-1", routineId: "r-1" },
+      {},
+      family,
+      undefined,
+      stored,
+    );
+
+    expect(result.current.stock.rows[0]).toEqual(
+      expect.objectContaining({
+        hint: expect.objectContaining({ paused: true }),
+        quantityText: "200",
+        unitLabel: "mL",
+      }),
+    );
+  });
+
+  it("SHOULD put a refused quantity under the rows instead of the form error", () => {
+    stockList = [dogFood];
+    const { result } = setup(
+      { routineId: "r-1" },
+      { error: new RoutineRefused("STOCK_QUANTITY_INVALID") },
+    );
+
+    expect(result.current.formError).toBeUndefined();
+    expect(result.current.stock.errorText).toBe(
+      "routines.errors.STOCK_QUANTITY_INVALID",
+    );
   });
 });

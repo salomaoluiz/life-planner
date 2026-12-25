@@ -29,6 +29,7 @@ function TodayToast(props: TodayToastProps) {
       actionTestID={props.testIDs?.undo ?? ids.toastUndo}
       bottom={props.bottom}
       durationMs={toast?.durationMs ?? TOAST_DURATION_MS}
+      hint={toast?.hint}
       icon={undo ? "check" : "information-outline"}
       key={toast?.id}
       message={toast?.message ?? ""}

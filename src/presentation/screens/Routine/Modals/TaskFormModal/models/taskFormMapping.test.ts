@@ -230,6 +230,7 @@ describe("toTaskInput", () => {
       name: "Dishes",
       notes: null,
       startDate: today,
+      stockMode: "AUTO",
       time: { kind: "EXACT", time: "20:00" },
       weight: 2,
     });
@@ -626,5 +627,80 @@ describe("count from the last time done, room and maintenance (spec 185)", () =>
         today,
       ).maintenance,
     ).toBeNull();
+  });
+});
+
+describe("stock fields (spec 186)", () => {
+  const link = {
+    description: "Dog food",
+    displayUnit: "g" as const,
+    forecastEmptyDate: null,
+    itemId: "item-1",
+    paused: false,
+    quantityText: "200",
+    stockQuantity: 1.2,
+    unit: "kilogram" as const,
+  };
+
+  it("SHOULD send the mode always AND no list WHEN the form never touched it", () => {
+    const input = toTaskInput(
+      form({ stockItems: [link], stockMode: "ASK" }),
+      true,
+      false,
+      { editing: true, wasFloating: false },
+    );
+
+    expect(input.stockMode).toBe("ASK");
+    expect(input).not.toHaveProperty("stockItems");
+  });
+
+  it("SHOULD send the list in storage units WHEN touched AND [] WHEN the last link was removed", () => {
+    expect(
+      toTaskInput(form({ stockItems: [link], stockTouched: true }), true)
+        .stockItems,
+    ).toEqual([{ itemId: "item-1", quantity: 0.2 }]);
+    expect(
+      toTaskInput(form({ stockItems: [], stockTouched: true }), true, false, {
+        editing: true,
+        wasFloating: false,
+      }).stockItems,
+    ).toEqual([]);
+  });
+
+  it("SHOULD send no list on a create without links", () => {
+    expect(
+      toTaskInput(form({ stockItems: [], stockTouched: true }), true),
+    ).not.toHaveProperty("stockItems");
+  });
+
+  it("SHOULD read the stored links AND the mode back into the form", () => {
+    const state = fromTask(
+      taskFixture({
+        stockItems: [
+          {
+            description: "Dog food",
+            forecastEmptyDate: "2026-12-30",
+            itemId: "item-1",
+            quantity: 0.2,
+            state: "OK",
+            stockQuantity: 1.2,
+            timesLeft: 6,
+            unit: "kilogram",
+          },
+        ],
+        stockMode: "ASK",
+      }),
+      today,
+    );
+
+    expect(state.stockMode).toBe("ASK");
+    expect(state.stockTouched).toBe(false);
+    expect(state.stockItems).toEqual([
+      expect.objectContaining({
+        displayUnit: "g",
+        forecastEmptyDate: "2026-12-30",
+        quantityText: "200",
+      }),
+    ]);
   });
 });

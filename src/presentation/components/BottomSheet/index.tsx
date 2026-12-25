@@ -43,6 +43,8 @@ export interface BottomSheetProps {
   /** Spec 184: `templates` is the request frame of the template dialogs (header 22x28 with a line, 22/800 title, 40 px close
    * button of radius 12, body without padding for the two columns, footer 16x28 with a line; on the phone a 40x4 grabber,
    * header 10x16x12, 19/800 title, no close button and a footer 12x16x24 with a line) */
+  /** Spec 186: `markStock` is the ask dialog of a task that takes out of the stock (the `markDone` look, 820 wide) and `stockPick` the
+   * small picker of the task form (560 wide); on the phone both are the sheet of `markDone` */
   /** Spec 185: `rooms` is the Rooms dialog (radius 22, padding 32, no line under the 22/800 header, a 40 px outlined close button of
    * radius 10), `markDone` the Mark done dialog (760 wide, radius 20, padding 28, 20/800 title, no close button, footer without a
    * line) and `maintenanceNew` the small picker sheet of the same look; on the phone all three are a sheet of radius 20 with a 40x4
@@ -88,7 +90,11 @@ function BottomSheet(props: BottomSheetProps) {
   const request = props.frame === "request" || notices || templates;
   const rooms = props.frame === "rooms";
   const plain =
-    rooms || props.frame === "markDone" || props.frame === "maintenanceNew";
+    rooms ||
+    props.frame === "markDone" ||
+    props.frame === "markStock" ||
+    props.frame === "maintenanceNew" ||
+    props.frame === "stockPick";
   const fluid =
     wideForm && props.size === "fluid" ? fluidSheetSize(window) : undefined;
   const panes = wideForm && !fluid && !!props.paneScroll;

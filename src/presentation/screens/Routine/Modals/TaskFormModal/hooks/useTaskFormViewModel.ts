@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 
+import StockDTO from "@application/dto/stock/StockDTO";
 import { useCases } from "@application/useCases";
 import {
   RoutineAssignmentMode,
@@ -9,6 +10,8 @@ import {
   RoutineTurnRow,
   TaskFrequency,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineStockUnit } from "@domain/entities/routine/RoutineStockEntities";
+import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { openDateFrom } from "@domain/services/routine/routineFloatingSchedule";
 import {
@@ -20,7 +23,7 @@ import {
   nextDueDates,
   ScheduledTask,
 } from "@domain/services/routine/routineSchedule";
-import { useMutation } from "@infrastructure/fetcher";
+import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -36,7 +39,7 @@ import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import useTaskTurns from "@screens/Routine/hooks/useTaskTurns";
-import { localToday } from "@screens/Routine/models/dates";
+import { localToday, toPickerDate } from "@screens/Routine/models/dates";
 import { formatFullDay } from "@screens/Routine/models/fullDay";
 import {
   routineErrorCode,
@@ -50,6 +53,15 @@ import {
   Translate,
 } from "@screens/Routine/models/routineSummary";
 
+import {
+  canAddLink,
+  daysUntil,
+  earliestForecast,
+  linkError,
+  linkHint,
+  resolveLink,
+  StockPickItem,
+} from "../models/stockTaskForm";
 import {
   canCountFromLastDone,
   effectiveMaintenance,
@@ -175,6 +187,19 @@ function useTaskFormViewModel() {
     isFamily ? routine?.owner.id : undefined,
     mondayOf(today),
   ).data;
+  // Spec 186 decision 12: the owner's lean stock list feeds the picker and the unit of a paused link (one more read).
+  const stockList = useQuery<StockDTO[]>({
+    cacheKey: [
+      useCases.getStockItemsUseCase.uniqueName,
+      "routine-links",
+      routine?.owner.id ?? "none",
+    ],
+    enabled: !!routine,
+    fetch: async () =>
+      useCases.getStockItemsUseCase.execute({
+        ownerIds: [routine?.owner.id as string],
+      }),
+  });
   const [loaded, setLoaded] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -256,8 +281,13 @@ function useTaskFormViewModel() {
   const error = save.error ?? archive.error ?? remove.error;
   const nameTaken =
     !!save.error && routineErrorCode(save.error) === "TASK_NAME_TAKEN";
+  // Spec 186: the API refused a quantity: the text sits under the rows of the block, not at the bottom of the form.
+  const stockServerError =
+    !!save.error && routineErrorCode(save.error) === "STOCK_QUANTITY_INVALID";
   const formError: TranslationKeys | undefined =
-    error && !nameTaken ? routineErrorKey(error) : undefined;
+    error && !nameTaken && !stockServerError
+      ? routineErrorKey(error)
+      : undefined;
   const floating = isFromLastDone(form.state);
   const scheduled = {
     endDate:
@@ -322,6 +352,16 @@ function useTaskFormViewModel() {
       t("routines.balance.member"),
   );
   const onceDisabled = form.state.frequency === "once";
+  const stock = stockView({
+    items: pickItems(stockList.data),
+    languageTag,
+    loaded: stockList.data !== undefined,
+    refused: stockServerError,
+    showErrors: form.triedSave,
+    state: form.state,
+    t,
+    today,
+  });
 
   function onAssignModeChange(mode: RoutineAssignmentMode) {
     form.onAssignModeChange(mode, prefillRotation());
@@ -343,15 +383,20 @@ function useTaskFormViewModel() {
   function onSave() {
     form.setTriedSave(true);
 
-    if (!form.isValid) {
+    if (!form.isValid || stock.invalid) {
       return;
     }
 
     save.mutate(
-      toTaskInput({ ...form.state, roomId }, isFamily, wasRotation, {
-        editing: isEditing,
-        wasFloating: existing?.scheduleMode === "FROM_LAST_DONE",
-      }),
+      toTaskInput(
+        { ...form.state, roomId, stockItems: stock.links },
+        isFamily,
+        wasRotation,
+        {
+          editing: isEditing,
+          wasFloating: existing?.scheduleMode === "FROM_LAST_DONE",
+        },
+      ),
     );
   }
 
@@ -427,6 +472,7 @@ function useTaskFormViewModel() {
       (form.triedSave || form.rotationRemoved),
     routine,
     showWeight: isFamily,
+    stock,
     summaryLine: routineSummaryLine(
       {
         frequency: summaryFrequency(scheduled.frequency, form.state),
@@ -532,6 +578,35 @@ const UNIT_KEYS = {
   YEAR: "routines.task.preview.unit.year",
 } as const;
 
+interface StockViewInput {
+  items: StockPickItem[];
+  languageTag: string;
+  loaded: boolean;
+  refused: boolean;
+  showErrors: boolean;
+  state: TaskFormState;
+  t: Translate;
+  today: string;
+}
+
+// Spec 186 decision 13: the lean list as the picker needs it (the stock unit enum as the routine unit names).
+function pickItems(list: StockDTO[] | undefined): StockPickItem[] {
+  return (list ?? []).map((item) => ({
+    description: item.description,
+    id: item.id,
+    quantity: item.quantity,
+    unit: routineUnit(item.unit),
+  }));
+}
+
+function routineUnit(unit: StockUnits): RoutineStockUnit {
+  if (unit === StockUnits.KILOGRAM) {
+    return "kilogram";
+  }
+
+  return unit === StockUnits.LITER ? "liter" : "unit";
+}
+
 // Spec 177 FR 23: "swapped", "changed" or "Request sent" on a date of a saved task.
 function savedMark(
   item: RoutineTurnRow,
@@ -548,4 +623,49 @@ function savedMark(
   return item.request?.status === "OPEN"
     ? t("routines.swap.row.sent")
     : undefined;
+}
+
+// Spec 186 FR 3-6, 22: the rows of the "Consumes from stock" block, the picker list, the forecast line and whether a typed
+// quantity is wrong. The links are resolved against the lean list first (a paused link takes the unit the item has now).
+function stockView(input: StockViewInput) {
+  const { items, languageTag, loaded, refused, showErrors, state, t, today } =
+    input;
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const links = state.stockItems.map((link) =>
+    resolveLink(link, byId.get(link.itemId)),
+  );
+  const invalid = links.some((link) => linkError(link) !== undefined);
+  const first = earliestForecast(links);
+
+  return {
+    canAdd: loaded && canAddLink(links) && items.length > links.length,
+    errorText:
+      (showErrors && invalid) || refused
+        ? t("routines.errors.STOCK_QUANTITY_INVALID")
+        : undefined,
+    forecastLine: first
+      ? t("routines.stock.forecast.runsOut", {
+          date: new Intl.DateTimeFormat(languageTag, {
+            day: "numeric",
+            month: "short",
+          }).format(toPickerDate(first.date)),
+          days: Math.max(daysUntil(first.date, today), 0),
+          item: first.description,
+        })
+      : "",
+    invalid,
+    isEmpty: loaded && items.length === 0 && links.length === 0,
+    links,
+    mode: state.stockMode,
+    pickable: items.filter(
+      (item) => !links.some((link) => link.itemId === item.id),
+    ),
+    rows: links.map((link) => ({
+      description: link.description,
+      hint: linkHint(link, languageTag),
+      itemId: link.itemId,
+      quantityText: link.quantityText,
+      unitLabel: link.displayUnit,
+    })),
+  };
 }

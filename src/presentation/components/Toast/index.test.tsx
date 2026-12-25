@@ -103,3 +103,76 @@ it("SHOULD draw the phone Home toast full width with a 12 px action padding (spe
     }),
   );
 });
+
+it("SHOULD draw the stock toast: no icon, radius 14, padding 14x18, a 14/800 title, a 12/600 hint AND a 38 px action (spec 186)", () => {
+  setup({
+    actionLabel: "Undo",
+    actionTestID: "action",
+    hint: "Dog food: 1.0 kg left.",
+    message: "Took out 200 g of Dog food",
+    onAction: jest.fn(),
+    variant: "stock",
+  });
+
+  expect(StyleSheet.flatten(screen.getByTestId("toast").props.style)).toEqual(
+    expect.objectContaining({
+      borderRadius: 14,
+      gap: 16,
+      maxWidth: 760,
+      minWidth: 520,
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+    }),
+  );
+  expect(
+    StyleSheet.flatten(
+      screen.getByText("Took out 200 g of Dog food").props.style,
+    ),
+  ).toEqual(expect.objectContaining({ fontSize: 14, fontWeight: "800" }));
+  expect(
+    StyleSheet.flatten(screen.getByText("Dog food: 1.0 kg left.").props.style),
+  ).toEqual(
+    expect.objectContaining({
+      color: "#D0D5DD",
+      fontSize: 12,
+      fontWeight: "600",
+    }),
+  );
+  expect(StyleSheet.flatten(screen.getByTestId("action").props.style)).toEqual(
+    expect.objectContaining({
+      borderColor: "#667085",
+      borderRadius: 10,
+      borderWidth: 1,
+      height: 38,
+      paddingHorizontal: 14,
+    }),
+  );
+});
+
+it("SHOULD draw the phone stock toast full width with a 40 px action (spec 186)", () => {
+  setup({
+    actionLabel: "Undo",
+    actionTestID: "action",
+    hint: "Hint",
+    onAction: jest.fn(),
+    variant: "stockCompact",
+  });
+
+  expect(StyleSheet.flatten(screen.getByTestId("toast").props.style)).toEqual(
+    expect.objectContaining({
+      alignSelf: "stretch",
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    }),
+  );
+  expect(StyleSheet.flatten(screen.getByTestId("action").props.style)).toEqual(
+    expect.objectContaining({ height: 40, paddingHorizontal: 12 }),
+  );
+});
+
+it("SHOULD show no hint WHEN none is given", () => {
+  setup();
+
+  expect(screen.queryByTestId("toast-hint")).toBeNull();
+});

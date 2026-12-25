@@ -900,6 +900,7 @@ const routines = {
     },
     badge: {
       low: "Low stock",
+      ok: "In stock",
       out: "Out of stock",
       review: "Review quantity",
     },
@@ -912,6 +913,9 @@ const routines = {
     },
     chip: "{{quantity}} of {{item}}",
     forecast: {
+      hint: "From the next times of this task. The item goes on the shopping list before it runs out if it will not last until the next trip.",
+      label: "STOCK FORECAST",
+      none: "No forecast yet",
       runsOut: "{{item}} runs out in ~{{days}} days ({{date}})",
       title: "Stock forecast",
     },
@@ -924,11 +928,11 @@ const routines = {
     },
     mode: {
       ASK: {
-        hint: "You see the quantities when you mark the task done and can change or skip an item.",
+        hint: "Opens the list to adjust the quantity or skip an item this time.",
         title: "Ask when marked done",
       },
       AUTO: {
-        hint: "The quantities are taken out of the stock as soon as you mark the task done.",
+        hint: 'Takes out the quantities right away and shows "Undo".',
         title: "Automatic when marked done",
       },
       title: "When to take it out",

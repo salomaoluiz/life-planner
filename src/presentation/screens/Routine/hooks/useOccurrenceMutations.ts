@@ -11,8 +11,10 @@ import {
 import { RoutineClock } from "@domain/services/routine/routineOccurrence";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import useStockMarkResult from "@screens/Routine/hooks/useStockMarkResult";
 
 import {
   applyMarkToDay,
@@ -25,6 +27,8 @@ export type OccurrenceMutationsVM = ReturnType<typeof useOccurrenceMutations>;
 export interface TodayToast {
   // Spec 185 FR 22: the "marked as done" toast of the Mark done dialog lasts 4 s (the default is `TOAST_DURATION_MS`).
   durationMs?: number;
+  // Spec 186 FR 18: the second line of the toast of a mark that touched the stock.
+  hint?: string;
   id: number;
   message: string;
   // Undoes exactly the occurrence this toast is about (a later tap on another row never reaches it).
@@ -50,14 +54,21 @@ function useOccurrenceMutations(input: {
 }) {
   const { clock, doneToast, meId } = input;
   const { t } = useTranslation();
+  const { openModal } = useModalNavigation();
+  const stockResult = useStockMarkResult();
   const [toast, setToast] = useState<null | TodayToast>(null);
   const sequence = useRef(0);
   // The latest write per occurrence: an older failure never rolls back a newer tap.
   const latest = useRef(new Map<string, number>());
 
-  function showToast(message: string, undo?: () => void, durationMs?: number) {
+  function showToast(
+    message: string,
+    undo?: () => void,
+    durationMs?: number,
+    hint?: string,
+  ) {
     sequence.current += 1;
-    setToast({ durationMs, id: sequence.current, message, undo });
+    setToast({ durationMs, hint, id: sequence.current, message, undo });
   }
 
   // Spec 185 FR 22: the Mark done dialog hands over "<task> marked as done"; the screen under it shows it for 4 s with an
@@ -80,6 +91,34 @@ function useOccurrenceMutations(input: {
           .catch(() => showToast(t("routines.today.toastError")));
       },
       MARK_DONE_TOAST_MS,
+    );
+    dismissFlash();
+  }, [flash]);
+
+  // Spec 186 FR 9, 18: the ask modal hands over what it took out; the toast says it (6 s) with an Undo that deletes the mark.
+  useEffect(() => {
+    if (
+      flash?.message !== "routines.markStock.toast" ||
+      !flash.undo ||
+      !flash.consumption
+    ) {
+      return;
+    }
+
+    const target = flash.undo;
+    const result = stockResult.toast(flash.consumption);
+
+    showToast(
+      result?.message ??
+        t("routines.markDone.toastDone", { name: flash.name ?? "" }),
+      () => {
+        void useCases.deleteRoutineMarkUseCase
+          .execute(target)
+          .then(async () => invalidateRoutines({ stock: true }))
+          .catch(() => showToast(t("routines.today.toastError")));
+      },
+      result?.durationMs,
+      result?.hint,
     );
     dismissFlash();
   }, [flash]);
@@ -177,6 +216,21 @@ function useOccurrenceMutations(input: {
   }
 
   async function markDone(occurrence: RoutineOccurrence, doneById?: string) {
+    // Spec 186 FR 8 (decision 9): a task that asks before taking out of the stock opens the ask modal and writes nothing yet.
+    if (
+      !doneById &&
+      occurrence.stockMode === "ASK" &&
+      occurrence.stockItems.length > 0
+    ) {
+      openModal("routines_mark_stock", {
+        dueDate: occurrence.dueDate,
+        routineId: occurrence.routineId,
+        taskId: occurrence.taskId,
+      });
+
+      return;
+    }
+
     const target = {
       dueDate: occurrence.dueDate,
       taskId: occurrence.taskId,

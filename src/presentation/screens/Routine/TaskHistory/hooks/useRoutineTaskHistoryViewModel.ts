@@ -176,7 +176,24 @@ function useRoutineTaskHistoryViewModel() {
         });
       }
     },
-    onMarkDone: (date: string) => markDone.mutate(date),
+    // Spec 186 FR 8: a task that asks before taking out of the stock opens the ask modal instead of writing.
+    onMarkDone: (date: string) => {
+      if (
+        data &&
+        data.task.stockMode === "ASK" &&
+        data.task.stockItems.length > 0
+      ) {
+        openModal("routines_mark_stock", {
+          dueDate: date,
+          routineId: data.routine.id,
+          taskId: data.task.id,
+        });
+
+        return;
+      }
+
+      markDone.mutate(date);
+    },
     // Spec 185 FR 22: "Mark done with a note" (and editing the note of a done day) opens the Mark done dialog.
     onMarkNote: (date: string) => {
       if (!data) {

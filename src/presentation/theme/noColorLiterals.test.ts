@@ -67,6 +67,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}roomAppearance.ts`),
     )
+    // Fixed colors of the stock consumption design (spec 186), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}stockAppearance.ts`),
+    )
     .filter(
       (file) =>
         !file.endsWith(

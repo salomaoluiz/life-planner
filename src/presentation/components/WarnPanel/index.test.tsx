@@ -1,0 +1,65 @@
+import { StyleSheet, Text } from "react-native";
+
+import { render, screen } from "@tests";
+
+import WarnPanel from "./index";
+
+function style() {
+  return StyleSheet.flatten(screen.getByTestId("panel").props.style);
+}
+
+it("SHOULD draw the confirm panel with the amber fill, a 1 px line, radius 14 AND padding 14x16 (spec 186)", () => {
+  render(
+    <WarnPanel
+      body="Ana and Bo stop taking it out."
+      testID="panel"
+      title="2 routine tasks use this item"
+      tone="confirm"
+    />,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#FFFAEB",
+      borderColor: "#FEDF89",
+      borderRadius: 14,
+      borderWidth: 1,
+      gap: 4,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    }),
+  );
+  expect(
+    StyleSheet.flatten(
+      screen.getByText("2 routine tasks use this item").props.style,
+    ),
+  ).toEqual(
+    expect.objectContaining({
+      color: "#7A2E0E",
+      fontSize: 14,
+      fontWeight: "800",
+    }),
+  );
+  expect(screen.getByTestId("panel-body")).toBeTruthy();
+  expect(screen.getByTestId("panel").props.nativeID).toBe("panel");
+});
+
+it("SHOULD draw the row panel with the orange line, radius 14, padding 12x14 AND its children", () => {
+  render(
+    <WarnPanel testID="panel" tone="row">
+      <Text>child</Text>
+    </WarnPanel>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#FFFAEB",
+      borderColor: "#F79009",
+      borderRadius: 14,
+      gap: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    }),
+  );
+  expect(screen.getByText("child")).toBeTruthy();
+});

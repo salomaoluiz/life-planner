@@ -809,3 +809,43 @@ describe("rooms, mark done and picker frames (spec 185)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("ask and picker frames (spec 186)", () => {
+  it("SHOULD draw the ask dialog like Mark done, 820 wide, AND the picker 560 wide", () => {
+    setup({ frame: "markStock", size: "form" }, "expanded");
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 20, maxWidth: 820 }),
+    );
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+    screen.unmount();
+
+    setup({ frame: "stockPick", size: "form" }, "expanded");
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 20, maxWidth: 560 }),
+    );
+  });
+
+  it("SHOULD draw the phone ask sheet with a grabber 12 px from the top, padding 24 below, a gap of 12 AND the buttons stacked", () => {
+    setup({
+      footer: <Text>primary</Text>,
+      footerSecondary: <Text>cancel</Text>,
+      frame: "markStock",
+    });
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        flexDirection: "column",
+        gap: 12,
+        paddingBottom: 24,
+        paddingHorizontal: 16,
+      }),
+    );
+    expect(
+      screen.getByTestId("sheet-grabber", { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+});

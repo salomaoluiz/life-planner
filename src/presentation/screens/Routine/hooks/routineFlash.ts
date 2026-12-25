@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { RoutineConsumption } from "@domain/entities/routine/RoutineStockEntities";
+import { stockToastText } from "@domain/services/routine/stockToastText";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 
@@ -9,12 +11,15 @@ export type FlashMessage =
   | "routines.addTemplate.done"
   | "routines.addTemplate.doneSkipped"
   | "routines.markDone.toastDone"
+  | "routines.markStock.toast"
   | "routines.review.created"
   | "routines.saveTemplate.done"
   | "routines.saveTemplate.replaced"
   | "routines.toast.roomsCleared";
 
 export interface RoutineFlash {
+  // Spec 186 FR 9, 18: what the ask modal took out of the stock (the text is built from it, not from a key).
+  consumption?: RoutineConsumption[];
   count?: number;
   message: FlashMessage;
   // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
@@ -28,6 +33,7 @@ export interface RoutineFlash {
 type FlashMessageCounted = Exclude<
   FlashMessage,
   | "routines.markDone.toastDone"
+  | "routines.markStock.toast"
   | "routines.saveTemplate.done"
   | "routines.saveTemplate.replaced"
 >;
@@ -50,6 +56,10 @@ function baseText(
   flash: RoutineFlash,
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {
+  if (flash.consumption) {
+    return stockToastText(flash.consumption, t).title;
+  }
+
   if (flash.name !== undefined) {
     return t(flash.message as TranslationKeys, { name: flash.name });
   }

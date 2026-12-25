@@ -1,5 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 
+import { modalNavigation } from "@tests/modalNavigation";
+
 import { useCases } from "@application/useCases";
 import {
   RoutineDay,
@@ -283,4 +285,92 @@ it("SHOULD show the marked as done flash of the Mark done dialog for 4 s AND und
     taskId: "a",
   });
   expect(invalidateRoutines).toHaveBeenCalled();
+});
+
+describe("stock (spec 186)", () => {
+  const link = {
+    description: "Dog food",
+    itemId: "item-1",
+    quantity: 0.2,
+    state: "OK" as const,
+    stockQuantity: 1.2,
+    timesLeft: 6,
+    unit: "kilogram" as const,
+  };
+
+  it("SHOULD open the ask modal AND write nothing WHEN the task asks before taking out of the stock", async () => {
+    const { result } = setup();
+
+    await act(async () =>
+      result.current.markDone({
+        ...occurrence("a"),
+        stockItems: [link],
+        stockMode: "ASK",
+      }),
+    );
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_mark_stock",
+      { dueDate: "2026-12-21", routineId: "r-1", taskId: "a" },
+    );
+    expect(useCases.setRoutineMarkUseCase.execute).not.toHaveBeenCalled();
+    expect(result.current.toast).toBeNull();
+  });
+
+  it("SHOULD mark at once WHEN the task is automatic, has no links OR is marked for someone else", async () => {
+    const { result } = setup();
+
+    await act(async () =>
+      result.current.markDone({ ...occurrence("a"), stockItems: [link] }),
+    );
+    await act(async () =>
+      result.current.markDone({ ...occurrence("b"), stockMode: "ASK" }),
+    );
+    await act(async () =>
+      result.current.markDone(
+        { ...occurrence("c"), stockItems: [link], stockMode: "ASK" },
+        "u-2",
+      ),
+    );
+
+    expect(modalNavigation.openModal).not.toHaveBeenCalled();
+    expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledTimes(3);
+  });
+
+  it("SHOULD show what the ask modal took out for 6 s with a hint AND undo it by deleting the mark", async () => {
+    const { result } = setup();
+
+    act(() =>
+      setRoutineFlash({
+        consumption: [
+          {
+            consumed: 0.2,
+            description: "Dog food",
+            fromExpiredLot: false,
+            itemId: "item-1",
+            outOfStock: false,
+            remaining: 1,
+            requested: 0.2,
+            unit: "kilogram",
+          },
+        ],
+        message: "routines.markStock.toast",
+        name: "Feed",
+        undo: { dueDate: "2026-12-21", taskId: "a" },
+      }),
+    );
+
+    expect(result.current.toast).toMatchObject({
+      durationMs: 6000,
+      hint: expect.stringContaining("routines.stock.toast.left"),
+      message: expect.stringContaining("routines.stock.toast.took"),
+    });
+
+    await act(async () => result.current.toast?.undo?.());
+
+    expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+      dueDate: "2026-12-21",
+      taskId: "a",
+    });
+  });
 });

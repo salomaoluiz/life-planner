@@ -905,6 +905,7 @@ const routines = {
     },
     badge: {
       low: "Estoque baixo",
+      ok: "Em estoque",
       out: "Sem estoque",
       review: "Revisar quantidade",
     },
@@ -917,6 +918,9 @@ const routines = {
     },
     chip: "{{quantity}} de {{item}}",
     forecast: {
+      hint: "Pelas próximas vezes desta tarefa. O item entra na lista de compras antes de acabar, se não der até a próxima ida ao mercado.",
+      label: "PREVISÃO DO ESTOQUE",
+      none: "Sem previsão ainda",
       runsOut: "{{item}} acaba em ~{{days}} dias ({{date}})",
       title: "Previsão do estoque",
     },
@@ -929,11 +933,11 @@ const routines = {
     },
     mode: {
       ASK: {
-        hint: "Você vê as quantidades ao marcar a tarefa feita e pode alterar ou pular um item.",
+        hint: "Abre a lista para ajustar a quantidade ou não baixar um item desta vez.",
         title: "Perguntar ao marcar",
       },
       AUTO: {
-        hint: "As quantidades saem do estoque assim que você marca a tarefa feita.",
+        hint: 'Baixa as quantidades na hora e mostra "Desfazer".',
         title: "Automático ao marcar feita",
       },
       title: "Quando baixar",

@@ -268,7 +268,11 @@ function useRoutineDetailViewModel() {
         ? ("routines.detail.error" as const)
         : undefined,
     // The "marked as done" flash of the Mark done dialog belongs to the screens with the occurrences.
-    flash: flash?.message === "routines.markDone.toastDone" ? null : flash,
+    flash:
+      flash?.message === "routines.markDone.toastDone" ||
+      flash?.message === "routines.markStock.toast"
+        ? null
+        : flash,
     isArchived,
     isFamily,
     isLoading: query.isFetching && !query.data,
