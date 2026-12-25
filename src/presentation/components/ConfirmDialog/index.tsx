@@ -9,6 +9,8 @@ export interface ConfirmDialogProps {
   cancelLabel: string;
   closeLabel: string;
   confirmLabel: string;
+  /** Spec 186: something under the message (the amber box of the routines that use the item); nothing by default */
+  extra?: React.ReactNode;
   loading?: boolean;
   message: string;
   onCancel: () => void;
@@ -55,6 +57,7 @@ function ConfirmDialog(props: ConfirmDialogProps) {
         tone="secondary"
         value={props.message}
       />
+      {props.extra}
     </BottomSheet>
   );
 }

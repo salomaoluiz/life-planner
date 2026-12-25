@@ -14,13 +14,18 @@ import {
 } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useStockMarkResult from "@screens/Routine/hooks/useStockMarkResult";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 
 import { applyMarkToHome, applyUndoToHome } from "../models/routineHomePatch";
 
 export interface RoutineHomeToast {
+  // Spec 186 FR 18: the toast of a mark that touched the stock lasts longer and has a second line.
+  durationMs?: number;
+  hint?: string;
   id: number;
   message: string;
+  stock?: boolean;
   // Undoes exactly the row this toast is about.
   undo?: () => void;
 }
@@ -32,6 +37,7 @@ type Snapshot = [readonly unknown[], unknown][];
 // error message. It does not use the Today mutations (those patch the day caches and keep a 5 s toast).
 function useRoutineHomeMarks() {
   const { t } = useTranslation();
+  const stockResult = useStockMarkResult();
   const [lingering, setLingering] = useState<RoutineHomePending[]>([]);
   const [toast, setToast] = useState<null | RoutineHomeToast>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
@@ -48,9 +54,20 @@ function useRoutineHomeMarks() {
     };
   }, []);
 
-  function showToast(message: string, undo?: () => void) {
+  function showToast(
+    message: string,
+    undo?: () => void,
+    stock?: { durationMs: number; hint?: string },
+  ) {
     sequence.current += 1;
-    setToast({ id: sequence.current, message, undo });
+    setToast({
+      durationMs: stock?.durationMs,
+      hint: stock?.hint,
+      id: sequence.current,
+      message,
+      stock: stock !== undefined,
+      undo,
+    });
   }
 
   function patch(update: (home: RoutineHome) => RoutineHome): Snapshot {
@@ -127,17 +144,38 @@ function useRoutineHomeMarks() {
       key,
       setTimeout(() => dropLinger(key), HOME_MARK_LINGER_MS),
     );
-    showToast(t("home.routines.doneToast", { task: row.name }), () => {
-      void undo(row);
-    });
+    // Spec 186 decision 10: a task that takes items out of the stock shows no "done" toast at once; the answer says what went out.
+    const linked = row.stockItems.length > 0;
+
+    if (!linked) {
+      showToast(t("home.routines.doneToast", { task: row.name }), () => {
+        void undo(row);
+      });
+    }
 
     try {
-      await useCases.setRoutineMarkUseCase.execute({
+      const result = await useCases.setRoutineMarkUseCase.execute({
         dueDate: row.dueDate,
         input: { status: "DONE" },
         taskId: row.taskId,
       });
+
       void invalidateRoutines({ stock: true });
+
+      if (linked && latest.current.get(key) === ticket) {
+        const stockToast = stockResult.toast(result.consumption);
+
+        showToast(
+          stockToast?.message ??
+            t("home.routines.doneToast", { task: row.name }),
+          () => {
+            void undo(row);
+          },
+          stockToast
+            ? { durationMs: stockToast.durationMs, hint: stockToast.hint }
+            : undefined,
+        );
+      }
     } catch (error) {
       if (latest.current.get(key) === ticket) {
         rollback(snapshot);

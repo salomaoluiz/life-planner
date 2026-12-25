@@ -1,18 +1,22 @@
 import { useIsFocused } from "@react-navigation/native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useUser } from "@application/providers/user";
 import { routineKeys } from "@application/queryKeys/routineKeys";
 import { useCases } from "@application/useCases";
 import { RoutineHistoryPeriod } from "@domain/entities/routine/RoutineEntities";
+import { RoutineConsumption } from "@domain/entities/routine/RoutineStockEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { refetchStaleFetcherData, useMutation } from "@infrastructure/fetcher";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import { TodayToast } from "@screens/Routine/hooks/useOccurrenceMutations";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
+import useStockMarkResult from "@screens/Routine/hooks/useStockMarkResult";
 import { localToday } from "@screens/Routine/models/dates";
 
 import RoutineTaskHistoryUIModel from "../models/RoutineTaskHistoryUIModel";
@@ -61,6 +65,12 @@ function useRoutineTaskHistoryViewModel() {
   const [period, setPeriod] = useState<RoutineHistoryPeriod>("30D");
   const [selected, setSelected] = useState<null | string>(null);
   const [actionError, setActionError] = useState(false);
+  // Spec 186 FR 18: what a mark took out of the stock, said in a toast with an Undo (the ask modal hands it over as a flash).
+  const stockResult = useStockMarkResult();
+  const { dismiss: dismissFlash, flash } = useRoutineFlash();
+  const [toast, setToast] = useState<null | TodayToast>(null);
+  const toastId = useRef(0);
+  const marked = useRef("");
   const query = useRoutineTaskHistory({
     enabled: !!taskId,
     month,
@@ -108,6 +118,43 @@ function useRoutineTaskHistoryViewModel() {
       }),
   });
 
+  function showStockToast(
+    consumption: RoutineConsumption[],
+    target: { dueDate: string; taskId: string },
+    name: string,
+  ) {
+    const result = stockResult.toast(consumption);
+
+    toastId.current += 1;
+    setToast({
+      durationMs: result?.durationMs,
+      hint: result?.hint,
+      id: toastId.current,
+      message: result?.message ?? t("routines.markDone.toastDone", { name }),
+      stock: result !== null,
+      undo: () => {
+        void useCases.deleteRoutineMarkUseCase
+          .execute(target)
+          .then(async () => invalidateRoutines({ stock: true }))
+          .catch(() => setActionError(true));
+      },
+    });
+  }
+
+  // A flash from a modal opened here (the ask modal) is read and cleared by this screen.
+  useEffect(() => {
+    if (
+      flash?.message !== "routines.markStock.toast" ||
+      !flash.undo ||
+      !flash.consumption
+    ) {
+      return;
+    }
+
+    showStockToast(flash.consumption, flash.undo, flash.name ?? "");
+    dismissFlash();
+  }, [flash]);
+
   // Refetch what went stale while a modal or another screen was in front.
   useEffect(() => {
     if (isFocused) {
@@ -117,6 +164,14 @@ function useRoutineTaskHistoryViewModel() {
 
   // After a write the month and the numbers refetch (every routines key), and the day sheet closes.
   useEffect(() => {
+    if (markDone.status === "success" && markDone.data?.consumption.length) {
+      showStockToast(
+        markDone.data.consumption,
+        { dueDate: marked.current, taskId: taskId ?? "" },
+        data?.task.name ?? "",
+      );
+    }
+
     if (undo.status === "success" || markDone.status === "success") {
       setActionError(false);
       setSelected(null);
@@ -154,6 +209,7 @@ function useRoutineTaskHistoryViewModel() {
     defaultDate: model?.newestClosedDate ?? null,
     detail: selectedDate ? (model?.dayDetail(selectedDate) ?? null) : null,
     detailDefault: detailDate ? (model?.dayDetail(detailDate) ?? null) : null,
+    dismissToast: () => setToast(null),
     errorKey:
       query.error && !data ? ("routines.history.error" as const) : undefined,
     isLoading: query.isFetching && !data,
@@ -192,6 +248,7 @@ function useRoutineTaskHistoryViewModel() {
         return;
       }
 
+      marked.current = date;
       markDone.mutate(date);
     },
     // Spec 185 FR 22: "Mark done with a note" (and editing the note of a done day) opens the Mark done dialog.
@@ -232,6 +289,7 @@ function useRoutineTaskHistoryViewModel() {
     period,
     selected: selectedDate,
     selectedDefault: detailDate,
+    toast,
   };
 }
 

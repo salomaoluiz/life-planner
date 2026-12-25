@@ -29,6 +29,7 @@ function Compact({ vm }: AdaptiveViewProps<RoutineOverdueVM>) {
     <Screen
       overlay={
         <TodayToast
+          compact
           onHide={vm.mutations.dismissToast}
           testIDs={{ toast: ids.toast, undo: ids.toastUndo }}
           toast={vm.mutations.toast}

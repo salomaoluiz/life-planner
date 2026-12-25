@@ -313,6 +313,10 @@ export { default as StatusPanel, StatusPanelProps } from "./StatusPanel";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";
 export { default as StockAskCard, StockAskCardProps } from "./StockAskCard";
 export { default as StockChip, StockChipProps } from "./StockChip";
+export {
+  default as StockHistoryRow,
+  StockHistoryRowProps,
+} from "./StockHistoryRow";
 export { default as StockLinkRow, StockLinkRowProps } from "./StockLinkRow";
 export {
   default as StockRoutineRow,

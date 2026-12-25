@@ -156,3 +156,10 @@ it("SHOULD say today AND no next date", () => {
   expect(result[2].rows[0].next.value).toBe("No next date");
   expect(result[2].rows[0].dueDate).toBeNull();
 });
+
+it("SHOULD carry the stock items AND the mode of the task for the chips (spec 186)", () => {
+  const rows = sections().flatMap((section) => section.rows);
+
+  expect(rows.every((row) => Array.isArray(row.stockItems))).toBe(true);
+  expect(rows[0].stockMode).toBe("AUTO");
+});

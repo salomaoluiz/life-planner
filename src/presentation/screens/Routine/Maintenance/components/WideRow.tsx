@@ -6,6 +6,7 @@ import {
   RoomTile,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 
 import { MaintenanceVM } from "../hooks";
@@ -58,6 +59,15 @@ function WideRow({ row, vm }: WideRowProps) {
           testID={ids.next(row.taskId)}
           tone={row.next.tone}
           value={row.next.value}
+        />
+      }
+      stock={
+        <StockLines
+          items={row.stockItems}
+          left
+          mode={row.stockMode}
+          taskId={row.taskId}
+          testIDs={ids}
         />
       }
       testID={ids.row(row.taskId)}

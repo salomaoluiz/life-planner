@@ -3,6 +3,10 @@ import {
   MaintenanceSectionKey,
   RoutineMaintenance,
 } from "@domain/entities/routine/RoutineMaintenanceEntities";
+import {
+  RoutineStockLinkLite,
+  RoutineStockMode,
+} from "@domain/entities/routine/RoutineStockEntities";
 import { NO_ROOM_KEY } from "@domain/services/routine/groupRoutineDay";
 import { NO_ROOM_COLOR } from "@domain/services/routine/roomTint";
 import { Translate } from "@screens/Routine/models/routineSummary";
@@ -44,6 +48,9 @@ export interface MaintenanceRowUI {
   readOnly: boolean;
   room: MaintenanceRoomUI;
   routineId: string;
+  // Spec 186: the items the task takes out of the stock and how (the chips under the name).
+  stockItems: RoutineStockLinkLite[];
+  stockMode: RoutineStockMode;
   taskId: string;
 }
 
@@ -181,6 +188,8 @@ function toRow(
     readOnly: item.readOnly,
     room,
     routineId: item.routineId,
+    stockItems: item.stockItems,
+    stockMode: item.stockMode,
     taskId: item.taskId,
   };
 }

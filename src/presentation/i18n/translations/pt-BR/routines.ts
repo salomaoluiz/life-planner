@@ -565,6 +565,8 @@ const routines = {
     pick: "Escolha a família",
     stockCleared:
       "{{task}} deixa de usar {{item}}: não há item com esse nome na família",
+    stockNote:
+      "Os itens do estoque ligados às tarefas são ligados pelo nome aos itens da família; uma tarefa cujo item não tem homônimo lá deixa de usá-lo.",
     title: "Mover para a família",
   },
   nav: {
@@ -951,6 +953,7 @@ const routines = {
       search: "Buscar itens do estoque",
       title: "Itens do estoque",
     },
+    rowLeft: "{{stock}} · dá para ~{{times}} vezes",
     timesLeft: "dá para ~{{n}} vezes",
     toast: {
       and: "e",
@@ -1440,6 +1443,10 @@ const routines = {
     roomsCleared_other:
       "{{count}} tarefas ficaram sem cômodo: a família já tem 50 cômodos",
     roomsCreated: "Cômodos criados: {{names}}",
+    stockCleared_one:
+      "{{count}} tarefa deixou de usar um item do estoque: não há item com esse nome na família",
+    stockCleared_other:
+      "{{count}} tarefas deixaram de usar um item do estoque: não há item com esse nome na família",
   },
   today: {
     afternoon: "Tarde",

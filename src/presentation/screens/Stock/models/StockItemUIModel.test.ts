@@ -194,6 +194,18 @@ describe("spec 123 badges", () => {
     expect(comfortable.isAttention).toBe(false);
   });
 
+  it("SHOULD show Acaba em for a forecast that comes from the routines too (spec 186 FR 21)", () => {
+    const row = build({
+      forecast: { ...forecast, status: "SCHEDULED" as const },
+      hasForecastRow: true,
+    });
+
+    expect(row.badges.map((badge) => badge.labelKey)).toContain(
+      "stock.forecast.badge_other",
+    );
+    expect(row.isAttention).toBe(true);
+  });
+
   it("SHOULD show Sobra with the quantity and the day for a leftover, and send it to attention", () => {
     const item = build({
       leftover: { date: new Date(2026, 10, 27), lotId: "a", quantity: 1 },

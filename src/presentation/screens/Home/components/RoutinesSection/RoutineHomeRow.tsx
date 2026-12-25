@@ -1,6 +1,13 @@
 import { View } from "react-native";
 
-import { Badge, Divider, RoundCheck, Text, Touchable } from "@components";
+import {
+  Badge,
+  Divider,
+  RoundCheck,
+  StockStateBadge,
+  Text,
+  Touchable,
+} from "@components";
 import ColorDot from "@components/ColorDot";
 import { RoutineHomeRowUIModel } from "@screens/Home/models/RoutineHomeRowUIModel";
 import homeTestIds from "@screens/Home/testIds";
@@ -34,6 +41,15 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
     <Badge
       label={row.anyMemberLabel}
       size={isSplitLayout ? "home" : "tagCompact"}
+    />
+  ) : null;
+
+  const stock = row.stock ? (
+    <StockStateBadge
+      label={row.stock.label}
+      size="compact"
+      state={row.stock.state}
+      testID={homeTestIds.routinesStock(row.taskId)}
     />
   ) : null;
 
@@ -75,10 +91,12 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
                 weight="600"
               />
               {isSplitLayout ? null : badge}
+              {isSplitLayout ? null : stock}
             </View>
           </View>
         </Touchable>
         {isSplitLayout ? badge : null}
+        {isSplitLayout ? stock : null}
         <Text.Caption
           size={13}
           tone={row.overdue ? "warning" : "primary"}

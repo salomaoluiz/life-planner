@@ -37,6 +37,14 @@ const HOME_MAX_WIDTH = 960;
 const ROUTINES_TOAST_BOTTOM_WEB = 28;
 const ROUTINES_TOAST_BOTTOM_PHONE = 20;
 
+function routineToastVariant(stock: boolean, split: boolean) {
+  if (stock) {
+    return split ? "stock" : "stockCompact";
+  }
+
+  return split ? "home" : "homeCompact";
+}
+
 function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
   const { styles } = useStyles();
   const { t } = useTranslation();
@@ -108,12 +116,16 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
                 ? ROUTINES_TOAST_BOTTOM_WEB
                 : ROUTINES_TOAST_BOTTOM_PHONE
             }
-            durationMs={HOME_MARK_LINGER_MS}
+            durationMs={routines.toast?.durationMs ?? HOME_MARK_LINGER_MS}
+            hint={routines.toast?.hint}
             message={routines.toast?.message ?? ""}
             onAction={routines.toast?.undo}
             onHide={routines.dismissToast}
             testID={homeTestIds.routinesToast}
-            variant={vm.isSplitLayout ? "home" : "homeCompact"}
+            variant={routineToastVariant(
+              routines.toast?.stock === true,
+              vm.isSplitLayout,
+            )}
             visible={!!routines.toast}
           />
           <Toast

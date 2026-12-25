@@ -7,7 +7,9 @@ import StockMovementDTO from "@application/dto/stock/StockMovementDTO";
 import { useCases } from "@application/useCases";
 import { StockBrandPrices } from "@domain/entities/stock/StockBrandEntity";
 import { StockMovementTypes } from "@domain/entities/stock/StockMovementEntity";
+import { StockMovementRoutine } from "@domain/entities/stock/StockRoutineEntities";
 import { ConsumptionWeekEntity } from "@domain/entities/stock/StockWasteEntity";
+import { routineTaskLink } from "@domain/services/routine/routineTaskLink";
 import {
   invalidateFetcherData,
   useMutation,
@@ -17,8 +19,10 @@ import useOwners from "@presentation/hooks/useOwners";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutineStock from "@screens/Routine/hooks/invalidateRoutineStock";
+import { localToday } from "@screens/Routine/models/dates";
 import StockItemUIModel from "@screens/Stock/models/StockItemUIModel";
 
+import { RoutineTaskRowUI } from "../models/routineTaskRows";
 import StockItemDetailsUIModel from "../models/StockItemDetailsUIModel";
 
 export interface Props {
@@ -168,6 +172,12 @@ function useStockItemDetailsViewModel(props: Props) {
     openModal("stock_movement", { ...params, lotId, type });
   }
 
+  // The item sheet lives in the list screen: it closes first, then the push waits one tick (a push in the same tick is lost).
+  function openLater(open: () => void) {
+    props.onClose();
+    setTimeout(open, 0);
+  }
+
   const splitBrand = splitBrandId
     ? model?.brandCards().find((brand) => brand.id === splitBrandId)
     : undefined;
@@ -230,6 +240,30 @@ function useStockItemDetailsViewModel(props: Props) {
     onMerge: () => openModal("stock_group", params),
     onNewBrand: () => openModal("stock_brand", params),
     onOpen: () => openMovement(StockMovementTypes.OPEN),
+    // Spec 186 FR 22: "Open task" of a routine movement: the day of that mark when it is inside the Today window, else the routine.
+    onOpenMovementTask: (
+      routine: Extract<StockMovementRoutine, { deleted: false }>,
+    ) => {
+      const link = routineTaskLink({
+        dueDate: routine.dueDate,
+        routineId: routine.routineId,
+        taskId: routine.taskId,
+        today: localToday(),
+      });
+
+      openLater(() =>
+        router.push(
+          ("params" in link
+            ? { params: link.params, pathname: link.path }
+            : link.path) as never,
+        ),
+      );
+    },
+    // Spec 186 FR 22: a row of "Used in routines" opens the routine of the task.
+    onOpenRoutineTask: (row: RoutineTaskRowUI) =>
+      openLater(() =>
+        router.push(`/routines/detail/${row.routineId}` as never),
+      ),
     onOpenWaste: () => router.push("/stock/waste" as never),
     onRetry: async () => detail.refetch(),
     onSplitPress: (brandId: string) => setSplitBrandId(brandId),

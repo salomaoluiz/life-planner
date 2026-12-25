@@ -373,4 +373,103 @@ describe("stock (spec 186)", () => {
       taskId: "a",
     });
   });
+
+  describe("the toast of a linked task (decision 10, FR 18)", () => {
+    const consumed = {
+      consumed: 0.2,
+      description: "Dog food",
+      fromExpiredLot: false,
+      itemId: "item-1",
+      outOfStock: false,
+      remaining: 1,
+      requested: 0.2,
+      unit: "kilogram" as const,
+    };
+    const linked = { ...occurrence("a"), stockItems: [link] };
+
+    it("SHOULD show no done toast at once, then say what was taken out for 6 s with the stock look AND undo with the restored text", async () => {
+      jest
+        .mocked(useCases.setRoutineMarkUseCase.execute)
+        .mockResolvedValue({ consumption: [consumed] } as never);
+      const { result } = setup();
+
+      let pending: Promise<void> = Promise.resolve();
+
+      act(() => {
+        pending = result.current.markDone(linked);
+      });
+
+      expect(result.current.toast).toBeNull();
+
+      await act(async () => pending);
+
+      expect(result.current.toast).toMatchObject({
+        durationMs: 6000,
+        hint: expect.stringContaining("routines.stock.toast.left"),
+        message: expect.stringContaining("routines.stock.toast.took"),
+        stock: true,
+      });
+
+      await act(async () => result.current.toast?.undo?.());
+
+      expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+        dueDate: "2026-12-21",
+        taskId: "a",
+      });
+      expect(invalidateRoutines).toHaveBeenCalledWith({ stock: true });
+      expect(result.current.toast).toMatchObject({
+        message: expect.stringContaining("routines.stock.toast.restored"),
+        stock: true,
+      });
+    });
+
+    it("SHOULD say nothing was taken out WHEN every item was skipped", async () => {
+      jest.mocked(useCases.setRoutineMarkUseCase.execute).mockResolvedValue({
+        consumption: [{ ...consumed, consumed: 0, skipped: "PAUSED" }],
+      } as never);
+      const { result } = setup();
+
+      await act(async () => result.current.markDone(linked));
+
+      expect(result.current.toast?.message).toBe(
+        "routines.stock.toast.nothing",
+      );
+    });
+
+    it("SHOULD fall back to the usual toast WHEN the answer carries no consumption", async () => {
+      jest
+        .mocked(useCases.setRoutineMarkUseCase.execute)
+        .mockResolvedValue({ consumption: [] } as never);
+      const { result } = setup();
+
+      await act(async () => result.current.markDone(linked));
+
+      expect(result.current.toast?.message).toContain(
+        "routines.today.toastDone",
+      );
+      expect(result.current.toast?.stock).toBeUndefined();
+    });
+
+    it("SHOULD roll back AND show the error toast WHEN the write fails", async () => {
+      jest
+        .mocked(useCases.setRoutineMarkUseCase.execute)
+        .mockRejectedValue(new Error("x"));
+      const { result } = setup();
+
+      await act(async () => result.current.markDone(linked));
+
+      expect(result.current.toast?.message).toBe("routines.today.toastError");
+    });
+
+    it("SHOULD keep the 5 s toast of a task without links exactly as it was", async () => {
+      const { result } = setup();
+
+      await act(async () => result.current.markDone(occurrence("a")));
+
+      expect(result.current.toast).toMatchObject({
+        message: expect.stringContaining("routines.today.toastDone"),
+      });
+      expect(result.current.toast?.stock).toBeUndefined();
+    });
+  });
 });

@@ -429,3 +429,100 @@ describe("brands (spec 133)", () => {
     expect(next({})).toMatchObject({ kind: "plain" });
   });
 });
+
+describe("spec 186 routines", () => {
+  const now = new Date(2026, 11, 24);
+  const scheduled = {
+    dailyRate: 0.2,
+    emptyDate: new Date(2026, 11, 27),
+    minDate: new Date(2026, 11, 26),
+    status: "SCHEDULED" as const,
+    weeklyRate: 1.4,
+  };
+  const routineTask = {
+    frequency: { interval: 1, kind: "INTERVAL" as const, unit: "DAY" as const },
+    quantity: 0.2,
+    routineColor: "#B54708",
+    routineId: "r-1",
+    routineName: "Mel's care",
+    taskId: "t-1",
+    taskName: "Give food",
+    unit: "kilogram" as const,
+  };
+
+  function build(extra: object = {}) {
+    return new StockItemDetailsUIModel(
+      Object.assign(dto(), extra),
+      owners,
+      "en-US",
+      now,
+    );
+  }
+
+  it("SHOULD show a SCHEDULED forecast as the ok one flagged as based on the routines", () => {
+    expect(build({ forecast: scheduled }).forecast).toMatchObject({
+      empty: {
+        days: { key: "stock.forecast.inDays_other", params: { count: 3 } },
+      },
+      kind: "ok",
+      scheduled: true,
+    });
+    expect(
+      build({ forecast: { ...scheduled, status: "OK" } }).forecast,
+    ).toMatchObject({ scheduled: false });
+  });
+
+  it("SHOULD give the note only for a SCHEDULED forecast with an empty date", () => {
+    expect(build({ forecast: scheduled }).routineForecast).toEqual({
+      date: "12/27",
+      days: 3,
+    });
+    expect(
+      build({ forecast: { ...scheduled, status: "OK" } }).routineForecast,
+    ).toBeUndefined();
+    expect(build().routineForecast).toBeUndefined();
+  });
+
+  it("SHOULD read the tasks AND their count from the detail, none from an old payload", () => {
+    const result = build({ routineTaskCount: 2, routineTasks: [routineTask] });
+
+    expect(result.routineTasks).toEqual([routineTask]);
+    expect(result.routineTaskCount).toBe(2);
+    expect(
+      build({ routineTaskCount: undefined, routineTasks: undefined })
+        .routineTaskCount,
+    ).toBe(0);
+  });
+
+  it("SHOULD carry the routine of a ROUTINE movement into its history row", () => {
+    const routine = {
+      deleted: false as const,
+      doneByName: "Ana",
+      dueDate: "2026-12-24",
+      routineId: "r-1",
+      taskId: "t-1",
+      taskName: "Give food",
+    };
+    const rows = build().history([
+      new StockMovementDTO(
+        "m-1",
+        StockMovementTypes.CONSUME,
+        -0.2,
+        "lot-1",
+        new Date(2026, 11, 24, 7, 42),
+        StockMovementReasons.ROUTINE,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        routine,
+      ),
+    ]);
+
+    expect(rows[0].routine).toEqual(routine);
+    expect(rows[0].reasonKey).toBe("stock.history.reason.routine");
+  });
+});

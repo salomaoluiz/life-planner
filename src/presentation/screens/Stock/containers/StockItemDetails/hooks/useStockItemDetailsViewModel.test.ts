@@ -410,3 +410,80 @@ describe("spec 123", () => {
     act(() => result.current.onConfirmSplit());
   });
 });
+
+describe("opening a routine task (spec 186 FR 22)", () => {
+  afterEach(() => jest.useRealTimers());
+
+  it("SHOULD close the sheet first AND push the day of the mark inside a timeout WHEN it is inside the Today window", () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 24, 12) });
+    const { result } = setup();
+
+    act(() =>
+      result.current.onOpenMovementTask({
+        deleted: false,
+        doneByName: "Ana",
+        dueDate: "2026-12-23",
+        routineId: "r-1",
+        taskId: "t-1",
+        taskName: "Give food",
+      }),
+    );
+
+    expect(onClose).toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith({
+      params: { date: "2026-12-23", task: "t-1" },
+      pathname: "/routines/today",
+    });
+  });
+
+  it("SHOULD open the routine WHEN the mark is older than the window", () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 24, 12) });
+    const { result } = setup();
+
+    act(() =>
+      result.current.onOpenMovementTask({
+        deleted: false,
+        doneByName: null,
+        dueDate: "2026-10-01",
+        routineId: "r-1",
+        taskId: "t-1",
+        taskName: "Give food",
+      }),
+    );
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith("/routines/detail/r-1");
+  });
+
+  it("SHOULD open the routine of a row of Used in routines after the sheet closed", () => {
+    jest.useFakeTimers();
+    const { result } = setup();
+
+    act(() =>
+      result.current.onOpenRoutineTask({
+        dotColor: "#B54708",
+        label: "Give food · Mel's care",
+        routineId: "r-9",
+        taskId: "t-1",
+        trailing: "200 g",
+      }),
+    );
+
+    expect(onClose).toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith("/routines/detail/r-9");
+  });
+});

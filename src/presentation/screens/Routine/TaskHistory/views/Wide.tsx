@@ -9,6 +9,7 @@ import {
   TintCard,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import TodayToast from "@screens/Routine/components/TodayToast";
 import routineTestIds from "@screens/Routine/testIds";
 
 import DoersCard from "../components/DoersCard";
@@ -77,7 +78,17 @@ function Wide({ vm }: AdaptiveViewProps<RoutineTaskHistoryVM>) {
   }
 
   return (
-    <Screen scroll testID={ids.screen}>
+    <Screen
+      overlay={
+        <TodayToast
+          onHide={vm.dismissToast}
+          testIDs={{ toast: ids.toast, undo: ids.toastUndo }}
+          toast={vm.toast}
+        />
+      }
+      scroll
+      testID={ids.screen}
+    >
       <View style={styles.screen}>
         <HistoryGate vm={vm}>
           <HistoryHeader vm={vm} />

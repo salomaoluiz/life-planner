@@ -3,6 +3,10 @@ import {
   RoutineTask,
 } from "@domain/entities/routine/RoutineEntities";
 import {
+  RoutineStockLink,
+  RoutineStockMode,
+} from "@domain/entities/routine/RoutineStockEntities";
+import {
   routineSummaryLine,
   SummaryContext,
 } from "@screens/Routine/models/routineSummary";
@@ -62,8 +66,12 @@ class TaskRowUIModel {
   readonly rotationPeople: TaskPerson[];
   readonly rotationUnit: null | RoutineRotationUnit;
   // Spec 182: only from a streak of 2 (or a capped one).
+  // Spec 186 FR 17: the items the task takes out of the stock, the way it does and the day the chips are read at.
+  readonly stockItems: RoutineStockLink[];
+  readonly stockMode: RoutineStockMode;
   readonly streakChip: null | StreakChipUI;
   readonly summary: string;
+  readonly today: string | undefined;
   readonly turnChip: null | string;
   // Spec 176 FR 12: "weight 4" on a family task; a personal routine shows none.
   readonly weightText: null | string;
@@ -72,6 +80,9 @@ class TaskRowUIModel {
     this.id = task.id;
     this.name = task.name;
     this.roomId = task.roomId;
+    this.stockItems = task.stockItems;
+    this.stockMode = task.stockMode;
+    this.today = context.today;
     const rotation =
       context.isFamily && task.assignmentMode === "ROTATION"
         ? task.rotation

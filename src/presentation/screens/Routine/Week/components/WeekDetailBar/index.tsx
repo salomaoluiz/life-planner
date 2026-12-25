@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Avatar, Badge, Button, Card, Text } from "@components";
 import { WeekAction } from "@domain/services/routine/routineWeekActions";
 import { useTranslation } from "@presentation/i18n";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 import { WeekDetailUI } from "@screens/Routine/Week/models/RoutineWeekUIModel";
 import useStyles from "@screens/Routine/Week/styles";
@@ -77,6 +78,13 @@ function WeekDetailBar({ detail, onAction }: WeekDetailBarProps) {
               variant="soft"
             />
           ) : null}
+          <StockLines
+            items={detail.stockItems}
+            left
+            mode={detail.stockMode}
+            taskId={detail.taskId}
+            testIDs={ids}
+          />
         </View>
         <View style={styles.actions}>
           {detail.actions.map((action) => {

@@ -559,6 +559,8 @@ const routines = {
     pick: "Choose the family",
     stockCleared:
       "{{task}} stops using {{item}}: no item with that name in the family",
+    stockNote:
+      "Stock items linked to tasks are matched by name with the items of the family; a task whose item has no namesake there stops using it.",
     title: "Move to family",
   },
   nav: {
@@ -946,6 +948,7 @@ const routines = {
       search: "Search stock items",
       title: "Stock items",
     },
+    rowLeft: "{{stock}} · enough for ~{{times}} times",
     timesLeft: "enough for ~{{n}} times",
     toast: {
       and: "and",
@@ -1438,6 +1441,10 @@ const routines = {
     roomsCleared_other:
       "{{count}} tasks lost their room: the family already has 50 rooms",
     roomsCreated: "Rooms created: {{names}}",
+    stockCleared_one:
+      "{{count}} task stopped using a stock item: no item with that name in the family",
+    stockCleared_other:
+      "{{count}} tasks stopped using a stock item: no item with that name in the family",
   },
   today: {
     afternoon: "Afternoon",

@@ -9,7 +9,10 @@ import { useTranslationLocale } from "@presentation/i18n";
 import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
-import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import {
+  movedFlash,
+  setRoutineFlash,
+} from "@screens/Routine/hooks/routineFlash";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 
@@ -22,7 +25,8 @@ function useMoveToFamilyViewModel() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { closeModal } = useModalNavigation();
   const { getLocale } = useTranslationLocale();
-  const routine = useRoutineQuery(id).data?.item;
+  const detail = useRoutineQuery(id).data;
+  const routine = detail?.item;
   const owners = useOwners().data;
   const families = activeOwners(owners ?? []).filter(
     (owner) => owner.type === OwnerType.FAMILY,
@@ -39,12 +43,11 @@ function useMoveToFamilyViewModel() {
   useEffect(() => {
     if (move.status === "success") {
       void invalidateRoutines({ stock: true });
-      // Spec 185 FR 24: tasks whose room did not fit the family (50 rooms) lost it; the detail says so.
-      if (move.data && move.data.roomsCleared > 0) {
-        setRoutineFlash({
-          count: move.data.roomsCleared,
-          message: "routines.toast.roomsCleared",
-        });
+      // Spec 185 FR 24, spec 186 FR 24: the rooms lost (50 rooms) and the stock links dropped; the detail says so.
+      const flash = move.data ? movedFlash(move.data) : null;
+
+      if (flash) {
+        setRoutineFlash(flash);
       }
       closeModal();
     }
@@ -53,6 +56,9 @@ function useMoveToFamilyViewModel() {
   return {
     errorKey: move.error ? routineErrorKey(move.error) : undefined,
     families: families.map((family) => ({ id: family.id, name: family.name })),
+    // Spec 186 FR 24: the note "stock items are matched by name" shows only when a task takes items out of the stock.
+    hasStockLinks:
+      detail?.tasks.some((task) => task.stockItems.length > 0) ?? false,
     isSaving: move.isFetching,
     onClose: closeModal,
     onConfirm: () => {

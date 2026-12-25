@@ -248,3 +248,71 @@ describe("chips AND menu (spec 182)", () => {
     ).toBeOnTheScreen();
   });
 });
+
+describe("stock (spec 186 FR 17)", () => {
+  const link = {
+    description: "Dog food",
+    forecastEmptyDate: "2026-12-27",
+    itemId: "i-1",
+    quantity: 0.2,
+    state: "LOW" as const,
+    stockQuantity: 0.4,
+    timesLeft: 2,
+    unit: "kilogram" as const,
+  };
+
+  function stocked(compact: boolean) {
+    const model = new TaskRowUIModel(
+      taskFixture({
+        assigneeIds: ["u-1"],
+        stockItems: [link],
+        stockMode: "AUTO",
+      }),
+      {
+        isFamily: true,
+        languageTag: "en-US",
+        members,
+        t: ((key: string, params?: Record<string, unknown>) =>
+          params ? `${key} ${JSON.stringify(params)}` : key) as never,
+        today: "2026-12-24",
+      },
+    );
+
+    render(<TaskRow compact={compact} model={model} />);
+  }
+
+  it("SHOULD show the chip, the badge, the times left, the mode AND when it runs out on the web", () => {
+    stocked(false);
+
+    expect(
+      screen.getByTestId("routines.detail.stockChip.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.detail.stockBadge.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.detail.stockMode.t-1"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/routines.stock.rowLeft/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/routines.stock.forecast.runsOut/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the mode label off the phone row", () => {
+    stocked(true);
+
+    expect(
+      screen.getByTestId("routines.detail.stockChip.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.detail.stockMode.t-1")).toBeNull();
+  });
+
+  it("SHOULD draw nothing about the stock for a task without links", () => {
+    setup(["u-1"]);
+
+    expect(
+      screen.queryByTestId("routines.detail.stockChip.t-1.i-1"),
+    ).toBeNull();
+  });
+});

@@ -11,6 +11,7 @@ import {
   Text,
   Touchable,
 } from "@components";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 import {
   WeekChipUI,
@@ -147,6 +148,12 @@ function WeekDaySection(props: WeekDaySectionProps) {
                         tone="secondary"
                         value={item.meta}
                         weight="700"
+                      />
+                      <StockLines
+                        compact
+                        items={item.item.stockItems}
+                        taskId={item.item.taskId}
+                        testIDs={routineTestIds.week}
                       />
                     </View>
                     <Badge

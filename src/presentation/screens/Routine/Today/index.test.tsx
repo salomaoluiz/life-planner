@@ -25,7 +25,7 @@ function row(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     meta: "House · 20:00",
     name: "Dishes",
     note: null,
-    occurrence: {} as never,
+    occurrence: { stockItems: [], stockMode: "AUTO" } as never,
     readOnly: false,
     room: null,
     routineColor: "#0E6B4F",

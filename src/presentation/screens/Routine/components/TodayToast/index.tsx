@@ -9,6 +9,8 @@ import routineTestIds from "@screens/Routine/testIds";
 export interface TodayToastProps {
   // Distance from the bottom: above the bottom bar on the phone.
   bottom?: number;
+  // Spec 186: the phone toast of a mark that touched the stock is the compact one.
+  compact?: boolean;
   onHide: () => void;
   // Spec 179: the Overdue screen has its own ids (`routines.overdue.toast`); Today is the default.
   testIDs?: { toast: string; undo: string };
@@ -43,9 +45,19 @@ function TodayToast(props: TodayToastProps) {
       }
       onHide={props.onHide}
       testID={props.testIDs?.toast ?? ids.toast}
+      variant={variantOf(toast, props.compact)}
       visible={toast !== null}
     />
   );
+}
+
+// Spec 186 FR 18: a toast about the stock is the dark stock toast; every other one keeps the default look.
+function variantOf(toast: null | ToastState, compact?: boolean) {
+  if (!toast?.stock) {
+    return undefined;
+  }
+
+  return compact ? "stockCompact" : "stock";
 }
 
 export default TodayToast;

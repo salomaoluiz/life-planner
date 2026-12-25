@@ -12,6 +12,7 @@ import {
 } from "@components";
 import { WeekAction } from "@domain/services/routine/routineWeekActions";
 import { useTranslation } from "@presentation/i18n";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 import { WeekDetailUI } from "@screens/Routine/Week/models/RoutineWeekUIModel";
 import useStyles from "@screens/Routine/Week/styles";
@@ -76,6 +77,12 @@ function WeekSheet({ detail, onAction, onClose }: WeekSheetProps) {
                   weight="700"
                 />
               ) : null}
+              <StockLines
+                compact
+                items={detail.stockItems}
+                taskId={detail.taskId}
+                testIDs={ids}
+              />
             </View>
           </Card>
           <View style={styles.sheetActions}>

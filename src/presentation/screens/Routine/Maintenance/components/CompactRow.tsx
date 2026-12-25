@@ -1,6 +1,7 @@
 import { Button, LastNextCell, MaintenanceRow } from "@components";
 import { NO_ROOM_COLOR } from "@domain/services/routine/roomTint";
 import { useTranslation } from "@presentation/i18n";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 
 import { MaintenanceVM } from "../hooks";
@@ -56,6 +57,14 @@ function CompactRow({ row, vm }: CompactRowProps) {
           testID={ids.next(row.taskId)}
           tone={row.nextCompact.tone}
           value={row.nextCompact.value}
+        />
+      }
+      stock={
+        <StockLines
+          compact
+          items={row.stockItems}
+          taskId={row.taskId}
+          testIDs={ids}
         />
       }
       testID={ids.row(row.taskId)}

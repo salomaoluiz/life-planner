@@ -12,6 +12,7 @@ function setup(overrides: Partial<MoveToFamilyVM> = {}) {
       { id: "f-1", name: "Family One" },
       { id: "f-2", name: "Family Two" },
     ],
+    hasStockLinks: false,
     isSaving: false,
     onClose: jest.fn(),
     onConfirm: jest.fn(),
@@ -42,4 +43,18 @@ it("SHOULD show the message of a refusal", () => {
   setup({ errorKey: "routines.errors.ROUTINE_LIMIT" });
 
   expect(screen.getByText("routines.errors.ROUTINE_LIMIT")).toBeOnTheScreen();
+});
+
+it("SHOULD say the stock items are matched by name only WHEN a task takes items out of the stock (spec 186)", () => {
+  setup({ hasStockLinks: true });
+
+  expect(screen.getByTestId("routines.move.stockNote")).toHaveTextContent(
+    "routines.move.stockNote",
+  );
+});
+
+it("SHOULD NOT show the stock note WHEN no task has links", () => {
+  setup();
+
+  expect(screen.queryByTestId("routines.move.stockNote")).toBeNull();
 });

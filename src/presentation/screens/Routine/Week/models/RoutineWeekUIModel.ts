@@ -7,6 +7,10 @@ import {
   RoutineWeekPerson,
 } from "@domain/entities/routine/RoutineEntities";
 import {
+  RoutineStockLinkLite,
+  RoutineStockMode,
+} from "@domain/entities/routine/RoutineStockEntities";
+import {
   WeekDayTotal,
   weekItemState,
   WeekRow,
@@ -73,6 +77,10 @@ export interface WeekDetailUI {
   reason: null | string;
   stateLabel: string;
   stateTone: "expense" | "income" | "secondary";
+  // Spec 186 FR 17: the stock items of the task and how they are taken out (the chips under the state line).
+  stockItems: RoutineStockLinkLite[];
+  stockMode: RoutineStockMode;
+  taskId: string;
 }
 
 export interface WeekGoalRowUI {
@@ -281,6 +289,9 @@ export function toDetailUI(
         : null,
     stateLabel: stateLine.label,
     stateTone: stateLine.tone,
+    stockItems: item.stockItems,
+    stockMode: item.stockMode,
+    taskId: item.taskId,
   };
 }
 

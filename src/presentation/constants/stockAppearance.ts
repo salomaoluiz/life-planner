@@ -13,6 +13,10 @@ export interface StockPalette {
   confirmPanelText: string;
   // The dashed border of the "Add stock item" button.
   dashedBorder: string;
+  // The "=" tile of an adjust row of the stock history and the 1 px line between its rows.
+  historyAdjustBackground: string;
+  historyAdjustText: string;
+  historyRowBorder: string;
   // The low and out of stock pairs.
   lowBackground: string;
   lowText: string;
@@ -42,6 +46,9 @@ const LIGHT: StockPalette = {
   confirmPanelBorder: "#FEDF89",
   confirmPanelText: "#7A2E0E",
   dashedBorder: "#9AA3B5",
+  historyAdjustBackground: "#EEF0F3",
+  historyAdjustText: "#3A4150",
+  historyRowBorder: "#EEF0F3",
   lowBackground: "#FEF0C7",
   lowText: "#7A2E0E",
   okBackground: "#E5F6EA",
@@ -65,6 +72,9 @@ const DARK: StockPalette = {
   confirmPanelBorder: "rgba(245,185,74,0.4)",
   confirmPanelText: "#F5B94A",
   dashedBorder: "#6B7587",
+  historyAdjustBackground: "#252B36",
+  historyAdjustText: "#C9CEDA",
+  historyRowBorder: "#252B36",
   lowBackground: "rgba(245,185,74,0.16)",
   lowText: "#F5B94A",
   okBackground: "rgba(61,214,140,0.14)",

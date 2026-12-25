@@ -170,6 +170,9 @@ const routineTestIds = {
     screen: "routines.history.screen",
     streak: "routines.history.streak",
     title: "routines.history.title",
+    // Spec 186 FR 18: the stock toast of a mark made from this screen (and its Undo).
+    toast: "routines.history.toast",
+    toastUndo: "routines.history.toast-undo",
   },
   list: {
     archivedLink: "routines.list.archived-link",
@@ -232,6 +235,12 @@ const routineTestIds = {
     row: (taskId: string) => `routines.maintenance.row.${taskId}`,
     screen: "routines.maintenance.screen",
     section: (section: string) => `routines.maintenance.section.${section}`,
+    // Spec 186: the stock chip and badge of a link and the mode label of a task.
+    stockBadge: (taskId: string, itemId: string) =>
+      `routines.maintenance.stockBadge.${taskId}.${itemId}`,
+    stockChip: (taskId: string, itemId: string) =>
+      `routines.maintenance.stockChip.${taskId}.${itemId}`,
+    stockMode: (taskId: string) => `routines.maintenance.stockMode.${taskId}`,
   },
   markBy: {
     cancel: "routines.markBy.cancel",
@@ -268,11 +277,14 @@ const routineTestIds = {
     confirm: "routines.move.confirm",
     family: (id: string) => `routines.move.family.${id}`,
     sheet: "routines.move.sheet",
+    // Spec 186 FR 24: "stock items are matched by name" (the picker and the confirmation).
+    stockNote: "routines.move.stockNote",
   },
   // Spec 186: the links dropped on the move to a family (`stockCleared`, one line per task).
   moveToFamily: {
     stockCleared: (taskId: string) =>
       `routines.moveToFamily.stockCleared.${taskId}`,
+    stockClearedPanel: "routines.moveToFamily.stockClearedPanel",
   },
   nav: {
     // Spec 185: the "Maintenance" rail item and its danger pill.

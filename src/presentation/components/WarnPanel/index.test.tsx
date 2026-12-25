@@ -63,3 +63,42 @@ it("SHOULD draw the row panel with the orange line, radius 14, padding 12x14 AND
   );
   expect(screen.getByText("child")).toBeTruthy();
 });
+
+it("SHOULD draw the note tone with the Low stock fill, radius 12 AND padding 10x12 (spec 186)", () => {
+  render(
+    <WarnPanel
+      body="By the routines it runs out in ~3 days (27 Dec)."
+      testID="panel"
+      tone="note"
+    />,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#FEF0C7",
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    }),
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("panel-body").props.style),
+  ).toEqual(expect.objectContaining({ color: "#7A2E0E", fontSize: 13 }));
+});
+
+it("SHOULD list a line per entry with its own id (spec 186)", () => {
+  render(
+    <WarnPanel
+      lines={[
+        { testID: "line-a", text: "Feed the dog stops using Dog food" },
+        { testID: "line-b", text: "Walk stops using Leash" },
+      ]}
+      testID="panel"
+      title="2 tasks stopped using a stock item"
+      tone="confirm"
+    />,
+  );
+
+  expect(screen.getByTestId("line-a")).toBeOnTheScreen();
+  expect(screen.getByTestId("line-b")).toBeOnTheScreen();
+});

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { useCases } from "@application/useCases";
+import { RoutineStockLinkCleared } from "@domain/entities/routine/RoutineStockEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { NO_ROOM_KEY } from "@domain/services/routine/groupRoutineDay";
 import { NO_ROOM_COLOR } from "@domain/services/routine/roomTint";
@@ -13,6 +14,7 @@ import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import {
+  movedFlash,
   setRoutineFlash,
   useRoutineFlash,
 } from "@screens/Routine/hooks/routineFlash";
@@ -22,6 +24,7 @@ import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import { localToday } from "@screens/Routine/models/dates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+import { stockClearedUI } from "@screens/Routine/models/stockClearedLines";
 
 import TaskRowUIModel from "../models/TaskRowUIModel";
 
@@ -51,6 +54,9 @@ function useRoutineDetailViewModel() {
   const [actionError, setActionError] = useState<TranslationKeys>();
   // Spec 185 FR 6: the room filter of the task list is local state (never a route param).
   const [roomFilter, setRoomFilter] = useState(ALL_ROOMS);
+  const [stockCleared, setStockCleared] = useState<RoutineStockLinkCleared[]>(
+    [],
+  );
   // Spec 184 decision 11: "Routine created with N tasks" / "N tasks added", handed over by the modal that just closed.
   const { dismiss: dismissFlash, flash } = useRoutineFlash();
 
@@ -94,14 +100,22 @@ function useRoutineDetailViewModel() {
   }, [archive.status, reactivate.status, move.status, reactivateTask.status]);
 
   useEffect(() => {
-    // Spec 185 FR 24: tasks whose room did not fit the family (50 rooms) lost it.
-    if (move.status === "success" && move.data && move.data.roomsCleared > 0) {
-      setRoutineFlash({
-        count: move.data.roomsCleared,
-        message: "routines.toast.roomsCleared",
-      });
+    // Spec 185 FR 24, spec 186 FR 24: tasks whose room did not fit the family (50 rooms) lost it and the stock links with
+    // no namesake in the family were dropped.
+    const flashMoved =
+      move.status === "success" && move.data ? movedFlash(move.data) : null;
+
+    if (flashMoved) {
+      setRoutineFlash(flashMoved);
     }
   }, [move.status]);
+
+  // Spec 186 FR 24: the panel with the dropped stock links stays until the screen closes (the toast does not).
+  useEffect(() => {
+    if (flash?.stockCleared) {
+      setStockCleared(flash.stockCleared);
+    }
+  }, [flash]);
 
   useEffect(() => {
     if (remove.status === "success") {
@@ -280,6 +294,9 @@ function useRoutineDetailViewModel() {
     markTotal: detail?.markCount ?? 0,
     menuOpen,
     moveFamilyName: families[0]?.name ?? "",
+    // Spec 186 FR 24: the note "stock items are matched by name" shows only when a task takes items out of the stock.
+    moveHasStockLinks:
+      detail?.tasks.some((task) => task.stockItems.length > 0) ?? false,
     // Spec 180: the bell of the header shows whether this routine is muted for the viewer.
     muted: detail?.muted === true,
     onAddFromTemplate: () => {
@@ -362,6 +379,7 @@ function useRoutineDetailViewModel() {
     },
     rotationCount,
     routine,
+    stockCleared: stockClearedUI(stockCleared, t),
     tasks,
     taskTotal,
     writable,

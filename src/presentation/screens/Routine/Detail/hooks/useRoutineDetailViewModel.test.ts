@@ -7,6 +7,7 @@ import { useCases } from "@application/useCases";
 import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
+import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineOverdue from "@screens/Routine/hooks/useRoutineOverdue";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
@@ -497,5 +498,72 @@ describe("room filter (spec 185)", () => {
 
     act(() => result.current.onRoomFilterChange("ALL"));
     expect(result.current.tasks).toHaveLength(2);
+  });
+});
+
+describe("stock links of a move (spec 186 FR 24)", () => {
+  const cleared = [
+    { itemName: "Dog food", taskId: "t-1", taskName: "Feed the dog" },
+    { itemName: "Leash", taskId: "t-1", taskName: "Feed the dog" },
+  ];
+
+  it("SHOULD keep the panel with the dropped links after the move AND the flash text", () => {
+    const { rerender, result } = setup(personal, { status: "idle" });
+
+    expect(result.current.stockCleared).toBeNull();
+
+    act(() =>
+      setRoutineFlash({
+        count: 1,
+        message: "routines.toast.stockCleared",
+        stockCleared: cleared,
+      }),
+    );
+    rerender({});
+
+    expect(result.current.stockCleared).toEqual({
+      lines: [
+        {
+          taskId: "t-1",
+          text: "routines.move.stockCleared",
+        },
+      ],
+      title: "routines.toast.stockCleared_one",
+    });
+
+    act(() => result.current.onFlashDismiss());
+    rerender({});
+
+    // The toast is gone, the panel stays until the screen closes.
+    expect(result.current.flash).toBeNull();
+    expect(result.current.stockCleared).not.toBeNull();
+  });
+
+  it("SHOULD flash the move answer WHEN the detail moved the routine itself", () => {
+    const { rerender, result } = setup(personal, {
+      data: { roomsCleared: 0, stockLinksCleared: cleared },
+      status: "success",
+    });
+
+    rerender({});
+
+    expect(result.current.flash).toEqual(
+      expect.objectContaining({
+        count: 1,
+        message: "routines.toast.stockCleared",
+      }),
+    );
+    act(() => result.current.onFlashDismiss());
+  });
+
+  it("SHOULD say the links are matched by name only WHEN a task takes items out of the stock", () => {
+    expect(setup(detail).result.current.moveHasStockLinks).toBe(false);
+
+    const linked = {
+      ...detail,
+      tasks: [taskFixture({ stockItems: [{} as never] })],
+    };
+
+    expect(setup(linked).result.current.moveHasStockLinks).toBe(true);
   });
 });

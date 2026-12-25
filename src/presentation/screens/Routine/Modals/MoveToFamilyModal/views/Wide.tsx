@@ -55,6 +55,15 @@ function Wide({ vm }: AdaptiveViewProps<MoveToFamilyVM>) {
         testID={ids.sheet}
         value={vm.selected}
       />
+      {vm.hasStockLinks ? (
+        <Text.Caption
+          size={12}
+          testID={ids.stockNote}
+          tone="secondary"
+          value={t("routines.move.stockNote")}
+          weight="600"
+        />
+      ) : null}
       {vm.errorKey ? (
         <Text.Caption tone="expense" value={t(vm.errorKey)} />
       ) : null}

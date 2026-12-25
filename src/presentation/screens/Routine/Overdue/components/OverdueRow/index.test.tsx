@@ -14,6 +14,7 @@ jest.mock("@presentation/i18n", () => ({
     t: (key: string, params?: Record<string, unknown>) =>
       params ? `${key} ${JSON.stringify(params)}` : key,
   }),
+  useTranslationLocale: () => ({ getLocale: () => ({ languageTag: "en-US" }) }),
 }));
 
 const mockMenu: { props?: Record<string, () => void> } = {};

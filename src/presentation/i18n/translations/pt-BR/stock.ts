@@ -851,6 +851,7 @@ const stock = {
     undoTooLate: "Não dá mais para desfazer. Use Ajuste no item.",
   },
   routines: {
+    consumption: "Consumo",
     delete: {
       body_one: "{{names}} deixa de baixar {{item}} do estoque.",
       body_other: "{{names}} deixam de baixar {{item}} do estoque.",

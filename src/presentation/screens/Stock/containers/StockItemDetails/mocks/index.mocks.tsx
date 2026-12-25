@@ -85,6 +85,8 @@ function setup(vmOverrides: Record<string, unknown> = {}) {
     onMerge: jest.fn(),
     onNewBrand: jest.fn(),
     onOpen: jest.fn(),
+    onOpenMovementTask: jest.fn(),
+    onOpenRoutineTask: jest.fn(),
     onRetry: jest.fn(),
     onSplitPress: jest.fn(),
     splitBrand: undefined,

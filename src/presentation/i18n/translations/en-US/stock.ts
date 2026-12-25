@@ -846,6 +846,7 @@ const stock = {
     undoTooLate: "It can't be undone anymore. Use Adjust in the item.",
   },
   routines: {
+    consumption: "Consumption",
     delete: {
       body_one: "{{names}} stops taking {{item}} out of the stock.",
       body_other: "{{names}} stop taking {{item}} out of the stock.",

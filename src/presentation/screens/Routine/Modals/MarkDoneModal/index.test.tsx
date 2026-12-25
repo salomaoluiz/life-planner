@@ -30,7 +30,10 @@ function setup(overrides: Partial<MarkDoneVM> = {}) {
     onDoneByChange: jest.fn(),
     onDoneOnChange: jest.fn(),
     onNoteChange: jest.fn(),
+    onQuantityChange: jest.fn(),
     onSubmit: jest.fn(),
+    onToggleSkip: jest.fn(),
+    stockCards: [],
     taskName: "Clean the filter",
     title: "Mark done: Clean the filter",
     today: "2026-12-24",
@@ -128,6 +131,44 @@ describe("wide dialog", () => {
     setup({ next: "" });
 
     expect(screen.queryByTestId("routines.markDone.next")).toBeNull();
+  });
+
+  it("SHOULD show the ask cards of an ASK task AND pass what is typed or skipped (spec 186)", () => {
+    const vm = setup({
+      stockCards: [
+        {
+          badgeKey: "ok",
+          itemId: "i-1",
+          line: { kind: "inStock", stock: "1.2 kg", times: 6 },
+          name: "Dog food",
+          skipped: false,
+          state: "OK",
+          text: "200",
+          unitLabel: "g",
+        },
+      ],
+    });
+
+    expect(
+      screen.getByTestId("routines.markSheet.stock.i-1.quantity"),
+    ).toBeOnTheScreen();
+
+    fireEvent.changeText(
+      screen.getByTestId("routines.markSheet.stock.i-1.quantity"),
+      "150",
+    );
+    fireEvent.press(screen.getByTestId("routines.markSheet.stock.i-1.skip"));
+
+    expect(vm.onQuantityChange).toHaveBeenCalledWith("i-1", "150");
+    expect(vm.onToggleSkip).toHaveBeenCalledWith("i-1");
+  });
+
+  it("SHOULD show no ask card WHEN the task has none", () => {
+    setup();
+
+    expect(
+      screen.queryByTestId("routines.markSheet.stock.i-1.quantity"),
+    ).toBeNull();
   });
 
   it("SHOULD show a skeleton WHILE the task loads", () => {

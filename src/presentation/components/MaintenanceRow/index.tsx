@@ -17,6 +17,8 @@ export interface MaintenanceRowProps {
   /** The 12/700 line after the badge ("every 3 months · counts from the last time · Home") */
   meta?: string;
   next: ReactNode;
+  /** Spec 186: the stock chips of the task (under the title line on the phone, under the badge line on the web); nothing by default */
+  stock?: ReactNode;
   testID?: string;
   /** Wide: the 40 px room tile before the title */
   tile?: ReactNode;
@@ -98,6 +100,7 @@ function MaintenanceRow(props: MaintenanceRowProps) {
             ) : null}
           </View>
         </View>
+        {props.stock}
         <View style={styles.bottom}>
           <View style={styles.bottomText}>
             {props.last}
@@ -129,6 +132,7 @@ function MaintenanceRow(props: MaintenanceRowProps) {
               />
             ) : null}
           </View>
+          {props.stock}
         </View>
       </View>
       <View style={styles.cell} testID={props.testID && `${props.testID}-last`}>
