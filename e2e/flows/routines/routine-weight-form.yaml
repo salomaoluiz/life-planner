@@ -170,12 +170,11 @@ onFlowComplete:
     visible:
       id: "routines.task.name"
     timeout: 20000
-- swipe:
-    start: 50%, 70%
-    end: 50%, 20%
-- swipe:
-    start: 50%, 70%
-    end: 50%, 20%
+# Spec 186: the form has a stock block and forecast now, so the note is found with the swipe helper (it swipes both ways).
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.task.note"
 - assertVisible:
     id: "routines.task.note"
 - assertNotVisible:

@@ -71,9 +71,10 @@ onFlowComplete:
 - tapOn:
     id: "stock.list.row-title"
     text: Dog food
+# The sheet is open when its sticky footer shows (the lots are under the 625px fold, below the forecast card).
 - extendedWaitUntil:
     visible:
-      id: "stock.item-details.lot"
+      id: "stock.item-details.delete-button"
     timeout: 20000
 # "Used in routines" and the history are in the right column of the sheet, under the fold: explicit swipes, twice (the helper
 # stops at the first visible pixel).
