@@ -70,6 +70,11 @@ onFlowComplete:
     id: "routines.task.name"
 - inputText: "E2E Rotation Task"
 # Rotation: both members of the family, in name order (the owner first), the unit chips and the "Next turns".
+# Spec 185: the room field pushed the assign chips under the sticky footer (still "visible" to Maestro, a tap there hits Cancel):
+# one explicit swipe first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - scrollUntilVisible:
     element:
       id: "routines.taskForm.assignMode.ROTATION"
