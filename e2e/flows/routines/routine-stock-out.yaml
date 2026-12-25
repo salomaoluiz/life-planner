@@ -1,0 +1,79 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-stock-out
+tags:
+  - routines
+  - stock
+  - spec-186
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 186: not enough stock. "Detergent" has 0.02 L and the task wants 0.05 L: Today shows the "Low stock" badge (the id and the
+# text apart); the tap still marks the task done, takes what is left (the stock is 0.000) and the toast hint says it ran out.
+# The "Low stock" badge of Today (the quantity against the times of the task) and the stock list "needs restock" differ on purpose.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Detergent
+      QUANTITY: "0.02"
+      MIN_QUANTITY: "0.5"
+      UNIT: liter
+- evalScript: ${output.ITEM = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Kitchen
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Wash the dishes
+      STOCK_MODE: AUTO
+      STOCK_ITEMS: "${output.ITEM}:0.05"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.stockBadge.${output.TASK}.${output.ITEM}"
+    timeout: 20000
+- assertVisible: "Low stock"
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "Detergent ran out: nothing to take out, it is already on the shopping list."
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.ITEM}
+      EXPECTED_QUANTITY: "0.000"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-mark-stock.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+      EXPECT_MARK: "true"

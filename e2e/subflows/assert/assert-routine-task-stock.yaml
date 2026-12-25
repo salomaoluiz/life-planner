@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 186. Params: TOKEN, ROUTINE_ID, TASK_ID; optional EXPECTED_MODE (AUTO or ASK), EXPECTED_COUNT, EXPECTED_ITEM_ID with
+# EXPECTED_QUANTITY (3 decimals) and EXPECTED_UNIT. Output: TASK_STOCK_MODE, TASK_STOCK_COUNT.
+- runScript:
+    file: ../../scripts/assert/assert-routine-task-stock.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      TASK_ID: ${TASK_ID}

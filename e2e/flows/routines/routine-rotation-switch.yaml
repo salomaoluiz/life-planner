@@ -88,6 +88,10 @@ onFlowComplete:
       id: "routines.taskForm.assignMode.ASSIGNEES"
 - tapOn:
     id: "routines.taskForm.assignMode.ASSIGNEES"
+# Spec 186: the "Consumes from stock" block grew the right column: one planned swipe before Save.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 40%
 - tapOn:
     id: "routines.task.save"
 - extendedWaitUntil:

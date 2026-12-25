@@ -98,11 +98,18 @@ onFlowComplete:
 - swipe:
     start: 75%, 70%
     end: 75%, 20%
+# Spec 186: the "Consumes from stock" block grew the right column by about 110 px: one more planned swipe.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 20%
 - assertVisible:
     id: "routines.taskForm.rotation.next"
 - assertVisible:
     id: "routines.taskForm.rotation.nextRow.0"
 - assertVisible: "Today"
+- swipe:
+    start: 75%, 20%
+    end: 75%, 70%
 - swipe:
     start: 75%, 20%
     end: 75%, 70%

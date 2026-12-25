@@ -1,0 +1,111 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-stock-ask
+tags:
+  - routines
+  - stock
+  - spec-186
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 186: a task that asks before taking out of the stock. The check opens the ask dialog with one card per item; one item is
+# skipped this time (its skip button is tapped by id), the other is taken out (50 mL of the disinfectant) and the toast says so
+# without mentioning the skipped one; the stock is asserted through the API (0.950 L and the cloths untouched at 5).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Disinfectant
+      QUANTITY: "1"
+      UNIT: liter
+- evalScript: ${output.DISINFECTANT = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Cleaning cloth
+      QUANTITY: "5"
+      UNIT: unit
+- evalScript: ${output.CLOTH = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Clean the bathroom
+      STOCK_MODE: ASK
+      STOCK_ITEMS: "${output.DISINFECTANT}:0.05,${output.CLOTH}:1"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.stockChip.${output.TASK}.${output.DISINFECTANT}"
+    timeout: 20000
+- assertVisible: "50 mL of Disinfectant"
+- assertVisible:
+    id: "routines.today.stockChip.${output.TASK}.${output.CLOTH}"
+- assertVisible: "1 un of Cleaning cloth"
+# The check asks first: nothing is written until the dialog is confirmed.
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.markSheet.confirm"
+    timeout: 20000
+- assertVisible:
+    id: "routines.markSheet.stock.${output.DISINFECTANT}.quantity"
+- assertVisible:
+    id: "routines.markSheet.stock.${output.CLOTH}.skip"
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.DISINFECTANT}
+      EXPECTED_QUANTITY: "1.000"
+      EXPECT_ROUTINE_MOVEMENTS: "0"
+- tapOn:
+    id: "routines.markSheet.stock.${output.CLOTH}.skip"
+- tapOn:
+    id: "routines.markSheet.confirm"
+- extendedWaitUntil:
+    visible: "Took out 50 mL of Disinfectant"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.DISINFECTANT}
+      EXPECTED_QUANTITY: "0.950"
+      EXPECT_ROUTINE_MOVEMENTS: "1"
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.CLOTH}
+      EXPECTED_QUANTITY: "5.000"
+      EXPECT_ROUTINE_MOVEMENTS: "0"

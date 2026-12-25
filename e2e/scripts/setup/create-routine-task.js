@@ -14,6 +14,8 @@
 // no startDate and the server picks it), LAST_DONE_OFFSET (whole days back from today, becomes `lastDoneBefore`, only with
 // SCHEDULE_MODE=FROM_LAST_DONE) and MAINTENANCE ("true" or "false" sets the flag, absent = automatic). Without them the body
 // is the one of the older flows. Output: also NEXT_DUE_DATE (the open date of a FROM_LAST_DONE task, "" otherwise).
+// Spec 186: STOCK_ITEMS (`itemId:quantity` pairs, comma separated, the quantity in the unit of the item, becomes `stockItems` with a 3-place decimal
+// string) and STOCK_MODE (AUTO, the default, or ASK, sent only with STOCK_ITEMS); without them the body is the one of the older flows.
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -138,6 +140,21 @@ if (rotationMembers !== "") {
   if (rotationStart !== "") {
     body.rotation.startMemberId = rotationStart;
   }
+}
+var stockItems = param(
+  typeof STOCK_ITEMS === "undefined" ? undefined : STOCK_ITEMS,
+  "",
+);
+if (stockItems !== "") {
+  body.stockMode = param(
+    typeof STOCK_MODE === "undefined" ? undefined : STOCK_MODE,
+    "AUTO",
+  );
+  body.stockItems = stockItems.split(",").map(function (pair) {
+    var parts = pair.split(":");
+
+    return { itemId: parts[0], quantity: Number(parts[1]).toFixed(3) };
+  });
 }
 var response = http.post(
   E2E_API_URL + "/v1/routines/" + ROUTINE_ID + "/tasks",

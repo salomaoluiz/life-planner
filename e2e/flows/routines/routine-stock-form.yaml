@@ -1,0 +1,123 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-stock-form
+tags:
+  - routines
+  - stock
+  - spec-186
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 186: the task form links a stock item. "Consumes from stock" sits in the right column of the dialog, under the fold: the
+# helper swipes to the add button (twice, it stops at the first visible pixel), the picker lists "Cat food", the quantity is typed
+# (300 g of a kilogram item, stored as 0.300), the mode "Ask when marked done" is picked and the task is saved. The radio and the
+# link are not readable on web (no `checked`): the stored task is asserted through the API. The detail row shows the chip.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Cat food
+      QUANTITY: "2"
+      UNIT: kilogram
+- evalScript: ${output.ITEM = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pets
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Feed the cat
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.task.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+# The block is in the right column below the fold: the helper stops at the first visible pixel, so swipe once more.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.stock.add"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- tapOn:
+    id: "routines.taskForm.stock.add"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.stock.picker"
+    timeout: 20000
+- tapOn:
+    id: "routines.taskForm.stock.pickerItem.${output.ITEM}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.stock.row.${output.ITEM}"
+    timeout: 20000
+- assertVisible: "Cat food"
+# A new link starts at 100 g: erase it and type 300 (grams of a kilogram item).
+- tapOn:
+    id: "routines.taskForm.stock.quantity.${output.ITEM}"
+- eraseText
+- inputText: "300"
+# The mode cards come under the rows (the radiogroup id is not found on web: tap the card).
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.stockMode.ASK"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- tapOn:
+    id: "routines.taskForm.stockMode.ASK"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-task-stock.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_MODE: ASK
+      EXPECTED_COUNT: "1"
+      EXPECTED_ITEM_ID: ${output.ITEM}
+      EXPECTED_QUANTITY: "0.300"
+      EXPECTED_UNIT: kilogram
+# The detail row shows the chip (the id and the text apart).
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.stockChip.${output.TASK}.${output.ITEM}"
+    timeout: 20000
+- assertVisible: "300 g of Cat food"

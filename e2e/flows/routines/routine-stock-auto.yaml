@@ -1,0 +1,88 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-stock-auto
+tags:
+  - routines
+  - stock
+  - spec-186
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 186: a task that takes 200 g of "Dog food" out of the stock by itself. Today shows the chip (the id and the text are
+# asserted apart: an element with an id exposes only its a11y label); the tap marks it done and the dark toast says what was
+# taken out; the stock is 1.000 kg (asserted through the API); Undo puts it back (1.200 kg, no routine movement left).
+# Traps of 173-185: (4) text and ids apart, (6) both users are "E2E User", (7) the date comes from the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Dog food
+      QUANTITY: "1.2"
+      MIN_QUANTITY: "0.5"
+      UNIT: kilogram
+- evalScript: ${output.ITEM = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pets
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Feed the dog
+      STOCK_MODE: AUTO
+      STOCK_ITEMS: "${output.ITEM}:0.2"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+# The chip: the id says it is there, the text says what it takes (200 g of 0.2 kg).
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.stockChip.${output.TASK}.${output.ITEM}"
+    timeout: 20000
+- assertVisible: "200 g of Dog food"
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible: "Took out 200 g of Dog food"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.ITEM}
+      EXPECTED_QUANTITY: "1.000"
+      EXPECT_ROUTINE_MOVEMENTS: "1"
+# Undo from the toast puts the stock back.
+- tapOn:
+    id: "routines.today.toast-undo"
+- extendedWaitUntil:
+    visible: "Put back 200 g of Dog food"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.ITEM}
+      EXPECTED_QUANTITY: "1.200"
+      EXPECT_ROUTINE_MOVEMENTS: "0"
