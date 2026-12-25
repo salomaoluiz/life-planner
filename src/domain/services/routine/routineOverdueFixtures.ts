@@ -42,6 +42,7 @@ export function buildOverdue(
       { kind: "MEMBER", name: "Ana", userId: OVERDUE_ANA },
       { kind: "MEMBER", name: "Sam", userId: OVERDUE_SAM },
     ],
+    rooms: [],
     routines: OVERDUE_ROUTINES,
     timeZone: "UTC",
     today: OVERDUE_TODAY,
@@ -58,11 +59,13 @@ export function overdueItem(
   const base: RoutineOccurrence = {
     canRequest: false,
     dueDate,
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: OVERDUE_ME,
     request: null,
+    roomId: null,
     routineId: "routine-family",
     state: "OVERDUE",
     task: {

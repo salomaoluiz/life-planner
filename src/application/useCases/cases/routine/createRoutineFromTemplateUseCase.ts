@@ -1,15 +1,17 @@
 import { IUseCaseFactoryWithParamResponse } from "@application/useCases/types";
 import { DefaultError } from "@domain/entities/errors";
-import { RoutineSummary } from "@domain/entities/routine/RoutineEntities";
 import Repositories from "@domain/repositories";
-import { CreateRoutineFromTemplateParams } from "@domain/repositories/routine";
+import {
+  CreateRoutineFromTemplateParams,
+  CreateRoutineFromTemplateResult,
+} from "@domain/repositories/routine";
 
 // Spec 184 FR 13: the routine and its ticked tasks in one transaction.
 function createRoutineFromTemplateUseCase(
   repositories: Repositories,
 ): IUseCaseFactoryWithParamResponse<
   CreateRoutineFromTemplateParams,
-  { item: RoutineSummary; taskCount: number }
+  CreateRoutineFromTemplateResult
 > {
   return {
     execute: async (params: CreateRoutineFromTemplateParams) => {

@@ -72,11 +72,13 @@ describe("routineEffectiveState", () => {
   const weekly: RoutineOccurrence = {
     canRequest: false,
     dueDate: "2026-12-20",
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {

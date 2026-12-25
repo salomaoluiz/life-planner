@@ -28,11 +28,13 @@ function occurrence(
   return {
     canRequest: true,
     dueDate: TODAY,
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: "me",
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -240,6 +242,7 @@ describe("turnRowMenuItems", () => {
   const row = {
     canRequest: true,
     dueDate: "2026-12-25",
+    maintenance: false,
     override: null,
     ownerUserId: "me",
     request: null,

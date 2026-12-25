@@ -86,6 +86,9 @@ export function resolveActivityTarget(
       };
     case "ROUTINE":
       return { path: `/routines/detail/${id}` };
+    case "ROUTINE_ROOM":
+      // Spec 185: a room (created, renamed, deleted, reordered) opens the Maintenance screen.
+      return { path: "/routines/maintenance" };
     case "ROUTINE_SWAP_REQUEST":
     case "ROUTINE_TURN_OVERRIDE":
       // Spec 177: a request or a turn change opens Today (the snapshot carries names, not ids).

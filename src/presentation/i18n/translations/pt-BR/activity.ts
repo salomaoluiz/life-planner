@@ -49,6 +49,7 @@ const activity = {
     OPERATION: "a operação",
     RECURRENCE: "a série",
     ROUTINE: "a rotina",
+    ROUTINE_ROOM: "o cômodo",
     ROUTINE_SWAP_REQUEST: "o pedido de troca",
     ROUTINE_TASK: "a tarefa da rotina",
     ROUTINE_TASK_MARK: "a marcação da tarefa",

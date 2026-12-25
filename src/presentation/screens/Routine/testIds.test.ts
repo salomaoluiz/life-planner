@@ -168,3 +168,45 @@ it("SHOULD build the template ids (spec 184)", () => {
     "routines.list.emptyGroup.PET",
   );
 });
+
+it("SHOULD build the room and maintenance ids (spec 185)", () => {
+  const {
+    detail,
+    history,
+    maintenance,
+    markDone,
+    nav,
+    rooms,
+    taskForm,
+    taskRow,
+    today,
+  } = routineTestIds;
+
+  expect(maintenance.row("t-1")).toBe("routines.maintenance.row.t-1");
+  expect(maintenance.markDone("t-1")).toBe("routines.maintenance.markDone.t-1");
+  expect(maintenance.menuSkip("t-1")).toBe("routines.maintenance.menuSkip.t-1");
+  expect(maintenance.roomChip("NONE")).toBe(
+    "routines.maintenance.roomChip.NONE",
+  );
+  expect(maintenance.section("overdue")).toBe(
+    "routines.maintenance.section.overdue",
+  );
+  expect(maintenance.count("later")).toBe("routines.maintenance.count.later");
+  expect(maintenance.last("t-1")).toBe("routines.maintenance.last.t-1");
+  expect(maintenance.next("t-1")).toBe("routines.maintenance.next.t-1");
+  expect(rooms.row("room-1")).toBe("routines.rooms.row.room-1");
+  expect(rooms.moveUp("room-1")).toBe("routines.rooms.move.room-1.up");
+  expect(rooms.swatch("#C2410C")).toBe("routines.rooms.color.#C2410C");
+  expect(rooms.deleteConfirmConfirm).toBe(
+    "routines.rooms.deleteConfirm-confirm",
+  );
+  expect(markDone.note).toBe("routines.markDone.note");
+  expect(taskForm.roomOption("NONE")).toBe("routines.taskForm.room.NONE");
+  expect(today.group("room-1")).toBe("routines.today.group.room-1");
+  expect(today.groupCount("NONE")).toBe("routines.today.groupCount.NONE");
+  expect(detail.roomFilterChip("ALL")).toBe("routines.detail.roomFilter.ALL");
+  expect(taskRow.room("t-1")).toBe("routines.taskRow.room.t-1");
+  expect(history.note("2026-12-21")).toBe("routines.history.note.2026-12-21");
+  expect(history.late("2026-12-21")).toBe("routines.history.late.2026-12-21");
+  expect(nav.railItemMaintenance).toBe("navigation-rail-routines-maintenance");
+});

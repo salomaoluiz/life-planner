@@ -10,8 +10,11 @@ const ctx = { languageTag: "en-US", t };
 
 const feed: TemplateTask = {
   frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+  maintenance: null,
   name: "Feed (morning)",
   notes: null,
+  room: null,
+  scheduleMode: "CALENDAR" as const,
   time: { kind: "PERIOD", period: "MORNING" },
   weight: 1,
 };

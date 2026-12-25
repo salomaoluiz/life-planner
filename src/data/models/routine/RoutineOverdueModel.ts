@@ -5,6 +5,7 @@ import {
 } from "@domain/entities/routine/RoutineEntities";
 
 import RoutineOccurrenceModel from "./RoutineOccurrenceModel";
+import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineWeekModel from "./RoutineWeekModel";
 
 type Json = Record<string, unknown>;
@@ -62,6 +63,7 @@ class RoutineOverdueModel {
       people: ((data.people as Json[]) ?? []).map((person) =>
         RoutineOverdueModel.toPerson(person),
       ),
+      rooms: RoutineRoomModel.toRefs(data.rooms),
       routines: Object.fromEntries(
         Object.entries(routines).map(([id, value]) => [
           id,

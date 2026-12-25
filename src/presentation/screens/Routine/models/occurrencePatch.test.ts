@@ -20,8 +20,16 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     items: [occurrence()],
     previous: [],
     previousTotal: 0,
+    rooms: [],
     routines: {},
-    summary: { done: 0, due: 1, incomingRequests: 0, myOverdue: 0, skipped: 0 },
+    summary: {
+      done: 0,
+      due: 1,
+      incomingRequests: 0,
+      maintenanceOverdue: 0,
+      myOverdue: 0,
+      skipped: 0,
+    },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -36,6 +44,7 @@ function mark(status: "DONE" | "SKIPPED" = "DONE"): RoutineTaskMark {
     id: "m-1",
     markedAt: "2026-12-21T12:00:00Z",
     markedById: "u-1",
+    note: null,
     skipReason: null,
     skipReasonKey: null,
     status,
@@ -50,11 +59,13 @@ function occurrence(
   return {
     canRequest: false,
     dueDate: "2026-12-21",
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -84,6 +95,7 @@ it("SHOULD mark the occurrence AND recount the summary", () => {
     done: 1,
     due: 1,
     incomingRequests: 0,
+    maintenanceOverdue: 0,
     myOverdue: 0,
     skipped: 0,
   });
@@ -96,6 +108,7 @@ it("SHOULD count a skipped occurrence out of the due ones", () => {
     done: 0,
     due: 0,
     incomingRequests: 0,
+    maintenanceOverdue: 0,
     myOverdue: 0,
     skipped: 1,
   });
@@ -185,6 +198,7 @@ describe("TIMES_PER_WEEK", () => {
     const goal = occurrence({
       canRequest: false,
       dueDate: "2026-12-20",
+      maintenance: false,
       mark: mark(),
       state: "DONE",
       task: weekly.task,
@@ -202,6 +216,7 @@ describe("TIMES_PER_WEEK", () => {
     expect(day.items[0]).toMatchObject({
       canRequest: false,
       dueDate: "2026-12-21",
+      maintenance: false,
       mark: null,
       state: "PENDING",
       week: { done: 1, target: 2 },

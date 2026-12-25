@@ -1,10 +1,11 @@
 import {
+  RoutineScheduleMode,
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
-// Spec 184: ready-made routines. The 11 presets live in the API (both locales); a user or a family saves its own templates.
+// Spec 184: ready-made routines. The 12 presets live in the API (both locales); a user or a family saves its own templates.
 export const ROUTINE_TEMPLATE_GROUPS = [
   "HOME",
   "PET",
@@ -72,16 +73,31 @@ export type SaveAsTemplateInput =
 
 export interface TemplateTask {
   frequency: TaskFrequency;
+  // Spec 185 FR 25: the stored choice; null = automatic.
+  maintenance: boolean | null;
   name: string;
   notes: null | string;
+  // Spec 185 FR 25: the room a task goes to (a preset names a suggested room, a saved template the room name).
+  room: null | TemplateTaskRoom;
+  scheduleMode: RoutineScheduleMode;
   time: TaskTime;
   weight: number;
 }
 
 export interface TemplateTaskInput {
   frequency: TaskFrequency;
+  maintenance?: boolean | null;
   name: string;
   notes?: null | string;
+  // The room NAME: found by name in the owner's rooms or created (`roomsCreated` lists the new ones).
+  room?: null | string;
+  scheduleMode?: RoutineScheduleMode;
   time: TaskTime;
   weight?: number;
+}
+
+// `key` is the suggested-room key of a preset (KITCHEN...); null on a saved template.
+export interface TemplateTaskRoom {
+  key: null | string;
+  name: string;
 }

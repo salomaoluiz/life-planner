@@ -7,12 +7,17 @@ const base = {
   endDate: null,
   history: null,
   id: "t-1",
+  lastDoneBefore: null,
+  maintenance: { automatic: true, value: false },
   markCount: 4,
   name: "Take out the trash",
+  nextDueDate: null,
   notes: "Recycling on Wednesday",
+  roomId: null,
   rotation: null,
   routineId: "r-1",
   scheduleChangedOn: null,
+  scheduleMode: "CALENDAR",
   startDate: "2026-12-21",
   weight: 2,
 };
@@ -242,5 +247,59 @@ describe("history (spec 182)", () => {
     expect(
       RoutineTaskModel.toArchived({ archivedAt: "x", id: "t-9" }).history,
     ).toBeNull();
+  });
+});
+
+describe("spec 185 fields", () => {
+  it("SHOULD map the room, the mode, the last done, the open date AND the stored maintenance choice", () => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...base,
+        lastDoneBefore: "2026-08-12",
+        maintenance: { automatic: false, value: true },
+        nextDueDate: "2026-11-12",
+        roomId: "room-1",
+        scheduleMode: "FROM_LAST_DONE",
+      }),
+    ).toMatchObject({
+      lastDoneBefore: "2026-08-12",
+      maintenance: { automatic: false, value: true },
+      nextDueDate: "2026-11-12",
+      roomId: "room-1",
+      scheduleMode: "FROM_LAST_DONE",
+    });
+  });
+
+  it("SHOULD read an older API payload as no room, calendar mode AND automatic non-maintenance", () => {
+    expect(
+      RoutineTaskModel.toTask({ id: "t-2", routineId: "r-1" }),
+    ).toMatchObject({
+      lastDoneBefore: null,
+      maintenance: { automatic: true, value: false },
+      nextDueDate: null,
+      roomId: null,
+      scheduleMode: "CALENDAR",
+    });
+  });
+
+  it("SHOULD map a floating WEEK frequency with no weekdays to an empty list", () => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...base,
+        frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK" },
+        scheduleMode: "FROM_LAST_DONE",
+      }).frequency,
+    ).toEqual({ interval: 2, kind: "INTERVAL", unit: "WEEK", weekdays: [] });
+  });
+
+  it("SHOULD treat a malformed maintenance object as the automatic default AND keep automatic true unless it is false", () => {
+    expect(RoutineTaskModel.toMaintenance({ value: "yes" })).toEqual({
+      automatic: true,
+      value: false,
+    });
+    expect(RoutineTaskModel.toMaintenance({ value: true })).toEqual({
+      automatic: true,
+      value: true,
+    });
   });
 });

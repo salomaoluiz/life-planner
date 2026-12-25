@@ -81,6 +81,10 @@ const routineTestIds = {
     // Spec 182: the 30 day rate chip of a task row.
     rate: (taskId: string) => `routines.detail.task.${taskId}.rate`,
     reactivateTask: (id: string) => `routines.detail.reactivate-task.${id}`,
+    // Spec 185: the room filter chips of the routine detail (a wrapper view per chip: the kit ids are only prefixes).
+    roomFilter: "routines.detail.roomFilter",
+    roomFilterChip: (roomIdOrAllOrNone: string) =>
+      `routines.detail.roomFilter.${roomIdOrAllOrNone}`,
     screen: "routines.detail.screen",
     // Spec 182: the streak chip of a task row.
     streak: (taskId: string) => `routines.detail.task.${taskId}.streak`,
@@ -136,11 +140,14 @@ const routineTestIds = {
     edit: "routines.history.edit",
     empty: "routines.history.empty",
     error: "routines.history.error",
+    // Spec 185: the late line and the note of a day of the history.
+    late: (day: string) => `routines.history.late.${day}`,
     legend: "routines.history.legend",
     loading: "routines.history.loading",
     monthNext: "routines.history.month.next",
     monthPrev: "routines.history.month.prev",
     monthTitle: "routines.history.month.title",
+    note: (day: string) => `routines.history.note.${day}`,
     onceStatus: "routines.history.onceStatus",
     period: (key: string) => `routines.history.period.${key}`,
     periods: "routines.history.periods",
@@ -175,6 +182,39 @@ const routineTestIds = {
     screen: "routines.list.screen",
     templates: "routines.list.templates",
   },
+  // Spec 185: the Maintenance screen (`/routines/maintenance`); the room and owner chips are wrapper views (the kit
+  // ids are only prefixes).
+  maintenance: {
+    count: (section: string) => `routines.maintenance.count.${section}`,
+    empty: "routines.maintenance.empty",
+    // The kit empty state names its actions `<id>-action`.
+    emptyNew: "routines.maintenance.emptyNew",
+    emptyTemplate: "routines.maintenance.emptyTemplate",
+    error: "routines.maintenance.error",
+    last: (taskId: string) => `routines.maintenance.last.${taskId}`,
+    list: "routines.maintenance.list",
+    loading: "routines.maintenance.loading",
+    markDone: (taskId: string) => `routines.maintenance.markDone.${taskId}`,
+    menu: (taskId: string) => `routines.maintenance.menu.${taskId}`,
+    menuEdit: (taskId: string) => `routines.maintenance.menuEdit.${taskId}`,
+    menuHistory: (taskId: string) =>
+      `routines.maintenance.menuHistory.${taskId}`,
+    menuRoutine: (taskId: string) =>
+      `routines.maintenance.menuRoutine.${taskId}`,
+    menuSkip: (taskId: string) => `routines.maintenance.menuSkip.${taskId}`,
+    new: "routines.maintenance.new",
+    next: (taskId: string) => `routines.maintenance.next.${taskId}`,
+    ownerChip: (ownerId: string) => `routines.maintenance.ownerChip.${ownerId}`,
+    ownerChips: "routines.maintenance.ownerChips",
+    readOnly: "routines.maintenance.readOnly",
+    roomChip: (roomIdOrAllOrNone: string) =>
+      `routines.maintenance.roomChip.${roomIdOrAllOrNone}`,
+    roomChips: "routines.maintenance.roomChips",
+    rooms: "routines.maintenance.rooms",
+    row: (taskId: string) => `routines.maintenance.row.${taskId}`,
+    screen: "routines.maintenance.screen",
+    section: (section: string) => `routines.maintenance.section.${section}`,
+  },
   markBy: {
     cancel: "routines.markBy.cancel",
     error: "routines.markBy.error",
@@ -182,16 +222,30 @@ const routineTestIds = {
     screen: "routines.markBy.screen",
     submit: "routines.markBy.submit",
   },
+  // Spec 185: the Mark done modal (`routines_mark_done`).
+  markDone: {
+    cancel: "routines.markDone.cancel",
+    confirm: "routines.markDone.confirm",
+    doneBy: "routines.markDone.doneBy",
+    doneOn: "routines.markDone.doneOn",
+    error: "routines.markDone.error",
+    next: "routines.markDone.next",
+    note: "routines.markDone.note",
+    screen: "routines.markDone.screen",
+  },
   move: {
     confirm: "routines.move.confirm",
     family: (id: string) => `routines.move.family.${id}`,
     sheet: "routines.move.sheet",
   },
   nav: {
+    // Spec 185: the "Maintenance" rail item and its danger pill.
+    menuMaintenanceBadge: "routines.menu.maintenance.badge",
     // Spec 179: the danger pill of the "Today" rail item (the viewer's own overdue).
     menuTodayBadge: "routines.menu.today.badge",
     railItem: "navigation-rail-routines-routines",
     railItemBalance: "navigation-rail-routines-balance",
+    railItemMaintenance: "navigation-rail-routines-maintenance",
     railItemSummary: "navigation-rail-routines-summary",
     railItemToday: "navigation-rail-routines-today",
     railItemWeek: "navigation-rail-routines-week",
@@ -312,6 +366,32 @@ const routineTestIds = {
     task: (index: number) => `routines.review.task.${index}`,
     taskName: (index: number) => `routines.review.task.${index}-name`,
     taskWeight: (index: number) => `routines.review.task.${index}-weight`,
+  },
+  // Spec 185: the Rooms modal (`routines_rooms`); the colors, the owner chips and the rows are wrapper views.
+  rooms: {
+    cancelEdit: "routines.rooms.cancelEdit",
+    close: "routines.rooms.close",
+    count: (roomId: string) => `routines.rooms.count.${roomId}`,
+    delete: (roomId: string) => `routines.rooms.delete.${roomId}`,
+    deleteConfirm: "routines.rooms.deleteConfirm",
+    deleteConfirmCancel: "routines.rooms.deleteConfirm-cancel",
+    deleteConfirmConfirm: "routines.rooms.deleteConfirm-confirm",
+    edit: (roomId: string) => `routines.rooms.edit.${roomId}`,
+    empty: "routines.rooms.empty",
+    form: "routines.rooms.form",
+    formTitle: "routines.rooms.formTitle",
+    icon: "routines.rooms.icon",
+    limit: "routines.rooms.limit",
+    list: "routines.rooms.list",
+    moveDown: (roomId: string) => `routines.rooms.move.${roomId}.down`,
+    moveUp: (roomId: string) => `routines.rooms.move.${roomId}.up`,
+    name: "routines.rooms.name",
+    nameError: "routines.rooms.nameError",
+    owner: (ownerId: string) => `routines.rooms.owner.${ownerId}`,
+    row: (roomId: string) => `routines.rooms.row.${roomId}`,
+    screen: "routines.rooms.screen",
+    submit: "routines.rooms.submit",
+    swatch: (hex: string) => `routines.rooms.color.${hex}`,
   },
   // Spec 184: the "Save as template" modal (`routines_save_template`).
   saveTemplate: {
@@ -443,9 +523,19 @@ const routineTestIds = {
   taskForm: {
     assignMode: "routines.taskForm.assignMode",
     assignModeOption: (mode: string) => `routines.taskForm.assignMode.${mode}`,
+    fromLastDone: "routines.taskForm.fromLastDone",
+    lastDoneBefore: "routines.taskForm.lastDoneBefore",
     load: "routines.taskForm.load",
     loadNote: "routines.taskForm.load.note",
     loadPoints: "routines.taskForm.load.points",
+    maintenance: "routines.taskForm.maintenance",
+    maintenanceAuto: "routines.taskForm.maintenance.auto",
+    manageRooms: "routines.taskForm.manageRooms",
+    preview: "routines.taskForm.preview",
+    previewHint: "routines.taskForm.preview.hint",
+    room: "routines.taskForm.room",
+    roomOption: (roomIdOrNone: string) =>
+      `routines.taskForm.room.${roomIdOrNone}`,
     rotation: {
       add: (userId: string) => `routines.taskForm.rotation.add.${userId}`,
       error: "routines.taskForm.rotation.error",
@@ -465,8 +555,13 @@ const routineTestIds = {
     },
     // Spec 182 FR 27: the hint under the frequency of a task that already has marks.
     scheduleHint: "routines.taskForm.scheduleHint",
+    startsOn: "routines.taskForm.startsOn",
     weight: "routines.taskForm.weight",
     weightOption: (weight: number) => `routines.taskForm.weight.${weight}`,
+  },
+  // Spec 185: the room badge of a task row (the detail, Week and the maintenance rows).
+  taskRow: {
+    room: (taskId: string) => `routines.taskRow.room.${taskId}`,
   },
   // Spec 184: the rename modal (`routines_template_edit`).
   templateEdit: {
@@ -494,6 +589,8 @@ const routineTestIds = {
     mineEmpty: "routines.templates.mineEmpty",
     new: "routines.templates.new",
     owner: (id: string) => `routines.templates.owner.${id}`,
+    // Spec 185: the "Creates the rooms: ..." line of the review step.
+    rooms: "routines.templates.rooms",
     saveCard: "routines.templates.saveCard",
     screen: "routines.templates.screen",
     use: (idOrKey: string) => `routines.templates.use.${idOrKey}`,
@@ -516,6 +613,11 @@ const routineTestIds = {
     empty: "routines.today.empty",
     emptyDone: "routines.today.empty-done",
     error: "routines.today.error",
+    group: (roomIdOrNone: string) => `routines.today.group.${roomIdOrNone}`,
+    // Spec 185: the "By room" group of the Today segmented control, the room groups and their counters.
+    groupByRoom: "routines.today.groupByRoom",
+    groupCount: (roomIdOrNone: string) =>
+      `routines.today.groupCount.${roomIdOrNone}`,
     groupPeriod: "routines.today.group-period",
     groupPerson: "routines.today.group-person",
     loading: "routines.today.loading",

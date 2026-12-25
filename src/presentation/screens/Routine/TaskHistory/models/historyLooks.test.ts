@@ -7,6 +7,7 @@ function day(patch: Partial<RoutineHistoryDay>): RoutineHistoryDay {
     actions: [],
     date: "2026-12-21",
     daysEarly: 0,
+    daysLate: null,
     kind: "DUE",
     mark: null,
     ownerUserId: null,

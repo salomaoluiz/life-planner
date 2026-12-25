@@ -1,16 +1,19 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
 import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
+import RoutineMaintenanceModel from "@data/models/routine/RoutineMaintenanceModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
 import RoutineReportModel from "@data/models/routine/RoutineReportModel";
+import RoutineRoomModel from "@data/models/routine/RoutineRoomModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import RoutineTemplateModel from "@data/models/routine/RoutineTemplateModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
+import { taskWriteBody } from "@domain/services/routine/routineInput";
 import { api } from "@infrastructure/api";
 
 import handleRoutineApiError from "./routineApiError";
@@ -46,10 +49,11 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
-  async addTemplateTasks({ routineId, tasks }) {
+  async addTemplateTasks({ locale, routineId, tasks }) {
     try {
       const data = await api.post<Json>(`${BASE}/${routineId}/tasks/batch`, {
-        tasks,
+        ...(locale === undefined ? {} : { locale }),
+        tasks: tasks.map((task) => taskWriteBody(task)),
       });
 
       return {
@@ -57,6 +61,7 @@ export const routineApi: RoutineDatasource = {
         items: ((data.items as Json[]) ?? []).map((item) =>
           RoutineTaskModel.toTask(item),
         ),
+        roomsCreated: ((data.roomsCreated as unknown[]) ?? []).map(String),
         skipped: ((data.skipped as unknown[]) ?? []).map(String),
       };
     } catch (error) {
@@ -96,10 +101,14 @@ export const routineApi: RoutineDatasource = {
   },
   async createRoutineFromTemplate(body) {
     try {
-      const data = await api.post<Json>(BASE, { ...body });
+      const data = await api.post<Json>(BASE, {
+        ...body,
+        tasks: body.tasks.map((task) => taskWriteBody(task)),
+      });
 
       return {
         item: RoutineModel.toSummary(data.item as Json),
+        roomsCreated: ((data.roomsCreated as unknown[]) ?? []).map(String),
         taskCount: Number(data.taskCount ?? 0),
       };
     } catch (error) {
@@ -110,11 +119,24 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async createRoutineRoom(body) {
+    try {
+      const data = await api.post<{ item: Json }>(`${BASE}/rooms`, { ...body });
+
+      return RoutineRoomModel.toRoom(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - createRoutineRoom" },
+        { ...body },
+      );
+    }
+  },
   async createRoutineTask({ routineId, ...body }) {
     try {
       const data = await api.post<{ item: Json }>(
         `${BASE}/${routineId}/tasks`,
-        body,
+        taskWriteBody(body),
       );
 
       return RoutineTaskModel.toTask(data.item);
@@ -158,6 +180,16 @@ export const routineApi: RoutineDatasource = {
     } catch (error) {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - deleteRoutine",
+        id,
+      });
+    }
+  },
+  async deleteRoutineRoom(id) {
+    try {
+      await api.delete(`${BASE}/rooms/${id}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteRoutineRoom",
         id,
       });
     }
@@ -234,6 +266,19 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async getRoutineMaintenance({ ownerId, roomId }) {
+    try {
+      return RoutineMaintenanceModel.toMaintenance(
+        await api.get<Json>(`${BASE}/maintenance${query({ ownerId, roomId })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineMaintenance",
+        ownerId,
+        roomId,
+      });
+    }
+  },
   async getRoutineNotices(routineId) {
     try {
       return RoutineNoticesModel.toNotices(
@@ -298,6 +343,20 @@ export const routineApi: RoutineDatasource = {
     } catch (error) {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - getRoutineReport",
+        ownerId,
+      });
+    }
+  },
+  async getRoutineRooms({ locale, ownerId, ownerType }) {
+    try {
+      return RoutineRoomModel.toList(
+        await api.get<Json>(
+          `${BASE}/rooms${query({ locale, ownerId, ownerType })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineRooms",
         ownerId,
       });
     }
@@ -424,6 +483,21 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async reorderRoutineRooms(body) {
+    try {
+      const data = await api.put<{ items: Json[] }>(`${BASE}/rooms/order`, {
+        ...body,
+      });
+
+      return (data.items ?? []).map((item) => RoutineRoomModel.toRoom(item));
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - reorderRoutineRooms" },
+        { ...body },
+      );
+    }
+  },
   async saveRoutineAsTemplate({ input, routineId }) {
     try {
       const data = await api.post<{ template: Json }>(
@@ -442,12 +516,16 @@ export const routineApi: RoutineDatasource = {
   },
   async setMark({ dueDate, input, taskId }) {
     try {
-      const data = await api.put<{ item: Json }>(
+      const data = await api.put<{ item: Json; nextDueDate?: unknown }>(
         `${BASE}/tasks/${taskId}/marks/${dueDate}`,
         { ...input },
       );
 
-      return RoutineOccurrenceModel.toOccurrence(data.item);
+      return {
+        ...RoutineOccurrenceModel.toOccurrence(data.item),
+        nextDueDate:
+          typeof data.nextDueDate === "string" ? data.nextDueDate : null,
+      };
     } catch (error) {
       return handleRoutineApiError(
         error,
@@ -516,9 +594,15 @@ export const routineApi: RoutineDatasource = {
   },
   async updateRoutine({ id, ...body }) {
     try {
-      const data = await api.patch<{ item: Json }>(`${BASE}/${id}`, body);
+      const data = await api.patch<{ item: Json; roomsCleared?: unknown }>(
+        `${BASE}/${id}`,
+        body,
+      );
 
-      return RoutineModel.toSummary(data.item);
+      return {
+        ...RoutineModel.toSummary(data.item),
+        roomsCleared: Number(data.roomsCleared ?? 0),
+      };
     } catch (error) {
       return handleRoutineApiError(
         error,
@@ -527,9 +611,25 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async updateRoutineRoom({ id, ...body }) {
+    try {
+      const data = await api.patch<{ item: Json }>(`${BASE}/rooms/${id}`, body);
+
+      return RoutineRoomModel.toRoom(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - updateRoutineRoom", id },
+        body,
+      );
+    }
+  },
   async updateRoutineTask({ id, ...body }) {
     try {
-      const data = await api.patch<{ item: Json }>(`${BASE}/tasks/${id}`, body);
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/tasks/${id}`,
+        taskWriteBody(body),
+      );
 
       return RoutineTaskModel.toTask(data.item);
     } catch (error) {

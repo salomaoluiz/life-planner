@@ -44,8 +44,11 @@ jest.mock("@application/useCases", () => ({
 function task(name: string, weight = 2): TemplateTask {
   return {
     frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+    maintenance: null,
     name,
     notes: null,
+    room: null,
+    scheduleMode: "CALENDAR" as const,
     time: { kind: "PERIOD", period: "MORNING" },
     weight,
   };

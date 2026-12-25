@@ -61,7 +61,9 @@ beforeEach(() => {
   setBreakpoint("compact");
   setInboxCount(0);
   jest.mocked(useVisibleRoutineSections).mockReturnValue(ROUTINE_SECTIONS);
-  jest.mocked(useRoutineBadges).mockReturnValue({ overdue: 0, today: 0 });
+  jest
+    .mocked(useRoutineBadges)
+    .mockReturnValue({ maintenance: 0, overdue: 0, today: 0 });
 });
 
 function setup(activeIndex = 0, pathname = "/financial/transaction") {

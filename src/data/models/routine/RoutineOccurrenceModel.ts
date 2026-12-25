@@ -14,6 +14,7 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { isValidWeight } from "@domain/services/routine/routineWeight";
 
+import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineSwapModel from "./RoutineSwapModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
@@ -51,6 +52,8 @@ class RoutineOccurrenceModel {
       previous,
       // Spec 179: an older API sends no total, so the list length is the best answer.
       previousTotal: Number(data.previousTotal ?? previous.length),
+      // Spec 185: an older API sends no rooms.
+      rooms: RoutineRoomModel.toRefs(data.rooms),
       routines: Object.fromEntries(
         Object.entries(routines).map(([id, value]) => [
           id,
@@ -62,6 +65,7 @@ class RoutineOccurrenceModel {
         due: Number(summary.due ?? 0),
         // Spec 177: an older API sends none.
         incomingRequests: Number(summary.incomingRequests ?? 0),
+        maintenanceOverdue: Number(summary.maintenanceOverdue ?? 0),
         myOverdue: Number(summary.myOverdue ?? 0),
         skipped: Number(summary.skipped ?? 0),
       },
@@ -83,6 +87,7 @@ class RoutineOccurrenceModel {
       id: String(data.id ?? ""),
       markedAt: String(data.markedAt ?? ""),
       markedById: typeof data.markedById === "string" ? data.markedById : null,
+      note: typeof data.note === "string" ? data.note : null,
       skipReason: typeof data.skipReason === "string" ? data.skipReason : null,
       skipReasonKey: REASONS.includes(key) ? key : null,
       status,
@@ -106,6 +111,7 @@ class RoutineOccurrenceModel {
       // Spec 177 (additive fields): an older API sends no owner, so it falls back to the turn, then the single assignee.
       canRequest: data.canRequest === true,
       dueDate: String(data.dueDate),
+      maintenance: data.maintenance === true,
       mark: data.mark ? RoutineOccurrenceModel.toMark(data.mark as Json) : null,
       // Spec 179: an older API sends no missed day, so nothing flips to MISSED.
       missedOn: typeof data.missedOn === "string" ? data.missedOn : null,
@@ -115,6 +121,7 @@ class RoutineOccurrenceModel {
           ? data.ownerUserId
           : (turnUserId ?? (assigneeIds.length === 1 ? assigneeIds[0] : null)),
       request: RoutineOccurrenceModel.toRequest(data.request),
+      roomId: typeof data.roomId === "string" ? data.roomId : null,
       routineId: String(data.routineId),
       state: STATES.includes(data.state as RoutineOccurrenceState)
         ? (data.state as RoutineOccurrenceState)

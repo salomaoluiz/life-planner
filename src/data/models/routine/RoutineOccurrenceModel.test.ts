@@ -6,6 +6,7 @@ const doneMark = {
   id: "m-1",
   markedAt: "2026-12-21T10:05:00Z",
   markedById: "u-2",
+  note: null,
   skipReason: null,
   skipReasonKey: null,
   status: "DONE",
@@ -37,11 +38,13 @@ describe("toOccurrence", () => {
     expect(RoutineOccurrenceModel.toOccurrence(occurrence)).toEqual({
       ...occurrence,
       canRequest: false,
+      maintenance: false,
       mark: null,
       missedOn: null,
       override: null,
       ownerUserId: "u-1",
       request: null,
+      roomId: null,
       task: { ...occurrence.task, weight: 2 },
     });
   });
@@ -121,6 +124,7 @@ describe("toDay", () => {
         done: 2,
         due: 9,
         incomingRequests: 3,
+        maintenanceOverdue: 2,
         myOverdue: 4,
         skipped: 1,
       },
@@ -140,6 +144,7 @@ describe("toDay", () => {
       done: 2,
       due: 9,
       incomingRequests: 3,
+      maintenanceOverdue: 2,
       myOverdue: 4,
       skipped: 1,
     });
@@ -159,9 +164,11 @@ describe("toDay", () => {
       done: 0,
       due: 0,
       incomingRequests: 0,
+      maintenanceOverdue: 0,
       myOverdue: 0,
       skipped: 0,
     });
+    expect(day.rooms).toEqual([]);
     expect(day.previousTotal).toBe(0);
   });
 });
@@ -377,5 +384,55 @@ describe("owner fields (spec 177)", () => {
     expect(none.request).toBeNull();
     expect(none.canRequest).toBe(false);
     expect(none.task.weight).toBe(2);
+  });
+});
+
+describe("room and maintenance fields (spec 185)", () => {
+  it("SHOULD read the room, the maintenance flag, the note AND the rooms in use", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      maintenance: true,
+      mark: { ...doneMark, note: "Used vinegar" },
+      roomId: "room-1",
+    });
+
+    expect(result.roomId).toBe("room-1");
+    expect(result.maintenance).toBe(true);
+    expect(result.mark?.note).toBe("Used vinegar");
+
+    const day = RoutineOccurrenceModel.toDay({
+      date: "2026-12-21",
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "home",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+      today: "2026-12-21",
+    });
+
+    expect(day.rooms).toEqual([
+      {
+        color: "#C2410C",
+        icon: "home",
+        id: "room-1",
+        name: "Kitchen",
+        position: 0,
+      },
+    ]);
+  });
+
+  it("SHOULD read an older API occurrence as no room, not maintenance, no note", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      mark: { ...doneMark, note: undefined },
+    });
+
+    expect(result.roomId).toBeNull();
+    expect(result.maintenance).toBe(false);
+    expect(result.mark?.note).toBeNull();
   });
 });

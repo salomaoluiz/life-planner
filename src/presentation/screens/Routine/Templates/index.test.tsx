@@ -20,8 +20,11 @@ function t(key: TranslationKeys, params?: Record<string, unknown>) {
 }
 const task = {
   frequency: { interval: 1, kind: "INTERVAL" as const, unit: "DAY" as const },
+  maintenance: null,
   name: "Feed",
   notes: null,
+  room: null,
+  scheduleMode: "CALENDAR" as const,
   time: { kind: "ANY" as const },
   weight: 2,
 };

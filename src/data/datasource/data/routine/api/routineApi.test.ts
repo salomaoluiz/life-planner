@@ -892,7 +892,12 @@ describe("templates (spec 184)", () => {
     expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/tasks/batch", {
       tasks: [],
     });
-    expect(result).toEqual({ created: 4, items: [], skipped: ["A"] });
+    expect(result).toEqual({
+      created: 4,
+      items: [],
+      roomsCreated: [],
+      skipped: ["A"],
+    });
   });
 
   it("SHOULD save as a new template and as a replacement", async () => {
@@ -955,5 +960,324 @@ describe("templates (spec 184)", () => {
         routineId: "r-1",
       }),
     ).rejects.toBeInstanceOf(RoutineRefused);
+  });
+});
+
+describe("rooms and maintenance (spec 185)", () => {
+  const room = {
+    color: "#C2410C",
+    icon: "home",
+    id: "room-1",
+    name: "Kitchen",
+    owner: { id: "fam-1", type: "FAMILY" },
+    position: 0,
+    taskCount: 2,
+  };
+
+  it("SHOULD read the rooms of an owner with the owner type AND the locale", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [room], readOnly: false });
+
+    const result = await routineApi.getRoutineRooms({
+      locale: "pt-BR",
+      ownerId: "fam-1",
+      ownerType: OwnerType.FAMILY,
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/rooms?locale=pt-BR&ownerId=fam-1&ownerType=FAMILY",
+    );
+    expect(result.items[0].name).toBe("Kitchen");
+  });
+
+  it("SHOULD read the rooms with only the owner id", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [] });
+
+    await routineApi.getRoutineRooms({ ownerId: "u-1" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/rooms?ownerId=u-1");
+  });
+
+  it("SHOULD create a room AND patch it without the id in the body", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: room });
+    jest.mocked(api.patch).mockResolvedValue({ item: room });
+    const body = {
+      color: "#C2410C",
+      icon: "home",
+      name: "Kitchen",
+      ownerId: "fam-1",
+      ownerType: OwnerType.FAMILY,
+    };
+
+    const created = await routineApi.createRoutineRoom(body);
+    await routineApi.updateRoutineRoom({ id: "room-1", name: "Cozinha" });
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/rooms", body);
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/rooms/room-1", {
+      name: "Cozinha",
+    });
+    expect(created.id).toBe("room-1");
+  });
+
+  it("SHOULD reorder through PUT rooms/order AND delete a room", async () => {
+    jest.mocked(api.put).mockResolvedValue({ items: [room] });
+
+    const items = await routineApi.reorderRoutineRooms({
+      ids: ["room-1"],
+      ownerId: "fam-1",
+      ownerType: OwnerType.FAMILY,
+    });
+    await routineApi.deleteRoutineRoom("room-1");
+
+    expect(api.put).toHaveBeenCalledWith("/v1/routines/rooms/order", {
+      ids: ["room-1"],
+      ownerId: "fam-1",
+      ownerType: "FAMILY",
+    });
+    expect(api.delete).toHaveBeenCalledWith("/v1/routines/rooms/room-1");
+    expect(items[0].id).toBe("room-1");
+  });
+
+  it.each([
+    "ROOM_NAME_TAKEN",
+    "ROOM_LIMIT",
+    "ROOM_NOT_IN_OWNER",
+    "ROOM_ORDER_INVALID",
+  ])("SHOULD map the room code %s to a RoutineRefused", async (code) => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(refusal(code, code === "ROOM_NAME_TAKEN" ? 409 : 422));
+
+    await expect(
+      routineApi.createRoutineRoom({
+        color: "#C2410C",
+        icon: "home",
+        name: "x",
+        ownerId: "u",
+        ownerType: OwnerType.USER,
+      }),
+    ).rejects.toMatchObject({ routineCode: code });
+  });
+
+  it.each([
+    "SCHEDULE_MODE_NOT_ALLOWED",
+    "LAST_DONE_INVALID",
+    "ROTATION_UNIT_NOT_ALLOWED",
+    "DONE_ON_INVALID",
+    "MARK_NOT_LATEST",
+    "NOTE_NOT_ALLOWED",
+    "NOTE_TOO_LONG",
+  ])("SHOULD map the mode and mark code %s", async (code) => {
+    jest.mocked(api.put).mockRejectedValue(refusal(code));
+
+    await expect(
+      routineApi.setMark({
+        dueDate: "d",
+        input: { status: "DONE" },
+        taskId: "t",
+      }),
+    ).rejects.toMatchObject({ routineCode: code });
+  });
+
+  it("SHOULD read the maintenance list with the owner AND the NONE room", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      counts: { later: 0, overdue: 0, soon: 0 },
+      sections: {},
+      today: "2026-12-24",
+    });
+
+    await routineApi.getRoutineMaintenance({
+      ownerId: "fam-1",
+      roomId: "NONE",
+    });
+    await routineApi.getRoutineMaintenance({});
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/maintenance?ownerId=fam-1&roomId=NONE",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(2, "/v1/routines/maintenance");
+  });
+
+  it("SHOULD send the note AND the done day of a mark AND read the next open date of the answer", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      item: {
+        dueDate: "2026-12-24",
+        mark: {
+          doneOn: "2026-12-20",
+          id: "m",
+          note: "Vinegar",
+          status: "DONE",
+        },
+        routineId: "r-1",
+        state: "DONE",
+        task: { frequencyKind: "INTERVAL", name: "Oven" },
+        taskId: "t-1",
+      },
+      nextDueDate: "2027-03-20",
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "2026-12-24",
+      input: { doneOn: "2026-12-20", note: "Vinegar", status: "DONE" },
+      taskId: "t-1",
+    });
+
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/2026-12-24",
+      { doneOn: "2026-12-20", note: "Vinegar", status: "DONE" },
+    );
+    expect(result.mark?.note).toBe("Vinegar");
+    expect(result.nextDueDate).toBe("2027-03-20");
+  });
+
+  it("SHOULD read no next date for a calendar task", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      item: {
+        dueDate: "d",
+        routineId: "r",
+        state: "DONE",
+        task: {},
+        taskId: "t",
+      },
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "d",
+      input: { status: "DONE" },
+      taskId: "t",
+    });
+
+    expect(result.nextDueDate).toBeNull();
+  });
+
+  it("SHOULD send roomId null to clear the room AND the four new task fields only when set", async () => {
+    jest
+      .mocked(api.patch)
+      .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+
+    await routineApi.updateRoutineTask({ id: "t-1", roomId: null });
+    await routineApi.createRoutineTask({
+      frequency: { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+      lastDoneBefore: "2026-08-12",
+      maintenance: null,
+      name: "Oven",
+      roomId: "room-1",
+      routineId: "r-1",
+      scheduleMode: "FROM_LAST_DONE",
+      time: { kind: "ANY" },
+    });
+
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/tasks/t-1", {
+      roomId: null,
+    });
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/tasks", {
+      frequency: { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+      lastDoneBefore: "2026-08-12",
+      maintenance: null,
+      name: "Oven",
+      roomId: "room-1",
+      scheduleMode: "FROM_LAST_DONE",
+      time: { kind: "ANY" },
+    });
+  });
+
+  it("SHOULD drop the weekdays of a WEEK frequency that counts from the last time done", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+
+    await routineApi.createRoutineTask({
+      frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK", weekdays: [] },
+      name: "Mop",
+      routineId: "r-1",
+      scheduleMode: "FROM_LAST_DONE",
+      time: { kind: "ANY" },
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/r-1/tasks",
+      expect.objectContaining({
+        frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK" },
+      }),
+    );
+  });
+
+  it("SHOULD send the locale AND the tasks with their rooms in the batch, AND read roomsCreated", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      created: 1,
+      items: [],
+      roomsCreated: ["Cozinha"],
+      skipped: [],
+    });
+
+    const result = await routineApi.addTemplateTasks({
+      locale: "pt-BR",
+      routineId: "r-1",
+      tasks: [
+        {
+          frequency: { interval: 1, kind: "INTERVAL", unit: "MONTH" },
+          name: "Forno",
+          room: "Cozinha",
+          time: { kind: "ANY" },
+        },
+      ],
+    });
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/tasks/batch", {
+      locale: "pt-BR",
+      tasks: [
+        {
+          frequency: { interval: 1, kind: "INTERVAL", unit: "MONTH" },
+          name: "Forno",
+          room: "Cozinha",
+          time: { kind: "ANY" },
+        },
+      ],
+    });
+    expect(result.roomsCreated).toEqual(["Cozinha"]);
+  });
+
+  it("SHOULD read roomsCreated when a routine is created with tasks", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      item,
+      roomsCreated: ["Cozinha"],
+      taskCount: 1,
+    });
+
+    const result = await routineApi.createRoutineFromTemplate({
+      locale: "pt-BR",
+      name: "Casa",
+      ownerId: "u-1",
+      ownerType: OwnerType.USER,
+      tasks: [],
+    });
+
+    expect(result.roomsCreated).toEqual(["Cozinha"]);
+  });
+
+  it("SHOULD read roomsCleared of an owner move AND 0 for any other update", async () => {
+    jest
+      .mocked(api.patch)
+      .mockResolvedValueOnce({ item, roomsCleared: 3 })
+      .mockResolvedValueOnce({ item });
+
+    const moved = await routineApi.updateRoutine({
+      id: "r-1",
+      locale: "pt-BR",
+      ownerId: "fam-1",
+      ownerType: OwnerType.FAMILY,
+    });
+    const renamed = await routineApi.updateRoutine({ id: "r-1", name: "x" });
+
+    expect(api.patch).toHaveBeenNthCalledWith(1, "/v1/routines/r-1", {
+      locale: "pt-BR",
+      ownerId: "fam-1",
+      ownerType: "FAMILY",
+    });
+    expect(moved.roomsCleared).toBe(3);
+    expect(renamed.roomsCleared).toBe(0);
   });
 });

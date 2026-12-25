@@ -84,6 +84,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     items: [occurrence("a")],
     previous: [],
     previousTotal: 0,
+    rooms: [],
     routines: {
       "r-1": {
         color: "#0E6B4F",
@@ -93,7 +94,14 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 1, incomingRequests: 0, myOverdue: 0, skipped: 0 },
+    summary: {
+      done: 0,
+      due: 1,
+      incomingRequests: 0,
+      maintenanceOverdue: 0,
+      myOverdue: 0,
+      skipped: 0,
+    },
     timeZone: "UTC",
     today: "2026-12-21",
     upcoming: [],
@@ -109,11 +117,13 @@ function occurrence(
   return {
     canRequest: false,
     dueDate: "2026-12-21",
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -181,6 +191,7 @@ it("SHOULD build the sections of the day AND the progress", () => {
             id: "m",
             markedAt: "2026-12-21T10:00:00Z",
             markedById: "u-1",
+            note: null,
             skipReason: null,
             skipReasonKey: null,
             status: "DONE",

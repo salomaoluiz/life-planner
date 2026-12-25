@@ -1,5 +1,6 @@
 import { RecurrenceUnit } from "@domain/entities/financial/RecurrenceEntity";
 import { NotificationType } from "@domain/entities/notification/NotificationEntity";
+import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 173: a routine groups tasks; a task has a frequency, a time of day and assignees.
@@ -15,11 +16,20 @@ export interface CreateRoutineTaskInput {
   assigneeIds?: string[];
   endDate?: null | string;
   frequency: TaskFrequency;
+  // Spec 185 FR 14: the day it was last done before using the app (counting from the last time done only); `null` clears.
+  lastDoneBefore?: null | string;
+  // Spec 185 FR 18: `true`/`false` is the owner's choice, `null` goes back to automatic; absent = unchanged.
+  maintenance?: boolean | null;
   name: string;
   notes?: null | string;
+  // Spec 185 FR 1: the room of the task (`null` clears it on update).
+  roomId?: null | string;
   // Spec 175: assign the task to a rotation (family routines, not ONCE). Without `assigneeIds`.
   rotation?: RoutineRotationInput;
-  startDate: string;
+  // Spec 185 FR 10: `CALENDAR` (default) or counting from the last time done.
+  scheduleMode?: RoutineScheduleMode;
+  // Spec 185: not sent when the task counts from the last time done (the API sets it).
+  startDate?: string;
   time: TaskTime;
   // Spec 176: 1-5 (family routines only; absent = 2 on create, kept on update).
   weight?: number;
@@ -96,12 +106,16 @@ export interface RoutineDay {
   previous: RoutineOccurrence[];
   // Spec 179 FR 16: how many OVERDUE past occurrences exist, before the cap of `previous`.
   previousTotal: number;
+  // Spec 185 decision 7: the rooms IN USE by the returned items, by `position`.
+  rooms: RoutineRoomRef[];
   routines: Record<string, RoutineRef>;
   summary: {
     done: number;
     due: number;
     // Spec 177 FR 20: the pending incoming requests of the readable families (feeds the "Today" nav badge).
     incomingRequests: number;
+    // Spec 185 FR 23: distinct maintenance tasks with an overdue unmarked occurrence (the menu badge).
+    maintenanceOverdue: number;
     // Spec 179 FR 22: the viewer's own OVERDUE occurrences (owner is the viewer, or personal), today's late ones included.
     myOverdue: number;
     skipped: number;
@@ -127,12 +141,20 @@ export interface RoutineDetail {
 
 export type RoutineFrequencyKind = "INTERVAL" | "ONCE" | "TIMES_PER_WEEK";
 
+// Spec 185 FR 18: the computed choice of a task; `automatic` = `value` is the default, not the owner's choice.
+export interface RoutineMaintenanceChoice {
+  automatic: boolean;
+  value: boolean;
+}
+
 export type RoutineMarkStatus = "DONE" | "SKIPPED";
 
 export interface RoutineOccurrence {
   // Spec 177 FR 2: the viewer may ask for this occurrence to be taken or swapped (the API decides).
   canRequest: boolean;
   dueDate: string;
+  // Spec 185 FR 18: the task is maintenance (day and week reads; false on the overdue read).
+  maintenance: boolean;
   mark: null | RoutineTaskMark;
   // Spec 179 decision 1: the day an unmarked INTERVAL occurrence becomes MISSED (the client flips at midnight); null otherwise.
   missedOn: null | string;
@@ -142,6 +164,8 @@ export interface RoutineOccurrence {
   ownerUserId: null | string;
   // Spec 177 FR 20: the viewer's outgoing request on this occurrence (main side), when there is one.
   request: null | RoutineOccurrenceRequest;
+  // Spec 185 FR 1: the room of the task, null = no room.
+  roomId: null | string;
   routineId: string;
   state: RoutineOccurrenceState;
   task: {
@@ -199,6 +223,7 @@ export interface RoutineOverdue {
   missed: RoutineOverdueItem[];
   overdue: RoutineOverdueItem[];
   people: RoutineOverduePerson[];
+  rooms: RoutineRoomRef[];
   routines: Record<string, RoutineRef>;
   timeZone?: string;
   today: string;
@@ -246,6 +271,9 @@ export interface RoutineRotationInput {
 }
 
 export type RoutineRotationUnit = "MONTH" | "OCCURRENCE" | "WEEK";
+
+// Spec 185 FR 10: a task follows the calendar (173) or opens its next date a period after the day it was done.
+export type RoutineScheduleMode = "CALENDAR" | "FROM_LAST_DONE";
 
 export interface RoutinesCounts {
   active: number;
@@ -356,15 +384,24 @@ export interface RoutineTask {
   // Spec 182: the streak and the 30 day rate (the detail read only; null otherwise and for ONCE).
   history: null | RoutineTaskHistorySummary;
   id: string;
+  // Spec 185 FR 14: the day typed for "last time done before using the app".
+  lastDoneBefore: null | string;
+  // Spec 185 FR 18: the stored choice or the computed default.
+  maintenance: RoutineMaintenanceChoice;
   // Spec 174 FR 29: the marks of the task, for the delete confirmation.
   markCount: number;
   name: string;
+  // Spec 185 FR 11: the open date of a task counting from the last time done; null for a calendar task.
+  nextDueDate: null | string;
   notes: null | string;
+  // Spec 185 FR 1: null = no room.
+  roomId: null | string;
   // Spec 175: null on ASSIGNEES tasks.
   rotation: null | RoutineRotation;
   routineId: string;
   // Spec 182 FR 26: the day the due dates last changed (frequency or start date); null = never.
   scheduleChangedOn: null | string;
+  scheduleMode: RoutineScheduleMode;
   startDate: string;
   time: TaskTime;
   // Spec 176: 1-5, default 2 (personal tasks always carry 2).
@@ -384,6 +421,8 @@ export interface RoutineTaskMark {
   id: string;
   markedAt: string;
   markedById: null | string;
+  // Spec 185 FR 13: the optional note of a DONE mark (up to 200 characters).
+  note: null | string;
   skipReason: null | string;
   skipReasonKey: null | RoutineSkipReason;
   status: RoutineMarkStatus;
@@ -449,6 +488,7 @@ export interface RoutineWeek {
   days: string[];
   items: RoutineWeekItem[];
   people: RoutineWeekPerson[];
+  rooms: RoutineRoomRef[];
   routines: Record<string, RoutineRef>;
   showUnassigned: boolean;
   timeZone?: string;
@@ -482,7 +522,14 @@ export interface RoutineWeekPerson {
 export type RoutineWeekPersonKind = "FORMER_MEMBER" | "MEMBER" | "VIEWER";
 
 export type SetMarkInput =
-  | { doneById?: string; status: "DONE" }
+  | {
+      doneById?: string;
+      // Spec 185 FR 12: the day it was really done (counting from the last time done only), default today.
+      doneOn?: string;
+      // Spec 185 FR 13: up to 200 characters; `null` clears it.
+      note?: null | string;
+      status: "DONE";
+    }
   | {
       skipReason?: string;
       skipReasonKey?: RoutineSkipReason;
@@ -554,6 +601,9 @@ export const ROUTINE_MAX_DATE = "2100-12-31";
 
 // Spec 174 FR 15 and 11: the skip text limit and the mark window around today (mirror of the API constants).
 export const ROUTINE_SKIP_REASON_MAX = 200;
+// Spec 185: the mark note (mirror of the API `ROUTINE_MARK_NOTE_MAX`) and how far back "last time done" may go.
+export const ROUTINE_MARK_NOTE_MAX = 200;
+export const ROUTINE_LAST_DONE_MAX_YEARS = 10;
 export const ROUTINE_MARK_WINDOW_DAYS = 7;
 // Spec 179: an unmarked INTERVAL occurrence is missed at the next due date or after this many days (mirror of the API).
 export const ROUTINE_MISSED_AFTER_DAYS = 7;
@@ -575,6 +625,8 @@ export interface RoutineHistoryDay {
   date: string;
   // Spec 182 FR 7: how many days before its due date the mark was made (0 = not ahead).
   daysEarly: number;
+  // Spec 185 FR 19: how many days after the due date it was done (counting from the last time done); null = on time.
+  daysLate: null | number;
   kind: "DUE" | "OFF_SCHEDULE";
   mark: null | RoutineHistoryMark;
   ownerUserId: null | string;
@@ -594,6 +646,7 @@ export interface RoutineHistoryMark {
   doneOn: string;
   markedAt: string;
   markedById: null | string;
+  note: null | string;
   skipReason: null | string;
   skipReasonKey: null | RoutineSkipReason;
   status: RoutineMarkStatus;

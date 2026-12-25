@@ -12,6 +12,7 @@ function pending(
     dueDate: "2026-12-24",
     name: id,
     ownerUserId: "me",
+    roomId: null,
     routineId: "r",
     state,
     taskId: id,

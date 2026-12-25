@@ -6,6 +6,7 @@ import {
   RoutineHomeWeekGoal,
 } from "@domain/entities/routine/RoutineHomeEntities";
 
+import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
 type Json = Record<string, unknown>;
@@ -29,6 +30,7 @@ class RoutineHomeModel {
       hasRoutines: data.hasRoutines === true,
       pending,
       pendingTotal: Number(data.pendingTotal ?? pending.length),
+      rooms: RoutineRoomModel.toRefs(data.rooms),
       routines: Object.fromEntries(
         Object.entries(routines).map(([id, value]) => [
           id,
@@ -61,6 +63,7 @@ class RoutineHomeModel {
       name: String(data.name ?? ""),
       ownerUserId:
         typeof data.ownerUserId === "string" ? data.ownerUserId : null,
+      roomId: typeof data.roomId === "string" ? data.roomId : null,
       routineId: String(data.routineId),
       state: data.state === "OVERDUE" ? "OVERDUE" : "PENDING",
       taskId: String(data.taskId),

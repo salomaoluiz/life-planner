@@ -121,6 +121,7 @@ function useOccurrenceMutations(input: {
       id: `pending-${occurrence.taskId}-${occurrence.dueDate}`,
       markedAt: new Date().toISOString(),
       markedById: meId,
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
