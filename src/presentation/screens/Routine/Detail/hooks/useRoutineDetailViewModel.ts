@@ -89,7 +89,7 @@ function useRoutineDetailViewModel() {
     ) {
       setConfirm(undefined);
       setActionError(undefined);
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
     }
   }, [archive.status, reactivate.status, move.status, reactivateTask.status]);
 
@@ -105,7 +105,7 @@ function useRoutineDetailViewModel() {
 
   useEffect(() => {
     if (remove.status === "success") {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       router.replace("/routines" as never);
     }
   }, [remove.status]);

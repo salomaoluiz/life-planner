@@ -105,3 +105,27 @@ it("SHOULD rethrow an unknown error untouched", async () => {
 it("SHOULD expose the unique name", () => {
   expect(useCase.uniqueName).toBe("routine.set_routine_mark_use_case");
 });
+
+it("SHOULD pass the consumption of a done mark through (spec 186)", async () => {
+  setMark.mockResolvedValue("result");
+
+  await useCase.execute({
+    dueDate: "d",
+    input: {
+      consumption: [
+        { itemId: "i-1", quantity: 0.15 },
+        { itemId: "i-2", skip: true },
+      ],
+      status: "DONE",
+    },
+    taskId: "t",
+  });
+
+  expect(setMark.mock.calls.at(-1)[0].input).toEqual({
+    consumption: [
+      { itemId: "i-1", quantity: 0.15 },
+      { itemId: "i-2", skip: true },
+    ],
+    status: "DONE",
+  });
+});

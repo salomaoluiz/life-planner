@@ -115,6 +115,8 @@ export function weekItem(
     roomId: null,
     routineId: "routine-f",
     state: "PENDING",
+    stockItems: [],
+    stockMode: "AUTO",
     task: {
       assigneeIds: [VIEWER],
       assignmentMode: "ASSIGNEES",

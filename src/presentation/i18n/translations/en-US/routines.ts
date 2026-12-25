@@ -198,6 +198,7 @@ const routines = {
     ASSIGNEE_DUPLICATED: "An assignee is repeated.",
     ASSIGNEE_NOT_ALLOWED: "A personal task can't have other assignees.",
     ASSIGNEE_NOT_MEMBER: "An assignee is not a member of this family.",
+    CONSUMPTION_ITEM_NOT_LINKED: "That item is not linked to this task.",
     DATE_OUT_OF_RANGE:
       "That day is out of range. You can see 7 days back and 7 days ahead.",
     DONE_ON_INVALID:
@@ -246,6 +247,12 @@ const routines = {
     SCHEDULE_MODE_NOT_ALLOWED:
       "Counting from the last time works only for repeats every N days, weeks without fixed days, months or years.",
     SKIP_REASON_TOO_LONG: "The reason is longer than 200 characters.",
+    STOCK_ITEM_NOT_FOUND: "That stock item was not found.",
+    STOCK_ITEM_NOT_IN_OWNER: "That stock item belongs to another owner.",
+    STOCK_LINK_DUPLICATE: "That stock item is already linked to this task.",
+    STOCK_LINK_LIMIT: "A task takes at most 5 stock items.",
+    STOCK_QUANTITY_INVALID:
+      "Enter a quantity above zero: whole numbers for units, up to 3 decimals for kg and L.",
     SWAP_COUNTERPART_INVALID:
       "That occurrence can't be swapped anymore. Pick another one.",
     SWAP_NOT_ALLOWED: "This occurrence can't be requested now.",
@@ -550,6 +557,8 @@ const routines = {
     confirmSingle:
       "Move “{{name}}” to {{family}}? Every task will be assigned to you. You can't move it back.",
     pick: "Choose the family",
+    stockCleared:
+      "{{task}} stops using {{item}}: no item with that name in the family",
     title: "Move to family",
   },
   nav: {
@@ -873,6 +882,77 @@ const routines = {
     title: 'Skip all of "{{task}}"',
     windowHint:
       'Only dates inside the mark window (up to 7 days back). Skipping resets the "did not do the last times" count.',
+  },
+  stock: {
+    ask: {
+      cancel: "Cancel",
+      confirm: "Mark done and take out",
+      hint: "This task asks before taking out of the stock. Adjust the quantity or skip an item this time.",
+      inStock: "{{stock}} in stock",
+      inStockList: "{{stock}} · already on the shopping list",
+      inStockTimes: "{{stock}} in stock · enough for ~{{times}} times",
+      quantity: "Quantity",
+      skip: "Don't take out this time",
+      skipShort: "Don't take out",
+      take: "Take out this time",
+      takeShort: "Take out",
+      title: "Mark done: {{name}}",
+    },
+    badge: {
+      low: "Low stock",
+      out: "Out of stock",
+      review: "Review quantity",
+    },
+    block: {
+      add: "Add stock item",
+      empty: "No stock items yet",
+      hint: "Items of {{owner}}. Up to 5.",
+      noItem: "No item linked",
+      title: "Consumes from stock",
+    },
+    chip: "{{quantity}} of {{item}}",
+    forecast: {
+      runsOut: "{{item}} runs out in ~{{days}} days ({{date}})",
+      title: "Stock forecast",
+    },
+    link: {
+      hint: "{{stock}} in stock · enough for ~{{times}} times",
+      paused:
+        "Unit changed: review the quantity. Nothing is taken out until you save.",
+      quantity: "Quantity of {{item}}",
+      remove: "Remove {{item}}",
+    },
+    mode: {
+      ASK: {
+        hint: "You see the quantities when you mark the task done and can change or skip an item.",
+        title: "Ask when marked done",
+      },
+      AUTO: {
+        hint: "The quantities are taken out of the stock as soon as you mark the task done.",
+        title: "Automatic when marked done",
+      },
+      title: "When to take it out",
+    },
+    modeLabel: {
+      ASK: "Asks when marked done",
+      AUTO: "Takes out automatically",
+    },
+    picker: {
+      empty: "No items found",
+      search: "Search stock items",
+      title: "Stock items",
+    },
+    timesLeft: "enough for ~{{n}} times",
+    toast: {
+      and: "and",
+      expiredLot: "Took some from an expired lot.",
+      left: "{{item}}: {{left}} left.",
+      nothing: "Done, nothing taken out of the stock",
+      ranOut:
+        "{{item}} ran out: nothing to take out, it is already on the shopping list.",
+      restored: "Put back {{items}}",
+      took: "Took out {{items}}",
+    },
   },
   summary: {
     chart: {

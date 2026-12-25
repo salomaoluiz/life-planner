@@ -14,6 +14,8 @@ const stockItemDetailsTestIds = {
   consumeButton: "stock.item-details.consume-button",
   deleteButton: "stock.item-details.delete-button",
   deleteDialog: "stock.item-details.delete-dialog",
+  // Spec 186: the routines that take the item out of the stock.
+  deleteRoutines: "stock.itemDetail.deleteRoutines",
   discardButton: "stock.item-details.discard-button",
   dismissButton: "stock.item-details.dismiss-button",
   editButton: "stock.item-details.edit-button",
@@ -21,6 +23,8 @@ const stockItemDetailsTestIds = {
   forecast: "stock.item-details.forecast",
   forecastRow: "stock.item-details.forecast-row",
   forecastViewList: "stock.item-details.forecast-view-list",
+  historyRoutine: (movementId: string) =>
+    `stock.itemDetail.history.routine.${movementId}`,
   historyRow: "stock.item-details.history-row",
   leftover: "stock.item-details.leftover",
   leftoverLot: "stock.item-details.leftover-lot",
@@ -28,6 +32,12 @@ const stockItemDetailsTestIds = {
   lot: "stock.item-details.lot",
   nextLot: "stock.itemDetail.next-lot",
   openButton: "stock.item-details.open-button",
+  ownerChangeRoutines: "stock.itemDetail.ownerChangeRoutines",
+  routineForecast: "stock.itemDetail.routineForecast",
+  routineOpen: (movementId: string) =>
+    `stock.itemDetail.routineOpen.${movementId}`,
+  routineTask: (taskId: string) => `stock.itemDetail.routineTask.${taskId}`,
+  routineTasks: "stock.itemDetail.routineTasks",
   sheet: "stock.item-details.sheet",
   tile: "stock.item-details.tile",
   viewLotButton: "stock.item-details.view-lot-button",

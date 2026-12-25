@@ -1,3 +1,5 @@
+import { StockRoutineLinkRemoved } from "@domain/entities/stock/StockRoutineEntities";
+
 export enum StockCatalogStatus {
   ACTIVE = "ACTIVE",
   ARCHIVED = "ARCHIVED",
@@ -21,6 +23,8 @@ export interface StockLocationDetailEntity {
 export interface StockOwnerChangePreviewEntity {
   category: { from?: string; to?: string };
   location: { from?: string; to?: string };
+  // Spec 186 FR 25: the routine tasks that stop taking the item out (always present, empty = none).
+  routineLinksRemoved: StockRoutineLinkRemoved[];
   shoppingList: { from?: string; to?: string };
 }
 

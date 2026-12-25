@@ -45,8 +45,43 @@ describe("toOccurrence", () => {
       ownerUserId: "u-1",
       request: null,
       roomId: null,
+      // Spec 186: an older API sends no links, so nothing is taken out of the stock.
+      stockItems: [],
+      stockMode: "AUTO",
       task: { ...occurrence.task, weight: 2 },
     });
+  });
+
+  it("SHOULD read the stock links of an occurrence WITHOUT the forecast date (spec 186)", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      stockItems: [
+        {
+          description: "Dog food",
+          forecastEmptyDate: "2026-12-30",
+          itemId: "i-1",
+          quantity: "0.200",
+          state: "LOW",
+          stockQuantity: "0.500",
+          timesLeft: 2,
+          unit: "kilogram",
+        },
+      ],
+      stockMode: "ASK",
+    });
+
+    expect(result.stockMode).toBe("ASK");
+    expect(result.stockItems).toEqual([
+      {
+        description: "Dog food",
+        itemId: "i-1",
+        quantity: 0.2,
+        state: "LOW",
+        stockQuantity: 0.5,
+        timesLeft: 2,
+        unit: "kilogram",
+      },
+    ]);
   });
 
   it("SHOULD read a done mark (done by one user, marked by another)", () => {

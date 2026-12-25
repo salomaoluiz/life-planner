@@ -20,6 +20,8 @@ export function homePending(
     roomId: null,
     routineId: "routine-1",
     state: "PENDING",
+    stockItems: [],
+    stockMode: "AUTO",
     taskId: id,
     time: { kind: "EXACT", time: "19:00" },
     ...overrides,

@@ -120,7 +120,7 @@ function useRoutineTaskHistoryViewModel() {
     if (undo.status === "success" || markDone.status === "success") {
       setActionError(false);
       setSelected(null);
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       undo.reset();
       markDone.reset();
     }

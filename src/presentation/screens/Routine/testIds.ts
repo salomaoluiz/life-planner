@@ -88,6 +88,13 @@ const routineTestIds = {
     roomFilterChip: (roomIdOrAllOrNone: string) =>
       `routines.detail.roomFilter.${roomIdOrAllOrNone}`,
     screen: "routines.detail.screen",
+    // Spec 186: the stock chip and badge of a link and the mode label of a task (`stockChip` is the chip, its text is
+    // asserted apart from the id).
+    stockBadge: (taskId: string, itemId: string) =>
+      `routines.detail.stockBadge.${taskId}.${itemId}`,
+    stockChip: (taskId: string, itemId: string) =>
+      `routines.detail.stockChip.${taskId}.${itemId}`,
+    stockMode: (taskId: string) => `routines.detail.stockMode.${taskId}`,
     // Spec 182: the streak chip of a task row.
     streak: (taskId: string) => `routines.detail.task.${taskId}.streak`,
     // Spec 182: the overflow menu of a task row and its entries.
@@ -244,10 +251,28 @@ const routineTestIds = {
     note: "routines.markDone.note",
     screen: "routines.markDone.screen",
   },
+  // Spec 186: the ask modal `routines_mark_stock` (an `ASK` task marked done).
+  markSheet: {
+    cancel: "routines.markSheet.cancel",
+    confirm: "routines.markSheet.confirm",
+    error: "routines.markSheet.error",
+    screen: "routines.markSheet.screen",
+    stock: {
+      badge: (itemId: string) => `routines.markSheet.stock.${itemId}.badge`,
+      quantity: (itemId: string) =>
+        `routines.markSheet.stock.${itemId}.quantity`,
+      skip: (itemId: string) => `routines.markSheet.stock.${itemId}.skip`,
+    },
+  },
   move: {
     confirm: "routines.move.confirm",
     family: (id: string) => `routines.move.family.${id}`,
     sheet: "routines.move.sheet",
+  },
+  // Spec 186: the links dropped on the move to a family (`stockCleared`, one line per task).
+  moveToFamily: {
+    stockCleared: (taskId: string) =>
+      `routines.moveToFamily.stockCleared.${taskId}`,
   },
   nav: {
     // Spec 185: the "Maintenance" rail item and its danger pill.
@@ -338,6 +363,13 @@ const routineTestIds = {
     owners: "routines.overdue.owners",
     rule: "routines.overdue.rule",
     screen: "routines.overdue.screen",
+    // Spec 186: the stock chip and badge of a link and the mode label of a task (`stockChip` is the chip, its text is
+    // asserted apart from the id).
+    stockBadge: (taskId: string, itemId: string) =>
+      `routines.overdue.stockBadge.${taskId}.${itemId}`,
+    stockChip: (taskId: string, itemId: string) =>
+      `routines.overdue.stockChip.${taskId}.${itemId}`,
+    stockMode: (taskId: string) => `routines.overdue.stockMode.${taskId}`,
     toast: "routines.overdue.toast",
     toastUndo: "routines.overdue.toast.undo",
   },
@@ -579,6 +611,24 @@ const routineTestIds = {
     // Spec 182 FR 27: the hint under the frequency of a task that already has marks.
     scheduleHint: "routines.taskForm.scheduleHint",
     startsOn: "routines.taskForm.startsOn",
+    // Spec 186: the "Consumes from stock" block (the ids carry the item id; the radio is asserted through the API).
+    stock: {
+      add: "routines.taskForm.stock.add",
+      block: "routines.taskForm.stock.block",
+      empty: "routines.taskForm.stock.empty",
+      forecast: "routines.taskForm.stock.forecast",
+      hint: (itemId: string) => `routines.taskForm.stock.hint.${itemId}`,
+      picker: "routines.taskForm.stock.picker",
+      pickerItem: (itemId: string) =>
+        `routines.taskForm.stock.pickerItem.${itemId}`,
+      pickerSearch: "routines.taskForm.stock.pickerSearch",
+      quantity: (itemId: string) =>
+        `routines.taskForm.stock.quantity.${itemId}`,
+      remove: (itemId: string) => `routines.taskForm.stock.remove.${itemId}`,
+      row: (itemId: string) => `routines.taskForm.stock.row.${itemId}`,
+    },
+    stockMode: (mode: string) => `routines.taskForm.stockMode.${mode}`,
+    stockModes: "routines.taskForm.stockModes",
     weight: "routines.taskForm.weight",
     weightOption: (weight: number) => `routines.taskForm.weight.${weight}`,
   },
@@ -688,6 +738,13 @@ const routineTestIds = {
       `routines.today.row.${taskId}.${dueDate}.request`,
     screen: "routines.today.screen",
     section: (key: string) => `routines.today.section.${key}`,
+    // Spec 186: the stock chip and badge of a link and the mode label of a task (`stockChip` is the chip, its text is
+    // asserted apart from the id).
+    stockBadge: (taskId: string, itemId: string) =>
+      `routines.today.stockBadge.${taskId}.${itemId}`,
+    stockChip: (taskId: string, itemId: string) =>
+      `routines.today.stockChip.${taskId}.${itemId}`,
+    stockMode: (taskId: string) => `routines.today.stockMode.${taskId}`,
     toast: "routines.today.toast",
     toastUndo: "routines.today.toast-undo",
     turn: (taskId: string, dueDate: string) =>
@@ -742,6 +799,13 @@ const routineTestIds = {
     screen: "routines.week.screen",
     scrollHint: "routines.week.scroll-hint",
     sheet: "routines.week.sheet",
+    // Spec 186: the stock chip and badge of a link and the mode label of a task (`stockChip` is the chip, its text is
+    // asserted apart from the id).
+    stockBadge: (taskId: string, itemId: string) =>
+      `routines.week.stockBadge.${taskId}.${itemId}`,
+    stockChip: (taskId: string, itemId: string) =>
+      `routines.week.stockChip.${taskId}.${itemId}`,
+    stockMode: (taskId: string) => `routines.week.stockMode.${taskId}`,
   },
 };
 

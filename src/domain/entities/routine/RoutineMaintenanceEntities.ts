@@ -4,6 +4,10 @@ import {
   TaskFrequency,
 } from "@domain/entities/routine/RoutineEntities";
 import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
+import {
+  RoutineStockLinkLite,
+  RoutineStockMode,
+} from "@domain/entities/routine/RoutineStockEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 export interface MaintenanceItem {
@@ -21,6 +25,9 @@ export interface MaintenanceItem {
   roomId: null | string;
   routineId: string;
   scheduleMode: RoutineScheduleMode;
+  // Spec 186: the items the task takes out of the stock when done (the Mark done dialog asks for an `ASK` task).
+  stockItems: RoutineStockLinkLite[];
+  stockMode: RoutineStockMode;
   taskId: string;
 }
 

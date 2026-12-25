@@ -22,6 +22,7 @@ import {
 import { useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateRoutineStock from "@screens/Routine/hooks/invalidateRoutineStock";
 import { parsePriceCents } from "@screens/Stock/modals/BrandFormModal/hooks/useBrandFormViewModel";
 
 import StockMovementUIModel from "../models/StockMovementUIModel";
@@ -128,6 +129,8 @@ function useStockMovementViewModel() {
       void invalidateFetcherData([
         useCases.getStockMovementsUseCase.uniqueName,
       ]);
+      // Spec 186: the low/out state of the routine links moved.
+      void invalidateRoutineStock();
       closeModal();
     }
   }, [movement.status]);

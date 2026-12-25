@@ -73,7 +73,7 @@ function useSkipAllViewModel() {
 
   useEffect(() => {
     if (skip.status === "success") {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       closeModal();
     }
   }, [skip.status]);
@@ -81,7 +81,7 @@ function useSkipAllViewModel() {
   // A date that stopped being valid (marked meanwhile) is refused: the read refreshes and the list loses it.
   useEffect(() => {
     if (skip.error) {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
     }
   }, [skip.error]);
 

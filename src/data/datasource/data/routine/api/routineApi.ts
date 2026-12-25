@@ -8,12 +8,16 @@ import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel"
 import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
 import RoutineReportModel from "@data/models/routine/RoutineReportModel";
 import RoutineRoomModel from "@data/models/routine/RoutineRoomModel";
+import RoutineStockModel from "@data/models/routine/RoutineStockModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import RoutineTemplateModel from "@data/models/routine/RoutineTemplateModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
-import { taskWriteBody } from "@domain/services/routine/routineInput";
+import {
+  markWriteBody,
+  taskWriteBody,
+} from "@domain/services/routine/routineInput";
 import { api } from "@infrastructure/api";
 
 import handleRoutineApiError from "./routineApiError";
@@ -516,15 +520,22 @@ export const routineApi: RoutineDatasource = {
   },
   async setMark({ dueDate, input, taskId }) {
     try {
-      const data = await api.put<{ item: Json; nextDueDate?: unknown }>(
-        `${BASE}/tasks/${taskId}/marks/${dueDate}`,
-        { ...input },
-      );
+      const data = await api.put<{
+        consumption?: unknown;
+        item: Json;
+        nextDueDate?: unknown;
+        restored?: unknown;
+      }>(`${BASE}/tasks/${taskId}/marks/${dueDate}`, markWriteBody(input));
 
       return {
         ...RoutineOccurrenceModel.toOccurrence(data.item),
+        // Spec 186: always an array (empty when nothing was taken out); `restored` only when a revert ran.
+        consumption: RoutineStockModel.toConsumption(data.consumption),
         nextDueDate:
           typeof data.nextDueDate === "string" ? data.nextDueDate : null,
+        ...(data.restored === undefined
+          ? {}
+          : { restored: RoutineStockModel.toRestored(data.restored) }),
       };
     } catch (error) {
       return handleRoutineApiError(
@@ -594,14 +605,17 @@ export const routineApi: RoutineDatasource = {
   },
   async updateRoutine({ id, ...body }) {
     try {
-      const data = await api.patch<{ item: Json; roomsCleared?: unknown }>(
-        `${BASE}/${id}`,
-        body,
-      );
+      const data = await api.patch<{
+        item: Json;
+        roomsCleared?: unknown;
+        stockLinksCleared?: unknown;
+      }>(`${BASE}/${id}`, body);
 
       return {
         ...RoutineModel.toSummary(data.item),
         roomsCleared: Number(data.roomsCleared ?? 0),
+        // Spec 186 FR 24: sent with `roomsCleared`, only when the owner is in the body.
+        stockLinksCleared: RoutineStockModel.toCleared(data.stockLinksCleared),
       };
     } catch (error) {
       return handleRoutineApiError(

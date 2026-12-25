@@ -55,6 +55,8 @@ describe("toMaintenance", () => {
     expect(result.sections.overdue[0]).toEqual({
       ...item,
       next: { daysOverdue: 42, dueDate: "2026-11-12", state: "OVERDUE" },
+      stockItems: [],
+      stockMode: "AUTO",
     });
     expect(result.today).toBe("2026-12-24");
   });

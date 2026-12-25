@@ -76,7 +76,7 @@ function useOccurrenceMutations(input: {
       () => {
         void useCases.deleteRoutineMarkUseCase
           .execute(target)
-          .then(async () => invalidateRoutines())
+          .then(async () => invalidateRoutines({ stock: true }))
           .catch(() => showToast(t("routines.today.toastError")));
       },
       MARK_DONE_TOAST_MS,
@@ -130,7 +130,7 @@ function useOccurrenceMutations(input: {
 
     try {
       await request();
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
     } catch {
       if (latest.current.get(keyOf(target)) === ticket) {
         rollback(snapshot);

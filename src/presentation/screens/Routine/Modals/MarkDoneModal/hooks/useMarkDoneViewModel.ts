@@ -74,7 +74,7 @@ function useMarkDoneViewModel() {
       return;
     }
 
-    void invalidateRoutines();
+    void invalidateRoutines({ stock: true });
     // The screen below shows "<task> marked as done" with an Undo that deletes this mark (it reads the flash).
     setRoutineFlash({
       message: "routines.markDone.toastDone",

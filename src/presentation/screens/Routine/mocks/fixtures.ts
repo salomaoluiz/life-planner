@@ -49,6 +49,8 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
     scheduleChangedOn: null,
     scheduleMode: "CALENDAR",
     startDate: "2026-12-21",
+    stockItems: [],
+    stockMode: "AUTO",
     time: { kind: "EXACT", time: "20:00" },
     weight: 2,
     ...overrides,

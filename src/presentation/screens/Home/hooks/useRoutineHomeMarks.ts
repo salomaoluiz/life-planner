@@ -104,7 +104,7 @@ function useRoutineHomeMarks() {
         dueDate: row.dueDate,
         taskId: row.taskId,
       });
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
     } catch (error) {
       if (latest.current.get(key) === ticket) {
         rollback(snapshot);
@@ -137,7 +137,7 @@ function useRoutineHomeMarks() {
         input: { status: "DONE" },
         taskId: row.taskId,
       });
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
     } catch (error) {
       if (latest.current.get(key) === ticket) {
         rollback(snapshot);

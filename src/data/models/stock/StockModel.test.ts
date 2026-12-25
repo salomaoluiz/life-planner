@@ -137,3 +137,61 @@ describe("spec 123 forecast", () => {
     expect(model.hasForecastRow).toBe(false);
   });
 });
+
+describe("spec 186", () => {
+  const forecast = {
+    computedOn: "2026-12-24",
+    dailyRate: 0.2,
+    emptyDate: "2026-12-30",
+    minDate: "2026-12-28",
+    weeklyRate: 1.4,
+  };
+
+  it.each([
+    ["SCHEDULED", "SCHEDULED"],
+    ["OK", "OK"],
+    ["INSUFFICIENT_DATA", "INSUFFICIENT_DATA"],
+    ["SOMETHING_NEW", "NO_CONSUMPTION"],
+    [undefined, "NO_CONSUMPTION"],
+  ])("SHOULD read the forecast status %p as %p", (status, expected) => {
+    const result = StockModel.fromJSON({
+      ...mocks.jsonMinimal,
+      forecast: { ...forecast, status },
+    });
+
+    expect(result.forecast?.status).toBe(expected);
+  });
+
+  it("SHOULD read the routine tasks of the detail AND the count", () => {
+    const result = StockModel.fromJSON({
+      ...mocks.jsonMinimal,
+      routineTaskCount: 1,
+      routineTasks: [
+        {
+          frequency: { kind: "ONCE" },
+          quantity: "0.200",
+          routineColor: "#C2410C",
+          routineId: "r-1",
+          routineName: "Mel care",
+          taskId: "t-1",
+          taskName: "Feed Mel",
+          unit: "kilogram",
+        },
+      ],
+    });
+
+    expect(result.routineTaskCount).toBe(1);
+    expect(result.routineTasks?.[0]).toMatchObject({
+      quantity: 0.2,
+      taskName: "Feed Mel",
+      unit: "kilogram",
+    });
+  });
+
+  it("SHOULD leave the routine tasks undefined on the list (no count there)", () => {
+    const result = StockModel.fromJSON(mocks.jsonMinimal);
+
+    expect(result.routineTaskCount).toBeUndefined();
+    expect(result.routineTasks).toBeUndefined();
+  });
+});

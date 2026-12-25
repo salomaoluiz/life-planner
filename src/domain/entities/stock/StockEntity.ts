@@ -3,6 +3,7 @@ import {
   StockNextLot,
 } from "@domain/entities/stock/StockBrandEntity";
 import StockLotEntity from "@domain/entities/stock/StockLotEntity";
+import { StockRoutineTask } from "@domain/entities/stock/StockRoutineEntities";
 
 export enum StockExpirationStatus {
   EXPIRED = "EXPIRED",
@@ -47,7 +48,12 @@ export interface StockForecastRow {
   quantity: number;
 }
 
-export type StockForecastStatus = "INSUFFICIENT_DATA" | "NO_CONSUMPTION" | "OK";
+// Spec 186 FR 21: `SCHEDULED` = the forecast comes from the routines that take the item out, not from the history.
+export type StockForecastStatus =
+  | "INSUFFICIENT_DATA"
+  | "NO_CONSUMPTION"
+  | "OK"
+  | "SCHEDULED";
 
 // Spec 123 FR 23: the worst lot that will expire before it is used.
 export interface StockLeftover {
@@ -101,6 +107,9 @@ interface IStockEntity {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  // Spec 186: the routine tasks that take the item out (the detail read only; empty on the list).
+  routineTaskCount?: number;
+  routineTasks?: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: StockUnits;
@@ -139,6 +148,8 @@ class StockEntity {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  routineTaskCount: number;
+  routineTasks: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: StockUnits;
@@ -176,6 +187,8 @@ class StockEntity {
     this.quantity = params.quantity;
     this.quickStep = params.quickStep;
     this.restockQuantity = params.restockQuantity;
+    this.routineTasks = params.routineTasks ?? [];
+    this.routineTaskCount = params.routineTaskCount ?? this.routineTasks.length;
     this.shoppingListId = params.shoppingListId;
     this.stockOnly = params.stockOnly;
     this.unit = params.unit;

@@ -17,6 +17,8 @@ import {
   ROUTINE_WEIGHT,
 } from "@domain/services/routine/routineWeight";
 
+import RoutineStockModel from "./RoutineStockModel";
+
 type Json = Record<string, unknown>;
 
 const UNITS = ["DAY", "MONTH", "WEEK", "YEAR"];
@@ -173,6 +175,9 @@ class RoutineTaskModel {
           : null,
       scheduleMode: RoutineTaskModel.toScheduleMode(data.scheduleMode),
       startDate: String(data.startDate ?? ""),
+      // Spec 186: an older API sends none, so the task takes nothing out of the stock.
+      stockItems: RoutineStockModel.toLinks(data.stockItems),
+      stockMode: RoutineStockModel.toMode(data.stockMode),
       time: RoutineTaskModel.toTime(data.time),
       weight: RoutineTaskModel.toWeight(data.weight),
     };

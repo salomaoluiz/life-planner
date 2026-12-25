@@ -16,6 +16,7 @@ import {
 import useOwners from "@presentation/hooks/useOwners";
 import { useTranslationLocale } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateRoutineStock from "@screens/Routine/hooks/invalidateRoutineStock";
 import StockItemUIModel from "@screens/Stock/models/StockItemUIModel";
 
 import StockItemDetailsUIModel from "../models/StockItemDetailsUIModel";
@@ -109,6 +110,8 @@ function useStockItemDetailsViewModel(props: Props) {
 
   useEffect(() => {
     if (deleteItem.status === "success") {
+      // Spec 186: the item's routine links went with it.
+      void invalidateRoutineStock();
       setIsConfirmOpen(false);
       props.onDeleted();
     }

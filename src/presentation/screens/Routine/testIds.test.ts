@@ -210,3 +210,36 @@ it("SHOULD build the room and maintenance ids (spec 185)", () => {
   expect(history.late("2026-12-21")).toBe("routines.history.late.2026-12-21");
   expect(nav.railItemMaintenance).toBe("navigation-rail-routines-maintenance");
 });
+
+it("SHOULD build the stock ids of spec 186", () => {
+  const { detail, markSheet, moveToFamily, overdue, taskForm, today, week } =
+    routineTestIds;
+
+  expect(taskForm.stock.row("i-1")).toBe("routines.taskForm.stock.row.i-1");
+  expect(taskForm.stock.quantity("i-1")).toBe(
+    "routines.taskForm.stock.quantity.i-1",
+  );
+  expect(taskForm.stock.pickerItem("i-1")).toBe(
+    "routines.taskForm.stock.pickerItem.i-1",
+  );
+  expect(taskForm.stockMode("ASK")).toBe("routines.taskForm.stockMode.ASK");
+  expect(today.stockChip("t-1", "i-1")).toBe(
+    "routines.today.stockChip.t-1.i-1",
+  );
+  expect(today.stockBadge("t-1", "i-1")).toBe(
+    "routines.today.stockBadge.t-1.i-1",
+  );
+  expect(today.stockMode("t-1")).toBe("routines.today.stockMode.t-1");
+  expect(week.stockChip("t-1", "i-1")).toBe("routines.week.stockChip.t-1.i-1");
+  expect(overdue.stockMode("t-1")).toBe("routines.overdue.stockMode.t-1");
+  expect(detail.stockBadge("t-1", "i-1")).toBe(
+    "routines.detail.stockBadge.t-1.i-1",
+  );
+  expect(markSheet.stock.skip("i-1")).toBe("routines.markSheet.stock.i-1.skip");
+  expect(markSheet.stock.quantity("i-1")).toBe(
+    "routines.markSheet.stock.i-1.quantity",
+  );
+  expect(moveToFamily.stockCleared("t-1")).toBe(
+    "routines.moveToFamily.stockCleared.t-1",
+  );
+});

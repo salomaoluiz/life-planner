@@ -3,6 +3,7 @@ import StockMovementEntity, {
   StockMovementReasons,
   StockMovementTypes,
 } from "@domain/entities/stock/StockMovementEntity";
+import { StockMovementRoutine } from "@domain/entities/stock/StockRoutineEntities";
 
 class StockMovementDTO {
   constructor(
@@ -21,6 +22,8 @@ class StockMovementDTO {
     readonly currency?: string,
     readonly valueSource?: DiscardValueSources,
     readonly brandId?: string,
+    // Spec 186: only on a `ROUTINE` movement.
+    readonly routine?: StockMovementRoutine,
   ) {}
 
   static fromEntity(entity: StockMovementEntity) {
@@ -38,6 +41,7 @@ class StockMovementDTO {
       entity.currency,
       entity.valueSource,
       entity.brandId,
+      entity.routine,
     );
   }
 }

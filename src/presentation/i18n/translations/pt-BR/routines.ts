@@ -200,6 +200,7 @@ const routines = {
     ASSIGNEE_NOT_ALLOWED:
       "Uma tarefa pessoal não pode ter outros responsáveis.",
     ASSIGNEE_NOT_MEMBER: "Um responsável não é membro desta família.",
+    CONSUMPTION_ITEM_NOT_LINKED: "Esse item não está vinculado a esta tarefa.",
     DATE_OUT_OF_RANGE:
       "Esse dia está fora do alcance. Dá para ver 7 dias para trás e 7 para frente.",
     DONE_ON_INVALID:
@@ -251,6 +252,13 @@ const routines = {
     SCHEDULE_MODE_NOT_ALLOWED:
       "Contar da última vez vale só para repetições a cada N dias, semanas sem dias fixos, meses ou anos.",
     SKIP_REASON_TOO_LONG: "O motivo passa de 200 caracteres.",
+    STOCK_ITEM_NOT_FOUND: "Esse item do estoque não foi encontrado.",
+    STOCK_ITEM_NOT_IN_OWNER: "Esse item do estoque pertence a outro dono.",
+    STOCK_LINK_DUPLICATE:
+      "Esse item do estoque já está vinculado a esta tarefa.",
+    STOCK_LINK_LIMIT: "Uma tarefa baixa no máximo 5 itens do estoque.",
+    STOCK_QUANTITY_INVALID:
+      "Informe uma quantidade maior que zero: inteiro para unidades, até 3 casas para kg e L.",
     SWAP_COUNTERPART_INVALID:
       "Essa ocorrência não pode mais ser trocada. Escolha outra.",
     SWAP_NOT_ALLOWED: "Esta ocorrência não pode ser pedida agora.",
@@ -555,6 +563,8 @@ const routines = {
     confirmSingle:
       "Mover “{{name}}” para {{family}}? Todas as tarefas ficam com você como responsável. Não dá para voltar.",
     pick: "Escolha a família",
+    stockCleared:
+      "{{task}} deixa de usar {{item}}: não há item com esse nome na família",
     title: "Mover para a família",
   },
   nav: {
@@ -877,6 +887,76 @@ const routines = {
     title: 'Pular todas de "{{task}}"',
     windowHint:
       'Só entram datas dentro da janela de marcação (até 7 dias atrás). Pular corta a contagem do aviso "não fez as últimas vezes".',
+  },
+  stock: {
+    ask: {
+      cancel: "Cancelar",
+      confirm: "Marcar feita e baixar",
+      hint: "Esta tarefa pergunta antes de baixar do estoque. Ajuste a quantidade ou pule um item desta vez.",
+      inStock: "{{stock}} em estoque",
+      inStockList: "{{stock}} · já está na lista de compras",
+      inStockTimes: "{{stock}} em estoque · dá para ~{{times}} vezes",
+      quantity: "Quantidade",
+      skip: "Não baixar desta vez",
+      skipShort: "Não baixar",
+      take: "Baixar desta vez",
+      takeShort: "Baixar",
+      title: "Marcar feita: {{name}}",
+    },
+    badge: {
+      low: "Estoque baixo",
+      out: "Sem estoque",
+      review: "Revisar quantidade",
+    },
+    block: {
+      add: "Adicionar item do estoque",
+      empty: "Nenhum item no estoque ainda",
+      hint: "Itens de {{owner}}. Até 5.",
+      noItem: "Nenhum item vinculado",
+      title: "Consome do estoque",
+    },
+    chip: "{{quantity}} de {{item}}",
+    forecast: {
+      runsOut: "{{item}} acaba em ~{{days}} dias ({{date}})",
+      title: "Previsão do estoque",
+    },
+    link: {
+      hint: "{{stock}} em estoque · dá para ~{{times}} vezes",
+      paused:
+        "Unidade alterada: revise a quantidade. Nada é baixado até você salvar.",
+      quantity: "Quantidade de {{item}}",
+      remove: "Remover {{item}}",
+    },
+    mode: {
+      ASK: {
+        hint: "Você vê as quantidades ao marcar a tarefa feita e pode alterar ou pular um item.",
+        title: "Perguntar ao marcar",
+      },
+      AUTO: {
+        hint: "As quantidades saem do estoque assim que você marca a tarefa feita.",
+        title: "Automático ao marcar feita",
+      },
+      title: "Quando baixar",
+    },
+    modeLabel: {
+      ASK: "Pergunta ao marcar feita",
+      AUTO: "Baixa sozinho ao marcar feita",
+    },
+    picker: {
+      empty: "Nenhum item encontrado",
+      search: "Buscar itens do estoque",
+      title: "Itens do estoque",
+    },
+    timesLeft: "dá para ~{{n}} vezes",
+    toast: {
+      and: "e",
+      expiredLot: "Parte saiu de um lote vencido.",
+      left: "{{item}}: restam {{left}}.",
+      nothing: "Feita, nada foi baixado do estoque",
+      ranOut: "{{item}} acabou: nada para baixar, já está na lista de compras.",
+      restored: "Devolvido {{items}}",
+      took: "Baixou {{items}}",
+    },
   },
   summary: {
     chart: {

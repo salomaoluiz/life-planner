@@ -5,11 +5,15 @@ export enum DiscardValueSources {
   NONE = "NONE",
 }
 
+import { StockMovementRoutine } from "@domain/entities/stock/StockRoutineEntities";
+
 export enum StockMovementReasons {
   EXPIRED = "EXPIRED",
   MANUAL = "MANUAL",
   OTHER = "OTHER",
   PURCHASE = "PURCHASE",
+  // Spec 186: taken out by a routine task marked done.
+  ROUTINE = "ROUTINE",
   SPOILED = "SPOILED",
 }
 
@@ -31,6 +35,8 @@ interface IStockMovementEntity {
   note?: string;
   quantity: number;
   reason?: StockMovementReasons;
+  // Spec 186: only on a `ROUTINE` movement.
+  routine?: StockMovementRoutine;
   type: StockMovementTypes;
   unitPriceCents?: number;
   // `undefined` = a former member ("Ex-membro").
@@ -48,6 +54,8 @@ class StockMovementEntity {
   note?: string;
   quantity: number;
   reason?: StockMovementReasons;
+  // Spec 186: only on a `ROUTINE` movement.
+  routine?: StockMovementRoutine;
   type: StockMovementTypes;
   unitPriceCents?: number;
   user?: { id: string; name: string };
@@ -63,6 +71,7 @@ class StockMovementEntity {
     this.note = params.note;
     this.quantity = params.quantity;
     this.reason = params.reason;
+    this.routine = params.routine;
     this.type = params.type;
     this.unitPriceCents = params.unitPriceCents;
     this.user = params.user;

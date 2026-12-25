@@ -39,6 +39,8 @@ function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
     roomId: null,
     routineId: "r-1",
     state: "PENDING",
+    stockItems: [],
+    stockMode: "AUTO",
     task: {
       assigneeIds: ["u-1", "u-2"],
       assignmentMode: "ASSIGNEES",

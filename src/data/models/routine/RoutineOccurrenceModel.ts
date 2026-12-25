@@ -15,6 +15,7 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { isValidWeight } from "@domain/services/routine/routineWeight";
 
 import RoutineRoomModel from "./RoutineRoomModel";
+import RoutineStockModel from "./RoutineStockModel";
 import RoutineSwapModel from "./RoutineSwapModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
@@ -126,6 +127,9 @@ class RoutineOccurrenceModel {
       state: STATES.includes(data.state as RoutineOccurrenceState)
         ? (data.state as RoutineOccurrenceState)
         : "PENDING",
+      // Spec 186: an older API sends none (no links, `AUTO`).
+      stockItems: RoutineStockModel.toLinksLite(data.stockItems),
+      stockMode: RoutineStockModel.toMode(data.stockMode),
       task: {
         assigneeIds,
         // Spec 175 (additive fields): an older API sends none, so the task is an ASSIGNEES one.

@@ -68,6 +68,8 @@ export function overdueItem(
     roomId: null,
     routineId: "routine-family",
     state: "OVERDUE",
+    stockItems: [],
+    stockMode: "AUTO",
     task: {
       assigneeIds: [],
       assignmentMode: "ASSIGNEES",

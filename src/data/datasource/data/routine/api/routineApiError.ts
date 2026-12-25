@@ -7,6 +7,7 @@ import {
 import handleFinancialApiError from "../../financial/financialApiError";
 
 export const ROUTINE_ERROR_CODES = [
+  "CONSUMPTION_ITEM_NOT_LINKED",
   "ASSIGNEE_DUPLICATED",
   "ASSIGNEE_NOT_ALLOWED",
   "ASSIGNEE_NOT_MEMBER",
@@ -59,6 +60,11 @@ export const ROUTINE_ERROR_CODES = [
   "WEEK_OUT_OF_RANGE",
   "WEEK_TARGET_REACHED",
   "WEIGHT_INVALID",
+  "STOCK_ITEM_NOT_FOUND",
+  "STOCK_ITEM_NOT_IN_OWNER",
+  "STOCK_LINK_DUPLICATE",
+  "STOCK_LINK_LIMIT",
+  "STOCK_QUANTITY_INVALID",
   "WEIGHT_NOT_ALLOWED",
 ] as const;
 

@@ -19,6 +19,8 @@ const base = {
   scheduleChangedOn: null,
   scheduleMode: "CALENDAR",
   startDate: "2026-12-21",
+  stockItems: [],
+  stockMode: "AUTO",
   weight: 2,
 };
 
@@ -301,5 +303,57 @@ describe("spec 185 fields", () => {
       automatic: true,
       value: true,
     });
+  });
+});
+
+describe("stock links (spec 186)", () => {
+  const link = {
+    description: "Dog food",
+    forecastEmptyDate: "2026-12-30",
+    itemId: "i-1",
+    quantity: "0.200",
+    state: "OK",
+    stockQuantity: "1.200",
+    timesLeft: 6,
+    unit: "kilogram",
+  };
+
+  it("SHOULD read the mode AND the links of a task with the forecast date", () => {
+    const task = RoutineTaskModel.toTask({
+      ...base,
+      frequency: { kind: "ONCE" },
+      stockItems: [link, { ...link, forecastEmptyDate: null, itemId: "i-2" }],
+      stockMode: "ASK",
+      time: { kind: "ANY" },
+    });
+
+    expect(task.stockMode).toBe("ASK");
+    expect(task.stockItems[0]).toEqual({
+      description: "Dog food",
+      forecastEmptyDate: "2026-12-30",
+      itemId: "i-1",
+      quantity: 0.2,
+      state: "OK",
+      stockQuantity: 1.2,
+      timesLeft: 6,
+      unit: "kilogram",
+    });
+    expect(task.stockItems[1].forecastEmptyDate).toBeNull();
+  });
+
+  it("SHOULD read an older payload as no links AND the automatic mode", () => {
+    const older: Record<string, unknown> = { ...base };
+
+    delete older.stockItems;
+    delete older.stockMode;
+
+    const task = RoutineTaskModel.toTask({
+      ...older,
+      frequency: { kind: "ONCE" },
+      time: { kind: "ANY" },
+    });
+
+    expect(task.stockItems).toEqual([]);
+    expect(task.stockMode).toBe("AUTO");
   });
 });

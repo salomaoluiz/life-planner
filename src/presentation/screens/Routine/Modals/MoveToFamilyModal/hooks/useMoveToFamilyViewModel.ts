@@ -38,7 +38,7 @@ function useMoveToFamilyViewModel() {
 
   useEffect(() => {
     if (move.status === "success") {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       // Spec 185 FR 24: tasks whose room did not fit the family (50 rooms) lost it; the detail says so.
       if (move.data && move.data.roomsCleared > 0) {
         setRoutineFlash({

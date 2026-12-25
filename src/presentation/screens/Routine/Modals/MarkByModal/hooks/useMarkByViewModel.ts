@@ -43,7 +43,7 @@ function useMarkByViewModel() {
 
   useEffect(() => {
     if (mark.status === "success") {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       closeModal();
     }
   }, [mark.status]);

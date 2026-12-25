@@ -1,4 +1,5 @@
 import StockLotModel from "@data/models/stock/StockLotModel";
+import StockRoutineModel from "@data/models/stock/StockRoutineModel";
 import {
   StockBrandEntity,
   StockNextLot,
@@ -10,6 +11,7 @@ import {
   StockLeftover,
   StockWaste90d,
 } from "@domain/entities/stock/StockEntity";
+import { StockRoutineTask } from "@domain/entities/stock/StockRoutineEntities";
 
 interface CategoryRef {
   archived: boolean;
@@ -48,6 +50,8 @@ interface IStockModel {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  routineTaskCount?: number;
+  routineTasks?: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: string;
@@ -92,6 +96,8 @@ class StockModel implements IStockModel {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  routineTaskCount?: number;
+  routineTasks?: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: string;
@@ -129,6 +135,8 @@ class StockModel implements IStockModel {
     this.quantity = params.quantity;
     this.quickStep = params.quickStep;
     this.restockQuantity = params.restockQuantity;
+    this.routineTaskCount = params.routineTaskCount;
+    this.routineTasks = params.routineTasks;
     this.shoppingListId = params.shoppingListId;
     this.stockOnly = params.stockOnly;
     this.unit = params.unit;
@@ -171,6 +179,10 @@ class StockModel implements IStockModel {
       quantity: data.quantity as number,
       quickStep: optionalNumber(data.quickStep),
       restockQuantity: data.restockQuantity as number,
+      routineTaskCount: optionalNumber(data.routineTaskCount),
+      routineTasks: Array.isArray(data.routineTasks)
+        ? StockRoutineModel.toRoutineTasks(data.routineTasks)
+        : undefined,
       shoppingListId: optionalString(data.shoppingListId),
       stockOnly: data.stockOnly as boolean,
       unit: data.unit as string,
@@ -306,10 +318,17 @@ function parseForecast(value: unknown): StockForecast | undefined {
     dailyRate: (data.dailyRate as number | undefined) ?? 0,
     emptyDate: optionalDay(data.emptyDate),
     minDate: optionalDay(data.minDate),
-    status: data.status as StockForecast["status"],
+    status: parseForecastStatus(data.status),
     weeklyRate: (data.weeklyRate as number | undefined) ?? 0,
   };
 }
+
+const FORECAST_STATUSES: StockForecast["status"][] = [
+  "INSUFFICIENT_DATA",
+  "NO_CONSUMPTION",
+  "OK",
+  "SCHEDULED",
+];
 
 function parseForecastRow(value: unknown): StockForecastRow | undefined {
   const data = value as null | Record<string, unknown> | undefined;
@@ -321,6 +340,13 @@ function parseForecastRow(value: unknown): StockForecastRow | undefined {
         quantity: data.quantity as number,
       }
     : undefined;
+}
+
+// A status this app does not know reads as "no consumption" (no forecast block), never as a crash.
+function parseForecastStatus(value: unknown): StockForecast["status"] {
+  return FORECAST_STATUSES.includes(value as StockForecast["status"])
+    ? (value as StockForecast["status"])
+    : "NO_CONSUMPTION";
 }
 
 function parseLeftover(value: unknown): StockLeftover | undefined {
