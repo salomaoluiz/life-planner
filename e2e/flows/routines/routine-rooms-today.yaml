@@ -61,7 +61,7 @@ onFlowComplete:
       TOKEN: ${output.OWNER_TOKEN}
       OWNER_ID: ${output.OWNER_USER_ID}
       EXPECTED_COUNT: "7"
-      NAMES: "Kitchen,Bathroom,Living room,Bedrooms,Laundry,Yard,Garage"
+      NAMES: "Kitchen,Bathroom,Living room,Bedrooms,Laundry room,Balcony/Yard,Garage"
 - tapOn:
     id: "routines.rooms.name"
 - inputText: Office
