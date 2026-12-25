@@ -40,6 +40,7 @@ export interface HistoryContext {
 }
 
 export interface HistoryDayDetailUI {
+  canEditNote: boolean;
   canMarkDone: boolean;
   canSkip: boolean;
   canUndo: boolean;
@@ -47,6 +48,8 @@ export interface HistoryDayDetailUI {
   dateLabel: string;
   // The first letter and the name of who did it (the info card of the phone sheet); null when nobody did.
   doer: null | { initial: string; name: string };
+  // Spec 185 FR 19, 22: the note of the mark and "Done 3 days late" / "On time" (a task that counts from the last time).
+  extras: { key: "late" | "note"; text: string }[];
   // "in place of <name>", shown under the main line on the phone sheet and appended to it on the web card.
   inPlaceOf: null | string;
   kicker: string;
@@ -574,15 +577,40 @@ class RoutineTaskHistoryUIModel {
       );
     }
 
+    const extras: HistoryDayDetailUI["extras"] = [];
+
+    if (
+      this.history.task.scheduleMode === "FROM_LAST_DONE" &&
+      mark?.status === "DONE"
+    ) {
+      extras.push({
+        key: "late",
+        text: entry.daysLate
+          ? t(pluralKey("routines.history.day.late", entry.daysLate), {
+              count: entry.daysLate,
+            })
+          : t("routines.history.day.onTime"),
+      });
+    }
+
+    if (mark?.status === "DONE" && mark.note) {
+      extras.push({
+        key: "note",
+        text: t("routines.history.day.note", { note: mark.note }),
+      });
+    }
+
     const allowed = (action: RoutineHistoryDay["actions"][number]) =>
       !this.readOnly && entry.actions.includes(action);
 
     return {
+      canEditNote: !this.readOnly && mark?.status === "DONE",
       canMarkDone: allowed("MARK_DONE"),
       canSkip: allowed("SKIP"),
       canUndo: allowed("UNDO"),
       dateLabel: this.dateLabel(date, true),
       doer,
+      extras,
       inPlaceOf,
       kicker: t("routines.history.day.kicker", {
         date: this.dateLabel(date, true),

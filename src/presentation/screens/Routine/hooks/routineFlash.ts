@@ -11,13 +11,16 @@ export type FlashMessage =
   | "routines.markDone.toastDone"
   | "routines.review.created"
   | "routines.saveTemplate.done"
-  | "routines.saveTemplate.replaced";
+  | "routines.saveTemplate.replaced"
+  | "routines.toast.roomsCleared";
 
 export interface RoutineFlash {
   count?: number;
   message: FlashMessage;
   // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
   name?: string;
+  // Spec 185 FR 25: the names of the rooms a template created; the message gets "Rooms created: ..." after it.
+  rooms?: string[];
   skipped?: number;
   undo?: { dueDate: string; taskId: string };
 }
@@ -33,6 +36,17 @@ type Listener = (flash: null | RoutineFlash) => void;
 
 // The text of a flash: the counted messages pick their plural form, the others are plain.
 export function flashText(
+  flash: RoutineFlash,
+  t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
+): string {
+  const text = baseText(flash, t);
+
+  return flash.rooms && flash.rooms.length > 0
+    ? `${text} · ${t("routines.toast.roomsCreated", { names: flash.rooms.join(", ") })}`
+    : text;
+}
+
+function baseText(
   flash: RoutineFlash,
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {

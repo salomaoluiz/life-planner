@@ -26,6 +26,15 @@
   "routine.change-owner.render.mount": {
     "maxCommits": 4
   },
+  "routine.maintenance.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/maintenance.tsx"
+  },
+  "routine.maintenance.render.mount": {
+    "maxCommits": 6
+  },
   "routine.mark-by.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

@@ -281,6 +281,9 @@ function useRoutineOverdueViewModel() {
     onMarkDoneMissed: (item: OverdueMissedItemUI) => {
       void mutations.markDone(item.ui.occurrence);
     },
+    // Spec 185 FR 22: "Mark done with a note" opens the Mark done dialog (the menu has closed first).
+    onMarkNote: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_mark_done", paramsOf(model))),
     onOpenAlertTask: (alert: OverdueAlertUI) => {
       const routineId = data?.alerts.find(
         (candidate) => candidate.taskId === alert.taskId,

@@ -10,6 +10,8 @@ const routineTestIds = {
     error: "routines.addTemplate.error",
     existing: "routines.addTemplate.existing",
     pick: (idOrKey: string) => `routines.addTemplate.pick.${idOrKey}`,
+    // Spec 185 FR 25: the room badge of a task row.
+    room: (index: number) => `routines.addTemplate.room.${index}`,
     screen: "routines.addTemplate.screen",
     task: (index: number) => `routines.addTemplate.task.${index}`,
   },
@@ -132,7 +134,9 @@ const routineTestIds = {
     day: (date: string) => `routines.history.day.${date}`,
     dayClose: "routines.history.dayDetail.close",
     dayDetail: "routines.history.dayDetail",
+    dayEditNote: "routines.history.dayDetail.editNote",
     dayMarkDone: "routines.history.dayDetail.markDone",
+    dayMarkNote: "routines.history.dayDetail.markNote",
     daySkip: "routines.history.dayDetail.skip",
     dayUndo: "routines.history.dayDetail.undo",
     doer: (userId: string) => `routines.history.doer.${userId}`,
@@ -203,6 +207,13 @@ const routineTestIds = {
       `routines.maintenance.menuRoutine.${taskId}`,
     menuSkip: (taskId: string) => `routines.maintenance.menuSkip.${taskId}`,
     new: "routines.maintenance.new",
+    // The "New maintenance" picker sheet (`maintenanceNew` frame).
+    newContinue: "routines.maintenance.newContinue",
+    newCreate: "routines.maintenance.newCreate",
+    newEmpty: "routines.maintenance.newEmpty",
+    newRoutine: "routines.maintenance.newRoutine",
+    newSheet: "routines.maintenance.newSheet",
+    newTemplate: "routines.maintenance.newTemplate",
     next: (taskId: string) => `routines.maintenance.next.${taskId}`,
     ownerChip: (ownerId: string) => `routines.maintenance.ownerChip.${ownerId}`,
     ownerChips: "routines.maintenance.ownerChips",
@@ -365,6 +376,8 @@ const routineTestIds = {
     name: "routines.review.name",
     owner: "routines.review.owner",
     ownerChip: (ownerId: string) => `routines.review.owner.${ownerId}`,
+    // Spec 185 FR 25: the room badge of a task row.
+    room: (index: number) => `routines.review.room.${index}`,
     screen: "routines.review.screen",
     swatches: "routines.review.swatches",
     task: (index: number) => `routines.review.task.${index}`,
@@ -668,6 +681,9 @@ const routineTestIds = {
       `routines.today.row.${taskId}.${dueDate}`,
     rowBadge: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.swap`,
+    // Spec 185 FR 22: the note icon of a done row.
+    rowNote: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.note`,
     rowRequest: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.request`,
     screen: "routines.today.screen",

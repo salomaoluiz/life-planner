@@ -18,6 +18,8 @@ export interface DayDetailPanelProps {
   actions: DayDetailAction[];
   /** The person who did it: the avatar of the info card on the sheet */
   doer?: null | { initial: string; name: string };
+  /** Spec 185: quiet lines after the others (the note of the mark, "Done 3 days late" / "On time"), each with its own id */
+  extras?: { testID?: string; text: string }[];
   /** The small line under the main one on the sheet; the web card appends it to the main line */
   inPlaceOf?: null | string;
   /** The web date line or the sheet kicker */
@@ -84,6 +86,7 @@ function DayDetailPanel(props: DayDetailPanelProps) {
     root: { gap: sheet ? 14 : 8 },
   });
   const [main, ...rest] = props.lines;
+  const extras = props.extras ?? [];
   const buttons = props.actions.map((action) => (
     <Touchable
       accessibilityLabel={action.label}
@@ -138,6 +141,16 @@ function DayDetailPanel(props: DayDetailPanelProps) {
             key={`${index}-${line}`}
             size={13}
             value={line}
+            weight="600"
+          />
+        ))}
+        {extras.map((extra) => (
+          <Text.Caption
+            color={colors.textSecondary}
+            key={extra.text}
+            size={13}
+            testID={extra.testID}
+            value={extra.text}
             weight="600"
           />
         ))}
@@ -210,6 +223,16 @@ function DayDetailPanel(props: DayDetailPanelProps) {
             key={`${index}-${line}`}
             size={13}
             value={line}
+            weight="600"
+          />
+        ))}
+        {extras.map((extra) => (
+          <Text.Caption
+            color={colors.textPrimary}
+            key={extra.text}
+            size={13}
+            testID={extra.testID}
+            value={extra.text}
             weight="600"
           />
         ))}

@@ -84,6 +84,7 @@ function MissedRow(props: {
             onPress: () => vm.onMarkDoneMissed(first),
             testID: ids.missedMarkDone(first.taskId, first.dueDate),
           }}
+          onMarkDoneWithNote={() => vm.onMarkNote(first.ui)}
           onOpenTask={() => vm.onOpenTask(first.ui)}
           onPass={noop}
           onSkip={() => vm.onSkip(first.ui)}

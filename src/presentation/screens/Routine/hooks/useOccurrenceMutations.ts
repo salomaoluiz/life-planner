@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { routineKeys } from "@application/queryKeys/routineKeys";
 import { useCases } from "@application/useCases";
@@ -12,6 +12,7 @@ import { RoutineClock } from "@domain/services/routine/routineOccurrence";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 
 import {
   applyMarkToDay,
@@ -22,6 +23,8 @@ import {
 export type OccurrenceMutationsVM = ReturnType<typeof useOccurrenceMutations>;
 
 export interface TodayToast {
+  // Spec 185 FR 22: the "marked as done" toast of the Mark done dialog lasts 4 s (the default is `TOAST_DURATION_MS`).
+  durationMs?: number;
   id: number;
   message: string;
   // Undoes exactly the occurrence this toast is about (a later tap on another row never reaches it).
@@ -29,6 +32,7 @@ export interface TodayToast {
 }
 
 export const TOAST_DURATION_MS = 5000;
+export const MARK_DONE_TOAST_MS = 4000;
 
 type Snapshot = [readonly unknown[], unknown][];
 
@@ -51,10 +55,34 @@ function useOccurrenceMutations(input: {
   // The latest write per occurrence: an older failure never rolls back a newer tap.
   const latest = useRef(new Map<string, number>());
 
-  function showToast(message: string, undo?: () => void) {
+  function showToast(message: string, undo?: () => void, durationMs?: number) {
     sequence.current += 1;
-    setToast({ id: sequence.current, message, undo });
+    setToast({ durationMs, id: sequence.current, message, undo });
   }
+
+  // Spec 185 FR 22: the Mark done dialog hands over "<task> marked as done"; the screen under it shows it for 4 s with an
+  // Undo that deletes that mark and reads the lists again.
+  const { dismiss: dismissFlash, flash } = useRoutineFlash();
+
+  useEffect(() => {
+    if (flash?.message !== "routines.markDone.toastDone" || !flash.undo) {
+      return;
+    }
+
+    const target = flash.undo;
+
+    showToast(
+      t("routines.markDone.toastDone", { name: flash.name ?? "" }),
+      () => {
+        void useCases.deleteRoutineMarkUseCase
+          .execute(target)
+          .then(async () => invalidateRoutines())
+          .catch(() => showToast(t("routines.today.toastError")));
+      },
+      MARK_DONE_TOAST_MS,
+    );
+    dismissFlash();
+  }, [flash]);
 
   // Patches every cached day and returns what it replaced, so a failure can put it back.
   function patch(

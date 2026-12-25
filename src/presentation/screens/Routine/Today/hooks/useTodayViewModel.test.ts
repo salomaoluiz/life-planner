@@ -26,7 +26,7 @@ const mockMutations = {
   undo: jest.fn(),
 };
 const mockUi = {
-  group: "PERIOD" as "PERIOD" | "PERSON",
+  group: "PERIOD" as "PERIOD" | "PERSON" | "ROOM",
   onlyMine: false,
   setGroup: jest.fn(),
   setOnlyMine: jest.fn(),
@@ -432,6 +432,65 @@ it("SHOULD hand the grouping AND only mine to the device state", () => {
 
   expect(mockUi.setGroup).toHaveBeenCalledWith("PERSON");
   expect(mockUi.setOnlyMine).toHaveBeenCalledWith(true);
+
+  act(() => result.current.onGroupChange("ROOM"));
+
+  expect(mockUi.setGroup).toHaveBeenCalledWith("ROOM");
+});
+
+it("SHOULD group by room with the rooms in order, the done rows inside their card AND no done section (spec 185)", () => {
+  mockUi.group = "ROOM";
+  const done = occurrence("b", {
+    mark: {
+      doneById: "u-1",
+      doneOn: "2026-12-21",
+      id: "m-1",
+      markedAt: "2026-12-21T10:00:00Z",
+      markedById: "u-1",
+      note: null,
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+      turnUserId: null,
+      weight: null,
+    },
+    roomId: "room-1",
+    state: "DONE",
+  });
+  const { result } = setup(
+    dayOf({
+      items: [
+        occurrence("a", { roomId: "room-1" }),
+        done,
+        occurrence("c", { roomId: null }),
+      ],
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "silverware-fork-knife",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+    }),
+  );
+
+  expect(result.current.sections).toEqual([]);
+  expect(result.current.done).toEqual([]);
+  expect(result.current.roomGroups.map((group) => group.key)).toEqual([
+    "room-1",
+    "NONE",
+  ]);
+  expect(result.current.roomGroups[0]).toMatchObject({
+    dot: "#C2410C",
+    name: "Kitchen",
+  });
+  expect(result.current.roomGroups[0].rows).toHaveLength(2);
+  expect(result.current.roomGroups[0].count).toContain(
+    "routines.today.groupRoomCount",
+  );
+  expect(result.current.roomGroups[1].name).toBe("routines.today.noRoom");
 });
 
 it("SHOULD group by person with the section titles", () => {

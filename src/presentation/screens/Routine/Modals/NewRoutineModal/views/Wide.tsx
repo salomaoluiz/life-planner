@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
   ChooseCard,
+  DashedNote,
   Divider,
   ErrorState,
   GroupOption,
@@ -330,6 +331,11 @@ function Wide({ vm }: AdaptiveViewProps<NewRoutineVM>) {
             onAdjust={() => vm.onAdjust(row.index)}
             onToggle={() => vm.onToggle(row.index)}
             open={row.open}
+            room={
+              row.room
+                ? { ...row.room, testID: review.room(row.index) }
+                : undefined
+            }
             summary={
               compact && row.weightLabel && row.on
                 ? `${row.summary} · ${row.weightLabel}`
@@ -339,6 +345,12 @@ function Wide({ vm }: AdaptiveViewProps<NewRoutineVM>) {
             weightLabel={row.on ? row.weightLabel : undefined}
           />
         ))}
+        {vm.createsRooms ? (
+          <DashedNote
+            testID={routineTestIds.templates.rooms}
+            text={vm.createsRooms}
+          />
+        ) : null}
       </View>
     );
   }

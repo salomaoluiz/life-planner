@@ -10,6 +10,8 @@ import toRgba from "@presentation/theme/constants/utils/rgba";
 export interface OccurrenceChipProps {
   /** Task, state, person and date (the grid is read by screen readers cell by cell) */
   accessibilityLabel: string;
+  /** Spec 185: the room color of the 6 px dot before the name (the room name is in the accessibility label); none = no dot */
+  dotColor?: string;
   /** The task name; two lines, then an ellipsis */
   label: string;
   onPress: () => void;
@@ -47,6 +49,8 @@ const MIN_HEIGHT = 48;
 const PADDING_HORIZONTAL = 8;
 const PADDING_VERTICAL = 6;
 const GAP = 7;
+const ROOM_DOT = 6;
+const ROOM_DOT_GAP = 6;
 const RING = 2;
 const MISSED_BORDER_WIDTH = 1.5;
 // The dashed border is the secondary text color at half strength (the artboard grey on the page grey).
@@ -97,6 +101,13 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       right: -RING,
       top: -RING,
     },
+    roomDot: {
+      backgroundColor: props.dotColor,
+      borderRadius: ROOM_DOT / 2,
+      height: ROOM_DOT,
+      marginTop: (LINE_HEIGHT - ROOM_DOT) / 2,
+      width: ROOM_DOT,
+    },
     root: {
       alignItems: "center",
       backgroundColor: look.bg,
@@ -113,7 +124,20 @@ function OccurrenceChip(props: OccurrenceChipProps) {
     },
     slot: { alignItems: "center", width: ICON_SLOT },
     text: { flex: 1, minWidth: 0 },
+    title: { flex: 1, flexDirection: "row", gap: ROOM_DOT_GAP, minWidth: 0 },
+    titleText: { flex: 1, minWidth: 0 },
   });
+
+  const name = (
+    <Text.Caption
+      color={look.fg}
+      lineHeight={LINE_HEIGHT}
+      numberOfLines={2}
+      size={12}
+      value={props.label}
+      weight="800"
+    />
+  );
 
   return (
     <Touchable
@@ -135,14 +159,17 @@ function OccurrenceChip(props: OccurrenceChipProps) {
         />
       </View>
       <View style={styles.text}>
-        <Text.Caption
-          color={look.fg}
-          lineHeight={LINE_HEIGHT}
-          numberOfLines={2}
-          size={12}
-          value={props.label}
-          weight="800"
-        />
+        {props.dotColor ? (
+          <View style={styles.title}>
+            <View
+              style={styles.roomDot}
+              testID={props.testID && `${props.testID}-room`}
+            />
+            <View style={styles.titleText}>{name}</View>
+          </View>
+        ) : (
+          name
+        )}
         {props.subLabel ? (
           <Text.Caption
             color={colors.textSecondary}

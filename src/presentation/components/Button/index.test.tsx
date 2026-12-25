@@ -304,3 +304,23 @@ it("SHOULD draw the slim buttons 40 px, radius 12, padding 14 AND 12 (spec 179)"
   setup({ size: "slimCompact", variant: "Outline" });
   expect(rootStyle()).toMatchObject({ height: 40, paddingHorizontal: 12 });
 });
+
+it("SHOULD draw the maintenance buttons 40 px, radius 10, padding 14 AND 12, 13/800 (spec 185)", () => {
+  setup({ size: "mark", strong: true, variant: "Primary" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 14,
+  });
+  expect(StyleSheet.flatten(label().props.style)).toMatchObject({
+    fontSize: 13,
+    fontWeight: "800",
+  });
+  screen.unmount();
+  setup({ size: "markCompact", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 12,
+  });
+});

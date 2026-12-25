@@ -6,6 +6,7 @@ it.each([
   ["#4F5BD5", "#E8EAFB"],
   ["#B42318", "#FDECEC"],
   ["#0B6E8A", "#E0F2F7"],
+  ["#475467", "#EEF0F3"],
 ])("SHOULD tint the preset color %s with %s", (color, tint) => {
   expect(templateTint(color)).toBe(tint);
 });

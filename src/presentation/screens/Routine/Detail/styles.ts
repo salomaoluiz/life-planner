@@ -58,6 +58,12 @@ function useStyles() {
         paddingHorizontal: spacing.lg,
         paddingTop: spacing.sm,
       },
+      roomFilter: {
+        paddingBottom: spacing.xs,
+        paddingHorizontal: spacing.lg,
+      },
+      roomFilterRow: { flexDirection: "row", gap: 8 },
+      roomFilterRowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
       screen: { gap: spacing.md },
       taskLine: {
         alignItems: "center",

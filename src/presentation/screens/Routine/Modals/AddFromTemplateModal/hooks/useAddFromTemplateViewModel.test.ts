@@ -21,6 +21,10 @@ import useAddFromTemplateViewModel from "./useAddFromTemplateViewModel";
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/useRoutineRooms", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
 jest.mock("@screens/Routine/hooks/useRoutineTemplate");
 jest.mock("@screens/Routine/hooks/useRoutineTemplates");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());

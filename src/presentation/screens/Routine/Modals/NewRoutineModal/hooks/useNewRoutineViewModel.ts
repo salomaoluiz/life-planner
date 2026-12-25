@@ -16,6 +16,7 @@ import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import useRoutineTemplate from "@screens/Routine/hooks/useRoutineTemplate";
 import useRoutineTemplates from "@screens/Routine/hooks/useRoutineTemplates";
 import {
@@ -30,6 +31,8 @@ import {
 import { templateTaskLines } from "@screens/Routine/models/templateLines";
 import {
   canCreate,
+  missingRooms,
+  nameKey,
   reviewErrors,
   reviewPayload,
   ReviewTask,
@@ -156,10 +159,14 @@ function useNewRoutineViewModel() {
 
   useEffect(() => {
     if (create.status === "success" && create.data) {
-      const { item, taskCount } = create.data;
+      const { item, roomsCreated, taskCount } = create.data;
 
       void invalidateRoutines();
-      setRoutineFlash({ count: taskCount, message: "routines.review.created" });
+      setRoutineFlash({
+        count: taskCount,
+        message: "routines.review.created",
+        rooms: roomsCreated,
+      });
       closeModal();
 
       // Navigating while `(modals)` is still focused renders "Unmatched Route": open the detail on the next tick.
@@ -197,6 +204,13 @@ function useNewRoutineViewModel() {
   }
 
   const lines = source ? templateTaskLines(source.tasks, ctx, today) : [];
+  // Spec 185 FR 25: the rooms of the chosen owner are read only when a task of the template has a room.
+  const ownerRooms = useRoutineRooms({
+    enabled: step === "review" && rows.some((row) => row.task.room !== null),
+    ownerId: owner?.id,
+    ownerType: owner?.type,
+  }).data?.items;
+  const toCreate = ownerRooms ? missingRooms(rows, ownerRooms) : [];
   const reviewRows = rows.map((row, index) => {
     const form: TaskFormState =
       row.adjusted ??
@@ -209,6 +223,16 @@ function useNewRoutineViewModel() {
       name: row.task.name,
       on: row.on,
       open: openRow === index,
+      room: row.task.room
+        ? {
+            dot:
+              ownerRooms?.find(
+                (room) =>
+                  nameKey(room.name) === nameKey(row.task.room?.name ?? ""),
+              )?.color ?? null,
+            name: row.task.room.name,
+          }
+        : undefined,
       summary: lines[index]?.summary ?? "",
       weightLabel: family ? weightLabel(row.task.weight) : undefined,
     };
@@ -276,6 +300,10 @@ function useNewRoutineViewModel() {
       ticked === 0
         ? t("routines.review.tickOne")
         : t(pluralKey("routines.review.create", ticked), { count: ticked }),
+    createsRooms:
+      toCreate.length > 0
+        ? t("routines.review.createsRooms", { names: toCreate.join(", ") })
+        : null,
     description,
     descriptionMax: ROUTINE_DESCRIPTION_MAX,
     errorKey:

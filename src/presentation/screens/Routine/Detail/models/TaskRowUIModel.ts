@@ -56,6 +56,8 @@ class TaskRowUIModel {
   readonly people: TaskPerson[];
   // Spec 182: null for a ONCE task (no history).
   readonly rateChip: null | RateChipUI;
+  // Spec 185 FR 1: the room of the task; null = no room.
+  readonly roomId: null | string;
   // Spec 175 FR 17: the members in order (the unknown ones dropped), the rotation unit and the turn chip text.
   readonly rotationPeople: TaskPerson[];
   readonly rotationUnit: null | RoutineRotationUnit;
@@ -69,6 +71,7 @@ class TaskRowUIModel {
   constructor(task: RoutineTask, context: TaskRowContext) {
     this.id = task.id;
     this.name = task.name;
+    this.roomId = task.roomId;
     const rotation =
       context.isFamily && task.assignmentMode === "ROTATION"
         ? task.rotation

@@ -128,6 +128,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
 
     expect(detail.actions.map((action) => action.name)).toEqual([
       "done",
+      "markNote",
       "skip",
       "change",
       "pass",
@@ -168,6 +169,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
 
     expect(detail.actions.map((action) => action.name)).toEqual([
       "done",
+      "markNote",
       "skip",
       "markBy",
       "open",

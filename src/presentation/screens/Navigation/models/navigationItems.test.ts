@@ -59,6 +59,7 @@ it("SHOULD give the Finances, Investments, Stock Trips AND Routines items their 
     "navigation-rail-routines-today",
     "navigation-rail-routines-week",
     "navigation-rail-routines-routines",
+    "navigation-rail-routines-maintenance",
     "navigation-rail-routines-balance",
     "navigation-rail-routines-summary",
   ]);

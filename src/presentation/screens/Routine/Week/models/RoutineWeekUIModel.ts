@@ -33,6 +33,8 @@ export interface WeekActionUI {
 
 export interface WeekChipUI {
   accessibilityLabel: string;
+  // Spec 185 FR 6: the color of the 6 px room dot before the name; none for a task with no room.
+  dotColor?: string;
   item: RoutineWeekItem;
   key: string;
   label: string;
@@ -115,6 +117,7 @@ const ACTION_LABELS: Record<WeekAction, TranslationKeys> = {
   doNow: "routines.week.action.doNow",
   history: "routines.occurrenceMenu.history",
   markBy: "routines.menu.markBy",
+  markNote: "routines.markDone.confirmNote",
   open: "routines.menu.openTask",
   pass: "routines.swap.menu.pass",
   skip: "routines.menu.skip",
@@ -169,14 +172,19 @@ export function toChipUI(
   const state = weekItemState(item, clock);
   const missed = state === "MISSED";
   const stateLabel = t(STATE_KEYS[state]);
+  const room = ctx.week.rooms.find((candidate) => candidate.id === item.roomId);
+  const said = {
+    date: formatShortDay(item.dueDate, t),
+    name: item.task.name,
+    person: personNameOf(item.rowUserId, ctx),
+    state: stateLabel,
+  };
 
   return {
-    accessibilityLabel: t("routines.week.a11y.item", {
-      date: formatShortDay(item.dueDate, t),
-      name: item.task.name,
-      person: personNameOf(item.rowUserId, ctx),
-      state: stateLabel,
-    }),
+    accessibilityLabel: room
+      ? t("routines.week.a11y.itemRoom", { ...said, room: room.name })
+      : t("routines.week.a11y.item", said),
+    dotColor: room?.color,
     item,
     key: itemKey(item),
     label: item.task.name,
@@ -246,11 +254,15 @@ export function toDetailUI(
   const stateLine = stateLineOf(state, item, ctx);
 
   return {
-    actions: result.actions.map((name) => ({
-      label: t(ACTION_LABELS[name]),
-      name,
-      primary: name === "done" || name === "doNow",
-    })),
+    actions: result.actions
+      .flatMap((name): WeekAction[] =>
+        name === "done" || name === "doNow" ? [name, "markNote"] : [name],
+      )
+      .map((name) => ({
+        label: t(ACTION_LABELS[name]),
+        name,
+        primary: name === "done" || name === "doNow",
+      })),
     badge: ui.swap ? { label: ui.swap.label, tone: ui.swap.tone } : null,
     key: itemKey(item),
     meta: showDate

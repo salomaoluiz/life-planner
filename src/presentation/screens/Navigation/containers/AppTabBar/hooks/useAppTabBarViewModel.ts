@@ -85,6 +85,26 @@ function activeChildPathOf(routeName: string, pathname: string) {
     : undefined;
 }
 
+// Spec 185 FR 23: the danger pill of "Maintenance": distinct maintenance tasks with an overdue occurrence (hidden at 0).
+function maintenanceBadgeOf(
+  count: number,
+  t: Translate,
+): Pick<
+  NavigationRailChild,
+  "count" | "countLabel" | "countTestID" | "countTone"
+> {
+  if (count <= 0) {
+    return {};
+  }
+
+  return {
+    count,
+    countLabel: t("routines.nav.maintenanceBadge", { count }),
+    countTestID: routineTestIds.nav.menuMaintenanceBadge,
+    countTone: "danger",
+  };
+}
+
 // Spec 179 decision 10: the viewer's overdue (danger pill, with the requests in the label) wins; with none it keeps
 // the spec 177 requests pill.
 function todayBadgeOf(
@@ -154,6 +174,9 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
         badge: child.section === "inbox" ? inboxBadge : undefined,
         ...(child.path === "/routines/today"
           ? todayBadgeOf(routineBadges, t)
+          : {}),
+        ...(child.path === "/routines/maintenance"
+          ? maintenanceBadgeOf(routineBadges.maintenance, t)
           : {}),
         label: t(child.labelKey),
         path: child.path,

@@ -58,6 +58,7 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
       onChange={() => vm.onChangeOwner(model)}
       onClose={() => setMenuOpen(false)}
       onMarkBy={() => vm.onMarkBy(model)}
+      onMarkDoneWithNote={() => vm.onMarkNote(model)}
       onOpenTask={() => vm.onOpenTask(model)}
       onPass={noop}
       onSkip={noop}

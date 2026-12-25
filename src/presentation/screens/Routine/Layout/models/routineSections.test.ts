@@ -11,6 +11,11 @@ it("SHOULD list Today, Week, Routines, Split, then Summary (specs 174, 176, 178 
     ["today", "/routines/today", "navigation-rail-routines-today"],
     ["week", "/routines/week", "navigation-rail-routines-week"],
     ["routines", "/routines", "navigation-rail-routines-routines"],
+    [
+      "maintenance",
+      "/routines/maintenance",
+      "navigation-rail-routines-maintenance",
+    ],
     ["balance", "/routines/balance", "navigation-rail-routines-balance"],
     ["summary", "/routines/summary", "navigation-rail-routines-summary"],
   ]);

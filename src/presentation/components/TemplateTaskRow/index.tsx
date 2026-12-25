@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import Button from "@components/Button";
 import Icon from "@components/Icon";
+import RoomBadge from "@components/RoomBadge";
 import Text from "@components/Text";
 import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
@@ -26,6 +27,8 @@ export interface TemplateTaskRowProps {
   onAdjust?: () => void;
   onToggle: () => void;
   open?: boolean;
+  /** Spec 185 FR 25: the room the task goes to, under the summary (`dot` null = a room the routine's owner does not have yet) */
+  room?: { dot: null | string; name: string; testID?: string };
   summary: string;
   testID: string;
   weightLabel?: string;
@@ -81,6 +84,7 @@ function TemplateTaskRow(props: TemplateTaskRowProps) {
       gap: ROW.gap,
       minHeight: compact ? ROW.compact.minHeight : ROW.inner.minHeight,
     },
+    room: { marginTop: 4 },
     root: compact
       ? {
           borderBottomColor: colors.border,
@@ -135,6 +139,16 @@ function TemplateTaskRow(props: TemplateTaskRowProps) {
             value={props.summary}
             weight="600"
           />
+          {props.room ? (
+            <View style={styles.room}>
+              <RoomBadge
+                color={props.room.dot}
+                label={props.room.name}
+                size="tagCompact"
+                testID={props.room.testID}
+              />
+            </View>
+          ) : null}
         </View>
         {props.weightLabel && !compact ? (
           <WeightPill label={props.weightLabel} testID={`${testID}-weight`} />

@@ -41,6 +41,12 @@ const CTA_HEIGHT = 48;
 const CARD_RADIUS = 10;
 const CTA_RADIUS = 14;
 
+// Spec 185 (artboards "Manutenção"): `mark` is the "Mark done" button of a maintenance row (40 px, radius 10, padding 14, 13/800)
+// and `markCompact` the "Rooms" button of the phone header (40 px, radius 10, padding 12, 13/800).
+const MARK_HEIGHT = 40;
+const MARK_PADDING = 14;
+const MARK_COMPACT_PADDING = 12;
+
 export type ButtonSize =
   | "adjust"
   | "card"
@@ -49,6 +55,8 @@ export type ButtonSize =
   | "dialog"
   | "footer"
   | "lg"
+  | "mark"
+  | "markCompact"
   | "md"
   | "pick"
   | "row"
@@ -72,6 +80,8 @@ function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
     dialog: sizes.buttonHeight,
     footer: sizes.touchTarget,
     lg: sizes.buttonHeight + 6,
+    mark: MARK_HEIGHT,
+    markCompact: MARK_HEIGHT,
     md: sizes.buttonHeight,
     pick: PICK_HEIGHT,
     row: sizes.touchTarget,
@@ -119,6 +129,14 @@ function useStyles(
 
     if (size === "pick" || size === "cta") {
       return PICK_PADDING;
+    }
+
+    if (size === "mark") {
+      return MARK_PADDING;
+    }
+
+    if (size === "markCompact") {
+      return MARK_COMPACT_PADDING;
     }
 
     if (size === "slim") {
@@ -195,7 +213,12 @@ function useStyles(
   };
 
   function cornerOf() {
-    if (size === "card" || size === "adjust") {
+    if (
+      size === "card" ||
+      size === "adjust" ||
+      size === "mark" ||
+      size === "markCompact"
+    ) {
       return CARD_RADIUS;
     }
 

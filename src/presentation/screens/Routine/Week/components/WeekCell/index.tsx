@@ -42,6 +42,7 @@ function WeekCell(props: WeekCellProps) {
       {visible.map((chip) => (
         <OccurrenceChip
           accessibilityLabel={chip.accessibilityLabel}
+          dotColor={chip.dotColor}
           key={chip.key}
           label={chip.label}
           onPress={() => props.onSelect(chip)}

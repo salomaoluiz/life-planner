@@ -29,6 +29,14 @@ it("SHOULD switch the grouping AND toggle only mine", () => {
   expect(props.onOnlyMineChange).toHaveBeenCalledTimes(1);
 });
 
+it("SHOULD offer the room grouping (spec 185)", () => {
+  const props = setup();
+
+  fireEvent.press(screen.getByTestId("routines.today.groupByRoom"));
+
+  expect(props.onGroupChange).toHaveBeenCalledWith("ROOM");
+});
+
 it("SHOULD show NO owner chips with a single owner", () => {
   setup();
 

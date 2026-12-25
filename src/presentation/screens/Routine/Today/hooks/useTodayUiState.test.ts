@@ -73,3 +73,19 @@ it("SHOULD read an unknown group as by period AND a non-true only mine as false"
   expect(result.current.group).toBe("PERIOD");
   expect(result.current.onlyMine).toBe(false);
 });
+
+it("SHOULD read the room grouping back AND fall back to period for an unknown value (spec 185)", () => {
+  jest
+    .spyOn(asyncStorage, "getString")
+    .mockReturnValue(JSON.stringify({ group: "ROOM", onlyMine: false }));
+  expect(renderHook(() => useTodayUiState("user-1")).result.current.group).toBe(
+    "ROOM",
+  );
+
+  jest
+    .spyOn(asyncStorage, "getString")
+    .mockReturnValue(JSON.stringify({ group: "SOMETHING", onlyMine: false }));
+  expect(renderHook(() => useTodayUiState("user-1")).result.current.group).toBe(
+    "PERIOD",
+  );
+});

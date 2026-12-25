@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useCases } from "@application/useCases";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { NO_ROOM_KEY } from "@domain/services/routine/groupRoutineDay";
+import { NO_ROOM_COLOR } from "@domain/services/routine/roomTint";
 import { useMutation } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
@@ -10,10 +12,14 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { activeOwners } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
-import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import {
+  setRoutineFlash,
+  useRoutineFlash,
+} from "@screens/Routine/hooks/routineFlash";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineOverdue from "@screens/Routine/hooks/useRoutineOverdue";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import { localToday } from "@screens/Routine/models/dates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 
@@ -22,6 +28,8 @@ import TaskRowUIModel from "../models/TaskRowUIModel";
 export type RoutineDetailVM = ReturnType<typeof useRoutineDetailViewModel>;
 
 type Confirm = "delete" | "move";
+
+const ALL_ROOMS = "ALL";
 
 export default useRoutineDetailViewModel;
 
@@ -41,6 +49,8 @@ function useRoutineDetailViewModel() {
   const [confirm, setConfirm] = useState<Confirm>();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [actionError, setActionError] = useState<TranslationKeys>();
+  // Spec 185 FR 6: the room filter of the task list is local state (never a route param).
+  const [roomFilter, setRoomFilter] = useState(ALL_ROOMS);
   // Spec 184 decision 11: "Routine created with N tasks" / "N tasks added", handed over by the modal that just closed.
   const { dismiss: dismissFlash, flash } = useRoutineFlash();
 
@@ -61,7 +71,7 @@ function useRoutineDetailViewModel() {
   });
   const move = useMutation({
     cacheKey: [useCases.moveRoutineToFamilyUseCase.uniqueName],
-    fetch: async (params: { familyId: string; id: string }) =>
+    fetch: async (params: { familyId: string; id: string; locale?: string }) =>
       useCases.moveRoutineToFamilyUseCase.execute(params),
   });
   const reactivateTask = useMutation({
@@ -82,6 +92,16 @@ function useRoutineDetailViewModel() {
       void invalidateRoutines();
     }
   }, [archive.status, reactivate.status, move.status, reactivateTask.status]);
+
+  useEffect(() => {
+    // Spec 185 FR 24: tasks whose room did not fit the family (50 rooms) lost it.
+    if (move.status === "success" && move.data && move.data.roomsCleared > 0) {
+      setRoutineFlash({
+        count: move.data.roomsCleared,
+        message: "routines.toast.roomsCleared",
+      });
+    }
+  }, [move.status]);
 
   useEffect(() => {
     if (remove.status === "success") {
@@ -138,7 +158,19 @@ function useRoutineDetailViewModel() {
   );
   const meId = members.find((member) => member.isSelf)?.userId ?? "";
   const today = localToday();
-  const tasks = (detail?.tasks ?? []).map(
+  // The rooms are read only when a task has one (a routine with no room adds no request).
+  const hasRoomTask = (detail?.tasks ?? []).some(
+    (task) => task.roomId !== null,
+  );
+  const rooms = useRoutineRooms({
+    enabled: hasRoomTask,
+    ownerId: routine?.owner.id,
+    ownerType: routine?.owner.type,
+  }).data?.items;
+  function roomOf(roomId: null | string) {
+    return rooms?.find((room) => room.id === roomId);
+  }
+  const allTasks = (detail?.tasks ?? []).map(
     (task) =>
       new TaskRowUIModel(task, {
         isFamily,
@@ -149,6 +181,45 @@ function useRoutineDetailViewModel() {
         today,
       }),
   );
+  // Chips only when some task has a room: "All rooms", the rooms in use (by position) and "No room" when a task has none.
+  const usedRoomIds = new Set(allTasks.map((model) => model.roomId));
+  const roomChips = hasRoomTask
+    ? [
+        {
+          dot: null,
+          id: ALL_ROOMS,
+          label: t("routines.detail.roomAll"),
+        },
+        ...(rooms ?? [])
+          .filter((room) => usedRoomIds.has(room.id))
+          .map((room) => ({
+            dot: room.color,
+            id: room.id,
+            label: room.name,
+          })),
+        ...(usedRoomIds.has(null)
+          ? [
+              {
+                dot: NO_ROOM_COLOR,
+                id: NO_ROOM_KEY,
+                label: t("routines.detail.roomNone"),
+              },
+            ]
+          : []),
+      ]
+    : [];
+  const activeRoomFilter = roomChips.some((chip) => chip.id === roomFilter)
+    ? roomFilter
+    : ALL_ROOMS;
+  const tasks = allTasks.filter((model) => {
+    if (activeRoomFilter === ALL_ROOMS) {
+      return true;
+    }
+
+    return activeRoomFilter === NO_ROOM_KEY
+      ? model.roomId === null
+      : model.roomId === activeRoomFilter;
+  });
   const alertLines = Object.fromEntries(
     (overdue?.alerts ?? [])
       .filter((alert) => alert.routineId === routine?.id)
@@ -196,7 +267,8 @@ function useRoutineDetailViewModel() {
       query.error && !query.data
         ? ("routines.detail.error" as const)
         : undefined,
-    flash,
+    // The "marked as done" flash of the Mark done dialog belongs to the screens with the occurrences.
+    flash: flash?.message === "routines.markDone.toastDone" ? null : flash,
     isArchived,
     isFamily,
     isLoading: query.isFetching && !query.data,
@@ -236,7 +308,11 @@ function useRoutineDetailViewModel() {
     onMenuOpen: () => setMenuOpen(true),
     onMoveConfirm: () => {
       if (routine && families[0]) {
-        move.mutate({ familyId: families[0].id, id: routine.id });
+        move.mutate({
+          familyId: families[0].id,
+          id: routine.id,
+          locale: languageTag,
+        });
       }
     },
     onMoveRequest,
@@ -257,6 +333,7 @@ function useRoutineDetailViewModel() {
     },
     onReactivateTask: (taskId: string) => reactivateTask.mutate(taskId),
     onRetry: async () => query.refetch(),
+    onRoomFilterChange: setRoomFilter,
     onSaveAsTemplate: () => {
       if (routine) {
         openModal("routines_save_template", { routineId: routine.id });
@@ -272,6 +349,13 @@ function useRoutineDetailViewModel() {
     onViewHistory: (taskId: string) =>
       router.push(`/routines/tasks/${taskId}/history` as never),
     readOnly,
+    roomChips,
+    roomFilter: activeRoomFilter,
+    roomOf: (roomId: null | string) => {
+      const room = roomOf(roomId);
+
+      return room ? { dot: room.color, name: room.name } : undefined;
+    },
     rotationCount,
     routine,
     tasks,

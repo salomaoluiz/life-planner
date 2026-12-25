@@ -48,12 +48,18 @@ export interface OccurrenceUI {
   // The occurrence has a family owner (so "Mark by…" makes sense).
   isFamily: boolean;
   key: string;
+  // Spec 185 FR 18: the task is maintenance (the "Maintenance" badge).
+  maintenance: boolean;
   marked: boolean;
   menuLabel: string;
   meta: string;
   name: string;
+  // Spec 185 FR 22: the note of a done mark (an icon on the row).
+  note: null | string;
   occurrence: RoutineOccurrence;
   readOnly: boolean;
+  // Spec 185 FR 5-6: the room of the task (the room badge); null = no room.
+  room: null | { dot: string; id: string; name: string };
   routineColor: string;
   routineIcon: string;
   state: RoutineOccurrenceState;
@@ -364,6 +370,15 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     return t("routines.today.skipped", { reason });
   }
 
+  function roomOf(): OccurrenceUI["room"] {
+    const room =
+      occurrence.roomId === null
+        ? undefined
+        : day.rooms.find((candidate) => candidate.id === occurrence.roomId);
+
+    return room ? { dot: room.color, id: room.id, name: room.name } : null;
+  }
+
   const badges: OccurrenceBadge[] = [];
 
   if (state === "OVERDUE") {
@@ -445,12 +460,15 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
     dueDate: occurrence.dueDate,
     isFamily,
     key: `${input.keyPrefix ?? ""}${occurrence.taskId}.${occurrence.dueDate}`,
+    maintenance: occurrence.maintenance,
     marked,
     menuLabel: t("routines.today.menuA11y", { name }),
     meta: withAlsoIn(metaOf(), input),
     name,
+    note: mark?.status === "DONE" ? mark.note : null,
     occurrence,
     readOnly: ref?.readOnly === true,
+    room: roomOf(),
     routineColor: ref?.color ?? "",
     routineIcon: ref?.icon ?? "",
     state,

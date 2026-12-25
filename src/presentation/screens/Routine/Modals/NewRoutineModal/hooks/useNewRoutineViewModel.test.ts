@@ -27,6 +27,10 @@ jest.mock("@infrastructure/fetcher");
 jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@screens/Routine/hooks/useRoutineTemplates");
+jest.mock("@screens/Routine/hooks/useRoutineRooms", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
 jest.mock("@screens/Routine/hooks/useRoutineTemplate");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
 jest.mock("@screens/Routine/hooks/routineFlash", () => ({
