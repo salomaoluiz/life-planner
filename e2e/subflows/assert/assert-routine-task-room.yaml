@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 185. Params: TOKEN, ROUTINE_ID, TASK_ID; optional EXPECTED_ROOM_ID ("NONE" = no room), EXPECTED_MODE and
+# EXPECTED_MAINTENANCE ("true" or "false"). Output: TASK_ROOM_ID, TASK_MODE, TASK_MAINTENANCE.
+- runScript:
+    file: ../../scripts/assert/assert-routine-task-room.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      TASK_ID: ${TASK_ID}

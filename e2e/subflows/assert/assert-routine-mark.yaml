@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 185. Params: TOKEN, ROUTINE_ID, TASK_ID, EXPECTED_NOTE; optional EXPECT_NEXT_AFTER_TODAY ("true").
+- runScript:
+    file: ../../scripts/assert/assert-routine-mark.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      TASK_ID: ${TASK_ID}
+      EXPECTED_NOTE: ${EXPECTED_NOTE}

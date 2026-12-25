@@ -5,7 +5,8 @@ url: ${E2E_WEB_URL}
 # from today, may be negative, 0 by default), and for a rotation (spec 175) ROTATION_MEMBERS (comma separated user ids,
 # in order), ROTATION_UNIT (OCCURRENCE default, WEEK or MONTH) and ROTATION_START (a user id, the first member by
 # default), and WEIGHT (1 to 5, spec 176; the API default 2 when absent). Output: TASK_ID, START_DATE, TODAY, OTHER_DAY and OTHER_PREV (see the
-# script).
+# script). Spec 185: ROOM_ID, SCHEDULE_MODE (FROM_LAST_DONE), UNIT/INTERVAL (MONTH x 3 by default in that mode), LAST_DONE_OFFSET (days
+# back from today) and MAINTENANCE ("true" or "false"); also outputs NEXT_DUE_DATE.
 - runScript:
     file: ../../scripts/setup/create-routine-task.js
     env:

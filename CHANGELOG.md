@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.51.0] - 2026-12-24
+
+### Added
+
+- Routines › Rooms: every owner has an editable list of rooms (7 suggestions to start), and a task can belong to one room; Today can be grouped "By room" (spec 185).
+- Routines › Maintenance (`/routines/maintenance`): tasks that repeat every month or more are listed with the last time, the next time and a one-tap "Mark done" with an optional note (spec 185).
+- Task form: "Count from the last time done" starts the next date from the day you actually did it, and the maintenance choice can be edited (spec 185).
+- Routine history shows the note of a mark and how late it was done; a new "Home maintenance" template joins the ready-made ones (12 templates) (spec 185).
+
 ## [5.50.0] - 2026-12-30
 
 ### Added

@@ -1,0 +1,146 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-rooms-today
+tags:
+  - routines
+  - spec-185
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 185: a user with a routine and one daily task opens the Rooms modal from Maintenance (the 7 suggested rooms are seeded on
+# the first read), adds "Office", gives the task that room in its form (the chip id and its text are asserted apart; the stored
+# room is read through the API, the form has no readable state) and Today grouped "By room" shows the room group; the grouping is
+# remembered after a reload. Traps of 173-184: (4) an id exposes only its a11y label, so text and ids are asserted apart;
+# (5) the 1024x625 dialog is a long scroll: the Rooms modal button is reached with explicit swipes; (6) both users are
+# "E2E User"; (7) dates come from the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Clean the stove
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/maintenance
+- extendedWaitUntil:
+    visible:
+      id: "routines.maintenance.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.maintenance.rooms"
+- extendedWaitUntil:
+    visible:
+      id: "routines.rooms.screen"
+    timeout: 20000
+# The first read seeded the suggested rooms: the first rows are on screen and the API says all 7.
+- extendedWaitUntil:
+    visible: "Kitchen"
+    timeout: 20000
+- assertVisible: "Bathroom"
+- assertVisible: "Living room"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      EXPECTED_COUNT: "7"
+      NAMES: "Kitchen,Bathroom,Living room,Bedrooms,Laundry,Yard,Garage"
+- tapOn:
+    id: "routines.rooms.name"
+- inputText: Office
+# The button is under the fold of the dialog: the helper stops at the first visible pixel, so swipe once more.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.rooms.submit"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- tapOn:
+    id: "routines.rooms.submit"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      EXPECTED_COUNT: "8"
+      NAME: Office
+- evalScript: ${output.OFFICE = output.ROOM_ID}
+- tapOn:
+    id: "routines.rooms.screen-close"
+# The task gets the room through its form.
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.task.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.room.${output.OFFICE}"
+    timeout: 20000
+- assertVisible: "Office"
+- tapOn:
+    id: "routines.taskForm.room.${output.OFFICE}"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-task-room.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_ROOM_ID: ${output.OFFICE}
+# Today grouped by room.
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.groupByRoom"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.group.${output.OFFICE}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.today.row.${output.TASK}.${output.DAY}"
+- assertVisible: "Clean the stove"
+# The grouping is remembered per user on the device: a reload keeps it.
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.group.${output.OFFICE}"
+    timeout: 20000

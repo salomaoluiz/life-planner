@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 185. Params: TOKEN, OWNER_ID. Deletes every room of the owner (no reseed afterwards).
+- runScript:
+    file: ../../scripts/setup/delete-routine-rooms.js
+    env:
+      TOKEN: ${TOKEN}
+      OWNER_ID: ${OWNER_ID}

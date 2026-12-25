@@ -114,6 +114,7 @@ function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
       <View
         accessibilityLabel={labels.drag}
         accessible={!!labels.drag}
+        nativeID={id && `${id}.handle`}
         style={styles.handle}
         testID={id && `${id}.handle`}
         {...pan.panHandlers}

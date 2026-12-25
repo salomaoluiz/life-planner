@@ -1,0 +1,39 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-maintenance-empty
+tags:
+  - routines
+  - spec-185
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 185: a user with no maintenance task sees the empty state with its two actions; "Use the Home maintenance template" opens
+# the new-routine review on that template (nothing is created). The kit names the primary action `<empty id>-action`.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/maintenance
+- extendedWaitUntil:
+    visible:
+      id: "routines.maintenance.empty"
+    timeout: 20000
+- assertVisible: "No maintenance yet"
+- assertVisible:
+    id: "routines.maintenance.empty-action"
+- assertVisible:
+    id: "routines.maintenance.emptyTemplate"
+- tapOn:
+    id: "routines.maintenance.emptyTemplate"
+- extendedWaitUntil:
+    visible:
+      id: "routines.review.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.review.task.0-name"
+- assertVisible: "Clean the air conditioner filter"

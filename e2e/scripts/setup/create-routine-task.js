@@ -9,6 +9,11 @@
 // today that is not today: tomorrow, or yesterday on a Sunday) and OTHER_PREV ("true" when OTHER_DAY is before today).
 // Spec 176: WEIGHT (1 to 5; when set the body carries `weight`, absent = the API default 2, so older flows are unchanged).
 // Spec 177: KIND=ONCE (one occurrence, due on the START_OFFSET day).
+// Spec 185: ROOM_ID (a room of the routine's owner), SCHEDULE_MODE (FROM_LAST_DONE counts from the last time done: the
+// frequency is then INTERVAL x UNIT (DAY, WEEK, MONTH or YEAR, MONTH by default) every INTERVAL (3 by default), the body has
+// no startDate and the server picks it), LAST_DONE_OFFSET (whole days back from today, becomes `lastDoneBefore`, only with
+// SCHEDULE_MODE=FROM_LAST_DONE) and MAINTENANCE ("true" or "false" sets the flag, absent = automatic). Without them the body
+// is the one of the older flows. Output: also NEXT_DUE_DATE (the open date of a FROM_LAST_DONE task, "" otherwise).
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -73,6 +78,32 @@ if (kind === "WEEKDAYS") {
 } else if (kind === "TIMES") {
   frequency = { kind: "TIMES_PER_WEEK", timesPerWeek: weekTimes };
 }
+var roomId = param(typeof ROOM_ID === "undefined" ? undefined : ROOM_ID, "");
+var scheduleMode = param(
+  typeof SCHEDULE_MODE === "undefined" ? undefined : SCHEDULE_MODE,
+  "",
+);
+var lastDoneOffset = param(
+  typeof LAST_DONE_OFFSET === "undefined" ? undefined : LAST_DONE_OFFSET,
+  "",
+);
+var maintenance = param(
+  typeof MAINTENANCE === "undefined" ? undefined : MAINTENANCE,
+  "",
+);
+var floating = scheduleMode === "FROM_LAST_DONE";
+if (lastDoneOffset !== "" && !floating) {
+  throw new Error("E2E setup: LAST_DONE_OFFSET needs SCHEDULE_MODE=FROM_LAST_DONE");
+}
+if (floating) {
+  frequency = {
+    interval: Number(
+      param(typeof INTERVAL === "undefined" ? undefined : INTERVAL, "3"),
+    ),
+    kind: "INTERVAL",
+    unit: param(typeof UNIT === "undefined" ? undefined : UNIT, "MONTH"),
+  };
+}
 var startDate = format(shifted(offset));
 var body = {
   assigneeIds: assignees === "" ? [] : assignees.split(","),
@@ -81,6 +112,20 @@ var body = {
   startDate: startDate,
   time: time === "" ? { kind: "ANY" } : { kind: "EXACT", time: time },
 };
+if (floating) {
+  delete body.startDate;
+  body.scheduleMode = scheduleMode;
+  startDate = format(shifted(0));
+  if (lastDoneOffset !== "") {
+    body.lastDoneBefore = format(shifted(-Number(lastDoneOffset)));
+  }
+}
+if (roomId !== "") {
+  body.roomId = roomId;
+}
+if (maintenance !== "") {
+  body.maintenance = maintenance === "true";
+}
 if (weight !== "") {
   body.weight = Number(weight);
 }
@@ -117,3 +162,4 @@ output.START_DATE = startDate;
 output.TODAY = format(shifted(0));
 output.OTHER_DAY = format(shifted(sunday ? -1 : 1));
 output.OTHER_PREV = sunday ? "true" : "false";
+output.NEXT_DUE_DATE = json(response.body).item.nextDueDate || "";
