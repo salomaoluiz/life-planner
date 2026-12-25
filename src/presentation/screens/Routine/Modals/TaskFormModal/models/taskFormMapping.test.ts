@@ -1,6 +1,8 @@
 import { taskFixture } from "../../../mocks/fixtures";
 import {
+  canCountFromLastDone,
   defaultTaskForm,
+  effectiveMaintenance,
   formatTimeInput,
   formFromFrequencyTime,
   fromTask,
@@ -438,5 +440,191 @@ describe("formFromFrequencyTime (spec 184)", () => {
       frequency: "every",
       startDate: today,
     });
+  });
+});
+
+describe("count from the last time done, room and maintenance (spec 185)", () => {
+  const floating = {
+    everyInterval: 3,
+    everyUnit: "MONTH" as const,
+    frequency: "every" as const,
+    lastDoneBefore: "2026-08-12",
+    scheduleMode: "FROM_LAST_DONE" as const,
+  };
+
+  it("SHOULD send the mode and the last time done AND no start date WHEN the task counts from the last time", () => {
+    const body = toTaskInput(form(floating), false);
+
+    expect(body).toEqual(
+      expect.objectContaining({
+        frequency: { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+        lastDoneBefore: "2026-08-12",
+        scheduleMode: "FROM_LAST_DONE",
+      }),
+    );
+    expect(body).not.toHaveProperty("startDate");
+  });
+
+  it("SHOULD send no last time done on a create WITHOUT one AND null on an edit that clears it", () => {
+    const empty = form({ ...floating, lastDoneBefore: "" });
+
+    expect(toTaskInput(empty, false)).not.toHaveProperty("lastDoneBefore");
+    expect(
+      toTaskInput(empty, false, false, { editing: true, wasFloating: true }),
+    ).toEqual(expect.objectContaining({ lastDoneBefore: null }));
+  });
+
+  it("SHOULD send a calendar task WITH its start date AND say CALENDAR when an edit leaves the mode", () => {
+    const calendar = form({ frequency: "every", startDate: "2027-01-15" });
+
+    expect(toTaskInput(calendar, false)).toEqual(
+      expect.objectContaining({ startDate: "2027-01-15" }),
+    );
+    expect(toTaskInput(calendar, false)).not.toHaveProperty("scheduleMode");
+    expect(
+      toTaskInput(calendar, false, false, { editing: true, wasFloating: true }),
+    ).toEqual(
+      expect.objectContaining({
+        lastDoneBefore: null,
+        scheduleMode: "CALENDAR",
+        startDate: "2027-01-15",
+      }),
+    );
+  });
+
+  it("SHOULD model a floating week WITH no weekdays AND keep the chosen days for the calendar", () => {
+    const week = form({
+      frequency: "weekdays",
+      scheduleMode: "FROM_LAST_DONE",
+      weekdays: [2, 4],
+      weeks: 2,
+    });
+
+    expect(toTaskFrequency(week)).toEqual({
+      interval: 2,
+      kind: "INTERVAL",
+      unit: "WEEK",
+      weekdays: [],
+    });
+    expect(toTaskFrequency({ ...week, scheduleMode: "CALENDAR" })).toEqual({
+      interval: 2,
+      kind: "INTERVAL",
+      unit: "WEEK",
+      weekdays: [2, 4],
+    });
+    expect(taskFormErrors({ ...week, weekdays: [] }, today).weekdays).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    ["daily", true],
+    ["every", true],
+    ["weekdays", true],
+    ["once", false],
+    ["timesPerWeek", false],
+  ] as const)(
+    "SHOULD say whether %s can count from the last time: %s",
+    (frequency, expected) => {
+      expect(canCountFromLastDone(form({ frequency }))).toBe(expected);
+    },
+  );
+
+  it("SHOULD NOT treat a one-time task as counting from the last time even WITH the mode stored", () => {
+    const body = toTaskInput(
+      form({ frequency: "once", scheduleMode: "FROM_LAST_DONE" }),
+      false,
+    );
+
+    expect(body).not.toHaveProperty("scheduleMode");
+    expect(body).toHaveProperty("startDate");
+  });
+
+  it("SHOULD refuse a last time done after today OR more than ten years back", () => {
+    expect(
+      taskFormErrors(form({ ...floating, lastDoneBefore: "2026-12-22" }), today)
+        .lastDone,
+    ).toBe(true);
+    expect(
+      taskFormErrors(form({ ...floating, lastDoneBefore: "2016-12-20" }), today)
+        .lastDone,
+    ).toBe(true);
+    expect(
+      taskFormErrors(form({ ...floating, lastDoneBefore: "2016-12-21" }), today)
+        .lastDone,
+    ).toBe(false);
+    expect(
+      taskFormErrors(form({ ...floating, lastDoneBefore: today }), today)
+        .lastDone,
+    ).toBe(false);
+    expect(
+      taskFormErrors(form({ lastDoneBefore: "2030-01-01" }), today).lastDone,
+    ).toBe(false);
+  });
+
+  it("SHOULD NOT check the start date WHEN the task counts from the last time", () => {
+    expect(
+      taskFormErrors(form({ ...floating, startDate: "" }), today).dates,
+    ).toBe(false);
+    expect(taskFormErrors(form({ startDate: "" }), today).dates).toBe(true);
+  });
+
+  it("SHOULD send the room (null clears it on an edit) AND only the stored maintenance choice", () => {
+    expect(toTaskInput(form(), false)).not.toHaveProperty("roomId");
+    expect(toTaskInput(form({ roomId: "room-1" }), false)).toEqual(
+      expect.objectContaining({ roomId: "room-1" }),
+    );
+    expect(
+      toTaskInput(form(), false, false, { editing: true, wasFloating: false }),
+    ).toEqual(expect.objectContaining({ roomId: null }));
+    expect(toTaskInput(form(), false)).not.toHaveProperty("maintenance");
+    expect(
+      toTaskInput(form({ maintenance: true, maintenanceTouched: true }), false),
+    ).toEqual(expect.objectContaining({ maintenance: true }));
+    expect(
+      toTaskInput(form({ maintenance: null, maintenanceTouched: true }), false),
+    ).toEqual(expect.objectContaining({ maintenance: null }));
+  });
+
+  it("SHOULD compute the effective maintenance from the rule AND let a stored choice win", () => {
+    expect(effectiveMaintenance(form())).toBe(false);
+    expect(
+      effectiveMaintenance(form({ everyUnit: "MONTH", frequency: "every" })),
+    ).toBe(true);
+    expect(effectiveMaintenance(form(floating))).toBe(true);
+    expect(
+      effectiveMaintenance(form({ ...floating, maintenance: false })),
+    ).toBe(false);
+    expect(effectiveMaintenance(form({ maintenance: true }))).toBe(true);
+  });
+
+  it("SHOULD read the room, the mode, the last time and the stored maintenance back on an edit", () => {
+    const task = taskFixture({
+      frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK", weekdays: [] },
+      lastDoneBefore: "2026-08-12",
+      maintenance: { automatic: false, value: false },
+      roomId: "room-1",
+      scheduleMode: "FROM_LAST_DONE",
+    });
+    const state = fromTask(task, today);
+
+    expect(state).toEqual(
+      expect.objectContaining({
+        frequency: "weekdays",
+        lastDoneBefore: "2026-08-12",
+        maintenance: false,
+        maintenanceTouched: false,
+        roomId: "room-1",
+        scheduleMode: "FROM_LAST_DONE",
+        weeks: 2,
+      }),
+    );
+    expect(state.weekdays.length).toBe(1);
+    expect(
+      fromTask(
+        taskFixture({ maintenance: { automatic: true, value: true } }),
+        today,
+      ).maintenance,
+    ).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 export type FlashMessage =
   | "routines.addTemplate.done"
   | "routines.addTemplate.doneSkipped"
+  | "routines.markDone.toastDone"
   | "routines.review.created"
   | "routines.saveTemplate.done"
   | "routines.saveTemplate.replaced";
@@ -15,12 +16,17 @@ export type FlashMessage =
 export interface RoutineFlash {
   count?: number;
   message: FlashMessage;
+  // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
+  name?: string;
   skipped?: number;
+  undo?: { dueDate: string; taskId: string };
 }
 
 type FlashMessageCounted = Exclude<
   FlashMessage,
-  "routines.saveTemplate.done" | "routines.saveTemplate.replaced"
+  | "routines.markDone.toastDone"
+  | "routines.saveTemplate.done"
+  | "routines.saveTemplate.replaced"
 >;
 
 type Listener = (flash: null | RoutineFlash) => void;
@@ -30,6 +36,10 @@ export function flashText(
   flash: RoutineFlash,
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {
+  if (flash.name !== undefined) {
+    return t(flash.message as TranslationKeys, { name: flash.name });
+  }
+
   if (flash.count === undefined) {
     return t(flash.message as TranslationKeys);
   }

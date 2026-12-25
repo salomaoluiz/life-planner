@@ -284,7 +284,11 @@ const routineTestIds = {
     upcoming: "routines.notices.upcoming",
   },
   // Spec 182: the "View task history" entry the occurrence menu of Today, Week and Overdue share.
-  occurrenceMenu: { history: "routines.occurrenceMenu.history" },
+  occurrenceMenu: {
+    history: "routines.occurrenceMenu.history",
+    // Spec 185 FR 22: "Mark done with a note" opens the Mark done dialog.
+    markNote: "routines.occurrenceMenu.markNote",
+  },
   overdue: {
     alert: (taskId: string, userId: string) =>
       `routines.overdue.alert.${taskId}.${userId}`,
@@ -379,6 +383,8 @@ const routineTestIds = {
     edit: (roomId: string) => `routines.rooms.edit.${roomId}`,
     empty: "routines.rooms.empty",
     form: "routines.rooms.form",
+    // A refusal that is not about the name (the room limit has its own id).
+    formError: "routines.rooms.formError",
     formTitle: "routines.rooms.formTitle",
     icon: "routines.rooms.icon",
     limit: "routines.rooms.limit",
@@ -387,7 +393,11 @@ const routineTestIds = {
     moveUp: (roomId: string) => `routines.rooms.move.${roomId}.up`,
     name: "routines.rooms.name",
     nameError: "routines.rooms.nameError",
+    // The "New room" button of the phone sheet (the wide dialog always shows the form).
+    new: "routines.rooms.new",
     owner: (ownerId: string) => `routines.rooms.owner.${ownerId}`,
+    // The wrapper view of the owner chips (the kit ids are only prefixes).
+    ownerChips: "routines.rooms.owners",
     row: (roomId: string) => `routines.rooms.row.${roomId}`,
     screen: "routines.rooms.screen",
     submit: "routines.rooms.submit",

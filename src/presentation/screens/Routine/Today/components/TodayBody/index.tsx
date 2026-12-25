@@ -43,6 +43,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
         onChange={vm.onChangeOwner}
         onCheck={vm.onCheck}
         onMarkBy={vm.onMarkBy}
+        onMarkNote={vm.onMarkNote}
         onOpenTask={vm.onOpenTask}
         onPass={vm.onPass}
         onReveal={vm.onReveal}

@@ -8,6 +8,7 @@ import {
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
 import {
+  canCountFromLastDone,
   defaultTaskForm,
   EveryUnit,
   formatTimeInput,
@@ -38,6 +39,10 @@ function useForm(today: string) {
       frequency,
       rotationUnit:
         frequency === "timesPerWeek" ? "WEEK" : current.rotationUnit,
+      // Spec 185 FR 10: a one-time task and a weekly goal cannot count from the last time done.
+      scheduleMode: canCountFromLastDone({ ...current, frequency })
+        ? current.scheduleMode
+        : "CALENDAR",
     }));
   }
 
@@ -71,8 +76,8 @@ function useForm(today: string) {
   }
 
   return {
-    errors: taskFormErrors(state),
-    isValid: isTaskFormValid(state),
+    errors: taskFormErrors(state, today),
+    isValid: isTaskFormValid(state, today),
     load: (values: TaskFormState) => setState(values),
     // Spec 175 FR 16: People -> Rotation takes the order the caller prepared (the assignees, else everyone, by name);
     // Rotation -> People keeps the assignees as they were.
@@ -96,9 +101,16 @@ function useForm(today: string) {
     onEveryIntervalChange: (everyInterval: number) => patch({ everyInterval }),
     onEveryUnitChange: (everyUnit: EveryUnit) => patch({ everyUnit }),
     onFrequencyChange,
+    onLastDoneChange: (lastDoneBefore: string) => patch({ lastDoneBefore }),
+    // Spec 185 FR 18: touching the switch stores the choice; "Back to automatic" stores `null`.
+    onMaintenanceAutomatic: () =>
+      patch({ maintenance: null, maintenanceTouched: true }),
+    onMaintenanceChange: (maintenance: boolean) =>
+      patch({ maintenance, maintenanceTouched: true }),
     onNameChange: (name: string) => patch({ name }),
     onNotesChange: (notes: string) => patch({ notes }),
     onPeriodChange: (period: RoutineDayPeriod) => patch({ period }),
+    onRoomChange: (roomId: null | string) => patch({ roomId }),
     onRotationAdd,
     onRotationOrderChange: (rotationMemberIds: string[]) =>
       patch({ rotationMemberIds }),
@@ -107,6 +119,8 @@ function useForm(today: string) {
       patch({ rotationStartId }),
     onRotationUnitChange: (rotationUnit: RoutineRotationUnit) =>
       patch({ rotationUnit }),
+    onScheduleModeChange: (on: boolean) =>
+      patch({ scheduleMode: on ? "FROM_LAST_DONE" : "CALENDAR" }),
     onStartChange: (startDate: string) => patch({ startDate }),
     onTimeChoiceChange: (timeChoice: TimeChoice) => patch({ timeChoice }),
     onTimesChange: (times: number) => patch({ times }),

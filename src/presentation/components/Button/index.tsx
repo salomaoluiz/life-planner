@@ -34,7 +34,7 @@ export interface ButtonProps {
   /** Style of the container, for layout only (for example `flex: 1` in a row) */
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** Ghost only ("Delete ..." in edit forms); ignored by the other variants */
+  /** Ghost ("Delete ..." in edit forms) and, spec 185, Outline (the Delete of a room row); ignored by the other variants */
   tone?: "expense";
   /** Rendered after the label inside the button (e.g. the Integrations count chip, spec 165) */
   trailing?: React.ReactNode;

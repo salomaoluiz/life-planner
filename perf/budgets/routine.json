@@ -35,6 +35,15 @@
   "routine.mark-by.render.mount": {
     "maxCommits": 4
   },
+  "routine.mark-done.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_mark_done"
+  },
+  "routine.mark-done.render.mount": {
+    "maxCommits": 5
+  },
   "routine.move-family.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -79,6 +88,15 @@
   },
   "routine.person-report.render.mount": {
     "maxCommits": 4
+  },
+  "routine.rooms.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_rooms"
+  },
+  "routine.rooms.render.mount": {
+    "maxCommits": 5
   },
   "routine.routine-detail.mount.cold": {
     "maxDepth": 1,
@@ -153,9 +171,9 @@
     "maxCommits": 4
   },
   "routine.task-form.mount.cold": {
-    "maxDepth": 1,
+    "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 2,
+    "maxRequests": 3,
     "modal": "routines_task_form"
   },
   "routine.task-form.render.mount": {

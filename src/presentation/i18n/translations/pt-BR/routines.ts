@@ -502,6 +502,7 @@ const routines = {
     doneOnReadOnly: "Tarefas de agenda fixa são marcadas no próprio dia.",
     error: "Não foi possível marcar como feita.",
     next: "Próxima vez: {{date}} (conta a partir de {{from}})",
+    nextCalendar: "Próxima vez: {{date}}",
     nextToday: "hoje",
     note: "Observação (opcional)",
     noteHint: "Até 200 caracteres. Aparece no histórico da tarefa.",
@@ -735,6 +736,14 @@ const routines = {
     add: "Adicionar cômodo",
     cancelEdit: "Cancelar",
     colorLabel: "Cor",
+    colorName: {
+      graphite: "Grafite",
+      green: "Verde",
+      red: "Vermelho",
+      teal: "Azul-petróleo",
+      terracotta: "Terracota",
+      violet: "Violeta",
+    },
     count_one: "{{count}} tarefa",
     count_other: "{{count}} tarefas",
     countNone: "Nenhuma tarefa",
@@ -1157,8 +1166,19 @@ const routines = {
     preview: {
       afterDone:
         "Depois de feita, a próxima é {{count}} {{unit}} depois do dia em que for feita",
+      fixedHint: "Datas fixas: fazer antes ou depois não muda a agenda.",
       label: "PRÓXIMAS DATAS",
       overdueSince: "Atrasada desde {{date}}",
+      unit: {
+        day_one: "dia",
+        day_other: "dias",
+        month_one: "mês",
+        month_other: "meses",
+        week_one: "semana",
+        week_other: "semanas",
+        year_one: "ano",
+        year_other: "anos",
+      },
     },
     repeatEvery: "Repetir a cada",
     room: {

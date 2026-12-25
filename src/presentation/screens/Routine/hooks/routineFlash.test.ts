@@ -52,3 +52,21 @@ it("SHOULD pick the plural form of a counted message AND leave a plain one alone
     "routines.saveTemplate.done",
   );
 });
+
+it("SHOULD say '<task> marked as done' with the name AND carry the occurrence to undo (spec 185)", () => {
+  const t = jest.fn(
+    (key: string, params?: Record<string, unknown>) =>
+      `${key} ${JSON.stringify(params)}`,
+  );
+
+  expect(
+    flashText(
+      {
+        message: "routines.markDone.toastDone",
+        name: "Filter",
+        undo: { dueDate: "2026-12-24", taskId: "t-1" },
+      },
+      t as never,
+    ),
+  ).toBe('routines.markDone.toastDone {"name":"Filter"}');
+});

@@ -43,6 +43,26 @@ const TEMPLATES = {
   sheetHeader: { bottom: 12, gap: 10, horizontal: 16, top: 10 },
 };
 
+export type SheetFrame =
+  | "maintenanceNew"
+  | "markDone"
+  | "notices"
+  | "person"
+  | "request"
+  | "rooms"
+  | "templates";
+
+// Spec 185 (artboards "Web · Cômodos", "Marcar feita" web and sheet): the Rooms dialog has radius 22, padding 32 and a gap of 22
+// between its header and its columns, no line under the header; the Mark done dialog is 760 wide with radius 20, padding 28 and a
+// gap of 20, its footer has no line. The phone sheet has radius 20, a 40x4 grabber 20 px from the top, padding 16 and a gap of 14,
+// the footer buttons side by side with the bottom padding 28.
+const DIALOG_FRAMES = {
+  maintenanceNew: { gap: 20, padding: 28, radius: 20, width: 760 },
+  markDone: { gap: 20, padding: 28, radius: 20, width: 760 },
+  rooms: { gap: 22, padding: 32, radius: 22, width: 1040 },
+};
+const DIALOG_SHEET = { bottom: 28, gap: 14, grabberTop: 20, horizontal: 16 };
+
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
     ? {
@@ -65,8 +85,12 @@ function useStyles(
   fluid?: { height: number; width: number },
   paneHeight?: number,
   wideMaxWidth?: number,
-  frame?: "notices" | "person" | "request" | "templates",
+  frame?: SheetFrame,
 ) {
+  const dialog =
+    frame === "rooms" || frame === "markDone" || frame === "maintenanceNew"
+      ? DIALOG_FRAMES[frame]
+      : undefined;
   const templates = frame === "templates";
   const person = frame === "person";
   const notices = frame === "notices" || person;
@@ -77,6 +101,7 @@ function useStyles(
   if (wideForm) {
     maxWidth =
       wideMaxWidth ??
+      dialog?.width ??
       (medium ? sizes.formDialogMaxWidthMedium : sizes.formDialogMaxWidth);
   }
   // Spec 047 FR 30: the import wizard is a wider form (about 1040 px on expanded).
@@ -100,13 +125,13 @@ function useStyles(
     maxHeight: "90%",
     maxWidth,
     // Outer breathing room: the close button never touches the dialog border.
-    paddingTop: request ? 0 : spacing.xs,
+    paddingTop: request || dialog ? 0 : spacing.xs,
     width: "100%",
   } as const;
   const compactSheet = {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: request ? frameRadius() : radius.sheet,
-    borderTopRightRadius: request ? frameRadius() : radius.sheet,
+    borderTopLeftRadius: request || dialog ? frameRadius() : radius.sheet,
+    borderTopRightRadius: request || dialog ? frameRadius() : radius.sheet,
     maxHeight: "90%",
   } as const;
   let sheetStyle: ViewStyle = compactSheet;
@@ -216,6 +241,10 @@ function useStyles(
   });
 
   // The notices frame only replaces the body, the grabber and the two headers of the request frame.
+  if (dialog) {
+    return { ...base, ...dialogStyles(dialog, wideForm) };
+  }
+
   if (templates) {
     return { ...base, ...templatesStyles(wideForm) };
   }
@@ -279,7 +308,75 @@ function useStyles(
     });
   }
 
+  function dialogStyles(
+    frameStyle: (typeof DIALOG_FRAMES)[keyof typeof DIALOG_FRAMES],
+    wide: boolean,
+  ) {
+    const { gap, padding } = frameStyle;
+
+    return StyleSheet.create({
+      body: wide
+        ? {
+            gap,
+            paddingBottom: frame === "rooms" ? padding : 0,
+            paddingHorizontal: padding,
+            paddingTop: gap,
+          }
+        : {
+            gap: DIALOG_SHEET.gap,
+            paddingBottom: DIALOG_SHEET.gap,
+            paddingHorizontal: DIALOG_SHEET.horizontal,
+            paddingTop: DIALOG_SHEET.gap,
+          },
+      footer: wide
+        ? {
+            alignItems: "center",
+            flexDirection: "row",
+            paddingBottom: padding,
+            paddingHorizontal: padding,
+            paddingTop: gap,
+          }
+        : {
+            flexDirection: "row-reverse",
+            gap: 10,
+            paddingBottom: DIALOG_SHEET.bottom,
+            paddingHorizontal: DIALOG_SHEET.horizontal,
+          },
+      footerAction: wide ? {} : { flex: 1 },
+      footerEnd: { flexDirection: "row", gap: 10 },
+      grabber: {
+        alignSelf: "center",
+        backgroundColor: colors.border,
+        borderRadius: NOTICES.grabber.radius,
+        height: GRABBER.height,
+        marginTop: DIALOG_SHEET.grabberTop,
+        width: GRABBER.width,
+      },
+      grabberArea: { paddingVertical: 0 },
+      header: {
+        alignItems: "center",
+        columnGap: spacing.sm,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: DIALOG_SHEET.horizontal,
+        paddingTop: DIALOG_SHEET.gap,
+      },
+      headerForm: {
+        alignItems: "center",
+        columnGap: 12,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: padding,
+        paddingTop: padding,
+      },
+    });
+  }
+
   function frameRadius() {
+    if (dialog) {
+      return dialog.radius;
+    }
+
     if (notices) {
       return NOTICES.radius;
     }

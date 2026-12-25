@@ -71,6 +71,8 @@ export const colorLiteralIgnores = [
   // stored routine colors are user data (spec 173)
   "src/presentation/constants/routineAppearance.ts",
   "src/presentation/constants/templateAppearance.ts",
+  // the fixed colors of the rooms and maintenance design (spec 185)
+  "src/presentation/constants/roomAppearance.ts",
 ];
 
 const testsAndMocks = [

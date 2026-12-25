@@ -497,6 +497,7 @@ const routines = {
     doneOnReadOnly: "Calendar tasks are marked on their own day.",
     error: "Couldn't mark it as done.",
     next: "Next time: {{date}} (counts from {{from}})",
+    nextCalendar: "Next time: {{date}}",
     nextToday: "today",
     note: "Note (optional)",
     noteHint: "Up to 200 characters. Shows in the task history.",
@@ -731,6 +732,14 @@ const routines = {
     add: "Add room",
     cancelEdit: "Cancel",
     colorLabel: "Color",
+    colorName: {
+      graphite: "Graphite",
+      green: "Green",
+      red: "Red",
+      teal: "Teal",
+      terracotta: "Terracotta",
+      violet: "Violet",
+    },
     count_one: "{{count}} task",
     count_other: "{{count}} tasks",
     countNone: "No tasks",
@@ -1153,8 +1162,20 @@ const routines = {
     preview: {
       afterDone:
         "After it is done, the next is {{count}} {{unit}} after the day it is done",
+      fixedHint:
+        "Fixed dates: doing it earlier or later does not change the schedule.",
       label: "NEXT DATES",
       overdueSince: "Overdue since {{date}}",
+      unit: {
+        day_one: "day",
+        day_other: "days",
+        month_one: "month",
+        month_other: "months",
+        week_one: "week",
+        week_other: "weeks",
+        year_one: "year",
+        year_other: "years",
+      },
     },
     repeatEvery: "Repeat every",
     room: {

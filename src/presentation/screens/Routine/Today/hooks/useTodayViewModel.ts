@@ -426,6 +426,9 @@ function useTodayViewModel() {
     onlyMine: ui.onlyMine,
     onMarkBy: (model: OccurrenceUI) =>
       openLater(() => openModal("routines_mark_by", paramsOf(model))),
+    // Spec 185 FR 22: "Mark done with a note" opens the Mark done dialog for this occurrence.
+    onMarkNote: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_mark_done", paramsOf(model))),
     onNewRoutine: () => router.push("/routines" as never),
     onNext: () => goTo(addDays(current, 1)),
     onOnlyMineChange: () => ui.setOnlyMine(!ui.onlyMine),

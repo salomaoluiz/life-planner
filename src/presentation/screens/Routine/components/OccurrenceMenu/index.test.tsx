@@ -185,3 +185,66 @@ it("SHOULD NOT offer the history entry WITHOUT the handler", () => {
 
   expect(screen.queryByTestId("routines.occurrenceMenu.history")).toBeNull();
 });
+
+it("SHOULD offer Mark done with a note on an open row WHEN the handler is given AND call it (spec 185)", () => {
+  const onMarkDoneWithNote = jest.fn();
+  const onClose = jest.fn();
+
+  render(
+    <OccurrenceMenu
+      anchor={<Text>anchor</Text>}
+      meId="u-1"
+      model={model()}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onClose={onClose}
+      onMarkBy={jest.fn()}
+      onMarkDoneWithNote={onMarkDoneWithNote}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      today="2026-12-21"
+      visible
+    />,
+  );
+
+  fireEvent.press(screen.getByTestId("routines.occurrenceMenu.markNote"));
+
+  expect(onClose).toHaveBeenCalled();
+  expect(onMarkDoneWithNote).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD NOT offer Mark done with a note WITHOUT the handler, on a marked row OR on a read-only one", () => {
+  setup(model());
+  expect(screen.queryByTestId("routines.occurrenceMenu.markNote")).toBeNull();
+  screen.unmount();
+
+  const base = {
+    anchor: <Text>anchor</Text>,
+    meId: "u-1",
+    onCancelRequest: jest.fn(),
+    onChange: jest.fn(),
+    onClose: jest.fn(),
+    onMarkBy: jest.fn(),
+    onMarkDoneWithNote: jest.fn(),
+    onOpenTask: jest.fn(),
+    onPass: jest.fn(),
+    onSkip: jest.fn(),
+    onSwap: jest.fn(),
+    onUndo: jest.fn(),
+    today: "2026-12-21",
+    visible: true,
+  };
+  const marked = render(
+    <OccurrenceMenu {...base} model={model({ marked: true })} />,
+  );
+
+  expect(screen.queryByTestId("routines.occurrenceMenu.markNote")).toBeNull();
+  marked.unmount();
+
+  render(<OccurrenceMenu {...base} model={model({ readOnly: true })} />);
+
+  expect(screen.queryByTestId("routines.occurrenceMenu.markNote")).toBeNull();
+});

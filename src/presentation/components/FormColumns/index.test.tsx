@@ -185,3 +185,36 @@ describe("fluid sheet (spec 048 FR 26-28)", () => {
     expect(screen.getByText("middle")).toBeTruthy();
   });
 });
+
+it("SHOULD draw the plain two columns 36 px apart with no line AND the given proportion (spec 185)", () => {
+  jest.mocked(theme.useBreakpoint).mockReturnValue("expanded");
+  render(
+    <BottomSheet
+      closeLabel="Close"
+      onClose={jest.fn()}
+      size="form"
+      title="T"
+      visible
+    >
+      <FormColumns
+        left={<Text>left</Text>}
+        leftFlex={1.3}
+        plain
+        right={<Text>right</Text>}
+        rightFlex={1}
+        testID="cols"
+      />
+    </BottomSheet>,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("cols-column-left").props.style),
+  ).toEqual(expect.objectContaining({ flex: 1.3 }));
+  const right = StyleSheet.flatten(
+    screen.getByTestId("cols-column-right").props.style,
+  );
+
+  expect(right).toEqual(expect.objectContaining({ flex: 1 }));
+  expect(right.borderLeftWidth).toBeUndefined();
+  expect(rootStyle().columnGap).toBe(36);
+});

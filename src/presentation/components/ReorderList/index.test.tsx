@@ -167,3 +167,23 @@ describe("moveItem", () => {
     expect(moveItem(items, 5, 0)).toBe(items);
   });
 });
+
+it("SHOULD draw the rows variant: one bordered box with a line between the rows, a 16 px grip AND no number (spec 185)", () => {
+  setup({ variant: "rows" });
+
+  expect(StyleSheet.flatten(screen.getByTestId("list").props.style)).toEqual(
+    expect.objectContaining({ borderRadius: 16, borderWidth: 1 }),
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("row-a").props.style).borderTopWidth,
+  ).toBeUndefined();
+  expect(StyleSheet.flatten(screen.getByTestId("row-b").props.style)).toEqual(
+    expect.objectContaining({
+      borderTopWidth: 1,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    }),
+  );
+  expect(screen.queryByText("1")).toBeNull();
+  expect(screen.getByTestId("row-b.up")).toBeTruthy();
+});

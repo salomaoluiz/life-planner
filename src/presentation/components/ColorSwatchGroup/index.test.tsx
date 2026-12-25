@@ -82,3 +82,24 @@ it("SHOULD draw the ring variant: 36 px circles with a 3 px ring AND no check (s
     expect.objectContaining({ borderColor: lightTheme.colors.surface }),
   );
 });
+
+it("SHOULD draw the room variant: 32 px circles, the chosen one with a surface ring AND an accent ring, and the ids from swatchTestID (spec 185)", () => {
+  setup({
+    swatchTestID: (value) => `rooms.color.${value}`,
+    value: "#EF4444",
+    variant: "room",
+  });
+
+  const selected = screen.getByTestId("rooms.color.#EF4444");
+
+  expect(StyleSheet.flatten(selected.props.style)).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#EF4444",
+      height: 32,
+      width: 32,
+    }),
+  );
+  expect(screen.getByTestId("rooms.color.#EF4444-ring")).toBeTruthy();
+  expect(screen.queryByTestId("rooms.color.#F59E0B-ring")).toBeNull();
+  expect(screen.queryByTestId("swatches-swatch-#EF4444")).toBeNull();
+});

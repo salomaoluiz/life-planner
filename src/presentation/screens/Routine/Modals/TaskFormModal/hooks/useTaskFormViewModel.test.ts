@@ -5,16 +5,23 @@ import { modalNavigation } from "@tests/modalNavigation";
 
 import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
+import {
+  clearTaskFormDraft,
+  setTaskFormDraft,
+} from "@screens/Routine/hooks/taskFormDraft";
 import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 
 import { routineFixture, taskFixture } from "../../../mocks/fixtures";
+import { defaultTaskForm } from "../models/taskFormMapping";
 import useTaskFormViewModel from "./useTaskFormViewModel";
 
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/useRoutineRooms");
 jest.mock("@screens/Routine/hooks/useRoutineBalance");
 jest.mock("@screens/Routine/hooks/useTaskTurns", () => ({
   __esModule: true,
@@ -42,6 +49,7 @@ jest.mock("@application/useCases", () => {
 });
 
 const mutate = jest.fn();
+let rooms: unknown[] = [];
 const family = routineFixture();
 const personal = routineFixture({
   owner: { id: "u-1", name: "", type: "USER" as never },
@@ -58,6 +66,9 @@ function setup(
     data: { archivedTasks: [], item, tasks: [taskFixture()] },
   } as never);
   jest.mocked(useRoutineBalance).mockReturnValue({ data: undefined } as never);
+  jest
+    .mocked(useRoutineRooms)
+    .mockReturnValue({ data: { items: rooms, readOnly: false } } as never);
   jest.mocked(useRoutineMembers).mockReturnValue({
     isLoading: false,
     members,
@@ -73,7 +84,11 @@ function setup(
   return renderHook(() => useTaskFormViewModel());
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  rooms = [];
+  clearTaskFormDraft();
+});
 
 it("SHOULD not save WITHOUT a name", () => {
   const { result } = setup();
@@ -541,5 +556,253 @@ describe("weight and load (spec 176)", () => {
     });
     expect(again.result.current.taskLoad.mineIsSelf).toBe(true);
     expect(result.current.taskLoad.mine).toBeNull();
+  });
+});
+
+describe("rooms, count from the last time done and maintenance (spec 185)", () => {
+  const roomList = [
+    {
+      color: "#6D28D9",
+      icon: "sofa",
+      id: "room-1",
+      name: "Living room",
+      owner: { id: "f-1", type: "FAMILY" },
+      position: 1,
+      taskCount: 0,
+    },
+  ];
+
+  beforeEach(() => {
+    jest.useFakeTimers({
+      doNotFake: [
+        "cancelAnimationFrame",
+        "cancelIdleCallback",
+        "clearImmediate",
+        "clearInterval",
+        "clearTimeout",
+        "nextTick",
+        "performance",
+        "queueMicrotask",
+        "requestAnimationFrame",
+        "requestIdleCallback",
+        "setImmediate",
+        "setInterval",
+        "setTimeout",
+      ],
+      now: new Date(2026, 11, 24, 12),
+    });
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it("SHOULD list the rooms of the routine with No room last AND send the picked room", () => {
+    rooms = roomList;
+    const { result } = setup();
+
+    expect(result.current.roomChoices.map((choice) => choice.id)).toEqual([
+      "room-1",
+      null,
+    ]);
+
+    act(() => {
+      result.current.onNameChange("Filter");
+      result.current.onRoomChange("room-1");
+    });
+    act(() => result.current.onSave());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ roomId: "room-1" }),
+    );
+  });
+
+  it("SHOULD send no room on a create without one AND null to clear it on an edit", () => {
+    const created = setup();
+
+    act(() => created.result.current.onNameChange("Filter"));
+    act(() => created.result.current.onSave());
+
+    expect(mutate.mock.calls[0][0]).not.toHaveProperty("roomId");
+
+    const edited = setup({ id: "t-1", routineId: "r-1" });
+
+    act(() => edited.result.current.onSave());
+
+    expect(mutate.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ roomId: null }),
+    );
+  });
+
+  it("SHOULD fall back to no room WHEN the chosen room was deleted", () => {
+    rooms = roomList;
+    const { result } = setup();
+
+    act(() => result.current.onRoomChange("gone"));
+
+    expect(result.current.roomId).toBeNull();
+  });
+
+  it("SHOULD show the open date as overdue for 12 Aug + 3 months WHEN today is 24 Dec (AC)", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onFrequencyChange("every");
+      result.current.onEveryUnitChange("MONTH");
+      result.current.onEveryIntervalChange(3);
+      result.current.onScheduleModeChange(true);
+      result.current.onLastDoneChange("2026-08-12");
+    });
+
+    expect(result.current.floating).toBe(true);
+    expect(result.current.nextDates.value).toBe(
+      "routines.task.preview.overdueSince",
+    );
+    expect(result.current.nextDates.hint).toBe(
+      "routines.task.preview.afterDone",
+    );
+  });
+
+  it("SHOULD show three fixed dates 15 Jan, 15 Apr and 15 Jul for a calendar task starting 15 Jan", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onFrequencyChange("every");
+      result.current.onEveryUnitChange("MONTH");
+      result.current.onEveryIntervalChange(3);
+      result.current.onStartChange("2027-01-15");
+    });
+
+    expect(result.current.nextDates.value).toBe(
+      "01/15/2027 · 04/15/2027 · 07/15/2027",
+    );
+    expect(result.current.nextDates.hint).toBe(
+      "routines.task.preview.fixedHint",
+    );
+  });
+
+  it("SHOULD send the mode AND the last time done, with no start date and no weekdays", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Filter");
+      result.current.onFrequencyChange("weekdays");
+      result.current.onWeeksChange(2);
+      result.current.onScheduleModeChange(true);
+      result.current.onLastDoneChange("2026-12-01");
+    });
+    act(() => result.current.onSave());
+
+    const body = mutate.mock.calls[0][0];
+
+    expect(body).toEqual(
+      expect.objectContaining({
+        frequency: {
+          interval: 2,
+          kind: "INTERVAL",
+          unit: "WEEK",
+          weekdays: [],
+        },
+        lastDoneBefore: "2026-12-01",
+        scheduleMode: "FROM_LAST_DONE",
+      }),
+    );
+    expect(body).not.toHaveProperty("startDate");
+  });
+
+  it("SHOULD NOT save a last time done in the future", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Filter");
+      result.current.onScheduleModeChange(true);
+      result.current.onLastDoneChange("2027-01-01");
+    });
+    act(() => result.current.onSave());
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(result.current.lastDoneError).toBe(true);
+  });
+
+  it("SHOULD turn the mode off WHEN the frequency becomes once", () => {
+    const { result } = setup();
+
+    act(() => result.current.onScheduleModeChange(true));
+    act(() => result.current.onFrequencyChange("once"));
+
+    expect(result.current.floating).toBe(false);
+    expect(result.current.canCountFromLastDone).toBe(false);
+  });
+
+  it("SHOULD show the effective maintenance, store the choice on a touch AND send null for Back to automatic", () => {
+    const { result } = setup({ id: "t-1", routineId: "r-1" });
+
+    expect(result.current.maintenanceValue).toBe(false);
+    expect(result.current.maintenanceChosen).toBe(false);
+
+    act(() => result.current.onSave());
+    expect(mutate.mock.calls[0][0]).not.toHaveProperty("maintenance");
+
+    act(() => result.current.onMaintenanceChange(true));
+    expect(result.current.maintenanceValue).toBe(true);
+    expect(result.current.maintenanceChosen).toBe(true);
+
+    act(() => result.current.onMaintenanceAutomatic());
+    act(() => result.current.onSave());
+
+    expect(result.current.maintenanceChosen).toBe(false);
+    expect(mutate.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ maintenance: null }),
+    );
+  });
+
+  it("SHOULD store maintenance on WHEN opened from New maintenance", () => {
+    const { result } = setup({ maintenance: "ON", routineId: "r-1" });
+
+    expect(result.current.state.maintenance).toBe(true);
+    expect(result.current.maintenanceChosen).toBe(true);
+  });
+
+  it("SHOULD keep what was typed in memory WHEN opening the Rooms modal AND restore it once", () => {
+    const first = setup({ routineId: "r-1" });
+
+    act(() => first.result.current.onNameChange("Typed before"));
+    act(() => first.result.current.onManageRooms());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_rooms", {
+      ownerId: "f-1",
+      ownerType: "FAMILY",
+    });
+    first.unmount();
+
+    const again = setup({ routineId: "r-1" });
+
+    expect(again.result.current.state.name).toBe("Typed before");
+
+    again.unmount();
+
+    expect(setup({ routineId: "r-1" }).result.current.state.name).toBe("");
+  });
+
+  it("SHOULD restore the draft over the stored task WHEN editing", () => {
+    setTaskFormDraft({
+      routineId: "r-1",
+      taskId: "t-1",
+      values: { ...defaultTaskForm("2026-12-24"), name: "Edited" },
+    });
+
+    const { result } = setup({ id: "t-1", routineId: "r-1" });
+
+    expect(result.current.state.name).toBe("Edited");
+  });
+
+  it("SHOULD ignore a draft of another form", () => {
+    setTaskFormDraft({
+      routineId: "other",
+      taskId: null,
+      values: { ...defaultTaskForm("2026-12-24"), name: "Not mine" },
+    });
+
+    const { result } = setup({ routineId: "r-1" });
+
+    expect(result.current.state.name).toBe("");
   });
 });

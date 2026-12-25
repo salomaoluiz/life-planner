@@ -29,6 +29,7 @@ export interface OccurrenceRowProps {
   onChange: (model: OccurrenceUI) => void;
   onCheck: (model: OccurrenceUI) => void;
   onMarkBy: (model: OccurrenceUI) => void;
+  onMarkNote?: (model: OccurrenceUI) => void;
   onOpenTask: (model: OccurrenceUI) => void;
   onPass: (model: OccurrenceUI) => void;
   // Reports the y of the row inside the scrolling content once, when it is highlighted.
@@ -180,6 +181,9 @@ function OccurrenceRow(props: OccurrenceRowProps) {
               onChange={() => props.onChange(model)}
               onClose={() => setMenuOpen(false)}
               onMarkBy={() => props.onMarkBy(model)}
+              onMarkDoneWithNote={
+                props.onMarkNote ? () => props.onMarkNote?.(model) : undefined
+              }
               onOpenTask={() => props.onOpenTask(model)}
               onPass={() => props.onPass(model)}
               onSkip={() => props.onSkip(model)}

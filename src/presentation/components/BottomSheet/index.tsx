@@ -23,7 +23,7 @@ import { isWeb } from "@utils/platform";
 
 import { fluidSheetSize } from "./fluidSize";
 import { SheetLayoutProvider } from "./SheetLayoutContext";
-import useStyles from "./styles";
+import useStyles, { SheetFrame } from "./styles";
 
 export interface BottomSheetProps {
   children: React.ReactNode;
@@ -34,7 +34,7 @@ export interface BottomSheetProps {
   footerStart?: React.ReactNode;
   /** Spec 177: `request` draws the frame of the request dialogs exactly (radius 24, header with a line, 22/800 title,
    * square close button, body and footer paddings; on the phone grabber 40x5, padding 12x16x20, title 20/800) */
-  frame?: "notices" | "person" | "request" | "templates";
+  frame?: SheetFrame;
   /** Spec 180: `notices` draws the routine notices dialog exactly (radius 22, header without a line, 22/800 title, outlined
    * 44 px close button, body 20x32x28 with gap 20; on the phone grabber 40x4, padding 10x16x24, gap 12, 18/800 title and
    * no close button: the sheet closes by the backdrop or a swipe) */
@@ -43,6 +43,10 @@ export interface BottomSheetProps {
   /** Spec 184: `templates` is the request frame of the template dialogs (header 22x28 with a line, 22/800 title, 40 px close
    * button of radius 12, body without padding for the two columns, footer 16x28 with a line; on the phone a 40x4 grabber,
    * header 10x16x12, 19/800 title, no close button and a footer 12x16x24 with a line) */
+  /** Spec 185: `rooms` is the Rooms dialog (radius 22, padding 32, no line under the 22/800 header, a 40 px outlined close button of
+   * radius 10), `markDone` the Mark done dialog (760 wide, radius 20, padding 28, 20/800 title, no close button, footer without a
+   * line) and `maintenanceNew` the small picker sheet of the same look; on the phone all three are a sheet of radius 20 with a 40x4
+   * grabber, padding 20x16x28, gap 14, an 18/800 title and the footer buttons side by side */
   headerTrailing?: React.ReactNode;
   /** Drawn before the title in the header, e.g. the tile of the routine a task belongs to (spec 173) */
   leading?: React.ReactNode;
@@ -82,6 +86,9 @@ function BottomSheet(props: BottomSheetProps) {
   const notices = props.frame === "notices" || person;
   const templates = props.frame === "templates";
   const request = props.frame === "request" || notices || templates;
+  const rooms = props.frame === "rooms";
+  const plain =
+    rooms || props.frame === "markDone" || props.frame === "maintenanceNew";
   const fluid =
     wideForm && props.size === "fluid" ? fluidSheetSize(window) : undefined;
   const panes = wideForm && !fluid && !!props.paneScroll;
@@ -168,6 +175,14 @@ function BottomSheet(props: BottomSheetProps) {
   }
 
   function titleSize() {
+    if (plain) {
+      if (!wideForm) {
+        return 18;
+      }
+
+      return rooms ? 22 : 20;
+    }
+
     if (templates) {
       return wideForm ? 22 : 19;
     }
@@ -180,6 +195,15 @@ function BottomSheet(props: BottomSheetProps) {
   }
 
   function subtitleStyle() {
+    if (plain) {
+      // The phone Mark done sheet names the task in 14/700 under the title (artboard "Celular · Manutenção").
+      if (!wideForm && !rooms) {
+        return { size: 14, weight: "700" as const };
+      }
+
+      return { size: wideForm ? 13 : 12, weight: "600" as const };
+    }
+
     if (templates) {
       return { size: 13, weight: "600" as const };
     }
@@ -199,6 +223,26 @@ function BottomSheet(props: BottomSheetProps) {
   function renderHeaderEnd() {
     if ((notices || templates) && !wideForm) {
       return props.headerTrailing;
+    }
+
+    // Spec 185: the Mark done and picker sheets have no close button (Cancel, the backdrop and Esc close them).
+    if (plain && !rooms) {
+      return props.headerTrailing;
+    }
+
+    if (rooms && wideForm) {
+      return (
+        <IconButton
+          accessibilityLabel={props.closeLabel}
+          cornerRadius={10}
+          diameter={40}
+          name="close"
+          onPress={props.onClose}
+          size={16}
+          testID={testID && `${testID}-close`}
+          variant="outlined"
+        />
+      );
     }
 
     return (
@@ -226,8 +270,16 @@ function BottomSheet(props: BottomSheetProps) {
     if (!wideForm || !(props.footer || props.footerStart)) {
       return props.footer ? (
         <View style={styles.footer} testID={testID && `${testID}-footer`}>
-          {props.footer}
-          {props.footerSecondary}
+          {plain ? (
+            <View style={styles.footerAction}>{props.footer}</View>
+          ) : (
+            props.footer
+          )}
+          {plain && props.footerSecondary ? (
+            <View style={styles.footerAction}>{props.footerSecondary}</View>
+          ) : (
+            props.footerSecondary
+          )}
         </View>
       ) : null;
     }
@@ -281,8 +333,8 @@ function BottomSheet(props: BottomSheetProps) {
             <View style={styles.title}>
               <Text.Heading
                 accessibilityRole="header"
-                numberOfLines={request ? 2 : 1}
-                {...(request
+                numberOfLines={request || plain ? 2 : 1}
+                {...(request || plain
                   ? { size: titleSize(), weight: "800" as const }
                   : {})}
                 testID={testID && `${testID}-title`}
@@ -290,8 +342,8 @@ function BottomSheet(props: BottomSheetProps) {
               />
               {props.subtitle ? (
                 <Text.Caption
-                  numberOfLines={request ? 2 : 1}
-                  {...(request ? subtitleStyle() : {})}
+                  numberOfLines={request || plain ? 2 : 1}
+                  {...(request || plain ? subtitleStyle() : {})}
                   testID={testID && `${testID}-subtitle`}
                   value={props.subtitle}
                 />

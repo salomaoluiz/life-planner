@@ -31,6 +31,8 @@ export interface ReorderListProps<T> {
   /** The up and down buttons (keyboard users, spec 175); the phone drags only */
   showArrows?: boolean;
   testID?: string;
+  /** Spec 185 `rows` (artboard "Web · Cômodos"): one bordered box with a line between the rows, a 16 px grip and no number */
+  variant?: "default" | "rows";
 }
 
 export { moveIndex, moveItem };
@@ -45,7 +47,10 @@ interface RowProps<T> {
 // Spec 175: an ordered list the user reorders by dragging the handle or with the up and down buttons, and removes
 // rows from. The drag moves a row by whole row heights and commits on release.
 function ReorderList<T>(props: ReorderListProps<T>) {
-  const { styles } = useReorderStyles(!!props.compact);
+  const { styles } = useReorderStyles(
+    !!props.compact,
+    props.variant === "rows",
+  );
   const showArrows = props.showArrows ?? true;
 
   return (
@@ -65,7 +70,9 @@ function ReorderList<T>(props: ReorderListProps<T>) {
 
 function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
   const { colors, sizes } = useKitTheme();
-  const { rowHeight, styles } = useReorderStyles(!!list.compact);
+  const grouped = list.variant === "rows";
+  const { rowHeight, styles } = useReorderStyles(!!list.compact, grouped);
+  const iconSize = grouped ? sizes.iconSm : sizes.iconMd;
   const { items, labels, onChange, onRemove } = list;
   const id = list.itemTestID?.(item);
   const [dragging, setDragging] = useState(false);
@@ -96,7 +103,14 @@ function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
   }
 
   return (
-    <View style={[styles.row, dragging ? styles.dragging : null]} testID={id}>
+    <View
+      style={[
+        styles.row,
+        grouped && position > 0 ? styles.rowSeparated : null,
+        dragging ? styles.dragging : null,
+      ]}
+      testID={id}
+    >
       <View
         accessibilityLabel={labels.drag}
         accessible={!!labels.drag}
@@ -106,17 +120,19 @@ function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
       >
         <Icon
           color={colors.textSecondary}
-          name="drag-vertical"
-          size={sizes.iconMd}
+          name={grouped ? "drag" : "drag-vertical"}
+          size={iconSize}
         />
       </View>
-      <View style={styles.number}>
-        <Text.BodyStrong
-          align="center"
-          color={colors.textSecondary}
-          value={String(position + 1)}
-        />
-      </View>
+      {grouped ? null : (
+        <View style={styles.number}>
+          <Text.BodyStrong
+            align="center"
+            color={colors.textSecondary}
+            value={String(position + 1)}
+          />
+        </View>
+      )}
       <View style={styles.slot}>{list.renderItem(item, position)}</View>
       {showArrows ? (
         <>
@@ -129,11 +145,7 @@ function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
             style={styles.button}
             testID={id && `${id}.up`}
           >
-            <Icon
-              color={colors.textPrimary}
-              name="arrow-up"
-              size={sizes.iconMd}
-            />
+            <Icon color={colors.textPrimary} name="arrow-up" size={iconSize} />
           </Touchable>
           <Touchable
             accessibilityLabel={labels.down(item)}
@@ -147,7 +159,7 @@ function Row<T>({ item, list, position, showArrows }: RowProps<T>) {
             <Icon
               color={colors.textPrimary}
               name="arrow-down"
-              size={sizes.iconMd}
+              size={iconSize}
             />
           </Touchable>
         </>

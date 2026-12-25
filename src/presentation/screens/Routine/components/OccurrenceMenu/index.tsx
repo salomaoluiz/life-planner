@@ -21,6 +21,8 @@ export interface OccurrenceMenuProps {
   onMarkBy: () => void;
   // Spec 179: a first "Mark done" entry (the phone missed rows have no button for it).
   onMarkDone?: { label: string; onPress: () => void; testID: string };
+  // Spec 185 FR 22: "Mark done with a note" (the Mark done dialog), after "Mark done" and before "Skip".
+  onMarkDoneWithNote?: () => void;
   onOpenTask: () => void;
   onPass: () => void;
   onSkip: () => void;
@@ -83,6 +85,16 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
   const items: MenuEntry[] = [
     ...(props.onMarkDone && !readOnly && !marked
       ? [{ key: "markDone", ...props.onMarkDone }]
+      : []),
+    ...(props.onMarkDoneWithNote && !readOnly && !marked
+      ? [
+          {
+            key: "markNote",
+            label: t("routines.markDone.confirmNote"),
+            onPress: props.onMarkDoneWithNote,
+            testID: routineTestIds.occurrenceMenu.markNote,
+          },
+        ]
       : []),
     ...requestItems.map((item) => requestEntries[item]),
     ...(!readOnly && !marked && !props.hideSkip

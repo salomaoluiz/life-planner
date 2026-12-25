@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 
+import { dangerLine } from "@components/utils/dangerLine";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 // Spec 176: the small button of a card row (the Apply of a suggestion): 44 px high, radius 12, padding 18.
@@ -147,10 +148,11 @@ function useStyles(
       border: undefined,
       label: tone === "expense" ? colors.expense : colors.accentText,
     },
+    // Spec 185 `tone="expense"`: the Delete of a room row (a soft red line and the expense label).
     outline: {
       background: colors.surface,
-      border: colors.border,
-      label: colors.textPrimary,
+      border: tone === "expense" ? dangerLine(colors) : colors.border,
+      label: tone === "expense" ? colors.expense : colors.textPrimary,
     },
     primary: {
       background: colors.accent,

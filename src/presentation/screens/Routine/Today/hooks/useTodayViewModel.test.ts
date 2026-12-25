@@ -289,6 +289,7 @@ describe("menu actions (the push waits one tick after the menu closed)", () => {
   it.each([
     ["onSkip", "routines_skip"],
     ["onMarkBy", "routines_mark_by"],
+    ["onMarkNote", "routines_mark_done"],
   ] as const)("SHOULD open the modal of %s", (action, modal) => {
     const { result } = setup();
     const open = result.current.sections[0].rows[0];

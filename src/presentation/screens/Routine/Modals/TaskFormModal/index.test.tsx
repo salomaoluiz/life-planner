@@ -9,6 +9,7 @@ jest.mock("./hooks");
 
 function setup(overrides: Partial<TaskFormVM> = {}) {
   const vm = {
+    canCountFromLastDone: true,
     confirmDelete: false,
     detailLine: "Next: today",
     errors: {
@@ -21,18 +22,23 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
       weekdays: false,
       weeks: false,
     },
+    floating: false,
     formError: undefined,
     isEditing: false,
     isFamily: true,
     isLoading: false,
     isRotation: false,
     isSaving: false,
+    lastDoneError: false,
+    maintenanceChosen: false,
+    maintenanceValue: false,
     markCount: 0,
     members: [
       { isSelf: true, name: "Ana", userId: "u-1" },
       { isSelf: false, name: "Bia", userId: "u-2" },
     ],
     nameTaken: false,
+    nextDates: { hint: "Fixed dates", value: "01/15/2027 · 04/15/2027" },
     onArchive: jest.fn(),
     onAssigneesChange: jest.fn(),
     onAssignModeChange: jest.fn(),
@@ -44,16 +50,22 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     onEveryIntervalChange: jest.fn(),
     onEveryUnitChange: jest.fn(),
     onFrequencyChange: jest.fn(),
+    onLastDoneChange: jest.fn(),
+    onMaintenanceAutomatic: jest.fn(),
+    onMaintenanceChange: jest.fn(),
+    onManageRooms: jest.fn(),
     onNameChange: jest.fn(),
     onNotesChange: jest.fn(),
     onPeriodChange: jest.fn(),
     onRangeToggle: jest.fn(),
+    onRoomChange: jest.fn(),
     onRotationAdd: jest.fn(),
     onRotationOrderChange: jest.fn(),
     onRotationRemove: jest.fn(),
     onRotationStartChange: jest.fn(),
     onRotationUnitChange: jest.fn(),
     onSave: jest.fn(),
+    onScheduleModeChange: jest.fn(),
     onStartChange: jest.fn(),
     onTimeChoiceChange: jest.fn(),
     onTimesChange: jest.fn(),
@@ -62,6 +74,11 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     onWeeksChange: jest.fn(),
     onWeightChange: jest.fn(),
     rangeOpen: false,
+    roomChoices: [
+      { id: "room-1", label: "Living room", swatch: "#6D28D9" },
+      { id: null, label: "No room", swatch: null },
+    ],
+    roomId: null,
     rotationCandidates: [],
     rotationDisabledReason: null,
     rotationError: false,
@@ -200,6 +217,7 @@ it("SHOULD show the errors: a taken name, the form error AND the field errors af
     errors: {
       dates: true,
       interval: true,
+      lastDone: false,
       name: true,
       notes: true,
       rotation: false,
@@ -398,5 +416,125 @@ describe("weight and load (spec 176)", () => {
 
     expect(screen.queryByTestId("routines.taskForm.weight")).toBeNull();
     expect(screen.queryByTestId("routines.taskForm.load")).toBeNull();
+  });
+});
+
+describe("rooms, count from the last time done and maintenance (spec 185)", () => {
+  beforeEach(() => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("expanded");
+  });
+
+  afterEach(() => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("compact");
+  });
+
+  it("SHOULD offer the rooms as chips AND report a pick AND open the Rooms modal", () => {
+    const vm = setup();
+
+    expect(screen.getByTestId("routines.taskForm.room")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.room.NONE").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+
+    fireEvent.press(screen.getByTestId("routines.taskForm.room.room-1"));
+    fireEvent.press(screen.getByTestId("routines.taskForm.manageRooms"));
+    fireEvent.press(screen.getByTestId("routines.taskForm.room.NONE"));
+
+    expect(vm.onRoomChange).toHaveBeenNthCalledWith(1, "room-1");
+    expect(vm.onManageRooms).toHaveBeenCalledTimes(1);
+    expect(vm.onRoomChange).toHaveBeenNthCalledWith(2, null);
+  });
+
+  it("SHOULD toggle counting from the last time done AND show Starts on while it is off", () => {
+    const vm = setup();
+
+    expect(screen.getByTestId("routines.taskForm.startsOn")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.taskForm.lastDoneBefore")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("routines.taskForm.fromLastDone"));
+
+    expect(vm.onScheduleModeChange).toHaveBeenCalledWith(true);
+  });
+
+  it("SHOULD show Last time done on WHEN counting from the last time", () => {
+    setup({
+      floating: true,
+      state: {
+        ...defaultTaskForm("2026-12-21"),
+        lastDoneBefore: "2026-08-12",
+        name: "Filter",
+        scheduleMode: "FROM_LAST_DONE",
+      } as never,
+    });
+
+    expect(
+      screen.getByTestId("routines.taskForm.lastDoneBefore"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.taskForm.startsOn")).toBeNull();
+  });
+
+  it("SHOULD disable the switch AND say why for a weekly goal", () => {
+    const vm = setup({ canCountFromLastDone: false });
+
+    expect(
+      screen.getByText("routines.task.fromLastDone.disabled"),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("routines.taskForm.fromLastDone"));
+
+    expect(vm.onScheduleModeChange).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD show the maintenance switch with its effective value AND a way back to automatic once a choice is stored", () => {
+    const vm = setup({ maintenanceChosen: true, maintenanceValue: true });
+
+    expect(
+      screen.getByTestId("routines.taskForm.maintenance").props
+        .accessibilityState,
+    ).toMatchObject({ checked: true });
+
+    fireEvent.press(screen.getByTestId("routines.taskForm.maintenance"));
+    fireEvent.press(screen.getByTestId("routines.taskForm.maintenance.auto"));
+
+    expect(vm.onMaintenanceChange).toHaveBeenCalledWith(false);
+    expect(vm.onMaintenanceAutomatic).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD show the automatic hint WHEN no choice is stored", () => {
+    setup();
+
+    expect(
+      screen.getByText("routines.task.maintenance.autoHint"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("routines.taskForm.maintenance.auto"),
+    ).toBeNull();
+  });
+
+  it("SHOULD show the next dates panel with its hint", () => {
+    setup();
+
+    expect(
+      screen.getByTestId("routines.taskForm.preview-value"),
+    ).toHaveTextContent("01/15/2027 · 04/15/2027");
+    expect(screen.getByText("Fixed dates")).toBeOnTheScreen();
+  });
+});
+
+describe("the phone sheet (spec 185)", () => {
+  it("SHOULD show the room as a picker row AND keep Starts on out of the card", () => {
+    setup();
+
+    expect(screen.getByTestId("routines.taskForm.room")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.taskForm.room.NONE")).toBeNull();
+    expect(screen.queryByTestId("routines.taskForm.startsOn")).toBeNull();
+    expect(
+      screen.getByTestId("routines.taskForm.preview-value"),
+    ).toBeOnTheScreen();
   });
 });
