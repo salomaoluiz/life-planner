@@ -768,3 +768,43 @@ describe("trip settlement row (spec 160 FR 23)", () => {
     ).toBeNull();
   });
 });
+
+describe("routine chip (spec 187 FR 8)", () => {
+  it("SHOULD show the routine chip AFTER the trip chip WHEN the row is linked to a routine", () => {
+    const item = new TransactionUIModel(
+      makeTransactionDTO({
+        routine: { color: "#EA580C", icon: "paw", name: "Mel's care" },
+        routineId: "r-1",
+        trip: { color: "#0C4A6E", icon: "airplane", name: "Portugal" },
+        tripId: "trip-1",
+      }),
+    );
+
+    render(<TransactionRow item={item} onPress={jest.fn()} />);
+
+    const chip = screen.getByTestId("finance.transaction.routineChip.tx-1");
+    const trip = screen.getByTestId(transactionsTestIds.tripChip);
+
+    expect(chip).toBeOnTheScreen();
+    expect(
+      screen.getByText(/financial.transactions.routine.chip/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.toJSON() && JSON.stringify(screen.toJSON()).indexOf("tripChip"),
+    ).toBeLessThan(JSON.stringify(screen.toJSON()).indexOf("routineChip.tx-1"));
+    expect(trip).toBeOnTheScreen();
+  });
+
+  it("SHOULD show no chip WHEN the routine is not in the lookups", () => {
+    render(
+      <TransactionRow
+        item={new TransactionUIModel(makeTransactionDTO({ routineId: "r-1" }))}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByTestId("finance.transaction.routineChip.tx-1"),
+    ).toBeNull();
+  });
+});

@@ -1,8 +1,9 @@
 import { View } from "react-native";
 
-import { BottomSheet, Button, Callout, Text } from "@components";
+import { BottomSheet, Button, Callout, Text, WarnPanel } from "@components";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import routineTestIds from "@screens/Routine/testIds";
 
 export interface DeleteRoutineConfirmProps {
@@ -10,6 +11,8 @@ export interface DeleteRoutineConfirmProps {
   count: number;
   // `inline`: the red box of the wide detail; `dialog`: a confirm dialog (compact detail, archived list).
   layout: "dialog" | "inline";
+  // Spec 187 FR 20: the finance rows linked to the routine; they stay in Finances without a routine (a line only when above 0).
+  linkedExpenses?: number;
   loading?: boolean;
   // Spec 174 FR 29: the marks already made; the message counts them when there are some.
   marks?: number;
@@ -36,6 +39,21 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
           name: props.name,
         })
       : t("routines.delete.message", { count: props.count, name: props.name });
+  const linked = props.linkedExpenses ?? 0;
+  const linkedLine =
+    linked > 0 ? (
+      <WarnPanel
+        lines={[
+          {
+            testID: ids.deleteLinkedExpenses,
+            text: t(pluralKey("routines.delete.linkedExpenses", linked), {
+              count: linked,
+            }),
+          },
+        ]}
+        tone="confirm"
+      />
+    ) : null;
   const archive = props.onArchive ? (
     <Button.Secondary
       fullWidth={props.layout === "dialog"}
@@ -65,6 +83,7 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
       <Callout tone="expense">
         <Text.BodyStrong value={title} />
         <Text.Caption tone="secondary" value={message} />
+        {linkedLine}
         <View
           style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}
         >
@@ -87,6 +106,7 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
       visible
     >
       <Text.Body value={message} />
+      {linkedLine}
     </BottomSheet>
   );
 }

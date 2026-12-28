@@ -46,9 +46,12 @@ const CTA_RADIUS = 14;
 const MARK_HEIGHT = 40;
 const MARK_PADDING = 14;
 const MARK_COMPACT_PADDING = 12;
+const LIST_PRIMARY_PADDING = 16;
 
 // Spec 187 (artboard "Web · Rotina Gastos" modal): `link` is the footer button of the link dialog (44 px, radius 10, padding 18, 20 on
 // the primary, 14/800); the phone sheet uses `dialog` (48 px, radius 12, 15/800) full width.
+// Spec 187 (artboard "Web · Rotina Gastos", list card header): `listAction` is the 40 px, radius 10 button of the card header, the
+// "+ Link expenses" primary (padding 16, 13/800 with `strong`) and the month outline button (padding 12, 13/700).
 export type ButtonSize =
   | "adjust"
   | "card"
@@ -58,6 +61,7 @@ export type ButtonSize =
   | "footer"
   | "lg"
   | "link"
+  | "listAction"
   | "mark"
   | "markCompact"
   | "md"
@@ -84,6 +88,7 @@ function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
     footer: sizes.touchTarget,
     lg: sizes.buttonHeight + 6,
     link: sizes.touchTarget,
+    listAction: MARK_HEIGHT,
     mark: MARK_HEIGHT,
     markCompact: MARK_HEIGHT,
     md: sizes.buttonHeight,
@@ -133,6 +138,12 @@ function useStyles(
 
     if (size === "pick" || size === "cta") {
       return PICK_PADDING;
+    }
+
+    if (size === "listAction") {
+      return variant === "primary"
+        ? LIST_PRIMARY_PADDING
+        : MARK_COMPACT_PADDING;
     }
 
     if (size === "mark") {
@@ -221,6 +232,7 @@ function useStyles(
       size === "card" ||
       size === "adjust" ||
       size === "link" ||
+      size === "listAction" ||
       size === "mark" ||
       size === "markCompact"
     ) {

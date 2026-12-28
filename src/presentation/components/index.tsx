@@ -156,6 +156,10 @@ export {
   default as ExpenseCandidateRow,
   ExpenseCandidateRowProps,
 } from "./ExpenseCandidateRow";
+export {
+  default as ExpenseMonthButton,
+  ExpenseMonthButtonProps,
+} from "./ExpenseMonthButton";
 export { default as ExpenseRow, ExpenseRowProps } from "./ExpenseRow";
 export {
   default as ExpenseSectionLabel,
@@ -296,6 +300,10 @@ export { default as RoomGroupCard, RoomGroupCardProps } from "./RoomGroupCard";
 export { default as RoomTile, RoomTileProps } from "./RoomTile";
 export { default as RoundCheck, RoundCheckProps } from "./RoundCheck";
 export { default as RoutineChip, RoutineChipProps } from "./RoutineChip";
+export {
+  default as RoutineLinkLine,
+  RoutineLinkLineProps,
+} from "./RoutineLinkLine";
 export { default as RuleCard, RuleCardProps } from "./RuleCard";
 export { default as ScratchCard, ScratchCardProps } from "./ScratchCard";
 export { default as Screen, ScreenProps } from "./Screen";
@@ -327,6 +335,11 @@ export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as StatusPanel, StatusPanelProps } from "./StatusPanel";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";
+export {
+  STICKY_ACTION_BAR_HEIGHT,
+  default as StickyActionBar,
+  StickyActionBarProps,
+} from "./StickyActionBar";
 export { default as StockAskCard, StockAskCardProps } from "./StockAskCard";
 export { default as StockChip, StockChipProps } from "./StockChip";
 export {

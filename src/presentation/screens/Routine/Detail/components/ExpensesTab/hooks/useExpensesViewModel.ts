@@ -74,6 +74,7 @@ function useExpensesViewModel(params: ExpensesViewModelParams) {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState(false);
   const [menuRowId, setMenuRowId] = useState<string>();
+  const [monthMenuOpen, setMonthMenuOpen] = useState(false);
   const [pending, setPending] = useState<Pending>();
   const [dialog, setDialog] = useState<"scope" | "task">();
   const pageKey = `${month}|${version}`;
@@ -210,6 +211,8 @@ function useExpensesViewModel(params: ExpensesViewModelParams) {
   }
 
   function onMonthChange(next: string) {
+    setMonthMenuOpen(false);
+
     if (isMonthAllowed(next, currentMonth)) {
       setMonth(next);
     }
@@ -301,6 +304,12 @@ function useExpensesViewModel(params: ExpensesViewModelParams) {
     isEmpty: !!page && items.length === 0,
     isLoading: first.status === "pending" && !page,
     isLoadingMore,
+    // Nothing was ever linked: the 12 months read are all zero (the tab then offers the first link instead of an empty list).
+    isNeverLinked:
+      !!summary &&
+      items.length === 0 &&
+      summary.last12.byMonth.every((entry) => entry.total === 0) &&
+      summary.month.total === 0,
     isSaving: unlink.isFetching || change.isFetching,
     loadError: (first.status === "error" && !page) || moreError,
     menuRowId,
@@ -308,6 +317,7 @@ function useExpensesViewModel(params: ExpensesViewModelParams) {
     month,
     monthBars: summary ? monthBars(summary, currentMonth, languageTag) : [],
     monthLabel: monthLabel(month, languageTag),
+    monthMenuOpen,
     monthOptions: monthOptions(currentMonth).map((value) => ({
       label: `${monthLabel(value, languageTag)} ${value.slice(0, 4)}`,
       value,
@@ -318,7 +328,12 @@ function useExpensesViewModel(params: ExpensesViewModelParams) {
     onMenuClose: () => setMenuRowId(undefined),
     onMenuOpen: (row: ExpenseRowModel) => setMenuRowId(row.id),
     onMonthChange,
+    onMonthMenuClose: () => setMonthMenuOpen(false),
+    onMonthMenuOpen: () => setMonthMenuOpen(true),
     onOpen,
+    onRetry: async () => {
+      await first.refetch();
+    },
     onScopeConfirm,
     onTaskConfirm,
     onUnlink,

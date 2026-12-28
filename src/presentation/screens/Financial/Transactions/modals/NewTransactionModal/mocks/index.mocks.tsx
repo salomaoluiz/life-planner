@@ -139,6 +139,14 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   repeatEnd: undefined as Date | undefined,
   repeatFrequency: { interval: 1, unit: "MONTH" } as RecurrenceFrequency,
   repeatOn: false,
+  routineLine: undefined as
+    | undefined
+    | {
+        date: string;
+        routineId: string;
+        routineName: string;
+        taskName: string | undefined;
+      },
   saveLabelKey: "financial.transactions.form.saveExpense",
   scopeLocks: undefined as
     | undefined

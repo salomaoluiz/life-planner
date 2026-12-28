@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { act, fireEvent, render, screen } from "@tests";
 
@@ -193,4 +193,18 @@ it("SHOULD reveal the unlink action on a swipe left AND hide it on a swipe right
   expect(onUnlink).toHaveBeenCalledTimes(1);
   swipe(80);
   expect(screen.queryByTestId("row.unlink")).toBeNull();
+});
+
+it("SHOULD hand the menu button to menuWrap WHEN given, so a menu can anchor to it (spec 187)", () => {
+  const onMenu = jest.fn();
+  setup({
+    menuLabel: "Expense actions",
+    menuWrap: (button) => <View testID="anchor">{button}</View>,
+    onMenu,
+  });
+
+  fireEvent.press(screen.getByTestId("row.menu"));
+
+  expect(screen.getByTestId("anchor")).toBeTruthy();
+  expect(onMenu).toHaveBeenCalledTimes(1);
 });

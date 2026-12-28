@@ -16,6 +16,7 @@ import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import FinancingChip from "@screens/Financial/Transactions/components/FinancingChip";
 import NoteIcon from "@screens/Financial/Transactions/components/NoteIcon";
 import PendingChip from "@screens/Financial/Transactions/components/PendingChip";
+import RoutineRowChip from "@screens/Financial/Transactions/components/RoutineRowChip";
 import TripChip from "@screens/Financial/Transactions/components/TripChip";
 import { rateText } from "@screens/Financial/Transactions/models/localAmount";
 import TransactionUIModel from "@screens/Financial/Transactions/models/TransactionUIModel";
@@ -267,6 +268,14 @@ function TransactionRow(props: Props) {
               icon={item.dto.trip.icon}
               id={item.dto.tripId}
               name={item.dto.trip.name}
+            />
+          ) : null}
+          {item.dto.routine && item.dto.routineId ? (
+            <RoutineRowChip
+              date={item.dto.date}
+              name={item.dto.routine.name}
+              routineId={item.dto.routineId}
+              rowId={item.id}
             />
           ) : null}
         </>

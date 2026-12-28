@@ -28,6 +28,8 @@ import { stockClearedUI } from "@screens/Routine/models/stockClearedLines";
 
 import TaskRowUIModel from "../models/TaskRowUIModel";
 
+export type DetailTab = "expenses" | "tasks";
+
 export type RoutineDetailVM = ReturnType<typeof useRoutineDetailViewModel>;
 
 type Confirm = "delete" | "move";
@@ -38,7 +40,11 @@ export default useRoutineDetailViewModel;
 
 // Spec 173 FR 16-19, 23: the routine, its tasks and its menu (archive, reactivate, move to a family, delete).
 function useRoutineDetailViewModel() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const {
+    id,
+    month: monthParam,
+    tab: tabParam,
+  } = useLocalSearchParams<{ id: string; month?: string; tab?: string }>();
   const { openModal } = useModalNavigation();
   const { t } = useTranslation();
   const { getLocale } = useTranslationLocale();
@@ -49,6 +55,11 @@ function useRoutineDetailViewModel() {
   const owners = useOwners().data;
   const { members } = useRoutineMembers(routine?.owner.type, routine?.owner.id);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Spec 187 trap 16: the tab and the month of the finance chip link are read once into local state (never written back with `setParams`).
+  const [tab, setTab] = useState<DetailTab>(
+    tabParam === "expenses" ? "expenses" : "tasks",
+  );
+  const [initialMonth] = useState(monthParam);
   const [confirm, setConfirm] = useState<Confirm>();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [actionError, setActionError] = useState<TranslationKeys>();
@@ -287,10 +298,13 @@ function useRoutineDetailViewModel() {
       flash?.message === "routines.markStock.toast"
         ? null
         : flash,
+    initialMonth,
     isArchived,
     isFamily,
     isLoading: query.isFetching && !query.data,
     isMutating,
+    // Spec 187 FR 20: the finance rows linked to the routine, for the delete confirmation.
+    linkedExpenseCount: detail?.linkedExpenseCount ?? 0,
     markTotal: detail?.markCount ?? 0,
     menuOpen,
     moveFamilyName: families[0]?.name ?? "",
@@ -325,6 +339,12 @@ function useRoutineDetailViewModel() {
       }
     },
     onFlashDismiss: dismissFlash,
+    // Spec 187 FR 3: "+ Link expenses" opens the modal of the routine (also pinned at the bottom of the phone Expenses tab).
+    onLinkExpenses: () => {
+      if (routine) {
+        openModal("routines_link_expenses", { routineId: routine.id });
+      }
+    },
     onMenuClose: () => setMenuOpen(false),
     onMenuOpen: () => setMenuOpen(true),
     onMoveConfirm: () => {
@@ -360,6 +380,8 @@ function useRoutineDetailViewModel() {
         openModal("routines_save_template", { routineId: routine.id });
       }
     },
+    onTabChange: (next: string) =>
+      setTab(next === "expenses" ? "expenses" : "tasks"),
     onTaskPress: (taskId: string) => {
       if (routine) {
         openModal("routines_task_form", { id: taskId, routineId: routine.id });
@@ -380,6 +402,9 @@ function useRoutineDetailViewModel() {
     rotationCount,
     routine,
     stockCleared: stockClearedUI(stockCleared, t),
+    tab,
+    // The active tasks as the Expenses tab needs them (names for the change-task dialog).
+    taskRefs: detail?.tasks ?? [],
     tasks,
     taskTotal,
     writable,

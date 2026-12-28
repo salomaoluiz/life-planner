@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { ReactElement, useRef, useState } from "react";
 import { PanResponder, StyleSheet, View } from "react-native";
 
 import Badge from "@components/Badge";
@@ -20,6 +20,8 @@ export interface ExpenseRowProps {
   first?: boolean;
   /** The row menu button (change task, open in Finances); absent when the row has none */
   menuLabel?: string;
+  /** Wraps the menu button, so a menu can anchor to it (the popover of the row actions); absent = the bare button */
+  menuWrap?: (button: ReactElement) => ReactElement;
   meta: string;
   onMenu?: () => void;
   /** Absent when the row cannot be unlinked (a personal row of another member) */
@@ -166,7 +168,11 @@ function ExpenseRow(props: ExpenseRowProps) {
   }
 
   function renderMenu() {
-    return props.onMenu && props.menuLabel ? (
+    if (!props.onMenu || !props.menuLabel) {
+      return null;
+    }
+
+    const button = (
       <Touchable
         accessibilityLabel={props.menuLabel}
         accessibilityRole="button"
@@ -178,7 +184,9 @@ function ExpenseRow(props: ExpenseRowProps) {
       >
         <Icon color={colors.textSecondary} name="dots-vertical" size={16} />
       </Touchable>
-    ) : null;
+    );
+
+    return props.menuWrap ? props.menuWrap(button) : button;
   }
 
   if (compact) {

@@ -14,7 +14,7 @@ export interface SurfaceBlockProps {
    * person card); `cardPhone` radius 16, padding 14 (the phone person card); `dashed` radius 14, padding 12x16 with a 1 px
    * dashed line (the "No fixed owner" line); `dashedPhone` radius 14, padding 12x14; `bar` radius 18, padding 12x16 (the
    * period bar), `barPhone` radius 16, padding 10. Spec 187: `aside` is the aside column of the link modal (the grey aside fill, radius
-   * 16, padding 20, no line) and `list` the card of the linked expenses (white, 1 px line, radius 18, no padding, rows clipped) */
+   * 16, padding 20, no line) `list` the card of the linked expenses (white, 1 px line, radius 18, no padding, rows clipped) and `listPhone` the same with radius 16 */
   variant?:
     | "aside"
     | "bar"
@@ -24,6 +24,7 @@ export interface SurfaceBlockProps {
     | "dashed"
     | "dashedPhone"
     | "list"
+    | "listPhone"
     | "phone"
     | "phoneTight"
     | "summaryPhone"
@@ -39,6 +40,7 @@ const PADDING = {
   dashed: { horizontal: 16, vertical: 12 },
   dashedPhone: { horizontal: 14, vertical: 12 },
   list: { horizontal: 0, vertical: 0 },
+  listPhone: { horizontal: 0, vertical: 0 },
   phone: { horizontal: 16, vertical: 14 },
   phoneTight: { horizontal: 12, vertical: 14 },
   summaryPhone: { horizontal: 14, vertical: 14 },
@@ -53,6 +55,7 @@ const RADIUS = {
   dashed: 14,
   dashedPhone: 14,
   list: 18,
+  listPhone: 16,
   phone: 18,
   phoneTight: 18,
   summaryPhone: 16,
@@ -65,7 +68,8 @@ function SurfaceBlock(props: SurfaceBlockProps) {
   const { colors, isDark } = useKitTheme();
   const variant = props.variant ?? "web";
   const padding = PADDING[variant];
-  const lined = variant === "card" || variant === "list";
+  const lined =
+    variant === "card" || variant === "list" || variant === "listPhone";
   const dashed = variant === "dashed" || variant === "dashedPhone";
   const styles = StyleSheet.create({
     root: {
@@ -73,7 +77,9 @@ function SurfaceBlock(props: SurfaceBlockProps) {
         variant === "aside"
           ? expensePalette(isDark).asideBackground
           : colors.surface,
-      ...(variant === "list" ? { overflow: "hidden" as const } : {}),
+      ...(variant === "list" || variant === "listPhone"
+        ? { overflow: "hidden" as const }
+        : {}),
       ...(lined || dashed
         ? {
             borderColor: colors.border,

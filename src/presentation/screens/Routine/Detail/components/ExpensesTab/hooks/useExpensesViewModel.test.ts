@@ -387,3 +387,17 @@ it("SHOULD open a split by its id AND not open a row the viewer cannot open", ()
     },
   );
 });
+
+it("SHOULD open the month menu AND close it when a month is picked", () => {
+  const { result } = setup();
+
+  act(() => result.current.vm.onMonthMenuOpen());
+  expect(result.current.vm.monthMenuOpen).toBe(true);
+
+  act(() => result.current.vm.onMonthChange("2026-11"));
+  expect(result.current.vm.monthMenuOpen).toBe(false);
+
+  act(() => result.current.vm.onMonthMenuOpen());
+  act(() => result.current.vm.onMonthMenuClose());
+  expect(result.current.vm.monthMenuOpen).toBe(false);
+});

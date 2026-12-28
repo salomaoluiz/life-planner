@@ -163,6 +163,22 @@ it("SHOULD draw the link dialog buttons 44 px high with radius 10 AND padding 18
   });
 });
 
+it("SHOULD draw the list header button 40 px high with radius 10 AND padding 16 on the primary (spec 187)", () => {
+  setup({ size: "listAction" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 16,
+  });
+  screen.unmount();
+  setup({ size: "listAction", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 12,
+  });
+});
+
 it("SHOULD stretch WHEN fullWidth", () => {
   setup({ fullWidth: true });
   expect(rootStyle().alignSelf).toBe("stretch");

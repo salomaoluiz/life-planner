@@ -6,6 +6,16 @@ import { RoutineDetailVM, useRoutineDetailViewModel } from "./hooks";
 import TaskRowUIModel from "./models/TaskRowUIModel";
 
 jest.mock("./hooks");
+jest.mock("./components/ExpensesTab", () => {
+  const { Text } = jest.requireActual("react-native");
+
+  return {
+    __esModule: true,
+    default: (props: { initialMonth?: string; routineId: string }) => (
+      <Text testID="expenses-tab">{`${props.routineId} ${props.initialMonth}`}</Text>
+    ),
+  };
+});
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -36,10 +46,12 @@ function setup(
     confirm: undefined,
     errorKey: undefined,
     flash: null,
+    initialMonth: undefined,
     isArchived: false,
     isFamily: true,
     isLoading: false,
     isMutating: false,
+    linkedExpenseCount: 0,
     markTotal: 0,
     menuOpen: true,
     moveFamilyName: "Family One",
@@ -54,6 +66,7 @@ function setup(
     onDeleteRequest: jest.fn(),
     onEdit: jest.fn(),
     onFlashDismiss: jest.fn(),
+    onLinkExpenses: jest.fn(),
     onMenuClose: jest.fn(),
     onMenuOpen: jest.fn(),
     onMoveConfirm: jest.fn(),
@@ -65,6 +78,7 @@ function setup(
     onRetry: jest.fn(),
     onRoomFilterChange: jest.fn(),
     onSaveAsTemplate: jest.fn(),
+    onTabChange: jest.fn(),
     onTaskPress: jest.fn(),
     readOnly: false,
     roomChips: [],
@@ -72,6 +86,8 @@ function setup(
     roomOf: jest.fn(),
     routine: routineFixture({ description: "Chores" }),
     stockCleared: null,
+    tab: "tasks",
+    taskRefs: [],
     tasks: [row()],
     taskTotal: 2,
     writable: true,
@@ -407,5 +423,66 @@ describe("stock (spec 186 FR 24)", () => {
     expect(
       screen.getByTestId("routines.move.confirm-message"),
     ).not.toHaveTextContent(/routines.move.stockNote/);
+  });
+});
+
+// Spec 187 FR 14: the Tasks | Expenses tabs under the header.
+describe("tabs (spec 187)", () => {
+  afterEach(() => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("compact");
+  });
+
+  it("SHOULD show the Tasks tab picked, the tasks list AND no expenses", () => {
+    const vm = setup();
+
+    expect(screen.getByTestId("routines.detail.tabs")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.detail.tab.tasks").props.accessibilityState
+        .selected,
+    ).toBe(true);
+    expect(screen.getByTestId("routines.detail.task.t-1")).toBeOnTheScreen();
+    expect(screen.queryByTestId("expenses-tab")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("routines.detail.tab.expenses"));
+
+    expect(vm.onTabChange).toHaveBeenCalledWith("expenses");
+  });
+
+  it("SHOULD show the Expenses tab with the routine AND the month of the link, instead of the tasks", () => {
+    setup({ initialMonth: "2026-11", tab: "expenses" } as never);
+
+    expect(screen.getByTestId("expenses-tab")).toHaveTextContent(
+      `${routineFixture().id} 2026-11`,
+    );
+    expect(screen.queryByTestId("routines.detail.task.t-1")).toBeNull();
+    expect(
+      screen.getByTestId("routines.detail.tab.expenses").props
+        .accessibilityState.selected,
+    ).toBe(true);
+  });
+
+  it("SHOULD pin Link expenses to the bottom of the phone Expenses tab AND swap the new task button", () => {
+    const vm = setup({ tab: "expenses" } as never);
+
+    expect(screen.queryByTestId("routines.detail.new-task")).toBeNull();
+
+    fireEvent.press(screen.getByTestId("routines.expenses.link"));
+
+    expect(vm.onLinkExpenses).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD NOT pin Link expenses WHEN the routine cannot be written", () => {
+    setup({ tab: "expenses", writable: false } as never);
+
+    expect(screen.queryByTestId("routines.expenses.link")).toBeNull();
+  });
+
+  it("SHOULD keep the new task button on the Tasks tab of the phone", () => {
+    setup();
+
+    expect(screen.getByTestId("routines.detail.new-task")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.expenses.link")).toBeNull();
   });
 });

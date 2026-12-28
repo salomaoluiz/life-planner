@@ -146,3 +146,20 @@ it("SHOULD draw the list card with a 1 px line, radius 18, no padding AND clippe
     }),
   );
 });
+
+it("SHOULD draw the phone list card with radius 16 (spec 187)", () => {
+  render(
+    <SurfaceBlock testID="block" variant="listPhone">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: 16,
+      borderWidth: 1,
+      overflow: "hidden",
+      paddingHorizontal: 0,
+    }),
+  );
+});

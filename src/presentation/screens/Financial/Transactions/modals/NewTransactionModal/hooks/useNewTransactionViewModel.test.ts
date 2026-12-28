@@ -101,6 +101,62 @@ it("SHOULD clear a category of the other type, and switch the label and tone WHE
   expect(result.current.typeTone).toBe("income");
 });
 
+it("SHOULD give the read-only routine line of a linked row WHEN editing, and none otherwise (spec 187)", () => {
+  givenLoaded({
+    params: { id: "tx-1" },
+    transactions: [
+      tx("tx-1", {
+        routine: { color: "#EA580C", icon: "paw", name: "Mel's care" },
+        routineId: "r-1",
+        routineTask: { name: "Yearly vaccine" },
+        routineTaskId: "t-1",
+      }),
+    ],
+  });
+
+  expect(setup().result.current.routineLine).toEqual({
+    date: new Date(2026, 8, 30).toISOString(),
+    routineId: "r-1",
+    routineName: "Mel's care",
+    taskName: "Yearly vaccine",
+  });
+});
+
+it("SHOULD give no routine line WHEN the row has no readable routine OR the form is new (spec 187)", () => {
+  givenLoaded({ params: { id: "tx-1" }, transactions: [tx("tx-1")] });
+  expect(setup().result.current.routineLine).toBeUndefined();
+
+  givenLoaded({});
+  expect(setup().result.current.routineLine).toBeUndefined();
+});
+
+it("SHOULD send no routine key WHEN a linked row is edited (spec 187 FR 7)", () => {
+  givenLoaded({
+    params: { id: "tx-1" },
+    transactions: [
+      tx("tx-1", {
+        routine: { color: "#EA580C", icon: "paw", name: "Mel's care" },
+        routineId: "r-1",
+      }),
+    ],
+  });
+  const { result } = setup();
+
+  act(() => {
+    result.current.onDescriptionChange("Changed");
+  });
+  act(() => {
+    result.current.onSave();
+  });
+
+  const sent = JSON.stringify(
+    jest.mocked(useCases.updateFinancialTransactionUseCase.execute).mock
+      .calls[0],
+  );
+
+  expect(sent).not.toContain("routine");
+});
+
 it("SHOULD start with the owner of the scope the form was opened from (spec 050)", () => {
   givenLoaded({ params: { ownerId: "family-1" } });
 

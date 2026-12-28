@@ -328,6 +328,7 @@ const routines = {
       open: "Open in Finances",
       unlink: "Unlink",
     },
+    monthEmpty: "No expenses linked in this month.",
     monthPicker: "Choose the month",
     noTask: "Routine only",
     planned: "planned",
@@ -368,6 +369,7 @@ const routines = {
       monthSub_one: "{{count}} expense · paid and past",
       monthSub_other: "{{count}} expenses · paid and past",
       planned: "Planned until the end of the month",
+      plannedShort: "+ {{value}} planned",
       plannedSub_one: "{{count}} occurrence of the series · not in the total",
       plannedSub_other:
         "{{count}} occurrences of the series · not in the total",

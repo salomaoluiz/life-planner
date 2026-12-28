@@ -65,6 +65,8 @@ const routineTestIds = {
     banner: "routines.detail.banner",
     deleteArchive: "routines.detail.delete-archive",
     deleteConfirm: "routines.detail.delete-confirm",
+    // Spec 187: the line "N expenses will stay in Finances without a routine" of the delete confirmation.
+    deleteLinkedExpenses: "routines.detail.delete-linked-expenses",
     edit: "routines.detail.edit",
     empty: "routines.detail.empty",
     error: "routines.detail.error",
@@ -102,6 +104,7 @@ const routineTestIds = {
       expenses: "routines.detail.tab.expenses",
       tasks: "routines.detail.tab.tasks",
     },
+    tabs: "routines.detail.tabs",
     // Spec 182: the overflow menu of a task row and its entries.
     taskMenu: (taskId: string) => `routines.detail.task.${taskId}.menu`,
     taskMenuEdit: (taskId: string) =>
@@ -636,6 +639,8 @@ const routineTestIds = {
     cancel: "routines.task.cancel",
     delete: "routines.task.delete",
     deleteConfirm: "routines.task.delete-confirm",
+    // Spec 187: the line "N expenses stay on the routine without a task" of the delete confirmation.
+    deleteLinkedExpenses: "routines.task.delete-linked-expenses",
     end: "routines.task.end",
     error: "routines.task.error",
     frequencyDaily: "routines.task.frequency-daily",

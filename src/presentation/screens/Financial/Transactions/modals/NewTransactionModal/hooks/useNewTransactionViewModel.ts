@@ -1389,6 +1389,18 @@ function useNewTransactionViewModel() {
   // Tags usable in the chosen owner, most used first (the order the API gives for one owner).
   const tagSuggestions = suggestTags(tags.data ?? [], state?.ownerId);
 
+  // Spec 187 FR 8, decision 9: a linked row shows a read-only "Routine" line in its edit form (the link is made from the routine
+  // only: no field is sent when saving). Hidden when the routine is not in the lookups (the viewer cannot read it).
+  const routineLine =
+    isEditing && existing?.routine && existing.routineId
+      ? {
+          date: existing.date,
+          routineId: existing.routineId,
+          routineName: existing.routine.name,
+          taskName: existing.routineTask?.name,
+        }
+      : undefined;
+
   return {
     accountError: errors.accountId,
     accountOptions: withWalletsFirst(
@@ -1683,6 +1695,7 @@ function useNewTransactionViewModel() {
     repeatEnd: state?.repeatEnd,
     repeatFrequency: state?.repeatFrequency ?? { interval: 1, unit: "MONTH" },
     repeatOn: state?.repeatOn ?? false,
+    routineLine,
     saveLabelKey,
     scopeLocks: isRecurring
       ? {
