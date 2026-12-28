@@ -42,6 +42,20 @@ const dto = new InboxUpcomingDTO({
   },
 });
 
+const mixedDto = new InboxUpcomingDTO({
+  ...dto,
+  items: [
+    ...dto.items,
+    {
+      ...dto.items[0],
+      estimated: true,
+      key: "REINVESTMENT:owner-1:2027-01",
+      originId: "owner-1",
+      source: "REINVESTMENT",
+    },
+  ],
+});
+
 const handlers = {
   onClose: jest.fn(),
   onFilterChange: jest.fn(),
@@ -75,4 +89,4 @@ function viewModel(
   };
 }
 
-export { dto, handlers, setup };
+export { dto, handlers, mixedDto, setup };

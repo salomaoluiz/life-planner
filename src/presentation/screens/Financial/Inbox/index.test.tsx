@@ -11,6 +11,8 @@ import {
   setup,
   vmFor,
 } from "./mocks/screen.mocks";
+import { mixedDto } from "./modals/UpcomingInboxModal/mocks/index.mocks";
+import UpcomingUIModel from "./models/UpcomingUIModel";
 import inboxScreenTestIds from "./testIds";
 
 beforeEach(() => {
@@ -198,6 +200,34 @@ it("SHOULD hide the compact actions for an archived family", () => {
 });
 
 describe("upcoming (spec 172)", () => {
+  const upcoming = new UpcomingUIModel(mixedDto, {
+    filter: "all",
+    languageTag: "en-US",
+  });
+
+  it("SHOULD show the Next 12 months panel on wide AND open the modal from it", () => {
+    setup({ upcoming });
+
+    fireEvent.press(screen.getByTestId(inboxScreenTestIds.upcomingPanelOpen));
+
+    expect(
+      screen.getByTestId(inboxScreenTestIds.upcomingPanel),
+    ).toBeOnTheScreen();
+    expect(handlers.onOpenUpcoming).toHaveBeenCalledWith();
+  });
+
+  it("SHOULD show the forecast summary line on compact AND open the modal from the icon button", () => {
+    jest.mocked(theme.useBreakpoint).mockReturnValue("compact");
+    setup({ upcoming });
+
+    fireEvent.press(screen.getByTestId(inboxScreenTestIds.upcomingButton));
+
+    expect(
+      screen.getByText(/financial.inbox.upcoming.summaryLine/),
+    ).toBeOnTheScreen();
+    expect(handlers.onOpenUpcoming).toHaveBeenCalledWith();
+  });
+
   it("SHOULD open the modal from the header button", () => {
     setup();
 

@@ -48,6 +48,17 @@ describe("originOfItem", () => {
     });
   });
 
+  it("SHOULD fall back to the item id WHEN a financing or goal item has no link", () => {
+    expect(originOfItem(item({ source: "FINANCING" }))).toEqual({
+      originId: "item-1",
+      source: "FINANCING",
+    });
+    expect(originOfItem(item({ source: "GOAL" }))).toEqual({
+      originId: "item-1",
+      source: "GOAL",
+    });
+  });
+
   it("SHOULD give an automation item no origin", () => {
     expect(originOfItem(item({ source: "API" }))).toBeNull();
   });
@@ -72,6 +83,17 @@ describe("upcomingOnlyOrigins", () => {
     expect(
       upcomingOnlyOrigins(origins, open).map((entry) => entry.originId),
     ).toEqual(["early", "late"]);
+  });
+
+  it("SHOULD sort an origin without a next date first", () => {
+    const origins = [
+      origin({ originId: "dated" }),
+      origin({ next: { amount: 1, date: "", key: "x" }, originId: "blank" }),
+    ];
+
+    expect(
+      upcomingOnlyOrigins(origins, []).map((entry) => entry.originId),
+    ).toEqual(["blank", "dated"]);
   });
 
   it("SHOULD build the key from the source AND the origin id", () => {

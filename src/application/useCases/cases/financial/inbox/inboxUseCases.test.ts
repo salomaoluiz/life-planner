@@ -181,3 +181,13 @@ it("SHOULD add context AND re-throw WHEN the upcoming read fails", async () => {
     getInboxUpcomingUseCase(repositoriesMocks).execute({ ownerIds: ["o"] }),
   ).rejects.toBe(error);
 });
+
+it("SHOULD re-throw an error that is not a DefaultError untouched", async () => {
+  const error = new Error("boom");
+
+  inbox.getUpcoming.mockRejectedValueOnce(error);
+
+  await expect(
+    getInboxUpcomingUseCase(repositoriesMocks).execute({ ownerIds: ["o"] }),
+  ).rejects.toBe(error);
+});

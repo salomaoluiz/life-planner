@@ -1,6 +1,7 @@
 import { renderHook } from "@tests";
 
 import InboxListDTO from "@application/dto/financial/InboxListDTO";
+import { useCases } from "@application/useCases";
 import { useQuery } from "@infrastructure/fetcher";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import useOwners from "@presentation/hooks/useOwners";
@@ -66,6 +67,31 @@ it("SHOULD count every upcoming item (the detail already shows the month item) A
   });
 });
 
+it("SHOULD fetch the inbox of the owners AND expose it", async () => {
+  const inbox = new InboxListDTO({ count: 0, items: [], upcomingOrigins: [] });
+  const execute = jest.mocked(useCases.getFinancialInboxItemsUseCase.execute);
+  let fetchFn: (() => Promise<unknown>) | undefined;
+
+  query.withData(inbox);
+  jest.mocked(useQuery).mockImplementation(((options: {
+    fetch: () => Promise<unknown>;
+  }) => {
+    fetchFn = options.fetch;
+
+    return query.build();
+  }) as never);
+  execute.mockResolvedValueOnce(inbox);
+
+  const { result } = renderHook(() =>
+    useOriginUpcomingLine("FINANCING", "fin-1"),
+  );
+
+  await fetchFn?.();
+
+  expect(execute).toHaveBeenCalledWith({ ownerIds: ["user-id"] });
+  expect(result.current.inbox).toBe(inbox);
+});
+
 it("SHOULD have no line for another origin or without upcoming items", () => {
   query.withData(
     new InboxListDTO({ count: 0, items: [], upcomingOrigins: [origin] }),
@@ -74,4 +100,15 @@ it("SHOULD have no line for another origin or without upcoming items", () => {
   const { result } = renderHook(() => useOriginUpcomingLine("GOAL", "fin-1"));
 
   expect(result.current.line).toBeNull();
+});
+
+it("SHOULD have no line while the owners are loading", () => {
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+
+  const { result } = renderHook(() =>
+    useOriginUpcomingLine("FINANCING", "fin-1"),
+  );
+
+  expect(result.current.line).toBeNull();
+  expect(result.current.inbox).toBeUndefined();
 });

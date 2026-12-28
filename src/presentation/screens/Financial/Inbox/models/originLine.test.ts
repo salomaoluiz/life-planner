@@ -24,6 +24,20 @@ function origin(
 }
 
 describe("originLine", () => {
+  it("SHOULD have no start month WHEN the origin has no first or last month", () => {
+    const line = originLine(
+      origin({
+        current: { inboxItemId: null, month: "2026-12", state: "OPEN" },
+        firstMonth: null,
+        lastMonth: null,
+      }),
+      "en-US",
+    );
+
+    expect(line.from).toBeNull();
+    expect(line.to).toBeNull();
+  });
+
   it("SHOULD count every upcoming item as +N while the month item is open", () => {
     const line = originLine(origin(), "en-US");
 

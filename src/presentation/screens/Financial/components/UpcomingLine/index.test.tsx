@@ -68,6 +68,21 @@ describe("UpcomingLine (spec 172 FR 8)", () => {
   });
 });
 
+describe("UpcomingLine without a range", () => {
+  it("SHOULD render the range with empty ends WHEN the line has no from or to", () => {
+    render(
+      <UpcomingLine
+        line={{ ...line, from: null, to: null }}
+        onPress={jest.fn()}
+        source="GOAL"
+        testID="line"
+      />,
+    );
+
+    expect(screen.getByText(/"from":"","to":""/)).toBeOnTheScreen();
+  });
+});
+
 describe("InboxOriginCard (spec 172 FR 8, 10)", () => {
   it("SHOULD render the open items AND the line below them", () => {
     const onOpenUpcoming = jest.fn();

@@ -83,6 +83,58 @@ describe("FinancialInboxUpcomingModel", () => {
   });
 });
 
+describe("FinancialInboxUpcomingModel defaults", () => {
+  it("SHOULD fill every missing field of an item AND of an origin with its default", () => {
+    const parsed = FinancialInboxUpcomingModel.fromJSON({
+      items: [{ date: "2027-01-10" }],
+      origins: [{}],
+      totals: { byMonth: [{}] },
+    });
+
+    expect(parsed.items[0]).toMatchObject({
+      accountId: null,
+      amount: 0,
+      description: "",
+      estimated: false,
+      financing: undefined,
+      key: "",
+      originId: "",
+    });
+    expect(parsed.origins[0]).toMatchObject({
+      amount: 0,
+      color: null,
+      current: { inboxItemId: null, month: "", state: "NONE" },
+      estimated: false,
+      name: null,
+      next: null,
+      originId: "",
+    });
+    expect(parsed.totals.byMonth[0]).toEqual({
+      amount: 0,
+      bySource: { FINANCING: 0, GOAL: 0, REINVESTMENT: 0 },
+      count: 0,
+      month: "",
+    });
+  });
+
+  it("SHOULD default the financing split AND the next item fields to zero", () => {
+    const item = FinancialInboxUpcomingModel.itemFromJSON({
+      date: "2027-01-10",
+      financing: {},
+    });
+    const [origin] = FinancialInboxUpcomingModel.originsFromJSON([
+      { next: { date: "2027-01-10" } },
+    ]);
+
+    expect(item.financing).toEqual({ amortization: 0, fees: 0, interest: 0 });
+    expect(origin.next).toMatchObject({ amount: 0, key: "" });
+  });
+
+  it("SHOULD treat a non-array origins payload as empty", () => {
+    expect(FinancialInboxUpcomingModel.originsFromJSON("x")).toEqual([]);
+  });
+});
+
 describe("FinancialInboxModel upcoming support (spec 172)", () => {
   it("SHOULD use the key as id for an upcoming row AND keep its flags", () => {
     const item = FinancialInboxModel.fromJSON({

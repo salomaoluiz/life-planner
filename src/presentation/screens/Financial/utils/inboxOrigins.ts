@@ -46,7 +46,7 @@ function upcomingOnlyOrigins(
         !open.has(originKey(origin.source, origin.originId)),
     )
     .sort((left, right) =>
-      (left.next?.date ?? "").localeCompare(right.next?.date ?? ""),
+      String(left.next?.date).localeCompare(String(right.next?.date)),
     );
 }
 

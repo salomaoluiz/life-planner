@@ -1,8 +1,11 @@
 import { fireEvent, screen } from "@tests";
 
+import InboxUpcomingDTO from "@application/dto/financial/InboxUpcomingDTO";
+import { UpcomingInboxOriginEntity } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
 import * as theme from "@presentation/theme";
+import UpcomingUIModel from "@screens/Financial/Inbox/models/UpcomingUIModel";
 
-import { handlers, setup } from "./mocks/index.mocks";
+import { dto, handlers, mixedDto, setup } from "./mocks/index.mocks";
 import upcomingModalTestIds from "./testIds";
 
 beforeEach(() => {
@@ -65,9 +68,128 @@ describe("UpcomingInboxModal wide (spec 172 FR 11)", () => {
   });
 });
 
+describe("UpcomingInboxModal legend", () => {
+  it("SHOULD NOT show the missing rate note WHEN no item lacks a rate", () => {
+    setup({
+      model: new UpcomingUIModel(
+        new InboxUpcomingDTO({ ...dto, fxMissingCount: 0 }),
+        {
+          filter: "all",
+          languageTag: "en-US",
+        },
+      ),
+    });
+
+    expect(screen.queryByTestId(upcomingModalTestIds.fxMissing)).toBeNull();
+  });
+
+  it("SHOULD mark the reinvestment as estimated in the summary legend", () => {
+    setup({
+      model: new UpcomingUIModel(mixedDto, {
+        filter: "all",
+        languageTag: "en-US",
+      }),
+    });
+
+    expect(
+      screen.getByText(
+        /financial.inbox.upcoming.filter.reinvestment.*financial.inbox.upcoming.estimated/,
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show an empty filter label WHEN the model has none", () => {
+    const model = new UpcomingUIModel(dto, {
+      filter: "all",
+      languageTag: "en-US",
+    });
+
+    setup({
+      model: Object.assign(Object.create(model), { summaryLabel: {} }),
+    });
+
+    expect(screen.getByText(/"filter":""/)).toBeOnTheScreen();
+  });
+});
+
+describe("UpcomingInboxModal origin filter", () => {
+  const origin: UpcomingInboxOriginEntity = {
+    amount: 393610,
+    color: null,
+    count: 1,
+    current: { inboxItemId: null, month: "2026-12", state: "NONE" },
+    estimated: false,
+    firstMonth: "2027-01",
+    icon: null,
+    lastMonth: "2027-01",
+    name: "Apartment",
+    next: null,
+    originId: "fin-1",
+    ownerId: "owner-1",
+    source: "FINANCING",
+  };
+
+  function setupOrigin(origins: UpcomingInboxOriginEntity[]) {
+    const filter = "origin:fin-1" as const;
+
+    return setup(
+      {
+        model: new UpcomingUIModel(new InboxUpcomingDTO({ ...dto, origins }), {
+          filter,
+          languageTag: "en-US",
+        }),
+      },
+      filter,
+    );
+  }
+
+  it("SHOULD show the origin name on its chip AND in the summary", () => {
+    setupOrigin([origin]);
+
+    expect(screen.getAllByText("Apartment").length).toBeGreaterThan(0);
+    expect(screen.getByText(/"filter":"Apartment"/)).toBeOnTheScreen();
+  });
+
+  it("SHOULD fall back to the origin type name WHEN the origin has no name", () => {
+    setupOrigin([{ ...origin, name: null }]);
+
+    expect(
+      screen.getByText(/"filter":"financial.inbox.upcoming.filter/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show an empty chip label WHEN the origin is unknown", () => {
+    setupOrigin([]);
+
+    expect(
+      screen.getByTestId(upcomingModalTestIds.filter("origin")),
+    ).toBeOnTheScreen();
+  });
+});
+
 describe("UpcomingInboxModal compact (spec 172 FR 11)", () => {
   beforeEach(() => {
     jest.mocked(theme.useBreakpoint).mockReturnValue("compact");
+  });
+
+  it("SHOULD show the loading skeleton", () => {
+    setup({ isLoading: true, model: undefined });
+
+    expect(screen.getByTestId(upcomingModalTestIds.loading)).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the error AND retry", () => {
+    setup({ isError: true, model: undefined });
+
+    fireEvent.press(screen.getByText("common.actions.tryAgain"));
+
+    expect(handlers.onRetry).toHaveBeenCalled();
+  });
+
+  it("SHOULD show the empty text for a filter with no item", () => {
+    setup({}, "GOAL");
+
+    expect(screen.getByTestId(upcomingModalTestIds.empty)).toBeOnTheScreen();
   });
 
   it("SHOULD show the summary line AND no summary column", () => {
