@@ -113,3 +113,21 @@ describe("movedFlash (spec 185 FR 24, spec 186 FR 24)", () => {
     ).toBeUndefined();
   });
 });
+
+it("SHOULD add the groups moved from another routine to the linked message (spec 187)", () => {
+  function t(key: string, params?: Record<string, unknown>) {
+    return params ? `${key} ${JSON.stringify(params)}` : key;
+  }
+
+  expect(
+    flashText(
+      { count: 2, message: "routines.expenses.flash.linked", moved: 1 },
+      t as never,
+    ),
+  ).toBe(
+    'routines.expenses.flash.linked_other {"count":2,"skipped":0} · routines.expenses.flash.moved_one {"count":1}',
+  );
+  expect(
+    flashText({ message: "routines.expenses.flash.unlinked" }, t as never),
+  ).toBe("routines.expenses.flash.unlinked");
+});

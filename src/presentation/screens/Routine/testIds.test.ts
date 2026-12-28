@@ -265,3 +265,12 @@ it("SHOULD build the spec 187 linked expenses ids", () => {
     "routines.linkExpenses.candidate.g-1.linked",
   );
 });
+
+it("SHOULD build the link modal ids of a refused group (spec 187)", () => {
+  expect(routineTestIds.linkExpenses.refused("g-1")).toBe(
+    "routines.linkExpenses.refused.g-1",
+  );
+  expect(routineTestIds.linkExpenses.submitError).toBe(
+    "routines.linkExpenses.submit-error",
+  );
+});

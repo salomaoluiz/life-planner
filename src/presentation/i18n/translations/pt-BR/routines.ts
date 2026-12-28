@@ -347,6 +347,11 @@ const routines = {
       changeTitle: "Mudar a tarefa de quais gastos?",
       confirmChange: "Mudar tarefa",
       confirmUnlink: "Desfazer vínculo",
+      hints: {
+        ALL: "Todos os lançamentos do plano ou da série.",
+        ONLY_THIS: "Só o lançamento escolhido.",
+        THIS_AND_NEXT: "O lançamento escolhido e todos os seguintes.",
+      },
       options: {
         ALL: "Todos",
         ONLY_THIS: "Só este",
@@ -526,6 +531,7 @@ const routines = {
   },
   linkExpenses: {
     all: "Todos · 90 dias",
+    allDays: "Todos · {{days}} dias",
     cancel: "Cancelar",
     candidate: {
       installments: "Parcelado {{count}}x",
@@ -537,14 +543,19 @@ const routines = {
     },
     confirm_one: "Ligar {{count}} gasto",
     confirm_other: "Ligar {{count}} gastos",
+    earlier: "Mostrar mais {{days}} dias",
+    earlierLimit: "Até 2 anos para trás.",
     empty: "Nenhum gasto encontrado neste período.",
     error: "Não foi possível carregar os gastos.",
     foreign: "Gastos em outra moeda ficam fora do total (aprox.).",
     loadMore: "Carregar mais",
+    movedNote:
+      "Um gasto já ligado a outra rotina aparece com o nome dela e passa para esta ao confirmar.",
     moveNote_one:
       "{{count}} gasto está ligado a outra rotina e vai passar para esta.",
     moveNote_other:
       "{{count}} gastos estão ligados a outra rotina e vão passar para esta.",
+    note: "Parcelado, recorrência e dividida vão inteiros: a série inclui as próximas ocorrências.",
     refusal: {
       EXTERNALLY_LOCKED:
         "Esta linha é gerenciada por outro módulo (investimentos) e não pode ser ligada.",
@@ -556,12 +567,20 @@ const routines = {
       TRANSFER: "Transferências não podem ser ligadas.",
     },
     search: "Buscar pela descrição",
+    searchClear: "Limpar a busca",
+    searchPlaceholder: "Descrição, categoria ou valor",
     selected: "Selecionados",
+    selectedCount_one: "{{count}} gasto",
+    selectedCount_other: "{{count}} gastos",
+    subtitleFamily:
+      "Gastos da família e os pessoais dos membros · últimos {{days}} dias",
+    subtitlePersonal: "Seus próprios gastos · últimos {{days}} dias",
     suggestions: "Sugestões",
     suggestionsNote: "Categorias e descrições já usadas nesta rotina",
     task: "Tarefa (opcional)",
     taskNone: "Só a rotina",
     title: "Ligar gastos",
+    titleNamed: "Ligar gastos a {{routine}}",
     total: "Total",
   },
   list: {

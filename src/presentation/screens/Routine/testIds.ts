@@ -124,6 +124,7 @@ const routineTestIds = {
   // wrappers (not the kit parts) carry the ids, the value texts keep `.value` ids.
   expenses: {
     changeTask: {
+      cancel: "routines.expenses.changeTask.cancel",
       confirm: "routines.expenses.changeTask.confirm",
       dialog: "routines.expenses.changeTask.dialog",
       select: "routines.expenses.changeTask.select",
@@ -242,8 +243,10 @@ const routineTestIds = {
     loadMore: "routines.linkExpenses.loadMore",
     note: "routines.linkExpenses.note",
     period: "routines.linkExpenses.period",
+    refused: (groupId: string) => `routines.linkExpenses.refused.${groupId}`,
     screen: "routines.linkExpenses.screen",
     search: "routines.linkExpenses.search",
+    submitError: "routines.linkExpenses.submit-error",
     suggestions: "routines.linkExpenses.suggestions",
     task: "routines.linkExpenses.task",
     total: "routines.linkExpenses.total",

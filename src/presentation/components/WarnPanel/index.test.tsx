@@ -102,3 +102,35 @@ it("SHOULD list a line per entry with its own id (spec 186)", () => {
   expect(screen.getByTestId("line-a")).toBeOnTheScreen();
   expect(screen.getByTestId("line-b")).toBeOnTheScreen();
 });
+
+it("SHOULD draw the amber note with the orange fill, a 1 px line, radius 12, padding 12 AND a 12/600 body (spec 187)", () => {
+  render(
+    <WarnPanel
+      body="Installments are linked whole."
+      testID="panel"
+      tone="amber"
+    />,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#FFF7ED",
+      borderColor: "#FED7AA",
+      borderRadius: 12,
+      borderWidth: 1,
+      padding: 12,
+    }),
+  );
+  expect(
+    StyleSheet.flatten(
+      screen.getByText("Installments are linked whole.").props.style,
+    ),
+  ).toEqual(
+    expect.objectContaining({
+      color: "#7C2D12",
+      fontSize: 12,
+      fontWeight: "600",
+      lineHeight: 18,
+    }),
+  );
+});

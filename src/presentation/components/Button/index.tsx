@@ -28,7 +28,8 @@ export interface ButtonProps {
    * `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
    * button of a request dialog; `sheet`: 52 px, radius 14, the full-width send button of the phone sheet.
    * Spec 184: `footer` 44 px, radius 12, padding 18 (20 on the primary); `card` and `adjust` 36 px, radius 10, padding 14 and 12;
-   * `pick` 40 px, radius 12, padding 16; `cta` 48 px, radius 14 (the full-width button of the phone sheet); pair with `strong` */
+   * `pick` 40 px, radius 12, padding 16; `cta` 48 px, radius 14 (the full-width button of the phone sheet); pair with `strong`.
+   * Spec 187: `link` is the footer button of the link dialog (44 px, radius 10, padding 18, 20 on the primary); pair with `strong` */
   size?: ButtonSize;
   /** Spec 177: the 800 weight of the design's buttons (14 px on `sm`, 15 px otherwise) */
   strong?: boolean;

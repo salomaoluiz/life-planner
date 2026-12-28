@@ -13,6 +13,9 @@ import { TranslationKeys } from "@presentation/i18n/types";
 export type FlashMessage =
   | "routines.addTemplate.done"
   | "routines.addTemplate.doneSkipped"
+  | "routines.expenses.flash.linked"
+  | "routines.expenses.flash.taskChanged"
+  | "routines.expenses.flash.unlinked"
   | "routines.markDone.toastDone"
   | "routines.markStock.toast"
   | "routines.review.created"
@@ -26,6 +29,8 @@ export interface RoutineFlash {
   consumption?: RoutineConsumption[];
   count?: number;
   message: FlashMessage;
+  // Spec 187 FR 4: the groups the link moved from another routine ("2 expenses linked · 1 moved from another routine").
+  moved?: number;
   // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
   name?: string;
   // Spec 185 FR 25: the names of the rooms a template created; the message gets "Rooms created: ..." after it.
@@ -38,6 +43,8 @@ export interface RoutineFlash {
 
 type FlashMessageCounted = Exclude<
   FlashMessage,
+  | "routines.expenses.flash.taskChanged"
+  | "routines.expenses.flash.unlinked"
   | "routines.markDone.toastDone"
   | "routines.markStock.toast"
   | "routines.saveTemplate.done"
@@ -52,6 +59,10 @@ export function flashText(
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {
   const text = baseText(flash, t);
+
+  if (flash.moved && flash.moved > 0) {
+    return `${text} · ${t(pluralKey("routines.expenses.flash.moved", flash.moved), { count: flash.moved })}`;
+  }
 
   return flash.rooms && flash.rooms.length > 0
     ? `${text} · ${t("routines.toast.roomsCreated", { names: flash.rooms.join(", ") })}`

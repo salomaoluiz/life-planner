@@ -345,6 +345,11 @@ const routines = {
       changeTitle: "Change the task of which expenses?",
       confirmChange: "Change task",
       confirmUnlink: "Unlink",
+      hints: {
+        ALL: "Every row of the plan or series.",
+        ONLY_THIS: "Just the row you picked.",
+        THIS_AND_NEXT: "The row you picked and every row after it.",
+      },
       options: {
         ALL: "All of them",
         ONLY_THIS: "Only this one",
@@ -525,6 +530,7 @@ const routines = {
   },
   linkExpenses: {
     all: "All · 90 days",
+    allDays: "All · {{days}} days",
     cancel: "Cancel",
     candidate: {
       installments: "Installments {{count}}x",
@@ -536,14 +542,19 @@ const routines = {
     },
     confirm_one: "Link {{count}} expense",
     confirm_other: "Link {{count}} expenses",
+    earlier: "Show {{days}} more days",
+    earlierLimit: "Up to 2 years back.",
     empty: "No expenses found in this period.",
     error: "Couldn't load the expenses.",
     foreign: "Expenses in another currency are not in the total (approx.).",
     loadMore: "Load more",
+    movedNote:
+      "An expense already linked to another routine shows its name and moves to this one on confirm.",
     moveNote_one:
       "{{count}} expense is linked to another routine and will move here.",
     moveNote_other:
       "{{count}} expenses are linked to another routine and will move here.",
+    note: "Installments, recurrences and splits are linked whole: the series includes the coming occurrences.",
     refusal: {
       EXTERNALLY_LOCKED:
         "This row is managed by another module (investments) and cannot be linked.",
@@ -555,12 +566,19 @@ const routines = {
       TRANSFER: "Transfers cannot be linked.",
     },
     search: "Search by description",
+    searchClear: "Clear the search",
+    searchPlaceholder: "Description, category or amount",
     selected: "Selected",
+    selectedCount_one: "{{count}} expense",
+    selectedCount_other: "{{count}} expenses",
+    subtitleFamily: "Family and members' personal ones · last {{days}} days",
+    subtitlePersonal: "Your own expenses · last {{days}} days",
     suggestions: "Suggestions",
     suggestionsNote: "Categories and descriptions already used in this routine",
     task: "Task (optional)",
     taskNone: "Routine only",
     title: "Link expenses",
+    titleNamed: "Link expenses to {{routine}}",
     total: "Total",
   },
   list: {
