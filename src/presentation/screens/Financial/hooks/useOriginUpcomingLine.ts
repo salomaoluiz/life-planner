@@ -34,6 +34,7 @@ function useOriginUpcomingLine(source: UpcomingInboxSource, originId: string) {
   );
 
   return {
+    inbox: inbox.data,
     line: line && line.count > 0 ? line : null,
     onOpen: () => openModal("inbox_upcoming", { originId, source }),
   };
