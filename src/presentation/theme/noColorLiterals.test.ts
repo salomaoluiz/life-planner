@@ -52,6 +52,17 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}packingColors.ts`),
     )
+    // Stored routine colors and the fixture of a stored routine (spec 173), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}routineAppearance.ts`),
+    )
+    .filter(
+      (file) =>
+        !file.endsWith(
+          `${path.sep}Routine${path.sep}mocks${path.sep}fixtures.ts`,
+        ),
+    )
     .filter(
       (file) => !/\.test\.tsx?$|\.mocks\.tsx?$|\.fixture\.tsx?$/.test(file),
     )
