@@ -44,6 +44,28 @@ it("SHOULD render 48 px WHEN lg", () => {
   expect(style().height).toBe(48);
 });
 
+it("SHOULD render 56 px with radius md WHEN xl AND 72 px with radius lg WHEN xxl", () => {
+  setup({ size: "xl" });
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: lightTheme.sizes.borderRadius.md,
+      height: 56,
+      width: 56,
+    }),
+  );
+});
+
+it("SHOULD render the 72 px tile with radius lg", () => {
+  setup({ size: "xxl" });
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: lightTheme.sizes.borderRadius.lg,
+      height: 72,
+      width: 72,
+    }),
+  );
+});
+
 it.each([
   ["accent", "accentSoft"],
   ["income", "incomeSoft"],

@@ -1,0 +1,19 @@
+import { GenericError, RoutineRefused } from "@domain/entities/errors";
+
+import { routineErrorCode, routineErrorKey } from "./routineErrors";
+
+it("SHOULD read the code of a routine refusal", () => {
+  expect(routineErrorCode(new RoutineRefused("TASK_LIMIT"))).toBe("TASK_LIMIT");
+  expect(routineErrorKey(new RoutineRefused("TASK_LIMIT"))).toBe(
+    "routines.errors.TASK_LIMIT",
+  );
+});
+
+it("SHOULD fall back to the generic message for an unknown code OR another error", () => {
+  expect(routineErrorCode(new RoutineRefused("SOMETHING"))).toBeUndefined();
+  expect(routineErrorKey(new RoutineRefused("SOMETHING"))).toBe(
+    "routines.errors.generic",
+  );
+  expect(routineErrorKey(new GenericError())).toBe("routines.errors.generic");
+  expect(routineErrorKey(null)).toBe("routines.errors.generic");
+});

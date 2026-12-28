@@ -32,6 +32,8 @@ export interface BottomSheetProps {
   /** Second action next to the footer: below it on compact, before it (to its left) on a wide form */
   footerSecondary?: React.ReactNode;
   footerStart?: React.ReactNode;
+  /** Drawn before the title in the header, e.g. the tile of the routine a task belongs to (spec 173) */
+  leading?: React.ReactNode;
   onClose: () => void;
   /** Wide `form` only: the sheet has a fixed height and each column of `FormColumns` scrolls on its own (spec 051) */
   paneScroll?: boolean;
@@ -195,6 +197,7 @@ function BottomSheet(props: BottomSheetProps) {
             </View>
           )}
           <View style={wideForm ? styles.headerForm : styles.header}>
+            {props.leading}
             <View style={styles.title}>
               <Text.Heading
                 accessibilityRole="header"

@@ -1,0 +1,221 @@
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+
+import { useCases } from "@application/useCases";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { useMutation } from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import { useTranslation, useTranslationLocale } from "@presentation/i18n";
+import { TranslationKeys } from "@presentation/i18n/types";
+import { activeOwners } from "@screens/Financial/models/ownerOptions";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
+import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+
+import TaskRowUIModel from "../models/TaskRowUIModel";
+
+export type RoutineDetailVM = ReturnType<typeof useRoutineDetailViewModel>;
+
+type Confirm = "delete" | "move";
+
+export default useRoutineDetailViewModel;
+
+// Spec 173 FR 16-19, 23: the routine, its tasks and its menu (archive, reactivate, move to a family, delete).
+function useRoutineDetailViewModel() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { openModal } = useModalNavigation();
+  const { t } = useTranslation();
+  const { getLocale } = useTranslationLocale();
+  const languageTag = getLocale().languageTag;
+  const query = useRoutineQuery(id);
+  const detail = query.data;
+  const routine = detail?.item;
+  const owners = useOwners().data;
+  const { members } = useRoutineMembers(routine?.owner.type, routine?.owner.id);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm>();
+  const [archivedOpen, setArchivedOpen] = useState(false);
+  const [actionError, setActionError] = useState<TranslationKeys>();
+
+  const archive = useMutation({
+    cacheKey: [useCases.archiveRoutineUseCase.uniqueName],
+    fetch: async (routineId: string) =>
+      useCases.archiveRoutineUseCase.execute(routineId),
+  });
+  const reactivate = useMutation({
+    cacheKey: [useCases.reactivateRoutineUseCase.uniqueName],
+    fetch: async (routineId: string) =>
+      useCases.reactivateRoutineUseCase.execute(routineId),
+  });
+  const remove = useMutation({
+    cacheKey: [useCases.deleteRoutineUseCase.uniqueName],
+    fetch: async (routineId: string) =>
+      useCases.deleteRoutineUseCase.execute(routineId),
+  });
+  const move = useMutation({
+    cacheKey: [useCases.moveRoutineToFamilyUseCase.uniqueName],
+    fetch: async (params: { familyId: string; id: string }) =>
+      useCases.moveRoutineToFamilyUseCase.execute(params),
+  });
+  const reactivateTask = useMutation({
+    cacheKey: [useCases.reactivateRoutineTaskUseCase.uniqueName],
+    fetch: async (taskId: string) =>
+      useCases.reactivateRoutineTaskUseCase.execute(taskId),
+  });
+
+  useEffect(() => {
+    if (
+      archive.status === "success" ||
+      reactivate.status === "success" ||
+      move.status === "success" ||
+      reactivateTask.status === "success"
+    ) {
+      setConfirm(undefined);
+      setActionError(undefined);
+      void invalidateRoutines();
+    }
+  }, [archive.status, reactivate.status, move.status, reactivateTask.status]);
+
+  useEffect(() => {
+    if (remove.status === "success") {
+      void invalidateRoutines();
+      router.replace("/routines" as never);
+    }
+  }, [remove.status]);
+
+  useEffect(() => {
+    const error =
+      archive.error ??
+      reactivate.error ??
+      remove.error ??
+      move.error ??
+      reactivateTask.error;
+
+    if (error) {
+      setConfirm(undefined);
+      setActionError(routineErrorKey(error));
+    }
+  }, [
+    archive.error,
+    reactivate.error,
+    remove.error,
+    move.error,
+    reactivateTask.error,
+  ]);
+
+  const isFamily = routine?.owner.type === OwnerType.FAMILY;
+  const isArchived = !!routine?.archivedAt;
+  const readOnly = !!routine?.readOnly;
+  const writable = !!routine && !isArchived && !readOnly;
+  const families = useMemo(
+    () =>
+      activeOwners(owners ?? []).filter(
+        (owner) => owner.type === OwnerType.FAMILY,
+      ),
+    [owners],
+  );
+  const memberMap = useMemo(
+    () =>
+      new Map(
+        members.map((member) => [
+          member.userId,
+          { name: member.name, photoUrl: member.photoUrl },
+        ]),
+      ),
+    [members],
+  );
+  const tasks = (detail?.tasks ?? []).map(
+    (task) =>
+      new TaskRowUIModel(task, {
+        isFamily,
+        languageTag,
+        members: memberMap,
+        t,
+      }),
+  );
+  const taskTotal =
+    (detail?.tasks.length ?? 0) + (detail?.archivedTasks.length ?? 0);
+  const isMutating =
+    archive.isFetching ||
+    reactivate.isFetching ||
+    remove.isFetching ||
+    move.isFetching;
+
+  function onMoveRequest() {
+    if (families.length === 1) {
+      setConfirm("move");
+    } else if (routine) {
+      openModal("routines_move_family", { id: routine.id });
+    }
+  }
+
+  return {
+    actionError,
+    archivedOpen,
+    archivedTasks: detail?.archivedTasks ?? [],
+    canMove: writable && !isFamily && families.length > 0,
+    confirm,
+    errorKey:
+      query.error && !query.data
+        ? ("routines.detail.error" as const)
+        : undefined,
+    isArchived,
+    isFamily,
+    isLoading: query.isFetching && !query.data,
+    isMutating,
+    menuOpen,
+    moveFamilyName: families[0]?.name ?? "",
+    onArchive: () => {
+      setConfirm(undefined);
+      if (routine) {
+        archive.mutate(routine.id);
+      }
+    },
+    onArchivedToggle: () => setArchivedOpen((value) => !value),
+    onBack: () => router.replace("/routines" as never),
+    onConfirmCancel: () => setConfirm(undefined),
+    onDeleteConfirm: () => {
+      if (routine) {
+        remove.mutate(routine.id);
+      }
+    },
+    onDeleteRequest: () => setConfirm("delete"),
+    onEdit: () => {
+      if (routine) {
+        openModal("routines_routine_form", { id: routine.id });
+      }
+    },
+    onMenuClose: () => setMenuOpen(false),
+    onMenuOpen: () => setMenuOpen(true),
+    onMoveConfirm: () => {
+      if (routine && families[0]) {
+        move.mutate({ familyId: families[0].id, id: routine.id });
+      }
+    },
+    onMoveRequest,
+    onNewTask: () => {
+      if (routine) {
+        openModal("routines_task_form", { routineId: routine.id });
+      }
+    },
+    onReactivate: () => {
+      if (routine) {
+        reactivate.mutate(routine.id);
+      }
+    },
+    onReactivateTask: (taskId: string) => reactivateTask.mutate(taskId),
+    onRetry: async () => query.refetch(),
+    onTaskPress: (taskId: string) => {
+      if (routine) {
+        openModal("routines_task_form", { id: taskId, routineId: routine.id });
+      }
+    },
+    readOnly,
+    routine,
+    tasks,
+    taskTotal,
+    writable,
+  };
+}

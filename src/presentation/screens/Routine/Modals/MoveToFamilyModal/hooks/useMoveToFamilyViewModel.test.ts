@@ -1,0 +1,127 @@
+import { act, renderHook } from "@testing-library/react-native";
+import { useLocalSearchParams } from "expo-router";
+
+import { modalNavigation } from "@tests/modalNavigation";
+
+import { RoutineRefused } from "@domain/entities/errors";
+import { useMutation } from "@infrastructure/fetcher";
+import useOwners from "@presentation/hooks/useOwners";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+
+import { ownersFixture, routineFixture } from "../../../mocks/fixtures";
+import useMoveToFamilyViewModel from "./useMoveToFamilyViewModel";
+
+jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
+jest.mock("@infrastructure/fetcher");
+jest.mock("@presentation/hooks/useOwners");
+jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
+jest.mock("@application/useCases", () => ({
+  useCases: {
+    moveRoutineToFamilyUseCase: { execute: jest.fn(), uniqueName: "move" },
+  },
+}));
+
+const mutate = jest.fn();
+
+function setup(mutation: Record<string, unknown> = {}) {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: "r-1" });
+  jest.mocked(useOwners).mockReturnValue({
+    data: [
+      ...ownersFixture,
+      { archived: false, id: "f-2", name: "Family Two", type: "FAMILY" },
+      { archived: true, id: "f-3", name: "Old", type: "FAMILY" },
+    ],
+  } as never);
+  jest.mocked(useRoutineQuery).mockReturnValue({
+    data: { item: routineFixture({ name: "Workout" }) },
+  } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+    ...mutation,
+  } as never);
+
+  return renderHook(() => useMoveToFamilyViewModel());
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+it("SHOULD list the active families AND select the first one", () => {
+  const { result } = setup();
+
+  expect(result.current.families.map((family) => family.id)).toEqual([
+    "f-1",
+    "f-2",
+  ]);
+  expect(result.current.selected).toBe("f-1");
+  expect(result.current.routineName).toBe("Workout");
+});
+
+it("SHOULD move the routine to the chosen family", () => {
+  const { result } = setup();
+
+  act(() => result.current.onFamilyChange("f-2"));
+  act(() => result.current.onConfirm());
+
+  expect(mutate).toHaveBeenCalledWith({ familyId: "f-2", id: "r-1" });
+});
+
+it("SHOULD refresh the routines AND close WHEN the move succeeded", () => {
+  setup({ status: "success" });
+
+  expect(invalidateRoutines).toHaveBeenCalled();
+  expect(modalNavigation.closeModal).toHaveBeenCalled();
+});
+
+it("SHOULD show the message of a refusal", () => {
+  const { result } = setup({ error: new RoutineRefused("ROUTINE_NAME_TAKEN") });
+
+  expect(result.current.errorKey).toBe("routines.errors.ROUTINE_NAME_TAKEN");
+});
+
+it("SHOULD run the move through its use case", async () => {
+  const { useCases } = jest.requireMock("@application/useCases");
+
+  setup();
+  const { fetch } = jest.mocked(useMutation).mock.calls[0][0];
+
+  await fetch({ familyId: "f-1", id: "r-1" });
+
+  expect(useCases.moveRoutineToFamilyUseCase.execute).toHaveBeenCalledWith({
+    familyId: "f-1",
+    id: "r-1",
+  });
+});
+
+it("SHOULD NOT move WHEN the routine is not loaded AND show an empty name", () => {
+  const { result } = setup();
+
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  const empty = renderHook(() => useMoveToFamilyViewModel());
+
+  act(() => empty.result.current.onConfirm());
+
+  expect(mutate).not.toHaveBeenCalled();
+  expect(empty.result.current.routineName).toBe("");
+  expect(result.current.routineName).toBe("Workout");
+});
+
+it("SHOULD select nothing WHEN there is no family", () => {
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useMoveToFamilyViewModel());
+
+  expect(result.current.selected).toBe("");
+  expect(result.current.families).toEqual([]);
+});

@@ -11,6 +11,7 @@ import invite from "./invite";
 import login from "./login";
 import navigation from "./navigation";
 import notifications from "./notifications";
+import routines from "./routines";
 import signup from "./signup";
 import stock from "./stock";
 import travel from "./travel";
@@ -31,6 +32,7 @@ const ptBR = {
     login,
     navigation,
     notifications,
+    routines,
     signup,
     stock,
     travel,

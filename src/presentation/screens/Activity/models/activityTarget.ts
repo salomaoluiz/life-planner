@@ -84,6 +84,11 @@ export function resolveActivityTarget(
           recurrenceId: id,
         },
       };
+    case "ROUTINE":
+      return { path: `/routines/detail/${id}` };
+    case "ROUTINE_TASK":
+      // The snapshot of a task carries no routine id: the task opens the routines list.
+      return { path: "/routines" };
     case "SPLIT":
       return { modal: "add_new_transaction", params: { splitId: id } };
     case "TAG":

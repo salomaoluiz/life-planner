@@ -29,6 +29,11 @@ export {
 } from "./AutocompleteField";
 export { default as Avatar, AvatarProps, AvatarViewProps } from "./Avatar";
 export { getAvatarTone } from "./Avatar/getAvatarTone";
+export {
+  default as AvatarStack,
+  AvatarStackPerson,
+  AvatarStackProps,
+} from "./AvatarStack";
 export { default as Badge, BadgeProps } from "./Badge";
 export { default as BarList, BarListProps, BarListRow } from "./BarList";
 export { default as BottomSheet, BottomSheetProps } from "./BottomSheet";
@@ -225,3 +230,8 @@ export { default as TreeItem, TreeItemProps } from "./TreeItem";
 
 export { default as TruncatedText, TruncatedTextProps } from "./TruncatedText";
 export { WeekBar, default as WeekBars, WeekBarsProps } from "./WeekBars";
+export {
+  default as WeekdayPicker,
+  WeekdayPickerOption,
+  WeekdayPickerProps,
+} from "./WeekdayPicker";

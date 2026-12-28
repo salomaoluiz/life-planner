@@ -1,0 +1,45 @@
+import { fireEvent, render, screen } from "@tests";
+
+import MoveToFamilyModal from "./";
+import { MoveToFamilyVM, useMoveToFamilyViewModel } from "./hooks";
+
+jest.mock("./hooks");
+
+function setup(overrides: Partial<MoveToFamilyVM> = {}) {
+  const vm = {
+    errorKey: undefined,
+    families: [
+      { id: "f-1", name: "Family One" },
+      { id: "f-2", name: "Family Two" },
+    ],
+    isSaving: false,
+    onClose: jest.fn(),
+    onConfirm: jest.fn(),
+    onFamilyChange: jest.fn(),
+    routineName: "Workout",
+    selected: "f-1",
+    ...overrides,
+  } as unknown as MoveToFamilyVM;
+
+  jest.mocked(useMoveToFamilyViewModel).mockReturnValue(vm);
+  render(<MoveToFamilyModal />);
+
+  return vm;
+}
+
+it("SHOULD list the families AND move to the chosen one", () => {
+  const vm = setup();
+
+  fireEvent.press(screen.getByTestId("routines.move.family.f-2"));
+  fireEvent.press(screen.getByTestId("routines.move.confirm"));
+
+  expect(screen.getByText("routines.move.title")).toBeOnTheScreen();
+  expect(vm.onFamilyChange).toHaveBeenCalledWith("f-2");
+  expect(vm.onConfirm).toHaveBeenCalled();
+});
+
+it("SHOULD show the message of a refusal", () => {
+  setup({ errorKey: "routines.errors.ROUTINE_LIMIT" });
+
+  expect(screen.getByText("routines.errors.ROUTINE_LIMIT")).toBeOnTheScreen();
+});

@@ -22,6 +22,8 @@ describe("resolveActivityTarget", () => {
     ["ALLOCATION_TARGETS", { path: "/investments/allocation" }],
     ["ALLOCATION_SETTINGS", { path: "/investments/allocation" }],
     ["FIXED_INCOME_TERMS", { path: "/investments/asset/e" }],
+    ["ROUTINE", { path: "/routines/detail/e" }],
+    ["ROUTINE_TASK", { path: "/routines" }],
     ["INSTALLMENT_PLAN", { path: "/financial/cards" }],
     ["INVOICE_PAYMENT", { path: "/financial/cards" }],
     [

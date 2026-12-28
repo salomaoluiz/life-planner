@@ -38,6 +38,7 @@ available_modules:
   - familyMember
   - financial
   - notifications
+  - routine
   - stock
 ```
 

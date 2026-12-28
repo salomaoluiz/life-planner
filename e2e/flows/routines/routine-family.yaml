@@ -1,0 +1,112 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-family
+tags:
+  - routines
+  - spec-173
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 173: a family routine with a task assigned to two people (created in the form) and a task with nobody (it says
+# "Any member"); the second member of the family sees the routine on their own list.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- evalScript: ${output.MEMBER_ACCESS = output.MEMBER_TOKEN}
+- evalScript: ${output.MEMBER_REFRESH = output.MEMBER_REFRESH_TOKEN}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Anyone Task
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+# Two owners: the chips show up and the card names the family.
+- assertVisible:
+    id: "routines.list.chips"
+- assertVisible: ${output.FAMILY_NAME}
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+# The task nobody was assigned to says "Any member".
+- assertVisible: "Any member"
+# A task for both: the assignees are chips of the family members, "Anyone" says either one marks it.
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.task.name"
+- inputText: "E2E Both Task"
+- tapOn:
+    id: "routines.task.assignee.${output.OWNER_USER_ID}"
+- tapOn:
+    id: "routines.task.assignee.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible: "E2E Both Task"
+    timeout: 20000
+- assertVisible: "Anyone"
+# The second member sees the family routine.
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.MEMBER_ACCESS}
+      REFRESH_TOKEN: ${output.MEMBER_REFRESH}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- assertVisible: "E2E House"

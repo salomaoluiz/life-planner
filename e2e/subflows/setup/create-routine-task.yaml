@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Params: TOKEN, ROUTINE_ID, NAME; optional KIND (DAILY default, WEEKDAYS or TIMES), TIME ("HH:MM", any time by
+# default) and ASSIGNEES (comma separated user ids, none by default). Output: TASK_ID.
+- runScript:
+    file: ../../scripts/setup/create-routine-task.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      NAME: ${NAME}

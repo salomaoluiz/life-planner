@@ -17,13 +17,13 @@ describe("selectModules", () => {
 
   it("SHOULD select every module WHEN src/infrastructure changed", () => {
     expect(selectModules(["src/infrastructure/api/client.ts"])).toHaveLength(
-      11,
+      12,
     );
   });
 
   it("SHOULD select every module WHEN package.json or yarn.lock changed", () => {
-    expect(selectModules(["package.json"])).toHaveLength(11);
-    expect(selectModules(["yarn.lock"])).toHaveLength(11);
+    expect(selectModules(["package.json"])).toHaveLength(12);
+    expect(selectModules(["yarn.lock"])).toHaveLength(12);
   });
 
   it("SHOULD select investment WHEN the Investment screens or routes changed (spec 102)", () => {
