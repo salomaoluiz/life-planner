@@ -12,7 +12,7 @@
     "maxDepth": 1,
     "maxDuplicates": 0,
     "maxRequests": 3,
-    "route": "app/(app)/(tabs)/routines/[id].tsx"
+    "route": "app/(app)/(tabs)/routines/detail/[id].tsx"
   },
   "routine.routine-detail.render.mount": {
     "maxCommits": 4
