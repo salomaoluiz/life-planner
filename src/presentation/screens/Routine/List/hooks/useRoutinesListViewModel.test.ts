@@ -248,11 +248,14 @@ it("SHOULD NOT refetch the stale data WHEN the screen is not focused", () => {
   expect(refetchStaleFetcherData).not.toHaveBeenCalled();
 });
 
-it("SHOULD clear the delete confirmation WHEN an action succeeds", () => {
+it("SHOULD clear the delete confirmation WHEN an action succeeds", async () => {
+  jest
+    .mocked(useCases.getRoutineUseCase.execute)
+    .mockResolvedValue({ markCount: 3 } as never);
   const { rerender, result } = setup();
 
-  act(() => result.current.onDeletePress("r-p"));
-  expect(result.current.deleting?.id).toBe("r-p");
+  await act(async () => result.current.onDeletePress("r-p"));
+  expect(result.current.deleting?.routine.id).toBe("r-p");
 
   jest.mocked(useMutation).mockReturnValue({
     error: null,
@@ -272,7 +275,7 @@ it("SHOULD do nothing WHEN confirming a delete nobody asked for OR loading witho
 
   act(() => result.current.onDeleteConfirm());
   await act(async () => result.current.onLoadMore());
-  act(() => result.current.onDeletePress("missing"));
+  await act(async () => result.current.onDeletePress("missing"));
 
   expect(mutate).not.toHaveBeenCalled();
   expect(execute).not.toHaveBeenCalled();

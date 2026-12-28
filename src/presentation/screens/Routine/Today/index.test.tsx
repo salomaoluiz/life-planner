@@ -212,4 +212,15 @@ describe.each(["compact", "expanded"] as const)("on %s", (breakpoint) => {
 
     expect(screen.getByTestId("routines.today.owner-chips")).toBeOnTheScreen();
   });
+
+  it("SHOULD open the done section by the width until the user toggles it", () => {
+    const vm = setup({
+      done: [row({ marked: true, state: "DONE" })],
+      doneOpen: undefined,
+    });
+
+    fireEvent.press(screen.getByTestId("routines.today.done-toggle"));
+
+    expect(vm.onToggleDone).toHaveBeenCalledWith(breakpoint !== "compact");
+  });
 });

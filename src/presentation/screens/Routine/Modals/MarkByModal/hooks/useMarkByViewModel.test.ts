@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react-native";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
+import { useCases } from "@application/useCases";
 import { RoutineRefused } from "@domain/entities/errors";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation } from "@infrastructure/fetcher";
@@ -95,4 +96,63 @@ it("SHOULD refresh AND close WHEN saved, AND map a refusal", () => {
   expect(refused.result.current.errorKey).toBe(
     "routines.errors.MARK_DONE_BY_INVALID",
   );
+});
+
+it("SHOULD send the mark as done by the chosen person through the use case", async () => {
+  setup();
+  const fetch = jest.mocked(useMutation).mock.calls[0][0].fetch;
+
+  await fetch({ doneById: "u-2", dueDate: "2026-12-21", taskId: "t-1" });
+
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-12-21",
+    input: { doneById: "u-2", status: "DONE" },
+    taskId: "t-1",
+  });
+});
+
+it("SHOULD stay empty AND not write WHEN the occurrence is not loaded", () => {
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  jest.mocked(useOccurrenceParam).mockReturnValue({
+    isLoading: true,
+    occurrence: undefined,
+    params: {},
+    ref: undefined,
+  } as never);
+  jest
+    .mocked(useRoutineMembers)
+    .mockReturnValue({ isLoading: false, members: [] });
+
+  const { result } = renderHook(() => useMarkByViewModel());
+
+  expect(useRoutineMembers).toHaveBeenCalledWith(OwnerType.FAMILY, undefined);
+  expect(result.current.selected).toBe("");
+  expect(result.current.subtitle).toBe("");
+  expect(result.current.hint).toBe("");
+
+  act(() => result.current.onSubmit());
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD not read the members of a personal routine", () => {
+  setup();
+  jest.mocked(useOccurrenceParam).mockReturnValue({
+    isLoading: false,
+    occurrence: { dueDate: "2026-12-21", task: { name: "Run" }, taskId: "t-2" },
+    params: {},
+    ref: { owner: { id: "u-1", name: "", type: OwnerType.USER } },
+  } as never);
+
+  const { result } = renderHook(() => useMarkByViewModel());
+
+  expect(useRoutineMembers).toHaveBeenLastCalledWith(
+    OwnerType.FAMILY,
+    undefined,
+  );
+  expect(result.current.subtitle).toContain("routines.markBy.subtitle");
 });

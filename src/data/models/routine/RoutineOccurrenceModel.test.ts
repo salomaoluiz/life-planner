@@ -132,3 +132,52 @@ describe("toDay", () => {
     expect(day.summary).toEqual({ done: 0, due: 0, skipped: 0 });
   });
 });
+
+describe("defaults", () => {
+  it("SHOULD default every missing field of an occurrence, a mark AND a week", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      dueDate: "2026-12-21",
+      mark: {},
+      routineId: "r-1",
+      taskId: "t-1",
+      week: {},
+    });
+
+    expect(result.task).toEqual({
+      assigneeIds: [],
+      frequencyKind: "INTERVAL",
+      name: "",
+      time: expect.anything(),
+    });
+    expect(result.week).toEqual({ done: 0, target: 1 });
+    expect(result.mark).toEqual({
+      doneById: null,
+      doneOn: "",
+      id: "",
+      markedAt: "",
+      markedById: null,
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+    });
+  });
+
+  it("SHOULD read a routine ref with every field missing", () => {
+    const day = RoutineOccurrenceModel.toDay({
+      date: "2026-12-21",
+      routines: { "r-1": { owner: { id: "f-1" } }, "r-2": {} },
+      summary: {},
+      today: "2026-12-21",
+    });
+
+    expect(day.routines["r-1"]).toEqual({
+      color: "",
+      icon: "",
+      name: "",
+      owner: { id: "f-1", name: "", type: undefined },
+      readOnly: false,
+    });
+    expect(day.routines["r-2"].owner.id).toBe("undefined");
+    expect(day.summary).toEqual({ done: 0, due: 0, skipped: 0 });
+  });
+});

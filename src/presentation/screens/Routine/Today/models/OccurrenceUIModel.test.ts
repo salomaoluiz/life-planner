@@ -309,3 +309,48 @@ describe("circle, menu and assignees", () => {
     );
   });
 });
+
+describe("fallbacks", () => {
+  it("SHOULD fall back to the viewer zone WHEN the zone name is not valid", () => {
+    expect(
+      build(occurrence({ mark: mark() }), tEn, { timeZone: "Not/AZone" }).meta,
+    ).toMatch(/^House · Done by You at \d{2}:\d{2}$/);
+  });
+
+  it("SHOULD read a Sunday as the seventh weekday", () => {
+    expect(build(occurrence({ dueDate: "2026-12-20" })).meta).toBe(
+      "House · Sun 20",
+    );
+  });
+
+  it("SHOULD read an unknown routine as empty AND an unknown person as a former member", () => {
+    const result = build(
+      occurrence({
+        mark: mark({ doneById: "u-gone", markedById: "u-gone" }),
+        routineId: "r-gone",
+      }),
+    );
+
+    expect(result.meta).toBe("Done by Former member at 11:10");
+    expect(result.routineColor).toBe("");
+    expect(result.routineIcon).toBe("");
+    expect(result.readOnly).toBe(false);
+    expect(result.assignees).toEqual([]);
+  });
+
+  it("SHOULD name an unknown co-assignee as a former member AND say nothing WHEN nobody else has the task", () => {
+    const shared = occurrence({
+      task: { ...occurrence().task, assigneeIds: ["u-1", "u-gone"] },
+    });
+
+    expect(build(shared, tEn, { sectionKey: "ME" }).meta).toContain(
+      "Former member",
+    );
+
+    const twice = occurrence({
+      task: { ...occurrence().task, assigneeIds: ["u-1", "u-1"] },
+    });
+
+    expect(build(twice, tEn, { sectionKey: "ME" }).meta).toBe("House · 20:00");
+  });
+});

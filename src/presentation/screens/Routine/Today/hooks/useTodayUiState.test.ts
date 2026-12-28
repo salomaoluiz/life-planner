@@ -62,3 +62,14 @@ it("SHOULD NOT write without a user", () => {
   expect(asyncStorage.setString).not.toHaveBeenCalled();
   expect(result.current.onlyMine).toBe(true);
 });
+
+it("SHOULD read an unknown group as by period AND a non-true only mine as false", () => {
+  jest
+    .spyOn(asyncStorage, "getString")
+    .mockReturnValue(JSON.stringify({ group: "PERIOD", onlyMine: "yes" }));
+
+  const { result } = renderHook(() => useTodayUiState("user-1"));
+
+  expect(result.current.group).toBe("PERIOD");
+  expect(result.current.onlyMine).toBe(false);
+});

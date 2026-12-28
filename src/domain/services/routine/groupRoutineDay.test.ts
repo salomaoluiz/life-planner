@@ -148,6 +148,19 @@ describe("by period", () => {
     expect(names).toEqual(["Early", "Late", "Evening", "Água", "Zebra"]);
   });
 
+  it("SHOULD order the previous days of the same date by the day order", () => {
+    const result = group(
+      dayOf({
+        previous: [
+          occurrence("b", { dueDate: "2026-12-20", name: "B" }),
+          occurrence("a", { dueDate: "2026-12-20", name: "A" }),
+        ],
+      }),
+    );
+
+    expect(result.previous.map((item) => item.taskId)).toEqual(["a", "b"]);
+  });
+
   it("SHOULD keep the previous days apart, ordered by due date", () => {
     const result = group(
       dayOf({
@@ -314,6 +327,72 @@ describe("filters", () => {
       "hers",
       "mine",
     ]);
+  });
+});
+
+describe("ties AND unknown routines", () => {
+  function order(items: RoutineOccurrence[]) {
+    const result = group(dayOf({ items }));
+
+    return result.sections.flatMap((section) =>
+      section.occurrences.map((item) => item.taskId),
+    );
+  }
+
+  it("SHOULD break a tie by routine name, then task name, then task id", () => {
+    expect(
+      order([
+        occurrence("t2", { name: "Same" }),
+        occurrence("t1", { name: "Same" }),
+        occurrence("t3", { name: "Other" }),
+        occurrence("t4", { name: "Zed", routineId: "r-personal" }),
+      ]),
+    ).toEqual(["t3", "t1", "t2", "t4"]);
+  });
+
+  it("SHOULD sort an occurrence of an unknown routine as an empty name", () => {
+    expect(
+      order([
+        occurrence("known"),
+        occurrence("ghost", { routineId: "r-gone" }),
+      ]),
+    ).toEqual(["ghost", "known"]);
+    expect(
+      order([
+        occurrence("ghost", { routineId: "r-gone" }),
+        occurrence("known"),
+      ]),
+    ).toEqual(["ghost", "known"]);
+    expect(
+      order([
+        occurrence("g2", { routineId: "r-gone" }),
+        occurrence("g1", { routineId: "r-gone" }),
+      ]),
+    ).toEqual(["g1", "g2"]);
+  });
+
+  it("SHOULD hide an occurrence of an unknown routine WHEN filtering by owner OR only mine", () => {
+    const day = dayOf({
+      items: [
+        occurrence("ghost", { assigneeIds: [MARINA], routineId: "r-gone" }),
+      ],
+    });
+
+    expect(group(day, { ownerId: "f-1" }).sections).toEqual([]);
+    expect(group(day, { onlyMine: true }).sections).toEqual([]);
+  });
+
+  it("SHOULD group an occurrence of an unknown routine by its assignees", () => {
+    const result = group(
+      dayOf({
+        items: [
+          occurrence("ghost", { assigneeIds: [ME], routineId: "r-gone" }),
+        ],
+      }),
+      { group: "PERSON" },
+    );
+
+    expect(result.sections.map((section) => section.key)).toEqual(["ME"]);
   });
 });
 

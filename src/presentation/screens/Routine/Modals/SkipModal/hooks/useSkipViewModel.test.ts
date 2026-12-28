@@ -41,18 +41,24 @@ const occurrence = {
   week: null,
 };
 
-function setup(mutation: Record<string, unknown> = {}) {
+const familyRef = {
+  color: "#0E6B4F",
+  icon: "home",
+  name: "Dog care",
+  owner: { id: "f-1", name: "Family", type: OwnerType.FAMILY },
+  readOnly: false,
+};
+
+function setup(
+  mutation: Record<string, unknown> = {},
+  param: Record<string, unknown> = {},
+) {
   jest.mocked(useOccurrenceParam).mockReturnValue({
     isLoading: false,
     occurrence,
     params: {},
-    ref: {
-      color: "#0E6B4F",
-      icon: "home",
-      name: "Dog care",
-      owner: { id: "f-1", name: "Family", type: OwnerType.FAMILY },
-      readOnly: false,
-    },
+    ref: familyRef,
+    ...param,
   } as never);
   jest.mocked(useRoutineQuery).mockReturnValue({
     data: {
@@ -167,4 +173,70 @@ it("SHOULD send the mark as a skip through the use case", async () => {
     },
     taskId: "t-1",
   });
+});
+
+function withAssignees(assigneeIds: string[]) {
+  return {
+    occurrence: { ...occurrence, task: { ...occurrence.task, assigneeIds } },
+  };
+}
+
+it("SHOULD name a single assignee, a former member AND the any-member case", () => {
+  expect(
+    setup({}, withAssignees(["u-1"])).result.current.assigneesLine,
+  ).toContain("routines.skip.assignees ");
+  expect(
+    setup({}, withAssignees(["u-gone"])).result.current.assigneesLine,
+  ).toContain("routines.formerMember");
+  expect(setup({}, withAssignees([])).result.current.assigneesLine).toBe(
+    "routines.skip.anyMember",
+  );
+});
+
+it("SHOULD show no assignees line AND only the routine name for a personal routine", () => {
+  const { result } = setup(
+    {},
+    {
+      ref: {
+        ...familyRef,
+        owner: { id: "u-1", name: "", type: OwnerType.USER },
+      },
+    },
+  );
+
+  expect(result.current.assigneesLine).toBe("");
+  expect(result.current.routine?.line).toBe("Dog care");
+  expect(useMembersByUser).toHaveBeenCalledWith([]);
+});
+
+it("SHOULD stay empty AND not write WHEN the occurrence is not loaded", () => {
+  const { result } = setup(
+    {},
+    {
+      isLoading: true,
+      occurrence: undefined,
+      params: { routineId: "r-9" },
+      ref: undefined,
+    },
+  );
+
+  expect(useRoutineQuery).toHaveBeenCalledWith("r-9");
+  expect(result.current.name).toBe("");
+  expect(result.current.occurrenceLine).toBe("");
+  expect(result.current.assigneesLine).toBe("");
+  expect(result.current.routine).toBeUndefined();
+
+  act(() => result.current.onSubmit());
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD leave the frequency line empty WHEN the routine detail has no such task", () => {
+  setup();
+  jest
+    .mocked(useRoutineQuery)
+    .mockReturnValue({ data: { tasks: [{ id: "other" }] } } as never);
+
+  const { result } = renderHook(() => useSkipViewModel());
+
+  expect(result.current.frequencyLine).toBe("");
 });

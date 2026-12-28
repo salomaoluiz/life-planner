@@ -110,7 +110,8 @@ function byDueDateThenOrder(day: RoutineDay) {
 }
 
 function byMarkedAtDesc(a: RoutineOccurrence, b: RoutineOccurrence): number {
-  return (b.mark?.markedAt ?? "").localeCompare(a.mark?.markedAt ?? "");
+  // Only marked occurrences reach this sort, so the fallback text never decides an order.
+  return String(b.mark?.markedAt).localeCompare(String(a.mark?.markedAt));
 }
 
 // FR 21: EXACT by time, then PERIOD (morning to evening), then ANY; ties by routine name, task name, task id.

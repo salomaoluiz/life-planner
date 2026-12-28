@@ -88,3 +88,18 @@ it("SHOULD show the occurrence box on the wide layout only", () => {
 
   expect(screen.getByText("Frequency: every day")).toBeOnTheScreen();
 });
+
+it("SHOULD leave out the routine, the assignees, the frequency AND the chip WHEN there are none", () => {
+  setBreakpoint("expanded");
+  setup({
+    assigneesLine: "",
+    frequencyLine: "",
+    reasonKey: undefined,
+    routine: undefined,
+  });
+
+  expect(screen.getByText("Walk the dog")).toBeOnTheScreen();
+  expect(screen.queryByText("Dog care · Family")).toBeNull();
+  expect(screen.queryByText("Frequency: every day")).toBeNull();
+  expect(screen.queryByText(/Assignees/)).toBeNull();
+});

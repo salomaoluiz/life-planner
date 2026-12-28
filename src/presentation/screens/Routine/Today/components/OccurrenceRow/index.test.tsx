@@ -82,3 +82,31 @@ it("SHOULD omit the routine tile on the phone", () => {
 
   expect(screen.getByText("Dishes")).toBeOnTheScreen();
 });
+
+it("SHOULD open the task AND undo from the menu", () => {
+  const value = model({ marked: true, state: "DONE" });
+  const handlers = setup(value);
+  function open() {
+    fireEvent.press(
+      screen.getByTestId("routines.today.overflow.t-1.2026-12-21"),
+    );
+  }
+
+  open();
+  fireEvent.press(screen.getByTestId("routines.today.menu-open-task"));
+  open();
+  fireEvent.press(screen.getByTestId("routines.today.menu-undo"));
+
+  expect(handlers.onOpenTask).toHaveBeenCalledWith(value);
+  expect(handlers.onUndo).toHaveBeenCalledWith(value);
+});
+
+it("SHOULD mark by a family member from the menu", () => {
+  const value = model({ state: "PENDING" });
+  const handlers = setup(value);
+
+  fireEvent.press(screen.getByTestId("routines.today.overflow.t-1.2026-12-21"));
+  fireEvent.press(screen.getByTestId("routines.today.menu-mark-by"));
+
+  expect(handlers.onMarkBy).toHaveBeenCalledWith(value);
+});

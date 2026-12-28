@@ -1,14 +1,17 @@
+import { useIsFocused } from "@react-navigation/native";
 import { act, renderHook } from "@testing-library/react-native";
+import { router } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
+import { useCases } from "@application/useCases";
 import {
   RoutineDay,
   RoutineOccurrence,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
-import { useQuery } from "@infrastructure/fetcher";
+import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
@@ -389,4 +392,244 @@ it("SHOULD group by person with the section titles", () => {
     "ANY_MEMBER",
   ]);
   expect(result.current.sections[0].title).toContain("routines.today.section");
+});
+
+describe("navigation AND small actions", () => {
+  it("SHOULD go back one day, retry, undo, toggle the next days AND open the routines", async () => {
+    const { result } = setup();
+    const open = result.current.sections[0].rows[0];
+
+    act(() => result.current.onPrev());
+    expect(useRoutineDay).toHaveBeenLastCalledWith({ date: "2026-12-20" });
+
+    await act(async () => result.current.onRetry());
+    expect(refetch).toHaveBeenCalled();
+
+    act(() => result.current.onUndo({ ...open, marked: true }));
+    expect(mockMutations.undo).toHaveBeenCalledWith(open.occurrence);
+
+    act(() => result.current.onToggleNext());
+    expect(result.current.nextOpen).toBe(true);
+
+    act(() => result.current.onNewRoutine());
+    expect(router.push).toHaveBeenCalledWith("/routines");
+  });
+
+  it("SHOULD filter by an owner AND go back to all of them", () => {
+    const { result } = setup();
+
+    act(() => result.current.onOwnerChange("f-1"));
+    expect(result.current.ownerFilter).toBe("f-1");
+    expect(result.current.sections).toHaveLength(1);
+
+    act(() => result.current.onOwnerChange("u-1"));
+    expect(result.current.sections).toEqual([]);
+  });
+
+  it("SHOULD ignore a next-day item that is no longer there", () => {
+    const { result } = setup();
+
+    act(() =>
+      result.current.onDoNow({
+        dueDate: "2026-12-30",
+        label: "",
+        name: "",
+        readOnly: false,
+        routineColor: "",
+        routineIcon: "",
+        taskId: "gone",
+      }),
+    );
+
+    expect(mockMutations.markDone).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD read an unknown group as by period", () => {
+    const { result } = setup();
+
+    act(() => result.current.onGroupChange("PERIOD"));
+    act(() => result.current.onGroupChange("whatever"));
+
+    expect(mockUi.setGroup).toHaveBeenNthCalledWith(1, "PERIOD");
+    expect(mockUi.setGroup).toHaveBeenNthCalledWith(2, "PERIOD");
+  });
+
+  it("SHOULD refetch the stale data only WHEN focused", () => {
+    setup();
+    expect(refetchStaleFetcherData).toHaveBeenCalledTimes(1);
+
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    setup();
+    expect(refetchStaleFetcherData).toHaveBeenCalledTimes(1);
+    jest.mocked(useIsFocused).mockReturnValue(true);
+  });
+
+  it("SHOULD read the routines of the empty-day check through the use case", async () => {
+    setup();
+    const options = jest.mocked(useQuery).mock.calls[0][0];
+
+    await options.fetch();
+
+    expect(useCases.getRoutinesUseCase.execute).toHaveBeenCalledWith({
+      archived: false,
+    });
+  });
+});
+
+describe("previous days, week goals AND people", () => {
+  const goal = occurrence("g", {
+    mark: {
+      doneById: "u-1",
+      doneOn: "2026-12-21",
+      id: "m",
+      markedAt: "2026-12-21T10:00:00Z",
+      markedById: "u-1",
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+    },
+    week: { done: 1, target: 3 },
+  });
+
+  it("SHOULD list the previous days AND the week goals with their counters", () => {
+    const { result } = setup(
+      dayOf({
+        previous: [occurrence("p", { dueDate: "2026-12-19" })],
+        weekGoals: [goal, { ...goal, taskId: "g2", week: null }],
+      }),
+    );
+
+    expect(result.current.previous).toHaveLength(1);
+    expect(result.current.weekGoals.map((row) => row.meta)).toEqual([
+      'routines.today.weekGoalMeta {"done":1,"target":3}',
+      'routines.today.weekGoalMeta {"done":0,"target":0}',
+    ]);
+  });
+
+  it("SHOULD title the person sections: you, a member AND a former member", () => {
+    mockUi.group = "PERSON";
+    jest.mocked(useMembersByUser).mockReturnValue(new Map());
+    const day = dayOf({
+      items: [
+        occurrence("a", {
+          task: { ...occurrence("a").task, assigneeIds: ["u-1"] },
+        }),
+        occurrence("b", {
+          task: { ...occurrence("b").task, assigneeIds: ["u-2"] },
+        }),
+        occurrence("c", {
+          task: { ...occurrence("c").task, assigneeIds: ["u-gone"] },
+        }),
+      ],
+    });
+    const { result } = setup(day);
+
+    expect(result.current.sections.map((section) => section.key)).toEqual([
+      "ME",
+      "u-2",
+      "u-gone",
+    ]);
+    expect(result.current.sections[0].title).toContain("routines.today.you");
+    expect(
+      result.current.sections.map((section) => section.title).join("|"),
+    ).toContain("routines.formerMember");
+  });
+
+  it("SHOULD name a known member WHEN grouping by person", () => {
+    mockUi.group = "PERSON";
+    const { result } = renderHook(() => {
+      jest.mocked(useUser).mockReturnValue({
+        data: { profile: { id: "u-1" } },
+      } as never);
+      jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+      jest
+        .mocked(useMembersByUser)
+        .mockReturnValue(new Map([["u-2", { name: "Marina" }]]));
+      jest.mocked(useRoutineDay).mockReturnValue({
+        data: dayOf({
+          items: [
+            occurrence("b", {
+              task: { ...occurrence("b").task, assigneeIds: ["u-2"] },
+            }),
+          ],
+        }),
+        error: null,
+        isFetching: false,
+        refetch,
+      } as never);
+      jest
+        .mocked(useQuery)
+        .mockReturnValue({ data: undefined, isFetching: false } as never);
+
+      return useTodayViewModel();
+    });
+
+    expect(result.current.sections[0].title).toContain("Marina");
+    expect(result.current.chips).toEqual([]);
+  });
+
+  it("SHOULD work WITHOUT a user profile", () => {
+    const { result } = renderHook(() => {
+      jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+      jest.mocked(useOwners).mockReturnValue({ data: [] } as never);
+      jest.mocked(useMembersByUser).mockReturnValue(new Map());
+      jest.mocked(useRoutineDay).mockReturnValue({
+        data: dayOf(),
+        error: null,
+        isFetching: false,
+        refetch,
+      } as never);
+      jest
+        .mocked(useQuery)
+        .mockReturnValue({ data: undefined, isFetching: false } as never);
+
+      return useTodayViewModel();
+    });
+
+    expect(result.current.sections).toHaveLength(1);
+  });
+
+  it("SHOULD sort the family chips: active first, then by name, AND skip the personal chip without a personal owner", () => {
+    const { result } = setup(dayOf(), [
+      { archived: true, id: "f-3", name: "Old", type: OwnerType.FAMILY },
+      { archived: false, id: "f-2", name: "Zed", type: OwnerType.FAMILY },
+      { archived: false, id: "f-1", name: "Alpha", type: OwnerType.FAMILY },
+    ]);
+
+    expect(result.current.chips.map((chip) => chip.id)).toEqual([
+      "all",
+      "f-1",
+      "f-2",
+      "f-3",
+    ]);
+  });
+
+  it("SHOULD sort the members by name", () => {
+    mockUi.group = "PERSON";
+    setup();
+    jest.mocked(useMembersByUser).mockReturnValue(
+      new Map([
+        ["u-2", { name: "Bia" }],
+        ["u-3", { name: "Zoe" }],
+      ]),
+    );
+    jest.mocked(useRoutineDay).mockReturnValue({
+      data: dayOf({
+        items: ["u-3", "u-2"].map((id) =>
+          occurrence(id, {
+            task: { ...occurrence(id).task, assigneeIds: [id] },
+          }),
+        ),
+      }),
+      error: null,
+      isFetching: false,
+      refetch,
+    } as never);
+    const { result } = renderHook(() => useTodayViewModel());
+
+    expect(result.current.sections.map((section) => section.key)).toEqual([
+      "u-2",
+      "u-3",
+    ]);
+  });
 });
