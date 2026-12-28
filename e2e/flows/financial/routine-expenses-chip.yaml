@@ -1,0 +1,103 @@
+url: ${E2E_WEB_URL}
+name: financial/routine-expenses-chip
+tags:
+  - finance
+  - routines
+  - spec-187
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 187, the finance side: a row linked to a routine shows the chip "Routine: E2E Pet care" in the transactions list (the id and the
+# text are asserted apart). The chip opens the routine on its Expenses tab with the month total R$280.00; unlinking the single row
+# (no scope dialog) drops the total to R$0.00 and the transaction stays in Finances without a routine (asserted through the API).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pet care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Yearly vaccine
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Vet clinic
+      VALUE_CENTS: "28000"
+      PAID: "true"
+- evalScript: ${output.TX = output.TRANSACTION_ID}
+- runFlow:
+    file: ../../subflows/setup/link-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      GROUP_ID: ${output.TX}
+      TASK_ID: ${output.TASK}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- runFlow: ../../subflows/financial/open-transactions.yaml
+- extendedWaitUntil:
+    visible:
+      id: "finance.transaction.routineChip.${output.TX}"
+    timeout: 20000
+- assertVisible: "Routine: E2E Pet care"
+- tapOn:
+    id: "finance.transaction.routineChip.${output.TX}"
+# The chip opens the routine on the Expenses tab, month of the row.
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.total.month"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.row.${output.TX}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.expenses.total.month.value"
+- assertVisible: "R$280.00"
+- assertVisible: "E2E Vet clinic"
+# One row, no series: no scope dialog.
+- tapOn:
+    id: "routines.expenses.row.${output.TX}.unlink"
+- extendedWaitUntil:
+    visible: "R$0.00"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.empty"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "0"
+- runFlow:
+    file: ../../subflows/assert/assert-transaction-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.TX}

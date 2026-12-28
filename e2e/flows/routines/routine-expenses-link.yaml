@@ -1,0 +1,131 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expenses-link
+tags:
+  - routines
+  - finance
+  - spec-187
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 187: the Expenses tab of a routine starts empty, "Link expenses" opens the modal, the search finds "E2E Vet clinic", the row is
+# picked, the task "Yearly vaccine" is chosen in the aside select and the link is confirmed. The tab then lists the row and the month
+# tile shows R$280.00 (the id and the text are asserted apart: the number is on a child). The stored link (routine, task and the
+# totals) is asserted through the API. The money is the en-US rendering of BRL (no space after the symbol, as the travel flows).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pet care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Yearly vaccine
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Vet clinic
+      VALUE_CENTS: "28000"
+      PAID: "true"
+- evalScript: ${output.TX = output.TRANSACTION_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.tab.expenses"
+# Nothing linked yet: the empty state offers the first link.
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.empty"
+    timeout: 20000
+- assertVisible: "No expenses linked yet. Link vet bills, food or fees to see how much this routine costs."
+- tapOn:
+    id: "routines.expenses.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.search"
+    timeout: 20000
+- tapOn:
+    id: "routines.linkExpenses.search"
+- inputText: "E2E Vet"
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.candidate.${output.TX}"
+    timeout: 20000
+- assertVisible: "E2E Vet clinic"
+- tapOn:
+    id: "routines.linkExpenses.candidate.${output.TX}"
+# The task select is the first control of the aside (right column); its options are tapped by id.
+- tapOn:
+    id: "routines.linkExpenses.task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.task-option-${output.TASK}"
+    timeout: 20000
+- assertVisible: "Yearly vaccine"
+- tapOn:
+    id: "routines.linkExpenses.task-option-${output.TASK}"
+# The footer is sticky: the confirm button is the gate.
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.confirm"
+    timeout: 20000
+- assertVisible: "Link 1 expense"
+- tapOn:
+    id: "routines.linkExpenses.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.row.${output.TX}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.expenses.total.month.value"
+- assertVisible: "R$280.00"
+- assertVisible: "E2E Vet clinic"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "28000"
+      EXPECTED_COUNT: "1"
+      EXPECT_TASK_ID: ${output.TASK}
+      EXPECT_TASK_TOTAL: "28000"
+- runFlow:
+    file: ../../subflows/assert/assert-transaction-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.TX}
+      EXPECT_ROUTINE_ID: ${output.ROUTINE}
+      EXPECT_TASK_ID: ${output.TASK}

@@ -1,0 +1,144 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expenses-empty
+tags:
+  - routines
+  - finance
+  - spec-187
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 187: the empty and refused states. A routine with nothing linked shows the empty state; the link modal shows its empty list for a
+# search with no match and Cancel closes it. Another user's personal transaction is never offered, and a direct link of it is refused
+# by the API with 422 ROUTINE_LINK_NOT_ALLOWED / OWNER_NOT_ALLOWED (asserted through the API: both users are named "E2E User").
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+# The other user, with a transaction of its own (the main keys stay the owner's).
+- runFlow:
+    file: ../../subflows/setup/create-extra-user.yaml
+    env:
+      PREFIX: OTHER_
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OTHER_TOKEN}
+      OWNER_ID: ${output.OTHER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.OTHER_TOKEN}
+      OWNER_ID: ${output.OTHER_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Stranger bill
+      VALUE_CENTS: "9900"
+      PAID: "true"
+- evalScript: ${output.OTHER_TX = output.TRANSACTION_ID}
+# The owner's own transaction is offered by the modal; the search that matches nothing then empties the list.
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-transaction.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Owner bill
+      VALUE_CENTS: "5000"
+      PAID: "true"
+- evalScript: ${output.OWNER_TX = output.TRANSACTION_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pet care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Yearly vaccine
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.tab.expenses"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.empty"
+    timeout: 20000
+- assertVisible: "No expenses linked yet. Link vet bills, food or fees to see how much this routine costs."
+- assertVisible:
+    id: "routines.expenses.empty-action"
+- tapOn:
+    id: "routines.expenses.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.search"
+    timeout: 20000
+# Only the owner's transaction is offered, never the other user's.
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.candidate.${output.OWNER_TX}"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.linkExpenses.candidate.${output.OTHER_TX}"
+- assertNotVisible: "E2E Stranger bill"
+- tapOn:
+    id: "routines.linkExpenses.search"
+- inputText: "zzz"
+- extendedWaitUntil:
+    visible:
+      id: "routines.linkExpenses.empty"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.linkExpenses.candidate.${output.OWNER_TX}"
+- assertVisible: "No expenses found in this period."
+- tapOn:
+    id: "routines.linkExpenses.cancel"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.empty"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-link-refused.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      GROUP_ID: ${output.OTHER_TX}
+      EXPECT_REASON: OWNER_NOT_ALLOWED
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "0"
+- runFlow:
+    file: ../../subflows/assert/assert-transaction-routine.yaml
+    env:
+      TOKEN: ${output.OTHER_TOKEN}
+      TRANSACTION_ID: ${output.OTHER_TX}

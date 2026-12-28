@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 187. Params: TOKEN, TRANSACTION_ID; optional EXPECT_ROUTINE_ID (empty = linked to none) and EXPECT_TASK_ID.
+- runScript:
+    file: ../../scripts/assert/assert-transaction-routine.js
+    env:
+      TOKEN: ${TOKEN}
+      TRANSACTION_ID: ${TRANSACTION_ID}

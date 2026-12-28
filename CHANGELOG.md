@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.53.0] - 2026-12-31
+
+### Added
+
+- A routine has an Expenses tab: the month total, what is planned until the end of the month, the last 12 months, per task and per month (spec 187).
+- "Link expenses" picks finance expenses, installments, series and splits for a routine, with suggestions and an optional task (spec 187).
+- Finance rows linked to a routine show a "Routine: <name>" chip and line; unlinking never deletes the transaction (spec 187).
+- Deleting a routine or a task says how many linked expenses stay in Finances (spec 187).
+
 ## [5.52.0] - 2026-12-31
 
 ### Added

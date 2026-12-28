@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 187. Params: TOKEN, ROUTINE_ID; optional EXPECTED_TOTAL (cents of the month), EXPECTED_COUNT (rows of the month), EXPECT_TASK_ID with
+# EXPECT_TASK_TOTAL (cents of the task, last 12 months) and EXPECT_PLANNED (cents). Output: FIRST_ROW_ID.
+- runScript:
+    file: ../../scripts/assert/assert-routine-expenses.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
