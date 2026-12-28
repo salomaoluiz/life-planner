@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
+import { useCases } from "@application/useCases";
 import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
@@ -232,4 +233,80 @@ it("SHOULD flag the loading AND the error states", () => {
   expect(result.current.errorKey).toBe("routines.detail.error");
   result.current.onBack();
   expect(router.replace).toHaveBeenCalledWith("/routines");
+});
+
+it("SHOULD run each mutation through its use case", async () => {
+  setup();
+
+  const fetches = jest.mocked(useMutation).mock.calls.map(([config]) => config);
+  function byKey(name: string) {
+    return fetches.find((config) => config.cacheKey[0] === name)?.fetch as (
+      value: unknown,
+    ) => Promise<unknown>;
+  }
+  const cases = useCases as unknown as Record<
+    string,
+    { execute: jest.Mock; uniqueName: string }
+  >;
+
+  await byKey("archive")("r-1");
+  await byKey("reactivate")("r-1");
+  await byKey("delete")("r-1");
+  await byKey("move")({ familyId: "f-1", id: "r-1" });
+  await byKey("reactivateTask")("t-1");
+
+  expect(cases.archiveRoutineUseCase.execute).toHaveBeenCalledWith("r-1");
+  expect(cases.reactivateRoutineUseCase.execute).toHaveBeenCalledWith("r-1");
+  expect(cases.deleteRoutineUseCase.execute).toHaveBeenCalledWith("r-1");
+  expect(cases.moveRoutineToFamilyUseCase.execute).toHaveBeenCalledWith({
+    familyId: "f-1",
+    id: "r-1",
+  });
+  expect(cases.reactivateRoutineTaskUseCase.execute).toHaveBeenCalledWith(
+    "t-1",
+  );
+});
+
+it("SHOULD do nothing WHEN the actions run before the routine loads", async () => {
+  const { result } = setup(null);
+
+  result.current.onArchive();
+  result.current.onReactivate();
+  result.current.onDeleteConfirm();
+  result.current.onEdit();
+  result.current.onNewTask();
+  result.current.onTaskPress("t-1");
+  act(() => result.current.onMoveRequest());
+  act(() => result.current.onMoveConfirm());
+  await result.current.onRetry();
+
+  expect(mutate).not.toHaveBeenCalled();
+  expect(modalNavigation.openModal).not.toHaveBeenCalled();
+  expect(result.current.tasks).toEqual([]);
+  expect(result.current.archivedTasks).toEqual([]);
+  expect(result.current.taskTotal).toBe(0);
+});
+
+it("SHOULD clear the confirmation AND the error WHEN an action succeeds", () => {
+  const { rerender, result } = setup(personal, {}, [...ownersFixture]);
+
+  act(() => result.current.onMoveRequest());
+  expect(result.current.confirm).toBe("move");
+
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: true,
+    mutate,
+    status: "success",
+  } as never);
+  rerender({});
+
+  expect(result.current.confirm).toBeUndefined();
+  expect(result.current.isMutating).toBe(true);
+});
+
+it("SHOULD show no family name WHEN the user has no family", () => {
+  const { result } = setup(personal, {}, [ownersFixture[0]]);
+
+  expect(result.current.moveFamilyName).toBe("");
 });

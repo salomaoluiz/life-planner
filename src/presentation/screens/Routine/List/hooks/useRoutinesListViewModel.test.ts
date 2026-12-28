@@ -197,3 +197,119 @@ it("SHOULD show the message of a refused reactivation", () => {
 
   expect(result.current.actionError).toBe("routines.errors.ROUTINE_NAME_TAKEN");
 });
+
+it("SHOULD run the list queries AND the mutations through their use cases", async () => {
+  const execute = jest.mocked(useCases.getRoutinesUseCase.execute);
+
+  const { result } = setup();
+
+  act(() => result.current.onFilterChange("f-1"));
+  const queries = jest.mocked(useQuery).mock.calls.map(([options]) => options);
+
+  await queries[0].fetch();
+  await queries[queries.length - 1].fetch();
+  expect(execute).toHaveBeenCalledWith({ archived: false });
+  expect(execute).toHaveBeenCalledWith({ archived: false, ownerId: "f-1" });
+
+  const mutations = jest
+    .mocked(useMutation)
+    .mock.calls.map(([options]) => options);
+
+  await mutations[0].fetch("r-1");
+  await mutations[1].fetch("r-1");
+  expect(useCases.reactivateRoutineUseCase.execute).toHaveBeenCalledWith("r-1");
+  expect(useCases.deleteRoutineUseCase.execute).toHaveBeenCalledWith("r-1");
+});
+
+it("SHOULD NOT refetch the stale data WHEN the screen is not focused", () => {
+  jest.mocked(useIsFocused).mockReturnValue(false);
+  setup();
+
+  expect(refetchStaleFetcherData).not.toHaveBeenCalled();
+});
+
+it("SHOULD clear the delete confirmation WHEN an action succeeds", () => {
+  const { rerender, result } = setup();
+
+  act(() => result.current.onDeletePress("r-p"));
+  expect(result.current.deleting?.id).toBe("r-p");
+
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: true,
+    mutate,
+    status: "success",
+  } as never);
+  rerender({});
+
+  expect(result.current.deleting).toBeUndefined();
+  expect(result.current.isMutating).toBe(true);
+});
+
+it("SHOULD do nothing WHEN confirming a delete nobody asked for OR loading without a cursor", async () => {
+  const execute = jest.mocked(useCases.getRoutinesUseCase.execute);
+  const { result } = setup();
+
+  act(() => result.current.onDeleteConfirm());
+  await act(async () => result.current.onLoadMore());
+  act(() => result.current.onDeletePress("missing"));
+
+  expect(mutate).not.toHaveBeenCalled();
+  expect(execute).not.toHaveBeenCalled();
+  expect(result.current.deleting).toBeUndefined();
+});
+
+it("SHOULD keep paging from the last loaded page AND ignore a second load while loading", async () => {
+  const execute = jest.mocked(useCases.getRoutinesUseCase.execute);
+  const releases: ((value: unknown) => void)[] = [];
+
+  execute.mockReturnValueOnce(
+    new Promise((resolve) => {
+      releases.push(resolve);
+    }) as never,
+  );
+  const { result } = setup(page([personal], "c1"));
+  let first: Promise<void> = Promise.resolve();
+
+  act(() => {
+    first = result.current.onLoadMore();
+  });
+  await act(async () => result.current.onLoadMore());
+  expect(execute).toHaveBeenCalledTimes(1);
+  expect(result.current.isLoadingMore).toBe(true);
+
+  await act(async () => {
+    releases[0](page([routineFixture({ id: "r-3" })], "c2"));
+    await first;
+  });
+  execute.mockResolvedValueOnce(
+    page([routineFixture({ id: "r-4" })], null) as never,
+  );
+  await act(async () => result.current.onLoadMore());
+
+  expect(execute).toHaveBeenLastCalledWith({
+    archived: false,
+    cursor: "c2",
+    ownerId: undefined,
+  });
+  expect(result.current.cards.map((card) => card.id)).toEqual([
+    "r-p",
+    "r-3",
+    "r-4",
+  ]);
+});
+
+it("SHOULD count the routines of a family owner AND show no personal chip without a personal owner", () => {
+  const { result } = setup(page(), {}, [
+    ownersFixture[1],
+    { archived: true, id: "f-2", name: "Old", type: "FAMILY" as never },
+    { archived: false, id: "f-0", name: "Alpha", type: "FAMILY" as never },
+  ]);
+
+  expect(result.current.chips.map((chip) => chip.id)).toEqual([
+    "all",
+    "f-0",
+    "f-1",
+    "f-2",
+  ]);
+});

@@ -147,4 +147,61 @@ describe("errors", () => {
       RoutineRefused,
     );
   });
+  it("SHOULD map a 409 code to a RoutineRefused", async () => {
+    jest.mocked(api.delete).mockRejectedValue(refusal("TASK_LIMIT", 409));
+
+    await expect(routineApi.deleteRoutine("r")).rejects.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD NOT map a business error without a body", async () => {
+    jest
+      .mocked(api.delete)
+      .mockRejectedValue(new ApiBusinessError("refused", 422, {}, undefined));
+
+    await expect(routineApi.deleteRoutine("r")).rejects.not.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD NOT map a non-string code", async () => {
+    jest
+      .mocked(api.delete)
+      .mockRejectedValue(
+        new ApiBusinessError("refused", 422, {}, { code: 12 }),
+      );
+
+    await expect(routineApi.deleteRoutine("r")).rejects.not.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD route a failure of every datasource call through the error handler", async () => {
+    const failure = new Error("boom");
+
+    jest.mocked(api.get).mockRejectedValue(failure);
+    jest.mocked(api.post).mockRejectedValue(failure);
+    jest.mocked(api.patch).mockRejectedValue(failure);
+    jest.mocked(api.delete).mockRejectedValue(failure);
+
+    await expect(routineApi.getRoutine("r")).rejects.toThrow();
+    await expect(routineApi.getRoutines({})).rejects.toThrow();
+    await expect(
+      routineApi.createRoutineTask({
+        frequency: { kind: "ONCE" },
+        name: "x",
+        routineId: "r",
+        startDate: "2026-12-28",
+        time: { kind: "ANY" },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      routineApi.updateRoutine({ archived: true, id: "r" }),
+    ).rejects.toThrow();
+    await expect(
+      routineApi.updateRoutineTask({ archived: true, id: "t" }),
+    ).rejects.toThrow();
+    await expect(routineApi.deleteRoutineTask("t")).rejects.toThrow();
+  });
 });
