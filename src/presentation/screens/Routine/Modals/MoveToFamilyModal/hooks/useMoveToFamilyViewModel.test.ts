@@ -82,3 +82,46 @@ it("SHOULD show the message of a refusal", () => {
 
   expect(result.current.errorKey).toBe("routines.errors.ROUTINE_NAME_TAKEN");
 });
+
+it("SHOULD run the move through its use case", async () => {
+  const { useCases } = jest.requireMock("@application/useCases");
+
+  setup();
+  const { fetch } = jest.mocked(useMutation).mock.calls[0][0];
+
+  await fetch({ familyId: "f-1", id: "r-1" });
+
+  expect(useCases.moveRoutineToFamilyUseCase.execute).toHaveBeenCalledWith({
+    familyId: "f-1",
+    id: "r-1",
+  });
+});
+
+it("SHOULD NOT move WHEN the routine is not loaded AND show an empty name", () => {
+  const { result } = setup();
+
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  const empty = renderHook(() => useMoveToFamilyViewModel());
+
+  act(() => empty.result.current.onConfirm());
+
+  expect(mutate).not.toHaveBeenCalled();
+  expect(empty.result.current.routineName).toBe("");
+  expect(result.current.routineName).toBe("Workout");
+});
+
+it("SHOULD select nothing WHEN there is no family", () => {
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useMoveToFamilyViewModel());
+
+  expect(result.current.selected).toBe("");
+  expect(result.current.families).toEqual([]);
+});

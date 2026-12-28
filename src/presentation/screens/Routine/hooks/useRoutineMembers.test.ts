@@ -80,3 +80,53 @@ it("SHOULD list the user first, then the joined members by name, without pending
     result.current.members.find((member) => member.userId === "n")?.name,
   ).toBe("n@example.com");
 });
+
+it("SHOULD run the fetch through the use case for the family", async () => {
+  const { useCases } = jest.requireMock("@application/useCases");
+
+  useCases.getFamilyMembersUseCase.execute.mockResolvedValue([]);
+  setup(OwnerType.FAMILY, "fam");
+
+  const { fetch } = jest.mocked(useQuery).mock.calls[0][0];
+
+  await fetch();
+  expect(useCases.getFamilyMembersUseCase.execute).toHaveBeenCalledWith("fam");
+});
+
+it("SHOULD list no one WHEN the profile is missing", () => {
+  jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useQuery).mockImplementation((() => query.build()) as never);
+  const personal = renderHook(() => useRoutineMembers(OwnerType.USER, "x"));
+
+  expect(personal.result.current.members).toEqual([]);
+
+  query.withData([
+    {
+      email: "b@example.com",
+      name: "Bia",
+      status: FamilyMemberStatus.JOINED,
+      userId: "b",
+    },
+  ]);
+  const family = renderHook(() => useRoutineMembers(OwnerType.FAMILY, "fam"));
+
+  expect(family.result.current.members.map((member) => member.userId)).toEqual([
+    "b",
+  ]);
+});
+
+it("SHOULD be loading WHEN the family is fetching without data", () => {
+  jest
+    .mocked(useUser)
+    .mockReturnValue({ data: { profile: { id: "me" } } } as never);
+  jest
+    .mocked(useQuery)
+    .mockReturnValue({ data: undefined, isFetching: true } as never);
+
+  const { result } = renderHook(() =>
+    useRoutineMembers(OwnerType.FAMILY, "fam"),
+  );
+
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.members[0].name).toBe("");
+});

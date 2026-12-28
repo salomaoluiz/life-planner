@@ -53,3 +53,17 @@ it("SHOULD read each family once AND map the joined members by user id", () => {
   expect(result.current.get("b")?.name).toBe("b@example.com");
   expect(result.current.size).toBe(2);
 });
+
+it("SHOULD run the fetch of each family through the use case", async () => {
+  const { useCases } = jest.requireMock("@application/useCases");
+
+  useCases.getFamilyMembersUseCase.execute.mockResolvedValue([]);
+  jest.mocked(useQueries).mockReturnValue([{ data: [] }] as never);
+
+  renderHook(() => useMembersByUser(["f1"]));
+
+  const [query] = jest.mocked(useQueries).mock.calls[0][0].queries;
+
+  await expect(query.fetch()).resolves.toEqual([]);
+  expect(useCases.getFamilyMembersUseCase.execute).toHaveBeenCalledWith("f1");
+});

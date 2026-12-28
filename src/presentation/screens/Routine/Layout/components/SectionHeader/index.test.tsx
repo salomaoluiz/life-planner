@@ -46,3 +46,9 @@ it("SHOULD keep a plain title WHEN the side menu is the picker (expanded)", () =
 
   expect(modalNavigation.openModal).not.toHaveBeenCalled();
 });
+
+it("SHOULD fall back to the Routines title WHEN the section is unknown", () => {
+  render(<SectionHeader section={"other" as never} />);
+
+  expect(screen.getByText("routines.sections.routines")).toBeOnTheScreen();
+});

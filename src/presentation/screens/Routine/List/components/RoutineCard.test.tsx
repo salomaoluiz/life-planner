@@ -56,3 +56,45 @@ it("SHOULD open the routine WHEN pressed", () => {
 
   expect(handlers.onPress).toHaveBeenCalledWith("r-1");
 });
+
+it("SHOULD show the read only badge WHEN the family is archived, even without the owner", () => {
+  const model = new RoutineCardUIModel(routineFixture({ readOnly: true }), {
+    members,
+    selfId: "u-1",
+    showOwner: false,
+    t: ((key: string) => key) as never,
+  });
+
+  render(
+    <RoutineCard
+      compact
+      model={model}
+      onDelete={jest.fn()}
+      onPress={jest.fn()}
+      onReactivate={jest.fn()}
+    />,
+  );
+
+  expect(screen.getByTestId("routines.list.read-only-badge")).toBeOnTheScreen();
+});
+
+it("SHOULD hide the owner badge WHEN the owner is not shown AND the routine is writable", () => {
+  const model = new RoutineCardUIModel(routineFixture(), {
+    members,
+    selfId: "u-1",
+    showOwner: false,
+    t: ((key: string) => key) as never,
+  });
+
+  render(
+    <RoutineCard
+      compact
+      model={model}
+      onDelete={jest.fn()}
+      onPress={jest.fn()}
+      onReactivate={jest.fn()}
+    />,
+  );
+
+  expect(screen.queryByText("Family One")).toBeNull();
+});

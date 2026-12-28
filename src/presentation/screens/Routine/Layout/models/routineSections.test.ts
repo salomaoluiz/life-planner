@@ -19,3 +19,7 @@ it("SHOULD read the list AND the detail of a routine as the Routines section", (
 it("SHOULD give the path of a section", () => {
   expect(getRoutineSectionPath("routines")).toBe("/routines");
 });
+
+it("SHOULD fall back to the first path WHEN the section is unknown", () => {
+  expect(getRoutineSectionPath("other" as never)).toBe("/routines");
+});

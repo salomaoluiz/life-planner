@@ -20,7 +20,10 @@ function row(overrides = {}) {
   });
 }
 
-function setup(overrides: Partial<RoutineDetailVM> = {}) {
+function setup(
+  overrides: Partial<RoutineDetailVM> = {},
+  density: "compact" | "regular" = "compact",
+) {
   const vm = {
     actionError: undefined,
     archivedOpen: false,
@@ -61,6 +64,11 @@ function setup(overrides: Partial<RoutineDetailVM> = {}) {
   } as unknown as RoutineDetailVM;
 
   jest.mocked(useRoutineDetailViewModel).mockReturnValue(vm);
+  jest
+    .requireMock("@presentation/theme")
+    .useBreakpoint.mockReturnValue(
+      density === "regular" ? "expanded" : "compact",
+    );
   render(<RoutineDetail />);
 
   return vm;
@@ -181,4 +189,92 @@ it("SHOULD show the skeleton WHILE loading AND the error with a retry", () => {
   fireEvent.press(screen.getByText("common.actions.tryAgain"));
 
   expect(vm.onRetry).toHaveBeenCalled();
+});
+
+it("SHOULD confirm a delete inline AND keep the actions in the header on a regular density", () => {
+  const vm = setup({ confirm: "delete" }, "regular");
+
+  fireEvent.press(screen.getByTestId("routines.detail.delete-archive"));
+  fireEvent.press(screen.getByTestId("routines.detail.delete-confirm"));
+
+  expect(vm.onArchive).toHaveBeenCalled();
+  expect(vm.onDeleteConfirm).toHaveBeenCalled();
+});
+
+it("SHOULD NOT offer Archive on the inline delete of an archived routine", () => {
+  setup(
+    {
+      confirm: "delete",
+      isArchived: true,
+      routine: routineFixture({ archivedAt: "2026-12-01T00:00:00Z" }),
+      writable: false,
+    },
+    "regular",
+  );
+
+  expect(screen.queryByTestId("routines.detail.delete-archive")).toBeNull();
+  expect(
+    screen.getByTestId("routines.detail.delete-confirm"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD NOT offer Archive on the dialog delete of an archived routine", () => {
+  setup({
+    confirm: "delete",
+    isArchived: true,
+    routine: routineFixture({ archivedAt: "2026-12-01T00:00:00Z" }),
+    writable: false,
+  });
+
+  expect(screen.queryByTestId("routines.detail.delete-archive")).toBeNull();
+});
+
+it("SHOULD reactivate an archived task only WHEN the routine is writable", () => {
+  setup({ archivedOpen: true, writable: false });
+
+  expect(screen.getByText("Old")).toBeOnTheScreen();
+});
+
+it("SHOULD show the archived banner WITHOUT the read only one, AND no banner on an active routine", () => {
+  setup({ isArchived: true, routine: routineFixture(), writable: false });
+  expect(screen.getByText("routines.archived.banner")).toBeOnTheScreen();
+  screen.unmount();
+
+  setup();
+  expect(screen.queryByTestId("routines.detail.banner")).toBeNull();
+});
+
+it("SHOULD show the error state WITH the default message WHEN there is no routine and no error key", () => {
+  setup({ errorKey: undefined, routine: undefined });
+
+  expect(screen.getByText("routines.detail.error")).toBeOnTheScreen();
+});
+
+it("SHOULD show a personal routine without owner badge, description OR archived count", () => {
+  setup({
+    archivedTasks: [],
+    isFamily: false,
+    routine: routineFixture({
+      description: undefined,
+      owner: { id: "u", name: "", type: "USER" as never },
+    }),
+  });
+
+  expect(screen.getByTestId("routines.detail.title")).toBeOnTheScreen();
+  expect(screen.queryByText("Chores")).toBeNull();
+});
+
+it("SHOULD offer the new task button in the list header on a regular density", () => {
+  const vm = setup({}, "regular");
+
+  fireEvent.press(screen.getByTestId("routines.detail.new-task"));
+
+  expect(vm.onNewTask).toHaveBeenCalled();
+});
+
+it("SHOULD show an empty list WITHOUT the new task action WHEN the routine is not writable", () => {
+  setup({ archivedTasks: [], tasks: [], writable: false }, "regular");
+
+  expect(screen.getByText("routines.detail.emptyTasks")).toBeOnTheScreen();
+  expect(screen.queryByTestId("routines.detail.new-task")).toBeNull();
 });

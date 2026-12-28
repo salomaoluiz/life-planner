@@ -90,3 +90,29 @@ it("SHOULD flag an empty name only after a save attempt", () => {
 
   expect(screen.getAllByText("routines.form.name").length).toBeGreaterThan(1);
 });
+
+it("SHOULD show the personal label WHEN editing a routine without an owner name", () => {
+  setup({ isEditing: true, ownerName: "", showOwnerPicker: false });
+
+  expect(screen.getByText("routines.form.personal")).toBeOnTheScreen();
+});
+
+it("SHOULD flag the description only after a save attempt AND hide the picker WITH a single owner", () => {
+  setup({
+    errors: { description: true, name: false },
+    showOwnerPicker: false,
+    triedSave: true,
+  });
+
+  expect(
+    screen.getAllByText("routines.form.description").length,
+  ).toBeGreaterThan(1);
+  expect(screen.queryByTestId("routines.form.owner")).toBeNull();
+  expect(screen.getByText("routines.form.ownerHint")).toBeOnTheScreen();
+});
+
+it("SHOULD label the save button as save WHEN editing", () => {
+  setup({ isEditing: true, ownerName: "Ana", showOwnerPicker: false });
+
+  expect(screen.getByText("routines.form.save")).toBeOnTheScreen();
+});
