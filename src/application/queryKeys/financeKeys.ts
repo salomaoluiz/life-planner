@@ -1,3 +1,5 @@
+import { routineKeys } from "./routineKeys";
+
 // Spec 076: every finance query key is built here, under one root, so a write can invalidate or patch exactly the
 // queries it moves. A key is a path: the resource, a shape (`list` is the composed shape a screen caches, `raw` is the
 // use-case output the forms cache, spec 015), then whatever narrows it (a month, owner ids...).
@@ -63,6 +65,9 @@ const financeKeys = {
   creditCards,
   creditCardsOverview,
   dailyBalances,
+  // Spec 187: the lists that draw the routine chip and the month rows (a routine write refreshes only these).
+  financeListKeys: (): Key[] =>
+    [transactions, transactionsFiltered].map((entry) => entry.all()),
   financings,
   goals,
   inbox,
@@ -87,7 +92,10 @@ const financeKeys = {
       recurrences,
       categories,
       tags,
-    ].map((entry) => entry.all()),
+    ]
+      .map((entry) => entry.all())
+      // Spec 187: a deleted or edited finance row moves the totals of the routine it is linked to.
+      .concat([routineKeys.expensesAll()]),
   invoice,
   invoices,
   projections,

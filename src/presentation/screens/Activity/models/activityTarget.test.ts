@@ -23,6 +23,7 @@ describe("resolveActivityTarget", () => {
     ["ALLOCATION_SETTINGS", { path: "/investments/allocation" }],
     ["FIXED_INCOME_TERMS", { path: "/investments/asset/e" }],
     ["ROUTINE", { path: "/routines/detail/e" }],
+    ["ROUTINE_EXPENSE_LINKS", { path: "/routines/detail/e" }],
     ["ROUTINE_TASK", { path: "/routines" }],
     ["ROUTINE_TASK_MARK", { path: "/routines/today" }],
     ["ROUTINE_ROOM", { path: "/routines/maintenance" }],

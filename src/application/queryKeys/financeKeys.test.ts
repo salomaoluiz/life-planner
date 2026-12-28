@@ -1,4 +1,5 @@
 import { financeKeys } from "./financeKeys";
+import { routineKeys } from "./routineKeys";
 
 function startsWith(key: string[], prefix: string[]) {
   return prefix.every((part, index) => key[index] === part);
@@ -59,13 +60,23 @@ describe("financeKeys", () => {
     },
   );
 
-  it("SHOULD list the 17 prefixes the finance invalidation clears, all under the finance root", () => {
+  it("SHOULD list the 17 finance prefixes plus the routine expenses prefix the finance invalidation clears (spec 187)", () => {
     const roots = financeKeys.invalidationRoots();
+    const financeRoots = roots.filter((root) => root[0] === "finance");
 
-    expect(roots).toHaveLength(17);
-    roots.forEach((root) =>
+    expect(roots).toHaveLength(18);
+    expect(financeRoots).toHaveLength(17);
+    financeRoots.forEach((root) =>
       expect(startsWith(root, financeKeys.all())).toBe(true),
     );
+    expect(roots).toContainEqual(routineKeys.expensesAll());
+  });
+
+  it("SHOULD list the finance lists a routine write refreshes (spec 187)", () => {
+    expect(financeKeys.financeListKeys()).toEqual([
+      financeKeys.transactions.all(),
+      financeKeys.transactionsFiltered.all(),
+    ]);
   });
 
   it("SHOULD keep the inbox list and count under the inbox prefix (spec 165)", () => {

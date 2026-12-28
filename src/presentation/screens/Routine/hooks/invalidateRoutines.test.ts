@@ -51,3 +51,31 @@ it("SHOULD also invalidate the stock reads of a write that moves the stock (spec
   );
   expect(names).toHaveLength(7);
 });
+
+it("SHOULD also invalidate the finance lists WHEN the write moves a chip or a linked row (spec 187)", async () => {
+  jest.mocked(invalidateFetcherData).mockClear();
+
+  await invalidateRoutines({ finance: true });
+
+  expect(invalidateFetcherData).toHaveBeenCalledWith(["routines"]);
+  expect(invalidateFetcherData).toHaveBeenCalledWith([
+    "finance",
+    "transactions",
+  ]);
+  expect(invalidateFetcherData).toHaveBeenCalledWith([
+    "finance",
+    "transactionsFiltered",
+  ]);
+  expect(invalidateFetcherData).toHaveBeenCalledTimes(4);
+});
+
+it("SHOULD NOT touch the finance lists WHEN the write does not ask for it", async () => {
+  jest.mocked(invalidateFetcherData).mockClear();
+
+  await invalidateRoutines({ stock: true });
+
+  expect(invalidateFetcherData).not.toHaveBeenCalledWith([
+    "finance",
+    "transactions",
+  ]);
+});

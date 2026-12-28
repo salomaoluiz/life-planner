@@ -243,3 +243,25 @@ it("SHOULD build the stock ids of spec 186", () => {
     "routines.moveToFamily.stockCleared.t-1",
   );
 });
+
+it("SHOULD build the spec 187 linked expenses ids", () => {
+  const { detail, expenses, linkExpenses } = routineTestIds;
+
+  expect(detail.tab.expenses).toBe("routines.detail.tab.expenses");
+  expect(expenses.row("r-1")).toBe("routines.expenses.row.r-1");
+  expect(expenses.rowUnlink("r-1")).toBe("routines.expenses.row.r-1.unlink");
+  expect(expenses.rowMenu("r-1")).toBe("routines.expenses.row.r-1.menu");
+  expect(expenses.monthOption("2026-12")).toBe(
+    "routines.expenses.monthOption.2026-12",
+  );
+  expect(expenses.scope.option("THIS_AND_NEXT")).toBe(
+    "routines.expenses.scope.THIS_AND_NEXT",
+  );
+  expect(expenses.total.monthValue).toBe("routines.expenses.total.month.value");
+  expect(linkExpenses.candidate("g-1")).toBe(
+    "routines.linkExpenses.candidate.g-1",
+  );
+  expect(linkExpenses.candidateLinked("g-1")).toBe(
+    "routines.linkExpenses.candidate.g-1.linked",
+  );
+});

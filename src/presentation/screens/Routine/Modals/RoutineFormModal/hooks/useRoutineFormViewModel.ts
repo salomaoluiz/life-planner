@@ -86,7 +86,7 @@ function useRoutineFormViewModel() {
 
   useEffect(() => {
     if (save.status === "success" && save.data) {
-      void invalidateRoutines();
+      void invalidateRoutines({ finance: isEditing });
       closeModal();
 
       if (!isEditing) {

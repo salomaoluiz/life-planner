@@ -24,6 +24,27 @@ export const routineKeys = {
   days: (): Key => [ROOT, "day"],
   detail: (id: string): Key => [ROOT, "detail", id],
   // Spec 181: the Home card (`ownersKey` = the Home owner filter), under the routines root so every mark write refreshes it.
+  // Spec 187: the linked expenses of one routine in one month (`month` is YYYY-MM); the prefixes refresh every month /
+  // the whole feature (a finance row edit or delete moves the totals of any routine).
+  expenseCandidates: (
+    routineId: string,
+    q: string,
+    from: string,
+    to: string,
+  ): Key => [ROOT, "expense-candidates", routineId, q, from, to],
+  expenseCandidatesOf: (routineId: string): Key => [
+    ROOT,
+    "expense-candidates",
+    routineId,
+  ],
+  expenses: (routineId: string, month: string): Key => [
+    ROOT,
+    "expenses",
+    routineId,
+    month,
+  ],
+  expensesAll: (): Key => [ROOT, "expenses"],
+  expensesOf: (routineId: string): Key => [ROOT, "expenses", routineId],
   home: (ownersKey: string): Key => [ROOT, "home", ownersKey],
   homes: (): Key => [ROOT, "home"],
   list: (ownerId: string, archived: boolean): Key => [

@@ -25,6 +25,7 @@ class RoutineModel {
         RoutineTaskModel.toArchived(item),
       ),
       item: RoutineModel.toSummary(data.item as Json),
+      linkedExpenseCount: Number((data.item as Json).linkedExpenseCount ?? 0),
       markCount: Number((data.item as Json).markCount ?? 0),
       muted: data.muted === true,
       tasks: ((data.tasks as Json[]) ?? []).map((item) =>

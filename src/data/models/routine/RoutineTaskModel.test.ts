@@ -8,6 +8,7 @@ const base = {
   history: null,
   id: "t-1",
   lastDoneBefore: null,
+  linkedExpenseCount: 0,
   maintenance: { automatic: true, value: false },
   markCount: 4,
   name: "Take out the trash",

@@ -272,7 +272,7 @@ function useTaskFormViewModel() {
       archive.status === "success" ||
       remove.status === "success"
     ) {
-      void invalidateRoutines({ stock: true });
+      void invalidateRoutines({ finance: true, stock: true });
       clearTaskFormDraft();
       closeModal();
     }

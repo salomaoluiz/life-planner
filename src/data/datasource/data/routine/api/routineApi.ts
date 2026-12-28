@@ -1,4 +1,5 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
+import RoutineExpenseModel from "@data/models/routine/RoutineExpenseModel";
 import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
 import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
 import RoutineMaintenanceModel from "@data/models/routine/RoutineMaintenanceModel";
@@ -88,6 +89,26 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - cancelSwapRequest",
         id,
       });
+    }
+  },
+  async changeExpenseTask({ routineId, rowId, scope, taskId }) {
+    try {
+      const data = await api.patch<Json>(
+        `${BASE}/${routineId}/expense-links/${rowId}${query({ scope })}`,
+        { taskId },
+      );
+
+      return Number(data.updated ?? 0);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        {
+          datasource: "RoutineDatasource - changeExpenseTask",
+          routineId,
+          rowId,
+        },
+        { taskId },
+      );
     }
   },
   async createRoutine(body) {
@@ -241,6 +262,35 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - getDay",
         date,
         ownerId,
+      });
+    }
+  },
+  async getExpenseCandidates({ cursor, from, q, routineId, to }) {
+    try {
+      return RoutineExpenseModel.toCandidatesPage(
+        await api.get<Json>(
+          `${BASE}/${routineId}/expense-candidates${query({ cursor, from, q, to })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getExpenseCandidates",
+        routineId,
+      });
+    }
+  },
+  async getExpenses({ cursor, month, routineId }) {
+    try {
+      return RoutineExpenseModel.toPage(
+        await api.get<Json>(
+          `${BASE}/${routineId}/expenses${query({ cursor, month })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getExpenses",
+        month,
+        routineId,
       });
     }
   },
@@ -473,6 +523,25 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async linkExpenses({ items, routineId, taskId }) {
+    try {
+      const data = await api.post<Json>(`${BASE}/${routineId}/expense-links`, {
+        items,
+        ...(taskId === undefined ? {} : { taskId }),
+      });
+
+      return {
+        linked: Number(data.linked ?? 0),
+        moved: Number(data.moved ?? 0),
+      };
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - linkExpenses", routineId },
+        { items, taskId },
+      );
+    }
+  },
   async refuseSwapRequest(id) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -601,6 +670,19 @@ export const routineApi: RoutineDatasource = {
         { datasource: "RoutineDatasource - skipTaskMarksBatch", taskId },
         { dueDates, reason: skipReason },
       );
+    }
+  },
+  async unlinkExpense({ routineId, rowId, scope }) {
+    try {
+      await api.delete(
+        `${BASE}/${routineId}/expense-links/${rowId}${query({ scope })}`,
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - unlinkExpense",
+        routineId,
+        rowId,
+      });
     }
   },
   async updateRoutine({ id, ...body }) {

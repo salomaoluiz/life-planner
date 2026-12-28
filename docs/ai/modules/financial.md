@@ -733,3 +733,7 @@ The "To record" items of the 12 months after the current one, computed by the AP
 - **Perf:** `financial.upcomingInbox.mount.cold` / `render.mount` + `__perf__/upcomingInbox.perf.test.tsx`; the inbox screen reads the upcoming route only when the list has origins; the financing and goal details add one inbox-list read.
 - **E2E (spec 172):** `financial/inbox/upcoming-origin-and-modal`, `upcoming-next-after-record`, `upcoming-transactions-switch` (tags `financial`, `spec-172`).
 - **Not built:** the month cache key does not include the language (a language change refreshes upcoming descriptions on the next fetch).
+
+## Routine link (spec 187, data only)
+
+`TransactionEntity`/`TransactionDTO`/`TransactionModel` carry `routineId`, `routineTaskId` and the chip data `routine` (`lookups.routines`: name, color, icon) and `routineTask` (`lookups.routineTasks`: name); both are absent for a row with no routine or a routine the caller cannot read, and the cache `toJSON` round-trips them. No create or update body has a routine field (linking is done from the routine). A finance transaction write also marks `routineKeys.expensesAll()` stale (`financeKeys.invalidationRoots()`), and a routine or task rename, delete or archive refreshes the transaction lists (`invalidateRoutines({ finance: true })`). Strings `financial.transactions.routine.*`, ids `finance.transaction.routineChip.<rowId>` and `finance.transactionDetail.routine`; the chip and the detail line come with the routine screens.

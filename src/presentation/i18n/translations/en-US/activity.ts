@@ -49,6 +49,7 @@ const activity = {
     OPERATION: "the operation",
     RECURRENCE: "the series",
     ROUTINE: "the routine",
+    ROUTINE_EXPENSE_LINKS: "the linked expenses of",
     ROUTINE_ROOM: "the room",
     ROUTINE_SWAP_REQUEST: "the swap request",
     ROUTINE_TASK: "the routine task",

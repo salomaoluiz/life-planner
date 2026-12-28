@@ -105,4 +105,34 @@ describe("toDetail", () => {
     expect(detail.muted).toBe(false);
     expect(detail.tasks[0].markCount).toBe(0);
   });
+
+  it("SHOULD read the linked expense counts of the routine AND of each task (spec 187)", () => {
+    const detail = RoutineModel.toDetail({
+      item: { ...summary, linkedExpenseCount: 7 },
+      tasks: [
+        {
+          id: "t",
+          linkedExpenseCount: 3,
+          name: "Dishes",
+          routineId: "r-1",
+          startDate: "2026-12-21",
+        },
+      ],
+    });
+
+    expect(detail.linkedExpenseCount).toBe(7);
+    expect(detail.tasks[0].linkedExpenseCount).toBe(3);
+  });
+
+  it("SHOULD default the linked expense counts to zero (an older API)", () => {
+    const detail = RoutineModel.toDetail({
+      item: summary,
+      tasks: [
+        { id: "t", name: "Dishes", routineId: "r-1", startDate: "2026-12-21" },
+      ],
+    });
+
+    expect(detail.linkedExpenseCount).toBe(0);
+    expect(detail.tasks[0].linkedExpenseCount).toBe(0);
+  });
 });

@@ -128,10 +128,14 @@ const routines = {
     archive: "Arquivar",
     cancel: "Cancelar",
     confirm: "Excluir",
+    linkedExpenses_one: "{{count}} gasto ficará no Finanças sem rotina",
+    linkedExpenses_other: "{{count}} gastos ficarão no Finanças sem rotina",
     message:
       "{{name}} e as {{count}} tarefas serão excluídas. Não dá para desfazer. Para guardar o histórico, arquive.",
     messageWithMarks:
       "{{name}}, as {{count}} tarefas e as {{marks}} marcações já feitas serão excluídas. Não dá para desfazer. Para guardar o histórico, arquive.",
+    taskLinkedExpenses_one: "{{count}} gasto fica na rotina sem tarefa",
+    taskLinkedExpenses_other: "{{count}} gastos ficam na rotina sem tarefa",
     taskMessageWithMarks:
       "{{name}} e as {{marks}} marcações serão excluídas. Não dá para desfazer. Para guardar o histórico, arquive.",
     title: "Excluir “{{name}}”?",
@@ -175,6 +179,10 @@ const routines = {
       todayOnly: "Hoje: {{name}}",
     },
     since: "desde {{date}}",
+    tab: {
+      expenses: "Gastos",
+      tasks: "Tarefas",
+    },
     task: {
       edit: "Editar tarefa",
       menu: "Ações da tarefa",
@@ -241,6 +249,8 @@ const routines = {
       "Uma tarefa com rodízio não pode ter responsáveis.",
     ROUTINE_ARCHIVED: "Esta rotina está arquivada. Reative para alterar.",
     ROUTINE_LIMIT: "Você atingiu o limite de 200 rotinas.",
+    ROUTINE_LINK_NOT_ALLOWED:
+      "Alguns dos gastos selecionados não podem ser ligados a uma rotina.",
     ROUTINE_NAME_TAKEN: "Já existe outra rotina com este nome.",
     ROUTINE_OWNER_CHANGE_NOT_ALLOWED:
       "Esta rotina não pode ser movida. Só rotinas pessoais vão para uma família.",
@@ -269,6 +279,7 @@ const routines = {
     TASK_DATES_INVALID: "A data final não pode ser antes da inicial.",
     TASK_LIMIT: "Você atingiu o limite de 100 tarefas nesta rotina.",
     TASK_NAME_TAKEN: "Já existe outra tarefa com este nome nesta rotina.",
+    TASK_NOT_IN_ROUTINE: "Esta tarefa não pertence a esta rotina.",
     TIME_INVALID: "Confira o horário da tarefa.",
     WEEK_NOT_MONDAY: "A semana precisa começar numa segunda-feira.",
     WEEK_OUT_OF_RANGE:
@@ -276,6 +287,92 @@ const routines = {
     WEEK_TARGET_REACHED: "A meta semanal desta tarefa já foi atingida.",
     WEIGHT_INVALID: "O peso precisa ser um número inteiro de 1 a 5.",
     WEIGHT_NOT_ALLOWED: "Uma tarefa pessoal não tem peso.",
+  },
+  expenses: {
+    approx: "aprox.",
+    bars: {
+      byMonth: "Por mês",
+      byTask: "Por tarefa",
+      monthTitle: "Por mês",
+      note: "Valores em BRL. Gastos em outra moeda são convertidos pela cotação do dia (aprox.)",
+      taskTitle: "Por tarefa · 12 meses",
+    },
+    changeTask: {
+      body: "Escolha a tarefa deste gasto.",
+      cancel: "Cancelar",
+      confirm: "Mudar tarefa",
+      select: "Tarefa",
+      title: "Mudar tarefa",
+    },
+    empty:
+      "Nenhum gasto ligado ainda. Ligue contas do veterinário, ração ou mensalidades para ver quanto esta rotina custa.",
+    emptyAction: "Ligar gastos",
+    error: "Não foi possível carregar os gastos.",
+    errors: {
+      monthNotAllowed: "Escolha o mês atual ou um dos 24 anteriores.",
+    },
+    flash: {
+      linked_one: "{{count}} gasto ligado",
+      linked_other: "{{count}} gastos ligados",
+      moved_one: "{{count}} movido de outra rotina",
+      moved_other: "{{count}} movidos de outra rotina",
+      taskChanged: "Tarefa alterada",
+      unlinked: "Vínculo desfeito",
+    },
+    footer:
+      "Linhas previstas e não pagas ficam em cinza e fora do total. Desfazer o vínculo nunca apaga a transação.",
+    hint: "Deslize um gasto para a esquerda para desfazer o vínculo.",
+    link: "Ligar gastos",
+    linkShort: "+ Ligar gastos",
+    loadMore: "Carregar mais",
+    menu: {
+      changeTask: "Mudar tarefa",
+      open: "Abrir no Finanças",
+      unlink: "Desfazer vínculo",
+    },
+    monthPicker: "Escolher o mês",
+    noTask: "Só a rotina",
+    planned: "previsto",
+    row: {
+      actions: "Ações do gasto",
+      installment: "{{number}} de {{count}}",
+      personal: "{{payer}} · pessoal",
+      series: "Série {{number}}",
+      split: "Dividido",
+      unlink: "Desfazer vínculo",
+    },
+    scope: {
+      body: "Desfazer o vínculo nunca apaga a transação.",
+      cancel: "Cancelar",
+      changeTitle: "Mudar a tarefa de quais gastos?",
+      confirmChange: "Mudar tarefa",
+      confirmUnlink: "Desfazer vínculo",
+      options: {
+        ALL: "Todos",
+        ONLY_THIS: "Só este",
+        THIS_AND_NEXT: "Este e os próximos",
+      },
+      unlinkTitle: "Desfazer o vínculo de quais gastos?",
+    },
+    tabs: "Seções da rotina",
+    tiles: {
+      approx: "aprox.",
+      last12: "Últimos 12 meses",
+      last12Sub: "média de {{value}} por mês",
+      missing_one: "{{count}} gasto sem cotação não entra na conta",
+      missing_other: "{{count}} gastos sem cotação não entram na conta",
+      month: "Em {{month}}",
+      monthSub_one: "{{count}} gasto · pago e passado",
+      monthSub_other: "{{count}} gastos · pagos e passados",
+      planned: "Previsto até o fim do mês",
+      plannedSub_one: "{{count}} ocorrência da série · fora do total",
+      plannedSub_other: "{{count}} ocorrências da série · fora do total",
+      stock: "Consumo do estoque",
+      stockNote: "fora do total do finance",
+      stockNoValue_one: "{{count}} baixa sem valor",
+      stockNoValue_other: "{{count}} baixas sem valor",
+    },
+    title: "Gastos ligados",
   },
   form: {
     cancel: "Cancelar",
@@ -426,6 +523,46 @@ const routines = {
       title: "Sequência atual",
       weeks: "semanas seguidas na meta, desde {{date}}",
     },
+  },
+  linkExpenses: {
+    all: "Todos · 90 dias",
+    cancel: "Cancelar",
+    candidate: {
+      installments: "Parcelado {{count}}x",
+      linkedTo: "ligado a {{routine}}",
+      personal: "{{payer}} · pessoal",
+      projected: "previsto",
+      series: "Série",
+      split: "Dividido",
+    },
+    confirm_one: "Ligar {{count}} gasto",
+    confirm_other: "Ligar {{count}} gastos",
+    empty: "Nenhum gasto encontrado neste período.",
+    error: "Não foi possível carregar os gastos.",
+    foreign: "Gastos em outra moeda ficam fora do total (aprox.).",
+    loadMore: "Carregar mais",
+    moveNote_one:
+      "{{count}} gasto está ligado a outra rotina e vai passar para esta.",
+    moveNote_other:
+      "{{count}} gastos estão ligados a outra rotina e vão passar para esta.",
+    refusal: {
+      EXTERNALLY_LOCKED:
+        "Esta linha é gerenciada por outro módulo (investimentos) e não pode ser ligada.",
+      OWNER_NOT_ALLOWED:
+        "Esta linha pertence a um dono que não pode ser ligado a esta rotina.",
+      STOCK_PURCHASE: "Lançamentos de compra do estoque não podem ser ligados.",
+      SYSTEM_ROW:
+        "Linhas do sistema (ajustes de saldo, pagamentos de fatura e semelhantes) não podem ser ligadas.",
+      TRANSFER: "Transferências não podem ser ligadas.",
+    },
+    search: "Buscar pela descrição",
+    selected: "Selecionados",
+    suggestions: "Sugestões",
+    suggestionsNote: "Categorias e descrições já usadas nesta rotina",
+    task: "Tarefa (opcional)",
+    taskNone: "Só a rotina",
+    title: "Ligar gastos",
+    total: "Total",
   },
   list: {
     activeLink: "Rotinas",
