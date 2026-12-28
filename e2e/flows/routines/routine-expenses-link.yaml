@@ -71,6 +71,10 @@ onFlowComplete:
       id: "routines.expenses.empty"
     timeout: 20000
 - assertVisible: "No expenses linked yet. Link vet bills, food or fees to see how much this routine costs."
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.expenses.empty-action"
 - tapOn:
     id: "routines.expenses.empty-action"
 - extendedWaitUntil:

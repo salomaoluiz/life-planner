@@ -59,6 +59,11 @@ onFlowComplete:
       TOKEN: ${output.OWNER_TOKEN}
       REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
 - runFlow: ../../subflows/financial/open-transactions.yaml
+# The list sits below the fold at 1024x625 (the month summary above it): one swipe brings the day rows up.
+- extendedWaitUntil:
+    visible: "All"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
       id: "finance.transaction.routineChip.${output.TX}"
