@@ -92,7 +92,7 @@ describe("InboxUIModel", () => {
     expect(model.currency).toBe("BRL");
   });
 
-  it("SHOULD list a financing installment in its date group WITH the Financing chip (spec 167)", () => {
+  it("SHOULD list a financing installment in its origin card WITH the Financing chip (spec 167)", () => {
     const model = new InboxUIModel(
       list([
         item({
@@ -105,17 +105,19 @@ describe("InboxUIModel", () => {
       context,
     );
 
-    expect(model.groups).toHaveLength(1);
-    expect(model.groups[0].rows.map((row) => row.value.id)).toEqual([
+    expect(model.groups).toHaveLength(0);
+    expect(model.cards).toHaveLength(1);
+    expect(model.cards[0].key).toBe("FINANCING:financing-1");
+    expect(model.cards[0].rows.map((row) => row.value.id)).toEqual([
       "financing-item",
     ]);
-    expect(model.groups[0].rows[0].chipKey).toBe(
+    expect(model.cards[0].rows[0].chipKey).toBe(
       "financial.inbox.source.financing",
     );
     expect(model.outTotal).toBe(2340);
   });
 
-  it("SHOULD group Reinvestment first THEN the API items by date ascending", () => {
+  it("SHOULD put Reinvestment in its card THEN the API items by date ascending", () => {
     const model = new InboxUIModel(
       list([
         item({
@@ -145,18 +147,18 @@ describe("InboxUIModel", () => {
     expect(model.isEmpty).toBe(false);
     expect(model.count).toBe(3);
     expect(model.groups.map((group) => group.key)).toEqual([
-      "reinvestment",
       "date-2026-12-15",
       "date-2026-12-16",
     ]);
-    expect(model.groups[0]).toMatchObject({
+    expect(model.cards[0]).toMatchObject({
+      source: "REINVESTMENT",
       titleKey: "financial.inbox.source.reinvestment",
     });
-    expect(model.groups[0].rows.map((row) => row.id)).toEqual(["reinv"]);
-    expect(model.groups[1].title).toBe("Tue, 15 Dec");
-    expect(model.groups[2].title).toBe("Wed, 16 Dec");
-    expect(model.groups[2].rows.map((row) => row.id)).toEqual(["api-16"]);
-    expect(model.groups[1].rows[0].id).toBe("api-15");
+    expect(model.cards[0].rows.map((row) => row.id)).toEqual(["reinv"]);
+    expect(model.groups[0].title).toBe("Tue, 15 Dec");
+    expect(model.groups[1].title).toBe("Wed, 16 Dec");
+    expect(model.groups[1].rows.map((row) => row.id)).toEqual(["api-16"]);
+    expect(model.groups[0].rows[0].id).toBe("api-15");
   });
 
   it("SHOULD keep the API items of the same date together in their order", () => {
@@ -362,5 +364,66 @@ describe("InboxItemUIModel", () => {
     const result = row(item({ owner: "FAMILY", ownerId: "family-old" }));
 
     expect(result.readOnly).toBe(true);
+  });
+});
+
+describe("origin cards (spec 172)", () => {
+  function origin(overrides: Record<string, unknown>) {
+    return {
+      amount: 800000,
+      color: null,
+      count: 2,
+      current: { inboxItemId: null, month: "2026-12", state: "NONE" },
+      estimated: false,
+      firstMonth: "2027-01",
+      icon: null,
+      lastMonth: "2027-02",
+      name: "Car",
+      next: { amount: 400000, date: "2027-01-10T03:00:00.000Z", key: "k-1" },
+      originId: "fin-up",
+      ownerId: "user-id",
+      source: "FINANCING",
+      ...overrides,
+    };
+  }
+
+  it("SHOULD give an origin with upcoming items AND no open item an upcoming-only card, after the open ones", () => {
+    const model = new InboxUIModel(
+      new InboxListDTO({
+        count: 1,
+        items: [
+          item({ financingId: "fin-open", id: "open", source: "FINANCING" }),
+        ],
+        upcomingOrigins: [
+          origin({ originId: "fin-up" }),
+          origin({ count: 12, originId: "fin-open" }),
+        ] as never,
+      }),
+      context,
+    );
+
+    expect(model.cards.map((card) => card.key)).toEqual([
+      "FINANCING:fin-open",
+      "FINANCING:fin-up",
+    ]);
+    expect(model.cards[0].line?.count).toBe(12);
+    expect(model.cards[1]).toMatchObject({ rows: [], upcomingOnly: true });
+    expect(model.cards[1].line?.count).toBe(1);
+    expect(model.count).toBe(1);
+    expect(model.isEmpty).toBe(false);
+  });
+
+  it("SHOULD skip an origin with nothing upcoming", () => {
+    const model = new InboxUIModel(
+      new InboxListDTO({
+        count: 0,
+        items: [],
+        upcomingOrigins: [origin({ count: 0, next: null })] as never,
+      }),
+      context,
+    );
+
+    expect(model.cards).toEqual([]);
+    expect(model.isEmpty).toBe(true);
   });
 });

@@ -82,6 +82,7 @@ export {
   discardInboxItemUseCase as discardFinancialInboxItemUseCase,
   getInboxCountUseCase as getFinancialInboxCountUseCase,
   getInboxItemsUseCase as getFinancialInboxItemsUseCase,
+  getInboxUpcomingUseCase as getFinancialInboxUpcomingUseCase,
   restoreInboxItemUseCase as restoreFinancialInboxItemUseCase,
 } from "./inbox";
 

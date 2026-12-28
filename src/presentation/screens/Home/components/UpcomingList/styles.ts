@@ -25,6 +25,13 @@ function useStyles() {
       inboxSeeAll: { paddingTop: spacing.xs },
       sheet: { gap: spacing.sm },
       trailing: { alignItems: "flex-end", gap: spacing.xs },
+      upcomingOnly: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.sm,
+        padding: spacing.sm,
+      },
+      upcomingOnlyText: { flex: 1, gap: spacing.xxs },
     }),
     theme,
   };

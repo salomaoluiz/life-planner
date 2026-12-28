@@ -25,6 +25,9 @@ const inboxScreenTestIds = {
   summaryOut: "financial.inbox.summary-out",
   toast: "financial.inbox.toast",
   toastUndo: "financial.inbox.toast-undo",
+  upcomingButton: "financial.inbox.upcomingButton",
+  upcomingPanel: "financial.inbox.upcomingPanel",
+  upcomingPanelOpen: "financial.inbox.upcomingPanel.open",
 } as const;
 
 export default inboxScreenTestIds;

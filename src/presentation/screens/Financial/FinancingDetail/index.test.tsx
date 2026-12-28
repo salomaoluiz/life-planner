@@ -84,6 +84,7 @@ const base = {
     nextInstallment: 190000,
   },
   today: "2027-01-15",
+  upcomingLine: { line: null, onOpen: jest.fn() },
 } as unknown as ReturnType<typeof useFinancingDetailViewModel>;
 
 function setup(overrides: Record<string, unknown> = {}) {

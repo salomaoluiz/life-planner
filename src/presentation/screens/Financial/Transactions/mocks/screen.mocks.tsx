@@ -123,6 +123,7 @@ const defaultViewModel: ReturnType<typeof useTransactionsViewModel> = {
   onToastHide: jest.fn(),
   onTransferPress: jest.fn(),
   onTypeFilterChange: jest.fn(),
+  onUpcomingPress: jest.fn(),
   ownerFilter: "ALL",
   owners: [],
   personalOwnerId: "user-id",

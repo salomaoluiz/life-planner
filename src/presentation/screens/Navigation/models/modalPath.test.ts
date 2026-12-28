@@ -19,6 +19,27 @@ describe("splitModalPath", () => {
     expect(splitModalPath(path)?.base).toBe(base);
   });
 
+  it.each([
+    ["/financial/inbox/inbox_upcoming", "/financial/inbox"],
+    ["/inbox_upcoming", "/"],
+    [
+      "/financial/financing/detail/fin-1/inbox_upcoming",
+      "/financial/financing/detail/fin-1",
+    ],
+    [
+      "/financial/goals/detail/goal-1/inbox_upcoming",
+      "/financial/goals/detail/goal-1",
+    ],
+  ])(
+    "SHOULD open the Next 12 months modal %s over %s (spec 172)",
+    (path, base) => {
+      expect(splitModalPath(path)).toMatchObject({
+        base,
+        modal: "inbox_upcoming",
+      });
+    },
+  );
+
   it("SHOULD name the modal AND keep the unvalidated base", () => {
     expect(splitModalPath("/foo/add_new_transaction")).toEqual({
       base: "/foo",
@@ -146,9 +167,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 87 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(87);
-  expect(new Set(MODAL_NAMES).size).toBe(87);
+it("SHOULD have 88 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(88);
+  expect(new Set(MODAL_NAMES).size).toBe(88);
 });
 
 describe("screenPath", () => {

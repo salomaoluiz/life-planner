@@ -144,9 +144,11 @@ export {
   LineChartProps,
   LineChartSeries,
 } from "./LineChart";
+export { default as LinkBand, LinkBandProps } from "./LinkBand";
 export { default as ListItem, ListItemProps } from "./ListItem";
 export { default as Menu, MenuProps } from "./Menu";
 export { default as MetricBlock, MetricBlockProps } from "./MetricBlock";
+export { default as MonthStrip, MonthStripProps } from "./MonthStrip";
 export {
   default as NavigationRail,
   NavigationRailChild,
@@ -194,6 +196,12 @@ export {
   StackedBarProps,
   StackedBarSegment,
 } from "./StackedBar";
+export {
+  StackedColumn,
+  default as StackedColumns,
+  StackedColumnSegment,
+  StackedColumnsProps,
+} from "./StackedColumns";
 export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";

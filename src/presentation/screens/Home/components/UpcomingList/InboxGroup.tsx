@@ -8,14 +8,21 @@ import {
   BottomSheet,
   Button,
   Callout,
+  Card,
   IconTile,
   ListItem,
   ReadOnlyNotice,
   Text,
 } from "@components";
-import { useTranslation } from "@presentation/i18n";
+import { formatAmount } from "@components/AmountText/formatAmount";
+import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
+import { UpcomingInboxSource } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
+import UpcomingLine from "@screens/Financial/components/UpcomingLine";
+import { originOfItem } from "@screens/Financial/utils/inboxOrigins";
 import inboxTestIds from "@screens/Financial/utils/inboxTestIds";
+import { upcomingTone } from "@screens/Financial/utils/upcomingFormat";
 import InboxGroupUIModel, {
   InboxRowUIModel,
 } from "@screens/Home/models/InboxUIModel";
@@ -26,6 +33,10 @@ import useStyles from "./styles";
 interface Props {
   group: InboxGroupUIModel;
   onDiscard: (item: InboxItemDTO) => void;
+  onOpenUpcoming?: (origin: {
+    originId: string;
+    source: UpcomingInboxSource;
+  }) => void;
   onRecord: (item: InboxItemDTO) => void;
   onSeeAll: () => void;
   readOnly?: boolean;
@@ -37,6 +48,7 @@ interface Props {
 function InboxGroup({
   group,
   onDiscard,
+  onOpenUpcoming,
   onRecord,
   onSeeAll,
   readOnly,
@@ -44,6 +56,7 @@ function InboxGroup({
 }: Props) {
   const { t } = useTranslation();
   const { styles } = useStyles();
+  const languageTag = useLocaleTag();
   const [selected, setSelected] = useState<InboxRowUIModel>();
 
   function closeSheet() {
@@ -96,27 +109,88 @@ function InboxGroup({
             testID={inboxTestIds.readOnlyNotice}
           />
         ) : null}
-        {group.rows.map((row) => (
-          <ListItem
-            divider
-            inset
-            key={row.id}
-            leading={
-              <IconTile color={row.iconColor} name={row.icon} tone={row.tone} />
-            }
-            meta={
-              <Badge
-                label={t("financial.inbox.pill")}
-                testID={`${inboxTestIds.item(row.id)}-pill`}
-                tone="warning"
+        {group.rows.map((row) => {
+          const line = group.lineFor(row);
+          const origin = originOfItem(row.value);
+
+          return (
+            <View key={row.id}>
+              <ListItem
+                divider
+                inset
+                leading={
+                  <IconTile
+                    color={row.iconColor}
+                    name={row.icon}
+                    tone={row.tone}
+                  />
+                }
+                meta={
+                  <Badge
+                    label={t("financial.inbox.pill")}
+                    testID={`${inboxTestIds.item(row.id)}-pill`}
+                    tone="warning"
+                  />
+                }
+                onPress={wide || readOnly ? undefined : () => setSelected(row)}
+                subtitle={subtitleOf(row, t)}
+                testID={inboxTestIds.item(row.id)}
+                title={row.description}
+                trailing={renderTrailing(row)}
               />
-            }
-            onPress={wide || readOnly ? undefined : () => setSelected(row)}
-            subtitle={subtitleOf(row, t)}
-            testID={inboxTestIds.item(row.id)}
-            title={row.description}
-            trailing={renderTrailing(row)}
-          />
+              {line && origin ? (
+                <UpcomingLine
+                  line={line}
+                  onPress={() => onOpenUpcoming?.(origin)}
+                  source={origin.source}
+                  testID={`home.inbox.upcomingLine.${origin.originId}`}
+                />
+              ) : null}
+            </View>
+          );
+        })}
+        {group.upcomingOnly.map((card) => (
+          <Card
+            key={card.key}
+            padding="none"
+            testID={`home.inbox.upcomingOnly.${card.origin.originId}`}
+            variant="dashed"
+          >
+            <View style={styles.upcomingOnly}>
+              <IconTile
+                dashed
+                name={card.origin.icon ?? "calendar-month-outline"}
+                tone={upcomingTone(card.origin.source)}
+              />
+              <View style={styles.upcomingOnlyText}>
+                <Text.BodyStrong
+                  numberOfLines={1}
+                  tone="secondary"
+                  value={
+                    card.origin.name ?? t("financial.inbox.source.reinvestment")
+                  }
+                />
+                <Text.Caption
+                  tone="secondary"
+                  value={t("financial.inbox.upcoming.next", {
+                    amount: formatAmount(
+                      card.amount,
+                      languageTag,
+                      DEFAULT_CURRENCY,
+                    ),
+                    date: card.dateText,
+                    month: card.line.next?.monthText ?? "",
+                  })}
+                />
+              </View>
+            </View>
+            <UpcomingLine
+              line={card.line}
+              onPress={() => onOpenUpcoming?.(card.origin)}
+              source={card.origin.source}
+              testID={`home.inbox.upcomingLine.${card.origin.originId}`}
+            />
+          </Card>
         ))}
         {group.hasMore ? (
           <View style={styles.inboxSeeAll}>

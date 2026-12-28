@@ -1,11 +1,12 @@
 import { repositoriesMocks } from "@data/repositories/mocks/index.mocks";
-import { BusinessError } from "@domain/entities/errors";
+import { BusinessError, GenericError } from "@domain/entities/errors";
 import FinancialInboxItemEntity from "@domain/entities/financial/FinancialInboxItemEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import discardInboxItemUseCase from "./discardInboxItemUseCase";
 import getInboxCountUseCase from "./getInboxCountUseCase";
 import getInboxItemsUseCase from "./getInboxItemsUseCase";
+import getInboxUpcomingUseCase from "./getInboxUpcomingUseCase";
 import restoreInboxItemUseCase from "./restoreInboxItemUseCase";
 
 const inbox = jest.mocked(repositoriesMocks.financialRepository.inbox);
@@ -32,7 +33,11 @@ const item = new FinancialInboxItemEntity({
 beforeEach(() => jest.clearAllMocks());
 
 it("SHOULD read the inbox list as DTOs AND return the count", async () => {
-  inbox.getItems.mockResolvedValueOnce({ count: 1, items: [item] });
+  inbox.getItems.mockResolvedValueOnce({
+    count: 1,
+    items: [item],
+    upcomingOrigins: [],
+  });
   inbox.getCount.mockResolvedValueOnce(1);
 
   const list = await getInboxItemsUseCase(repositoriesMocks).execute({
@@ -137,4 +142,52 @@ it("SHOULD rethrow an unknown error untouched AND expose unique names", async ()
   expect(restoreInboxItemUseCase(repositoriesMocks).uniqueName).toBe(
     "financial.restore_inbox_item_use_case",
   );
+});
+
+it("SHOULD read the upcoming items as a DTO", async () => {
+  const upcoming = {
+    from: "2027-01",
+    fxMissingCount: 0,
+    items: [],
+    origins: [],
+    to: "2027-12",
+    totals: {
+      amount: 0,
+      byMonth: [],
+      bySource: { FINANCING: 0, GOAL: 0, REINVESTMENT: 0 },
+      count: 0,
+    },
+  };
+
+  inbox.getUpcoming.mockResolvedValueOnce(upcoming);
+
+  const result = await getInboxUpcomingUseCase(repositoriesMocks).execute({
+    ownerIds: ["owner-1"],
+  });
+
+  expect(result.from).toBe("2027-01");
+  expect(inbox.getUpcoming).toHaveBeenCalledWith({ ownerIds: ["owner-1"] });
+  expect(getInboxUpcomingUseCase(repositoriesMocks).uniqueName).toBe(
+    "financial.get_inbox_upcoming_use_case",
+  );
+});
+
+it("SHOULD add context AND re-throw WHEN the upcoming read fails", async () => {
+  const error = new GenericError();
+
+  inbox.getUpcoming.mockRejectedValueOnce(error);
+
+  await expect(
+    getInboxUpcomingUseCase(repositoriesMocks).execute({ ownerIds: ["o"] }),
+  ).rejects.toBe(error);
+});
+
+it("SHOULD re-throw an error that is not a DefaultError untouched", async () => {
+  const error = new Error("boom");
+
+  inbox.getUpcoming.mockRejectedValueOnce(error);
+
+  await expect(
+    getInboxUpcomingUseCase(repositoriesMocks).execute({ ownerIds: ["o"] }),
+  ).rejects.toBe(error);
 });

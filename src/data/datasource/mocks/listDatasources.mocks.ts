@@ -98,6 +98,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     discardItem: jest.fn(),
     getCount: jest.fn(),
     getItems: jest.fn(),
+    getUpcoming: jest.fn(),
     restoreItem: jest.fn(),
   },
   financialInstallmentPlanDatasource: {

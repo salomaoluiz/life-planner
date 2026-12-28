@@ -1,0 +1,96 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/upcoming-transactions-switch
+tags:
+  - financial
+  - spec-172
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 172: next month of the transactions list shows the upcoming installment as a row with the origin pill; a tap
+# opens the financing detail; switching "Include To record" off takes the row away.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Upcoming
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-financing.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FINANCING_NAME}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- tapOn:
+    id: "financial.transactions.month-next"
+# The row sits under the month summary: scroll the list so it is rendered and on screen.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.upcomingRow.FINANCING:.*"
+    timeout: 30000
+- assertVisible:
+    text: ".*(Para lançar · Financiamento|To record · Financing).*"
+- tapOn:
+    id: "financial.transactions.upcomingRow.FINANCING:.*"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.detail.screen"
+    timeout: 20000
+# Back to the list, next month, then the switch off.
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- tapOn:
+    id: "financial.transactions.month-next"
+# The row sits under the month summary: scroll the list so it is rendered and on screen.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.upcomingRow.FINANCING:.*"
+    timeout: 30000
+- swipe:
+    start: 50%, 25%
+    end: 50%, 85%
+- tapOn:
+    id: "financial.transactions.filters-button"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.filters.apply"
+    timeout: 20000
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- swipe:
+    start: 35%, 70%
+    end: 35%, 25%
+- tapOn:
+    id: "financial.filters.includeInbox"
+- tapOn:
+    id: "financial.transactions.filters.apply"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.transactions.upcomingRow.FINANCING:.*"
+    timeout: 20000

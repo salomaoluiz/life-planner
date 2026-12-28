@@ -7,6 +7,8 @@ interface Options {
   archivedOwnerIds: ReadonlySet<string>;
   // Only meaningful with a filter on: the month request already follows the others (spec 166 FR 16).
   filters?: TransactionFilters;
+  // Spec 172: the "Include To record" switch also covers the upcoming rows (default on).
+  includeUpcoming?: boolean;
   // An owner id, or "ALL" (archived families leave "All", spec 042).
   ownerFilter: string;
   typeFilter: TypeFilter;
@@ -16,9 +18,12 @@ function matchesFilters(item: InboxItemDTO, filters: TransactionFilters) {
   if (
     filters.situation === "PAID" ||
     filters.tagIds.length > 0 ||
-    filters.tripId ||
-    filters.transfersOnly
+    filters.tripId
   ) {
+    return false;
+  }
+  // Spec 172: an upcoming goal item is a transfer, so "transfers only" keeps it (and only it).
+  if (filters.transfersOnly && item.kind !== "TRANSFER") {
     return false;
   }
   if (filters.origin === "ACCOUNT" && item.creditCardId !== null) {
@@ -28,8 +33,12 @@ function matchesFilters(item: InboxItemDTO, filters: TransactionFilters) {
     return false;
   }
   if (filters.accountIds.length + filters.cardIds.length > 0) {
+    // A goal transfer follows either of its two accounts (spec 172).
     const inAccount =
-      item.accountId !== null && filters.accountIds.includes(item.accountId);
+      (item.accountId !== null &&
+        filters.accountIds.includes(item.accountId)) ||
+      (item.toAccountId !== undefined &&
+        filters.accountIds.includes(item.toAccountId));
     const inCard =
       item.creditCardId !== null && filters.cardIds.includes(item.creditCardId);
 
@@ -70,6 +79,9 @@ function visibleInboxItems(
   const { filters } = options;
 
   return items.filter((item) => {
+    if (item.upcoming && options.includeUpcoming === false) {
+      return false;
+    }
     if (options.ownerFilter === "ALL") {
       if (options.archivedOwnerIds.has(item.ownerId)) {
         return false;

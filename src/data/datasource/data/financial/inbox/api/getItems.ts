@@ -11,7 +11,7 @@ export type Response = ReturnType<FinancialInboxDatasource["getItems"]>;
 async function getItems(params: Params): Response {
   // Without an explicit owner filter the API would return every readable owner (archived families included).
   if (params.ownerIds.length === 0) {
-    return { count: 0, items: [] };
+    return { count: 0, items: [], upcomingOrigins: [] };
   }
 
   try {

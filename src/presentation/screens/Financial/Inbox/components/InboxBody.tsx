@@ -54,9 +54,11 @@ function InboxBody({ compact, vm }: Props) {
 
   const groups = (
     <InboxGroups
+      cards={vm.cards}
       compact={compact}
       groups={vm.groups}
       onDiscard={vm.onDiscard}
+      onOpenUpcoming={vm.onOpenUpcoming}
       onRecord={vm.onRecord}
     />
   );
@@ -66,7 +68,9 @@ function InboxBody({ compact, vm }: Props) {
       currency={vm.currency}
       inTotal={vm.inTotal}
       onIntegrationsPress={vm.onIntegrationsPress}
+      onOpenUpcoming={() => vm.onOpenUpcoming()}
       outTotal={vm.outTotal}
+      upcoming={vm.upcoming}
     />
   );
 

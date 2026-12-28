@@ -2,6 +2,7 @@ import {
   accountRow,
   apiTokens,
   inboxList,
+  inboxUpcoming,
   largeAccountRows,
   overview,
 } from "./fixtures/finance";
@@ -365,6 +366,9 @@ function respond(method: Method, path: string): unknown {
   // Spec 165: the "To record" inbox list and the menu badge count.
   if (path.startsWith("/v1/finance/inbox/count")) {
     return { count: 0 };
+  }
+  if (path.startsWith("/v1/finance/inbox/upcoming")) {
+    return inboxUpcoming;
   }
   if (path.startsWith("/v1/finance/inbox")) {
     return inboxList;

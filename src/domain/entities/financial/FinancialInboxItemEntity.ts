@@ -2,6 +2,7 @@ import {
   CurrencyCode,
   DEFAULT_CURRENCY,
 } from "@domain/entities/financial/Currency";
+import { UpcomingInboxOriginEntity } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
 import { GoalItemPanelEntity } from "@domain/entities/financial/GoalEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
@@ -14,6 +15,8 @@ type FinanceInboxStatus = "DISCARDED" | "OPEN" | "RECORDED";
 interface FinancialInboxListEntity {
   count: number;
   items: FinancialInboxItemEntity[];
+  // Spec 172: every origin with an upcoming item (or an open item), to draw the "+N upcoming" line.
+  upcomingOrigins: UpcomingInboxOriginEntity[];
 }
 
 interface IFinancialInboxItemEntity {
@@ -34,11 +37,15 @@ interface IFinancialInboxItemEntity {
   // Spec 168: the goal of a GOAL item and the data of its record panel.
   goal?: GoalItemPanelEntity;
   goalId?: string;
+  // Spec 172: an upcoming item has no id; `id` carries its key.
   id: string;
+  key?: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
   // `YYYY-MM` of a reinvestment item; null for API items.
   month: null | string;
+  // Spec 172: the financing, goal or owner (reinvestment) an upcoming item belongs to.
+  originId?: string;
   owner: OwnerType;
   ownerId: string;
   source: FinanceInboxSource;
@@ -46,6 +53,8 @@ interface IFinancialInboxItemEntity {
   // Spec 168: the destination account of a TRANSFER goal item.
   toAccountId?: string;
   tokenName: null | string;
+  // Spec 172: true for a computed item of a future month (not recordable yet).
+  upcoming?: boolean;
 }
 
 class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
@@ -62,15 +71,18 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
   goal?: GoalItemPanelEntity;
   goalId?: string;
   id: string;
+  key?: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
   month: null | string;
+  originId?: string;
   owner: OwnerType;
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
   toAccountId?: string;
   tokenName: null | string;
+  upcoming?: boolean;
 
   constructor(params: IFinancialInboxItemEntity) {
     this.accountId = params.accountId;
@@ -86,15 +98,18 @@ class FinancialInboxItemEntity implements IFinancialInboxItemEntity {
     this.goal = params.goal;
     this.goalId = params.goalId;
     this.id = params.id;
+    this.key = params.key;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;
     this.month = params.month;
+    this.originId = params.originId;
     this.owner = params.owner;
     this.ownerId = params.ownerId;
     this.source = params.source;
     this.sourceText = params.sourceText;
     this.toAccountId = params.toAccountId;
     this.tokenName = params.tokenName;
+    this.upcoming = params.upcoming;
   }
 }
 

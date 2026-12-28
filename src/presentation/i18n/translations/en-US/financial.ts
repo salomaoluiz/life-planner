@@ -1343,6 +1343,52 @@ const financial = {
     topUp: "(top-up)",
     uncategorized: "To record without category",
     undo: "Undo",
+    upcoming: {
+      a11y: {
+        line: "{{count}} more upcoming, open the next 12 months",
+        row: "Open {{description}}",
+      },
+      button: "Next 12 months",
+      close: "Close",
+      count: "{{count}} items in 12 months",
+      empty: "Nothing expected in the next 12 months",
+      estimated: "estimated",
+      filter: {
+        all: "All",
+        financing: "Financing",
+        goal: "Goals",
+        reinvestment: "Reinvestment",
+      },
+      fxMissing:
+        "{{count}} income without exchange rate left out of the estimate",
+      line: {
+        reinvestment: "from expected income",
+      },
+      loadError: "Could not load the next months",
+      monthDone: {
+        financing: "{{month}} installment recorded ✓",
+        goal: "{{month}} saved ✓",
+      },
+      more: "+{{count}} upcoming",
+      next: "Next: {{date}} · {{amount}} · enters To record on {{month}} 1",
+      note: "Amounts update by themselves: an amortization, saving more or a new income recalculates the months. Each item can be recorded from day 1 of its month.",
+      panelNote:
+        'Upcoming items already count in the daily balance and at the end of each month ("Include To record" switch).',
+      panelTitle: "Next 12 months",
+      pill: {
+        financing: "To record · Financing",
+        goal: "To record · Goal",
+        reinvestment: "To record · estimated",
+      },
+      range: "{{from}} to {{to}} · {{amount}}",
+      rangeShort: "{{from}} to {{to}} · {{count}} items forecast",
+      seeMonths: "See month by month",
+      sheetSummary: "{{amount}} · {{count}} items",
+      subtitle: "{{from}} to {{to}} · forecast, not ready to record",
+      summary: "Summary · {{filter}}",
+      summaryLine: "{{count}} items · {{amount}} forecast until {{month}}",
+      title: "Next 12 months",
+    },
     withoutDestination:
       "{{count}} item without account left out of the balance",
     withoutDestination_one:

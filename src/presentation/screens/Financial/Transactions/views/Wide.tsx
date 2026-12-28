@@ -44,6 +44,7 @@ import MonthSummary from "../components/MonthSummary";
 import MonthSwitcher from "../components/MonthSwitcher";
 import SplitRow from "../components/SplitRow";
 import TransactionRow from "../components/TransactionRow";
+import UpcomingRow from "../components/UpcomingRow";
 import { TransactionsScreenVM } from "../hooks";
 import ExportModal from "../modals/ExportModal";
 import FiltersModal from "../modals/FiltersModal";
@@ -203,6 +204,10 @@ function Wide({ vm }: AdaptiveViewProps<TransactionsScreenVM>) {
           onTransferPress={vm.onTransferPress}
         />
       );
+    }
+
+    if (item.kind === "inbox" && item.row.value.upcoming) {
+      return <UpcomingRow onPress={vm.onUpcomingPress} row={item.row} />;
     }
 
     if (item.kind === "inbox") {

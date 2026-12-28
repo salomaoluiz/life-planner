@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/upcoming-origin-and-modal
+tags:
+  - financial
+  - spec-172
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 172: a financing shows its open installment with Record / Discard and the "+12 upcoming" line; the line and the
+# header button open the "Next 12 months" modal, whose chips narrow the list (a type with no origin shows the empty
+# text). The error state of the modal is covered by the view model unit test (an E2E cannot force a 500).
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Upcoming
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-financing.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FINANCING_NAME}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.originCard.FINANCING.${output.FINANCING_ID}"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
+- assertVisible:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.discard"
+- assertVisible:
+    id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- assertVisible:
+    text: ".*\\+12 (próximas|upcoming).*"
+# The line opens the modal filtered to the financing.
+- tapOn:
+    id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.upcomingModal.filter.origin"
+- assertVisible:
+    id: "financial.inbox.upcomingModal.month.[0-9]{4}-[0-9]{2}"
+# A type with no origin: the empty text; back to all: the months again.
+- tapOn:
+    id: "financial.inbox.upcomingModal.filter.GOAL"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal.empty"
+    timeout: 20000
+- assertVisible:
+    text: ".*(Nada previsto nos próximos 12 meses|Nothing expected in the next 12 months).*"
+- tapOn:
+    id: "financial.inbox.upcomingModal.filter.all"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal.month.[0-9]{4}-[0-9]{2}"
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.upcomingModal.filter.FINANCING"
+- assertVisible:
+    id: "financial.inbox.upcomingModal.month.[0-9]{4}-[0-9]{2}"
+- tapOn:
+    id: "financial.inbox.upcomingModal-close"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000
+# The header button opens it again, unfiltered.
+- tapOn:
+    id: "financial.inbox.upcomingButton"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000
+- assertNotVisible:
+    id: "financial.inbox.upcomingModal.filter.origin"

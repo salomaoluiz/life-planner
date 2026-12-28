@@ -175,6 +175,7 @@ const useCases = {
   getFinancialGoalUseCase: expect.any(Function),
   getFinancialInboxCountUseCase: expect.any(Function),
   getFinancialInboxItemsUseCase: expect.any(Function),
+  getFinancialInboxUpcomingUseCase: expect.any(Function),
   getFinancialInstallmentPlanUseCase: expect.any(Function),
   getFinancialMonthUseCase: expect.any(Function),
   getFinancialProjectionsUseCase: expect.any(Function),

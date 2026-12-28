@@ -23,6 +23,8 @@ export interface FinanceMonthDTO {
 
 export interface GetFinanceMonthUseCaseParams {
   currency?: CurrencyCode;
+  // Spec 172: the language of the descriptions of the upcoming rows.
+  locale?: string;
   // `YYYY-MM`
   month: string;
   ownerIds: string[];

@@ -1,9 +1,10 @@
 import { RefreshControl, ScrollView, View } from "react-native";
 
-import { AdaptiveViewProps, ReadOnlyNotice, Text } from "@components";
+import { AdaptiveViewProps, ReadOnlyNotice } from "@components";
 import { useTranslation } from "@presentation/i18n";
 
 import InboxBody from "../components/InboxBody";
+import InboxHeader from "../components/InboxHeader";
 import InboxToast from "../components/InboxToast";
 import { InboxVM } from "../hooks";
 import useStyles from "../styles";
@@ -26,10 +27,7 @@ function Compact({ vm }: AdaptiveViewProps<InboxVM>) {
         }
         showsVerticalScrollIndicator={false}
       >
-        <Text.Body
-          tone="secondary"
-          value={t("financial.inbox.screenSubtitle")}
-        />
+        <InboxHeader compact vm={vm} />
         {vm.readOnly ? (
           <ReadOnlyNotice
             message={t("financial.inbox.readOnly")}

@@ -19,6 +19,16 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
+let mockInbox: undefined | { items: { id: string }[] };
+
+jest.mock("@screens/Financial/hooks/useOriginUpcomingLine", () => ({
+  __esModule: true,
+  default: () => ({
+    inbox: mockInbox,
+    line: null,
+    onOpen: jest.fn(),
+  }),
+}));
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@presentation/hooks/useOwnerScopedQuery");
 jest.mock("@screens/Navigation/hooks/useModalNavigation", () => ({
@@ -71,9 +81,6 @@ function given(owner: unknown = { id: "owner-1", name: "Me", type: "USER" }) {
   }) => {
     const key = props.cacheKey.join(".");
 
-    if (key.includes("inbox")) {
-      return { data: { items: [{ id: "item-1" }] } };
-    }
     if (key.includes("accounts")) {
       return { data: [{ id: "account-1", name: "Checking" }] };
     }
@@ -93,6 +100,7 @@ function given(owner: unknown = { id: "owner-1", name: "Me", type: "USER" }) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockInbox = { items: [{ id: "item-1" }] };
   Object.keys(mutations).forEach((key) => delete mutations[key]);
   given();
 });
@@ -208,6 +216,7 @@ it("SHOULD refetch on refresh AND retry", async () => {
 });
 
 it("SHOULD not launch WHILE the inbox item is unknown", () => {
+  mockInbox = undefined;
   jest.mocked(useOwnerScopedQuery).mockImplementation(((props: {
     cacheKey: string[];
   }) => ({

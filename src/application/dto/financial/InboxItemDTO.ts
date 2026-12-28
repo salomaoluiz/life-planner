@@ -19,15 +19,18 @@ export interface IInboxItemDTO {
   goal?: GoalItemPanelEntity;
   goalId?: string;
   id: string;
+  key?: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
   month: null | string;
+  originId?: string;
   owner: string;
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
   toAccountId?: string;
   tokenName: null | string;
+  upcoming?: boolean;
 }
 
 class InboxItemDTO implements IInboxItemDTO {
@@ -44,15 +47,23 @@ class InboxItemDTO implements IInboxItemDTO {
   goal?: GoalItemPanelEntity;
   goalId?: string;
   id: string;
+  key?: string;
   kind: FinanceInboxKind;
   missingFxCount: number;
   month: null | string;
+  originId?: string;
   owner: string;
   ownerId: string;
   source: FinanceInboxSource;
   sourceText: null | string;
   toAccountId?: string;
   tokenName: null | string;
+  upcoming?: boolean;
+
+  // Spec 172: a computed item of a future month; it is shown, never recorded or discarded.
+  get isUpcoming() {
+    return this.upcoming === true;
+  }
 
   constructor(params: IInboxItemDTO) {
     this.accountId = params.accountId;
@@ -68,15 +79,18 @@ class InboxItemDTO implements IInboxItemDTO {
     this.goal = params.goal;
     this.goalId = params.goalId;
     this.id = params.id;
+    this.key = params.key;
     this.kind = params.kind;
     this.missingFxCount = params.missingFxCount;
     this.month = params.month;
+    this.originId = params.originId;
     this.owner = params.owner;
     this.ownerId = params.ownerId;
     this.source = params.source;
     this.sourceText = params.sourceText;
     this.toAccountId = params.toAccountId;
     this.tokenName = params.tokenName;
+    this.upcoming = params.upcoming;
   }
 
   static fromEntity(entity: FinancialInboxItemEntity) {
@@ -94,15 +108,18 @@ class InboxItemDTO implements IInboxItemDTO {
       goal: entity.goal,
       goalId: entity.goalId,
       id: entity.id,
+      key: entity.key,
       kind: entity.kind,
       missingFxCount: entity.missingFxCount,
       month: entity.month,
+      originId: entity.originId,
       owner: entity.owner,
       ownerId: entity.ownerId,
       source: entity.source,
       sourceText: entity.sourceText,
       toAccountId: entity.toAccountId,
       tokenName: entity.tokenName,
+      upcoming: entity.upcoming,
     });
   }
 }

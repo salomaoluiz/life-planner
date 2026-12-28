@@ -78,6 +78,39 @@ describe("visibleInboxItems (spec 166 FR 15-16)", () => {
     ).toHaveLength(2);
   });
 
+  it("SHOULD keep an upcoming goal transfer for transfers only AND follow either of its accounts (spec 172)", () => {
+    const transfer = item({
+      id: "t1",
+      kind: "TRANSFER",
+      toAccountId: "account-2",
+      upcoming: true,
+    });
+
+    expect(
+      visibleInboxItems([item({}), transfer], {
+        ...base,
+        filters: { ...EMPTY_FILTERS, transfersOnly: true },
+      }).map((row) => row.id),
+    ).toEqual(["t1"]);
+    expect(
+      visibleInboxItems([item({}), transfer], {
+        ...base,
+        filters: { ...EMPTY_FILTERS, accountIds: ["account-2"] },
+      }).map((row) => row.id),
+    ).toEqual(["t1"]);
+  });
+
+  it("SHOULD hide the upcoming rows when the include switch is off, keeping the open ones (spec 172)", () => {
+    const items = [item({}), item({ id: "u1", upcoming: true })];
+
+    expect(
+      visibleInboxItems(items, { ...base, includeUpcoming: false }).map(
+        (row) => row.id,
+      ),
+    ).toEqual(["1"]);
+    expect(visibleInboxItems(items, base)).toHaveLength(2);
+  });
+
   it("SHOULD match a category only by an item that has one AND the text ignoring accents", () => {
     const items = [
       item({ categoryId: "food" }),

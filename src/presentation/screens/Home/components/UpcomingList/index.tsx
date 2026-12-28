@@ -18,6 +18,7 @@ import {
 import { formatAmount } from "@components/AmountText/formatAmount";
 import Skeleton from "@components/Skeleton";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
+import { UpcomingInboxSource } from "@domain/entities/financial/FinancialInboxUpcomingEntity";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { useBreakpoint } from "@presentation/theme";
@@ -38,6 +39,10 @@ interface Props {
   inboxReadOnly?: boolean;
   onAddTransactionPress: () => void;
   onInboxDiscard?: (item: InboxItemDTO) => void;
+  onInboxOpenUpcoming?: (origin: {
+    originId: string;
+    source: UpcomingInboxSource;
+  }) => void;
   onInboxRecord?: (item: InboxItemDTO) => void;
   onInboxSeeAll?: () => void;
   onInvoicePress: (item: UpcomingItemDTO) => void;
@@ -133,6 +138,7 @@ function UpcomingList({
   inboxReadOnly,
   onAddTransactionPress,
   onInboxDiscard,
+  onInboxOpenUpcoming,
   onInboxRecord,
   onInboxSeeAll,
   onInvoicePress,
@@ -195,6 +201,7 @@ function UpcomingList({
           <InboxGroup
             group={inboxGroup}
             onDiscard={(item) => onInboxDiscard?.(item)}
+            onOpenUpcoming={onInboxOpenUpcoming}
             onRecord={(item) => onInboxRecord?.(item)}
             onSeeAll={() => onInboxSeeAll?.()}
             readOnly={inboxReadOnly}

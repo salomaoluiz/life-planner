@@ -17,6 +17,7 @@ function inboxRepositoryImpl(
     },
     getCount: async (params) => datasource.getCount(params),
     getItems: async (params) => datasource.getItems(params),
+    getUpcoming: async (params) => datasource.getUpcoming(params),
     restoreItem: async (id) => {
       cache.invalidate(CacheStringKeys.CACHE_FINANCIAL_ACCOUNT_DATA);
 

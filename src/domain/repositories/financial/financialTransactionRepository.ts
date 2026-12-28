@@ -36,6 +36,7 @@ export type FinancialTransactionRepository = {
   // Spec 080: rows, invoices, balances, projections and summary of one month in one request (no cache).
   getFinanceMonth(params: {
     currency?: CurrencyCode;
+    locale?: string;
     month: string;
     ownerIds: string[];
   }): Promise<FinanceMonthEntity>;

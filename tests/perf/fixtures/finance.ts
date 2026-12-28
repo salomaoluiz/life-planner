@@ -75,7 +75,22 @@ const overview = {
 };
 
 // Spec 165: no open "To record" items by default (the Home group stays hidden).
-const inboxList = { count: 0, items: [] };
+const inboxList = { count: 0, items: [], upcomingOrigins: [] };
+
+// Spec 172: nothing upcoming by default (no panel, no line).
+const inboxUpcoming = {
+  from: "2027-01",
+  fxMissingCount: 0,
+  items: [],
+  origins: [],
+  to: "2027-12",
+  totals: {
+    amount: 0,
+    byMonth: [],
+    bySource: { FINANCING: 0, GOAL: 0, REINVESTMENT: 0 },
+    count: 0,
+  },
+};
 
 // Spec 165 F5: the caller's API tokens (Integrations list and the Config count chip).
 const apiTokens = { items: [] };
@@ -84,6 +99,7 @@ export {
   accountRow,
   apiTokens,
   inboxList,
+  inboxUpcoming,
   invoiceRow,
   largeAccountRows,
   overview,

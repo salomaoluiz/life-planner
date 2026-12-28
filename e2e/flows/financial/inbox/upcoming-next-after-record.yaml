@@ -1,0 +1,78 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/upcoming-next-after-record
+tags:
+  - financial
+  - spec-172
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 172: after the installment of the month is recorded the card says it is recorded, shows the next installment
+# without buttons and counts "+11 upcoming"; a row of the modal opens the financing detail, never the record modal.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Upcoming
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-financing.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FINANCING_NAME}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction-form.save-button"
+    timeout: 20000
+- tapOn:
+    id: "financial.transaction-form.save-button"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.originCard.FINANCING.${output.FINANCING_ID}.next"
+    timeout: 30000
+- assertVisible:
+    text: ".*(Parcela de .* lançada|installment recorded).*"
+- assertVisible:
+    text: ".*(Próxima|Next):.*"
+- assertNotVisible:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
+- assertVisible:
+    id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- assertVisible:
+    text: ".*\\+11 (próximas|upcoming).*"
+# A row of the modal opens the financing detail.
+- tapOn:
+    id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.upcomingModal.row.FINANCING:.*"
+- extendedWaitUntil:
+    visible:
+      id: "financial.financing.detail.screen"
+    timeout: 20000

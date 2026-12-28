@@ -24,6 +24,8 @@ import useInboxViewModel, {
   fetchInboxCards,
 } from "./useInboxViewModel";
 
+const mockOpenModal = jest.fn();
+
 jest.mock("@react-navigation/native", () => ({ useIsFocused: jest.fn() }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@infrastructure/fetcher", () => ({
@@ -31,6 +33,17 @@ jest.mock("@infrastructure/fetcher", () => ({
   useQuery: jest.fn(),
 }));
 jest.mock("@screens/Financial/hooks/invalidateInbox");
+jest.mock("@screens/Financial/hooks/useUpcomingInbox", () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    languageTag: "en-US",
+    query: { data: undefined, error: null, refetch: jest.fn() },
+  })),
+}));
+jest.mock("@screens/Navigation/hooks/useModalNavigation", () => ({
+  __esModule: true,
+  default: () => ({ openModal: mockOpenModal }),
+}));
 jest.mock(
   "@screens/Financial/Transactions/pending/openTransactionModal",
   () => ({ openInboxRecordModal: jest.fn() }),
@@ -271,8 +284,10 @@ describe("queries", () => {
     }).result.current;
 
     expect(result.count).toBe(3);
+    expect(result.cards.map((card) => card.key)).toEqual([
+      "REINVESTMENT:user-id",
+    ]);
     expect(result.groups.map((group) => group.key)).toEqual([
-      "reinvestment",
       "date-2026-12-15",
       "date-2026-12-16",
     ]);
@@ -337,7 +352,8 @@ describe("queries", () => {
     const { result } = setup({ accounts, cards, owners });
 
     expect(result.current.isError).toBe(false);
-    expect(result.current.groups).toHaveLength(3);
+    expect(result.current.groups).toHaveLength(2);
+    expect(result.current.cards).toHaveLength(1);
   });
 
   it("SHOULD mark the screen read-only WHEN the items belong to an archived family", () => {

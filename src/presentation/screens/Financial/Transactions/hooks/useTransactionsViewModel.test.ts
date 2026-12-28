@@ -1302,6 +1302,7 @@ describe("month-scoped list (spec 075)", () => {
     expect(spies.getMonth).toHaveBeenCalledTimes(1);
     expect(spies.getMonth).toHaveBeenCalledWith({
       currency: "BRL",
+      locale: "en-US",
       month: "2026-10",
       ownerIds: ["user-id", "family-1"],
     });

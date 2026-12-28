@@ -15,6 +15,7 @@ import { useLocaleTag } from "@presentation/i18n";
 import { goalDetailPath } from "@screens/Financial/Goals/models/goalFormat";
 import invalidateFinanceData from "@screens/Financial/hooks/invalidateFinanceData";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import useOriginUpcomingLine from "@screens/Financial/hooks/useOriginUpcomingLine";
 import { openInboxRecordModal } from "@screens/Financial/Transactions/pending/openTransactionModal";
 import { getFinancialErrorMessageKey } from "@screens/Financial/utils/financialErrorMessage";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
@@ -44,17 +45,12 @@ function useGoalDetailViewModel() {
   const detail = query.data;
   const goal = detail?.goal;
   const item = goal?.current?.item ?? null;
-  const isOpenItem = !!item && item.status === "OPEN";
 
-  // The open item as the inbox sends it (with the goal panel): what "Lançar" opens the record modal with.
-  const inbox = useOwnerScopedQuery({
-    cacheKey: financeKeys.inbox.list("goal", id, today),
-    enabled: isOpenItem,
-    fetch: async (owners) =>
-      useCases.getFinancialInboxItemsUseCase.execute({
-        ownerIds: owners.map((owner) => owner.id),
-      }),
-  });
+  // Spec 172 FR 14: the "+N upcoming" line opens the "Next 12 months" modal on this goal. Its inbox list query is the
+  // only one of the screen (no duplicate request): the open item as the inbox sends it (with the goal panel) is
+  // read from it, what "Lançar" opens the record modal with.
+  const upcomingLine = useOriginUpcomingLine("GOAL", id);
+  const inbox = { data: upcomingLine.inbox };
   const accounts = useOwnerScopedQuery({
     cacheKey: financeKeys.accounts.raw(),
     fetch: async (owners) =>
@@ -165,5 +161,6 @@ function useGoalDetailViewModel() {
     ownerName: owner?.name ?? "",
     tab,
     today,
+    upcomingLine: { line: upcomingLine.line, onOpen: upcomingLine.onOpen },
   };
 }

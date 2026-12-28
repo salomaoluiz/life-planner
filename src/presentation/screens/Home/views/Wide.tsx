@@ -166,6 +166,7 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
               inboxReadOnly={vm.inboxReadOnly}
               onAddTransactionPress={vm.onAddTransactionPress}
               onInboxDiscard={vm.onInboxDiscard}
+              onInboxOpenUpcoming={vm.onInboxOpenUpcoming}
               onInboxRecord={vm.onInboxRecord}
               onInboxSeeAll={vm.onInboxSeeAll}
               onInvoicePress={vm.onInvoicePress}
