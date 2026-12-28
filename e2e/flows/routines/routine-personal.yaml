@@ -82,6 +82,10 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 40%
+# Specs 185-187: the room field and the new cards push the time chips under the sticky footer (a tap there hits Cancel).
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - tapOn:
     id: "routines.task.time-exact"
 - swipe:
@@ -100,6 +104,13 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 40%
+# Specs 185-187: the summary sits at the end of the form, under the fold: swipe down to it before checking it.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - assertVisible: "Mon, Wed, Fri · 20:00"
 - tapOn:
     id: "routines.task.save"
@@ -126,6 +137,13 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 40%
+# Specs 185-187: the summary sits at the end of the form, under the fold.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - assertVisible: "2 times a week · Any time"
 - tapOn:
     id: "routines.task.save"

@@ -90,6 +90,10 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 40%
+# Specs 185-187: the assignee row sits under the sticky footer (still "visible" to Maestro): swipe before the taps.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - tapOn:
     id: "routines.task.assignee.${output.OWNER_USER_ID}"
 - tapOn:
