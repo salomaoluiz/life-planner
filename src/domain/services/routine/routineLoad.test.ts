@@ -113,6 +113,52 @@ describe("routineLoad", () => {
       ).toBe(3);
     });
 
+    it("SHOULD skip a rotation share of someone who is not a member of the family", () => {
+      const { input } = fixture("ROTATION_OCCURRENCE");
+      const task = input.tasks[0];
+
+      if (task.rotation === null) {
+        throw new Error("Fixture without rotation");
+      }
+
+      const { members } = routineLoadsForWeek({
+        ...input,
+        memberIds: input.memberIds.filter((id) => id !== "user-a"),
+        tasks: [task],
+      });
+
+      expect(members["user-a"]).toBeUndefined();
+    });
+
+    it("SHOULD count a TIMES_PER_WEEK task only while its window overlaps the week", () => {
+      const { input } = fixture("TIMES_PER_WEEK_ROTATION");
+      const [task] = input.tasks;
+      function planned(overrides: Partial<LoadTask>) {
+        return routineLoadsForWeek({
+          ...input,
+          tasks: [{ ...task, ...overrides }],
+        }).members;
+      }
+
+      expect(planned({ startDate: "2027-01-04" })["user-a"].planned).toBe(0);
+      expect(planned({ endDate: "2026-12-20" })["user-a"].planned).toBe(0);
+      expect(planned({ startDate: "2026-12-23" })["user-a"].planned).toBe(6);
+      expect(
+        routineLoadsForWeek({
+          ...input,
+          tasks: [
+            {
+              ...task,
+              assigneeIds: ["user-a"],
+              assignmentMode: "ASSIGNEES",
+              endDate: "2026-12-20",
+              rotation: null,
+            },
+          ],
+        }).members["user-a"].planned,
+      ).toBe(0);
+    });
+
     it("SHOULD ask the schedule for the due dates once per dated task", () => {
       const spy = jest.spyOn(schedule, "dueDatesBetween");
       const { input } = fixture("ARTIFACT_WEEK");
@@ -152,6 +198,31 @@ describe("routineLoad", () => {
 
       expect(ids).not.toContain("walk");
       expect(ids.some((id) => ["a", "b", "c"].includes(id))).toBe(false);
+    });
+
+    it("SHOULD treat a member without a load as zero", () => {
+      const { input } = fixture("ARTIFACT_WEEK");
+      const [first] = input.memberIds;
+      const loads = routineLoadsForWeek(input).members;
+      const ids = [...input.memberIds, "user-ghost"];
+
+      expect(
+        routineSuggestMoves({
+          ...input,
+          loads: { [first]: loads[first] },
+          memberIds: ["user-ghost", first],
+        }),
+      ).toEqual(expect.any(Array));
+      expect(
+        routineSuggestMoves({
+          ...input,
+          loads: { ...loads, "user-ghost": undefined as never },
+          memberIds: ids,
+        }),
+      ).toEqual(expect.any(Array));
+      expect(
+        routineSuggestMoves({ ...input, loads: {}, memberIds: ids }),
+      ).toEqual([]);
     });
 
     it("SHOULD honour the limit", () => {

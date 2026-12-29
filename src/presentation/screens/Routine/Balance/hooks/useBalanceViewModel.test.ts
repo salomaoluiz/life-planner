@@ -1,8 +1,10 @@
+import { useIsFocused } from "@react-navigation/native";
 import { act, renderHook } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { useUser } from "@application/providers/user";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { refetchStaleFetcherData } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 
@@ -45,13 +47,15 @@ function owner(id: string, archived = false, type = OwnerType.FAMILY) {
 }
 
 function setup(options: {
+  anonymous?: boolean;
   balance?: ReturnType<typeof balanceFixture>;
   error?: unknown;
+  fetching?: boolean;
   owners?: ReturnType<typeof owner>[] | undefined;
   remembered?: string;
 }) {
   jest.mocked(useUser).mockReturnValue({
-    data: { profile: { id: ME } },
+    data: options.anonymous ? undefined : { profile: { id: ME } },
   } as never);
   jest.mocked(useOwners).mockReturnValue({ data: options.owners } as never);
   jest.mocked(useBalanceUiState).mockReturnValue({
@@ -67,7 +71,7 @@ function setup(options: {
   jest.mocked(useRoutineBalance).mockReturnValue({
     data: options.balance,
     error: options.error,
-    isFetching: false,
+    isFetching: options.fetching ?? false,
     refetch,
   } as never);
 
@@ -175,4 +179,43 @@ it("SHOULD hand the apply AND the toast of the mutation through, AND open Routin
 
   expect(apply).toHaveBeenCalled();
   expect(router.push).toHaveBeenCalledWith("/routines");
+});
+
+it("SHOULD work WITHOUT a signed-in profile AND WITHOUT any family", () => {
+  const { result } = setup({ anonymous: true, owners: [] });
+
+  expect(result.current.familyId).toBeUndefined();
+  expect(result.current.families).toEqual([]);
+  expect(useBalanceUiState).toHaveBeenCalledWith("");
+});
+
+it("SHOULD fall back to the first person WHEN the viewer is not in the list", () => {
+  const balance = balanceFixture();
+  const { result } = setup({
+    anonymous: true,
+    balance: { ...balance, members: balance.members.slice(1) },
+    owners,
+  });
+
+  expect(result.current.memberId).toBe(balance.members[1].userId);
+});
+
+it("SHOULD keep the content WHEN a refetch fails, AND load only while there is no data", () => {
+  const kept = setup({
+    balance: balanceFixture(),
+    error: new Error("x"),
+    fetching: true,
+    owners,
+  });
+
+  expect(kept.result.current.isError).toBe(false);
+  expect(kept.result.current.isLoading).toBe(false);
+  expect(setup({ fetching: true, owners }).result.current.isLoading).toBe(true);
+});
+
+it("SHOULD NOT refetch stale data WHILE the screen is not focused", () => {
+  jest.mocked(useIsFocused).mockReturnValueOnce(false);
+  setup({ owners });
+
+  expect(refetchStaleFetcherData).not.toHaveBeenCalled();
 });

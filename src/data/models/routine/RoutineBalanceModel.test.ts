@@ -112,4 +112,60 @@ describe("RoutineBalanceModel", () => {
     expect(result.members[0].tasks[0].via).toBe("ROTATION");
     expect(result.readOnly).toBe(true);
   });
+  it("SHOULD default every missing field of tasks, suggestions AND unassigned tasks", () => {
+    const result = RoutineBalanceModel.toBalance({
+      members: [{ tasks: [{}] }],
+      suggestions: [{}],
+      unassigned: { tasks: [{}] },
+    });
+
+    expect(result.familyId).toBe("");
+    expect(result.week).toEqual({ from: "", phase: "CURRENT", to: "" });
+    expect(result.members[0].userId).toBe("");
+    expect(result.members[0].tasks[0]).toEqual({
+      name: "",
+      occurrences: 0,
+      points: 0,
+      routineId: "",
+      routineName: "",
+      taskId: "",
+      via: "ASSIGNEE",
+      weight: 0,
+    });
+    expect(result.suggestions[0]).toEqual({
+      fromUserId: "",
+      occurrences: 0,
+      points: 0,
+      routineName: "",
+      spreadAfter: 0,
+      spreadBefore: 0,
+      taskId: "",
+      taskName: "",
+      toUserId: "",
+      weight: 0,
+    });
+    expect(result.unassigned.tasks[0]).toEqual({
+      assigneeIds: [],
+      name: "",
+      occurrences: 0,
+      points: 0,
+      routineName: "",
+      taskId: "",
+      weight: 0,
+    });
+  });
+
+  it("SHOULD default a missing unassigned block AND a missing balance", () => {
+    const result = RoutineBalanceModel.toBalance({
+      balance: { tolerance: "x" },
+    });
+
+    expect(result.unassigned).toEqual({ planned: 0, tasks: [] });
+    expect(result.balance).toEqual({
+      balanced: false,
+      mean: 0,
+      spread: 0,
+      tolerance: 0,
+    });
+  });
 });

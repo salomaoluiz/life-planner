@@ -37,6 +37,16 @@ it("SHOULD ignore a corrupt value", () => {
   ).toBe("");
 });
 
+it("SHOULD ignore a stored family that is not text", () => {
+  jest
+    .spyOn(asyncStorage, "getString")
+    .mockReturnValue(JSON.stringify({ familyId: 5 }));
+
+  expect(
+    renderHook(() => useBalanceUiState("user-1")).result.current.familyId,
+  ).toBe("");
+});
+
 it("SHOULD remember the chosen family per user", () => {
   const { result } = renderHook(() => useBalanceUiState("user-1"));
 

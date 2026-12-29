@@ -81,3 +81,23 @@ it("SHOULD show only the done load on a past week AND only the planned one on a 
   expect(screen.queryByText("routines.balance.done")).toBeNull();
   expect(screen.getByText("routines.balance.planned")).toBeOnTheScreen();
 });
+
+it("SHOULD show the done bar on the phone for a past week AND the count on a future week", () => {
+  const past = uiOf({
+    balance: null,
+    week: { from: "2026-12-14", phase: "PAST", to: "2026-12-20" },
+  });
+
+  render(<LoadList compact memberId={ME} onSelect={jest.fn()} ui={past} />);
+  expect(screen.getAllByText(/routines.balance.doneSoFar/).length).toBe(3);
+  expect(screen.queryByTestId("routines.balance.unassigned")).toBeNull();
+  screen.unmount();
+
+  const future = uiOf({
+    week: { from: "2026-12-28", phase: "FUTURE", to: "2027-01-03" },
+  });
+
+  render(<LoadList compact memberId={ME} onSelect={jest.fn()} ui={future} />);
+  expect(screen.queryByText(/routines.balance.doneSoFar/)).toBeNull();
+  expect(screen.getByTestId("routines.balance.member.user-me")).toBeTruthy();
+});

@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { fireEvent, screen } from "@tests";
 
@@ -6,6 +6,11 @@ import { lightTheme } from "@presentation/theme/provider";
 
 import { nextWeight } from "./index";
 import { setup } from "./mocks/index.mocks";
+
+jest.mock("@utils/platform", () => ({
+  ...jest.requireActual("@utils/platform"),
+  isWeb: jest.fn().mockReturnValue(false),
+}));
 
 function tile(weight: number) {
   return screen.getByTestId(`weight.${weight}`);
@@ -91,5 +96,67 @@ describe("nextWeight", () => {
     [3, "Enter", 3],
   ])("SHOULD move %s with %s to %s", (value, key, expected) => {
     expect(nextWeight(value, key)).toBe(expected);
+  });
+});
+
+describe("web keyboard", () => {
+  type Listener = (event: { key: string; preventDefault: () => void }) => void;
+
+  const platform = jest.requireMock("@utils/platform") as {
+    isWeb: jest.Mock;
+  };
+  const viewPrototype = View.prototype as unknown as Record<string, unknown>;
+  let listener: Listener | undefined;
+  const removeEventListener = jest.fn();
+
+  beforeEach(() => {
+    listener = undefined;
+    removeEventListener.mockClear();
+    platform.isWeb.mockReturnValue(true);
+    viewPrototype.addEventListener = (_type: string, next: Listener) => {
+      listener = next;
+    };
+    viewPrototype.removeEventListener = removeEventListener;
+  });
+
+  afterEach(() => {
+    platform.isWeb.mockReturnValue(false);
+    delete viewPrototype.addEventListener;
+    delete viewPrototype.removeEventListener;
+  });
+
+  it("SHOULD change the weight with the arrow keys AND stop the browser default", () => {
+    const { onChange } = setup();
+    const preventDefault = jest.fn();
+
+    listener?.({ key: "ArrowLeft", preventDefault });
+
+    expect(onChange).toHaveBeenCalledWith(3);
+    expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it("SHOULD ignore other keys, the range ends AND a disabled picker", () => {
+    const { onChange } = setup({ disabled: true });
+
+    listener?.({ key: "ArrowLeft", preventDefault: jest.fn() });
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    const enabled = setup({ value: 5 });
+
+    listener?.({ key: "ArrowRight", preventDefault: jest.fn() });
+    listener?.({ key: "Enter", preventDefault: jest.fn() });
+
+    expect(enabled.onChange).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD remove the listener on unmount", () => {
+    setup();
+    screen.unmount();
+
+    expect(removeEventListener).toHaveBeenCalledWith(
+      "keydown",
+      expect.any(Function),
+    );
   });
 });

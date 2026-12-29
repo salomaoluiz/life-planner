@@ -195,3 +195,31 @@ describe("on the phone (one column)", () => {
     expect(screen.getAllByText("Clean the bathroom").length).toBeGreaterThan(1);
   });
 });
+
+describe("states without content", () => {
+  const past = {
+    balance: null,
+    readOnly: true,
+    suggestions: [],
+    week: { from: "2026-12-21", phase: "CURRENT" as const, to: "2026-12-27" },
+  };
+
+  it.each(["compact", "expanded"] as const)(
+    "SHOULD show no status AND no suggestions on a read-only week without a balance (%s)",
+    (breakpoint) => {
+      setup(breakpoint, {}, balanceFixture(past));
+
+      expect(screen.queryByTestId("routines.balance.status")).toBeNull();
+      expect(screen.queryByTestId("routines.balance.suggestions")).toBeNull();
+    },
+  );
+
+  it.each(["compact", "expanded"] as const)(
+    "SHOULD render without content WHEN there is no data yet (%s)",
+    (breakpoint) => {
+      setup(breakpoint, { ui: undefined });
+
+      expect(screen.queryByTestId("routines.balance.status")).toBeNull();
+    },
+  );
+});

@@ -31,6 +31,17 @@ const suggestion: SuggestionUI = {
   to: "Pedro",
   toUserId: "u-3",
 };
+function deferred() {
+  const gate: { release: () => void } = { release: () => undefined };
+  const promise = new Promise<never>((resolve) => {
+    gate.release = function open() {
+      resolve({} as never);
+    };
+  });
+
+  return { promise, release: () => gate.release() };
+}
+
 const execute = jest.mocked(useCases.updateRoutineTaskUseCase.execute);
 
 beforeEach(() => {
@@ -108,4 +119,27 @@ it("SHOULD dismiss the toast", async () => {
   act(() => result.current.dismissToast());
 
   expect(result.current.toast).toBeNull();
+});
+
+it("SHOULD ignore a second apply WHILE the first one is still writing", async () => {
+  const gate = deferred();
+
+  execute.mockReturnValue(gate.promise);
+
+  const { result } = renderHook(() => useApplySuggestion());
+  let first: Promise<void> = Promise.resolve();
+
+  act(() => {
+    first = result.current.apply(suggestion);
+  });
+  expect(result.current.busy).toBe(true);
+
+  await act(async () => result.current.apply(suggestion));
+  expect(execute).toHaveBeenCalledTimes(1);
+
+  await act(async () => {
+    gate.release();
+    await first;
+  });
+  expect(result.current.busy).toBe(false);
 });
