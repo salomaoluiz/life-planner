@@ -3,6 +3,10 @@ name: Version Check
 on:
   pull_request:
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   version-check:
     name: Version and changelog
@@ -20,12 +24,17 @@ jobs:
 
       - name: Fetch base branch
         env:
-          BASE_REF: ${{ github.base_ref }}
-        run: git fetch origin "$BASE_REF"
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # github.base_ref is the stack's trunk (main) for stacked PRs; the API has the PR's real base.
+          BASE_REF=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .base.ref)
+          echo "BASE_REF=$BASE_REF" >> "$GITHUB_ENV"
+          git fetch origin "$BASE_REF"
 
       - name: Check version bump and changelog
         env:
           HUSKY: "0"
           PR_TITLE: ${{ github.event.pull_request.title }}
-          VERSION_BASE_REF: origin/${{ github.base_ref }}
+          VERSION_BASE_REF: origin/${{ env.BASE_REF }}
         run: node scripts/check-version.mjs
