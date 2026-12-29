@@ -3,6 +3,12 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.42.1] - 2026-12-29
+
+### Fixed
+
+- The production web container sends its logs to Loki through its own stack configuration; the stack now requires the `LOKI_URL` variable.
+
 ## [5.42.0] - 2026-12-23
 
 ### Added

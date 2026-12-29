@@ -48,6 +48,9 @@ Stacks → Add stack → Repository: `https://github.com/salomaoluiz/life-planne
 | `EXPO_PUBLIC_PROJECT_WEBSITE_URL`                                                | `https://life-planner.example.com`                           |
 | `EXPO_PUBLIC_SENTRY_ENVIRONMENT` / `EXPO_PUBLIC_SENTRY_ENABLED`                  | `production` / `true`                                        |
 | `EXPO_PUBLIC_SENTRY_ORGANIZATION`, `_PROJECT`, `_DSN`, `_URL`, `_TRACES_SAMPLER` | same Sentry project as development (values from your `.env`) |
+| `LOKI_URL`                                                                       | `http://<HOST_IP>:<loki-port>/loki/api/v1/push`              |
+
+`LOKI_URL` is a runtime setting, not inlined in the bundle: the container logs go to Loki through the `loki` Docker log driver. The plugin must be installed and enabled on the server before deploying (`docker plugin ls`), otherwise the container does not start.
 
 Source maps (spec 106): add `SENTRY_AUTH_TOKEN` (scopes: release and source map upload only; no `EXPO_PUBLIC_` prefix) to the same stack environment. It is used only in the builder stage to upload the maps for release `life-planner@<version>` and is never written to the bundle or the runtime image; without it the build still succeeds and prints one warning. Renamed from `EXPO_PUBLIC_SENTRY_AUTH_TOKEN`: remove the old variable wherever it was set. Deploy the API first (CORS must accept the trace headers). Details: `.claude/context/monitoring.md`.
 

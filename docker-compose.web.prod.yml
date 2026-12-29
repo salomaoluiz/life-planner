@@ -21,6 +21,13 @@ services:
     ports:
       - "1016:80"
     restart: unless-stopped
+    logging:
+      driver: loki
+      options:
+        loki-url: ${LOKI_URL:?LOKI_URL is required}
+        loki-batch-size: "400"
+        loki-retries: "2"
+        mode: non-blocking
     deploy:
       resources:
         limits:
