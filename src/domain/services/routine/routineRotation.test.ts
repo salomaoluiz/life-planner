@@ -163,3 +163,32 @@ describe("routineRotationStartFor", () => {
     ).toBeNull();
   });
 });
+
+describe("periods of a task without a daily pattern", () => {
+  const anchored: RoutineRotation = {
+    anchorDate: "2026-12-21",
+    anchorPosition: 1,
+    memberIds: ["A", "B", "C"],
+    unit: "WEEK",
+  };
+
+  it("SHOULD count no period WHEN a one-off task is not due before its day", () => {
+    const once: ScheduledTask = {
+      endDate: null,
+      frequency: { kind: "ONCE" },
+      startDate: "2026-12-30",
+    };
+
+    expect(routineRotationTurn(once, anchored, "2026-12-30")).toBe("B");
+  });
+
+  it("SHOULD scan the periods WHEN the unit is a year", () => {
+    const yearly: ScheduledTask = {
+      endDate: null,
+      frequency: { interval: 1, kind: "INTERVAL", unit: "YEAR" },
+      startDate: "2026-12-30",
+    };
+
+    expect(routineRotationTurn(yearly, anchored, "2026-12-30")).toBe("B");
+  });
+});

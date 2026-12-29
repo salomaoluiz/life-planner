@@ -1,6 +1,6 @@
-import { StyleSheet } from "react-native";
+import { PanResponder, StyleSheet } from "react-native";
 
-import { fireEvent, screen } from "@tests";
+import { act, fireEvent, screen } from "@tests";
 
 import { defaultProps, people, setup } from "./mocks/index.mocks";
 import { moveIndex, moveItem } from "./moveIndex";
@@ -90,6 +90,57 @@ it("SHOULD make the rows 48 px on the web and 52 px on the phone", () => {
   expect(
     StyleSheet.flatten(screen.getByTestId("row-a.remove").props.style).height,
   ).toBe(44);
+});
+
+describe("drag handle", () => {
+  type PanConfig = Parameters<typeof PanResponder.create>[0];
+
+  function capture() {
+    const configs: PanConfig[] = [];
+
+    jest.spyOn(PanResponder, "create").mockImplementation((config) => {
+      configs.push(config);
+
+      return { panHandlers: {} };
+    });
+
+    return configs;
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("SHOULD claim the gesture, highlight the row while dragging AND drop it by whole rows", () => {
+    const configs = capture();
+
+    setup();
+
+    const first = configs[0];
+    const event = {} as never;
+
+    expect(first.onStartShouldSetPanResponder?.(event, {} as never)).toBe(true);
+    expect(first.onMoveShouldSetPanResponder?.(event, {} as never)).toBe(true);
+
+    act(() => first.onPanResponderGrant?.(event, {} as never));
+    act(() => first.onPanResponderRelease?.(event, { dy: 100 } as never));
+
+    expect(ids(jest.mocked(defaultProps.onChange).mock.calls[0][0])).toEqual([
+      "b",
+      "c",
+      "a",
+    ]);
+  });
+
+  it("SHOULD stop the drag WHEN the gesture is terminated without reordering", () => {
+    const configs = capture();
+
+    setup();
+    act(() => configs[1].onPanResponderGrant?.({} as never, {} as never));
+    act(() => configs[1].onPanResponderTerminate?.({} as never, {} as never));
+
+    expect(defaultProps.onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe("moveIndex", () => {

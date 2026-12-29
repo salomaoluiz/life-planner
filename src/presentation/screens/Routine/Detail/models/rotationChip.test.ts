@@ -158,6 +158,20 @@ describe("WEEK and MONTH", () => {
   });
 });
 
+describe("WEEK without a turn to show", () => {
+  it("SHOULD be null for an ended task", () => {
+    expect(
+      chip(rotating("WEEK", { endDate: "2026-12-23" }), "2026-12-24"),
+    ).toBeNull();
+  });
+
+  it("SHOULD be null WHEN nothing is due any more", () => {
+    expect(
+      chip(rotating("WEEK", { frequency: { kind: "ONCE" } }), "2026-12-23"),
+    ).toBeNull();
+  });
+});
+
 it("SHOULD be null for an ASSIGNEES task", () => {
   expect(chip(taskFixture(), "2026-12-23")).toBeNull();
 });
