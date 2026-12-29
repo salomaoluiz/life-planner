@@ -95,6 +95,7 @@ describe("RoutineWeekModel", () => {
 
     expect(week.weekGoals[0]).toEqual({
       done: 0,
+      missed: null,
       routineId: "r-1",
       rowUserId: null,
       target: 1,

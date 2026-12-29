@@ -239,6 +239,7 @@ describe("defaults", () => {
       done: 0,
       due: 0,
       incomingRequests: 0,
+      myOverdue: 0,
       skipped: 0,
     });
   });

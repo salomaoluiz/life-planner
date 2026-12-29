@@ -24,6 +24,7 @@ it("SHOULD register today, the list, the Split screen AND the detail as the scre
   expect(mockScreens).toEqual([
     "today",
     "week",
+    "overdue",
     "index",
     "balance",
     "detail/[id]",

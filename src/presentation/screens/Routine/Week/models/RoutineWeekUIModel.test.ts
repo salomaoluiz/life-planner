@@ -375,7 +375,7 @@ describe("the corners of the week model", () => {
     expect(toDetailUI(week.items[1], ctxOf(week)).badge).toBeNull();
   });
 
-  it("SHOULD skip a row with no cell for the day AND tag a muted item as not done", () => {
+  it("SHOULD skip a row with no cell for the day AND tag an old open item as overdue (spec 179)", () => {
     const old = weekItem("old", "2026-12-23", { mark: null });
     const week = buildWeek({ items: [old, weekItem("p", "2026-12-23")] });
     const grid = groupRoutineWeek({
@@ -389,13 +389,13 @@ describe("the corners of the week model", () => {
     const chip = toChipUI(weekItem("m", "2026-12-01"), ctxOf(week));
 
     expect(sections[2].groups.map((group) => group.id)).not.toContain("empty");
-    expect(chip.state).toBe("muted");
+    expect(chip.state).toBe("overdue");
     expect(
       toDaySections(
         grid.days,
         [{ ...empty, cells: { "2026-12-23": [chip] } }],
         ctxOf(week),
       )[2].groups[0].items[0].tag.label,
-    ).toBe("routines.week.state.notDone");
+    ).toBe("routines.week.state.overdue");
   });
 });
