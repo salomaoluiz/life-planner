@@ -5,6 +5,7 @@ import { modalNavigation } from "@tests/modalNavigation";
 
 import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
+import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 
@@ -14,6 +15,7 @@ import useTaskFormViewModel from "./useTaskFormViewModel";
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/useRoutineBalance");
 jest.mock("@screens/Routine/hooks/useRoutineMembers");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
 jest.mock("@presentation/i18n", () => ({
@@ -51,6 +53,7 @@ function setup(
   jest.mocked(useRoutineQuery).mockReturnValue({
     data: { archivedTasks: [], item, tasks: [taskFixture()] },
   } as never);
+  jest.mocked(useRoutineBalance).mockReturnValue({ data: undefined } as never);
   jest.mocked(useRoutineMembers).mockReturnValue({
     isLoading: false,
     members,
@@ -428,5 +431,111 @@ describe("rotation (spec 175)", () => {
     expect(mutate).toHaveBeenCalledWith(
       expect.objectContaining({ rotation: null }),
     );
+  });
+});
+
+describe("weight and load (spec 176)", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate"] });
+    jest.setSystemTime(new Date(2026, 11, 21, 12));
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it("SHOULD send the weight of a family task AND show the picker", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Dishes");
+      result.current.onWeightChange(4);
+    });
+    act(() => result.current.onSave());
+
+    expect(result.current.showWeight).toBe(true);
+    expect(result.current.weight).toBe(4);
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ weight: 4 }));
+  });
+
+  it("SHOULD hide the picker AND send no weight on a personal routine", () => {
+    const { result } = setup({ routineId: "r-1" }, {}, personal);
+
+    act(() => result.current.onNameChange("Pills"));
+    act(() => result.current.onSave());
+
+    expect(result.current.showWeight).toBe(false);
+    expect(mutate).toHaveBeenCalledWith(
+      expect.not.objectContaining({ weight: expect.anything() }),
+    );
+  });
+
+  it("SHOULD read the stored weight on an edit", () => {
+    setup({ id: "t-1", routineId: "r-1" });
+    jest.mocked(useRoutineQuery).mockReturnValue({
+      data: {
+        archivedTasks: [],
+        item: family,
+        tasks: [taskFixture({ weight: 5 })],
+      },
+    } as never);
+    const { result } = renderHook(() => useTaskFormViewModel());
+
+    expect(result.current.weight).toBe(5);
+  });
+
+  it("SHOULD compute the load of a daily task live AND say who keeps it", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onAssigneesChange(["u-1"]);
+      result.current.onWeightChange(4);
+    });
+
+    expect(result.current.taskLoad).toMatchObject({
+      count: 7,
+      mode: "ASSIGNEES",
+      ownerNames: ["Ana"],
+      points: 28,
+    });
+  });
+
+  it("SHOULD add the cached split of the week to the assignee load", () => {
+    const { result } = setup();
+
+    jest.mocked(useRoutineBalance).mockReturnValue({
+      data: {
+        balance: null,
+        familyId: "f-1",
+        members: [
+          {
+            done: 0,
+            name: "Ana",
+            planned: 10,
+            taskCount: 0,
+            tasks: [],
+            userId: "u-1",
+          },
+          {
+            done: 0,
+            name: "Bia",
+            planned: 2,
+            taskCount: 0,
+            tasks: [],
+            userId: "u-2",
+          },
+        ],
+        readOnly: false,
+        suggestions: [],
+        unassigned: { planned: 0, tasks: [] },
+        week: { from: "2026-12-21", phase: "CURRENT", to: "2026-12-27" },
+      },
+    } as never);
+    const again = renderHook(() => useTaskFormViewModel());
+
+    act(() => again.result.current.onAssigneesChange(["u-1"]));
+
+    expect(again.result.current.taskLoad.mine).toMatchObject({
+      assigneeId: "u-1",
+    });
+    expect(again.result.current.taskLoad.mineIsSelf).toBe(true);
+    expect(result.current.taskLoad.mine).toBeNull();
   });
 });

@@ -161,6 +161,7 @@ const activity = {
     type: "Tipo",
     unitPrice: "Preço",
     weekdays: "Dias da semana",
+    weight: "Peso",
     withFinance: "Com lançamento",
   },
   filter: {

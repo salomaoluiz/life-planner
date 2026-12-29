@@ -154,3 +154,20 @@ describe("rotation input (spec 175)", () => {
     ).toThrow(RoutineRefused);
   });
 });
+
+describe("expected assignees (spec 176)", () => {
+  it("SHOULD keep the guard together with the new assignees", () => {
+    expect(
+      normalizeTaskInput({
+        assigneeIds: ["u-2"],
+        expectedAssigneeIds: ["u-1"],
+      }),
+    ).toEqual({ assigneeIds: ["u-2"], expectedAssigneeIds: ["u-1"] });
+  });
+
+  it("SHOULD drop the guard when there are no new assignees", () => {
+    expect(
+      normalizeTaskInput({ expectedAssigneeIds: ["u-1"], weight: 3 }),
+    ).toEqual({ weight: 3 });
+  });
+});

@@ -1,3 +1,4 @@
+import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
@@ -77,6 +78,19 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - deleteRoutineTask",
         id,
+      });
+    }
+  },
+  async getBalance({ familyId, week }) {
+    try {
+      return RoutineBalanceModel.toBalance(
+        await api.get<Json>(`${BASE}/balance${query({ familyId, week })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getBalance",
+        familyId,
+        week,
       });
     }
   },

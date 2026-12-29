@@ -44,3 +44,15 @@ it.each([
     `routines.errors.${code}`,
   );
 });
+
+it.each([
+  "TASK_ASSIGNEES_CHANGED",
+  "WEEK_NOT_MONDAY",
+  "WEEK_OUT_OF_RANGE",
+  "WEIGHT_INVALID",
+  "WEIGHT_NOT_ALLOWED",
+])("SHOULD map the spec 176 code %s to its message", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

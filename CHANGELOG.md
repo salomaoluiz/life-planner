@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.42.0] - 2026-12-23
+
+### Added
+
+- A weight from 1 (very light) to 5 (very heavy) on family tasks, with a live "Task load" box in the task form that shows the points a week and who keeps the task (spec 176).
+- The new "Split" section of Routines: each member's planned and done load for a week, a balanced or uneven status and up to three one-tap suggestions to move a task to a lighter member, with Undo (spec 176).
+- Step through the weeks of Split (26 weeks back and ahead): past weeks show what was done, future weeks what is planned (spec 176).
+- The routine detail shows the weight of each family task, and the activity history shows its changes (spec 176).
+
 ## [5.41.0] - 2026-12-23
 
 ### Added

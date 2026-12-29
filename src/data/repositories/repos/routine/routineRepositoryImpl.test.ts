@@ -8,6 +8,7 @@ const methods = [
   "deleteMark",
   "deleteRoutine",
   "deleteRoutineTask",
+  "getBalance",
   "getDay",
   "getRoutine",
   "getRoutines",

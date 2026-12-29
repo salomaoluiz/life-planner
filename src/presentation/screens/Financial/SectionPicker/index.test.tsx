@@ -1,7 +1,9 @@
 import { fireEvent, screen } from "@tests";
 import { modalNavigation } from "@tests/modalNavigation";
 
-import { setup, spies } from "./mocks/index.mocks";
+import { ROUTINE_SECTIONS } from "@screens/Routine/Layout/models/routineSections";
+
+import { setup, spies, useVisibleRoutineSections } from "./mocks/index.mocks";
 
 it("SHOULD list the 5 sections AND mark the current one as selected", () => {
   setup("/financial/categories");
@@ -166,5 +168,27 @@ describe("on the routines Today path (spec 174)", () => {
       screen.getByTestId("routines.layout.section-sheet-routines").props
         .accessibilityState,
     ).toMatchObject({ selected: false });
+  });
+});
+
+describe("on the routines Split path (spec 176)", () => {
+  it("SHOULD list Split with a family AND hide it without one", () => {
+    setup("/routines/balance");
+
+    expect(
+      screen.getByTestId("routines.layout.section-sheet-balance").props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+
+  it("SHOULD NOT list Split WHEN the user has no family", () => {
+    jest
+      .mocked(useVisibleRoutineSections)
+      .mockReturnValue(ROUTINE_SECTIONS.filter((item) => !item.requiresFamily));
+    setup("/routines/today");
+
+    expect(
+      screen.queryByTestId("routines.layout.section-sheet-balance"),
+    ).toBeNull();
   });
 });

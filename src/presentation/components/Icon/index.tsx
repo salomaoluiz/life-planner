@@ -8,6 +8,8 @@ export interface IconButtonProps {
   accessibilityLabel: string;
   /** Legacy, kept until spec 014: defaults to textPrimary */
   color?: string;
+  /** Spec 176: the corner radius in px of a square button (12 on the week arrows of Split); round by default */
+  cornerRadius?: number;
   /** Press duration (ms) of `onLongPress` */
   delayLongPress?: number;
   disabled?: boolean;
@@ -19,7 +21,8 @@ export interface IconButtonProps {
   /** Legacy, kept until spec 014: defaults to iconMd */
   size?: number;
   testID?: string;
-  variant?: "plain" | "raised";
+  /** `outlined` (spec 176): the surface with a line, no fill */
+  variant?: "outlined" | "plain" | "raised";
 }
 
 export interface IconProps {
@@ -38,10 +41,15 @@ function IconButton(props: IconButtonProps) {
   const styles = StyleSheet.create({
     base: {
       alignItems: "center",
-      borderRadius: radius.full,
+      borderRadius: props.cornerRadius ?? radius.full,
       height: sizes.touchTarget,
       justifyContent: "center",
       width: sizes.touchTarget,
+    },
+    outlined: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
     },
     raised: {
       backgroundColor: colors.surfaceRaised,
@@ -56,13 +64,15 @@ function IconButton(props: IconButtonProps) {
       accessibilityRole="button"
       delayLongPress={props.delayLongPress}
       disabled={props.disabled}
-      focusRadius={radius.full}
+      focusRadius={props.cornerRadius ?? radius.full}
       onContextMenu={props.onContextMenu}
       onLongPress={props.onLongPress}
       onPress={props.onPress}
       style={[
         styles.base,
-        props.variant === "plain" ? undefined : styles.raised,
+        props.variant === "plain"
+          ? undefined
+          : styles[props.variant ?? "raised"],
       ]}
       testID={props.testID}
     >

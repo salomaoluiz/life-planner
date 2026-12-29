@@ -8,6 +8,9 @@ export interface CardProps {
   accent?: boolean;
   accessibilityLabel?: string;
   children: React.ReactNode;
+  /** Spec 176: the corner radius in px when a design asks for one the scale lacks (18 on the web Split cards, 16 on the
+   * phone); the default is the large token (20) */
+  cornerRadius?: number;
   /** Legacy, kept until spec 014: compose with Section/ListItem instead */
   customStyles?: ViewStyle;
   /** Stretches the card to its parent's height (equal-height columns) */
@@ -15,9 +18,11 @@ export interface CardProps {
   onPress?: () => void;
   /** `none` hands the padding to the children, so a Touchable inside reaches the card edge (spec 130) */
   padding?: "lg" | "md" | "none" | "sm";
+  /** Spec 176: the pressed-on state of a row that picks one of a list (with `tone="accent"` it is painted) */
+  selected?: boolean;
   testID?: string;
   /** Status tint (spec 170): the soft fill and border of a complete (`income`) or incomplete (`warning`) block */
-  tone?: "income" | "warning";
+  tone?: "accent" | "income" | "warning";
   /** `raised`: a lighter surface with no border, for a block nested in a card (spec 130) */
   variant?: "dashed" | "default" | "raised";
 }
@@ -36,6 +41,10 @@ function borderColorOf(
 function Card(props: CardProps) {
   const { colors, radius, spacing } = useKitTheme();
   const tints = {
+    accent: {
+      backgroundColor: colors.accentSoft,
+      borderColor: colors.focusRing,
+    },
     income: { backgroundColor: colors.incomeSoft, borderColor: colors.income },
     warning: {
       backgroundColor: colors.warningSoft,
@@ -48,7 +57,7 @@ function Card(props: CardProps) {
       backgroundColor:
         props.variant === "raised" ? colors.surfaceRaised : colors.surface,
       borderColor: borderColorOf(props, colors),
-      borderRadius: radius.lg,
+      borderRadius: props.cornerRadius ?? radius.lg,
       borderStyle: props.variant === "dashed" ? "dashed" : "solid",
       borderWidth: 1,
       ...(props.fill ? { flex: 1 } : {}),
@@ -62,8 +71,9 @@ function Card(props: CardProps) {
       <Touchable
         accessibilityLabel={props.accessibilityLabel}
         accessibilityRole="button"
-        focusRadius={radius.lg}
+        focusRadius={props.cornerRadius ?? radius.lg}
         onPress={props.onPress}
+        selected={props.selected}
         style={[styles.root, props.customStyles]}
         testID={props.testID}
       >

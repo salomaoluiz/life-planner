@@ -54,6 +54,7 @@ function mark(
     skipReasonKey: null,
     status,
     turnUserId: null,
+    weight: null,
   };
 }
 

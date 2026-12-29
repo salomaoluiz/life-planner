@@ -6,6 +6,14 @@ const ROOT = "routines";
 
 export const routineKeys = {
   all: (): Key => [ROOT],
+  // Spec 176: the weekly split of a family (`week` is a Monday).
+  balance: (familyId: string, week: string): Key => [
+    ROOT,
+    "balance",
+    familyId,
+    week,
+  ],
+  balances: (): Key => [ROOT, "balance"],
   // Spec 174: the day read; `date` is undefined for "today" (the API default), `ownerId` for every owner.
   day: (date?: string, ownerId?: string): Key => [
     ROOT,

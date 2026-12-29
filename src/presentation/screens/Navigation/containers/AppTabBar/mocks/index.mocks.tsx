@@ -4,6 +4,8 @@ import { router, usePathname } from "expo-router";
 import { render } from "@tests";
 
 import useFinancialInboxCount from "@screens/Financial/hooks/useFinancialInboxCount";
+import useVisibleRoutineSections from "@screens/Routine/hooks/useVisibleRoutineSections";
+import { ROUTINE_SECTIONS } from "@screens/Routine/Layout/models/routineSections";
 
 import AppTabBar from "../";
 
@@ -12,6 +14,7 @@ jest.mock("expo-router", () => ({
   usePathname: jest.fn(() => "/financial/transaction"),
 }));
 jest.mock("@screens/Financial/hooks/useFinancialInboxCount");
+jest.mock("@screens/Routine/hooks/useVisibleRoutineSections");
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: jest.fn(() => ({ bottom: 0, left: 0, right: 0, top: 0 })),
 }));
@@ -52,6 +55,7 @@ beforeEach(() => {
   emit.mockReturnValue({ defaultPrevented: false });
   setBreakpoint("compact");
   setInboxCount(0);
+  jest.mocked(useVisibleRoutineSections).mockReturnValue(ROUTINE_SECTIONS);
 });
 
 function setup(activeIndex = 0, pathname = "/financial/transaction") {
@@ -67,4 +71,10 @@ const spies = {
   replace: jest.mocked(router.replace),
 };
 
-export { setBreakpoint, setInboxCount, setup, spies };
+export {
+  setBreakpoint,
+  setInboxCount,
+  setup,
+  spies,
+  useVisibleRoutineSections,
+};

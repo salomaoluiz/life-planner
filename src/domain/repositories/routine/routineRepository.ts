@@ -1,5 +1,6 @@
 import {
   CreateRoutineTaskInput,
+  RoutineBalance,
   RoutineDay,
   RoutineDetail,
   RoutineOccurrence,
@@ -30,6 +31,12 @@ export interface DeleteMarkParams {
 }
 
 // Spec 174 FR 7: a day from today - 7 to today + 7 (the API default is today); `ownerId` narrows to one owner.
+// Spec 176 FR 13: one family and one Monday (the API default is the current week).
+export interface GetRoutineBalanceParams {
+  familyId: string;
+  week?: string;
+}
+
 export interface GetRoutineDayParams {
   date?: string;
   ownerId?: string;
@@ -48,6 +55,7 @@ export type RoutineRepository = {
   deleteMark(params: DeleteMarkParams): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
   deleteRoutineTask(id: string): Promise<void>;
+  getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;

@@ -59,3 +59,23 @@ it("SHOULD drop fill and border WHEN plain", () => {
   expect(style.borderWidth).toBeUndefined();
   expect(style.backgroundColor).toBeUndefined();
 });
+
+it("SHOULD be a square outlined button WHEN cornerRadius and outlined are set (spec 176)", () => {
+  render(
+    <IconButton
+      accessibilityLabel="Next week"
+      cornerRadius={12}
+      name="chevron-right"
+      onPress={jest.fn()}
+      testID="icon-button"
+      variant="outlined"
+    />,
+  );
+  const style = StyleSheet.flatten(
+    screen.getByTestId("icon-button").props.style,
+  );
+
+  expect(style).toEqual(
+    expect.objectContaining({ borderRadius: 12, borderWidth: 1 }),
+  );
+});

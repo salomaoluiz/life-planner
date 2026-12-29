@@ -88,7 +88,19 @@ function TaskRow({ compact, model, onPress }: TaskRowProps) {
     >
       <View style={styles.taskText}>
         <Text.BodyStrong numberOfLines={2} value={model.name} />
-        <Text.Caption tone="secondary" value={summary} />
+        <Text.Caption tone="secondary">
+          {summary}
+          {model.weightText ? (
+            <>
+              {" · "}
+              <Text.Caption
+                testID={routineTestIds.detail.weight(model.id)}
+                tone="secondary"
+                value={model.weightText}
+              />
+            </>
+          ) : null}
+        </Text.Caption>
         {compact ? chip : null}
       </View>
       {renderAssignees()}

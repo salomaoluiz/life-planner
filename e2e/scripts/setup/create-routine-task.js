@@ -7,6 +7,7 @@
 // or MONTH) and ROTATION_START (a user id, the first member by default). Output: TASK_ID, START_DATE (the first day of
 // the task), TODAY (the local date of this machine, YYYY-MM-DD), OTHER_DAY (a day of the same Monday-Sunday week as
 // today that is not today: tomorrow, or yesterday on a Sunday) and OTHER_PREV ("true" when OTHER_DAY is before today).
+// Spec 176: WEIGHT (1 to 5; when set the body carries `weight`, absent = the API default 2, so older flows are unchanged).
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -57,6 +58,7 @@ var rotationStart = param(
   typeof ROTATION_START === "undefined" ? undefined : ROTATION_START,
   "",
 );
+var weight = param(typeof WEIGHT === "undefined" ? undefined : WEIGHT, "");
 var frequency = { interval: 1, kind: "INTERVAL", unit: "DAY" };
 if (kind === "WEEKDAYS") {
   frequency = {
@@ -76,6 +78,9 @@ var body = {
   startDate: startDate,
   time: time === "" ? { kind: "ANY" } : { kind: "EXACT", time: time },
 };
+if (weight !== "") {
+  body.weight = Number(weight);
+}
 if (rotationMembers !== "") {
   body.assigneeIds = [];
   body.rotation = {

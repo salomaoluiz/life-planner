@@ -1,4 +1,8 @@
-import { ApiBusinessError, RoutineRefused } from "@domain/entities/errors";
+import {
+  ApiBusinessError,
+  RoutineRefused,
+  RoutineStale,
+} from "@domain/entities/errors";
 
 import handleFinancialApiError from "../../financial/financialApiError";
 
@@ -29,7 +33,11 @@ export const ROUTINE_ERROR_CODES = [
   "TASK_LIMIT",
   "TASK_NAME_TAKEN",
   "TIME_INVALID",
+  "WEEK_NOT_MONDAY",
+  "WEEK_OUT_OF_RANGE",
   "WEEK_TARGET_REACHED",
+  "WEIGHT_INVALID",
+  "WEIGHT_NOT_ALLOWED",
 ] as const;
 
 const CODES = new Set<string>(ROUTINE_ERROR_CODES);
@@ -45,6 +53,11 @@ function handleRoutineApiError(
     (error.statusCode === 422 || error.statusCode === 409)
   ) {
     const code = error.body?.code;
+
+    // Spec 176 FR 10: a stale suggestion is not a form error.
+    if (error.statusCode === 409 && code === "TASK_ASSIGNEES_CHANGED") {
+      throw new RoutineStale();
+    }
 
     if (typeof code === "string" && CODES.has(code)) {
       throw new RoutineRefused(code, error.details);

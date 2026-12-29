@@ -158,6 +158,7 @@ it("SHOULD build the sections of the day AND the progress", () => {
             skipReasonKey: null,
             status: "DONE",
             turnUserId: null,
+            weight: null,
           },
         }),
       ],
@@ -492,6 +493,8 @@ describe("previous days, week goals AND people", () => {
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
+      turnUserId: null,
+      weight: null,
     },
     week: { done: 1, target: 3 },
   });

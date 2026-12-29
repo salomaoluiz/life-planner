@@ -43,6 +43,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
     routineId: "r-1",
     startDate: "2026-12-21",
     time: { kind: "EXACT", time: "20:00" },
+    weight: 2,
     ...overrides,
   };
 }

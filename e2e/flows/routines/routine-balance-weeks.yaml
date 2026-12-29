@@ -1,0 +1,100 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-balance-weeks
+tags:
+  - routines
+  - spec-176
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 176: the week of Split. The previous week shows only what was done ("Past week: only what was done", no
+# suggestions); "This week" brings the current one back; the next week shows only what is planned (28 points for the
+# owner, whose two daily tasks started a week ago) with the suggestions, and the "This week" chip appears off the current
+# week. Both users are named "E2E User": the flow asserts ids and numbers.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Task A
+      ASSIGNEES: ${output.OWNER_USER_ID}
+      START_OFFSET: "-14"
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Task B
+      ASSIGNEES: ${output.OWNER_USER_ID}
+      START_OFFSET: "-14"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/balance
+- extendedWaitUntil:
+    visible:
+      id: "routines.balance.status"
+    timeout: 20000
+- assertVisible: "Uneven split this week"
+- assertNotVisible:
+    id: "routines.balance.week.current"
+# Last week: only what was done, no suggestions.
+- tapOn:
+    id: "routines.balance.week.prev"
+- extendedWaitUntil:
+    visible: "Past week: only what was done"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.balance.suggestions"
+- assertVisible:
+    id: "routines.balance.week.current"
+# Back to this week.
+- tapOn:
+    id: "routines.balance.week.current"
+- extendedWaitUntil:
+    visible: "Uneven split this week"
+    timeout: 20000
+# Next week: only what is planned, with the suggestions.
+- tapOn:
+    id: "routines.balance.week.next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.balance.suggestions"
+    timeout: 20000
+- assertVisible: "28 pts"
+- assertVisible:
+    id: "routines.balance.week.current"

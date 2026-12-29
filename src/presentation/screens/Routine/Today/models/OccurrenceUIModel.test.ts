@@ -96,6 +96,7 @@ function mark(overrides: Partial<RoutineTaskMark> = {}): RoutineTaskMark {
     skipReasonKey: null,
     status: "DONE",
     turnUserId: null,
+    weight: null,
     ...overrides,
   };
 }

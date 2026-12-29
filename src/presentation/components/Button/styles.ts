@@ -2,17 +2,37 @@ import { StyleSheet } from "react-native";
 
 import { useKitTheme } from "@components/utils/useKitTheme";
 
+// Spec 176: the small button of a card row (the Apply of a suggestion): 44 px high, radius 12, padding 18.
+const SMALL_PADDING = 18;
+const SMALL_RADIUS = 12;
+
 export type ButtonVariant = "destructive" | "ghost" | "primary" | "secondary";
+
+function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
+  return {
+    lg: sizes.buttonHeight + 6,
+    md: sizes.buttonHeight,
+    sm: sizes.touchTarget,
+  };
+}
 
 function useStyles(
   variant: ButtonVariant,
-  size: "lg" | "md",
+  size: "lg" | "md" | "sm",
   fullWidth: boolean,
   tone?: "expense",
   inline?: boolean,
   disabled?: boolean,
 ) {
   const { colors, radius, sizes, spacing } = useKitTheme();
+
+  function paddingOf() {
+    if (variant === "ghost" && inline) {
+      return 0;
+    }
+
+    return size === "sm" ? SMALL_PADDING : spacing.md;
+  }
 
   const paintedDisabled = variant === "primary" && !!disabled;
   const variants = {
@@ -52,12 +72,12 @@ function useStyles(
         ...(!fullWidth && variant === "ghost" && inline
           ? { alignSelf: "flex-start" as const }
           : {}),
-        borderRadius: radius.md,
+        borderRadius: size === "sm" ? SMALL_RADIUS : radius.md,
         flexDirection: "row",
         gap: spacing.xs,
-        height: size === "lg" ? sizes.buttonHeight + 6 : sizes.buttonHeight,
+        height: HEIGHTS(sizes)[size],
         justifyContent: "center",
-        paddingHorizontal: variant === "ghost" && inline ? 0 : spacing.md,
+        paddingHorizontal: paddingOf(),
         ...(background ? { backgroundColor: background } : {}),
         ...(variants.border
           ? { borderColor: variants.border, borderWidth: 1 }

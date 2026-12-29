@@ -269,6 +269,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     deleteMark: jest.fn(),
     deleteRoutine: jest.fn(),
     deleteRoutineTask: jest.fn(),
+    getBalance: jest.fn(),
     getDay: jest.fn(),
     getRoutine: jest.fn(),
     getRoutines: jest.fn(),

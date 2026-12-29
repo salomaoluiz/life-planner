@@ -148,6 +148,22 @@ export function formatChangeValue(
     return context.t(`routines.tasks.form.rotation.unit.${value}`);
   }
 
+  // Spec 176 FR 15: the weight of a task (or of a mark) as "4 · Heavy".
+  if (
+    field === "weight" &&
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 5
+  ) {
+    return context.t("routines.tasks.form.weight.selected", {
+      label: context.t(
+        `routines.tasks.form.weight.${value}` as TranslationKeys,
+      ),
+      weight: value,
+    });
+  }
+
   if (Array.isArray(value)) {
     return value.length === 0
       ? context.t("activity.none")

@@ -12,12 +12,16 @@ import {
   routineRotationAnchor,
   routineRotationNextTurns,
 } from "@domain/services/routine/routineRotation";
-import { ScheduledTask } from "@domain/services/routine/routineSchedule";
+import {
+  mondayOf,
+  ScheduledTask,
+} from "@domain/services/routine/routineSchedule";
 import { useMutation } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import { localToday } from "@screens/Routine/models/dates";
@@ -42,6 +46,7 @@ import {
   toTaskInput,
   toTaskTime,
 } from "../models/taskFormMapping";
+import { toTaskLoad } from "../models/taskLoad";
 import useForm from "./useForm";
 
 export type TaskFormVM = ReturnType<typeof useTaskFormViewModel>;
@@ -138,6 +143,11 @@ function useTaskFormViewModel() {
   const isFamily = routine?.owner.type === OwnerType.FAMILY;
   const { members } = useRoutineMembers(routine?.owner.type, routine?.owner.id);
   const form = useForm(today);
+  // Spec 176 plan decision 10: the cached split of the current week (the same key as the Split screen).
+  const balance = useRoutineBalance(
+    isFamily ? routine?.owner.id : undefined,
+    mondayOf(today),
+  ).data;
   const [loaded, setLoaded] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -220,6 +230,25 @@ function useTaskFormViewModel() {
     today,
   });
   const isRotation = isFamily && form.state.assignMode === "ROTATION";
+  const taskLoad = toTaskLoad({
+    assigneeIds: form.state.assigneeIds,
+    assignMode: isRotation ? "ROTATION" : "ASSIGNEES",
+    balance,
+    endDate: scheduled.endDate,
+    existingTaskId: editingId,
+    frequency: scheduled.frequency,
+    startDate: form.state.startDate,
+    today,
+    weight: form.state.weight,
+  });
+  const loadAssignee = members.find(
+    (member) => member.userId === taskLoad.mine?.assigneeId,
+  );
+  const loadOwnerNames = form.state.assigneeIds.map(
+    (id) =>
+      members.find((member) => member.userId === id)?.name ??
+      t("routines.balance.member"),
+  );
   const onceDisabled = form.state.frequency === "once";
 
   function onAssignModeChange(mode: RoutineAssignmentMode) {
@@ -286,6 +315,7 @@ function useTaskFormViewModel() {
       form.errors.rotation &&
       (form.triedSave || form.rotationRemoved),
     routine,
+    showWeight: isFamily,
     summaryLine: routineSummaryLine(
       {
         frequency: scheduled.frequency,
@@ -294,7 +324,14 @@ function useTaskFormViewModel() {
       },
       context,
     ),
+    taskLoad: {
+      ...taskLoad,
+      mineIsSelf: loadAssignee?.isSelf ?? false,
+      mineName: loadAssignee?.name ?? "",
+      ownerNames: loadOwnerNames,
+    },
     today,
+    weight: form.state.weight,
   };
 }
 

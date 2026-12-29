@@ -18,8 +18,8 @@ jest.mock("expo-router", () => {
   return { Stack };
 });
 
-it("SHOULD register today, the list AND the detail as the three screens of the tab", () => {
+it("SHOULD register today, the list, the Split screen AND the detail as the screens of the tab", () => {
   render(<RoutineLayout />);
 
-  expect(mockScreens).toEqual(["today", "index", "detail/[id]"]);
+  expect(mockScreens).toEqual(["today", "index", "balance", "detail/[id]"]);
 });

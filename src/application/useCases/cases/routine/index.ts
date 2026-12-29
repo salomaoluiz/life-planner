@@ -5,6 +5,7 @@ export { default as createRoutineUseCase } from "./createRoutineUseCase";
 export { default as deleteRoutineMarkUseCase } from "./deleteRoutineMarkUseCase";
 export { default as deleteRoutineTaskUseCase } from "./deleteRoutineTaskUseCase";
 export { default as deleteRoutineUseCase } from "./deleteRoutineUseCase";
+export { default as getRoutineBalanceUseCase } from "./getRoutineBalanceUseCase";
 export { default as getRoutineDayUseCase } from "./getRoutineDayUseCase";
 export { default as getRoutinesUseCase } from "./getRoutinesUseCase";
 export { default as getRoutineUseCase } from "./getRoutineUseCase";

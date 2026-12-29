@@ -114,6 +114,7 @@ function useForm(today: string) {
       patch({ timeText: formatTimeInput(text) }),
     onWeekdaysChange: (weekdays: number[]) => patch({ weekdays }),
     onWeeksChange: (weeks: number) => patch({ weeks }),
+    onWeightChange: (weight: number) => patch({ weight }),
     rotationRemoved,
     setTriedSave,
     state,

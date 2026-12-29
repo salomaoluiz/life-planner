@@ -9,6 +9,10 @@ import {
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
 import { normalizeWeekdays } from "@domain/services/routine/routineWeekdays";
+import {
+  isValidWeight,
+  ROUTINE_WEIGHT,
+} from "@domain/services/routine/routineWeight";
 
 type Json = Record<string, unknown>;
 
@@ -109,6 +113,7 @@ class RoutineTaskModel {
       routineId: String(data.routineId),
       startDate: String(data.startDate ?? ""),
       time: RoutineTaskModel.toTime(data.time),
+      weight: RoutineTaskModel.toWeight(data.weight),
     };
   }
 
@@ -127,6 +132,11 @@ class RoutineTaskModel {
     }
 
     return { kind: "ANY" };
+  }
+
+  // Spec 176: an absent or out-of-range weight (an older API) reads as the default 2.
+  static toWeight(data: unknown): number {
+    return isValidWeight(Number(data)) ? Number(data) : ROUTINE_WEIGHT.DEFAULT;
   }
 }
 

@@ -17,6 +17,8 @@ export interface ChipProps {
   label: string;
   onPress: () => void;
   selected?: boolean;
+  /** Spec 176: 32 px high, the "This week" chip of the Split header; the hit area still reaches 44 px */
+  small?: boolean;
   /** Spec 175: the selected chip is filled with the accent (the unit choice of the rotation), not tinted */
   solid?: boolean;
   /** Spec 175: 40 px high, the roomy chip of a form; the hit area still reaches 44 px */
@@ -26,6 +28,7 @@ export interface ChipProps {
 }
 
 const CHIP_HEIGHT = 36;
+const CHIP_HEIGHT_SMALL = 32;
 const CHIP_HEIGHT_TALL = 40;
 const DOT_SIZE = 8;
 
@@ -35,7 +38,7 @@ function Chip(props: ChipProps) {
   const selected = !!props.selected;
   const iconName = props.variant === "add" ? "plus" : props.icon;
   const filled = selected && !!props.solid;
-  const height = props.tall ? CHIP_HEIGHT_TALL : CHIP_HEIGHT;
+  const height = heightOf(props);
   let foreground = colors.textPrimary;
   let background = colors.surface;
 
@@ -106,6 +109,14 @@ function Chip(props: ChipProps) {
       ) : null}
     </Touchable>
   );
+}
+
+function heightOf(props: ChipProps): number {
+  if (props.small) {
+    return CHIP_HEIGHT_SMALL;
+  }
+
+  return props.tall ? CHIP_HEIGHT_TALL : CHIP_HEIGHT;
 }
 
 export default Chip;

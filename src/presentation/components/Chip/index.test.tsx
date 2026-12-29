@@ -75,3 +75,9 @@ it("SHOULD be 40 px high when tall AND draw a dashed border when dashed (spec 17
     expect.objectContaining({ borderStyle: "dashed", height: 40 }),
   );
 });
+
+it("SHOULD be 32 px high when small (spec 176)", () => {
+  setup({ small: true });
+
+  expect(style()).toEqual(expect.objectContaining({ height: 32 }));
+});

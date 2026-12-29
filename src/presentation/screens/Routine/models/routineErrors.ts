@@ -24,11 +24,16 @@ export type RoutineErrorCode =
   | "ROUTINE_OWNER_CHANGE_NOT_ALLOWED"
   | "SKIP_REASON_TOO_LONG"
   | "TASK_ARCHIVED"
+  | "TASK_ASSIGNEES_CHANGED"
   | "TASK_DATES_INVALID"
   | "TASK_LIMIT"
   | "TASK_NAME_TAKEN"
   | "TIME_INVALID"
-  | "WEEK_TARGET_REACHED";
+  | "WEEK_NOT_MONDAY"
+  | "WEEK_OUT_OF_RANGE"
+  | "WEEK_TARGET_REACHED"
+  | "WEIGHT_INVALID"
+  | "WEIGHT_NOT_ALLOWED";
 
 const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   ASSIGNEE_DUPLICATED: "routines.errors.ASSIGNEE_DUPLICATED",
@@ -54,11 +59,16 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
     "routines.errors.ROUTINE_OWNER_CHANGE_NOT_ALLOWED",
   SKIP_REASON_TOO_LONG: "routines.errors.SKIP_REASON_TOO_LONG",
   TASK_ARCHIVED: "routines.errors.TASK_ARCHIVED",
+  TASK_ASSIGNEES_CHANGED: "routines.errors.TASK_ASSIGNEES_CHANGED",
   TASK_DATES_INVALID: "routines.errors.TASK_DATES_INVALID",
   TASK_LIMIT: "routines.errors.TASK_LIMIT",
   TASK_NAME_TAKEN: "routines.errors.TASK_NAME_TAKEN",
   TIME_INVALID: "routines.errors.TIME_INVALID",
+  WEEK_NOT_MONDAY: "routines.errors.WEEK_NOT_MONDAY",
+  WEEK_OUT_OF_RANGE: "routines.errors.WEEK_OUT_OF_RANGE",
   WEEK_TARGET_REACHED: "routines.errors.WEEK_TARGET_REACHED",
+  WEIGHT_INVALID: "routines.errors.WEIGHT_INVALID",
+  WEIGHT_NOT_ALLOWED: "routines.errors.WEIGHT_NOT_ALLOWED",
 };
 
 // Spec 173 section 7: the 422 code of a refusal; undefined for any other error.
