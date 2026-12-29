@@ -11,7 +11,7 @@ import ptBR from "@presentation/i18n/translations/pt-BR";
 
 import Week from "./";
 import { RoutineWeekVM, useRoutineWeekViewModel } from "./hooks";
-import { sampleWeek, weekVm } from "./mocks/week.mocks";
+import { sampleWeek, VIEWER, weekVm } from "./mocks/week.mocks";
 
 jest.mock("./hooks");
 jest.mock(
@@ -438,5 +438,28 @@ describe("the corners of the screens", () => {
 
     fireEvent.press(screen.getByTestId("routines.week.detail.action.done"));
     expect(vm.onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("turn alerts AND missed goals (spec 179)", () => {
+  const week = sampleWeek({
+    alerts: [
+      {
+        count: 3,
+        dueDates: ["2026-12-16"],
+        routineId: "routine-p",
+        taskId: "dishes",
+        taskName: "Dishes",
+        userId: VIEWER,
+      },
+    ],
+    weekGoals: [weekGoal("gym", { done: 1, missed: 2 })],
+  });
+
+  it("SHOULD show the alert line under the person AND the missed goal", () => {
+    setup("expanded", weekVm(week));
+
+    expect(screen.getByTestId(`routines.week.alert.${VIEWER}`)).toBeTruthy();
+    expect(screen.getByText(/routines.week.goalMissed/)).toBeTruthy();
   });
 });

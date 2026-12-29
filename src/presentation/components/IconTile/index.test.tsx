@@ -144,3 +144,30 @@ it("SHOULD draw the missed tile: dashed 1.5 px line, page fill AND a cross (spec
   );
   expect(screen.getByTestId("tile-icon")).toBeTruthy();
 });
+
+// A theme whose `%s` is not a hex color: the translucent border falls back to the plain border color.
+function mockUnparseable(key: string) {
+  const { useTheme } = jest.requireMock("@presentation/theme");
+  const light = useTheme();
+
+  useTheme.mockReturnValue({
+    ...light,
+    theme: {
+      ...light.theme,
+      colors: { ...light.theme.colors, [key]: "rgb(1, 2, 3)" },
+    },
+  });
+
+  return () => useTheme.mockReturnValue(light);
+}
+
+it("SHOULD fall back to the border color for the missed line WHEN the secondary text color is not a hex value", () => {
+  const restore = mockUnparseable("textSecondary");
+
+  setup({ cornerRadius: 12, missed: true, name: undefined });
+
+  expect(style()).toEqual(
+    expect.objectContaining({ borderColor: lightTheme.colors.border }),
+  );
+  restore();
+});

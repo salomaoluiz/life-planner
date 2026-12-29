@@ -134,19 +134,19 @@ function useRoutineOverdueViewModel() {
     };
   });
   const alerts: OverdueAlertUI[] = ctx
-    ? (data?.alerts ?? []).map((alert) => toAlertUI(alert, ctx))
+    ? ctx.overdue.alerts.map((alert) => toAlertUI(alert, ctx))
     : [];
-  const groups = ctx
-    ? (grouped?.groups ?? []).map((group) => ({
-        ...toGroupUI(group, ctx),
-        rows: group.items.map((item) =>
-          toOverdueRowUI(item, data?.alerts ?? [], ctx),
-        ),
-      }))
-    : [];
-  const missed = ctx
-    ? (grouped?.missed ?? []).map((g) => toMissedUI(g, ctx))
-    : [];
+  const groups =
+    ctx && grouped
+      ? grouped.groups.map((group) => ({
+          ...toGroupUI(group, ctx),
+          rows: group.items.map((item) =>
+            toOverdueRowUI(item, ctx.overdue.alerts, ctx),
+          ),
+        }))
+      : [];
+  const missed =
+    ctx && grouped ? grouped.missed.map((g) => toMissedUI(g, ctx)) : [];
 
   const readable = owners ?? [];
   const personal = readable.find((owner) => owner.type === OwnerType.USER);

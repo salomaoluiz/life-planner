@@ -99,11 +99,13 @@ function setup(
     error?: Error;
     owners?: ReturnType<typeof owner>[];
     person?: string;
+    profile?: boolean;
   } = {},
 ) {
-  jest
-    .mocked(useUser)
-    .mockReturnValue({ data: { profile: { id: OVERDUE_ME } } } as never);
+  jest.mocked(useUser).mockReturnValue({
+    data:
+      options.profile === false ? undefined : { profile: { id: OVERDUE_ME } },
+  } as never);
   jest
     .mocked(useOwners)
     .mockReturnValue({ data: options.owners ?? [] } as never);
@@ -306,5 +308,126 @@ describe("actions", () => {
 
     act(() => result.current.onToggleMissed(true));
     expect(result.current.missedOpen).toBe(false);
+  });
+});
+
+describe("more of the read AND the actions", () => {
+  it("SHOULD be empty of rows WHEN there is no data yet, with no profile either", () => {
+    const { result } = setup({ data: undefined, profile: false });
+
+    expect(result.current.meId).toBe("");
+    expect(result.current.alerts).toEqual([]);
+    expect(result.current.groups).toEqual([]);
+    expect(result.current.missed).toEqual([]);
+    expect(result.current.missedCount).toBe(0);
+    expect(result.current.person).toBe("all");
+    expect(result.current.filter.options).toEqual([]);
+    expect(result.current.today).toBe("2026-12-24");
+    expect(result.current.empty).toBe(false);
+  });
+
+  it("SHOULD list the live families first, by name, then the personal owner", () => {
+    const { result } = setup({
+      owners: [
+        owner("z-fam"),
+        { ...owner("archived"), archived: true },
+        owner("a-fam"),
+        owner("u-1", OwnerType.USER),
+      ],
+    });
+
+    expect(result.current.ownerChips.map((chip) => chip.value)).toEqual([
+      "ALL",
+      "a-fam",
+      "z-fam",
+      "archived",
+      "u-1",
+    ]);
+  });
+
+  it("SHOULD omit the personal chip WHEN the owners are only families", () => {
+    const { result } = setup({ owners: [owner("f-1"), owner("f-2")] });
+
+    expect(result.current.ownerChips.map((chip) => chip.value)).toEqual([
+      "ALL",
+      "f-1",
+      "f-2",
+    ]);
+  });
+
+  it("SHOULD open, apply AND close the routine filter AND list its options", () => {
+    const { result } = setup();
+
+    expect(result.current.filter.options.map((option) => option.value)).toEqual(
+      ["routine-family", "routine-personal"],
+    );
+
+    act(() => result.current.filter.onOpen());
+    expect(result.current.filter.open).toBe(true);
+    act(() => result.current.filter.onApply());
+    expect(result.current.filter.open).toBe(false);
+    act(() => result.current.filter.onOpen());
+    act(() => result.current.filter.onClose());
+    expect(result.current.filter.open).toBe(false);
+  });
+
+  it("SHOULD flag the filter WHEN a routine is chosen", () => {
+    const { result } = setup();
+
+    expect(result.current.hasFilter).toBe(false);
+
+    act(() => result.current.filter.onChange(["routine-family"]));
+
+    expect(result.current.hasFilter).toBe(true);
+  });
+
+  it("SHOULD mark a missed date done through the shared mutations", () => {
+    const { result } = setup();
+
+    result.current.onMarkDoneMissed(result.current.missed[0].items[0]);
+
+    expect(mockMutations.markDone).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: "dishes" }),
+    );
+  });
+
+  it("SHOULD open the task of an alert WHEN the read has it AND do nothing WHEN it does not", () => {
+    const { result } = setup();
+    const alert = result.current.alerts[0];
+
+    result.current.onOpenAlertTask(alert);
+    result.current.onOpenAlertTask({ ...alert, taskId: "unknown" });
+    act(() => jest.runOnlyPendingTimers());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledTimes(1);
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_task_form",
+      { id: "sam-task", routineId: "routine-family" },
+    );
+  });
+
+  it("SHOULD read again on retry", async () => {
+    const { result } = setup();
+
+    await result.current.onRetry();
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD open skip all with no dates AND no owner WHEN the task is not in the read", () => {
+    const { result } = setup();
+
+    result.current.onSkipAll({ taskId: "ghost" });
+    act(() => jest.runOnlyPendingTimers());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_skip_all",
+      {
+        dueDates: "",
+        ownerId: undefined,
+        routineId: undefined,
+        taskId: "ghost",
+      },
+    );
   });
 });

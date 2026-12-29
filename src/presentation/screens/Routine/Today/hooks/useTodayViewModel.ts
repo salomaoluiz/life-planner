@@ -329,6 +329,8 @@ function useTodayViewModel() {
     };
   }
 
+  const previousTotal = day?.previousTotal ?? 0;
+
   return {
     allDone: isToday && done.length > 0 && !hasOpen,
     backToToday: () => goTo(today),
@@ -441,8 +443,8 @@ function useTodayViewModel() {
       }),
     },
     previousSeeAll:
-      isToday && (day?.previousTotal ?? 0) > 0
-        ? t("routines.today.previousSeeAll", { count: day?.previousTotal ?? 0 })
+      isToday && previousTotal > 0
+        ? t("routines.today.previousSeeAll", { count: previousTotal })
         : null,
     previousTitle: t("routines.today.previousTitle"),
     progress: grouped?.progress ?? { done: 0, skipped: 0, total: 0 },

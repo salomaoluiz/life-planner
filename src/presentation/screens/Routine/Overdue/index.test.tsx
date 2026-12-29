@@ -155,6 +155,50 @@ describe("Wide", () => {
     expect(screen.getByText("routines.overdue.errorLoad")).toBeTruthy();
   });
 
+  it("SHOULD open the task of an alert from its button", () => {
+    const vm = setup("expanded");
+
+    fireEvent.press(
+      screen.getByTestId(`routines.overdue.alert.sam-task.${OVERDUE_SAM}.open`),
+    );
+
+    expect(vm.onOpenAlertTask).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: "sam-task" }),
+    );
+  });
+
+  it("SHOULD show the owner chips with a divider AND choose an owner", () => {
+    const vm = setup(
+      "expanded",
+      overdueVm({
+        ownerChips: [
+          { label: "All", testID: "routines.overdue.owner-all", value: "ALL" },
+          { label: "Home", testID: "routines.overdue.owner.f-1", value: "f-1" },
+        ],
+      }),
+    );
+
+    fireEvent.press(screen.getByTestId("routines.overdue.owner.f-1"));
+
+    expect(vm.onOwnerChange).toHaveBeenCalledWith("f-1");
+  });
+
+  it("SHOULD show a neutral group for the tasks with no fixed owner", () => {
+    setup(
+      "expanded",
+      overdueVm(
+        {},
+        buildOverdue({
+          overdue: [overdueItem("nobody", "2026-12-22", { ownerUserId: null })],
+        }),
+      ),
+    );
+
+    expect(
+      screen.getByTestId("routines.overdue.group.unassigned"),
+    ).toBeTruthy();
+  });
+
   it("SHOULD choose a person chip", () => {
     const vm = setup("expanded");
     const chips = screen.getByTestId("routines.overdue.chips");
@@ -190,6 +234,41 @@ describe("Compact", () => {
     ).toBeTruthy();
     expect(
       screen.getByTestId("routines.overdue.missed.dishes.skipAll"),
+    ).toBeTruthy();
+  });
+
+  it("SHOULD give the alert only the week button", () => {
+    setup("compact");
+
+    expect(
+      screen.getByTestId(`routines.overdue.alert.sam-task.${OVERDUE_SAM}.week`),
+    ).toBeTruthy();
+    expect(
+      screen.queryByTestId(
+        `routines.overdue.alert.sam-task.${OVERDUE_SAM}.open`,
+      ),
+    ).toBeNull();
+  });
+
+  it("SHOULD show the empty card WHEN nothing is overdue", () => {
+    setup("compact", overdueVm({}, buildOverdue()));
+
+    expect(screen.getByTestId("routines.overdue.empty")).toBeTruthy();
+  });
+
+  it("SHOULD show a neutral group for the tasks with no fixed owner", () => {
+    setup(
+      "compact",
+      overdueVm(
+        {},
+        buildOverdue({
+          overdue: [overdueItem("nobody", "2026-12-22", { ownerUserId: null })],
+        }),
+      ),
+    );
+
+    expect(
+      screen.getByTestId("routines.overdue.group.unassigned"),
     ).toBeTruthy();
   });
 

@@ -103,4 +103,21 @@ describe("RoutineWeekModel", () => {
       taskId: "t-1",
     });
   });
+
+  it("SHOULD default an alert with no count, dates or task name", () => {
+    const week = RoutineWeekModel.toWeek({
+      alerts: [{ routineId: "r-1", taskId: "t-1", userId: "u-1" }],
+      today: "2026-12-23",
+      week: "2026-12-21",
+    });
+
+    expect(week.alerts[0]).toEqual({
+      count: 0,
+      dueDates: [],
+      routineId: "r-1",
+      taskId: "t-1",
+      taskName: "",
+      userId: "u-1",
+    });
+  });
 });

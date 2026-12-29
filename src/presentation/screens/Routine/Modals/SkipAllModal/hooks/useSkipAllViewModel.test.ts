@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
+import { useCases } from "@application/useCases";
 import { RoutineRefused } from "@domain/entities/errors";
 import {
   buildOverdue,
@@ -139,4 +140,61 @@ it("SHOULD show the stale message AND refresh WHEN a date is no longer allowed",
   expect(result.current.errorKey).toBe("routines.errors.MARK_NOT_ALLOWED");
   expect(invalidateRoutines).toHaveBeenCalled();
   expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+});
+
+it("SHOULD check a date again WHEN it is toggled twice", () => {
+  const { result } = setup();
+
+  act(() => result.current.onToggle("2026-12-21"));
+  act(() => result.current.onToggle("2026-12-21"));
+
+  expect(result.current.rows[0].checked).toBe(true);
+});
+
+it("SHOULD send no reason WHEN the note is blank", () => {
+  const { result } = setup();
+
+  act(() => result.current.onTextChange("   "));
+  act(() => result.current.onSubmit());
+
+  expect(mutate).toHaveBeenCalledWith({
+    dueDates: ["2026-12-21", "2026-12-23"],
+    skipReason: undefined,
+    skipReasonKey: undefined,
+  });
+});
+
+it("SHOULD be empty WHEN the route has no params", () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({});
+  jest.mocked(getCachedFetcherData).mockReturnValue([]);
+  jest
+    .mocked(useRoutineOverdue)
+    .mockReturnValue({ data: undefined, isFetching: false } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+
+  const { result } = renderHook(() => useSkipAllViewModel());
+
+  expect(result.current.rows).toEqual([]);
+  expect(result.current.taskName).toBe("");
+  expect(result.current.canSubmit).toBe(false);
+});
+
+it("SHOULD run the skip batch use case for the task of the route", async () => {
+  setup();
+  const { fetch } = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (input: unknown) => Promise<unknown>;
+  };
+
+  await fetch({ dueDates: ["2026-12-21"], skipReasonKey: "NO_TIME" });
+
+  expect(useCases.skipTaskMarksBatchUseCase.execute).toHaveBeenCalledWith({
+    dueDates: ["2026-12-21"],
+    skipReasonKey: "NO_TIME",
+    taskId: "dishes",
+  });
 });

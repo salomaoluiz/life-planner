@@ -82,4 +82,28 @@ describe("RoutineOverdueModel", () => {
       RoutineOverdueModel.toItem(item({ missedBy: "x" })).missedBy,
     ).toBeNull();
   });
+
+  it("SHOULD parse the routines map, a person with no name and an item with no task", () => {
+    const result = RoutineOverdueModel.toOverdue({
+      overdue: [{ dueDate: "2026-12-20", routineId: "r-1", taskId: "t-1" }],
+      people: [{ userId: "user-9" }],
+      routines: {
+        "routine-1": {
+          color: "#000000",
+          icon: "home",
+          name: "House",
+          owner: { id: "f-1", name: "Family", type: "FAMILY" },
+        },
+      },
+      today: "2026-12-24",
+    });
+
+    expect(result.routines["routine-1"].name).toBe("House");
+    expect(result.people[0]).toEqual({
+      kind: "MEMBER",
+      name: "",
+      userId: "user-9",
+    });
+    expect(result.overdue[0].task.rotationNext).toBeNull();
+  });
 });

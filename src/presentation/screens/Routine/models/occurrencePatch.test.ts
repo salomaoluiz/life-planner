@@ -294,4 +294,32 @@ describe("applyMarkToOverdue (spec 179)", () => {
       ),
     ).toBe(base);
   });
+
+  it("SHOULD follow the unassigned count WHEN an item with no owner is marked, but not a personal one", () => {
+    const base = buildOverdue({
+      counts: { byUser: {}, mine: 1, missed: 0, total: 2, unassigned: 1 },
+      overdue: [
+        overdueItem("t-none", "2026-12-20", { ownerUserId: null }),
+        overdueItem("t-personal", "2026-12-21", {
+          ownerUserId: null,
+          routineId: "routine-personal",
+        }),
+      ],
+    });
+    const none = applyMarkToOverdue(
+      base,
+      { dueDate: "2026-12-20", taskId: "t-none" },
+      mark(),
+      OVERDUE_ME,
+    );
+    const personal = applyMarkToOverdue(
+      base,
+      { dueDate: "2026-12-21", taskId: "t-personal" },
+      mark(),
+      OVERDUE_ME,
+    );
+
+    expect(none.counts).toMatchObject({ mine: 1, total: 1, unassigned: 0 });
+    expect(personal.counts).toMatchObject({ mine: 0, total: 1, unassigned: 1 });
+  });
 });

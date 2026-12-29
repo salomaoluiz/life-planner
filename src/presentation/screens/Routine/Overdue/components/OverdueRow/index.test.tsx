@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@tests";
+import { act, fireEvent, render, screen } from "@tests";
 
 import {
   buildOverdue,
@@ -15,6 +15,24 @@ jest.mock("@presentation/i18n", () => ({
       params ? `${key} ${JSON.stringify(params)}` : key,
   }),
 }));
+
+const mockMenu: { props?: Record<string, () => void> } = {};
+
+jest.mock("@screens/Routine/components/OccurrenceMenu", () => {
+  const actual = jest.requireActual(
+    "@screens/Routine/components/OccurrenceMenu",
+  );
+  const { createElement } = jest.requireActual("react");
+
+  return {
+    __esModule: true,
+    default: (props: Record<string, () => void>) => {
+      mockMenu.props = props;
+
+      return createElement(actual.default, props);
+    },
+  };
+});
 
 function rowOf(
   overdue = buildOverdue({ overdue: [overdueItem("a", "2026-12-22")] }),
@@ -81,4 +99,46 @@ it("SHOULD show the alert tag WHEN the task has an alert", () => {
   );
 
   expect(screen.getByText("Sam did not do the last 3 times")).toBeTruthy();
+});
+
+it("SHOULD route the menu entries to the view model AND leave the unused ones inert", () => {
+  const { row, vm } = rowOf();
+
+  render(<OverdueRow compact={false} row={row} vm={vm} />);
+  fireEvent.press(
+    screen.getByTestId("routines.overdue.item.a.2026-12-22.menu"),
+  );
+  fireEvent.press(screen.getByTestId("routines.today.menu-mark-by"));
+  fireEvent.press(
+    screen.getByTestId("routines.overdue.item.a.2026-12-22.menu"),
+  );
+  fireEvent.press(screen.getByTestId("routines.today.menu-open-task"));
+
+  expect(vm.onMarkBy).toHaveBeenCalledWith(row.ui);
+  expect(vm.onOpenTask).toHaveBeenCalledWith(row.ui);
+
+  const props = mockMenu.props ?? {};
+
+  act(() => {
+    props.onChange();
+    props.onCancelRequest();
+    props.onPass();
+    props.onSkip();
+    props.onSwap();
+    props.onUndo();
+    props.onClose();
+  });
+
+  expect(vm.onChangeOwner).toHaveBeenCalledWith(row.ui);
+  expect(vm.onSkip).not.toHaveBeenCalled();
+});
+
+it("SHOULD hide the actions of a read only row on the phone", () => {
+  const { row, vm } = rowOf();
+
+  render(<OverdueRow compact row={{ ...row, readOnly: true }} vm={vm} />);
+
+  expect(
+    screen.queryByTestId("routines.overdue.item.a.2026-12-22.doNow"),
+  ).toBeNull();
 });

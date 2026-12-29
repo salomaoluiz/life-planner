@@ -378,3 +378,35 @@ it("SHOULD count the tasks with rotation AND give the rows the turn chip (spec 1
   expect(result.current.tasks[1].assigneeMode).toBe("rotation");
   expect(result.current.tasks[0].turnChip).toBeNull();
 });
+
+it("SHOULD name the person of an alert: a member OR a former member (spec 179)", () => {
+  setup();
+
+  function alert(taskId: string, userId: string) {
+    return {
+      count: 3,
+      dueDates: [],
+      routineId: "r-1",
+      taskId,
+      taskName: taskId,
+      userId,
+    };
+  }
+
+  jest.mocked(useRoutineOverdue).mockReturnValue({
+    data: { alerts: [alert("t-1", "u-2"), alert("t-2", "u-gone")] },
+  } as never);
+
+  const { result } = renderHook(() => useRoutineDetailViewModel());
+
+  expect(Object.keys(result.current.alertLines)).toEqual(["t-1", "t-2"]);
+});
+
+it("SHOULD have no alert lines WHEN the overdue read is not there yet (spec 179)", () => {
+  setup();
+  jest.mocked(useRoutineOverdue).mockReturnValue({ data: undefined } as never);
+
+  const { result } = renderHook(() => useRoutineDetailViewModel());
+
+  expect(result.current.alertLines).toEqual({});
+});

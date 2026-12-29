@@ -10,6 +10,7 @@ import {
   ageOf,
   OverdueContext,
   overdueToDay,
+  personName,
   toAlertUI,
   toGroupUI,
   toMissedUI,
@@ -199,5 +200,98 @@ describe("groups, missed AND alerts", () => {
 
     expect(day.items).toHaveLength(1);
     expect(day.today).toBe("2026-12-24");
+  });
+});
+
+describe("owner text AND names", () => {
+  function withTask(
+    taskId: string,
+    task: Record<string, unknown>,
+    rest: Record<string, unknown> = {},
+  ) {
+    return overdueItem(taskId, "2026-12-23", {
+      ...rest,
+      task: { ...overdueItem(taskId, "2026-12-23").task, ...task },
+    });
+  }
+
+  it("SHOULD name the unassigned, the viewer, a member AND a former member", () => {
+    const ctx = ctxOf();
+
+    expect(personName(null, ctx)).toBe("routines.overdue.group.unassigned");
+    expect(personName(OVERDUE_ME, ctx)).toBe("routines.today.you");
+    expect(personName(OVERDUE_SAM, ctx)).toBe("Sam");
+    expect(personName("gone", ctx)).toBe("routines.formerMember");
+  });
+
+  it("SHOULD say your turn WHEN the viewer holds a rotation AND say nothing WHEN nobody does", () => {
+    const mine = withTask("a", { assignmentMode: "ROTATION" });
+    const nobody = withTask(
+      "b",
+      { assignmentMode: "ROTATION" },
+      { ownerUserId: null, turnUserId: null },
+    );
+    const ctx = ctxOf(buildOverdue({ overdue: [mine, nobody] }));
+
+    expect(toOverdueRowUI(mine, [], ctx).meta).toContain("swap.row.yourTurn");
+    expect(toOverdueRowUI(nobody, [], ctx).meta).not.toContain("turn");
+    expect(toOverdueRowUI(nobody, [], ctx).meta).not.toContain("anyMember");
+  });
+
+  it("SHOULD name the single assignee AND say any member for several", () => {
+    const single = withTask("a", { assigneeIds: [OVERDUE_SAM] });
+    const many = withTask("b", { assigneeIds: [OVERDUE_SAM, OVERDUE_ME] });
+    const ctx = ctxOf(buildOverdue({ overdue: [single, many] }));
+
+    expect(toOverdueRowUI(single, [], ctx).meta).toContain("Sam");
+    expect(toOverdueRowUI(many, [], ctx).meta).toContain("today.anyMember");
+  });
+
+  it("SHOULD mark a one-time task AND tolerate a routine that is not in the read", () => {
+    const once = withTask(
+      "a",
+      { frequencyKind: "ONCE" },
+      { routineId: "routine-unknown" },
+    );
+    const row = toOverdueRowUI(
+      once,
+      [],
+      ctxOf(buildOverdue({ overdue: [once] })),
+    );
+
+    expect(row.meta).toContain("meta.once");
+    expect(row.routineColor).toBe("");
+    expect(row.routineIcon).toBe("");
+  });
+
+  it("SHOULD fall back to the owner WHEN the missed task has no owner part", () => {
+    const rotation = {
+      ...overdueItem("a", "2026-12-21", {
+        ownerUserId: null,
+        state: "MISSED",
+        turnUserId: null,
+      }),
+    };
+    const personal = overdueItem("b", "2026-12-21", {
+      ownerUserId: OVERDUE_SAM,
+      routineId: "routine-personal",
+      state: "MISSED",
+    });
+    const nobody = {
+      ...rotation,
+      task: { ...rotation.task, assignmentMode: "ROTATION" as const },
+    };
+    const ctx = ctxOf(buildOverdue({ missed: [nobody, personal] }));
+    const grouped = groupRoutineOverdue({
+      clock: ctx.clock,
+      filterRoutineIds: [],
+      meId: OVERDUE_ME,
+      overdue: ctx.overdue,
+      person: "all",
+    });
+    const metas = grouped.missed.map((group) => toMissedUI(group, ctx).meta);
+
+    expect(metas.some((meta) => meta.includes("today.you"))).toBe(true);
+    expect(metas.some((meta) => meta.includes("Sam"))).toBe(true);
   });
 });

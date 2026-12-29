@@ -721,3 +721,22 @@ describe("rotation (spec 175 FR 19)", () => {
     expect(result.current.next.map((row) => row.taskId)).toEqual(["next-mine"]);
   });
 });
+
+describe("overdue shortcuts (spec 179)", () => {
+  it("SHOULD offer see all overdue WHEN there are earlier days beyond the list AND open the Overdue screen", () => {
+    const { result } = setup(dayOf({ previousTotal: 5 }));
+
+    expect(result.current.previousSeeAll).toContain("previousSeeAll");
+
+    result.current.onSeeAllOverdue();
+
+    expect(router.push).toHaveBeenCalledWith("/routines/overdue");
+  });
+
+  it("SHOULD not offer see all overdue WHEN there is nothing earlier OR there is no read yet", () => {
+    expect(
+      setup(dayOf({ previousTotal: 0 })).result.current.previousSeeAll,
+    ).toBeNull();
+    expect(setup(undefined).result.current.previousSeeAll).toBeNull();
+  });
+});

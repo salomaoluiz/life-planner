@@ -5,6 +5,10 @@ import {
   RoutineDay,
   RoutineOccurrence,
 } from "@domain/entities/routine/RoutineEntities";
+import {
+  buildOverdue,
+  overdueItem,
+} from "@domain/services/routine/routineOverdueFixtures";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 
@@ -214,4 +218,31 @@ it("SHOULD put the turn of the occurrence on the optimistic mark (spec 175)", as
   );
 
   expect(cache.get("day-key")?.items[0].mark?.turnUserId).toBe("u-2");
+});
+
+it("SHOULD take the item out of every cached overdue read AND put it back WHEN the write fails (spec 179)", async () => {
+  let overdue = buildOverdue({
+    counts: { byUser: {}, mine: 1, missed: 0, total: 1, unassigned: 0 },
+    overdue: [overdueItem("a", "2026-12-21")],
+  });
+
+  jest.mocked(updateCachedFetcherData).mockImplementation(((
+    key: string[],
+    update: (data: unknown, queryKey: readonly unknown[]) => unknown,
+  ) => {
+    if (key[1] === "overdue") {
+      overdue = update(overdue, key) as typeof overdue;
+    }
+  }) as never);
+  jest
+    .mocked(useCases.setRoutineMarkUseCase.execute)
+    .mockRejectedValue(new Error("boom"));
+
+  const { result } = renderHook(() =>
+    useOccurrenceMutations({ clock, meId: "u-1" }),
+  );
+
+  await act(async () => result.current.markDone(occurrence("a")));
+
+  expect(overdue.overdue.map((item) => item.taskId)).toEqual(["a"]);
 });

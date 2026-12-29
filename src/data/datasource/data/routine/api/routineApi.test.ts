@@ -408,6 +408,30 @@ describe("overdue and skip batch (spec 179)", () => {
     expect(result.today).toBe("2026-12-24");
   });
 
+  it("SHOULD rethrow a failed overdue read", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      routineApi.getRoutineOverdue({ ownerId: "o-1" }),
+    ).rejects.toThrow();
+  });
+
+  it("SHOULD return no occurrences WHEN the skip batch answers with no items", async () => {
+    jest.mocked(api.post).mockResolvedValue({});
+
+    await expect(
+      routineApi.skipTaskMarksBatch({
+        dueDates: ["2026-12-21"],
+        skipReason: "Sick",
+        taskId: "t-1",
+      }),
+    ).resolves.toEqual([]);
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/skip-batch",
+      { dueDates: ["2026-12-21"], reason: "Sick", reasonKey: null },
+    );
+  });
+
   it("SHOULD post the dates with the reason AND return the occurrences", async () => {
     jest.mocked(api.post).mockResolvedValue({
       items: [{ dueDate: "2026-12-21", routineId: "r-1", taskId: "t-1" }],

@@ -99,3 +99,16 @@ it("SHOULD show the error AND disable the confirm WHEN no date is left", () => {
 
   expect(vm.onSubmit).not.toHaveBeenCalled();
 });
+
+it("SHOULD show a skeleton instead of the dates WHEN the read is loading", () => {
+  setup("expanded", { isLoading: true, rows: [] });
+
+  expect(screen.queryByTestId("routines.skipAll.date.2026-12-21")).toBeNull();
+  expect(screen.getByTestId("routines.skipAll.modal")).toBeTruthy();
+});
+
+it("SHOULD keep the chosen reason chip selected", () => {
+  setup("compact", { reasonKey: "TRAVELING" });
+
+  expect(screen.getByTestId("routines.skipAll.reason.TRAVELING")).toBeTruthy();
+});
