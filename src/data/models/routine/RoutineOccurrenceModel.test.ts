@@ -167,6 +167,7 @@ describe("defaults", () => {
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
+      turnUserId: null,
     });
   });
 
