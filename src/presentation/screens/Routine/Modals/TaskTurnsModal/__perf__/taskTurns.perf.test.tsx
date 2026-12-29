@@ -9,6 +9,12 @@ import {
 
 import useTaskTurnsViewModel from "../hooks/useTaskTurnsViewModel";
 
+jest.mock("@application/providers/user", () => ({
+  useUser: () => ({
+    data: { profile: { id: "8a6e0804-2bd0-4672-b79d-d97027f9071a" } },
+  }),
+}));
+
 setupPerf();
 
 const params = { taskId: "task-1" };

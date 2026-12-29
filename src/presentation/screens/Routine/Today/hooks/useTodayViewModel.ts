@@ -115,7 +115,7 @@ function useTodayViewModel() {
   const clock = useMinuteClock(day?.timeZone);
   const mutations = useOccurrenceMutations({ clock, meId });
   const requestMutations = useRequestMutations(mutations.notify);
-  const swapRequests = useSwapRequests({ enabled: !!day });
+  const swapRequests = useSwapRequests();
   const today = day?.today ?? clock.today;
   const current = day?.date ?? date ?? today;
   const isToday = current === today;
