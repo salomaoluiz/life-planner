@@ -1,0 +1,207 @@
+import { ApiBusinessError, RoutineRefused } from "@domain/entities/errors";
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { api } from "@infrastructure/api";
+
+import { routineApi } from "./routineApi";
+
+jest.mock("@infrastructure/api", () => ({
+  api: {
+    delete: jest.fn(),
+    get: jest.fn(),
+    patch: jest.fn(),
+    post: jest.fn(),
+  },
+}));
+
+const item = {
+  id: "r-1",
+  name: "House",
+  owner: { id: "u-1", name: "", type: "USER" },
+};
+
+beforeEach(() => jest.clearAllMocks());
+
+it("SHOULD list with the owner, the archived flag AND the cursor", async () => {
+  jest
+    .mocked(api.get)
+    .mockResolvedValue({ counts: { active: 1, archived: 0 }, items: [item] });
+
+  const page = await routineApi.getRoutines({
+    archived: true,
+    cursor: "a b",
+    ownerId: "o-1",
+  });
+
+  expect(api.get).toHaveBeenCalledWith(
+    "/v1/routines?archived=true&cursor=a%20b&ownerId=o-1",
+  );
+  expect(page.items[0].id).toBe("r-1");
+});
+
+it("SHOULD list without a query string", async () => {
+  jest.mocked(api.get).mockResolvedValue({ items: [] });
+
+  await routineApi.getRoutines({});
+
+  expect(api.get).toHaveBeenCalledWith("/v1/routines");
+});
+
+it("SHOULD read the detail of a routine", async () => {
+  jest.mocked(api.get).mockResolvedValue({ item, tasks: [] });
+
+  const detail = await routineApi.getRoutine("r-1");
+
+  expect(api.get).toHaveBeenCalledWith("/v1/routines/r-1");
+  expect(detail.item.name).toBe("House");
+});
+
+it("SHOULD create a routine", async () => {
+  jest.mocked(api.post).mockResolvedValue({ item });
+  const body = {
+    name: "House",
+    ownerId: "u-1",
+    ownerType: OwnerType.USER,
+  };
+
+  const created = await routineApi.createRoutine(body);
+
+  expect(api.post).toHaveBeenCalledWith("/v1/routines", body);
+  expect(created.id).toBe("r-1");
+});
+
+it("SHOULD patch a routine without the id in the body", async () => {
+  jest.mocked(api.patch).mockResolvedValue({ item });
+
+  await routineApi.updateRoutine({ archived: true, id: "r-1" });
+
+  expect(api.patch).toHaveBeenCalledWith("/v1/routines/r-1", {
+    archived: true,
+  });
+});
+
+it("SHOULD delete a routine AND a task on their own paths", async () => {
+  await routineApi.deleteRoutine("r-1");
+  await routineApi.deleteRoutineTask("t-1");
+
+  expect(api.delete).toHaveBeenCalledWith("/v1/routines/r-1");
+  expect(api.delete).toHaveBeenCalledWith("/v1/routines/tasks/t-1");
+});
+
+it("SHOULD create AND patch a task", async () => {
+  jest
+    .mocked(api.post)
+    .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+  jest
+    .mocked(api.patch)
+    .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+
+  const created = await routineApi.createRoutineTask({
+    frequency: { kind: "ONCE" },
+    name: "x",
+    routineId: "r-1",
+    startDate: "2026-12-28",
+    time: { kind: "ANY" },
+  });
+  await routineApi.updateRoutineTask({ archived: false, id: "t-1" });
+
+  expect(api.post).toHaveBeenCalledWith(
+    "/v1/routines/r-1/tasks",
+    expect.not.objectContaining({ routineId: "r-1" }),
+  );
+  expect(api.patch).toHaveBeenCalledWith("/v1/routines/tasks/t-1", {
+    archived: false,
+  });
+  expect(created.id).toBe("t-1");
+});
+
+describe("errors", () => {
+  function refusal(code: string, statusCode = 422) {
+    return new ApiBusinessError("refused", statusCode, {}, { code });
+  }
+
+  it("SHOULD map a 422 code to a RoutineRefused", async () => {
+    jest.mocked(api.post).mockRejectedValue(refusal("ROUTINE_NAME_TAKEN"));
+
+    await expect(
+      routineApi.createRoutine({
+        name: "x",
+        ownerId: "u",
+        ownerType: OwnerType.USER,
+      }),
+    ).rejects.toMatchObject({
+      routineCode: "ROUTINE_NAME_TAKEN",
+    });
+    await expect(
+      routineApi.createRoutine({
+        name: "x",
+        ownerId: "u",
+        ownerType: OwnerType.USER,
+      }),
+    ).rejects.toBeInstanceOf(RoutineRefused);
+  });
+
+  it("SHOULD NOT map an unknown code", async () => {
+    jest.mocked(api.delete).mockRejectedValue(refusal("SOMETHING_ELSE"));
+
+    await expect(routineApi.deleteRoutine("r")).rejects.not.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+  it("SHOULD map a 409 code to a RoutineRefused", async () => {
+    jest.mocked(api.delete).mockRejectedValue(refusal("TASK_LIMIT", 409));
+
+    await expect(routineApi.deleteRoutine("r")).rejects.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD NOT map a business error without a body", async () => {
+    jest
+      .mocked(api.delete)
+      .mockRejectedValue(new ApiBusinessError("refused", 422, {}, undefined));
+
+    await expect(routineApi.deleteRoutine("r")).rejects.not.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD NOT map a non-string code", async () => {
+    jest
+      .mocked(api.delete)
+      .mockRejectedValue(
+        new ApiBusinessError("refused", 422, {}, { code: 12 }),
+      );
+
+    await expect(routineApi.deleteRoutine("r")).rejects.not.toBeInstanceOf(
+      RoutineRefused,
+    );
+  });
+
+  it("SHOULD route a failure of every datasource call through the error handler", async () => {
+    const failure = new Error("boom");
+
+    jest.mocked(api.get).mockRejectedValue(failure);
+    jest.mocked(api.post).mockRejectedValue(failure);
+    jest.mocked(api.patch).mockRejectedValue(failure);
+    jest.mocked(api.delete).mockRejectedValue(failure);
+
+    await expect(routineApi.getRoutine("r")).rejects.toThrow();
+    await expect(routineApi.getRoutines({})).rejects.toThrow();
+    await expect(
+      routineApi.createRoutineTask({
+        frequency: { kind: "ONCE" },
+        name: "x",
+        routineId: "r",
+        startDate: "2026-12-28",
+        time: { kind: "ANY" },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      routineApi.updateRoutine({ archived: true, id: "r" }),
+    ).rejects.toThrow();
+    await expect(
+      routineApi.updateRoutineTask({ archived: true, id: "t" }),
+    ).rejects.toThrow();
+    await expect(routineApi.deleteRoutineTask("t")).rejects.toThrow();
+  });
+});

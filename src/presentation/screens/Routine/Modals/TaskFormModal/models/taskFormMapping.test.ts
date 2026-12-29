@@ -1,0 +1,253 @@
+import { taskFixture } from "../../../mocks/fixtures";
+import {
+  defaultTaskForm,
+  formatTimeInput,
+  fromTask,
+  isTaskFormValid,
+  taskFormErrors,
+  TaskFormState,
+  toTaskFrequency,
+  toTaskInput,
+  toTaskTime,
+} from "./taskFormMapping";
+
+const today = "2026-12-21";
+
+function form(overrides: Partial<TaskFormState> = {}): TaskFormState {
+  return { ...defaultTaskForm(today), name: "Dishes", ...overrides };
+}
+
+describe("defaultTaskForm", () => {
+  it("SHOULD start on today, every day, any time AND with today's weekday", () => {
+    expect(defaultTaskForm(today)).toMatchObject({
+      endDate: "",
+      frequency: "daily",
+      startDate: today,
+      timeChoice: "any",
+      weekdays: [1],
+      weeks: 1,
+    });
+  });
+});
+
+describe("toTaskFrequency", () => {
+  it.each([
+    [{ frequency: "daily" }, { interval: 1, kind: "INTERVAL", unit: "DAY" }],
+    [
+      { everyInterval: 3, everyUnit: "MONTH", frequency: "every" },
+      { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+    ],
+    [{ frequency: "once" }, { kind: "ONCE" }],
+    [
+      { frequency: "timesPerWeek", times: 2 },
+      { kind: "TIMES_PER_WEEK", timesPerWeek: 2 },
+    ],
+    [
+      { frequency: "weekdays", weekdays: [5, 1, 3], weeks: 2 },
+      { interval: 2, kind: "INTERVAL", unit: "WEEK", weekdays: [1, 3, 5] },
+    ],
+  ] as [Partial<TaskFormState>, unknown][])(
+    "SHOULD map %j",
+    (overrides, expected) => {
+      expect(toTaskFrequency(form(overrides))).toEqual(expected);
+    },
+  );
+
+  it("SHOULD turn seven weekdays every week into every day (FR 28)", () => {
+    expect(
+      toTaskFrequency(
+        form({ frequency: "weekdays", weekdays: [1, 2, 3, 4, 5, 6, 7] }),
+      ),
+    ).toEqual({ interval: 1, kind: "INTERVAL", unit: "DAY" });
+  });
+});
+
+describe("toTaskTime", () => {
+  it("SHOULD map the three kinds", () => {
+    expect(
+      toTaskTime(form({ timeChoice: "exact", timeText: "20:00" })),
+    ).toEqual({
+      kind: "EXACT",
+      time: "20:00",
+    });
+    expect(
+      toTaskTime(form({ period: "EVENING", timeChoice: "period" })),
+    ).toEqual({ kind: "PERIOD", period: "EVENING" });
+    expect(toTaskTime(form())).toEqual({ kind: "ANY" });
+  });
+});
+
+describe("fromTask (edit)", () => {
+  it("SHOULD read every kind back", () => {
+    expect(fromTask(taskFixture(), today)).toMatchObject({
+      frequency: "weekdays",
+      timeChoice: "exact",
+      timeText: "20:00",
+      weekdays: [1, 3, 5],
+      weeks: 1,
+    });
+    expect(
+      fromTask(taskFixture({ frequency: { kind: "ONCE" } }), today).frequency,
+    ).toBe("once");
+    expect(
+      fromTask(
+        taskFixture({ frequency: { kind: "TIMES_PER_WEEK", timesPerWeek: 3 } }),
+        today,
+      ),
+    ).toMatchObject({ frequency: "timesPerWeek", times: 3 });
+    expect(
+      fromTask(
+        taskFixture({
+          frequency: { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+          time: { kind: "PERIOD", period: "AFTERNOON" },
+        }),
+        today,
+      ),
+    ).toMatchObject({
+      everyInterval: 3,
+      everyUnit: "MONTH",
+      frequency: "every",
+      period: "AFTERNOON",
+      timeChoice: "period",
+    });
+  });
+
+  it("SHOULD read INTERVAL DAY 1 as Every day AND not expand it to seven weekdays", () => {
+    const state = fromTask(
+      taskFixture({
+        frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+        time: { kind: "ANY" },
+      }),
+      today,
+    );
+
+    expect(state.frequency).toBe("daily");
+    expect(state.weekdays).toHaveLength(1);
+    expect(state.timeChoice).toBe("any");
+  });
+
+  it("SHOULD read every N days AND the stored dates, note AND assignees", () => {
+    expect(
+      fromTask(
+        taskFixture({
+          assigneeIds: ["u-2"],
+          endDate: "2027-01-31",
+          frequency: { interval: 2, kind: "INTERVAL", unit: "DAY" },
+          notes: null,
+        }),
+        today,
+      ),
+    ).toMatchObject({
+      assigneeIds: ["u-2"],
+      endDate: "2027-01-31",
+      everyInterval: 2,
+      everyUnit: "DAY",
+      frequency: "every",
+      notes: "",
+    });
+  });
+});
+
+describe("taskFormErrors", () => {
+  it("SHOULD accept the defaults WITH a name", () => {
+    expect(isTaskFormValid(form())).toBe(true);
+  });
+
+  it("SHOULD refuse an empty OR too long name AND a long note", () => {
+    expect(taskFormErrors(form({ name: " " })).name).toBe(true);
+    expect(taskFormErrors(form({ name: "a".repeat(81) })).name).toBe(true);
+    expect(taskFormErrors(form({ notes: "a".repeat(1001) })).notes).toBe(true);
+  });
+
+  it("SHOULD check the weekdays, the weeks, the interval limits AND the times a week", () => {
+    expect(
+      taskFormErrors(form({ frequency: "weekdays", weekdays: [] })).weekdays,
+    ).toBe(true);
+    expect(
+      taskFormErrors(form({ frequency: "weekdays", weeks: 53 })).weeks,
+    ).toBe(true);
+    expect(
+      taskFormErrors(
+        form({ everyInterval: 25, everyUnit: "MONTH", frequency: "every" }),
+      ).interval,
+    ).toBe(true);
+    expect(
+      taskFormErrors(
+        form({ everyInterval: 365, everyUnit: "DAY", frequency: "every" }),
+      ).interval,
+    ).toBe(false);
+    expect(
+      taskFormErrors(form({ frequency: "timesPerWeek", times: 7 })).times,
+    ).toBe(true);
+    expect(
+      taskFormErrors(form({ frequency: "timesPerWeek", times: 6 })).times,
+    ).toBe(false);
+  });
+
+  it("SHOULD check the time of day", () => {
+    expect(
+      taskFormErrors(form({ timeChoice: "exact", timeText: "24:00" })).time,
+    ).toBe(true);
+    expect(
+      taskFormErrors(form({ timeChoice: "exact", timeText: "08:30" })).time,
+    ).toBe(false);
+    expect(taskFormErrors(form({ timeChoice: "period" })).time).toBe(false);
+  });
+
+  it("SHOULD check the dates: the range AND the end after the start, except for a one-time task", () => {
+    expect(taskFormErrors(form({ startDate: "1999-12-31" })).dates).toBe(true);
+    expect(taskFormErrors(form({ startDate: "2101-01-01" })).dates).toBe(true);
+    expect(taskFormErrors(form({ endDate: "2026-12-20" })).dates).toBe(true);
+    expect(taskFormErrors(form({ endDate: "2026-12-21" })).dates).toBe(false);
+    expect(
+      taskFormErrors(form({ endDate: "2026-12-20", frequency: "once" })).dates,
+    ).toBe(false);
+    expect(taskFormErrors(form({ startDate: "" })).dates).toBe(true);
+  });
+});
+
+describe("toTaskInput", () => {
+  it("SHOULD send trimmed text, the whole frequency AND time, AND the assignees of a family routine", () => {
+    expect(
+      toTaskInput(
+        form({
+          assigneeIds: ["u-1"],
+          endDate: "2027-01-31",
+          name: " Dishes ",
+          notes: " ",
+          timeChoice: "exact",
+          timeText: "20:00",
+        }),
+        true,
+      ),
+    ).toEqual({
+      assigneeIds: ["u-1"],
+      endDate: "2027-01-31",
+      frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+      name: "Dishes",
+      notes: null,
+      startDate: today,
+      time: { kind: "EXACT", time: "20:00" },
+    });
+  });
+
+  it("SHOULD send no assignee on a personal routine AND no end date for a one-time task", () => {
+    const input = toTaskInput(
+      form({ assigneeIds: ["u-1"], endDate: "2027-01-31", frequency: "once" }),
+      false,
+    );
+
+    expect(input.assigneeIds).toEqual([]);
+    expect(input.endDate).toBeNull();
+  });
+});
+
+describe("formatTimeInput", () => {
+  it("SHOULD keep digits only AND put the colon after the hour", () => {
+    expect(formatTimeInput("2")).toBe("2");
+    expect(formatTimeInput("200")).toBe("20:0");
+    expect(formatTimeInput("2000")).toBe("20:00");
+    expect(formatTimeInput("20:0a0")).toBe("20:00");
+    expect(formatTimeInput("123456")).toBe("12:34");
+  });
+});

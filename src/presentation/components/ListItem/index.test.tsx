@@ -73,3 +73,23 @@ it("SHOULD render the title trailing slot and tint the row WHEN highlighted (spe
     StyleSheet.flatten(screen.getByTestId("item").props.style).backgroundColor,
   ).toBe(lightTheme.colors.warningSoft);
 });
+
+it("SHOULD be a disabled button that does not react WHEN disabled (spec 173)", () => {
+  onPress.mockClear();
+  setup({ disabled: true, onPress });
+
+  fireEvent.press(screen.getByTestId("item"));
+
+  expect(screen.getByTestId("item").props.accessibilityState.disabled).toBe(
+    true,
+  );
+  expect(onPress).not.toHaveBeenCalled();
+});
+
+it("SHOULD color the title with the expense tone WHEN destructive (spec 173)", () => {
+  setup({ destructive: true, onPress });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("item-title").props.style).color,
+  ).toBe(lightTheme.colors.expense);
+});

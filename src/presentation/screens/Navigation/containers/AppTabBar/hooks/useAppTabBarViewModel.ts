@@ -21,6 +21,10 @@ import {
   SETTINGS_PATH,
 } from "@screens/Navigation/models/navigationItems";
 import {
+  getRoutineSection,
+  getRoutineSectionPath,
+} from "@screens/Routine/Layout/models/routineSections";
+import {
   getStockSection,
   getStockSectionPath,
 } from "@screens/Stock/Layout/models/stockSections";
@@ -43,9 +47,14 @@ const TRAVEL_ROUTE = "travel";
 // Spec 143 FR 25: Trips opens My trips.
 const TRAVEL_PATH = "/travel";
 
+const ROUTINES_ROUTE = "routines";
+// Spec 173 FR 29: Routines opens its Routines section (R1b makes Today the landing).
+const ROUTINES_PATH = "/routines";
+
 const SECTIONED_LANDINGS: Record<string, string> = {
   [FINANCES_ROUTE]: FINANCES_PATH,
   [INVESTMENTS_ROUTE]: INVESTMENTS_PATH,
+  [ROUTINES_ROUTE]: ROUTINES_PATH,
   [STOCK_ROUTE]: STOCK_PATH,
   [TRAVEL_ROUTE]: TRAVEL_PATH,
 };
@@ -61,6 +70,10 @@ function activeChildPathOf(routeName: string, pathname: string) {
 
   if (routeName === TRAVEL_ROUTE) {
     return getTravelSectionPath(getTravelSection(screenPath(pathname)));
+  }
+
+  if (routeName === ROUTINES_ROUTE) {
+    return getRoutineSectionPath(getRoutineSection(screenPath(pathname)));
   }
 
   return routeName === INVESTMENTS_ROUTE

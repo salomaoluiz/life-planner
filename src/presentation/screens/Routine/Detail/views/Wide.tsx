@@ -1,0 +1,356 @@
+import { Fragment } from "react";
+import { View } from "react-native";
+
+import {
+  AdaptiveViewProps,
+  Button,
+  Callout,
+  Card,
+  ConfirmDialog,
+  Divider,
+  ErrorState,
+  Fab,
+  IconButton,
+  IconTile,
+  Screen,
+  Text,
+  useDensity,
+} from "@components";
+import Skeleton from "@components/Skeleton";
+import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
+import DeleteRoutineConfirm from "@screens/Routine/components/DeleteRoutineConfirm";
+import OwnerBadge from "@screens/Routine/components/OwnerBadge";
+import routineTestIds from "@screens/Routine/testIds";
+
+import ArchivedTasksRow from "../components/ArchivedTasksRow";
+import RoutineMenu, { RoutineMenuItem } from "../components/RoutineMenu";
+import TaskRow from "../components/TaskRow";
+import { RoutineDetailVM } from "../hooks";
+import useStyles from "../styles";
+
+const ids = routineTestIds.detail;
+
+function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
+  const { styles } = useStyles();
+  const { t } = useTranslation();
+  const compact = useDensity().density === "compact";
+  const routine = vm.routine;
+
+  function menuItems(): RoutineMenuItem[] {
+    const items: RoutineMenuItem[] = [];
+
+    if (vm.isArchived) {
+      items.push({
+        key: "reactivate",
+        label: t("routines.menu.reactivate"),
+        onPress: vm.onReactivate,
+        testID: ids.menuReactivate,
+      });
+    } else {
+      items.push({
+        key: "archive",
+        label: t("routines.menu.archive"),
+        onPress: vm.onArchive,
+        testID: ids.menuArchive,
+      });
+
+      // A family routine never moves: the entry stays, dimmed, as the artboard shows.
+      if (vm.canMove || vm.isFamily) {
+        items.push({
+          disabled: vm.isFamily,
+          key: "move",
+          label: t(
+            vm.isFamily
+              ? "routines.menu.moveOnlyPersonal"
+              : "routines.menu.move",
+          ),
+          onPress: vm.onMoveRequest,
+          testID: ids.menuMove,
+        });
+      }
+    }
+
+    items.push({
+      destructive: true,
+      key: "delete",
+      label: t("routines.menu.delete"),
+      onPress: vm.onDeleteRequest,
+      testID: ids.menuDelete,
+    });
+
+    return items;
+  }
+
+  function renderMenu() {
+    if (vm.readOnly) {
+      return null;
+    }
+
+    return (
+      <RoutineMenu
+        anchor={
+          <IconButton
+            accessibilityLabel={t("routines.detail.menu")}
+            name="dots-horizontal"
+            onPress={vm.onMenuOpen}
+            testID={ids.menu}
+            variant="raised"
+          />
+        }
+        closeLabel={t("common.actions.close")}
+        items={menuItems()}
+        onClose={vm.onMenuClose}
+        title={t("routines.detail.menu")}
+        visible={vm.menuOpen}
+      />
+    );
+  }
+
+  function renderActions() {
+    return (
+      <View style={styles.headerActions}>
+        {vm.writable ? (
+          <Button.Secondary
+            label={t("routines.detail.edit")}
+            onPress={vm.onEdit}
+            testID={ids.edit}
+          />
+        ) : null}
+        {renderMenu()}
+      </View>
+    );
+  }
+
+  function renderHeader() {
+    if (!routine) {
+      return null;
+    }
+
+    const active = vm.tasks.length;
+    const archived = vm.archivedTasks.length;
+
+    return (
+      <Card>
+        <View style={styles.header}>
+          <IconTile
+            color={routine.color}
+            name={routine.icon}
+            size={compact ? "xl" : "xxl"}
+          />
+          <View style={styles.headerText}>
+            <View style={styles.titleLine}>
+              <Text.Title
+                accessibilityRole="header"
+                numberOfLines={2}
+                testID={ids.title}
+                value={routine.name}
+              />
+              {vm.isFamily || routine.readOnly ? (
+                <OwnerBadge
+                  name={routine.owner.name}
+                  readOnly={routine.readOnly}
+                />
+              ) : null}
+            </View>
+            {routine.description ? (
+              <Text.Body value={routine.description} />
+            ) : null}
+            <Text.Caption
+              tone="secondary"
+              value={[
+                t(pluralKey("routines.detail.activeTasks", active), {
+                  count: active,
+                }),
+                archived > 0
+                  ? t(pluralKey("routines.detail.archivedCount", archived), {
+                      count: archived,
+                    })
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          </View>
+          {compact ? null : renderActions()}
+        </View>
+      </Card>
+    );
+  }
+
+  function renderTasks() {
+    const onPress = vm.writable ? vm.onTaskPress : undefined;
+
+    return (
+      <Card padding="none" testID={ids.screen}>
+        <View style={styles.listHeader}>
+          <Text.Heading value={t("routines.detail.tasksTitle")} />
+          {vm.writable && !compact ? (
+            <Button.Primary
+              label={t("routines.detail.newTask")}
+              onPress={vm.onNewTask}
+              testID={ids.newTask}
+            />
+          ) : null}
+        </View>
+        {vm.tasks.length === 0 ? (
+          <View style={styles.empty} testID={ids.empty}>
+            <Text.Body
+              tone="secondary"
+              value={t("routines.detail.emptyTasks")}
+            />
+            {vm.writable ? (
+              <Button.Secondary
+                label={t("routines.detail.newTask")}
+                onPress={vm.onNewTask}
+              />
+            ) : null}
+          </View>
+        ) : (
+          vm.tasks.map((model) => (
+            <Fragment key={model.id}>
+              <Divider />
+              <TaskRow compact={compact} model={model} onPress={onPress} />
+            </Fragment>
+          ))
+        )}
+        {vm.archivedTasks.length > 0 ? (
+          <>
+            <Divider />
+            <ArchivedTasksRow
+              expanded={vm.archivedOpen}
+              onReactivate={vm.writable ? vm.onReactivateTask : undefined}
+              onToggle={vm.onArchivedToggle}
+              tasks={vm.archivedTasks}
+            />
+          </>
+        ) : null}
+      </Card>
+    );
+  }
+
+  function renderBanner() {
+    if (!routine) {
+      return null;
+    }
+
+    if (routine.readOnly) {
+      return (
+        <Callout testID={ids.banner} tone="warning">
+          <Text.Caption value={t("routines.archived.readOnly")} />
+        </Callout>
+      );
+    }
+
+    return vm.isArchived ? (
+      <Callout testID={ids.banner} tone="warning">
+        <Text.Caption value={t("routines.archived.banner")} />
+      </Callout>
+    ) : null;
+  }
+
+  function renderBody() {
+    if (vm.isLoading) {
+      return <Skeleton.Card testID={ids.loading} />;
+    }
+
+    if (vm.errorKey || !routine) {
+      return (
+        <ErrorState
+          message={t(vm.errorKey ?? "routines.detail.error")}
+          onRetry={vm.onRetry}
+          retryLabel={t("common.actions.tryAgain")}
+          testID={ids.error}
+        />
+      );
+    }
+
+    const inline = !compact && vm.confirm === "delete";
+
+    return (
+      <>
+        {renderBanner()}
+        {renderHeader()}
+        {vm.actionError ? (
+          <Text.Caption tone="expense" value={t(vm.actionError)} />
+        ) : null}
+        <View style={styles.body}>
+          <View style={styles.list}>{renderTasks()}</View>
+          {inline ? (
+            <View style={styles.aside}>
+              <DeleteRoutineConfirm
+                count={vm.taskTotal}
+                layout="inline"
+                loading={vm.isMutating}
+                name={routine.name}
+                onArchive={vm.isArchived ? undefined : vm.onArchive}
+                onCancel={vm.onConfirmCancel}
+                onDelete={vm.onDeleteConfirm}
+                visible
+              />
+            </View>
+          ) : null}
+        </View>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Screen scroll testID={ids.screen}>
+        <View style={styles.screen}>
+          <View style={styles.topBar}>
+            <Button.Ghost
+              icon="arrow-left"
+              inline
+              label={t("routines.detail.back")}
+              onPress={vm.onBack}
+              testID={ids.back}
+            />
+            {compact && routine ? renderActions() : null}
+          </View>
+          {renderBody()}
+        </View>
+      </Screen>
+      {compact && vm.writable ? (
+        <Fab
+          extended
+          label={t("routines.detail.newTaskShort")}
+          onPress={vm.onNewTask}
+          testID={ids.newTask}
+        />
+      ) : null}
+      {routine && compact && vm.confirm === "delete" ? (
+        <DeleteRoutineConfirm
+          count={vm.taskTotal}
+          layout="dialog"
+          loading={vm.isMutating}
+          name={routine.name}
+          onArchive={vm.isArchived ? undefined : vm.onArchive}
+          onCancel={vm.onConfirmCancel}
+          onDelete={vm.onDeleteConfirm}
+          visible
+        />
+      ) : null}
+      {routine && vm.confirm === "move" ? (
+        <ConfirmDialog
+          cancelLabel={t("common.actions.cancel")}
+          closeLabel={t("common.actions.close")}
+          confirmLabel={t("routines.move.confirm")}
+          loading={vm.isMutating}
+          message={t("routines.move.confirmSingle", {
+            family: vm.moveFamilyName,
+            name: routine.name,
+          })}
+          onCancel={vm.onConfirmCancel}
+          onConfirm={vm.onMoveConfirm}
+          testID={routineTestIds.move.confirm}
+          title={t("routines.move.title")}
+          visible
+        />
+      ) : null}
+    </>
+  );
+}
+
+export default Wide;

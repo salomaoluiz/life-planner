@@ -12,6 +12,10 @@ import {
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import { screenPath } from "@screens/Navigation/models/modalPath";
 import {
+  getRoutineSection,
+  ROUTINE_SECTIONS,
+} from "@screens/Routine/Layout/models/routineSections";
+import {
   getStockSection,
   STOCK_SECTIONS,
 } from "@screens/Stock/Layout/models/stockSections";
@@ -28,9 +32,13 @@ export default useSectionPickerViewModel;
 
 function moduleOf(
   path: string,
-): "financial" | "investment" | "stock" | "travel" {
+): "financial" | "investment" | "routines" | "stock" | "travel" {
   if (path.startsWith("/investments")) {
     return "investment";
+  }
+
+  if (path.startsWith("/routines")) {
+    return "routines";
   }
 
   if (path.startsWith("/travel")) {
@@ -49,12 +57,14 @@ function useSectionPickerViewModel() {
   const sections = {
     financial: FINANCIAL_SECTIONS,
     investment: INVESTMENT_SECTIONS,
+    routines: ROUTINE_SECTIONS,
     stock: STOCK_SECTIONS,
     travel: TRAVEL_SECTIONS,
   }[module];
   const current = {
     financial: getFinancialSection,
     investment: getInvestmentSection,
+    routines: getRoutineSection,
     stock: getStockSection,
     travel: getTravelSection,
   }[module](path);

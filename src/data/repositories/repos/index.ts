@@ -8,6 +8,7 @@ import * as familyMember from "./familyMember";
 import * as financial from "./financial";
 import * as investment from "./investment";
 import * as notification from "./notification";
+import * as routine from "./routine";
 import * as stock from "./stock";
 import * as travel from "./travel";
 import * as user from "./user";
@@ -24,6 +25,7 @@ const listRepositories = {
   ...financial,
   ...investment,
   ...notification,
+  ...routine,
   ...stock,
   ...travel,
   ...user,

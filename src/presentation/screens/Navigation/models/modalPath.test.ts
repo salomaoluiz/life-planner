@@ -55,8 +55,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the thirty-two bases (Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(32);
+  it("SHOULD accept exactly the thirty-three bases (Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(33);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -131,6 +131,16 @@ describe("isValidBase", () => {
     expect(isValidBase("/travel/trip/trip-1/packing")).toBe(true);
     expect(isValidBase("/travel/packing-templates")).toBe(true);
     expect(isValidBase("/travel/travel_trip_form")).toBe(false);
+    expect(isValidBase("/routines")).toBe(true);
+    expect(isValidBase("/routines/detail/routine-1")).toBe(true);
+    expect(isValidBase("/routines/detail/routine-1/extra")).toBe(false);
+    expect(isValidBase("/routines/routines_routine_form")).toBe(false);
+    expect(
+      splitModalPath("/routines/detail/routine-1/routines_task_form"),
+    ).toMatchObject({
+      base: "/routines/detail/routine-1",
+      modal: "routines_task_form",
+    });
     expect(
       splitModalPath("/travel/trip/trip-1/travel_trip_form"),
     ).toMatchObject({ base: "/travel/trip/trip-1", modal: "travel_trip_form" });
@@ -167,9 +177,9 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 88 unique modal names", () => {
-  expect(MODAL_NAMES).toHaveLength(88);
-  expect(new Set(MODAL_NAMES).size).toBe(88);
+it("SHOULD have 91 unique modal names", () => {
+  expect(MODAL_NAMES).toHaveLength(91);
+  expect(new Set(MODAL_NAMES).size).toBe(91);
 });
 
 describe("screenPath", () => {

@@ -1,0 +1,322 @@
+import { View } from "react-native";
+
+import {
+  AdaptiveViewProps,
+  BottomSheet,
+  Button,
+  ConfirmDialog,
+  FormColumns,
+  IconTile,
+  Text,
+  TextField,
+  useDensity,
+} from "@components";
+import Skeleton from "@components/Skeleton";
+import { useKitTheme } from "@components/utils/useKitTheme";
+import { useTranslation } from "@presentation/i18n";
+import FrequencyKindButtons from "@screens/Routine/components/FrequencyKindButtons";
+import { toIsoDay } from "@screens/Routine/models/dates";
+import routineTestIds from "@screens/Routine/testIds";
+
+import AssigneeChips from "../components/AssigneeChips";
+import DateRangeFields from "../components/DateRangeFields";
+import FrequencyFields from "../components/FrequencyFields";
+import TaskSummaryBox from "../components/TaskSummaryBox";
+import TimeOfDayField from "../components/TimeOfDayField";
+import { TaskFormVM } from "../hooks";
+
+const ids = routineTestIds.task;
+const DIALOG_WIDTH = 1000;
+
+function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
+  const { t } = useTranslation();
+  const { spacing } = useKitTheme();
+  const compact = useDensity().density === "compact";
+  const showErrors = vm.triedSave;
+  const { state } = vm;
+  const column = { gap: spacing.md };
+  const once = state.frequency === "once";
+
+  function nameError() {
+    if (vm.nameTaken) {
+      return t("routines.errors.TASK_NAME_TAKEN");
+    }
+
+    return showErrors && vm.errors.name ? t("routines.task.name") : undefined;
+  }
+
+  function renderRange() {
+    if (once) {
+      return null;
+    }
+
+    if (compact && !vm.rangeOpen) {
+      return (
+        <View
+          style={{
+            alignItems: "center",
+            flexDirection: "row",
+            gap: spacing.xs,
+          }}
+        >
+          <Text.Caption
+            testID={ids.scheduleLine}
+            tone="secondary"
+            value={t("routines.task.scheduleLine", {
+              end: state.endDate
+                ? state.endDate
+                : t("routines.task.scheduleNoEnd"),
+              start:
+                state.startDate === vm.today
+                  ? t("routines.task.scheduleToday")
+                  : state.startDate,
+            })}
+          />
+          <Button.Ghost
+            inline
+            label={t("routines.task.change")}
+            onPress={vm.onRangeToggle}
+          />
+        </View>
+      );
+    }
+
+    return (
+      <DateRangeFields
+        endDate={state.endDate}
+        error={showErrors && vm.errors.dates}
+        onEndChange={(date) => vm.onEndChange(date ? toIsoDay(date) : "")}
+        onStartChange={(date) => {
+          if (date) {
+            vm.onStartChange(toIsoDay(date));
+          }
+        }}
+        startDate={state.startDate}
+      />
+    );
+  }
+
+  const nameField = (
+    <TextField
+      error={nameError()}
+      label={t("routines.task.name")}
+      maxLength={80}
+      onChangeText={vm.onNameChange}
+      testID={ids.name}
+      value={state.name}
+    />
+  );
+  const noteField = (
+    <TextField
+      counter={`${state.notes.length}/1000`}
+      error={
+        showErrors && vm.errors.notes ? t("routines.task.note") : undefined
+      }
+      label={t("routines.task.note")}
+      maxLength={1000}
+      minLines={2}
+      multiline
+      onChangeText={vm.onNotesChange}
+      testID={ids.note}
+      value={state.notes}
+    />
+  );
+  const assignees = vm.isFamily ? (
+    <AssigneeChips
+      members={vm.members}
+      onChange={vm.onAssigneesChange}
+      value={state.assigneeIds}
+    />
+  ) : null;
+  const timeField = (
+    <TimeOfDayField
+      choice={state.timeChoice}
+      error={showErrors && vm.errors.time}
+      onChoiceChange={vm.onTimeChoiceChange}
+      onPeriodChange={vm.onPeriodChange}
+      onTimeChange={vm.onTimeTextChange}
+      period={state.period}
+      time={state.timeText}
+    />
+  );
+  const frequency = (
+    <>
+      <FrequencyKindButtons
+        onChange={vm.onFrequencyChange}
+        value={state.frequency}
+      />
+      <FrequencyFields
+        onEveryIntervalChange={vm.onEveryIntervalChange}
+        onEveryUnitChange={vm.onEveryUnitChange}
+        onOnceDateChange={(date) => {
+          if (date) {
+            vm.onStartChange(toIsoDay(date));
+          }
+        }}
+        onTimesChange={vm.onTimesChange}
+        onWeekdaysChange={vm.onWeekdaysChange}
+        onWeeksChange={vm.onWeeksChange}
+        state={state}
+      />
+      {showErrors && (vm.errors.weekdays || vm.errors.interval) ? (
+        <Text.Caption
+          tone="expense"
+          value={t("routines.errors.FREQUENCY_INVALID")}
+        />
+      ) : null}
+      {renderRange()}
+    </>
+  );
+  // Two columns on web and tablet: the left one is what the task is, the right one when it happens.
+  const left = (
+    <View style={column}>
+      {nameField}
+      {noteField}
+      {assignees}
+      {timeField}
+    </View>
+  );
+  const right = (
+    <View style={column}>
+      {frequency}
+      <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
+    </View>
+  );
+  // One column on the phone, in the order of the sheet artboard: the sticky footer carries the summary.
+  const stacked = (
+    <View style={column}>
+      {nameField}
+      {frequency}
+      {timeField}
+      {assignees}
+      {noteField}
+    </View>
+  );
+
+  function renderBody() {
+    if (vm.isLoading || !vm.routine) {
+      return <Skeleton.Card />;
+    }
+
+    return (
+      <View style={column}>
+        {compact ? stacked : <FormColumns left={left} right={right} />}
+        {vm.formError ? (
+          <Text.Caption
+            testID={ids.error}
+            tone="expense"
+            value={t(vm.formError)}
+          />
+        ) : null}
+      </View>
+    );
+  }
+
+  const owner =
+    vm.routine && vm.routine.owner.name !== ""
+      ? vm.routine.owner.name
+      : t("routines.form.personal");
+
+  return (
+    <>
+      <BottomSheet
+        closeLabel={t("common.actions.close")}
+        footer={
+          <View style={{ gap: spacing.xs }}>
+            {compact ? (
+              <Text.Caption
+                numberOfLines={2}
+                testID={ids.summary}
+                tone="secondary"
+                value={vm.summaryLine}
+              />
+            ) : null}
+            <Button.Primary
+              fullWidth
+              label={t(
+                vm.isEditing ? "routines.task.save" : "routines.task.create",
+              )}
+              loading={vm.isSaving}
+              onPress={vm.onSave}
+              size="lg"
+              testID={ids.save}
+            />
+          </View>
+        }
+        footerSecondary={
+          <Button.Secondary
+            fullWidth
+            label={t("routines.task.cancel")}
+            onPress={vm.onClose}
+            size="lg"
+            testID={ids.cancel}
+          />
+        }
+        footerStart={
+          vm.isEditing ? (
+            <View
+              style={{ flexDirection: "row", gap: spacing.md }}
+              testID={ids.options}
+            >
+              <Button.Ghost
+                inline
+                label={t("routines.task.archive")}
+                onPress={vm.onArchive}
+                testID={ids.archive}
+              />
+              <Button.Ghost
+                inline
+                label={t("routines.task.delete")}
+                onPress={vm.onDeleteRequest}
+                testID={ids.delete}
+                tone="expense"
+              />
+            </View>
+          ) : undefined
+        }
+        leading={
+          vm.routine ? (
+            <IconTile
+              color={vm.routine.color}
+              name={vm.routine.icon}
+              size="md"
+            />
+          ) : undefined
+        }
+        onClose={vm.onClose}
+        presentation="inline"
+        size="form"
+        subtitle={
+          vm.routine
+            ? t("routines.task.subtitle", {
+                owner,
+                routine: vm.routine.name,
+              })
+            : undefined
+        }
+        title={t(
+          vm.isEditing ? "routines.task.title.edit" : "routines.task.title.new",
+        )}
+        visible
+        wideMaxWidth={DIALOG_WIDTH}
+      >
+        {renderBody()}
+      </BottomSheet>
+      {vm.confirmDelete ? (
+        <ConfirmDialog
+          cancelLabel={t("common.actions.cancel")}
+          closeLabel={t("common.actions.close")}
+          confirmLabel={t("routines.delete.confirm")}
+          message={t("routines.task.deleteMessage")}
+          onCancel={vm.onDeleteCancel}
+          onConfirm={vm.onDeleteConfirm}
+          testID={ids.deleteConfirm}
+          title={t("routines.task.deleteTitle", { name: state.name })}
+          visible
+        />
+      ) : null}
+    </>
+  );
+}
+
+export default Wide;

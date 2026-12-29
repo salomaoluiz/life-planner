@@ -8,6 +8,7 @@ export * from "./familyMember";
 export * from "./financial";
 export * from "./form";
 export * from "./investment";
+export * from "./routine";
 export * from "./stock";
 export * from "./travel";
 export * from "./version";

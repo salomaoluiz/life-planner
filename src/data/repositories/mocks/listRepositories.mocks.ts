@@ -272,6 +272,17 @@ const repositoriesMocks: Repositories = {
     updateDevice: jest.fn(),
     updatePreferences: jest.fn(),
   },
+  routineRepository: {
+    createRoutine: jest.fn(),
+    createRoutineTask: jest.fn(),
+    deleteRoutine: jest.fn(),
+    deleteRoutineTask: jest.fn(),
+    getRoutine: jest.fn(),
+    getRoutines: jest.fn(),
+    updateRoutine: jest.fn(),
+    updateRoutineTask: jest.fn(),
+  },
+
   stockRepository: {
     addPurchaseRowByCode: jest.fn(),
     addShoppingListRow: jest.fn(),

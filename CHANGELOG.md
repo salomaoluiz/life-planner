@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.39.0] - 2026-12-23
+
+### Added
+
+- New "Routines" module: routines of a person or a family with a color and an icon, listed with owner filters and an archived list (spec 173).
+- Tasks with a frequency (every day, days of the week, every N days, months or years, X times a week, once), a time of day and assignees, with a live summary and the next dates in the form (spec 173).
+- Archive, reactivate, move to the family and delete a routine or a task, with the confirmation that counts the tasks (spec 173).
+- "Routines" in the navigation rail, the bottom bar and the history filter (spec 173).
+
 ## [5.38.0] - 2026-12-23
 
 ### Added

@@ -12,11 +12,12 @@ export interface AvatarViewProps {
   name?: string;
   pending?: boolean;
   photoUrl?: string;
-  size?: "lg" | "md" | "sm";
+  /** xs (28) is the assignee stack of a routine (spec 173) */
+  size?: "lg" | "md" | "sm" | "xs";
   testID?: string;
 }
 
-const SIZES = { lg: 48, md: 44, sm: 36 };
+const SIZES = { lg: 48, md: 44, sm: 36, xs: 28 };
 
 function AvatarView(props: AvatarViewProps) {
   const { colors, radius, sizes } = useKitTheme();
@@ -43,8 +44,9 @@ function AvatarView(props: AvatarViewProps) {
     },
   });
   let content = (
-    <Text.BodyStrong
+    <InitialText
       color={tone.foreground}
+      small={props.size === "xs"}
       testID={testID && `${testID}-initial`}
       value={initial}
     />
@@ -75,6 +77,19 @@ function AvatarView(props: AvatarViewProps) {
     <View style={styles.root} testID={testID}>
       {content}
     </View>
+  );
+}
+
+function InitialText(props: {
+  color: string;
+  small: boolean;
+  testID?: string;
+  value: string;
+}) {
+  const Label = props.small ? Text.Caption : Text.BodyStrong;
+
+  return (
+    <Label color={props.color} testID={props.testID} value={props.value} />
   );
 }
 

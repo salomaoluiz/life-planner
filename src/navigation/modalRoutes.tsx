@@ -180,6 +180,15 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
     "PrepaymentModal",
   ),
   quick_add: lazyModal(async () => import("@screens/QuickAdd")),
+  routines_move_family: lazyModal(
+    async () => import("@screens/Routine/Modals/MoveToFamilyModal"),
+  ),
+  routines_routine_form: lazyModal(
+    async () => import("@screens/Routine/Modals/RoutineFormModal"),
+  ),
+  routines_task_form: lazyModal(
+    async () => import("@screens/Routine/Modals/TaskFormModal"),
+  ),
   section_picker: lazyModal(
     async () => import("@screens/Financial/SectionPicker"),
   ),

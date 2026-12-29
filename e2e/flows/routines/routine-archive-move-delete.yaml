@@ -1,0 +1,135 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-archive-move-delete
+tags:
+  - routines
+  - spec-173
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 173: archive a routine (it leaves the list and appears under Archived), reactivate it, move it from personal to
+# the family (the owner badge becomes the family) and delete it after the confirmation, which counts its tasks.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      USER_ID: ${output.USER_ID}
+      NAME: E2E Pets
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Feed
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Walk
+      KIND: WEEKDAYS
+      TIME: "08:00"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+# Archive: the routine goes read only with its tasks kept.
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-archive"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.banner"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.back"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+# It is under Archived, where Reactivate brings it back.
+- tapOn:
+    id: "routines.list.archived-link"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card-reactivate.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card-reactivate.${output.ROUTINE}"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.list.card-reactivate.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.archived-link"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+# Move to the family (the only one): confirm, then the owner badge is the family.
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-move"
+- extendedWaitUntil:
+    visible:
+      id: "routines.move.confirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "routines.move.confirm-confirm"
+- extendedWaitUntil:
+    visible: ${output.FAMILY_NAME}
+    timeout: 20000
+# Delete: the confirmation counts the two tasks.
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-delete"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.delete-confirm"
+    timeout: 20000
+- assertVisible: ".*2 tasks will be deleted.*"
+- tapOn:
+    id: "routines.detail.delete-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000

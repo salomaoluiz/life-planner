@@ -33,6 +33,7 @@ function Compact({ vm }: AdaptiveViewProps<ActivityVM>) {
                 { label: t("activity.module.finance"), value: "FINANCE" },
                 { label: t("activity.module.investment"), value: "INVESTMENT" },
                 { label: t("activity.module.travel"), value: "TRAVEL" },
+                { label: t("activity.module.routine"), value: "ROUTINE" },
               ]}
               testID={activityTestIds.moduleSwitch}
               value={vm.module}

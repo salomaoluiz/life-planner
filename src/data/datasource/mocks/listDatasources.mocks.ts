@@ -263,6 +263,17 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     updateDevice: jest.fn(),
     updatePreferences: jest.fn(),
   },
+  routineDatasource: {
+    createRoutine: jest.fn(),
+    createRoutineTask: jest.fn(),
+    deleteRoutine: jest.fn(),
+    deleteRoutineTask: jest.fn(),
+    getRoutine: jest.fn(),
+    getRoutines: jest.fn(),
+    updateRoutine: jest.fn(),
+    updateRoutineTask: jest.fn(),
+  },
+
   stockDatasource: {
     addPurchaseRowByCode: jest.fn(),
     addShoppingListRow: jest.fn(),

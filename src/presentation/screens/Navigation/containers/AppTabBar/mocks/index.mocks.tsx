@@ -28,6 +28,7 @@ function buildProps(activeIndex = 0): BottomTabBarProps {
     { key: "family-key", name: "family/index" },
     { key: "settings-key", name: "settings" },
     { key: "investments-key", name: "investments" },
+    { key: "routines-key", name: "routines" },
   ];
 
   return {

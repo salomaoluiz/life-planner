@@ -24,7 +24,7 @@ Clean Architecture: `app/` (expo-router routes) → `src/presentation` → `src/
 | Writing/updating tests and `mocks/` files                                        | `.claude/context/testing.md`                                                          |
 | New table/column, RLS policies, triggers                                         | `.claude/context/database.md`                                                         |
 | Lint rules, import order, naming, commit flow                                    | `.claude/context/conventions.md`                                                      |
-| What already exists in a module (file inventory per layer)                       | `docs/ai/modules/<auth\|family\|familyMember\|financial\|home\|investment\|stock>.md` |
+| What already exists in a module (file inventory per layer)                       | `docs/ai/modules/<auth\|family\|familyMember\|financial\|home\|investment\|routine\|stock>.md` |
 | Backend API (`../life-planner-back`): endpoints, auth, contract, Supabase → API  | `.claude/context/backend.md`                                                          |
 | E2E flows, testIDs, running the suite                                            | `.claude/context/e2e.md`                                                              |
 | Sentry: errors, release, source maps, privacy of events (spec 106)               | `.claude/context/monitoring.md`                                                       |
