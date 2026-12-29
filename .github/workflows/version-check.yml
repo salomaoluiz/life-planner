@@ -2,8 +2,6 @@ name: Version Check
 
 on:
   pull_request:
-    branches:
-      - main
 
 jobs:
   version-check:
@@ -20,11 +18,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch main
-        run: git fetch origin main
+      - name: Fetch base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git fetch origin "$BASE_REF"
 
       - name: Check version bump and changelog
         env:
           HUSKY: "0"
           PR_TITLE: ${{ github.event.pull_request.title }}
+          VERSION_BASE_REF: origin/${{ github.base_ref }}
         run: node scripts/check-version.mjs
