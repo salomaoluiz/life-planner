@@ -75,3 +75,37 @@ it("SHOULD cancel a request AND say so", async () => {
   expect(useCases.cancelSwapRequestUseCase.execute).toHaveBeenCalledWith("q-1");
   expect(notify).toHaveBeenCalledWith("routines.swap.cancelled");
 });
+
+it("SHOULD skip an override WITHOUT a previous owner AND undo nothing for an unknown card", async () => {
+  jest.mocked(useCases.acceptSwapRequestUseCase.execute).mockResolvedValue({
+    item: request,
+    overrides: [{ dueDate: "2026-12-25", previousUserId: null, taskId: "t-1" }],
+  } as never);
+  const { result } = renderHook(() => useRequestMutations(notify));
+
+  await act(async () => result.current.accept(request));
+  expect(result.current.results["q-1"]).toMatchObject({ back: [] });
+
+  await act(async () => result.current.undo("q-1"));
+  await act(async () => result.current.undo("unknown"));
+  expect(useCases.setOccurrenceOwnerUseCase.execute).not.toHaveBeenCalled();
+});
+
+it("SHOULD toast the translated error WHEN a refuse or a cancel fails with another error", async () => {
+  jest
+    .mocked(useCases.refuseSwapRequestUseCase.execute)
+    .mockRejectedValue(new Error("boom"));
+  jest
+    .mocked(useCases.cancelSwapRequestUseCase.execute)
+    .mockRejectedValue(new RoutineStale());
+  const { result } = renderHook(() => useRequestMutations(notify));
+
+  await act(async () => result.current.refuse(request));
+  expect(notify).toHaveBeenCalledTimes(1);
+  expect(notify).not.toHaveBeenCalledWith("routines.swap.error.notOpen");
+  expect(result.current.results["q-1"]).toBeUndefined();
+
+  await act(async () => result.current.cancel("q-1"));
+  expect(notify).toHaveBeenLastCalledWith("routines.swap.error.notOpen");
+  expect(result.current.busy).toBeNull();
+});

@@ -172,6 +172,7 @@ describe("defaults", () => {
       rotationNext: null,
       rotationUnit: null,
       time: expect.anything(),
+      weight: 2,
     });
     expect(result.week).toEqual({ done: 0, target: 1 });
     expect(result.mark).toEqual({
@@ -204,7 +205,12 @@ describe("defaults", () => {
       readOnly: false,
     });
     expect(day.routines["r-2"].owner.id).toBe("undefined");
-    expect(day.summary).toEqual({ done: 0, due: 0, skipped: 0 });
+    expect(day.summary).toEqual({
+      done: 0,
+      due: 0,
+      incomingRequests: 0,
+      skipped: 0,
+    });
   });
 });
 

@@ -74,3 +74,34 @@ describe("isExpired", () => {
     expect(isExpired(at, new Date("2026-12-23T20:00:01.000Z"))).toBe(true);
   });
 });
+
+describe("shortDate parts", () => {
+  it("SHOULD fall back to an empty label WHEN the formatter gives no weekday or day", () => {
+    const original = Intl.DateTimeFormat;
+    let calls = 0;
+
+    jest.spyOn(Intl, "DateTimeFormat").mockImplementation(((
+      languageTag: string,
+      options: Intl.DateTimeFormatOptions,
+    ) => {
+      const real = new original(languageTag, options);
+
+      calls += 1;
+
+      return calls === 4
+        ? { formatToParts: () => [] }
+        : (real as Intl.DateTimeFormat);
+    }) as never);
+
+    const label = expiryLabel(
+      "2026-12-25T15:00:00.000Z",
+      new Date("2026-12-23T15:00:00.000Z"),
+      "en-US",
+      "UTC",
+    );
+
+    jest.restoreAllMocks();
+
+    expect(label.date).toBe("");
+  });
+});

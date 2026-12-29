@@ -60,3 +60,26 @@ it("SHOULD read each event from the snapshot, names only", () => {
     'Marina mudou "Trash" today 20:00 para Ana.',
   );
 });
+
+it("SHOULD fall back to empty names AND the description WHEN the snapshot has no names", () => {
+  const t = jest.fn((_key: string, params?: Record<string, unknown>) =>
+    JSON.stringify(params),
+  );
+
+  routineItemLabel(
+    { snapshot: { description: "Fallback task" } } as never,
+    t as never,
+  );
+
+  expect(t).toHaveBeenCalledWith(
+    "notifications.routineSwap.newPass",
+    expect.objectContaining({
+      name: "",
+      owner: "",
+      task: "Fallback task",
+      theirs: "",
+      when: "",
+      yours: "",
+    }),
+  );
+});
