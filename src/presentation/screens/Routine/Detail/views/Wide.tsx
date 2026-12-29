@@ -21,10 +21,12 @@ import { useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import DeleteRoutineConfirm from "@screens/Routine/components/DeleteRoutineConfirm";
 import OwnerBadge from "@screens/Routine/components/OwnerBadge";
+import RoutineMenu, {
+  RoutineMenuItem,
+} from "@screens/Routine/components/RoutineMenu";
 import routineTestIds from "@screens/Routine/testIds";
 
 import ArchivedTasksRow from "../components/ArchivedTasksRow";
-import RoutineMenu, { RoutineMenuItem } from "../components/RoutineMenu";
 import TaskRow from "../components/TaskRow";
 import { RoutineDetailVM } from "../hooks";
 import useStyles from "../styles";
@@ -282,6 +284,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
                 count={vm.taskTotal}
                 layout="inline"
                 loading={vm.isMutating}
+                marks={vm.markTotal}
                 name={routine.name}
                 onArchive={vm.isArchived ? undefined : vm.onArchive}
                 onCancel={vm.onConfirmCancel}
@@ -325,6 +328,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
           count={vm.taskTotal}
           layout="dialog"
           loading={vm.isMutating}
+          marks={vm.markTotal}
           name={routine.name}
           onArchive={vm.isArchived ? undefined : vm.onArchive}
           onCancel={vm.onConfirmCancel}

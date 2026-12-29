@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Params: TOKEN, TASK_ID, DUE_DATE (YYYY-MM-DD). Marks that occurrence done as the token's user.
+- runScript:
+    file: ../../scripts/setup/mark-routine-task.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}
+      DUE_DATE: ${DUE_DATE}

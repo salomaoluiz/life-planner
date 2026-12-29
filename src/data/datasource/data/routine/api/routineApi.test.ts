@@ -10,6 +10,7 @@ jest.mock("@infrastructure/api", () => ({
     get: jest.fn(),
     patch: jest.fn(),
     post: jest.fn(),
+    put: jest.fn(),
   },
 }));
 
@@ -114,11 +115,11 @@ it("SHOULD create AND patch a task", async () => {
   expect(created.id).toBe("t-1");
 });
 
-describe("errors", () => {
-  function refusal(code: string, statusCode = 422) {
-    return new ApiBusinessError("refused", statusCode, {}, { code });
-  }
+function refusal(code: string, statusCode = 422) {
+  return new ApiBusinessError("refused", statusCode, {}, { code });
+}
 
+describe("errors", () => {
   it("SHOULD map a 422 code to a RoutineRefused", async () => {
     jest.mocked(api.post).mockRejectedValue(refusal("ROUTINE_NAME_TAKEN"));
 
@@ -203,5 +204,83 @@ describe("errors", () => {
       routineApi.updateRoutineTask({ archived: true, id: "t" }),
     ).rejects.toThrow();
     await expect(routineApi.deleteRoutineTask("t")).rejects.toThrow();
+  });
+});
+
+describe("marks and the day (spec 174)", () => {
+  const occurrence = {
+    dueDate: "2026-12-21",
+    mark: null,
+    routineId: "r-1",
+    state: "PENDING",
+    task: { assigneeIds: [], frequencyKind: "INTERVAL", name: "Dishes" },
+    taskId: "t-1",
+  };
+
+  it("SHOULD read a day with its date AND owner in the query", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      date: "2026-12-22",
+      items: [occurrence],
+      today: "x",
+    });
+
+    const day = await routineApi.getDay({ date: "2026-12-22", ownerId: "o-1" });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/day?date=2026-12-22&ownerId=o-1",
+    );
+    expect(day.items[0].taskId).toBe("t-1");
+  });
+
+  it("SHOULD read today without a query string", async () => {
+    jest.mocked(api.get).mockResolvedValue({ date: "d", today: "d" });
+
+    await routineApi.getDay({});
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/day");
+  });
+
+  it("SHOULD put a mark on the task and due date AND map the occurrence", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      item: {
+        ...occurrence,
+        mark: { id: "m-1", markedAt: "x", status: "DONE" },
+        state: "DONE",
+      },
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "2026-12-21",
+      input: { doneById: "u-2", status: "DONE" },
+      taskId: "t-1",
+    });
+
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/2026-12-21",
+      { doneById: "u-2", status: "DONE" },
+    );
+    expect(result.mark?.status).toBe("DONE");
+  });
+
+  it("SHOULD delete a mark (undo)", async () => {
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await routineApi.deleteMark({ dueDate: "2026-12-21", taskId: "t-1" });
+
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/2026-12-21",
+    );
+  });
+
+  it("SHOULD map WEEK_TARGET_REACHED to a RoutineRefused", async () => {
+    jest.mocked(api.put).mockRejectedValue(refusal("WEEK_TARGET_REACHED"));
+
+    await expect(
+      routineApi.setMark({
+        dueDate: "d",
+        input: { status: "DONE" },
+        taskId: "t",
+      }),
+    ).rejects.toMatchObject({ routineCode: "WEEK_TARGET_REACHED" });
   });
 });

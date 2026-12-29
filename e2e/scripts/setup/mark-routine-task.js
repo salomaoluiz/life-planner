@@ -1,0 +1,18 @@
+// Maestro runScript (GraalJS). Marks one occurrence of a routine task done through the API (spec 174).
+// Reads E2E_API_URL, TOKEN, TASK_ID and DUE_DATE ("YYYY-MM-DD") from env. The mark is done by the token's user.
+// Never logs the token.
+var response = http.put(
+  E2E_API_URL + "/v1/routines/tasks/" + TASK_ID + "/marks/" + DUE_DATE,
+  {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + TOKEN,
+    },
+    body: JSON.stringify({ status: "DONE" }),
+  },
+);
+if (!response.ok) {
+  throw new Error(
+    "E2E setup: routine mark failed with status " + response.status,
+  );
+}

@@ -21,7 +21,7 @@ it("SHOULD NOT repeat a test id", () => {
 it("SHOULD keep the module ids under routines.<screen>.<element>", () => {
   const ids = collect({ ...routineTestIds, nav: undefined });
 
-  ids.forEach((id) => expect(id).toMatch(/^routines\.[a-z]+\./));
+  ids.forEach((id) => expect(id).toMatch(/^routines\.[a-zA-Z]+\./));
 });
 
 it("SHOULD build the parametrized ids", () => {
@@ -29,4 +29,19 @@ it("SHOULD build the parametrized ids", () => {
     "routines.form.swatches-swatch-#4F5BD5",
   );
   expect(routineTestIds.task.weekday(3)).toBe("routines.task.weekday.3");
+});
+
+it("SHOULD build the Today ids of a row (spec 174)", () => {
+  expect(routineTestIds.today.row("t-1", "2026-12-21")).toBe(
+    "routines.today.row.t-1.2026-12-21",
+  );
+  expect(routineTestIds.today.doNow("t-1", "2026-12-22")).toBe(
+    "routines.today.next-do-now.t-1.2026-12-22",
+  );
+  expect(routineTestIds.markBy.option("u-2")).toBe(
+    "routines.markBy.option.u-2",
+  );
+  expect(routineTestIds.skip.chip("NO_TIME")).toBe(
+    "routines.skip.chip.NO_TIME",
+  );
 });

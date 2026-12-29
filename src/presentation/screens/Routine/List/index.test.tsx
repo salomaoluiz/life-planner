@@ -148,7 +148,10 @@ it("SHOULD load more, show an action error AND confirm a delete", () => {
   const vm = setup({
     actionError: "routines.errors.ROUTINE_NAME_TAKEN",
     canLoadMore: true,
-    deleting: routineFixture({ name: "House", taskCount: 2 }),
+    deleting: {
+      marks: 12,
+      routine: routineFixture({ name: "House", taskCount: 2 }),
+    },
   });
 
   fireEvent.press(screen.getByText("routines.list.loadMore"));
@@ -156,6 +159,11 @@ it("SHOULD load more, show an action error AND confirm a delete", () => {
 
   expect(
     screen.getByText("routines.errors.ROUTINE_NAME_TAKEN"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText(
+      'routines.delete.messageWithMarks {"count":2,"marks":12,"name":"House"}',
+    ),
   ).toBeOnTheScreen();
   expect(vm.onLoadMore).toHaveBeenCalled();
   expect(vm.onDeleteConfirm).toHaveBeenCalled();

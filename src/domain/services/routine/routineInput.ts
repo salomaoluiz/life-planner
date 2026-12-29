@@ -1,5 +1,7 @@
 import {
   CreateRoutineTaskInput,
+  ROUTINE_SKIP_REASON_MAX,
+  SetMarkInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
 
@@ -9,6 +11,28 @@ export function emptyToNull(value?: null | string): null | string {
   const trimmed = value?.trim() ?? "";
 
   return trimmed === "" ? null : trimmed;
+}
+
+// Spec 174 FR 15: the skip text is trimmed and an empty one is not sent; the reason key travels as it is. A text over
+// the limit is refused here (`null`) so the use case answers the same code as the API.
+export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
+  if (input.status === "DONE") {
+    return input.doneById
+      ? { doneById: input.doneById, status: "DONE" }
+      : input;
+  }
+
+  const text = emptyToNull(input.skipReason);
+
+  if (text !== null && text.length > ROUTINE_SKIP_REASON_MAX) {
+    return null;
+  }
+
+  return {
+    status: "SKIPPED",
+    ...(input.skipReasonKey ? { skipReasonKey: input.skipReasonKey } : {}),
+    ...(text === null ? {} : { skipReason: text }),
+  };
 }
 
 // A routine: the name is trimmed and an empty description clears it (null).

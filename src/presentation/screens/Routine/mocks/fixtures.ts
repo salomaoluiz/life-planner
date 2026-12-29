@@ -35,6 +35,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
       weekdays: [1, 3, 5],
     },
     id: "t-1",
+    markCount: 0,
     name: "Take out the trash",
     notes: "Recycling on Wednesday",
     routineId: "r-1",

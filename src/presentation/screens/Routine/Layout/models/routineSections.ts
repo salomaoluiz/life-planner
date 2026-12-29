@@ -1,7 +1,7 @@
 import { TranslationKeys } from "@presentation/i18n/types";
 import routineTestIds from "@screens/Routine/testIds";
 
-export type RoutineSection = "routines";
+export type RoutineSection = "routines" | "today";
 
 export interface RoutineSectionItem {
   icon: string;
@@ -11,9 +11,16 @@ export interface RoutineSectionItem {
   testID: string;
 }
 
-// Spec 173 FR 29: Routines is a module with sections like Finances, Investments, Stock and Trips; this spec has one
-// section. R1b adds "Today" first and makes it the landing. Order = menu and picker order.
+// Spec 173 FR 29 and spec 174 FR 30: Routines is a module with sections like Finances, Investments, Stock and Trips.
+// "Today" is first and the landing of the module. Order = menu and picker order.
 export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
+  {
+    icon: "calendar-check",
+    labelKey: "routines.sections.today",
+    path: "/routines/today",
+    section: "today",
+    testID: routineTestIds.nav.railItemToday,
+  },
   {
     icon: "repeat",
     labelKey: "routines.sections.routines",
@@ -23,7 +30,8 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
   },
 ];
 
-// The detail of a routine (`/routines/detail/<id>`) belongs to the Routines section.
+// The longest path wins: `/routines/today` is Today; the list and the detail of a routine (`/routines/detail/<id>`)
+// belong to the Routines section.
 export function getRoutineSection(pathname: string): RoutineSection {
   const match = [...ROUTINE_SECTIONS]
     .sort((a, b) => b.path.length - a.path.length)

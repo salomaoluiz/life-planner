@@ -1,0 +1,84 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-today-week-goal
+tags:
+  - routines
+  - spec-174
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 174: a "1 time a week" task done today meets the week target, so on another day of the same week it leaves the
+# pending list and is listed under "Week goal"; undoing it from there brings it back as pending that day.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Run
+      KIND: TIMES
+      WEEK_TIMES: "1"
+      START_OFFSET: "-1"
+- evalScript: ${output.RUN = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- evalScript: ${output.OTHER = output.OTHER_DAY}
+- evalScript: ${output.OTHER_IS_PREV = output.OTHER_PREV}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.RUN}
+      DUE_DATE: ${output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000
+# Today holds the mark itself: the task is done, with its week count.
+- extendedWaitUntil:
+    visible: "1 of 1 done today"
+    timeout: 20000
+# Another day of the same week: the target is met, the task is in the week goal.
+- runFlow:
+    when:
+      true: ${output.OTHER_IS_PREV == "true"}
+    commands:
+      - tapOn:
+          id: "routines.today.day-prev"
+- runFlow:
+    when:
+      true: ${output.OTHER_IS_PREV != "true"}
+    commands:
+      - tapOn:
+          id: "routines.today.day-next"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.week-goal"
+    timeout: 20000
+- assertVisible: "E2E Run"
+# Undo from the week goal: the task is pending that day again.
+- tapOn:
+    id: "routines.today.check.${output.RUN}.${output.DAY}"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.week-goal"
+    timeout: 20000
+- assertVisible:
+    id: "routines.today.row.${output.RUN}.${output.OTHER}"

@@ -165,6 +165,7 @@ function useRoutineDetailViewModel() {
     isFamily,
     isLoading: query.isFetching && !query.data,
     isMutating,
+    markTotal: detail?.markCount ?? 0,
     menuOpen,
     moveFamilyName: families[0]?.name ?? "",
     onArchive: () => {

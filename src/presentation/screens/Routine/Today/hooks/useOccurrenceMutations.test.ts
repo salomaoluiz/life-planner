@@ -1,0 +1,179 @@
+import { act, renderHook } from "@testing-library/react-native";
+
+import { useCases } from "@application/useCases";
+import {
+  RoutineDay,
+  RoutineOccurrence,
+} from "@domain/entities/routine/RoutineEntities";
+import { updateCachedFetcherData } from "@infrastructure/fetcher";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+
+import useOccurrenceMutations from "./useOccurrenceMutations";
+
+jest.mock("@infrastructure/fetcher");
+jest.mock("@screens/Routine/hooks/invalidateRoutines");
+jest.mock("@application/useCases", () => ({
+  useCases: {
+    deleteRoutineMarkUseCase: { execute: jest.fn() },
+    setRoutineMarkUseCase: { execute: jest.fn() },
+  },
+}));
+
+const clock = { minutes: 9 * 60, today: "2026-12-21" };
+
+function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
+  return {
+    dueDate,
+    mark: null,
+    routineId: "r-1",
+    state: "PENDING",
+    task: {
+      assigneeIds: ["u-1", "u-2"],
+      frequencyKind: "INTERVAL",
+      name: `Task ${taskId}`,
+      time: { kind: "ANY" },
+    },
+    taskId,
+    week: null,
+  };
+}
+
+// A fake cache with one day: the real helper walks it and applies the updater.
+let cache: Map<string, RoutineDay>;
+
+function day(): RoutineDay {
+  return {
+    date: "2026-12-21",
+    items: [occurrence("a"), occurrence("b")],
+    previous: [],
+    routines: {},
+    summary: { done: 0, due: 2, skipped: 0 },
+    today: "2026-12-21",
+    upcoming: [],
+    weekGoals: [],
+  };
+}
+
+function setup() {
+  return renderHook(() => useOccurrenceMutations({ clock, meId: "u-1" }));
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  cache = new Map([["day-key", day()]]);
+  jest.mocked(updateCachedFetcherData).mockImplementation(((
+    _key: string[],
+    update: (data: RoutineDay, key: readonly unknown[]) => RoutineDay,
+  ) => {
+    cache.forEach((value, key) => cache.set(key, update(value, [key])));
+  }) as never);
+  jest
+    .mocked(useCases.setRoutineMarkUseCase.execute)
+    .mockResolvedValue({} as never);
+  jest
+    .mocked(useCases.deleteRoutineMarkUseCase.execute)
+    .mockResolvedValue(undefined as never);
+});
+
+it("SHOULD patch the day AT ONCE, show the toast AND refresh after the write", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.markDone(occurrence("a")));
+
+  expect(cache.get("day-key")?.items[0]).toMatchObject({
+    mark: { doneById: "u-1", markedById: "u-1", status: "DONE" },
+    state: "DONE",
+  });
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-12-21",
+    input: { status: "DONE" },
+    taskId: "a",
+  });
+  expect(result.current.toast?.message).toContain("routines.today.toastDone");
+  expect(invalidateRoutines).toHaveBeenCalled();
+});
+
+it("SHOULD send the person WHEN it is marked by someone else", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.markDone(occurrence("a"), "u-2"));
+
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledWith(
+    expect.objectContaining({ input: { doneById: "u-2", status: "DONE" } }),
+  );
+  expect(cache.get("day-key")?.items[0].mark?.doneById).toBe("u-2");
+});
+
+it("SHOULD undo from the toast with the original due date", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.markDone(occurrence("a", "2026-12-19")));
+  await act(async () => result.current.toast?.undo?.());
+
+  expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-12-19",
+    taskId: "a",
+  });
+  expect(result.current.toast?.message).toContain("routines.today.toastUndone");
+});
+
+it("SHOULD undo a marked circle", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.undo(occurrence("a")));
+
+  expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-12-21",
+    taskId: "a",
+  });
+});
+
+it("SHOULD roll back AND show the error toast WHEN the API refuses", async () => {
+  jest
+    .mocked(useCases.setRoutineMarkUseCase.execute)
+    .mockRejectedValue(new Error("offline"));
+  const { result } = setup();
+
+  await act(async () => result.current.markDone(occurrence("a")));
+
+  expect(cache.get("day-key")?.items[0]).toMatchObject({
+    mark: null,
+    state: "PENDING",
+  });
+  expect(result.current.toast?.message).toContain("routines.today.toastError");
+  expect(result.current.toast?.undo).toBeUndefined();
+  expect(invalidateRoutines).not.toHaveBeenCalled();
+});
+
+it("SHOULD NOT roll back an older failure over a newer tap of the same row", async () => {
+  const control: { rejectFirst?: (error: Error) => void } = {};
+  jest.mocked(useCases.setRoutineMarkUseCase.execute).mockImplementationOnce(
+    async () =>
+      new Promise((_, reject) => {
+        control.rejectFirst = reject;
+      }),
+  );
+  const { result } = setup();
+
+  let first: Promise<void> = Promise.resolve();
+  act(() => {
+    first = result.current.markDone(occurrence("a"));
+  });
+  await act(async () => result.current.undo(occurrence("a")));
+  await act(async () => {
+    control.rejectFirst?.(new Error("late"));
+    await first;
+  });
+
+  // The undo (newer) is what the screen keeps: pending, not rolled back to the first snapshot.
+  expect(cache.get("day-key")?.items[0].mark).toBeNull();
+});
+
+it("SHOULD hide the toast", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.markDone(occurrence("a")));
+  act(() => result.current.dismissToast());
+
+  expect(result.current.toast).toBeNull();
+});

@@ -307,7 +307,14 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
           cancelLabel={t("common.actions.cancel")}
           closeLabel={t("common.actions.close")}
           confirmLabel={t("routines.delete.confirm")}
-          message={t("routines.task.deleteMessage")}
+          message={
+            vm.markCount > 0
+              ? t("routines.delete.taskMessageWithMarks", {
+                  marks: vm.markCount,
+                  name: state.name,
+                })
+              : t("routines.task.deleteMessage")
+          }
           onCancel={vm.onDeleteCancel}
           onConfirm={vm.onDeleteConfirm}
           testID={ids.deleteConfirm}

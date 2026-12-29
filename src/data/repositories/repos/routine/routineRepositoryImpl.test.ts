@@ -5,10 +5,13 @@ import routineRepositoryImpl from "./routineRepositoryImpl";
 const methods = [
   "createRoutine",
   "createRoutineTask",
+  "deleteMark",
   "deleteRoutine",
   "deleteRoutineTask",
+  "getDay",
   "getRoutine",
   "getRoutines",
+  "setMark",
   "updateRoutine",
   "updateRoutineTask",
 ] as const;

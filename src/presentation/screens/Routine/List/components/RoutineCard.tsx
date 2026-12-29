@@ -9,6 +9,8 @@ import RoutineCardUIModel from "../models/RoutineCardUIModel";
 import useStyles from "../styles";
 
 export interface RoutineCardProps {
+  // The delete is preparing (the detail is being read for its mark count).
+  busy?: boolean;
   // The phone shows the people as text, the wide layout as avatars.
   compact: boolean;
   model: RoutineCardUIModel;
@@ -20,6 +22,7 @@ export interface RoutineCardProps {
 // Spec 173 FR 21: tile in the routine color, name, owner badge (more than one owner), "N tasks", the first three task
 // names, the assignees of a family routine. The archived list adds Reactivate and Delete (never on a read-only family).
 function RoutineCard({
+  busy,
   compact,
   model,
   onDelete,
@@ -80,6 +83,7 @@ function RoutineCard({
               <Button.Ghost
                 inline
                 label={t("routines.card.delete")}
+                loading={busy}
                 onPress={() => onDelete(model.id)}
                 testID={ids.cardDelete(model.id)}
                 tone="expense"

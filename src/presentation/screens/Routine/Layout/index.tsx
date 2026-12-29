@@ -1,9 +1,11 @@
 import { Stack } from "expo-router";
 
-// The list and the routine detail are two screens of one tab (spec 173).
+// Today (the landing, spec 174), the list and the routine detail are screens of one tab. `today` is a static route:
+// never add a `[param]` sibling here, a modal path would be read as its value.
 function RoutineLayout() {
   return (
     <Stack screenOptions={{ animation: "none", headerShown: false }}>
+      <Stack.Screen name={"today"} />
       <Stack.Screen name={"index"} />
       <Stack.Screen name={"detail/[id]"} />
     </Stack>

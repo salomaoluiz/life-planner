@@ -26,6 +26,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     isFamily: true,
     isLoading: false,
     isSaving: false,
+    markCount: 0,
     members: [
       { isSelf: true, name: "Ana", userId: "u-1" },
       { isSelf: false, name: "Bia", userId: "u-2" },
@@ -132,6 +133,15 @@ it("SHOULD offer Archive task AND Delete task WHEN editing, with a delete confir
   expect(vm.onArchive).toHaveBeenCalled();
   expect(vm.onDeleteRequest).toHaveBeenCalled();
   expect(vm.onDeleteConfirm).toHaveBeenCalled();
+});
+
+it("SHOULD count the marks of the task in the delete confirmation (spec 174)", () => {
+  setup({ confirmDelete: true, isEditing: true, markCount: 9 });
+
+  expect(
+    screen.getByText(/routines.delete.taskMessageWithMarks/),
+  ).toBeOnTheScreen();
+  expect(screen.getByText(/"marks":9/)).toBeOnTheScreen();
 });
 
 it("SHOULD show the errors: a taken name, the form error AND the field errors after a save attempt", () => {

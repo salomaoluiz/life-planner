@@ -62,6 +62,7 @@ class RoutineTaskModel {
       endDate: typeof data.endDate === "string" ? data.endDate : null,
       frequency: RoutineTaskModel.toFrequency(data.frequency),
       id: String(data.id),
+      markCount: Number(data.markCount ?? 0),
       name: String(data.name ?? ""),
       notes: typeof data.notes === "string" ? data.notes : null,
       routineId: String(data.routineId),

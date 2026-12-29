@@ -1,5 +1,6 @@
 import {
   emptyToNull,
+  normalizeMarkInput,
   normalizeRoutineInput,
   normalizeTaskInput,
 } from "./routineInput";
@@ -55,5 +56,37 @@ describe("emptyToNull", () => {
   it("SHOULD trim AND map blank to null", () => {
     expect(emptyToNull(undefined)).toBeNull();
     expect(emptyToNull(" a ")).toBe("a");
+  });
+});
+
+describe("normalizeMarkInput (spec 174)", () => {
+  it("SHOULD keep a done mark with or without a person", () => {
+    expect(normalizeMarkInput({ doneById: "u-2", status: "DONE" })).toEqual({
+      doneById: "u-2",
+      status: "DONE",
+    });
+    expect(normalizeMarkInput({ status: "DONE" })).toEqual({ status: "DONE" });
+  });
+
+  it("SHOULD trim the text AND drop the empty one", () => {
+    expect(
+      normalizeMarkInput({ skipReason: " Rain ", status: "SKIPPED" }),
+    ).toEqual({ skipReason: "Rain", status: "SKIPPED" });
+    expect(
+      normalizeMarkInput({
+        skipReason: "  ",
+        skipReasonKey: "TRAVELING",
+        status: "SKIPPED",
+      }),
+    ).toEqual({ skipReasonKey: "TRAVELING", status: "SKIPPED" });
+  });
+
+  it("SHOULD accept 200 characters AND refuse 201", () => {
+    expect(
+      normalizeMarkInput({ skipReason: "x".repeat(200), status: "SKIPPED" }),
+    ).not.toBeNull();
+    expect(
+      normalizeMarkInput({ skipReason: "x".repeat(201), status: "SKIPPED" }),
+    ).toBeNull();
   });
 });

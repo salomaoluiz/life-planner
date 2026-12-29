@@ -1,0 +1,96 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-today-skip
+tags:
+  - routines
+  - spec-174
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 174: skip an occurrence with a reason chip (the row moves to "Done and skipped" as "Skipped · No time" and the
+# progress leaves it out), undo it from the row menu, and open the skip form again: the text stops at 200 characters
+# and the counter says so.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Workout
+- evalScript: ${output.WORKOUT = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.WORKOUT}.${output.DAY}"
+    timeout: 20000
+# Skip... with the "No time" chip.
+- tapOn:
+    id: "routines.today.overflow.${output.WORKOUT}.${output.DAY}"
+- tapOn:
+    id: "routines.today.menu-skip"
+- extendedWaitUntil:
+    visible:
+      id: "routines.skip.chips"
+    timeout: 20000
+- tapOn:
+    id: "routines.skip.chip.NO_TIME"
+- tapOn:
+    id: "routines.skip.submit"
+- extendedWaitUntil:
+    visible: "1 skipped"
+    timeout: 20000
+- assertVisible: "0 of 0 done today"
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.WORKOUT}.${output.DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- assertVisible: ".*Skipped · No time.*"
+# Undo from the row menu: back to pending.
+- tapOn:
+    id: "routines.today.overflow.${output.WORKOUT}.${output.DAY}"
+- tapOn:
+    id: "routines.today.menu-undo"
+- extendedWaitUntil:
+    visible: "0 of 1 done today"
+    timeout: 20000
+- assertNotVisible: "1 skipped"
+# The form limit: 205 typed characters stop at 200.
+- tapOn:
+    id: "routines.today.overflow.${output.WORKOUT}.${output.DAY}"
+- tapOn:
+    id: "routines.today.menu-skip"
+- extendedWaitUntil:
+    visible:
+      id: "routines.skip.text"
+    timeout: 20000
+- tapOn:
+    id: "routines.skip.text"
+- inputText: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+- assertVisible: "200 / 200"
+- tapOn:
+    id: "routines.skip.cancel"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.WORKOUT}.${output.DAY}"
+    timeout: 20000

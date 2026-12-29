@@ -34,6 +34,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
         {vm.cards.map((model) => (
           <View key={model.id} style={compact ? undefined : styles.gridItem}>
             <RoutineCard
+              busy={vm.preparingDeleteId === model.id}
               compact={compact}
               model={model}
               onDelete={vm.onDeletePress}
@@ -168,10 +169,11 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
       ) : null}
       {vm.deleting ? (
         <DeleteRoutineConfirm
-          count={vm.deleting.taskCount}
+          count={vm.deleting.routine.taskCount}
           layout="dialog"
           loading={vm.isMutating}
-          name={vm.deleting.name}
+          marks={vm.deleting.marks}
+          name={vm.deleting.routine.name}
           onCancel={vm.onDeleteCancel}
           onDelete={vm.onDeleteConfirm}
           visible

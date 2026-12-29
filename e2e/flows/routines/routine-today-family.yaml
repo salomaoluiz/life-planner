@@ -1,0 +1,112 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-today-family
+tags:
+  - routines
+  - spec-174
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 174: a family with a second member. "Mark by..." says the member did a task ("marked by You"); by person, the
+# member has a section; "Only mine" hides the task assigned only to the member while the "any member" task stays.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Member Task
+      ASSIGNEES: ${output.MEMBER_ID}
+- evalScript: ${output.MEMBER_TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Anyone Task
+- evalScript: ${output.ANYONE_TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Open Task
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.ANYONE_TASK}.${output.DAY}"
+    timeout: 20000
+- assertVisible: "E2E Member Task"
+# Mark by...: the member did it, the user marked it.
+- tapOn:
+    id: "routines.today.overflow.${output.ANYONE_TASK}.${output.DAY}"
+- tapOn:
+    id: "routines.today.menu-mark-by"
+- extendedWaitUntil:
+    visible:
+      id: "routines.markBy.option.${output.MEMBER_ID}"
+    timeout: 20000
+- tapOn:
+    id: "routines.markBy.option.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.markBy.submit"
+- extendedWaitUntil:
+    visible: "1 of 3 done today"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "routines.today.check.${output.ANYONE_TASK}.${output.DAY}"
+    commands:
+      - tapOn:
+          id: "routines.today.done-toggle"
+- assertVisible: ".*marked by You.*"
+# By person: the member has a section with the task assigned to them.
+- tapOn:
+    id: "routines.today.group-person"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.section.${output.MEMBER_ID}"
+    timeout: 20000
+# Only mine: the task assigned only to the member goes away, the "any member" task stays.
+- tapOn:
+    id: "routines.today.only-mine"
+- extendedWaitUntil:
+    notVisible: "E2E Member Task"
+    timeout: 20000
+- assertVisible: "E2E Open Task"

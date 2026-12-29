@@ -31,6 +31,7 @@ jest.mock("@application/useCases", () => ({
   useCases: {
     deleteRoutineUseCase: { execute: jest.fn(), uniqueName: "delete" },
     getRoutinesUseCase: { execute: jest.fn(), uniqueName: "get" },
+    getRoutineUseCase: { execute: jest.fn(), uniqueName: "get-one" },
     reactivateRoutineUseCase: { execute: jest.fn(), uniqueName: "reactivate" },
   },
 }));
@@ -174,20 +175,39 @@ it("SHOULD navigate to the detail AND open the form modal", () => {
   );
 });
 
-it("SHOULD reactivate through the use case mutation AND ask before a delete", () => {
+it("SHOULD reactivate through the use case mutation AND ask before a delete, with the marks of the routine", async () => {
+  jest
+    .mocked(useCases.getRoutineUseCase.execute)
+    .mockResolvedValue({ markCount: 12 } as never);
   const { result } = setup();
 
   result.current.onReactivate("r-p");
   expect(mutate).toHaveBeenCalledWith("r-p");
 
-  act(() => result.current.onDeletePress("r-p"));
-  expect(result.current.deleting?.id).toBe("r-p");
+  await act(async () => result.current.onDeletePress("r-p"));
+  expect(useCases.getRoutineUseCase.execute).toHaveBeenCalledWith("r-p");
+  expect(result.current.deleting).toMatchObject({
+    marks: 12,
+    routine: { id: "r-p" },
+  });
 
   act(() => result.current.onDeleteConfirm());
   expect(mutate).toHaveBeenCalledWith("r-p");
 
   act(() => result.current.onDeleteCancel());
   expect(result.current.deleting).toBeUndefined();
+});
+
+it("SHOULD show an error AND not ask WHEN the marks cannot be read", async () => {
+  jest
+    .mocked(useCases.getRoutineUseCase.execute)
+    .mockRejectedValue(new RoutineRefused("ROUTINE_NAME_TAKEN"));
+  const { result } = setup();
+
+  await act(async () => result.current.onDeletePress("r-p"));
+
+  expect(result.current.deleting).toBeUndefined();
+  expect(result.current.actionError).toBe("routines.errors.ROUTINE_NAME_TAKEN");
 });
 
 it("SHOULD show the message of a refused reactivation", () => {
@@ -228,11 +248,14 @@ it("SHOULD NOT refetch the stale data WHEN the screen is not focused", () => {
   expect(refetchStaleFetcherData).not.toHaveBeenCalled();
 });
 
-it("SHOULD clear the delete confirmation WHEN an action succeeds", () => {
+it("SHOULD clear the delete confirmation WHEN an action succeeds", async () => {
+  jest
+    .mocked(useCases.getRoutineUseCase.execute)
+    .mockResolvedValue({ markCount: 3 } as never);
   const { rerender, result } = setup();
 
-  act(() => result.current.onDeletePress("r-p"));
-  expect(result.current.deleting?.id).toBe("r-p");
+  await act(async () => result.current.onDeletePress("r-p"));
+  expect(result.current.deleting?.routine.id).toBe("r-p");
 
   jest.mocked(useMutation).mockReturnValue({
     error: null,
@@ -252,7 +275,7 @@ it("SHOULD do nothing WHEN confirming a delete nobody asked for OR loading witho
 
   act(() => result.current.onDeleteConfirm());
   await act(async () => result.current.onLoadMore());
-  act(() => result.current.onDeletePress("missing"));
+  await act(async () => result.current.onDeletePress("missing"));
 
   expect(mutate).not.toHaveBeenCalled();
   expect(execute).not.toHaveBeenCalled();

@@ -1,0 +1,226 @@
+import { fireEvent, render, screen } from "@tests";
+
+import Today from "./";
+import { TodayVM, useTodayViewModel } from "./hooks";
+import { OccurrenceUI } from "./models/OccurrenceUIModel";
+
+jest.mock("./hooks");
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
+function row(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
+  return {
+    assignees: [],
+    badges: [],
+    checkLabel: "Mark Dishes as done",
+    dueDate: "2026-12-21",
+    isFamily: true,
+    key: "t-1.2026-12-21",
+    marked: false,
+    menuLabel: "More actions for Dishes",
+    meta: "House · 20:00",
+    name: "Dishes",
+    occurrence: {} as never,
+    readOnly: false,
+    routineColor: "#0E6B4F",
+    routineIcon: "home",
+    state: "PENDING",
+    taskId: "t-1",
+    ...overrides,
+  };
+}
+
+function setBreakpoint(value: "compact" | "expanded" | "medium") {
+  jest.requireMock("@presentation/theme").useBreakpoint.mockReturnValue(value);
+}
+
+function setup(overrides: Partial<TodayVM> = {}) {
+  const vm = {
+    allDone: false,
+    backToToday: jest.fn(),
+    banner: false,
+    canGoNext: true,
+    canGoPrev: true,
+    chips: [],
+    compact: true,
+    dateLabel: "Mon, Dec 21",
+    done: [],
+    doneOpen: true,
+    doneTitle: "Done and skipped · 0",
+    errorKey: undefined,
+    group: "PERIOD",
+    isEmpty: false,
+    isLoading: false,
+    isToday: true,
+    mutations: { dismissToast: jest.fn(), markDone: jest.fn(), toast: null },
+    next: [],
+    nextOpen: false,
+    nextTitle: "Next days · 0",
+    noRoutines: false,
+    onCheck: jest.fn(),
+    onDoNow: jest.fn(),
+    onGroupChange: jest.fn(),
+    onlyMine: false,
+    onMarkBy: jest.fn(),
+    onNewRoutine: jest.fn(),
+    onNext: jest.fn(),
+    onOnlyMineChange: jest.fn(),
+    onOpenTask: jest.fn(),
+    onOwnerChange: jest.fn(),
+    onPrev: jest.fn(),
+    onRetry: jest.fn(),
+    onSkip: jest.fn(),
+    onToggleDone: jest.fn(),
+    onToggleNext: jest.fn(),
+    onUndo: jest.fn(),
+    ownerFilter: "ALL",
+    previous: [],
+    previousTitle: "Previous days · 0",
+    progress: { done: 0, skipped: 0, total: 1 },
+    sections: [
+      { key: "ANY", rows: [row()], title: "Any time", tone: "secondary" },
+    ],
+    weekGoals: [],
+    weekGoalTitle: "Week goal",
+    ...overrides,
+  } as unknown as TodayVM;
+
+  jest.mocked(useTodayViewModel).mockReturnValue(vm);
+  render(<Today />);
+
+  return vm;
+}
+
+beforeEach(() => setBreakpoint("compact"));
+
+describe.each(["compact", "expanded"] as const)("on %s", (breakpoint) => {
+  beforeEach(() => setBreakpoint(breakpoint));
+
+  it("SHOULD list the sections AND tick a row", () => {
+    const vm = setup();
+
+    expect(screen.getByTestId("routines.today.screen")).toBeOnTheScreen();
+    expect(screen.getByText("Any time")).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("routines.today.check.t-1.2026-12-21"));
+
+    expect(vm.onCheck).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: "t-1" }),
+    );
+  });
+
+  it("SHOULD show the skeleton WHILE loading", () => {
+    setup({ isLoading: true });
+
+    expect(screen.getByTestId("routines.today.loading")).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the error with a retry", () => {
+    const vm = setup({ errorKey: "routines.today.errorLoad" });
+
+    fireEvent.press(screen.getByText("common.actions.tryAgain"));
+
+    expect(screen.getByTestId("routines.today.error")).toBeOnTheScreen();
+    expect(vm.onRetry).toHaveBeenCalled();
+  });
+
+  it("SHOULD invite to create a routine WHEN there is none", () => {
+    const vm = setup({ isEmpty: true, noRoutines: true });
+
+    fireEvent.press(screen.getByText("routines.list.new", { exact: true }));
+
+    expect(vm.onNewRoutine).toHaveBeenCalled();
+  });
+
+  it("SHOULD say there is nothing for the day", () => {
+    setup({ isEmpty: true });
+
+    expect(screen.getByText("routines.today.empty")).toBeOnTheScreen();
+  });
+
+  it("SHOULD say nothing is left WHEN everything is done, with the progress at 100%", () => {
+    setup({
+      allDone: true,
+      done: [row({ marked: true, state: "DONE" })],
+      progress: { done: 1, skipped: 0, total: 1 },
+      sections: [],
+    });
+
+    expect(screen.getByText("routines.today.allDone")).toBeOnTheScreen();
+    expect(screen.getByTestId("routines.today.done-section")).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the previous days in their own section", () => {
+    setup({ previous: [row({ name: "Water plants" })] });
+
+    expect(screen.getByText("Previous days · 0")).toBeOnTheScreen();
+    expect(screen.getByText("Water plants")).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the future banner AND the week goal", () => {
+    setup({
+      banner: true,
+      isToday: false,
+      weekGoals: [row({ name: "Run", taskId: "t-9" })],
+    });
+
+    expect(screen.getByTestId("routines.today.banner")).toBeOnTheScreen();
+    expect(screen.getByTestId("routines.today.week-goal")).toBeOnTheScreen();
+  });
+
+  it("SHOULD mark the next occurrence ahead WHEN there is one", () => {
+    const item = {
+      dueDate: "2026-12-22",
+      label: "Tue 22 · Any time",
+      name: "Water",
+      readOnly: false,
+      routineColor: "#0E6B4F",
+      routineIcon: "home",
+      taskId: "t-5",
+    };
+    const vm = setup({
+      next: [item],
+      nextOpen: true,
+      nextTitle: "Next days · 1",
+    });
+
+    if (breakpoint === "compact") {
+      fireEvent.press(screen.getByTestId("routines.today.next-toggle"));
+      expect(vm.onToggleNext).toHaveBeenCalled();
+    }
+
+    fireEvent.press(
+      screen.getByTestId("routines.today.next-do-now.t-5.2026-12-22"),
+    );
+
+    expect(vm.onDoNow).toHaveBeenCalledWith(item);
+  });
+
+  it("SHOULD show the owner chips WHEN there is more than one owner", () => {
+    setup({
+      chips: [
+        {
+          id: "all",
+          label: "All",
+          testID: "routines.today.chip-all",
+          value: "ALL",
+        },
+      ],
+    });
+
+    expect(screen.getByTestId("routines.today.owner-chips")).toBeOnTheScreen();
+  });
+
+  it("SHOULD open the done section by the width until the user toggles it", () => {
+    const vm = setup({
+      done: [row({ marked: true, state: "DONE" })],
+      doneOpen: undefined,
+    });
+
+    fireEvent.press(screen.getByTestId("routines.today.done-toggle"));
+
+    expect(vm.onToggleDone).toHaveBeenCalledWith(breakpoint !== "compact");
+  });
+});

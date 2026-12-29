@@ -2,7 +2,7 @@ import { Text } from "react-native";
 
 import { fireEvent, render, screen } from "@tests";
 
-import RoutineMenu from "./RoutineMenu";
+import RoutineMenu from "./index";
 
 jest.mock("@presentation/hooks/useIsWideLayout", () => jest.fn());
 

@@ -28,7 +28,7 @@ import {
   matrixTemplate,
   reinvestmentSettings,
 } from "./fixtures/investment";
-import { routineDetail, routinesPage } from "./fixtures/routine";
+import { routineDay, routineDetail, routinesPage } from "./fixtures/routine";
 import { purchaseView, stockDetail } from "./fixtures/stock";
 import {
   bookingAttachments,
@@ -150,6 +150,10 @@ function respond(method: Method, path: string): unknown {
   // Spec 110: the investments overview.
   if (path.startsWith("/v1/investments/dashboard")) {
     return investmentsDashboard;
+  }
+  // Spec 174: one day of occurrences (before the routine detail, whose pattern would read `day` as an id).
+  if (path.startsWith("/v1/routines/day")) {
+    return routineDay;
   }
   // Spec 173: the routines list and one routine with its tasks.
   if (/^\/v1\/routines\/[^/?]+(\?|$)/.test(path)) {
