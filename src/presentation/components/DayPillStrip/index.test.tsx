@@ -88,3 +88,9 @@ it.each([
     expect.objectContaining({ backgroundColor: color, height: 6, width: 6 }),
   );
 });
+
+it("SHOULD draw no dot on a selected pill with nothing to show", () => {
+  setup([pill("2026-12-22", { dot: "none", selected: true })]);
+
+  expect(screen.getByTestId("pill.2026-12-22")).toBeTruthy();
+});

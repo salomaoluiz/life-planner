@@ -10,6 +10,7 @@ import enUS from "@presentation/i18n/translations/en-US";
 import { keyT, sampleWeek, VIEWER } from "../mocks/week.mocks";
 import {
   itemKey,
+  personNameOf,
   toChipUI,
   toDaySections,
   toDetailUI,
@@ -269,4 +270,72 @@ it("SHOULD have every key it asks for in the en-US file", () => {
         ),
     ).toBeTruthy(),
   );
+});
+
+describe("the corners of the week model", () => {
+  const swapped = weekItem("o", "2026-12-23", {
+    override: {
+      changedById: "user-b",
+      previousUserId: "user-b",
+      source: "REQUEST",
+      userId: VIEWER,
+    },
+  });
+
+  it("SHOULD name a person who is no longer in the week as a former member", () => {
+    expect(personNameOf("ghost", ctxOf())).toBe("routines.formerMember");
+    expect(personNameOf(null, ctxOf())).toBe("routines.week.unassigned");
+    expect(personNameOf("user-b", ctxOf())).toBe("Sam");
+  });
+
+  it("SHOULD name a row of a missing person AND show no progress for a goal with no target", () => {
+    const week = sampleWeek();
+    const base = groupRoutineWeek({
+      clock: WEEK_CLOCK,
+      filterRoutineIds: [],
+      week,
+    }).rows[1];
+    const row = toRowUI(
+      {
+        ...base,
+        goals: [{ done: 2, name: "g", target: 0, taskId: "g" }],
+        userId: "ghost",
+      } as never,
+      ctxOf(week),
+    );
+
+    expect(row.name).toBe("routines.formerMember");
+    expect(row.goals[0].progress).toBe(0);
+  });
+
+  it("SHOULD show the swap badge in the detail only for a swapped item", () => {
+    const week = buildWeek({ items: [swapped, weekItem("p", "2026-12-23")] });
+
+    expect(toDetailUI(swapped, ctxOf(week)).badge).not.toBeNull();
+    expect(toDetailUI(week.items[1], ctxOf(week)).badge).toBeNull();
+  });
+
+  it("SHOULD skip a row with no cell for the day AND tag a muted item as not done", () => {
+    const old = weekItem("old", "2026-12-23", { mark: null });
+    const week = buildWeek({ items: [old, weekItem("p", "2026-12-23")] });
+    const grid = groupRoutineWeek({
+      clock: WEEK_CLOCK,
+      filterRoutineIds: [],
+      week,
+    });
+    const rows = grid.rows.map((row) => toRowUI(row, ctxOf(week)));
+    const empty = { ...rows[0], cells: {}, id: "empty" };
+    const sections = toDaySections(grid.days, [empty, ...rows], ctxOf(week));
+    const chip = toChipUI(weekItem("m", "2026-12-01"), ctxOf(week));
+
+    expect(sections[2].groups.map((group) => group.id)).not.toContain("empty");
+    expect(chip.state).toBe("muted");
+    expect(
+      toDaySections(
+        grid.days,
+        [{ ...empty, cells: { "2026-12-23": [chip] } }],
+        ctxOf(week),
+      )[2].groups[0].items[0].tag.label,
+    ).toBe("routines.week.state.notDone");
+  });
 });

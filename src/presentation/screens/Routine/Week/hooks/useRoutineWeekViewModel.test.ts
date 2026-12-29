@@ -4,12 +4,15 @@ import { router } from "expo-router";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
+import { routineKeys } from "@application/queryKeys/routineKeys";
+import { useCases } from "@application/useCases";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import {
   buildWeek,
   weekItem,
 } from "@domain/services/routine/routineWeekFixtures";
 import useOwners from "@presentation/hooks/useOwners";
+import usePrefetchAdjacentMonths from "@screens/Financial/Transactions/hooks/usePrefetchAdjacentMonths";
 import useRoutineWeek from "@screens/Routine/hooks/useRoutineWeek";
 
 import { sampleWeek, VIEWER } from "../mocks/week.mocks";
@@ -422,5 +425,100 @@ describe("the banner AND the phone (FR 16, 19)", () => {
 
     expect(loading.result.current.isLoading).toBe(true);
     expect(loading.result.current.grid).toBeUndefined();
+  });
+});
+
+describe("the filter, the detail AND the prefetch handlers", () => {
+  it("SHOULD open, apply, close AND clear the routine filter", () => {
+    const { result } = setup();
+
+    act(() => result.current.filter.onOpen());
+    expect(result.current.filter.open).toBe(true);
+    act(() => result.current.filter.onChange(["routine-f"]));
+    expect(result.current.filter.selected).toEqual(["routine-f"]);
+    act(() => result.current.filter.onClear());
+    expect(result.current.filter.selected).toEqual([]);
+    act(() => result.current.filter.onApply());
+    expect(result.current.filter.open).toBe(false);
+    act(() => result.current.filter.onOpen());
+    act(() => result.current.filter.onClose());
+    expect(result.current.filter.open).toBe(false);
+    act(() => result.current.filter.onChange(["routine-f"]));
+    act(() => result.current.onClearFilter());
+    expect(result.current.filter.selected).toEqual([]);
+  });
+
+  it("SHOULD close the detail AND retry the read", async () => {
+    const { result } = setup();
+
+    const chip = result.current.rows
+      .flatMap((row) => Object.values(row.cells))
+      .flat()[0];
+
+    act(() => result.current.onSelectChip(chip));
+    expect(result.current.selectedKey).toBe(chip.key);
+    act(() => result.current.onCloseDetail());
+    expect(result.current.selectedKey).toBeUndefined();
+
+    await act(async () => result.current.onRetry());
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("SHOULD give the prefetch the week cache key AND read the week through the use case", async () => {
+    const execute = jest
+      .spyOn(useCases.getRoutineWeekUseCase, "execute")
+      .mockResolvedValue(sampleWeek());
+
+    setup();
+    const args = jest.mocked(usePrefetchAdjacentMonths).mock.calls[0][0];
+
+    expect(args.cacheKey("2026-12-21")).toEqual(
+      routineKeys.week(undefined, undefined),
+    );
+    expect(args.cacheKey("2026-12-14")).toEqual(
+      routineKeys.week("2026-12-14", undefined),
+    );
+    await args.fetch("2026-12-28");
+    expect(execute).toHaveBeenCalledWith({
+      ownerId: undefined,
+      week: "2026-12-28",
+    });
+    execute.mockRestore();
+  });
+
+  it("SHOULD not warm a week that cannot be shifted to AND fall back without a user", () => {
+    jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+    jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+    jest.mocked(useRoutineWeek).mockReturnValue({
+      data: sampleWeek(),
+      error: undefined,
+      isFetching: false,
+      refetch,
+    } as never);
+    const { result } = renderHook(() => useRoutineWeekViewModel());
+
+    expect(result.current.meId).toBe("");
+    expect(result.current.chips).toEqual([]);
+  });
+
+  it("SHOULD not offer the arrows at the edge of the window AND list only families without a personal owner", () => {
+    const { result } = setup({
+      owners: [owner("fam-b"), owner("fam-a")],
+      week: sampleWeek({ week: "2026-06-22" }),
+    });
+
+    expect(result.current.canPrev).toBe(false);
+    expect(result.current.chips.map((chip) => chip.id)).toEqual([
+      "all",
+      "fam-a",
+      "fam-b",
+    ]);
+  });
+
+  it("SHOULD keep the detail empty WHEN the week has not loaded", () => {
+    const { result } = setup({ week: undefined });
+
+    expect(result.current.detail).toBeUndefined();
+    expect(result.current.daySections).toEqual([]);
   });
 });

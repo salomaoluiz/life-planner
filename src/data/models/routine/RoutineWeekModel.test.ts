@@ -61,4 +61,21 @@ describe("RoutineWeekModel", () => {
     expect(week.items[0].rowUserId).toBeNull();
     expect(week.people[0]).toMatchObject({ kind: "MEMBER", name: "" });
   });
+
+  it("SHOULD default a goal with no count, target, task or row", () => {
+    const week = RoutineWeekModel.toWeek({
+      today: "2026-12-23",
+      week: "2026-12-21",
+      weekGoals: [{ routineId: "r-1", taskId: "t-1" }],
+    });
+
+    expect(week.weekGoals[0]).toEqual({
+      done: 0,
+      routineId: "r-1",
+      rowUserId: null,
+      target: 1,
+      task: { frequencyKind: "TIMES_PER_WEEK", name: "" },
+      taskId: "t-1",
+    });
+  });
 });

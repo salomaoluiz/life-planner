@@ -388,6 +388,14 @@ describe("week read (spec 178)", () => {
 
     expect(api.get).toHaveBeenCalledWith("/v1/routines/week");
   });
+
+  it("SHOULD fail with a generic error WHEN the week read fails", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      routineApi.getRoutineWeek({ ownerId: "o-1" }),
+    ).rejects.toThrow();
+  });
 });
 
 describe("balance and weights (spec 176)", () => {

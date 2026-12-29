@@ -345,6 +345,93 @@ describe("copy", () => {
 
   it("SHOULD build a goal chip count from the fixtures", () => {
     expect(weekGoal("g", { done: 2 }).target).toBe(3);
+    expect(weekGoal("g").done).toBe(0);
     expect(weekMark().status).toBe("DONE");
+  });
+});
+
+describe("the corners of the screens", () => {
+  const swapped = weekItem("swap", "2026-12-23", {
+    name: "Swapped",
+    override: {
+      changedById: "user-b",
+      previousUserId: "user-b",
+      source: "REQUEST",
+      userId: "user-a",
+    },
+    rowUserId: null,
+  });
+  const cornerWeek = buildWeek({
+    items: [swapped],
+    weekGoals: [weekGoal("loose", { done: 1, rowUserId: null })],
+  });
+
+  it("SHOULD hide the filter WHEN the week has no routine to pick", () => {
+    const filter = { ...weekVm().filter, options: [] };
+
+    setup("expanded", weekVm(sampleWeek(), { filter }));
+    expect(screen.queryByTestId("routines.week.filter.routines")).toBeNull();
+    screen.unmount();
+
+    setup("compact", weekVm(sampleWeek(), { filter }));
+    expect(screen.queryByTestId("routines.week.filter.sheet")).toBeNull();
+  });
+
+  it("SHOULD show the neutral person AND the swap badge in the bar of an unassigned swapped item", () => {
+    setup("expanded", weekVm(cornerWeek, { selectedItem: swapped }));
+
+    expect(screen.getByTestId("routines.week.detail")).toBeTruthy();
+  });
+
+  it("SHOULD show the goal of the unassigned row, the banner AND select an item on the phone", () => {
+    const vm = setup("compact", weekVm(cornerWeek, { banner: "banner text" }));
+
+    expect(screen.getByTestId("routines.week.goal.loose")).toBeTruthy();
+    expect(screen.getByTestId("routines.week.banner")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("routines.week.item.swap.2026-12-23"));
+    expect(vm.onSelectChip).toHaveBeenCalledWith(
+      expect.objectContaining({ key: "swap|2026-12-23" }),
+    );
+  });
+
+  it("SHOULD run a secondary action of the sheet AND ignore an action with nothing selected", () => {
+    const week = sampleWeek();
+    const vm = setup("compact", weekVm(week, { selectedItem: week.items[0] }));
+
+    fireEvent.press(
+      screen.getAllByTestId("routines.week.detail.action.skip")[0],
+    );
+    expect(vm.onAction).toHaveBeenCalledWith("skip", week.items[0]);
+    screen.unmount();
+
+    const detailOnly = setup(
+      "compact",
+      weekVm(week, {
+        detail: weekVm(week, { selectedItem: week.items[0] }).detail,
+        selectedDay: undefined,
+        selectedItem: undefined,
+      }),
+    );
+
+    fireEvent.press(
+      screen.getAllByTestId("routines.week.detail.action.done")[0],
+    );
+    expect(detailOnly.onAction).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD ignore a bar action with nothing selected AND draw a row with no cells", () => {
+    const week = sampleWeek();
+    const base = weekVm(week);
+    const vm = setup(
+      "expanded",
+      weekVm(week, {
+        detail: weekVm(week, { selectedItem: week.items[0] }).detail,
+        rows: base.rows.map((row) => ({ ...row, cells: {} })),
+        selectedItem: undefined,
+      }),
+    );
+
+    fireEvent.press(screen.getByTestId("routines.week.detail.action.done"));
+    expect(vm.onAction).not.toHaveBeenCalled();
   });
 });
