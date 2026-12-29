@@ -169,6 +169,11 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
                       count: archived,
                     })
                   : "",
+                vm.rotationCount > 0
+                  ? t("routines.detail.rotation.count", {
+                      count: vm.rotationCount,
+                    })
+                  : "",
               ]
                 .filter(Boolean)
                 .join(" · ")}

@@ -14,9 +14,14 @@ export interface CreateRoutineTaskInput {
   frequency: TaskFrequency;
   name: string;
   notes?: null | string;
+  // Spec 175: assign the task to a rotation (family routines, not ONCE). Without `assigneeIds`.
+  rotation?: RoutineRotationInput;
   startDate: string;
   time: TaskTime;
 }
+
+// Spec 175 FR 1: a family task is assigned to people (173) or to a rotation.
+export type RoutineAssignmentMode = "ASSIGNEES" | "ROTATION";
 
 // Spec 174 FR 27: the day read. `time` is the task time of the occurrence, `week` is set for TIMES_PER_WEEK only.
 export interface RoutineDay {
@@ -53,11 +58,17 @@ export interface RoutineOccurrence {
   state: RoutineOccurrenceState;
   task: {
     assigneeIds: string[];
+    // Spec 175 (additive day fields): the mode, the rotation unit and the next due date with its turn (OCCURRENCE only).
+    assignmentMode: RoutineAssignmentMode;
     frequencyKind: RoutineFrequencyKind;
     name: string;
+    rotationNext: null | { date: string; userId: string };
+    rotationUnit: null | RoutineRotationUnit;
     time: TaskTime;
   };
   taskId: string;
+  // Spec 175 FR 8: whose turn it is on the due date (the stored one when marked); null on ASSIGNEES tasks.
+  turnUserId: null | string;
   week: null | { done: number; target: number };
 }
 
@@ -77,6 +88,23 @@ export interface RoutineRef {
   owner: RoutineOwner;
   readOnly: boolean;
 }
+
+// Spec 175 FR 3-5: the stored rotation; the turn of a date is computed from it (`routineRotationTurn`).
+export interface RoutineRotation {
+  anchorDate: string;
+  anchorPosition: number;
+  memberIds: string[];
+  unit: RoutineRotationUnit;
+}
+
+// The rotation sent on a task write; the server sets the anchor.
+export interface RoutineRotationInput {
+  memberIds: string[];
+  startMemberId?: string;
+  unit: RoutineRotationUnit;
+}
+
+export type RoutineRotationUnit = "MONTH" | "OCCURRENCE" | "WEEK";
 
 export interface RoutinesCounts {
   active: number;
@@ -108,6 +136,7 @@ export interface RoutineSummary {
 export interface RoutineTask {
   archivedAt: null | string;
   assigneeIds: string[];
+  assignmentMode: RoutineAssignmentMode;
   endDate: null | string;
   frequency: TaskFrequency;
   id: string;
@@ -115,6 +144,8 @@ export interface RoutineTask {
   markCount: number;
   name: string;
   notes: null | string;
+  // Spec 175: null on ASSIGNEES tasks.
+  rotation: null | RoutineRotation;
   routineId: string;
   startDate: string;
   time: TaskTime;
@@ -129,6 +160,8 @@ export interface RoutineTaskMark {
   skipReason: null | string;
   skipReasonKey: null | RoutineSkipReason;
   status: RoutineMarkStatus;
+  // Spec 175 FR 12: whose turn it was when the mark was first written; null on ASSIGNEES tasks and for a former member.
+  turnUserId: null | string;
 }
 
 export type RoutineTimeKind = "ANY" | "EXACT" | "PERIOD";
@@ -158,8 +191,12 @@ export type TaskTime =
   | { kind: "EXACT"; time: string }
   | { kind: "PERIOD"; period: RoutineDayPeriod };
 
-export type UpdateRoutineTaskInput = Partial<CreateRoutineTaskInput> & {
+export type UpdateRoutineTaskInput = Partial<
+  Omit<CreateRoutineTaskInput, "rotation">
+> & {
   archived?: boolean;
+  // Spec 175: a rotation replaces the old one in full; `null` switches the task back to ASSIGNEES.
+  rotation?: null | RoutineRotationInput;
 };
 
 export const ROUTINE_DAY_PERIODS: RoutineDayPeriod[] = [
@@ -176,6 +213,14 @@ export const ROUTINE_INTERVAL_LIMITS: Record<RecurrenceUnit, number> = {
   YEAR: 10,
 };
 export const ROUTINE_MAX_TIMES_PER_WEEK = 6;
+// Spec 175 FR 3: 2-20 ordered members.
+export const ROUTINE_ROTATION_MIN_MEMBERS = 2;
+export const ROUTINE_ROTATION_MAX_MEMBERS = 20;
+export const ROUTINE_ROTATION_UNITS: RoutineRotationUnit[] = [
+  "OCCURRENCE",
+  "WEEK",
+  "MONTH",
+];
 export const ROUTINE_NAME_MAX = 60;
 export const ROUTINE_DESCRIPTION_MAX = 500;
 export const ROUTINE_TASK_NAME_MAX = 80;

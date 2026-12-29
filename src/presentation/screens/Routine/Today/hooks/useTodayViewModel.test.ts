@@ -92,11 +92,15 @@ function occurrence(
     state: "PENDING",
     task: {
       assigneeIds: ["u-1"],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: `Task ${taskId}`,
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "ANY" },
     },
     taskId,
+    turnUserId: null,
     week: null,
     ...overrides,
   };
@@ -153,6 +157,7 @@ it("SHOULD build the sections of the day AND the progress", () => {
             skipReason: null,
             skipReasonKey: null,
             status: "DONE",
+            turnUserId: null,
           },
         }),
       ],
@@ -631,5 +636,57 @@ describe("previous days, week goals AND people", () => {
       "u-2",
       "u-3",
     ]);
+  });
+});
+
+describe("rotation (spec 175 FR 19)", () => {
+  function rotating(taskId: string, turn: string) {
+    const base = occurrence(taskId);
+
+    return {
+      ...base,
+      task: {
+        ...base.task,
+        assigneeIds: [],
+        assignmentMode: "ROTATION" as const,
+      },
+      turnUserId: turn,
+    };
+  }
+
+  it("SHOULD put a rotation row only in the section of its turn person, with the turn badge", () => {
+    mockUi.group = "PERSON";
+    const { result } = setup(
+      dayOf({ items: [rotating("mine", "u-1"), rotating("hers", "u-2")] }),
+    );
+
+    expect(
+      result.current.sections.map((section) => [
+        section.key,
+        section.rows.map((row) => row.taskId),
+      ]),
+    ).toEqual([
+      ["ME", ["mine"]],
+      ["u-2", ["hers"]],
+    ]);
+    expect(result.current.sections[0].rows[0].turn?.badge).toBe("mine");
+    expect(result.current.sections[1].rows[0].turn?.badge).toBe("other");
+  });
+
+  it("SHOULD hide the other person's rotation row with only mine, in the day AND the next days", () => {
+    mockUi.onlyMine = true;
+    const { result } = setup(
+      dayOf({
+        items: [rotating("mine", "u-1"), rotating("hers", "u-2")],
+        upcoming: [rotating("next-hers", "u-2"), rotating("next-mine", "u-1")],
+      }),
+    );
+
+    expect(
+      result.current.sections.flatMap((section) =>
+        section.rows.map((row) => row.taskId),
+      ),
+    ).toEqual(["mine"]);
+    expect(result.current.next.map((row) => row.taskId)).toEqual(["next-mine"]);
   });
 });

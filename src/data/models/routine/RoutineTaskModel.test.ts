@@ -3,11 +3,13 @@ import RoutineTaskModel from "./RoutineTaskModel";
 const base = {
   archivedAt: null,
   assigneeIds: ["u-1"],
+  assignmentMode: "ASSIGNEES",
   endDate: null,
   id: "t-1",
   markCount: 4,
   name: "Take out the trash",
   notes: "Recycling on Wednesday",
+  rotation: null,
   routineId: "r-1",
   startDate: "2026-12-21",
 };
@@ -119,5 +121,55 @@ describe("toArchived", () => {
         name: "Gutter",
       }),
     ).toEqual({ archivedAt: "2026-11-10T10:00:00Z", id: "t", name: "Gutter" });
+  });
+});
+
+describe("toTask rotation (spec 175)", () => {
+  const rotation = {
+    anchorDate: "2026-12-21",
+    anchorPosition: 1,
+    memberIds: ["u-1", "u-2", "u-3"],
+    unit: "WEEK",
+  };
+  const input = {
+    ...base,
+    assigneeIds: [],
+    frequency: { kind: "ONCE" },
+    time: { kind: "ANY" },
+  };
+
+  it("SHOULD read a rotation task with its ordered members", () => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...input,
+        assignmentMode: "ROTATION",
+        rotation,
+      }),
+    ).toMatchObject({ assignmentMode: "ROTATION", rotation });
+  });
+
+  it.each([
+    ["an unknown unit", { ...rotation, unit: "DAY" }],
+    ["members that are not a list", { ...rotation, memberIds: "u-1" }],
+    ["an anchor date that is not a text", { ...rotation, anchorDate: 5 }],
+    ["a position that is not an integer", { ...rotation, anchorPosition: 1.5 }],
+    ["nothing", null],
+  ])("SHOULD fall back to ASSIGNEES for %s", (_name, bad) => {
+    expect(
+      RoutineTaskModel.toTask({
+        ...input,
+        assignmentMode: "ROTATION",
+        rotation: bad,
+      }),
+    ).toMatchObject({ assignmentMode: "ASSIGNEES", rotation: null });
+  });
+
+  it("SHOULD read an older API task (no mode, no rotation) as ASSIGNEES", () => {
+    const older = { ...base, assignmentMode: undefined, rotation: undefined };
+
+    expect(RoutineTaskModel.toTask(older)).toMatchObject({
+      assignmentMode: "ASSIGNEES",
+      rotation: null,
+    });
   });
 });

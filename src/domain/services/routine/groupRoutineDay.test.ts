@@ -53,6 +53,7 @@ function mark(
     skipReason: null,
     skipReasonKey: null,
     status,
+    turnUserId: null,
   };
 }
 
@@ -73,11 +74,15 @@ function occurrence(
     state: "PENDING",
     task: {
       assigneeIds: assigneeIds ?? [],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: name ?? taskId,
+      rotationNext: null,
+      rotationUnit: null,
       time: time ?? { kind: "ANY" },
     },
     taskId,
+    turnUserId: null,
     week: null,
     ...rest,
   };
@@ -393,6 +398,107 @@ describe("ties AND unknown routines", () => {
     );
 
     expect(result.sections.map((section) => section.key)).toEqual(["ME"]);
+  });
+});
+
+describe("groupRoutineDay rotation (spec 175)", () => {
+  function rotating(taskId: string, turn: null | string, dueDate?: string) {
+    const base = occurrence(taskId, dueDate ? { dueDate } : {});
+
+    return {
+      ...base,
+      task: { ...base.task, assignmentMode: "ROTATION" as const },
+      turnUserId: turn,
+    };
+  }
+
+  const day = dayOf({
+    items: [
+      rotating("mine", ME),
+      rotating("hers", MARINA),
+      rotating("former", null),
+      occurrence("two", { assigneeIds: [ME, MARINA] }),
+    ],
+    previous: [rotating("prev-hers", MARINA, "2026-12-20")],
+    upcoming: [rotating("next-hers", MARINA, "2026-12-22")],
+  });
+
+  function sectionsOf(extra: Record<string, unknown> = {}) {
+    return Object.fromEntries(
+      groupRoutineDay({
+        day,
+        group: "PERSON",
+        meId: ME,
+        members,
+        onlyMine: false,
+        ...extra,
+      }).sections.map((section) => [
+        section.key,
+        section.occurrences.map((item) => item.taskId),
+      ]),
+    );
+  }
+
+  it("SHOULD put a rotation occurrence only in the section of its turn person", () => {
+    const sections = sectionsOf();
+
+    expect(sections.ME).toEqual(["mine", "two"]);
+    expect(sections[MARINA]).toEqual(expect.arrayContaining(["hers", "two"]));
+    expect(sections[MARINA]).not.toContain("mine");
+  });
+
+  it("SHOULD put a null turn on a rotation task in any member", () => {
+    expect(sectionsOf().ANY_MEMBER).toEqual(["former"]);
+  });
+
+  it("SHOULD hide the other person's rotation with only mine, also in previous and next days", () => {
+    const grouped = groupRoutineDay({
+      day,
+      group: "PERIOD",
+      meId: ME,
+      members,
+      onlyMine: true,
+    });
+
+    expect(
+      grouped.sections
+        .flatMap((s) => s.occurrences)
+        .map((o) => o.taskId)
+        .sort(),
+    ).toEqual(["mine", "two"]);
+    expect(grouped.previous).toEqual([]);
+    expect(grouped.next).toEqual([]);
+  });
+
+  it("SHOULD show the other person's previous and next rotation days when only mine is off", () => {
+    const grouped = groupRoutineDay({
+      day,
+      group: "PERIOD",
+      meId: ME,
+      members,
+      onlyMine: false,
+    });
+
+    expect(grouped.previous.map((o) => o.taskId)).toEqual(["prev-hers"]);
+    expect(grouped.next.map((o) => o.taskId)).toEqual(["next-hers"]);
+  });
+
+  it("SHOULD filter week goals by the turn too", () => {
+    const withGoals = dayOf({
+      weekGoals: [
+        { ...rotating("goal-hers", MARINA), mark: mark("DONE") },
+        { ...rotating("goal-mine", ME), mark: mark("DONE") },
+      ],
+    });
+    const grouped = groupRoutineDay({
+      day: withGoals,
+      group: "PERIOD",
+      meId: ME,
+      members,
+      onlyMine: true,
+    });
+
+    expect(grouped.weekGoals.map((o) => o.taskId)).toEqual(["goal-mine"]);
   });
 });
 

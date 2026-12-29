@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.41.0] - 2026-12-23
+
+### Added
+
+- Rotation as a way to assign a family task: an ordered list of 2 to 20 members whose turn passes each occurrence, each week or each month, with who starts it (spec 175).
+- The task form shows the "Next turns" (the next 6 due dates with their person) and reorders members by dragging or with the arrow buttons (spec 175).
+- The turn on the routine detail ("Today: Marina · Fri: Pedro", "This week: Marina") and on Today ("Your turn", "Marina's turn", "In place of Marina") (spec 175).
+- "Only mine" and "By person" follow the turn, and a task done by someone else's turn reads "Done by You in place of Marina" (spec 175).
+
 ## [5.40.0] - 2026-12-23
 
 ### Added

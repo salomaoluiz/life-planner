@@ -56,3 +56,22 @@ it("SHOULD render a zero count", () => {
   setup({ count: 0 });
   expect(screen.getByTestId("chip-count").props.children).toBe("0");
 });
+
+it("SHOULD fill the selected chip with the accent when solid (spec 175)", () => {
+  setup({ selected: true, solid: true });
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: lightTheme.colors.accent,
+      borderColor: lightTheme.colors.accent,
+    }),
+  );
+});
+
+it("SHOULD be 40 px high when tall AND draw a dashed border when dashed (spec 175)", () => {
+  setup({ dashed: true, tall: true });
+
+  expect(style()).toEqual(
+    expect.objectContaining({ borderStyle: "dashed", height: 40 }),
+  );
+});

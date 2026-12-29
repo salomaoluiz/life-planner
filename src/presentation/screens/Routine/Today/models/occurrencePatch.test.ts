@@ -32,6 +32,7 @@ function mark(status: "DONE" | "SKIPPED" = "DONE"): RoutineTaskMark {
     skipReason: null,
     skipReasonKey: null,
     status,
+    turnUserId: null,
   };
 }
 
@@ -45,11 +46,15 @@ function occurrence(
     state: "PENDING",
     task: {
       assigneeIds: ["u-1", "u-2"],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: "Dishes",
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "EXACT", time: "20:00" },
     },
     taskId: "t-1",
+    turnUserId: null,
     week: null,
     ...overrides,
   };
@@ -113,8 +118,11 @@ describe("TIMES_PER_WEEK", () => {
   const weekly = occurrence({
     task: {
       assigneeIds: [],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "TIMES_PER_WEEK",
       name: "Run",
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "ANY" },
     },
     week: { done: 1, target: 2 },
@@ -170,4 +178,23 @@ describe("TIMES_PER_WEEK", () => {
       week: { done: 1, target: 2 },
     });
   });
+});
+
+it("SHOULD keep the turn of the occurrence AND of the mark WHEN a rotation occurrence is marked or undone (spec 175)", () => {
+  const rotating = occurrence({ turnUserId: "u-2" });
+  const done = applyMarkToDay(
+    dayOf({ items: [rotating] }),
+    target,
+    { ...mark(), turnUserId: "u-2" },
+    clock,
+  );
+
+  expect(done.items[0]).toMatchObject({
+    mark: { turnUserId: "u-2" },
+    turnUserId: "u-2",
+  });
+
+  const undone = applyMarkToDay(done, target, null, clock);
+
+  expect(undone.items[0]).toMatchObject({ mark: null, turnUserId: "u-2" });
 });

@@ -4,14 +4,23 @@ import {
   ROUTINE_MAX_DATE,
   ROUTINE_MAX_TIMES_PER_WEEK,
   ROUTINE_MIN_DATE,
+  ROUTINE_ROTATION_MAX_MEMBERS,
+  ROUTINE_ROTATION_MIN_MEMBERS,
   ROUTINE_TASK_NAME_MAX,
   ROUTINE_TASK_NOTES_MAX,
+  RoutineAssignmentMode,
   RoutineDayPeriod,
+  RoutineRotationInput,
+  RoutineRotationUnit,
   RoutineTask,
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
 import { emptyToNull } from "@domain/services/routine/routineInput";
+import {
+  routineRotationAnchor,
+  routineRotationStartFor,
+} from "@domain/services/routine/routineRotation";
 import { isoWeekday } from "@domain/services/routine/routineSchedule";
 import {
   collapseFrequency,
@@ -25,14 +34,22 @@ export interface TaskFormErrors {
   interval: boolean;
   name: boolean;
   notes: boolean;
+  // Spec 175 FR 3, 16: fewer than 2 or more than 20 members, a start outside the list, a unit the frequency refuses.
+  rotation: boolean;
   time: boolean;
   times: boolean;
   weekdays: boolean;
   weeks: boolean;
 }
 
+// What the form sends: a create has no `null` rotation, an edit back to People sends `rotation: null` (spec 175).
+export type TaskFormInput = Omit<CreateRoutineTaskInput, "rotation"> & {
+  rotation?: null | RoutineRotationInput;
+};
+
 export interface TaskFormState {
   assigneeIds: string[];
+  assignMode: RoutineAssignmentMode;
   // "" = no end date.
   endDate: string;
   everyInterval: number;
@@ -41,6 +58,10 @@ export interface TaskFormState {
   name: string;
   notes: string;
   period: RoutineDayPeriod;
+  // Spec 175: the ordered members, who starts and the unit (only used with the ROTATION mode).
+  rotationMemberIds: string[];
+  rotationStartId: string;
+  rotationUnit: RoutineRotationUnit;
   startDate: string;
   timeChoice: TimeChoice;
   times: number;
@@ -56,6 +77,7 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function defaultTaskForm(today: string): TaskFormState {
   return {
     assigneeIds: [],
+    assignMode: "ASSIGNEES",
     endDate: "",
     everyInterval: 2,
     everyUnit: "DAY",
@@ -63,6 +85,9 @@ export function defaultTaskForm(today: string): TaskFormState {
     name: "",
     notes: "",
     period: "MORNING",
+    rotationMemberIds: [],
+    rotationStartId: "",
+    rotationUnit: "OCCURRENCE",
     startDate: today,
     timeChoice: "any",
     times: 2,
@@ -93,7 +118,7 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     startDate: task.startDate,
     weekdays: [isoWeekday(task.startDate)],
   };
-  const withTime = applyTime(base, task.time);
+  const withTime = applyTime(applyRotation(base, task, today), task.time);
   const { frequency } = task;
 
   if (frequency.kind === "ONCE") {
@@ -151,6 +176,7 @@ export function taskFormErrors(state: TaskFormState): TaskFormErrors {
       (state.everyInterval < 1 || state.everyInterval > everyLimit),
     name: name.length === 0 || name.length > ROUTINE_TASK_NAME_MAX,
     notes: state.notes.trim().length > ROUTINE_TASK_NOTES_MAX,
+    rotation: rotationInvalid(state),
     time: state.timeChoice === "exact" && !TIME_PATTERN.test(state.timeText),
     times:
       state.frequency === "timesPerWeek" &&
@@ -162,6 +188,11 @@ export function taskFormErrors(state: TaskFormState): TaskFormErrors {
       state.frequency === "weekdays" &&
       (state.weeks < 1 || state.weeks > ROUTINE_INTERVAL_LIMITS.WEEK),
   };
+}
+
+// A weekly goal rotates only each week (FR 3).
+export function toRotationUnit(state: TaskFormState): RoutineRotationUnit {
+  return state.frequency === "timesPerWeek" ? "WEEK" : state.rotationUnit;
 }
 
 // Spec 173 FR 27, 28: the form kinds as the API frequency. All seven days every week is "every day".
@@ -194,17 +225,36 @@ export function toTaskFrequency(state: TaskFormState): TaskFrequency {
 export function toTaskInput(
   state: TaskFormState,
   isFamily: boolean,
-): CreateRoutineTaskInput {
+  wasRotation = false,
+): TaskFormInput {
   const once = state.frequency === "once";
-
-  return {
-    assigneeIds: isFamily ? state.assigneeIds : [],
+  const rotating = isFamily && state.assignMode === "ROTATION";
+  const base = {
     endDate: once || state.endDate === "" ? null : state.endDate,
     frequency: toTaskFrequency(state),
     name: state.name.trim(),
     notes: emptyToNull(state.notes),
     startDate: state.startDate,
     time: toTaskTime(state),
+  };
+
+  // Spec 175 FR 2, 4: a rotation sends no assignees; going back to People on an edit sends `rotation: null`.
+  if (rotating) {
+    return {
+      ...base,
+      assigneeIds: [],
+      rotation: {
+        memberIds: state.rotationMemberIds,
+        startMemberId: state.rotationStartId,
+        unit: toRotationUnit(state),
+      },
+    };
+  }
+
+  return {
+    ...base,
+    assigneeIds: isFamily ? state.assigneeIds : [],
+    ...(isFamily && wasRotation ? { rotation: null } : {}),
   };
 }
 
@@ -216,6 +266,36 @@ export function toTaskTime(state: TaskFormState): TaskTime {
   return state.timeChoice === "period"
     ? { kind: "PERIOD", period: state.period }
     : { kind: "ANY" };
+}
+
+// Spec 175 FR 10, 16: an edit shows the order as stored and "Starts with" = whoever has the turn on the anchor date under
+// the stored settings, so an edit that only reorders keeps today's person.
+function applyRotation(
+  state: TaskFormState,
+  task: RoutineTask,
+  today: string,
+): TaskFormState {
+  const { rotation } = task;
+
+  if (task.assignmentMode !== "ROTATION" || rotation === null) {
+    return state;
+  }
+
+  const anchor = routineRotationAnchor(task, today);
+  const start =
+    routineRotationStartFor({ ...task, rotation }, anchor) ??
+    rotation.memberIds[rotation.anchorPosition] ??
+    rotation.memberIds[0] ??
+    "";
+
+  return {
+    ...state,
+    assigneeIds: [],
+    assignMode: "ROTATION",
+    rotationMemberIds: rotation.memberIds,
+    rotationStartId: start,
+    rotationUnit: rotation.unit,
+  };
 }
 
 function applyTime(state: TaskFormState, time: TaskTime): TaskFormState {
@@ -230,4 +310,19 @@ function applyTime(state: TaskFormState, time: TaskTime): TaskFormState {
 
 function outOfRange(day: string): boolean {
   return day < ROUTINE_MIN_DATE || day > ROUTINE_MAX_DATE;
+}
+
+function rotationInvalid(state: TaskFormState): boolean {
+  if (state.assignMode !== "ROTATION") {
+    return false;
+  }
+
+  const count = state.rotationMemberIds.length;
+
+  return (
+    count < ROUTINE_ROTATION_MIN_MEMBERS ||
+    count > ROUTINE_ROTATION_MAX_MEMBERS ||
+    !state.rotationMemberIds.includes(state.rotationStartId) ||
+    state.frequency === "once"
+  );
 }

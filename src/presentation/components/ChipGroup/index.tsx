@@ -28,7 +28,14 @@ export type ChipGroupProps = {
 
 export type ChipOption = Pick<
   ChipProps,
-  "colorDot" | "count" | "icon" | "label" | "variant"
+  | "colorDot"
+  | "count"
+  | "dashed"
+  | "icon"
+  | "label"
+  | "solid"
+  | "tall"
+  | "variant"
 > & {
   /** Overrides `<group testID>-<value>` for this chip. */
   testID?: string;
@@ -70,12 +77,15 @@ function ChipGroup(props: ChipGroupProps) {
     <Chip
       colorDot={option.colorDot}
       count={option.count}
+      dashed={option.dashed}
       disabled={props.disabled}
       icon={option.icon}
       key={option.value}
       label={option.label}
       onPress={() => onPress(option)}
       selected={isSelected(option.value)}
+      solid={option.solid}
+      tall={option.tall}
       testID={option.testID ?? (testID && `${testID}-${option.value}`)}
       variant={option.variant}
     />

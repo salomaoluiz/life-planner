@@ -9,6 +9,7 @@ const doneMark = {
   skipReason: null,
   skipReasonKey: null,
   status: "DONE",
+  turnUserId: null,
 };
 
 const occurrence = {
@@ -18,11 +19,15 @@ const occurrence = {
   state: "OVERDUE",
   task: {
     assigneeIds: ["u-1"],
+    assignmentMode: "ASSIGNEES",
     frequencyKind: "TIMES_PER_WEEK",
     name: "Run",
+    rotationNext: null,
+    rotationUnit: null,
     time: { kind: "PERIOD", period: "MORNING" },
   },
   taskId: "t-1",
+  turnUserId: null,
   week: { done: 1, target: 2 },
 };
 
@@ -145,8 +150,11 @@ describe("defaults", () => {
 
     expect(result.task).toEqual({
       assigneeIds: [],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: "",
+      rotationNext: null,
+      rotationUnit: null,
       time: expect.anything(),
     });
     expect(result.week).toEqual({ done: 0, target: 1 });
@@ -159,6 +167,7 @@ describe("defaults", () => {
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
+      turnUserId: null,
     });
   });
 
@@ -179,5 +188,61 @@ describe("defaults", () => {
     });
     expect(day.routines["r-2"].owner.id).toBe("undefined");
     expect(day.summary).toEqual({ done: 0, due: 0, skipped: 0 });
+  });
+});
+
+describe("rotation fields (spec 175)", () => {
+  it("SHOULD read the turn, the mode, the unit and the next turn", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      mark: { ...doneMark, turnUserId: "u-2" },
+      task: {
+        ...occurrence.task,
+        assignmentMode: "ROTATION",
+        rotationNext: { date: "2026-12-23", userId: "u-3" },
+        rotationUnit: "OCCURRENCE",
+      },
+      turnUserId: "u-2",
+    });
+
+    expect(result.turnUserId).toBe("u-2");
+    expect(result.mark?.turnUserId).toBe("u-2");
+    expect(result.task).toMatchObject({
+      assignmentMode: "ROTATION",
+      rotationNext: { date: "2026-12-23", userId: "u-3" },
+      rotationUnit: "OCCURRENCE",
+    });
+  });
+
+  it("SHOULD read an older API occurrence (no new fields) as ASSIGNEES with no turn", () => {
+    const task = {
+      ...occurrence.task,
+      assignmentMode: undefined,
+      rotationNext: undefined,
+      rotationUnit: undefined,
+    };
+    const older = { ...occurrence, turnUserId: undefined };
+    const result = RoutineOccurrenceModel.toOccurrence({ ...older, task });
+
+    expect(result.turnUserId).toBeNull();
+    expect(result.task).toMatchObject({
+      assignmentMode: "ASSIGNEES",
+      rotationNext: null,
+      rotationUnit: null,
+    });
+  });
+
+  it("SHOULD drop a rotation next turn or unit it cannot read", () => {
+    const result = RoutineOccurrenceModel.toOccurrence({
+      ...occurrence,
+      task: {
+        ...occurrence.task,
+        rotationNext: { date: 5 },
+        rotationUnit: "DAY",
+      },
+    });
+
+    expect(result.task.rotationNext).toBeNull();
+    expect(result.task.rotationUnit).toBeNull();
   });
 });

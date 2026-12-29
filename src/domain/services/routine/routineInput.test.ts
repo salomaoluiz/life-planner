@@ -1,6 +1,9 @@
+import { RoutineRefused } from "@domain/entities/errors";
+
 import {
   emptyToNull,
   normalizeMarkInput,
+  normalizeRotationInput,
   normalizeRoutineInput,
   normalizeTaskInput,
 } from "./routineInput";
@@ -88,5 +91,66 @@ describe("normalizeMarkInput (spec 174)", () => {
     expect(
       normalizeMarkInput({ skipReason: "x".repeat(201), status: "SKIPPED" }),
     ).toBeNull();
+  });
+});
+
+describe("rotation input (spec 175)", () => {
+  const base = {
+    frequency: { interval: 1, kind: "INTERVAL" as const, unit: "DAY" as const },
+    name: "Trash",
+    startDate: "2026-12-28",
+    time: { kind: "ANY" as const },
+  };
+
+  it("SHOULD trim the ids AND drop a start equal to the first member", () => {
+    expect(
+      normalizeRotationInput({
+        memberIds: [" u-1 ", "u-2"],
+        startMemberId: "u-1",
+        unit: "WEEK",
+      }),
+    ).toEqual({ memberIds: ["u-1", "u-2"], unit: "WEEK" });
+  });
+
+  it("SHOULD keep a start that is not the first member AND NOT de-duplicate members", () => {
+    expect(
+      normalizeRotationInput({
+        memberIds: ["u-1", "u-1", "u-2"],
+        startMemberId: "u-2",
+        unit: "OCCURRENCE",
+      }),
+    ).toEqual({
+      memberIds: ["u-1", "u-1", "u-2"],
+      startMemberId: "u-2",
+      unit: "OCCURRENCE",
+    });
+  });
+
+  it("SHOULD normalize the rotation of a task input AND keep an explicit null", () => {
+    expect(
+      normalizeTaskInput({
+        ...base,
+        assigneeIds: [],
+        rotation: {
+          memberIds: ["u-1", "u-2"],
+          startMemberId: "u-1",
+          unit: "WEEK",
+        },
+      }).rotation,
+    ).toEqual({ memberIds: ["u-1", "u-2"], unit: "WEEK" });
+    expect(
+      normalizeTaskInput({ assigneeIds: ["u-1"], rotation: null }),
+    ).toMatchObject({ assigneeIds: ["u-1"], rotation: null });
+    expect(normalizeTaskInput({ ...base })).not.toHaveProperty("rotation");
+  });
+
+  it("SHOULD refuse a rotation together with assignees (ROTATION_WITH_ASSIGNEES)", () => {
+    expect(() =>
+      normalizeTaskInput({
+        ...base,
+        assigneeIds: ["u-1"],
+        rotation: { memberIds: ["u-1", "u-2"], unit: "WEEK" },
+      }),
+    ).toThrow(RoutineRefused);
   });
 });

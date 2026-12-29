@@ -105,6 +105,8 @@ function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
+      // Spec 175 FR 12: the mark keeps whose turn it was.
+      turnUserId: occurrence.turnUserId,
     };
   }
 

@@ -115,6 +115,50 @@ it("SHOULD create AND patch a task", async () => {
   expect(created.id).toBe("t-1");
 });
 
+it("SHOULD send the rotation on create AND keep rotation null on update (spec 175)", async () => {
+  jest
+    .mocked(api.post)
+    .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+  jest
+    .mocked(api.patch)
+    .mockResolvedValue({ item: { id: "t-1", routineId: "r-1" } });
+
+  await routineApi.createRoutineTask({
+    assigneeIds: [],
+    frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+    name: "x",
+    rotation: { memberIds: ["u-1", "u-2"], startMemberId: "u-2", unit: "WEEK" },
+    routineId: "r-1",
+    startDate: "2026-12-28",
+    time: { kind: "ANY" },
+  });
+  await routineApi.updateRoutineTask({
+    assigneeIds: ["u-1"],
+    id: "t-1",
+    rotation: null,
+  });
+  await routineApi.updateRoutineTask({ id: "t-1", name: "y" });
+
+  expect(api.post).toHaveBeenCalledWith(
+    "/v1/routines/r-1/tasks",
+    expect.objectContaining({
+      assigneeIds: [],
+      rotation: {
+        memberIds: ["u-1", "u-2"],
+        startMemberId: "u-2",
+        unit: "WEEK",
+      },
+    }),
+  );
+  expect(api.patch).toHaveBeenNthCalledWith(1, "/v1/routines/tasks/t-1", {
+    assigneeIds: ["u-1"],
+    rotation: null,
+  });
+  expect(api.patch).toHaveBeenNthCalledWith(2, "/v1/routines/tasks/t-1", {
+    name: "y",
+  });
+});
+
 function refusal(code: string, statusCode = 422) {
   return new ApiBusinessError("refused", statusCode, {}, { code });
 }
@@ -139,6 +183,22 @@ describe("errors", () => {
         ownerType: OwnerType.USER,
       }),
     ).rejects.toBeInstanceOf(RoutineRefused);
+  });
+
+  it.each([
+    "ROTATION_MEMBER_DUPLICATED",
+    "ROTATION_MEMBER_NOT_MEMBER",
+    "ROTATION_MEMBERS_COUNT",
+    "ROTATION_NOT_ALLOWED",
+    "ROTATION_START_INVALID",
+    "ROTATION_UNIT_INVALID",
+    "ROTATION_WITH_ASSIGNEES",
+  ])("SHOULD map the rotation code %s (spec 175)", async (code) => {
+    jest.mocked(api.patch).mockRejectedValue(refusal(code));
+
+    await expect(
+      routineApi.updateRoutineTask({ id: "t-1", name: "x" }),
+    ).rejects.toMatchObject({ routineCode: code });
   });
 
   it("SHOULD NOT map an unknown code", async () => {

@@ -29,11 +29,15 @@ function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
     state: "PENDING",
     task: {
       assigneeIds: ["u-1", "u-2"],
+      assignmentMode: "ASSIGNEES",
       frequencyKind: "INTERVAL",
       name: `Task ${taskId}`,
+      rotationNext: null,
+      rotationUnit: null,
       time: { kind: "ANY" },
     },
     taskId,
+    turnUserId: null,
     week: null,
   };
 }
@@ -176,4 +180,14 @@ it("SHOULD hide the toast", async () => {
   act(() => result.current.dismissToast());
 
   expect(result.current.toast).toBeNull();
+});
+
+it("SHOULD put the turn of the occurrence on the optimistic mark (spec 175)", async () => {
+  const { result } = setup();
+
+  await act(async () =>
+    result.current.markDone({ ...occurrence("a"), turnUserId: "u-2" }),
+  );
+
+  expect(cache.get("day-key")?.items[0].mark?.turnUserId).toBe("u-2");
 });

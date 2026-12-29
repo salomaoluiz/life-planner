@@ -134,10 +134,24 @@ export function formatChangeValue(
     return formatDate(value, context.languageTag);
   }
 
+  // Spec 175 FR 21: the mode and the unit of a rotation in the words of the form, the order as "Ana > Bia > Cris".
+  if (field === "assignmentMode" && typeof value === "string") {
+    return value === "ROTATION"
+      ? context.t("routines.tasks.form.assignMode.rotation")
+      : context.t("routines.tasks.form.assignMode.people");
+  }
+
+  if (
+    field === "rotationUnit" &&
+    (value === "OCCURRENCE" || value === "WEEK" || value === "MONTH")
+  ) {
+    return context.t(`routines.tasks.form.rotation.unit.${value}`);
+  }
+
   if (Array.isArray(value)) {
     return value.length === 0
       ? context.t("activity.none")
-      : value.map(String).join(", ");
+      : value.map(String).join(field === "rotationMembers" ? " > " : ", ");
   }
 
   return String(value);

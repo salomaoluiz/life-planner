@@ -57,6 +57,15 @@ export function formatWeekdayDay(day: string, ctx: SummaryContext): string {
   return `${weekday} ${formatMonthDay(day, ctx.languageTag)}`;
 }
 
+// "Mon 28" / "seg 28": the short weekday and the day of the month (spec 175, the rotation chips).
+export function formatWeekdayNumber(day: string, ctx: SummaryContext): string {
+  const weekday = ctx.t(
+    `routines.weekday.short.${dayKey(isoWeekday(day))}` as TranslationKeys,
+  );
+
+  return `${weekday} ${Number(day.slice(8, 10))}`;
+}
+
 // Spec 173 FR 25: the line under the summary in the task form. "Next: today, Wed 23, Fri 25" for dated tasks,
 // "Week of Mon-Sun" for X times a week, "Disappears after that day" for a one-time task.
 export function routineDetailLine(

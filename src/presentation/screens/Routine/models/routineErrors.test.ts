@@ -30,3 +30,17 @@ it.each([
     `routines.errors.${code}`,
   );
 });
+
+it.each([
+  "ROTATION_MEMBER_DUPLICATED",
+  "ROTATION_MEMBER_NOT_MEMBER",
+  "ROTATION_MEMBERS_COUNT",
+  "ROTATION_NOT_ALLOWED",
+  "ROTATION_START_INVALID",
+  "ROTATION_UNIT_INVALID",
+  "ROTATION_WITH_ASSIGNEES",
+])("SHOULD map the rotation code %s to its message (spec 175)", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

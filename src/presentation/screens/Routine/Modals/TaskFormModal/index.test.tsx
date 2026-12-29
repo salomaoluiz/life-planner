@@ -25,6 +25,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     isEditing: false,
     isFamily: true,
     isLoading: false,
+    isRotation: false,
     isSaving: false,
     markCount: 0,
     members: [
@@ -34,6 +35,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     nameTaken: false,
     onArchive: jest.fn(),
     onAssigneesChange: jest.fn(),
+    onAssignModeChange: jest.fn(),
     onClose: jest.fn(),
     onDeleteCancel: jest.fn(),
     onDeleteConfirm: jest.fn(),
@@ -46,6 +48,11 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     onNotesChange: jest.fn(),
     onPeriodChange: jest.fn(),
     onRangeToggle: jest.fn(),
+    onRotationAdd: jest.fn(),
+    onRotationOrderChange: jest.fn(),
+    onRotationRemove: jest.fn(),
+    onRotationStartChange: jest.fn(),
+    onRotationUnitChange: jest.fn(),
     onSave: jest.fn(),
     onStartChange: jest.fn(),
     onTimeChoiceChange: jest.fn(),
@@ -54,11 +61,18 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     onWeekdaysChange: jest.fn(),
     onWeeksChange: jest.fn(),
     rangeOpen: false,
+    rotationCandidates: [],
+    rotationDisabledReason: null,
+    rotationError: false,
+    rotationMembers: [],
+    rotationNext: [],
+    rotationStartOptions: [],
     routine: routineFixture(),
     state: { ...defaultTaskForm("2026-12-21"), name: "Dishes" },
     summaryLine: "Every day · Any time",
     today: "2026-12-21",
     triedSave: false,
+    unitOptions: ["OCCURRENCE", "WEEK", "MONTH"],
     ...overrides,
   } as unknown as TaskFormVM;
 
@@ -159,6 +173,7 @@ it("SHOULD show the errors: a taken name, the form error AND the field errors af
       interval: true,
       name: true,
       notes: true,
+      rotation: false,
       time: false,
       times: false,
       weekdays: true,
@@ -175,4 +190,162 @@ it("SHOULD show a skeleton WHILE the routine loads", () => {
   setup({ isLoading: true, routine: undefined });
 
   expect(screen.queryByTestId("routines.task.name")).toBeNull();
+});
+
+describe("rotation (spec 175)", () => {
+  const rotation = {
+    isRotation: true,
+    rotationCandidates: [{ name: "Cris", userId: "u-3" }],
+    rotationMembers: [
+      { isStart: true, name: "Ana", userId: "u-1" },
+      { isStart: false, name: "Bia", userId: "u-2" },
+    ],
+    rotationNext: [
+      {
+        date: "2026-12-21",
+        dateLabel: "Mon 21 Dec",
+        isToday: true,
+        name: "Ana",
+        userId: "u-1",
+      },
+      {
+        date: "2026-12-22",
+        dateLabel: "Tue 22 Dec",
+        isToday: false,
+        name: "Bia",
+        userId: "u-2",
+      },
+    ],
+    rotationStartOptions: [
+      { label: "Ana on Mon 21 Dec", value: "u-1" },
+      { label: "Bia on Mon 21 Dec", value: "u-2" },
+    ],
+    state: {
+      ...defaultTaskForm("2026-12-21"),
+      assignMode: "ROTATION",
+      name: "Trash",
+      rotationMemberIds: ["u-1", "u-2"],
+      rotationStartId: "u-1",
+    },
+  } as unknown as Partial<TaskFormVM>;
+
+  function wide() {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("expanded");
+  }
+
+  afterEach(() => {
+    jest
+      .requireMock("@presentation/theme")
+      .useBreakpoint.mockReturnValue("compact");
+  });
+
+  it("SHOULD show the People | Rotation switch for a family routine AND change the mode", () => {
+    const vm = setup();
+
+    fireEvent.press(
+      screen.getByTestId("routines.taskForm.assignMode.ROTATION"),
+    );
+
+    expect(vm.onAssignModeChange).toHaveBeenCalledWith("ROTATION");
+    expect(screen.getByTestId("routines.task.assignee.u-2")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.taskForm.rotation.units")).toBeNull();
+  });
+
+  it("SHOULD show no switch on a personal routine", () => {
+    setup({ isFamily: false });
+
+    expect(screen.queryByTestId("routines.taskForm.assignMode")).toBeNull();
+  });
+
+  it("SHOULD show the rotation block on the phone, with no arrows, AND hide the assignee chips", () => {
+    setup(rotation);
+
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.units"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.unit.WEEK"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.member.u-1"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("routines.taskForm.rotation.member.u-1.up"),
+    ).toBeNull();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.member.u-1.remove"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.add.u-3"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.start"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.next"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.nextRow.1"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.task.assignee.u-2")).toBeNull();
+  });
+
+  it("SHOULD show the arrows, the two columns AND the next turns on the web", () => {
+    wide();
+    const vm = setup(rotation);
+
+    fireEvent.press(
+      screen.getByTestId("routines.taskForm.rotation.member.u-2.up"),
+    );
+    fireEvent.press(
+      screen.getByTestId("routines.taskForm.rotation.member.u-1.remove"),
+    );
+    fireEvent.press(screen.getByTestId("routines.taskForm.rotation.add.u-3"));
+    fireEvent.press(
+      screen.getByTestId("routines.taskForm.rotation.unit.MONTH"),
+    );
+
+    expect(vm.onRotationOrderChange).toHaveBeenCalledWith(["u-2", "u-1"]);
+    expect(vm.onRotationRemove).toHaveBeenCalledWith("u-1");
+    expect(vm.onRotationAdd).toHaveBeenCalledWith("u-3");
+    expect(vm.onRotationUnitChange).toHaveBeenCalledWith("MONTH");
+    expect(
+      screen.getByText("routines.tasks.form.rotation.today"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("routines.tasks.form.rotation.calendarHint"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show the inline error WHEN the rotation has fewer than 2 people", () => {
+    setup({ ...rotation, rotationError: true });
+
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.error"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("routines.tasks.form.rotation.tooFew"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show only the WEEK unit for a weekly goal", () => {
+    setup({ ...rotation, unitOptions: ["WEEK"] });
+
+    expect(
+      screen.getByTestId("routines.taskForm.rotation.unit.WEEK"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("routines.taskForm.rotation.unit.MONTH"),
+    ).toBeNull();
+  });
+
+  it("SHOULD explain why Rotation is off for a one-time task", () => {
+    setup({ rotationDisabledReason: "ONCE" });
+
+    expect(
+      screen.getByText("routines.tasks.form.rotation.onceDisabled"),
+    ).toBeOnTheScreen();
+  });
 });

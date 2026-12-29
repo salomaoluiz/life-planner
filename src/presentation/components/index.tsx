@@ -184,6 +184,7 @@ export {
   ReadOnlyNoticeProps,
 } from "./ReadOnlyNotice";
 export { default as RemovableChip, RemovableChipProps } from "./RemovableChip";
+export { default as ReorderList, ReorderListProps } from "./ReorderList";
 export { default as ResultsPanel, ResultsPanelProps } from "./ResultsPanel";
 export { default as RoundCheck, RoundCheckProps } from "./RoundCheck";
 export { default as Screen, ScreenProps } from "./Screen";

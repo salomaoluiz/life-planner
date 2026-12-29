@@ -1,11 +1,16 @@
-import { RoutineTask } from "@domain/entities/routine/RoutineEntities";
+import {
+  RoutineRotationUnit,
+  RoutineTask,
+} from "@domain/entities/routine/RoutineEntities";
 import {
   routineSummaryLine,
   SummaryContext,
 } from "@screens/Routine/models/routineSummary";
 
+import { rotationChip } from "./rotationChip";
+
 // How the assignees of a task read: nobody (personal routine), any member, one person, or several ("Anyone").
-export type AssigneeMode = "any" | "none" | "one" | "several";
+export type AssigneeMode = "any" | "none" | "one" | "rotation" | "several";
 
 export interface TaskPerson {
   name: string;
@@ -15,8 +20,17 @@ export interface TaskPerson {
 export interface TaskRowContext extends SummaryContext {
   // Family routines only: a personal routine shows no assignee at all.
   isFamily: boolean;
+  // Spec 175: the viewer ("You" in the turn chip) and the day the chip is about; without them a rotation shows no chip.
+  meId?: string;
   members: Map<string, TaskPerson>;
+  today?: string;
 }
+
+const SUMMARY_KEYS = {
+  MONTH: "routines.detail.rotation.summaryMonth",
+  OCCURRENCE: "routines.detail.rotation.summaryOccurrence",
+  WEEK: "routines.detail.rotation.summaryWeek",
+} as const;
 
 // Spec 173 FR 23: name, "frequency · time", and who does it.
 class TaskRowUIModel {
@@ -24,12 +38,36 @@ class TaskRowUIModel {
   readonly id: string;
   readonly name: string;
   readonly people: TaskPerson[];
+  // Spec 175 FR 17: the members in order (the unknown ones dropped), the rotation unit and the turn chip text.
+  readonly rotationPeople: TaskPerson[];
+  readonly rotationUnit: null | RoutineRotationUnit;
   readonly summary: string;
+  readonly turnChip: null | string;
 
   constructor(task: RoutineTask, context: TaskRowContext) {
     this.id = task.id;
     this.name = task.name;
-    this.summary = routineSummaryLine(task, context);
+    const rotation =
+      context.isFamily && task.assignmentMode === "ROTATION"
+        ? task.rotation
+        : null;
+
+    this.rotationUnit = rotation?.unit ?? null;
+    this.rotationPeople = (rotation?.memberIds ?? [])
+      .map((id) => context.members.get(id))
+      .filter((person): person is TaskPerson => person !== undefined);
+    this.turnChip =
+      rotation && context.today
+        ? rotationChip({
+            ...context,
+            meId: context.meId ?? "",
+            task,
+            today: context.today,
+          })
+        : null;
+    this.summary = rotation
+      ? `${routineSummaryLine(task, context)} · ${context.t(SUMMARY_KEYS[rotation.unit])}`
+      : routineSummaryLine(task, context);
     this.people = context.isFamily
       ? task.assigneeIds
           .map((id) => context.members.get(id))
@@ -38,6 +76,8 @@ class TaskRowUIModel {
 
     if (!context.isFamily) {
       this.assigneeMode = "none";
+    } else if (rotation) {
+      this.assigneeMode = "rotation";
     } else if (task.assigneeIds.length === 0) {
       this.assigneeMode = "any";
     } else {

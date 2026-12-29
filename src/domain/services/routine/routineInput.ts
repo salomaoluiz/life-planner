@@ -1,6 +1,8 @@
+import { RoutineRefused } from "@domain/entities/errors";
 import {
   CreateRoutineTaskInput,
   ROUTINE_SKIP_REASON_MAX,
+  RoutineRotationInput,
   SetMarkInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
@@ -35,6 +37,21 @@ export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
   };
 }
 
+// Spec 175: trimmed ids; the start person is dropped when it is the first member (the server default). Duplicates and
+// counts are the API's to refuse.
+export function normalizeRotationInput(
+  rotation: RoutineRotationInput,
+): RoutineRotationInput {
+  const memberIds = rotation.memberIds.map((id) => id.trim());
+  const start = rotation.startMemberId?.trim();
+
+  return {
+    memberIds,
+    ...(start && start !== memberIds[0] ? { startMemberId: start } : {}),
+    unit: rotation.unit,
+  };
+}
+
 // A routine: the name is trimmed and an empty description clears it (null).
 export function normalizeRoutineInput<
   T extends { description?: null | string; name?: string },
@@ -57,9 +74,18 @@ export function normalizeTaskInput<
     ? collapseFrequency(input.frequency)
     : undefined;
   const once = frequency?.kind === "ONCE";
+  const rotation = input.rotation
+    ? normalizeRotationInput(input.rotation)
+    : input.rotation;
+
+  // Spec 175 FR 2: a rotation task stores no assignee rows (defense, the API answers the same code).
+  if (rotation && (input.assigneeIds?.length ?? 0) > 0) {
+    throw new RoutineRefused("ROTATION_WITH_ASSIGNEES");
+  }
 
   return {
     ...input,
+    ...(rotation === undefined ? {} : { rotation }),
     ...(frequency ? { frequency } : {}),
     ...(once ? { endDate: null } : {}),
     ...(input.name === undefined ? {} : { name: input.name.trim() }),

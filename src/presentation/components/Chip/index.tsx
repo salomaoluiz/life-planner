@@ -10,16 +10,23 @@ export interface ChipProps {
   accessibilityLabel?: string;
   colorDot?: string;
   count?: number;
+  /** Spec 175: a dashed border, the "+ add" chip of a list that can grow */
+  dashed?: boolean;
   disabled?: boolean;
   icon?: string;
   label: string;
   onPress: () => void;
   selected?: boolean;
+  /** Spec 175: the selected chip is filled with the accent (the unit choice of the rotation), not tinted */
+  solid?: boolean;
+  /** Spec 175: 40 px high, the roomy chip of a form; the hit area still reaches 44 px */
+  tall?: boolean;
   testID?: string;
   variant?: "add" | "default";
 }
 
 const CHIP_HEIGHT = 36;
+const CHIP_HEIGHT_TALL = 40;
 const DOT_SIZE = 8;
 
 function Chip(props: ChipProps) {
@@ -27,7 +34,18 @@ function Chip(props: ChipProps) {
   const { testID } = props;
   const selected = !!props.selected;
   const iconName = props.variant === "add" ? "plus" : props.icon;
-  const foreground = selected ? colors.accentText : colors.textPrimary;
+  const filled = selected && !!props.solid;
+  const height = props.tall ? CHIP_HEIGHT_TALL : CHIP_HEIGHT;
+  let foreground = colors.textPrimary;
+  let background = colors.surface;
+
+  if (filled) {
+    foreground = colors.onAccent;
+    background = colors.accent;
+  } else if (selected) {
+    foreground = colors.accentText;
+    background = colors.accentSoft;
+  }
 
   const styles = StyleSheet.create({
     dot: {
@@ -38,13 +56,14 @@ function Chip(props: ChipProps) {
     },
     root: {
       alignItems: "center",
-      backgroundColor: selected ? colors.accentSoft : colors.surface,
+      backgroundColor: background,
       borderColor: selected ? colors.accent : colors.border,
       borderRadius: radius.full,
+      borderStyle: props.dashed && !selected ? "dashed" : "solid",
       borderWidth: 1,
       flexDirection: "row",
       gap: spacing.xs,
-      height: CHIP_HEIGHT,
+      height,
       paddingHorizontal: spacing.sm,
     },
   });
@@ -55,7 +74,7 @@ function Chip(props: ChipProps) {
       accessibilityRole="button"
       disabled={props.disabled}
       focusRadius={radius.full}
-      hitSlop={getHitSlop({ height: CHIP_HEIGHT }, sizes.touchTarget)}
+      hitSlop={getHitSlop({ height }, sizes.touchTarget)}
       minTouchTarget={false}
       onPress={props.onPress}
       selected={selected}
@@ -80,7 +99,7 @@ function Chip(props: ChipProps) {
       />
       {props.count !== undefined ? (
         <Text.Caption
-          color={selected ? colors.accentText : colors.textSecondary}
+          color={selected ? foreground : colors.textSecondary}
           testID={testID && `${testID}-count`}
           value={String(props.count)}
         />

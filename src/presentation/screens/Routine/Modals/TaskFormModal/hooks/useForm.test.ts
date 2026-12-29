@@ -57,3 +57,79 @@ it("SHOULD load a stored task", () => {
 
   expect(result.current.state.name).toBe("Loaded");
 });
+
+describe("rotation (spec 175)", () => {
+  function setup() {
+    return renderHook(() => useForm("2026-12-21"));
+  }
+
+  it("SHOULD take the prepared order AND the first member as the start WHEN switching to Rotation", () => {
+    const { result } = setup();
+
+    act(() => result.current.onAssignModeChange("ROTATION", ["u-2", "u-1"]));
+
+    expect(result.current.state).toMatchObject({
+      assignMode: "ROTATION",
+      rotationMemberIds: ["u-2", "u-1"],
+      rotationStartId: "u-2",
+    });
+  });
+
+  it("SHOULD NOT reset the rotation WHEN Rotation is chosen again", () => {
+    const { result } = setup();
+
+    act(() => result.current.onAssignModeChange("ROTATION", ["u-2", "u-1"]));
+    act(() => result.current.onRotationOrderChange(["u-1", "u-2"]));
+    act(() => result.current.onAssignModeChange("ROTATION", ["u-9"]));
+
+    expect(result.current.state.rotationMemberIds).toEqual(["u-1", "u-2"]);
+  });
+
+  it("SHOULD move the start to the first member WHEN the start is removed AND remember a remove", () => {
+    const { result } = setup();
+
+    act(() =>
+      result.current.onAssignModeChange("ROTATION", ["u-1", "u-2", "u-3"]),
+    );
+    expect(result.current.rotationRemoved).toBe(false);
+
+    act(() => result.current.onRotationRemove("u-1"));
+
+    expect(result.current.state.rotationStartId).toBe("u-2");
+    expect(result.current.rotationRemoved).toBe(true);
+  });
+
+  it("SHOULD empty the start WHEN the last member is removed AND add a member once", () => {
+    const { result } = setup();
+
+    act(() => result.current.onAssignModeChange("ROTATION", ["u-1"]));
+    act(() => result.current.onRotationRemove("u-1"));
+    expect(result.current.state.rotationStartId).toBe("");
+
+    act(() => result.current.onRotationAdd("u-3"));
+    act(() => result.current.onRotationAdd("u-3"));
+
+    expect(result.current.state.rotationMemberIds).toEqual(["u-3"]);
+    expect(result.current.state.rotationStartId).toBe("u-3");
+  });
+
+  it("SHOULD force People for once AND the week unit for a weekly goal", () => {
+    const { result } = setup();
+
+    act(() => result.current.onAssignModeChange("ROTATION", ["u-1", "u-2"]));
+    act(() => result.current.onRotationUnitChange("MONTH"));
+    act(() => result.current.onFrequencyChange("timesPerWeek"));
+    expect(result.current.state.rotationUnit).toBe("WEEK");
+
+    act(() => result.current.onFrequencyChange("once"));
+    expect(result.current.state.assignMode).toBe("ASSIGNEES");
+  });
+
+  it("SHOULD set the start", () => {
+    const { result } = setup();
+
+    act(() => result.current.onRotationStartChange("u-5"));
+
+    expect(result.current.state.rotationStartId).toBe("u-5");
+  });
+});

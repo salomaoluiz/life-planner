@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-rotation-switch
+tags:
+  - routines
+  - spec-175
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 175: a task rotating each week between the owner and a second member. The routine detail shows the chip "This
+# week: ..." for it. Editing the task and choosing People (instead of Rotation) removes the rotation: the chip is gone.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- evalScript: ${output.PAIR = output.OWNER_USER_ID + "," + output.MEMBER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Weekly Rotation
+      ROTATION_MEMBERS: ${output.PAIR}
+      ROTATION_UNIT: WEEK
+- evalScript: ${output.ROTATING_TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.ROTATING_TASK}"
+    timeout: 20000
+# The chip: the id says it is there, the text says it is this week's turn (the owner's, started first).
+- assertVisible:
+    id: "routines.detail.task.${output.ROTATING_TASK}.turn"
+- assertVisible: ".*This week: You.*"
+- assertVisible: ".*rotation each week.*"
+# Back to People: the rotation goes away.
+- tapOn:
+    id: "routines.detail.task.${output.ROTATING_TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.assignMode.ASSIGNEES"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.units"
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.assignMode.ASSIGNEES"
+- tapOn:
+    id: "routines.taskForm.assignMode.ASSIGNEES"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.detail.task.${output.ROTATING_TASK}.turn"
+    timeout: 20000
+- assertVisible: "E2E Weekly Rotation"

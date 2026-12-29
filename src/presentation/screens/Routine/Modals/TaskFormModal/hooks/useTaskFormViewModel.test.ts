@@ -45,6 +45,7 @@ function setup(
   params: Record<string, string> = { routineId: "r-1" },
   mutation: Record<string, unknown> = {},
   item = family,
+  members = [{ isSelf: true, name: "Ana", userId: "u-1" }],
 ) {
   jest.mocked(useLocalSearchParams).mockReturnValue(params);
   jest.mocked(useRoutineQuery).mockReturnValue({
@@ -52,7 +53,7 @@ function setup(
   } as never);
   jest.mocked(useRoutineMembers).mockReturnValue({
     isLoading: false,
-    members: [{ isSelf: true, name: "Ana", userId: "u-1" }],
+    members,
   });
   jest.mocked(useMutation).mockReturnValue({
     error: null,
@@ -192,4 +193,240 @@ it("SHOULD toggle the date range line AND run the use cases through the mutation
   expect(useCases.createRoutineTaskUseCase.execute).toHaveBeenCalledWith(
     expect.objectContaining({ name: "A", routineId: "r-1" }),
   );
+});
+
+describe("rotation (spec 175)", () => {
+  const people = [
+    { isSelf: true, name: "Zed", userId: "u-1" },
+    { isSelf: false, name: "Bia", userId: "u-2" },
+    { isSelf: false, name: "Cris", userId: "u-3" },
+  ];
+
+  function rotating(
+    params: Record<string, string> = { routineId: "r-1" },
+    mutation: Record<string, unknown> = {},
+  ) {
+    return setup(params, mutation, family, people);
+  }
+
+  it("SHOULD pre-fill the rotation with everyone by name WHEN no one is assigned, the start being the first", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssignModeChange("ROTATION"));
+
+    expect(result.current.state.assignMode).toBe("ROTATION");
+    expect(result.current.state.rotationMemberIds).toEqual([
+      "u-2",
+      "u-3",
+      "u-1",
+    ]);
+    expect(result.current.state.rotationStartId).toBe("u-2");
+    expect(result.current.isRotation).toBe(true);
+  });
+
+  it("SHOULD pre-fill the rotation with the current assignees in name order", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssigneesChange(["u-3", "u-1"]));
+    act(() => result.current.onAssignModeChange("ROTATION"));
+
+    expect(result.current.state.rotationMemberIds).toEqual(["u-3", "u-1"]);
+  });
+
+  it("SHOULD keep the assignees WHEN going back to People", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssigneesChange(["u-3"]));
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    act(() => result.current.onAssignModeChange("ASSIGNEES"));
+
+    expect(result.current.state.assigneeIds).toEqual(["u-3"]);
+    expect(result.current.isRotation).toBe(false);
+  });
+
+  it("SHOULD list the members in order, the ones outside as candidates AND the start options with the anchor date", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    act(() => result.current.onRotationRemove("u-3"));
+
+    expect(result.current.rotationMembers.map((m) => m.userId)).toEqual([
+      "u-2",
+      "u-1",
+    ]);
+    expect(result.current.rotationMembers[0].isStart).toBe(true);
+    expect(result.current.rotationMembers[1].name).toBe("routines.task.you");
+    expect(result.current.rotationCandidates).toEqual([
+      { name: "Cris", userId: "u-3" },
+    ]);
+    expect(result.current.rotationStartOptions).toHaveLength(2);
+
+    act(() => result.current.onRotationAdd("u-3"));
+    expect(result.current.rotationMembers.map((m) => m.userId)).toEqual([
+      "u-2",
+      "u-1",
+      "u-3",
+    ]);
+  });
+
+  it("SHOULD compute the next 6 turns, today first, AND recompute after a reorder, a start change AND a remove", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssignModeChange("ROTATION"));
+
+    expect(result.current.rotationNext).toHaveLength(6);
+    expect(result.current.rotationNext[0]).toMatchObject({
+      isToday: true,
+      userId: "u-2",
+    });
+    expect(result.current.rotationNext.map((turn) => turn.userId)).toEqual([
+      "u-2",
+      "u-3",
+      "u-1",
+      "u-2",
+      "u-3",
+      "u-1",
+    ]);
+
+    act(() => result.current.onRotationOrderChange(["u-3", "u-2", "u-1"]));
+    act(() => result.current.onRotationStartChange("u-3"));
+    expect(result.current.rotationNext[0].userId).toBe("u-3");
+    expect(result.current.rotationNext[1].userId).toBe("u-2");
+
+    act(() => result.current.onRotationRemove("u-1"));
+    expect(result.current.rotationNext.map((turn) => turn.userId)).toEqual([
+      "u-3",
+      "u-2",
+      "u-3",
+      "u-2",
+      "u-3",
+      "u-2",
+    ]);
+  });
+
+  it("SHOULD follow the unit: each week keeps one person for the whole week", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    act(() => result.current.onRotationUnitChange("WEEK"));
+
+    const people = new Map<string, Set<string>>();
+
+    result.current.rotationNext.forEach((turn) => {
+      const day = new Date(`${turn.date}T00:00:00Z`);
+      const monday = new Date(
+        day.getTime() - ((day.getUTCDay() + 6) % 7) * 86_400_000,
+      )
+        .toISOString()
+        .slice(0, 10);
+
+      people.set(monday, (people.get(monday) ?? new Set()).add(turn.userId));
+    });
+
+    expect([...people.values()].every((set) => set.size === 1)).toBe(true);
+  });
+
+  it("SHOULD force People for a one-time task AND the week unit for a weekly goal", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    act(() => result.current.onFrequencyChange("timesPerWeek"));
+
+    expect(result.current.state.rotationUnit).toBe("WEEK");
+    expect(result.current.unitOptions).toEqual(["WEEK"]);
+
+    act(() => result.current.onFrequencyChange("once"));
+
+    expect(result.current.state.assignMode).toBe("ASSIGNEES");
+    expect(result.current.rotationDisabledReason).toBe("ONCE");
+    expect(result.current.isRotation).toBe(false);
+  });
+
+  it("SHOULD offer the three units for a repeating task", () => {
+    const { result } = rotating();
+
+    expect(result.current.unitOptions).toEqual(["OCCURRENCE", "WEEK", "MONTH"]);
+    expect(result.current.rotationDisabledReason).toBeNull();
+  });
+
+  it("SHOULD show the 'needs 2 people' error right after a remove AND refuse to save with one member", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onNameChange("Trash"));
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    expect(result.current.rotationError).toBe(false);
+
+    act(() => result.current.onRotationRemove("u-2"));
+    act(() => result.current.onRotationRemove("u-3"));
+    expect(result.current.rotationError).toBe(true);
+
+    act(() => result.current.onSave());
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD save a rotation task with the ordered members, the start AND no assignees", () => {
+    const { result } = rotating();
+
+    act(() => result.current.onNameChange("Trash"));
+    act(() => result.current.onAssignModeChange("ROTATION"));
+    act(() => result.current.onRotationStartChange("u-3"));
+    act(() => result.current.onSave());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        assigneeIds: [],
+        rotation: {
+          memberIds: ["u-2", "u-3", "u-1"],
+          startMemberId: "u-3",
+          unit: "OCCURRENCE",
+        },
+      }),
+    );
+  });
+
+  it("SHOULD send rotation null WHEN an edit of a rotation task goes back to People", () => {
+    jest.mocked(useRoutineQuery).mockReturnValue({
+      data: {
+        archivedTasks: [],
+        item: family,
+        tasks: [
+          taskFixture({
+            assigneeIds: [],
+            assignmentMode: "ROTATION",
+            rotation: {
+              anchorDate: "2026-12-21",
+              anchorPosition: 0,
+              memberIds: ["u-1", "u-2"],
+              unit: "WEEK",
+            },
+          }),
+        ],
+      },
+    } as never);
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      id: "t-1",
+      routineId: "r-1",
+    });
+    jest
+      .mocked(useRoutineMembers)
+      .mockReturnValue({ isLoading: false, members: people });
+    jest.mocked(useMutation).mockReturnValue({
+      error: null,
+      isFetching: false,
+      mutate,
+      status: "idle",
+    } as never);
+
+    const { result } = renderHook(() => useTaskFormViewModel());
+
+    expect(result.current.state.assignMode).toBe("ROTATION");
+    expect(result.current.state.rotationUnit).toBe("WEEK");
+
+    act(() => result.current.onAssignModeChange("ASSIGNEES"));
+    act(() => result.current.onSave());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ rotation: null }),
+    );
+  });
 });

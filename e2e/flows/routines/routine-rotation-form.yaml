@@ -1,0 +1,143 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-rotation-form
+tags:
+  - routines
+  - spec-175
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 175: a family task rotating each occurrence between the owner and a second member. The form shows "Next turns"
+# (today is the owner's: "Today" on the first row), a rotation with one member shows the inline error and does not save,
+# adding the member back saves, and the routine detail shows the turn chip. Both users are named "E2E User", so the
+# owner is told apart by "You". The phone layout drags to reorder (no arrows), so the order is not changed here.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.task.name"
+- inputText: "E2E Rotation Task"
+# Rotation: both members of the family, in name order (the owner first), the unit chips and the "Next turns".
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.assignMode.ROTATION"
+- tapOn:
+    id: "routines.taskForm.assignMode.ROTATION"
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.units"
+- tapOn:
+    id: "routines.taskForm.rotation.unit.OCCURRENCE"
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.member.${output.MEMBER_ID}"
+- assertVisible:
+    id: "routines.taskForm.rotation.member.${output.OWNER_USER_ID}"
+# The 1024x625 dialog scrolls as one body and `scrollUntilVisible` does not move it: swipe with explicit coordinates
+# (the "Next turns" card is in the right column, below the fold), then back up.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 20%
+- swipe:
+    start: 75%, 70%
+    end: 75%, 20%
+- assertVisible:
+    id: "routines.taskForm.rotation.next"
+- assertVisible:
+    id: "routines.taskForm.rotation.nextRow.0"
+- assertVisible: "Today"
+- swipe:
+    start: 75%, 20%
+    end: 75%, 70%
+- swipe:
+    start: 75%, 20%
+    end: 75%, 70%
+# One member is not a rotation: the inline error shows and Save keeps the form open.
+- swipe:
+    start: 25%, 70%
+    end: 25%, 40%
+- assertVisible:
+    id: "routines.taskForm.rotation.member.${output.MEMBER_ID}.remove"
+- tapOn:
+    id: "routines.taskForm.rotation.member.${output.MEMBER_ID}.remove"
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.error"
+- assertVisible: "A rotation needs at least 2 people."
+- tapOn:
+    id: "routines.task.save"
+- assertVisible:
+    id: "routines.taskForm.rotation.error"
+# Adding the member back clears the error; the member now starts the rotation.
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.add.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.taskForm.rotation.add.${output.MEMBER_ID}"
+- scrollUntilVisible:
+    element:
+      id: "routines.taskForm.rotation.start"
+- tapOn:
+    id: "routines.taskForm.rotation.start"
+- tapOn:
+    id: "routines.taskForm.rotation.start-option-${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.task.save"
+# The detail row: "rotation each occurrence" and the chip of today's turn (the member's, as chosen).
+- extendedWaitUntil:
+    visible: "E2E Rotation Task"
+    timeout: 20000
+- assertVisible: ".*rotation each occurrence.*"
+- assertVisible: "Today: E2E User.*"

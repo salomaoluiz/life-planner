@@ -23,6 +23,7 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     routineIcon: "home",
     state: "OVERDUE",
     taskId: "t-1",
+    turn: null,
     ...overrides,
   };
 }
@@ -109,4 +110,38 @@ it("SHOULD mark by a family member from the menu", () => {
   fireEvent.press(screen.getByTestId("routines.today.menu-mark-by"));
 
   expect(handlers.onMarkBy).toHaveBeenCalledWith(value);
+});
+
+describe("turn (spec 175)", () => {
+  const turn = {
+    badge: "other" as const,
+    label: "Marina's turn",
+    person: { name: "Marina" },
+  };
+
+  it("SHOULD show the turn badge as text with its own id AND the single avatar", () => {
+    setup(model({ assignees: [{ name: "Marina" }], turn }));
+
+    expect(screen.getByText("Marina's turn")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.today.row.t-1.2026-12-21.turn"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show no turn badge WHEN the row has no turn", () => {
+    setup(model({ turn: null }));
+
+    expect(
+      screen.queryByTestId("routines.today.row.t-1.2026-12-21.turn"),
+    ).toBeNull();
+  });
+
+  it.each(["former", "inPlaceOf", "mine"] as const)(
+    "SHOULD show the %s badge",
+    (badge) => {
+      setup(model({ turn: { ...turn, badge, label: `Badge ${badge}` } }));
+
+      expect(screen.getByText(`Badge ${badge}`)).toBeOnTheScreen();
+    },
+  );
 });
