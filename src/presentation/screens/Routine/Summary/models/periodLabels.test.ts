@@ -132,3 +132,38 @@ it("SHOULD keep the reference day WHEN the kind changes", () => {
     }),
   ).toBe("2025-12-29");
 });
+
+it("SHOULD label a one day bucket of a month AND the subtitle of a closed week", () => {
+  expect(
+    bucketLabel({ from: "2026-12-28", to: "2026-12-28" }, "MONTH", "en-US"),
+  ).toBe("28");
+  expect(
+    periodSubtitle(
+      { current: false, kind: "WEEK" },
+      "2026-12-24",
+      "en-US",
+      t as never,
+    ),
+  ).toBe("routines.summary.period.closedWeek");
+});
+
+it("SHOULD clamp the switched start to the first AND to the last period of the range", () => {
+  expect(
+    switchKind({
+      countUntil: "2025-11-30",
+      from: "MONTH",
+      start: "2025-11-01",
+      to: "WEEK",
+      today: "2026-12-24",
+    }),
+  ).toBe("2025-12-22");
+  expect(
+    switchKind({
+      countUntil: "2027-02-28",
+      from: "MONTH",
+      start: "2027-02-01",
+      to: "MONTH",
+      today: "2026-12-24",
+    }),
+  ).toBe("2026-12-01");
+});

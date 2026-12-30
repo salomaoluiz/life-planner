@@ -124,3 +124,39 @@ it("SHOULD say the list is empty", () => {
 
   expect(screen.getByTestId("routines.personReport.empty")).toBeOnTheScreen();
 });
+
+it("SHOULD draw a viewer without the load bar, the fair share OR the covering lines", () => {
+  const base = personReportFixture();
+
+  setup("expanded", {
+    model: new PersonReportUIModel(
+      personReportFixture({
+        person: {
+          ...base.person,
+          coveredByOthers: null,
+          coveredOthers: null,
+          fairShare: null,
+          kind: "VIEWER",
+          load: null,
+        },
+      }),
+      { languageTag: "en-US", meId: ME, t: tEn as never },
+    ),
+  });
+
+  expect(screen.getByTestId("routines.personReport.modal")).toBeOnTheScreen();
+  expect(screen.queryByTestId("routines.personReport.covering")).toBeNull();
+});
+
+it("SHOULD show the load bar WITHOUT the fair share line WHEN the share is unknown", () => {
+  const base = personReportFixture();
+
+  setup("expanded", {
+    model: new PersonReportUIModel(
+      personReportFixture({ person: { ...base.person, fairShare: null } }),
+      { languageTag: "en-US", meId: ME, t: tEn as never },
+    ),
+  });
+
+  expect(screen.queryByText(/~/)).toBeNull();
+});

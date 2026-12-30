@@ -136,3 +136,82 @@ it("SHOULD title a former member AND read Portuguese", () => {
   expect(pt.groups[0].heading).toBe("qua 23 dez");
   expect(MARINA).toBe("user-marina");
 });
+
+it("SHOULD word the covering of the viewer AND of another member with AND without covers", () => {
+  const base = personReportFixture().person;
+  const viewer = model({
+    person: { ...base, coveredByOthers: 2, kind: "VIEWER" },
+  });
+  const viewerNone = model({
+    person: { ...base, coveredByOthers: 0, kind: "VIEWER" },
+  });
+  const memberNone = model({ person: { ...base, coveredByOthers: null } });
+
+  expect(viewer.covering?.by).toBe("2 done by others on your turn");
+  expect(viewerNone.covering?.by).not.toBe(viewer.covering?.by);
+  expect(memberNone.covering?.by).not.toBe(model().covering?.by);
+});
+
+it("SHOULD size the load bar without a fair share AND with an empty load", () => {
+  const base = personReportFixture().person;
+
+  expect(model({ person: { ...base, fairShare: null } }).load).toMatchObject({
+    fairRatio: undefined,
+  });
+  expect(
+    model({ person: { ...base, fairShare: 0, load: 0 } }).load,
+  ).toMatchObject({ fairRatio: undefined, ratio: 0 });
+  expect(
+    model({ person: { ...base, fairShare: 30, load: 60 } }).load?.fairRatio,
+  ).toBeGreaterThan(0);
+});
+
+it("SHOULD name the viewer, a member without a name AND write the closed period without the until today", () => {
+  const base = personReportFixture().person;
+
+  expect(model({ person: { ...base, kind: "VIEWER" } }).name).toBe("You");
+  expect(model({ person: { ...base, name: null } }).name).toBe("Former member");
+  expect(
+    model({
+      period: { ...personReportFixture().period, current: false },
+    }).subtitle,
+  ).toBe("December 2026");
+});
+
+it("SHOULD leave the weight out of the summary line WHEN there is no load", () => {
+  const base = personReportFixture().person;
+
+  expect(model({ person: { ...base, load: null } }).summaryLine).toBe(
+    "Done 30 · Skipped 2 · Missed 5",
+  );
+});
+
+it("SHOULD write a skip with an unknown key, with only a reason AND with no reason", () => {
+  const base = personReportFixture().items[0];
+  const skipped = {
+    ...base,
+    relation: "OWN" as const,
+    state: "SKIPPED" as const,
+  };
+  const rows = model({
+    items: [
+      { ...skipped, skipReason: null, skipReasonKey: "OTHER" },
+      {
+        ...skipped,
+        dueDate: "2026-12-20",
+        skipReason: "Away",
+        skipReasonKey: null,
+      },
+      {
+        ...skipped,
+        dueDate: "2026-12-19",
+        skipReason: null,
+        skipReasonKey: null,
+      },
+    ],
+  }).groups.flatMap((group) => group.rows);
+
+  expect(rows[0].line).toBe("House · Skipped · Skipped");
+  expect(rows[1].line).toBe("House · Skipped · Away");
+  expect(rows[2].line).toBe("House · Skipped");
+});

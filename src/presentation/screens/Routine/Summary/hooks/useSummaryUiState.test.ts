@@ -85,3 +85,17 @@ it("SHOULD start from the seed of a deep link over the stored values", () => {
   expect(result.current.kind).toBe("WEEK");
   expect(result.current.ownerId).toBe("f-9");
 });
+
+it("SHOULD not read nor write the device WITHOUT a user", () => {
+  const { result } = renderHook(() => useSummaryUiState(""));
+
+  act(() => {
+    result.current.setKind("MONTH");
+    result.current.setOwnerId("f-1");
+  });
+
+  expect(result.current.kind).toBe("MONTH");
+  expect(result.current.ownerId).toBe("f-1");
+  expect(asyncStorage.getString).not.toHaveBeenCalled();
+  expect(asyncStorage.setString).not.toHaveBeenCalled();
+});

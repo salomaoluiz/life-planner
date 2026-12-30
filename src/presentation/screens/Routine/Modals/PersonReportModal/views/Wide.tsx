@@ -20,6 +20,8 @@ import { PersonReportVM } from "@screens/Routine/Modals/PersonReportModal/hooks"
 import styles from "@screens/Routine/Modals/PersonReportModal/styles";
 import routineTestIds from "@screens/Routine/testIds";
 
+type ShownModel = NonNullable<PersonReportVM["model"]>;
+
 const ids = routineTestIds.personReport;
 
 // "Web · Ocorrências da pessoa" (960 wide, two columns: the numbers and the filters on the left, the rows grouped by day on
@@ -31,17 +33,13 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
   const model = vm.model;
   const compact = useDensity().density === "compact";
 
-  function chips() {
-    if (!model) {
-      return null;
-    }
-
+  function chips(shown: ShownModel) {
     return (
       <View
         style={compact ? styles.chipsScroll : styles.filters}
         testID={ids.filters}
       >
-        {model.chips.map((chip) => (
+        {shown.chips.map((chip) => (
           <Chip
             key={chip.filter}
             label={chip.label}
@@ -57,14 +55,10 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
     );
   }
 
-  function list() {
-    if (!model) {
-      return null;
-    }
-
+  function list(shown: ShownModel) {
     return (
       <View style={styles.list}>
-        {model.isEmpty ? (
+        {shown.isEmpty ? (
           <Text.Body
             size={14}
             testID={ids.empty}
@@ -73,7 +67,7 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
             weight="700"
           />
         ) : null}
-        {model.groups.map((group) => (
+        {shown.groups.map((group) => (
           <View key={group.heading} style={styles.group}>
             <Text.Caption
               size={12}
@@ -100,17 +94,17 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
           size={12}
           testID={ids.truncated}
           tone="secondary"
-          value={model.footer}
+          value={shown.footer}
           weight="600"
         />
       </View>
     );
   }
 
-  function load() {
-    const bar = model?.load;
+  function load(shown: ShownModel) {
+    const bar = shown.load;
 
-    if (!model || !bar) {
+    if (!bar) {
       return null;
     }
 
@@ -137,12 +131,12 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
           markerRatio={bar.fairRatio}
           tone="warning"
         />
-        {model.report.person.fairShare === null ? null : (
+        {shown.report.person.fairShare === null ? null : (
           <Text.Caption
             size={11}
             tone="secondary"
             value={t("routines.summary.person.fairShare", {
-              value: `~${model.report.person.fairShare}`,
+              value: `~${shown.report.person.fairShare}`,
             })}
             weight="600"
           />
@@ -151,13 +145,9 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
     );
   }
 
-  function numbers() {
-    if (!model) {
-      return null;
-    }
-
-    const rate = model.rate;
-    const covering = model.covering;
+  function numbers(shown: ShownModel) {
+    const rate = shown.rate;
+    const covering = shown.covering;
 
     return (
       <View style={styles.numbers}>
@@ -186,21 +176,21 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
           <StatMini
             label={t("routines.summary.person.done")}
             testID={ids.done}
-            value={String(model.report.person.done)}
+            value={String(shown.report.person.done)}
           />
           <StatMini
             label={t("routines.summary.person.skipped")}
             testID={ids.skipped}
-            value={String(model.report.person.skipped)}
+            value={String(shown.report.person.skipped)}
           />
           <StatMini
             label={t("routines.summary.person.missed")}
             testID={ids.missed}
             tone="expense"
-            value={String(model.report.person.missed)}
+            value={String(shown.report.person.missed)}
           />
         </View>
-        {load()}
+        {load(shown)}
         {covering ? (
           <View style={styles.covering}>
             <Text.Caption
@@ -220,7 +210,7 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
           </View>
         ) : null}
         <View style={styles.spacer} />
-        {chips()}
+        {chips(shown)}
       </View>
     );
   }
@@ -255,22 +245,22 @@ function Wide({ vm }: AdaptiveViewProps<PersonReportVM>) {
             value={model.summaryLine}
             weight="700"
           />
-          {chips()}
-          {list()}
+          {chips(model)}
+          {list(model)}
         </View>
       );
     }
 
     return (
       <View style={styles.columns}>
-        <View style={styles.left}>{numbers()}</View>
+        <View style={styles.left}>{numbers(model)}</View>
         <Divider vertical />
         <ScrollView
           contentContainerStyle={styles.rightContent}
           showsVerticalScrollIndicator={false}
           style={styles.right}
         >
-          {list()}
+          {list(model)}
         </ScrollView>
       </View>
     );

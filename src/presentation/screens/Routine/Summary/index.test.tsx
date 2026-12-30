@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@tests";
 
 import RoutineSummary from "./";
+import HighlightsCard from "./components/HighlightsCard";
+import OverviewBlock from "./components/OverviewBlock";
+import OwnerChips from "./components/OwnerChips";
+import PeriodBar from "./components/PeriodBar";
 import { RoutineSummaryVM, useRoutineSummaryViewModel } from "./hooks";
 import { ME, reportFixture, tEn } from "./mocks/summary.fixtures";
 import RoutineSummaryUIModel from "./models/RoutineSummaryUIModel";
@@ -159,6 +163,94 @@ describe("on the phone", () => {
       screen.getByTestId(`routines.summary.person.${ME}`),
     ).toBeOnTheScreen();
     expect(screen.getByTestId("routines.summary.unowned")).toBeOnTheScreen();
+  });
+});
+
+describe("on the phone, loading", () => {
+  it("SHOULD show the skeleton WHEN loading AND nothing of the report", () => {
+    setup("compact", { isLoading: true, model: undefined });
+
+    expect(screen.getByTestId("routines.summary.loading")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.summary.unowned")).toBeNull();
+  });
+});
+
+describe("on the phone, pressing", () => {
+  it("SHOULD report a person, a routine, the Month switch, a streak, a most missed task AND an alert", () => {
+    const vm = setup("compact");
+
+    fireEvent.press(screen.getByTestId(`routines.summary.person.${ME}`));
+    fireEvent.press(screen.getByTestId("routines.summary.routine.r-1"));
+    fireEvent.press(screen.getByTestId("routines.summary.kind.MONTH"));
+    fireEvent.press(screen.getByLabelText(/Feed Mel/));
+    screen
+      .getAllByLabelText(/Clean the bathroom/)
+      .forEach((row) => fireEvent.press(row));
+
+    expect(vm.onPerson).toHaveBeenCalledWith(
+      expect.objectContaining({ userKey: ME }),
+    );
+    expect(vm.onRoutine).toHaveBeenCalledWith("r-1");
+    expect(vm.onKind).toHaveBeenCalledWith("MONTH");
+    expect(vm.onTask).toHaveBeenCalledWith("task-feed");
+    expect(vm.onTask).toHaveBeenCalledWith("task-bath");
+    expect(vm.onTask).toHaveBeenCalledTimes(3);
+  });
+
+  it("SHOULD show the empty alerts line AND no lists WHEN the period has no highlight", () => {
+    setup(
+      "compact",
+      {},
+      reportFixture({
+        highlights: { alerts: [], mostMissed: [], streaks: [] },
+        unowned: null,
+      }),
+    );
+
+    expect(
+      screen.getByTestId("routines.summary.highlights.alerts.empty"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("routines.summary.highlights.streaks"),
+    ).toBeNull();
+    expect(
+      screen.queryByTestId("routines.summary.highlights.mostMissed"),
+    ).toBeNull();
+    expect(screen.queryByTestId("routines.summary.unowned")).toBeNull();
+  });
+});
+
+describe("on the web, pressing the highlights", () => {
+  it("SHOULD report the task of a streak AND of an alert", () => {
+    const vm = setup("expanded");
+
+    fireEvent.press(screen.getByLabelText(/Feed Mel/));
+    fireEvent.press(screen.getAllByLabelText(/Clean the bathroom/)[1]);
+
+    expect(vm.onTask).toHaveBeenCalledWith("task-feed");
+    expect(vm.onTask).toHaveBeenCalledWith("task-bath");
+  });
+});
+
+describe("blocks without a model", () => {
+  it("SHOULD render nothing WHEN the view model has no model AND no chips", () => {
+    const vm = {
+      chips: [],
+      kind: "WEEK",
+      model: undefined,
+      ownerValue: "ALL",
+    } as unknown as RoutineSummaryVM;
+
+    render(
+      <>
+        <HighlightsCard vm={vm} />
+        <OverviewBlock vm={vm} />
+        <OwnerChips vm={vm} />
+        <PeriodBar vm={vm} />
+      </>,
+    );
+
+    expect(screen.toJSON()).toBeNull();
   });
 });
 

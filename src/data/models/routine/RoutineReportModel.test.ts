@@ -263,3 +263,94 @@ describe("RoutineReportModel.toPersonReport (spec 183)", () => {
     expect(result.counts.covered).toBe(1);
   });
 });
+
+describe("RoutineReportModel with sparse payloads (spec 183)", () => {
+  it("SHOULD fill the defaults of every list of the report", () => {
+    const result = RoutineReportModel.toReport({
+      highlights: { alerts: [{}], mostMissed: [{}], streaks: [{}] },
+      owners: [{ id: "o-1", type: "USER" }, { id: "o-2" }],
+      people: [{}, { kind: "VIEWER", userId: "u-1" }],
+      routines: [{ id: "r-1", owner: { type: "USER" } }, { id: "r-2" }],
+      series: [{ from: "2026-12-01", to: "2026-12-06" }],
+    });
+
+    expect(result.highlights.alerts[0]).toMatchObject({
+      count: 0,
+      endedState: null,
+      name: "",
+    });
+    expect(result.highlights.mostMissed[0]).toEqual({
+      missed: 0,
+      name: "",
+      routineId: "",
+      taskId: "",
+    });
+    expect(result.highlights.streaks[0]).toEqual({
+      capped: false,
+      length: 0,
+      name: "",
+      routineId: "",
+      taskId: "",
+      unit: "OCCURRENCE",
+    });
+    expect(result.owners.map((owner) => owner.type)).toEqual([
+      OwnerType.USER,
+      OwnerType.FAMILY,
+    ]);
+    expect(result.people[0]).toMatchObject({
+      done: 0,
+      kind: "MEMBER",
+      name: null,
+      userKey: "",
+    });
+    expect(result.people[1]).toMatchObject({ kind: "VIEWER", userKey: "u-1" });
+    expect(result.routines[0].owner).toEqual({ id: "", type: OwnerType.USER });
+    expect(result.routines[1]).toMatchObject({
+      archived: false,
+      color: "",
+      done: 0,
+      owner: { id: "", type: OwnerType.FAMILY },
+    });
+    expect(result.series[0]).toMatchObject({
+      done: 0,
+      future: false,
+      missed: 0,
+    });
+    expect(result.overview).toMatchObject({
+      done: 0,
+      rate: null,
+      rateDelta: null,
+    });
+    expect(result.unowned).toBeNull();
+    expect(result.timeZone).toBeUndefined();
+  });
+
+  it("SHOULD fill the defaults of the person report, its items AND its people", () => {
+    const result = RoutineReportModel.toPersonReport({
+      items: [{ dueDate: "2026-12-01", relation: "BOGUS", taskId: "t-1" }],
+      people: { "u-1": { kind: "VIEWER" }, "u-2": {} },
+    });
+
+    expect(result.counts).toEqual({
+      all: 0,
+      covered: 0,
+      missed: 0,
+      skipped: 0,
+    });
+    expect(result.items[0]).toMatchObject({
+      relation: "OWN",
+      routineColor: "",
+      routineIcon: "",
+      routineId: "",
+      routineName: "",
+      state: "DONE",
+      taskName: "",
+    });
+    expect(result.people).toEqual({
+      "u-1": { kind: "VIEWER", name: null },
+      "u-2": { kind: "MEMBER", name: null },
+    });
+    expect(result.person.fairShare).toBeNull();
+    expect(result.truncated).toBe(false);
+  });
+});

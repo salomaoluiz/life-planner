@@ -5,6 +5,7 @@ import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { refetchStaleFetcherData } from "@infrastructure/fetcher";
 import { asyncStorage } from "@infrastructure/storage";
 import useOwners from "@presentation/hooks/useOwners";
 import useRoutineReport from "@screens/Routine/hooks/useRoutineReport";
@@ -14,6 +15,7 @@ import useRoutineSummaryViewModel, {
   validStart,
 } from "./useRoutineSummaryViewModel";
 
+let mockFocused = true;
 let mockParams: Record<string, string> = {};
 
 jest.mock("@application/providers/user");
@@ -32,7 +34,7 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
-  useIsFocused: () => true,
+  useIsFocused: () => mockFocused,
 }));
 jest.mock("@screens/Routine/models/dates", () => ({
   ...jest.requireActual("@screens/Routine/models/dates"),
@@ -61,16 +63,21 @@ function setup(
     data?: ReturnType<typeof reportFixture>;
     error?: unknown;
     owners?: ReturnType<typeof owner>[];
+    ownersData?: undefined;
+    user?: unknown;
   } = {},
 ) {
   jest.mocked(useUser).mockReturnValue({
-    data: { profile: { id: ME } },
+    data: "user" in options ? options.user : { profile: { id: ME } },
   } as never);
   jest.mocked(useOwners).mockReturnValue({
-    data: options.owners ?? [
-      owner(ME, OwnerType.USER),
-      owner("f-1", OwnerType.FAMILY),
-    ],
+    data:
+      "ownersData" in options
+        ? options.ownersData
+        : (options.owners ?? [
+            owner(ME, OwnerType.USER),
+            owner("f-1", OwnerType.FAMILY),
+          ]),
   } as never);
   jest.mocked(useRoutineReport).mockReturnValue({
     data: "data" in options ? options.data : reportFixture(),
@@ -84,6 +91,7 @@ function setup(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFocused = true;
   mockParams = {};
 });
 
@@ -236,4 +244,61 @@ it("SHOULD flag the error only without data AND retry through the query", async 
   expect(
     setup({ error: new Error("x") }).result.current.errorKey,
   ).toBeUndefined();
+});
+
+it("SHOULD sort the family chips by name AND leave the personal chip out WHEN there is no personal owner", () => {
+  const { result } = setup({
+    owners: [owner("f-b", OwnerType.FAMILY), owner("f-a", OwnerType.FAMILY)],
+  });
+
+  expect(result.current.chips.map((chip) => chip.value)).toEqual([
+    "ALL",
+    "f-a",
+    "f-b",
+  ]);
+});
+
+it("SHOULD work without a user profile AND without owners", () => {
+  const { result } = setup({ ownersData: undefined, user: undefined });
+
+  expect(result.current.chips).toEqual([]);
+  expect(result.current.ownerValue).toBe("ALL");
+  expect(asyncStorage.getString).not.toHaveBeenCalled();
+});
+
+it("SHOULD refetch the stale data only while the screen is focused", () => {
+  mockFocused = false;
+  setup();
+
+  expect(refetchStaleFetcherData).not.toHaveBeenCalled();
+
+  mockFocused = true;
+  setup();
+
+  expect(refetchStaleFetcherData).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD keep the period on the same kind AND clear the start for a new kind WHEN there is no data yet", () => {
+  const { result } = setup();
+
+  act(() => result.current.onKind("MONTH"));
+
+  expect(lastCall()).toMatchObject({ period: "MONTH" });
+
+  const loading = setup({ data: undefined });
+
+  act(() => loading.result.current.onKind("MONTH"));
+
+  expect(lastCall()).toMatchObject({ period: "MONTH", start: undefined });
+});
+
+it("SHOULD ignore the arrows AND a person press WHEN there is no data", () => {
+  const { result } = setup({ data: undefined });
+
+  act(() => result.current.onPrev());
+  act(() => result.current.onNext());
+  act(() => result.current.onPerson({ userKey: "user-marina" } as never));
+
+  expect(lastCall()?.start).toBeUndefined();
+  expect(modalNavigation.openModal).not.toHaveBeenCalled();
 });

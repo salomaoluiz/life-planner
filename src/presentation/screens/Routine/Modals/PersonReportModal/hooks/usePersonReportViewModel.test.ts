@@ -14,14 +14,11 @@ import usePersonReportViewModel from "./usePersonReportViewModel";
 
 jest.mock("@application/providers/user");
 jest.mock("@screens/Routine/hooks/useRoutinePersonReport");
+let mockParams: Record<string, string> = {};
+
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
-  useLocalSearchParams: () => ({
-    ownerId: "f-1",
-    period: "MONTH",
-    start: "2026-12-01",
-    userKey: "user-marina",
-  }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock("@presentation/i18n", () => ({
   useLocaleTag: () => "en-US",
@@ -33,10 +30,12 @@ jest.mock("@presentation/i18n", () => ({
 
 const refetch = jest.fn();
 
-function setup(error?: unknown, data: unknown = personReportFixture()) {
-  jest.mocked(useUser).mockReturnValue({
-    data: { profile: { id: ME } },
-  } as never);
+function setup(
+  error?: unknown,
+  data: unknown = personReportFixture(),
+  user: unknown = { profile: { id: ME } },
+) {
+  jest.mocked(useUser).mockReturnValue({ data: user } as never);
   jest.mocked(useRoutinePersonReport).mockReturnValue({
     data,
     error,
@@ -50,6 +49,12 @@ function setup(error?: unknown, data: unknown = personReportFixture()) {
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();
+  mockParams = {
+    ownerId: "f-1",
+    period: "MONTH",
+    start: "2026-12-01",
+    userKey: "user-marina",
+  };
 });
 
 afterEach(() => jest.useRealTimers());
@@ -103,4 +108,41 @@ it("SHOULD flag the error only without data AND retry", async () => {
   await failed.result.current.onRetry();
 
   expect(refetch).toHaveBeenCalled();
+});
+
+it("SHOULD read the week of All WHEN the params are absent, empty or All, AND stay disabled without a key", () => {
+  mockParams = { ownerId: "ALL", start: "" };
+
+  setup(undefined, personReportFixture(), undefined);
+
+  expect(useRoutinePersonReport).toHaveBeenLastCalledWith({
+    enabled: false,
+    filter: "ALL",
+    ownerId: undefined,
+    period: "WEEK",
+    start: undefined,
+    userKey: "",
+  });
+
+  mockParams = {};
+  setup();
+
+  expect(
+    jest.mocked(useRoutinePersonReport).mock.calls.at(-1)?.[0],
+  ).toMatchObject({ ownerId: undefined, period: "WEEK", start: undefined });
+});
+
+it("SHOULD flag no loading WHEN fetching without data is false AND the refreshing WHEN data is there", () => {
+  jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoutinePersonReport).mockReturnValue({
+    data: personReportFixture(),
+    error: undefined,
+    isFetching: true,
+    refetch,
+  } as never);
+
+  const { result } = renderHook(() => usePersonReportViewModel());
+
+  expect(result.current.refreshing).toBe(true);
+  expect(result.current.isLoading).toBe(false);
 });
