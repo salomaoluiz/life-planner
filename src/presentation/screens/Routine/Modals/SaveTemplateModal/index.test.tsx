@@ -122,9 +122,7 @@ it("SHOULD hide the family hint, disable replace AND show the empty hint WHEN re
   expect(
     screen.getByText("routines.saveTemplate.noTemplates"),
   ).toBeOnTheScreen();
-  expect(
-    screen.queryByText("routines.saveTemplate.familyHint"),
-  ).toBeNull();
+  expect(screen.queryByText("routines.saveTemplate.familyHint")).toBeNull();
 });
 
 it("SHOULD label the confirm button as replace WHEN in REPLACE mode", () => {

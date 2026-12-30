@@ -251,7 +251,9 @@ it("SHOULD label the owner chips, order same-name tasks by id, fall back the wei
     },
   } as never);
   jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
-  jest.mocked(useRoutineTemplates).mockReturnValue({ data: undefined } as never);
+  jest
+    .mocked(useRoutineTemplates)
+    .mockReturnValue({ data: undefined } as never);
   jest.mocked(useMutation).mockReturnValue({
     error: null,
     isFetching: false,
@@ -261,7 +263,9 @@ it("SHOULD label the owner chips, order same-name tasks by id, fall back the wei
   const { result } = renderHook(() => useSaveTemplateViewModel());
 
   expect(result.current.rows.map((row) => row.id)).toEqual(["a", "b"]);
-  expect(result.current.rows[1].weightLabel).toBe("routines.tasks.form.weight.2");
+  expect(result.current.rows[1].weightLabel).toBe(
+    "routines.tasks.form.weight.2",
+  );
   expect(result.current.ownerChips.map((chip) => chip.label)).toEqual([
     "routines.form.personal",
     "Silva",

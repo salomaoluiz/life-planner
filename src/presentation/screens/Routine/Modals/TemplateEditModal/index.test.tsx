@@ -55,7 +55,9 @@ it("SHOULD show the taken name on the field AND another error in the line", () =
 });
 
 it("SHOULD hide the cancel button AND show a full width save WHEN the density is compact", () => {
-  jest.requireMock("@presentation/theme").useBreakpoint.mockReturnValue("compact");
+  jest
+    .requireMock("@presentation/theme")
+    .useBreakpoint.mockReturnValue("compact");
   const vm = {
     canSave: true,
     description: "",

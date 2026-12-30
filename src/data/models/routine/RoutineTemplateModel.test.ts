@@ -123,7 +123,7 @@ it("SHOULD read a preset AND a task WHEN every optional field is missing OR set"
   expect(RoutineTemplateModel.toTask({ ...task, notes: "Careful" }).notes).toBe(
     "Careful",
   );
-  expect(
-    RoutineTemplateModel.toTemplates({ groups: [{}] }).groups,
-  ).toEqual([{ key: "HOME", name: "" }]);
+  expect(RoutineTemplateModel.toTemplates({ groups: [{}] }).groups).toEqual([
+    { key: "HOME", name: "" },
+  ]);
 });

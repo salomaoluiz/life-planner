@@ -262,7 +262,10 @@ it("SHOULD go back, or to the list WHEN there is nothing to go back to", () => {
 
 it("SHOULD run the delete use case, retry the query AND open the review from the menu use item", async () => {
   const refetch = jest.fn();
-  const { result } = setup({}, { data, error: null, isFetching: false, refetch });
+  const { result } = setup(
+    {},
+    { data, error: null, isFetching: false, refetch },
+  );
   const { useCases } = jest.requireMock("@application/useCases");
   const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
     fetch: (id: string) => Promise<unknown>;

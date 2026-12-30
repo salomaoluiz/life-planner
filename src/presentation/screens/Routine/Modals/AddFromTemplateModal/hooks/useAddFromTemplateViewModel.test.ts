@@ -229,9 +229,7 @@ const withItem: RoutineTemplates = {
 
 it("SHOULD read the tasks of a user template WHEN picked, reset the unticked rows AND show it loading", () => {
   setup();
-  jest
-    .mocked(useRoutineTemplates)
-    .mockReturnValue({ data: withItem } as never);
+  jest.mocked(useRoutineTemplates).mockReturnValue({ data: withItem } as never);
   jest.mocked(useRoutineTemplate).mockReturnValue({
     data: { template: { tasks: [task("Water plants", 9)] } },
     isFetching: true,
@@ -253,7 +251,9 @@ it("SHOULD read the tasks of a user template WHEN picked, reset the unticked row
 it("SHOULD be loading with no rows WHEN the templates are not loaded AND run the use case on fetch", async () => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ routineId: "r-1" });
   jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
-  jest.mocked(useRoutineTemplates).mockReturnValue({ data: undefined } as never);
+  jest
+    .mocked(useRoutineTemplates)
+    .mockReturnValue({ data: undefined } as never);
   jest.mocked(useRoutineTemplate).mockReturnValue({ data: undefined } as never);
   jest.mocked(useMutation).mockReturnValue({
     data: undefined,

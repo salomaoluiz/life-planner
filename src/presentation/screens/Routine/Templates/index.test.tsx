@@ -185,9 +185,7 @@ describe("More states", () => {
     });
 
     expect(screen.getByTestId("routines.templates.mineEmpty")).toBeTruthy();
-    expect(
-      screen.getByText("routines.errors.ROUTINE_ARCHIVED"),
-    ).toBeTruthy();
+    expect(screen.getByText("routines.errors.ROUTINE_ARCHIVED")).toBeTruthy();
   });
 
   it("SHOULD open the review WHEN the user template is used", () => {
