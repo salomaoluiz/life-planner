@@ -1,3 +1,5 @@
+import { routineClockIn } from "@domain/services/routine/routineOccurrence";
+
 // Spec 173: one routine of a family, as the routines API answers it (list item, detail with a task).
 const routineItem = {
   archivedAt: null,
@@ -105,13 +107,15 @@ const routineWeek = {
   weekGoals: [],
 };
 
-// Spec 181: the Home card read (4 pending rows, a week goal, one overdue from an earlier day).
+// Spec 181: the Home card read (4 pending rows, a week goal, one overdue from an earlier day). `today` follows the real
+// clock in the user zone: a fixed date made the screen see "the day moved" (FR 21) and read the card twice.
+const homeToday = routineClockIn("America/Sao_Paulo", new Date()).today;
 const routineHome = {
   hasRoutines: true,
   pending: ["task-1", "task-2", "task-3", "task-4"].map((taskId, index) => ({
     anyMember: false,
     dayPeriod: null,
-    dueDate: "2026-12-24",
+    dueDate: homeToday,
     name: `Task ${index + 1}`,
     ownerUserId: "8a6e0804-2bd0-4672-b79d-d97027f9071a",
     routineId: "routine-1",
@@ -133,7 +137,7 @@ const routineHome = {
     tomorrowDue: 3,
   },
   timeZone: "America/Sao_Paulo",
-  today: "2026-12-24",
+  today: homeToday,
   weekGoals: [
     {
       done: 1,
