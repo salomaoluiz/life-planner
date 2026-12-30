@@ -1,5 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { useUser } from "@application/providers/user";
@@ -53,6 +53,10 @@ function useRoutineOverdueViewModel() {
   const meId = useUser().data?.profile?.id ?? "";
   const owners = useOwners().data;
   const ui = useOverdueUiState(meId);
+  // Spec 180 FR 19: a turn alert opens `/routines/overdue?person=<memberId>`: that chip wins over the stored one, then
+  // the param goes. An unknown person shows "All" for this visit and leaves the stored chip alone.
+  const params = useLocalSearchParams<{ person?: string }>();
+  const [personOverride, setPersonOverride] = useState<string>();
   const [ownerFilter, setOwnerFilter] = useState(ALL_OWNERS);
   const [routineIds, setRoutineIds] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -77,6 +81,24 @@ function useRoutineOverdueViewModel() {
       setFilterOpen(false);
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    if (!params.person || !data) {
+      return;
+    }
+
+    const known =
+      params.person === meId ||
+      data.people.some((person) => person.userId === params.person);
+
+    if (known) {
+      ui.setPerson(params.person);
+      setPersonOverride(undefined);
+    } else {
+      setPersonOverride(OVERDUE_ALL);
+    }
+    router.setParams({ person: undefined });
+  }, [params.person, data]);
 
   const members = useMemo(
     () =>
@@ -107,10 +129,10 @@ function useRoutineOverdueViewModel() {
             filterRoutineIds: activeRoutineIds,
             meId,
             overdue: data,
-            person: ui.person,
+            person: personOverride ?? ui.person,
           })
         : undefined,
-    [data, clock, activeRoutineIds, meId, ui.person],
+    [data, clock, activeRoutineIds, meId, ui.person, personOverride],
   );
 
   const chips: OverdueChipUI[] = (grouped?.chips ?? []).map((chip) => {
@@ -278,7 +300,10 @@ function useRoutineOverdueViewModel() {
         }),
       ),
     onOwnerChange: setOwnerFilter,
-    onPersonChange: (value: string) => ui.setPerson(value),
+    onPersonChange: (value: string) => {
+      setPersonOverride(undefined);
+      ui.setPerson(value);
+    },
     onRetry: async () => query.refetch(),
     onSeeWeek: () => router.push("/routines/week" as never),
     onSkip: (model: OccurrenceUI) =>

@@ -29,6 +29,9 @@ export const routineKeys = {
     ownerId,
     String(archived),
   ],
+  // Spec 180: the notices modal of one routine and the settings preview of the day.
+  notices: (routineId: string): Key => [ROOT, "notices", routineId],
+  noticesToday: (): Key => [ROOT, "notices-today"],
   // Spec 179: the overdue read (`ownerId` undefined = every readable owner).
   overdue: (ownerId?: string): Key => [ROOT, "overdue", ownerId ?? "all"],
   overdues: (): Key => [ROOT, "overdue"],

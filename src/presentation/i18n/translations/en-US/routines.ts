@@ -122,6 +122,7 @@ const routines = {
     newTask: "+ New task",
     newTaskShort: "New task",
     notFound: "This routine no longer exists.",
+    notices: "Routine notices",
     reactivateTask: "Reactivate",
     rotation: {
       count: "{{count}} with rotation",
@@ -258,6 +259,56 @@ const routines = {
     todayBadgeBoth:
       "Today, {{overdue}} overdue of yours and {{requests}} requests",
     todayBadgeOverdue: "Today, {{count}} overdue of yours",
+  },
+  notices: {
+    changeInSettings: "Change in Settings › Notifications ›",
+    changeInSettingsShort: "Change in Settings ›",
+    chip: {
+      ROUTINE_ALERT: "Overdue and missed turns",
+      ROUTINE_DAY: "Today's tasks",
+      ROUTINE_REMINDER: "On-time reminder",
+      ROUTINE_SWAP: "Swaps",
+    },
+    chipShort: {
+      ROUTINE_ALERT: "Overdue",
+      ROUTINE_DAY: "Today's tasks",
+      ROUTINE_REMINDER: "On time",
+      ROUTINE_SWAP: "Swaps",
+    },
+    empty: "No timed reminder in the next 7 days",
+    error: "Couldn't load the notices of this routine.",
+    mute: "Mute this routine",
+    muted: "Routine muted: no reminders.",
+    muteHint:
+      "No on-time reminder, summary lines, overdue or missed-turn notices for this routine. Swaps still arrive.",
+    muteHintShort:
+      "Muting stops reminders, summary, overdue and missed-turn notices of this routine. Swaps continue.",
+    onlyYou: "Applies only to you",
+    quietSkipped: "in quiet hours · not sent",
+    retry: "Try again",
+    saveError: "Couldn't save. Try again.",
+    subtitleFamily: "{{routine}} · family {{family}} · applies only to you",
+    subtitlePersonal: "{{routine}} · applies only to you",
+    swappedAway: "{{name}} took your turn (swap) · no reminder for you",
+    title: "Routine notices",
+    typesEnabled: "Types on in your settings",
+    tzHint:
+      "Task times in your time zone ({{tz}}). Reminders inside quiet hours ({{start}}–{{end}}) are not sent.",
+    tzLine: "Your time zone: {{tz}} · next 7 days",
+    tzOnly: "Task times in your time zone ({{tz}}).",
+    upcoming: "Next timed reminders for you",
+    upcomingFoot: "Next 7 days, up to 20 reminders.",
+    upcomingShort: "Next timed reminders",
+    when: {
+      today: "Today {{time}}",
+      weekday: "{{weekday}} {{time}}",
+    },
+    whose: {
+      ANY_MEMBER: "any member",
+      MINE: "your turn",
+      PERSONAL: "only you",
+      SEVERAL: "several people",
+    },
   },
   overdue: {
     age: {

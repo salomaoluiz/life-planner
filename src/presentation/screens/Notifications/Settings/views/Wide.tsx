@@ -6,6 +6,7 @@ import {
   Button,
   Callout,
   Card,
+  NoteBox,
   NumberStepper,
   Picker,
   Screen,
@@ -25,6 +26,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { notificationSettingsTestIds } from "@screens/Notifications/testIds";
 
 import DeviceDeliveryStatus from "../components/DeviceDeliveryStatus";
+import RoutinePreview from "../components/RoutinePreview";
 import { NotificationSettingsVM } from "../hooks";
 import useStyles from "../styles";
 
@@ -122,22 +124,44 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
     );
   }
 
-  // Spec 177: the "Routines" card (requests to take or swap a task, and changes of whose turn it is).
+  // Spec 177 and 180: the "Routines" card (swaps, on-time reminder, today's tasks, overdue and missed turns).
   function renderRoutines() {
     return (
       <Card padding="lg" testID={notificationSettingsTestIds.routines}>
-        <View style={styles.section}>
-          <Text.BodyStrong value={t("notifications.settings.routineGroup")} />
+        <View style={styles.routineCard}>
+          <Text.Body
+            size={17}
+            value={t("notifications.settings.routineGroup")}
+            weight="800"
+          />
           {ROUTINE_TYPES.map((type) => (
             <SwitchRow
-              hint={t("notifications.settings.routineHint")}
+              badge={
+                vm.routine.isNew(type)
+                  ? {
+                      label: t("notifications.settings.routineNew"),
+                      testID: notificationSettingsTestIds.routineNew(type),
+                      tone: "income",
+                    }
+                  : undefined
+              }
+              hint={t(
+                `notifications.settings.routineHint.${type}` as TranslationKeys,
+              )}
               key={type}
               label={t(`notifications.type.${type}`)}
               onToggle={(value) => vm.onTypeToggle(type, value)}
               testID={`${notificationSettingsTestIds.typeSwitch}-${type}`}
               value={data?.types[type] ?? true}
+              variant="flat"
             />
           ))}
+          <Text.Caption
+            lineHeight={18}
+            size={12}
+            value={t("notifications.settings.routineFoot")}
+            weight="600"
+          />
         </View>
       </Card>
     );
@@ -183,6 +207,10 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
           <Text.Caption
             tone="secondary"
             value={`${t("notifications.settings.timeZone")}: ${vm.timeZone}`}
+          />
+          <NoteBox
+            testID={notificationSettingsTestIds.quietHint}
+            text={t("notifications.settings.routineQuietHint")}
           />
         </View>
       </Card>
@@ -329,6 +357,12 @@ function Wide({ vm }: AdaptiveViewProps<NotificationSettingsVM>) {
         </View>
         <View style={styles.column}>
           {renderWhen()}
+          {vm.routine.previewFailed ? null : (
+            <RoutinePreview
+              isLoading={vm.routine.previewLoading}
+              rows={vm.routine.preview}
+            />
+          )}
           {renderDevices()}
           {renderDelivery()}
         </View>

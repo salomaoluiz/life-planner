@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useUser } from "@application/providers/user";
 import { notificationKeys } from "@application/queryKeys/notificationKeys";
 import { useCases } from "@application/useCases";
 import {
@@ -55,6 +56,8 @@ function useNotificationsViewModel() {
   const [selectedId, setSelectedId] = useState<string | undefined>(
     params.notice,
   );
+  // Spec 180: the turn alert says "You" for the person of the streak.
+  const viewerId = useUser().data?.profile?.id;
   const unread = useUnreadCount();
   const device = usePushDevice();
   const list = useQuery<NotificationPageEntity>({
@@ -176,6 +179,7 @@ function useNotificationsViewModel() {
     onSettingsPress: () => router.push(NOTIFICATION_SETTINGS_PATH as never),
     selectedId,
     unreadCount: unread.count,
+    viewerId,
   };
 }
 

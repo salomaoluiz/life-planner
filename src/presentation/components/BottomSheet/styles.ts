@@ -15,6 +15,16 @@ const REQUEST = {
   radius: 24,
 };
 
+// Spec 180 (artboards "Avisos desta rotina", web and sheet): radius 22; the dialog has padding 28x32 and gap 20, the
+// phone sheet padding 10x16x24, gap 12 and a 40x4 grabber of radius 2.
+const NOTICES = {
+  body: { bottom: 28, horizontal: 32, top: 20 },
+  grabber: { height: 4, radius: 2, top: 10 },
+  header: { horizontal: 32, top: 28 },
+  radius: 22,
+  sheet: { bottom: 24, gap: 12, horizontal: 16, top: 12 },
+};
+
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
     ? {
@@ -37,8 +47,10 @@ function useStyles(
   fluid?: { height: number; width: number },
   paneHeight?: number,
   wideMaxWidth?: number,
-  request = false,
+  frame?: "notices" | "request",
 ) {
+  const notices = frame === "notices";
+  const request = frame === "request" || notices;
   const { colors, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
   let maxWidth = sizes.formMaxWidth;
@@ -63,7 +75,7 @@ function useStyles(
   const wideSheet = {
     alignSelf: "center",
     backgroundColor: colors.surface,
-    borderRadius: request ? REQUEST.radius : radius.lg,
+    borderRadius: frameRadius(),
     height: paneHeight,
     maxHeight: "90%",
     maxWidth,
@@ -73,8 +85,8 @@ function useStyles(
   } as const;
   const compactSheet = {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: request ? REQUEST.radius : radius.sheet,
-    borderTopRightRadius: request ? REQUEST.radius : radius.sheet,
+    borderTopLeftRadius: request ? frameRadius() : radius.sheet,
+    borderTopRightRadius: request ? frameRadius() : radius.sheet,
     maxHeight: "90%",
   } as const;
   let sheetStyle: ViewStyle = compactSheet;
@@ -103,7 +115,7 @@ function useStyles(
       }
     : { gap: spacing.xs, padding: spacing.lg };
 
-  return StyleSheet.create({
+  const base = StyleSheet.create({
     backdrop: {
       ...StyleSheet.absoluteFillObject,
       backgroundColor: colors.scrim,
@@ -182,6 +194,59 @@ function useStyles(
     sheet: sheetStyle,
     title: { flex: 1, gap: request ? spacing.xxs : 0 },
   });
+
+  // The notices frame only replaces the body, the grabber and the two headers of the request frame.
+  return notices ? { ...base, ...noticesStyles(wideForm) } : base;
+
+  function frameRadius() {
+    if (notices) {
+      return NOTICES.radius;
+    }
+
+    return request ? REQUEST.radius : radius.lg;
+  }
+
+  function noticesStyles(wide: boolean) {
+    return StyleSheet.create({
+      body: wide
+        ? {
+            gap: 20,
+            paddingBottom: NOTICES.body.bottom,
+            paddingHorizontal: NOTICES.body.horizontal,
+            paddingTop: NOTICES.body.top,
+          }
+        : {
+            gap: NOTICES.sheet.gap,
+            paddingBottom: NOTICES.sheet.bottom,
+            paddingHorizontal: NOTICES.sheet.horizontal,
+            paddingTop: NOTICES.sheet.top,
+          },
+      grabber: {
+        alignSelf: "center",
+        backgroundColor: colors.border,
+        borderRadius: NOTICES.grabber.radius,
+        height: NOTICES.grabber.height,
+        marginTop: NOTICES.grabber.top,
+        width: GRABBER.width,
+      },
+      header: {
+        alignItems: "center",
+        columnGap: spacing.sm,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: NOTICES.sheet.horizontal,
+        paddingTop: NOTICES.sheet.top,
+      },
+      headerForm: {
+        alignItems: "center",
+        columnGap: 14,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: NOTICES.header.horizontal,
+        paddingTop: NOTICES.header.top,
+      },
+    });
+  }
 
   function requestBody(wide: boolean): ViewStyle {
     return wide

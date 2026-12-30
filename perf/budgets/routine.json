@@ -35,6 +35,15 @@
   "routine.move-family.render.mount": {
     "maxCommits": 4
   },
+  "routine.notices.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "routines_notices"
+  },
+  "routine.notices.render.mount": {
+    "maxCommits": 4
+  },
   "routine.overdue.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.46.0] - 2026-12-30
+
+### Added
+
+- Routine push notices in Settings > Notifications: a "Routines" card with on-time reminder, today's tasks and overdue and missed turns, and a "You would receive today" preview that follows the switches (spec 180).
+- The bell on the routine detail opens "Routine notices": mute one routine just for you, see which types are on and the next timed reminders, greyed out when a swap or the quiet hours skip them (spec 180).
+- Routine cards in the notice center (reminder, overdue, "did not do the last 3 times" and the daily summary lines); a reminder opens Today on the task, highlighted, and a turn alert opens Overdue on the person (spec 180).
+
 ## [5.45.0] - 2026-12-30
 
 ### Added

@@ -11,6 +11,10 @@ import useTodaySummaryViewModel from "../containers/TodaySummaryCard/hooks/useTo
 import useNotificationsViewModel from "../hooks/useNotificationsViewModel";
 import useNotificationSettingsViewModel from "../Settings/hooks/useNotificationSettingsViewModel";
 
+jest.mock("@application/providers/user", () => ({
+  useUser: () => ({ data: { profile: { id: "user-1" } } }),
+}));
+
 setupPerf();
 
 // Spec 124: the notice center (list, unread count, preferences, devices).

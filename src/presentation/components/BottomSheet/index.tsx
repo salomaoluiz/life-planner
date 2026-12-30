@@ -34,7 +34,11 @@ export interface BottomSheetProps {
   footerStart?: React.ReactNode;
   /** Spec 177: `request` draws the frame of the request dialogs exactly (radius 24, header with a line, 22/800 title,
    * square close button, body and footer paddings; on the phone grabber 40x5, padding 12x16x20, title 20/800) */
-  frame?: "request";
+  frame?: "notices" | "request";
+  /** Spec 180: `notices` draws the routine notices dialog exactly (radius 22, header without a line, 22/800 title, outlined
+   * 44 px close button, body 20x32x28 with gap 20; on the phone grabber 40x4, padding 10x16x24, gap 12, 18/800 title and
+   * no close button: the sheet closes by the backdrop or a swipe) */
+  headerTrailing?: React.ReactNode;
   /** Drawn before the title in the header, e.g. the tile of the routine a task belongs to (spec 173) */
   leading?: React.ReactNode;
   onClose: () => void;
@@ -67,7 +71,8 @@ function BottomSheet(props: BottomSheetProps) {
   const isForm =
     props.size === "form" || props.size === "wizard" || props.size === "fluid";
   const wideForm = wide && isForm;
-  const request = props.frame === "request";
+  const notices = props.frame === "notices";
+  const request = props.frame === "request" || notices;
   const fluid =
     wideForm && props.size === "fluid" ? fluidSheetSize(window) : undefined;
   const panes = wideForm && !fluid && !!props.paneScroll;
@@ -81,7 +86,7 @@ function BottomSheet(props: BottomSheetProps) {
       ? Math.min(window.height * PANE_HEIGHT_RATIO, PANE_MAX_HEIGHT)
       : undefined,
     props.wideMaxWidth,
-    props.frame === "request",
+    props.frame,
   );
   const layout = useMemo(
     () => ({
@@ -147,6 +152,49 @@ function BottomSheet(props: BottomSheetProps) {
     return null;
   }
 
+  function titleSize() {
+    if (wideForm) {
+      return 22;
+    }
+
+    return notices ? 18 : 20;
+  }
+
+  function subtitleStyle() {
+    if (notices) {
+      return { size: wideForm ? 13 : 12, weight: "600" as const };
+    }
+
+    return { size: 13, weight: "700" as const };
+  }
+
+  // The close button; the notices sheet on the phone has none (it closes by the backdrop or a swipe) and shows its own
+  // trailing switch instead.
+  function renderHeaderEnd() {
+    if (notices && !wideForm) {
+      return props.headerTrailing;
+    }
+
+    return (
+      <IconButton
+        accessibilityLabel={props.closeLabel}
+        {...(request && wideForm ? { cornerRadius: 12 } : {})}
+        name="close"
+        onPress={props.onClose}
+        testID={testID && `${testID}-close`}
+        variant={closeVariant()}
+      />
+    );
+  }
+
+  function closeVariant() {
+    if (!(request && wideForm)) {
+      return "plain" as const;
+    }
+
+    return notices ? ("outlined" as const) : ("soft" as const);
+  }
+
   function renderFooter() {
     if (!wideForm || !(props.footer || props.footerStart)) {
       return props.footer ? (
@@ -208,7 +256,7 @@ function BottomSheet(props: BottomSheetProps) {
                 accessibilityRole="header"
                 numberOfLines={request ? 2 : 1}
                 {...(request
-                  ? { size: wideForm ? 22 : 20, weight: "800" as const }
+                  ? { size: titleSize(), weight: "800" as const }
                   : {})}
                 testID={testID && `${testID}-title`}
                 value={props.title}
@@ -216,30 +264,13 @@ function BottomSheet(props: BottomSheetProps) {
               {props.subtitle ? (
                 <Text.Caption
                   numberOfLines={request ? 2 : 1}
-                  {...(request ? { size: 13, weight: "700" as const } : {})}
+                  {...(request ? subtitleStyle() : {})}
                   testID={testID && `${testID}-subtitle`}
                   value={props.subtitle}
                 />
               ) : null}
             </View>
-            {request && wideForm ? (
-              <IconButton
-                accessibilityLabel={props.closeLabel}
-                cornerRadius={12}
-                name="close"
-                onPress={props.onClose}
-                testID={testID && `${testID}-close`}
-                variant="soft"
-              />
-            ) : (
-              <IconButton
-                accessibilityLabel={props.closeLabel}
-                name="close"
-                onPress={props.onClose}
-                testID={testID && `${testID}-close`}
-                variant="plain"
-              />
-            )}
+            {renderHeaderEnd()}
           </View>
           {fluid || panes ? (
             <View style={styles.fluidBody} testID={testID && `${testID}-body`}>

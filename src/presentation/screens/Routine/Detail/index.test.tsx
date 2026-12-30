@@ -41,6 +41,7 @@ function setup(
     markTotal: 0,
     menuOpen: true,
     moveFamilyName: "Family One",
+    muted: false,
     onArchive: jest.fn(),
     onArchivedToggle: jest.fn(),
     onBack: jest.fn(),
@@ -53,6 +54,7 @@ function setup(
     onMoveConfirm: jest.fn(),
     onMoveRequest: jest.fn(),
     onNewTask: jest.fn(),
+    onNotices: jest.fn(),
     onReactivate: jest.fn(),
     onReactivateTask: jest.fn(),
     onRetry: jest.fn(),
@@ -279,4 +281,32 @@ it("SHOULD show an empty list WITHOUT the new task action WHEN the routine is no
 
   expect(screen.getByText("routines.detail.emptyTasks")).toBeOnTheScreen();
   expect(screen.queryByTestId("routines.detail.new-task")).toBeNull();
+});
+
+it("SHOULD show the bell AND open the notices (spec 180)", () => {
+  const vm = setup();
+
+  fireEvent.press(screen.getByTestId("routines.detail.notices"));
+
+  expect(vm.onNotices).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByTestId("routines.detail.notices").props.accessibilityLabel,
+  ).toBe("routines.detail.notices");
+  expect(
+    screen.getByTestId("routines.detail.notices").props.accessibilityState,
+  ).toEqual(expect.objectContaining({ selected: false }));
+});
+
+it("SHOULD flag the bell as pressed WHEN the routine is muted (spec 180)", () => {
+  setup({ muted: true });
+
+  expect(
+    screen.getByTestId("routines.detail.notices").props.accessibilityState,
+  ).toEqual(expect.objectContaining({ selected: true }));
+});
+
+it("SHOULD hide the bell WHEN the routine is read only (spec 180)", () => {
+  setup({ readOnly: true, routine: routineFixture({ readOnly: true }) });
+
+  expect(screen.queryByTestId("routines.detail.notices")).toBeNull();
 });

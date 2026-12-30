@@ -38,6 +38,8 @@ export interface NoticeRow {
   isUnread: boolean;
   isUrgent: boolean;
   itemCount: number;
+  // Spec 180: a routine notice (reminder, overdue, turn alert or a summary with routine lines) draws its own card.
+  routine: boolean;
   time: string;
   title: string;
 }
@@ -146,6 +148,15 @@ function detailOf(item: NotificationItemEntity, languageTag: string): string {
   return parts.join(" · ");
 }
 
+function isRoutineNotice(notice: NotificationEntity): boolean {
+  return notice.items.some(
+    (item) =>
+      item.type === "ROUTINE_REMINDER" ||
+      item.type === "ROUTINE_ALERT" ||
+      item.type === "ROUTINE_DAY",
+  );
+}
+
 function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
   const today = notice.localDate;
   const groups = STATES.map((state) => ({
@@ -174,6 +185,7 @@ function toRow(notice: NotificationEntity, languageTag: string): NoticeRow {
     isUnread: notice.readAt === null,
     isUrgent: notice.kind === "URGENT",
     itemCount: notice.itemCount,
+    routine: isRoutineNotice(notice),
     time: new Intl.DateTimeFormat(languageTag, {
       hour: "2-digit",
       minute: "2-digit",

@@ -53,6 +53,15 @@ const base = {
   onSummaryTimeChange: jest.fn(),
   onTest: jest.fn(),
   onTypeToggle: jest.fn(),
+  routine: {
+    isNew: (type: string) => type !== "ROUTINE_SWAP",
+    preview: [
+      { kind: "REMINDER", time: "19:00", title: "Regar as plantas" },
+      { kind: "LATE", time: "21:00", title: "Tirar o lixo" },
+    ],
+    previewFailed: false,
+    previewLoading: false,
+  },
   testSent: false,
   times: ["07:00", "08:00", "22:00"],
   timeZone: "America/Sao_Paulo",
@@ -171,4 +180,44 @@ it("SHOULD render the Trips card with its five switches AND save a toggle (spec 
   );
 
   expect(base.onTypeToggle).toHaveBeenCalledWith("TRAVEL_BUDGET", true);
+});
+
+it("SHOULD render the four routine types AND the New chip on the three new ones (spec 180)", () => {
+  setup();
+
+  ["ROUTINE_SWAP", "ROUTINE_REMINDER", "ROUTINE_DAY", "ROUTINE_ALERT"].forEach(
+    (type) =>
+      expect(screen.getByTestId(`${ids.typeSwitch}-${type}`)).toBeOnTheScreen(),
+  );
+  expect(screen.queryByTestId(ids.routineNew("ROUTINE_SWAP"))).toBeNull();
+  expect(screen.getByTestId(ids.routineNew("ROUTINE_ALERT"))).toBeOnTheScreen();
+  fireEvent(
+    screen.getByTestId(`${ids.typeSwitch}-ROUTINE_REMINDER`),
+    "valueChange",
+    false,
+  );
+
+  expect(base.onTypeToggle).toHaveBeenCalledWith("ROUTINE_REMINDER", false);
+  expect(screen.getByTestId(ids.quietHint)).toBeOnTheScreen();
+});
+
+it("SHOULD list the preview rows WHEN there are some, AND hide the card WHEN the read failed (spec 180)", () => {
+  setup();
+
+  expect(screen.getByTestId(ids.preview)).toBeOnTheScreen();
+  expect(screen.getByTestId(ids.previewRow(0))).toBeOnTheScreen();
+  expect(screen.getByTestId(ids.previewRow(1))).toBeOnTheScreen();
+  expect(screen.queryByTestId(ids.previewEmpty)).toBeNull();
+});
+
+it("SHOULD show the empty preview text WHEN every row is filtered out (spec 180)", () => {
+  setup({ routine: { ...base.routine, preview: [] } });
+
+  expect(screen.getByTestId(ids.previewEmpty)).toBeOnTheScreen();
+});
+
+it("SHOULD hide the preview card WHEN its read failed (spec 180)", () => {
+  setup({ routine: { ...base.routine, previewFailed: true } });
+
+  expect(screen.queryByTestId(ids.preview)).toBeNull();
 });

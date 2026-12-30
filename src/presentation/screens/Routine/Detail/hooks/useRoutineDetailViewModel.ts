@@ -198,6 +198,8 @@ function useRoutineDetailViewModel() {
     markTotal: detail?.markCount ?? 0,
     menuOpen,
     moveFamilyName: families[0]?.name ?? "",
+    // Spec 180: the bell of the header shows whether this routine is muted for the viewer.
+    muted: detail?.muted === true,
     onArchive: () => {
       setConfirm(undefined);
       if (routine) {
@@ -229,6 +231,11 @@ function useRoutineDetailViewModel() {
     onNewTask: () => {
       if (routine) {
         openModal("routines_task_form", { routineId: routine.id });
+      }
+    },
+    onNotices: () => {
+      if (routine) {
+        openModal("routines_notices", { routineId: routine.id });
       }
     },
     onReactivate: () => {

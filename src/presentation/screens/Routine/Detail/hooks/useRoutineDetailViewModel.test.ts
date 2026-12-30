@@ -410,3 +410,14 @@ it("SHOULD have no alert lines WHEN the overdue read is not there yet (spec 179)
 
   expect(result.current.alertLines).toEqual({});
 });
+
+it("SHOULD open the notices modal of the routine AND expose its muted flag (spec 180)", () => {
+  const { result } = setup();
+
+  act(() => result.current.onNotices());
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_notices", {
+    routineId: "r-1",
+  });
+  expect(result.current.muted).toBe(false);
+});

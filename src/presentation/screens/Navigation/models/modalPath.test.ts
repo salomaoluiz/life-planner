@@ -168,6 +168,14 @@ describe("buildModalPath", () => {
   });
 });
 
+it("SHOULD open routines_notices over the routine detail, never as the dynamic detail route (spec 180)", () => {
+  expect(splitModalPath("/routines/detail/abc/routines_notices")).toEqual({
+    base: "/routines/detail/abc",
+    modal: "routines_notices",
+    rawBase: "/routines/detail/abc",
+  });
+});
+
 describe("fallbackBase", () => {
   it("SHOULD keep a valid base AND fall back to Home otherwise", () => {
     expect(fallbackBase({ modal: "add_new_account", rawBase: "/stock" })).toBe(
@@ -183,10 +191,10 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 97 unique modal names", () => {
-  // Spec 179 added routines_skip_all.
-  expect(MODAL_NAMES).toHaveLength(97);
-  expect(new Set(MODAL_NAMES).size).toBe(97);
+it("SHOULD have 98 unique modal names", () => {
+  // Spec 179 added routines_skip_all, spec 180 routines_notices.
+  expect(MODAL_NAMES).toHaveLength(98);
+  expect(new Set(MODAL_NAMES).size).toBe(98);
 });
 
 describe("screenPath", () => {

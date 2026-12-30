@@ -42,3 +42,8 @@ it("SHOULD key the balance by family AND week (spec 176)", () => {
   ]);
   expect(routineKeys.balances()).toEqual(["routines", "balance"]);
 });
+
+it("SHOULD key the notices modal by routine AND the today preview (spec 180)", () => {
+  expect(routineKeys.notices("r-1")).toEqual(["routines", "notices", "r-1"]);
+  expect(routineKeys.noticesToday()).toEqual(["routines", "notices-today"]);
+});

@@ -14,6 +14,9 @@ type NotificationType =
   | "FINANCE_INVOICE_DUE"
   | "INVESTMENT_REVIEW_DUE"
   | "MARKET_DATA_SOURCE"
+  | "ROUTINE_ALERT"
+  | "ROUTINE_DAY"
+  | "ROUTINE_REMINDER"
   | "ROUTINE_SWAP"
   | "STOCK_EXPIRING"
   | "STOCK_OPENED_EXPIRING"
@@ -25,6 +28,14 @@ type NotificationType =
   | "TRAVEL_PREPARATION"
   | "TRAVEL_STATUS";
 type PushProvider = "EXPO" | "WEB_PUSH";
+// Spec 180: what a routine notice item is about (the back writes it in the snapshot).
+type RoutineNoticeEvent =
+  | "DAY_OVERDUE"
+  | "DAY_TODAY"
+  | "LATE"
+  | "REMINDER"
+  | "TURN";
+type RoutineNoticeWhose = "ANY_MEMBER" | "MINE" | "PERSONAL" | "SEVERAL";
 
 const NOTIFICATION_TYPES: NotificationType[] = [
   "STOCK_EXPIRING",
@@ -41,6 +52,9 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "TRAVEL_FX_ALERT",
   "TRAVEL_CLOSING",
   "ROUTINE_SWAP",
+  "ROUTINE_REMINDER",
+  "ROUTINE_DAY",
+  "ROUTINE_ALERT",
 ];
 
 // Spec 157: the types of the "Trips" card of the settings.
@@ -54,8 +68,16 @@ const TRAVEL_TYPES: NotificationType[] = [
   "TRAVEL_CLOSING",
 ];
 
-// Spec 177: the types of the "Routines" card of the settings.
-const ROUTINE_TYPES: NotificationType[] = ["ROUTINE_SWAP"];
+// Spec 177 and 180: the types of the "Routines" card of the settings, in the order of the API group.
+const ROUTINE_TYPES: NotificationType[] = [
+  "ROUTINE_SWAP",
+  "ROUTINE_REMINDER",
+  "ROUTINE_DAY",
+  "ROUTINE_ALERT",
+];
+
+// Spec 180 decision 17: the "New" chip of the three routine types shows until this day (30 days after the release).
+const ROUTINE_TYPES_NEW_UNTIL = "2027-01-25";
 
 interface NotificationDeviceEntity {
   enabled: boolean;
@@ -145,26 +167,39 @@ interface NotificationSnapshot {
   // Spec 162: the rate alert says what is left of the plan and the rate that triggered it.
   labels?: string[];
   labelsLate?: number[];
+  // Spec 180: the "last chance today" flag of a routine summary line, and the routine notice fields.
+  lastChance?: boolean;
   left?: string;
   location?: string;
+  memberId?: string;
+  memberName?: string;
+  missedDates?: string[];
+  mode?: "ASSIGNEE" | "ROTATION";
   more?: number;
   offsetKey?: string;
   ownerName?: string;
+  partnerName?: string;
   percent?: number;
   quantity?: number;
   rate?: string;
   reason?: "BRAPI_EXHAUSTED" | "BRAPI_RESERVED" | "CLOSE_MISSING";
   requestId?: string;
   resetsOn?: string;
+  routineEvent?: RoutineNoticeEvent;
+  routineName?: string;
   swapEvent?: "ACCEPTED" | "CHANGED" | "REFUSED" | "REQUEST" | "TAKEN";
   swapKind?: "PASS" | "SWAP";
+  taskId?: string;
   taskName?: string;
   theirsName?: string;
+  timed?: number;
+  timeOfDay?: string;
   tripId?: string;
   tripName?: string;
   unit?: string;
   valueCents?: number;
   when?: string;
+  whose?: RoutineNoticeWhose;
   yoursName?: string;
 }
 
@@ -190,7 +225,12 @@ interface RegisterNotificationDeviceInput {
   webKeys?: { auth: string; p256dh: string };
 }
 
-export { NOTIFICATION_TYPES, ROUTINE_TYPES, TRAVEL_TYPES };
+export {
+  NOTIFICATION_TYPES,
+  ROUTINE_TYPES,
+  ROUTINE_TYPES_NEW_UNTIL,
+  TRAVEL_TYPES,
+};
 export type {
   DevicePlatform,
   NotificationDeviceEntity,
@@ -210,4 +250,6 @@ export type {
   PendingDeliveryAck,
   PushProvider,
   RegisterNotificationDeviceInput,
+  RoutineNoticeEvent,
+  RoutineNoticeWhose,
 };

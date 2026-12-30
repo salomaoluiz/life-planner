@@ -124,6 +124,7 @@ const routines = {
     newTask: "+ Nova tarefa",
     newTaskShort: "Nova tarefa",
     notFound: "Esta rotina não existe mais.",
+    notices: "Avisos desta rotina",
     reactivateTask: "Reativar",
     rotation: {
       count: "{{count}} com rodízio",
@@ -263,6 +264,56 @@ const routines = {
     todayBadge: "Hoje, {{count}} pedidos",
     todayBadgeBoth: "Hoje, {{overdue}} atrasadas suas e {{requests}} pedidos",
     todayBadgeOverdue: "Hoje, {{count}} atrasadas suas",
+  },
+  notices: {
+    changeInSettings: "Mudar em Configurações › Notificações ›",
+    changeInSettingsShort: "Mudar em Configurações ›",
+    chip: {
+      ROUTINE_ALERT: "Atrasos e vez não feita",
+      ROUTINE_DAY: "Tarefas do dia",
+      ROUTINE_REMINDER: "Lembrete na hora",
+      ROUTINE_SWAP: "Trocas",
+    },
+    chipShort: {
+      ROUTINE_ALERT: "Atrasos",
+      ROUTINE_DAY: "Tarefas do dia",
+      ROUTINE_REMINDER: "Na hora",
+      ROUTINE_SWAP: "Trocas",
+    },
+    empty: "Nenhum lembrete com hora nos próximos 7 dias",
+    error: "Não foi possível carregar os avisos desta rotina.",
+    mute: "Silenciar esta rotina",
+    muted: "Rotina silenciada: nenhum lembrete.",
+    muteHint:
+      "Sem lembrete na hora, linhas no resumo, atraso nem vez não feita desta rotina. Trocas continuam chegando.",
+    muteHintShort:
+      "Silenciar corta lembretes, resumo, atraso e vez não feita desta rotina. Trocas continuam.",
+    onlyYou: "Vale só para você",
+    quietSkipped: "no horário silencioso · não enviado",
+    retry: "Tentar de novo",
+    saveError: "Não foi possível salvar. Tente de novo.",
+    subtitleFamily: "{{routine}} · família {{family}} · vale só para você",
+    subtitlePersonal: "{{routine}} · vale só para você",
+    swappedAway: "{{name}} pegou sua vez (troca) · sem lembrete para você",
+    title: "Avisos desta rotina",
+    typesEnabled: "Tipos ligados nas suas configurações",
+    tzHint:
+      "Horários das tarefas no seu fuso ({{tz}}). Lembretes no horário silencioso ({{start}}–{{end}}) não são enviados.",
+    tzLine: "Seu fuso: {{tz}} · próximos 7 dias",
+    tzOnly: "Horários das tarefas no seu fuso ({{tz}}).",
+    upcoming: "Próximos lembretes com hora para você",
+    upcomingFoot: "Próximos 7 dias, até 20 lembretes.",
+    upcomingShort: "Próximos lembretes com hora",
+    when: {
+      today: "Hoje {{time}}",
+      weekday: "{{weekday}} {{time}}",
+    },
+    whose: {
+      ANY_MEMBER: "qualquer membro",
+      MINE: "sua vez",
+      PERSONAL: "só você",
+      SEVERAL: "vários responsáveis",
+    },
   },
   overdue: {
     age: {

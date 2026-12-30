@@ -3,6 +3,8 @@ import {
   RoutineBalance,
   RoutineDay,
   RoutineDetail,
+  RoutineNotices,
+  RoutineNoticesToday,
   RoutineOccurrence,
   RoutineOverdue,
   RoutinesPage,
@@ -62,7 +64,6 @@ export interface GetRoutineDayParams {
   ownerId?: string;
 }
 
-// Spec 179: the overdue read (`ownerId` narrows to one owner).
 export interface GetRoutineOverdueParams {
   ownerId?: string;
 }
@@ -113,6 +114,9 @@ export type RoutineRepository = {
   getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
+  // Spec 180: the modal data of one routine, and the settings preview of the day.
+  getRoutineNotices(routineId: string): Promise<RoutineNotices>;
+  getRoutineNoticesToday(): Promise<RoutineNoticesToday>;
   getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
   getRoutineWeek(params: GetRoutineWeekParams): Promise<RoutineWeek>;
@@ -127,6 +131,10 @@ export type RoutineRepository = {
   setOccurrenceOwner(
     params: SetOccurrenceOwnerParams,
   ): Promise<null | RoutineTurnOverride>;
+  // Spec 180 FR 17: mute or unmute the notices of one routine for the viewer.
+  setRoutineNoticesMute(
+    params: SetRoutineNoticesMuteParams,
+  ): Promise<RoutineNotices>;
   // Spec 179 FR 14: skip several dates of one task, all or nothing.
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
   updateRoutine(params: UpdateRoutineParams): Promise<RoutineSummary>;
@@ -144,6 +152,12 @@ export interface SetOccurrenceOwnerParams {
   reason?: string;
   taskId: string;
   userId: string;
+}
+
+// Spec 179: the overdue read (`ownerId` narrows to one owner).
+export interface SetRoutineNoticesMuteParams {
+  muted: boolean;
+  routineId: string;
 }
 
 export interface SwapRequestResult {

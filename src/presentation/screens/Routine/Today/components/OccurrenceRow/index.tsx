@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import {
   AvatarStack,
   Badge,
   Card,
+  Highlight,
   IconButton,
   IconTile,
   RoundCheck,
@@ -20,6 +21,8 @@ import useStyles from "./styles";
 export interface OccurrenceRowProps {
   // Phone layout: no routine tile (the artboard keeps the row to the circle, text, avatars and menu).
   compact: boolean;
+  // Spec 180 FR 19: the row of the task a reminder opened: tinted for 2 seconds and scrolled into view.
+  highlighted?: boolean;
   meId: string;
   model: OccurrenceUI;
   onCancelRequest: (model: OccurrenceUI) => void;
@@ -28,6 +31,8 @@ export interface OccurrenceRowProps {
   onMarkBy: (model: OccurrenceUI) => void;
   onOpenTask: (model: OccurrenceUI) => void;
   onPass: (model: OccurrenceUI) => void;
+  // Reports the y of the row inside the scrolling content once, when it is highlighted.
+  onReveal?: (y: number) => void;
   onSkip: (model: OccurrenceUI) => void;
   onSwap: (model: OccurrenceUI) => void;
   onUndo: (model: OccurrenceUI) => void;
@@ -50,6 +55,17 @@ function OccurrenceRow(props: OccurrenceRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const rowRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (!props.highlighted || !props.onReveal) {
+      return;
+    }
+
+    // The screen opens at the top, so the window y of the row is its y in the scrolling content.
+    rowRef.current?.measureInWindow((_x, y) => props.onReveal?.(y));
+  }, [props.highlighted]);
+
   // Spec 177: the phone row badge is the compact one (11/800, radius 9) and the owner avatar is 24 instead of 26.
   const sizeOf = props.compact ? "compact" : "default";
   const checkState = {
@@ -106,67 +122,75 @@ function OccurrenceRow(props: OccurrenceRowProps) {
   );
 
   return (
-    <Card padding="sm" testID={ids.row(model.taskId, model.dueDate)}>
-      <View style={styles.root}>
-        <RoundCheck
-          accessibilityLabel={model.checkLabel}
-          disabled={model.readOnly}
-          onPress={() => props.onCheck(model)}
-          state={checkState[model.state]}
-          testID={ids.check(model.taskId, model.dueDate)}
-        />
-        {props.compact ? null : (
-          <IconTile
-            color={model.routineColor}
-            name={model.routineIcon}
-            size="md"
-          />
-        )}
-        <View style={styles.body}>
-          <Text.BodyStrong
-            numberOfLines={2}
-            tone={model.marked ? "secondary" : undefined}
-            value={model.name}
-          />
-          <Text.Caption numberOfLines={2} tone="secondary" value={model.meta} />
-          {props.compact ? badgeList : null}
-        </View>
-        {props.compact ? null : badgeList}
-        {model.assignees.length > 0 ? (
-          <AvatarStack
-            accessibilityLabel={model.assignees
-              .map((person) => person.name)
-              .join(", ")}
-            diameter={props.compact ? 24 : 26}
-            max={3}
-            people={model.assignees}
-          />
-        ) : null}
-        <OccurrenceMenu
-          anchor={
-            <IconButton
-              accessibilityLabel={model.menuLabel}
-              name="dots-horizontal"
-              onPress={() => setMenuOpen(true)}
-              testID={ids.overflow(model.taskId, model.dueDate)}
+    <View ref={rowRef}>
+      <Highlight active={props.highlighted} outlined tone="income">
+        <Card padding="sm" testID={ids.row(model.taskId, model.dueDate)}>
+          <View style={styles.root}>
+            <RoundCheck
+              accessibilityLabel={model.checkLabel}
+              disabled={model.readOnly}
+              onPress={() => props.onCheck(model)}
+              state={checkState[model.state]}
+              testID={ids.check(model.taskId, model.dueDate)}
             />
-          }
-          meId={props.meId}
-          model={model}
-          onCancelRequest={() => props.onCancelRequest(model)}
-          onChange={() => props.onChange(model)}
-          onClose={() => setMenuOpen(false)}
-          onMarkBy={() => props.onMarkBy(model)}
-          onOpenTask={() => props.onOpenTask(model)}
-          onPass={() => props.onPass(model)}
-          onSkip={() => props.onSkip(model)}
-          onSwap={() => props.onSwap(model)}
-          onUndo={() => props.onUndo(model)}
-          today={props.today}
-          visible={menuOpen}
-        />
-      </View>
-    </Card>
+            {props.compact ? null : (
+              <IconTile
+                color={model.routineColor}
+                name={model.routineIcon}
+                size="md"
+              />
+            )}
+            <View style={styles.body}>
+              <Text.BodyStrong
+                numberOfLines={2}
+                tone={model.marked ? "secondary" : undefined}
+                value={model.name}
+              />
+              <Text.Caption
+                numberOfLines={2}
+                tone="secondary"
+                value={model.meta}
+              />
+              {props.compact ? badgeList : null}
+            </View>
+            {props.compact ? null : badgeList}
+            {model.assignees.length > 0 ? (
+              <AvatarStack
+                accessibilityLabel={model.assignees
+                  .map((person) => person.name)
+                  .join(", ")}
+                diameter={props.compact ? 24 : 26}
+                max={3}
+                people={model.assignees}
+              />
+            ) : null}
+            <OccurrenceMenu
+              anchor={
+                <IconButton
+                  accessibilityLabel={model.menuLabel}
+                  name="dots-horizontal"
+                  onPress={() => setMenuOpen(true)}
+                  testID={ids.overflow(model.taskId, model.dueDate)}
+                />
+              }
+              meId={props.meId}
+              model={model}
+              onCancelRequest={() => props.onCancelRequest(model)}
+              onChange={() => props.onChange(model)}
+              onClose={() => setMenuOpen(false)}
+              onMarkBy={() => props.onMarkBy(model)}
+              onOpenTask={() => props.onOpenTask(model)}
+              onPass={() => props.onPass(model)}
+              onSkip={() => props.onSkip(model)}
+              onSwap={() => props.onSwap(model)}
+              onUndo={() => props.onUndo(model)}
+              today={props.today}
+              visible={menuOpen}
+            />
+          </View>
+        </Card>
+      </Highlight>
+    </View>
   );
 }
 

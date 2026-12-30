@@ -1,4 +1,5 @@
 import { RecurrenceUnit } from "@domain/entities/financial/RecurrenceEntity";
+import { NotificationType } from "@domain/entities/notification/NotificationEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 173: a routine groups tasks; a task has a frequency, a time of day and assignees.
@@ -111,6 +112,8 @@ export interface RoutineDetail {
   item: RoutineSummary;
   // Spec 174 FR 29: the marks of the routine, for the delete confirmation.
   markCount: number;
+  // Spec 180 decision 10: the viewer muted the notices of this routine (the detail bell).
+  muted: boolean;
   tasks: RoutineTask[];
 }
 
@@ -544,3 +547,53 @@ export const ROUTINE_SKIP_REASONS: RoutineSkipReason[] = [
   "NOT_NEEDED",
   "TRAVELING",
 ];
+
+// Spec 180: `GET|PUT /routines/:id/notices`, the data of the "Routine notices" modal.
+export interface RoutineNotices {
+  muted: boolean;
+  quiet: null | { end: string; start: string };
+  routine: {
+    id: string;
+    name: string;
+    ownerName: string;
+    ownerType: OwnerType;
+  };
+  timeZone: string;
+  types: RoutineNoticeType[];
+  upcoming: RoutineNoticeUpcoming[];
+}
+
+export type RoutineNoticeSkipped = "QUIET_HOURS" | "SWAPPED_AWAY";
+
+// Spec 180: `GET /routines/notices/today`, the settings preview "Today you would receive".
+export interface RoutineNoticesToday {
+  items: RoutineNoticeTodayItem[];
+}
+
+export interface RoutineNoticeTodayItem {
+  count: number;
+  kind: RoutineNoticeTodayKind;
+  time: string;
+  title: string;
+  type: NotificationType;
+}
+
+export type RoutineNoticeTodayKind = "LATE" | "REMINDER" | "SUMMARY";
+
+export interface RoutineNoticeType {
+  enabled: boolean;
+  type: NotificationType;
+}
+
+export interface RoutineNoticeUpcoming {
+  dueDate: string;
+  skipped: null | RoutineNoticeSkipped;
+  takenBy: null | { id: string; name: string };
+  taskId: string;
+  taskName: string;
+  time: string;
+  whose: RoutineNoticeWhose;
+}
+
+// Spec 180: who an upcoming reminder is for, and why a row is greyed out.
+export type RoutineNoticeWhose = "ANY_MEMBER" | "MINE" | "PERSONAL" | "SEVERAL";

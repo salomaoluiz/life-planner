@@ -13,6 +13,9 @@ import { notificationsClient } from "@infrastructure/notifications";
 import invalidateNotifications from "@screens/Notifications/hooks/invalidateNotifications";
 import usePushDevice from "@screens/Notifications/hooks/usePushDevice";
 
+import { isRoutineTypeNew, previewRows } from "../models/routinePreview";
+import useRoutinePreview from "./useRoutinePreview";
+
 export type NotificationSettingsVM = ReturnType<
   typeof useNotificationSettingsViewModel
 >;
@@ -43,6 +46,7 @@ function timeOptions(step: number): string[] {
 // answer); a refused summary time shows the copy of FR 13.
 function useNotificationSettingsViewModel() {
   const device = usePushDevice();
+  const routinePreview = useRoutinePreview();
   const preferences = useQuery<NotificationPreferencesEntity>({
     cacheKey: notificationKeys.preferences(),
     fetch: async () => useCases.getNotificationPreferencesUseCase.execute(),
@@ -82,6 +86,7 @@ function useNotificationSettingsViewModel() {
     () => timeOptions(data?.tickMinutes ?? 15),
     [data?.tickMinutes],
   );
+  const today = new Date().toLocaleDateString("en-CA");
   const errorKey = settingsErrorKey(
     save.error,
     updateDevice.error ?? removeDevice.error,
@@ -112,6 +117,13 @@ function useNotificationSettingsViewModel() {
     onTest: () => sendTest.mutate({ deviceId: device.deviceId ?? undefined }),
     onTypeToggle: (type: NotificationType, enabled: boolean) =>
       save.mutate({ types: { [type]: enabled } }),
+    routine: {
+      isNew: (type: NotificationType) => isRoutineTypeNew(type, today),
+      // A failed read hides the card: it never blocks the settings.
+      preview: previewRows(routinePreview.data?.items ?? [], data?.types ?? {}),
+      previewFailed: routinePreview.error != null,
+      previewLoading: routinePreview.isFetching && !routinePreview.data,
+    },
     testSent: sendTest.status === "success",
     times,
     timeZone: data?.timeZone ?? notificationsClient.getTimeZone(),

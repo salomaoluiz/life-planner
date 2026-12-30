@@ -15,12 +15,14 @@ import {
   Text,
 } from "@components";
 import Skeleton from "@components/Skeleton";
-import { useTranslation } from "@presentation/i18n";
+import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 
+import RoutineNoticeCard from "../components/RoutineNoticeCard";
 import NotificationPermissionCard from "../containers/NotificationPermissionCard";
 import { NotificationsVM } from "../hooks";
 import { NoticeItemRow, NoticeRow } from "../models/NoticeUIModel";
+import { toRoutineCard } from "../models/routineNoticeCard";
 import { routineItemLabel } from "../models/routineNoticeLabel";
 import { travelItemLabel } from "../models/travelNoticeLabel";
 import useStyles from "../styles";
@@ -35,6 +37,7 @@ const GROUP_KEYS = {
 function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
   const { styles, theme } = useStyles();
   const { t } = useTranslation();
+  const { getLocale } = useTranslationLocale();
 
   // Spec 132: a data source warning reads from its reason; every other item keeps its stored name.
   function itemLabel(item: NoticeItemRow): string {
@@ -54,7 +57,31 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
       : item.label;
   }
 
+  function renderRoutineRow(row: NoticeRow) {
+    return (
+      <RoutineNoticeCard
+        actionTestID={notificationsTestIds.noticeAction(row.id)}
+        card={toRoutineCard({
+          languageTag: getLocale().languageTag,
+          row,
+          t,
+          viewerId: vm.viewerId,
+        })}
+        isUnread={row.isUnread}
+        key={row.id}
+        onAction={vm.onItemPress}
+        onPress={() => vm.onNoticePress(row)}
+        testID={`${notificationsTestIds.notice}-${row.id}`}
+        time={row.time}
+      />
+    );
+  }
+
   function renderRow(row: NoticeRow) {
+    if (row.routine) {
+      return renderRoutineRow(row);
+    }
+
     const open = vm.selectedId === row.id;
 
     return (

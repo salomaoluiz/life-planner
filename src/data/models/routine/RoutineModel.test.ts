@@ -102,6 +102,7 @@ describe("toDetail", () => {
     });
 
     expect(detail.markCount).toBe(0);
+    expect(detail.muted).toBe(false);
     expect(detail.tasks[0].markCount).toBe(0);
   });
 });

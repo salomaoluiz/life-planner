@@ -1,0 +1,188 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-notices-settings
+tags:
+  - routines
+  - notifications
+  - spec-180
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 180: Settings > Notifications shows the "Routines" card with its four switches and "You would receive today": the
+# 19:00 and 20:00 timed tasks give an on-time reminder each and an overdue push an hour later. Turning "On-time reminder"
+# off takes the reminder rows out of the preview while the overdue rows stay; turning the other two off too leaves the
+# empty text, and the choice is kept after a reload. The notice center of a new account has only its empty state (a
+# notice exists only after the tick job, which Maestro cannot trigger): the routine card, the copy and the grouping are
+# unit tested. The titles come from the API in the language of the account, so the flow asserts ids and counts, never a
+# title (trap 6). Trap (5): the cards below the fold need explicit swipes.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Plants
+      TIME: "19:00"
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Trash
+      TIME: "20:00"
+      ASSIGNEES: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+# A new account has no notice yet: the empty center.
+- tapOn:
+    id: "notifications.bell"
+- extendedWaitUntil:
+    visible:
+      id: "notifications.empty"
+    timeout: 20000
+- tapOn:
+    id: "notifications.settings-button"
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.routines"
+    timeout: 20000
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_DAY"
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_ALERT"
+# A short nudge up brings the first switch (Swaps) into view.
+- swipe:
+    start: 50%, 40%
+    end: 50%, 60%
+- assertVisible:
+    id: "notifications.settings.type-switch-ROUTINE_SWAP"
+# The preview lists the pushes of today: 2 reminders and 2 overdue ones (plus the summary line).
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- assertVisible:
+    id: "notifications.settings.quiet-hint"
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.preview-row-3"
+    timeout: 20000
+# On-time reminder off: the reminder rows go, the overdue rows stay (at most the summary and 2 overdue rows are left).
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: "notifications.settings.preview-row-3"
+    timeout: 20000
+- assertVisible:
+    id: "notifications.settings.preview-row-1"
+# Back on: the rows come back.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.preview-row-3"
+    timeout: 20000
+# All three off: the empty text.
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_REMINDER"
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_DAY"
+- tapOn:
+    id: "notifications.settings.type-switch-ROUTINE_ALERT"
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.preview-empty"
+    timeout: 20000
+- assertVisible: ".*No routine notice with the types turned off.*"
+# The choice is kept after a reload.
+- openLink: ${E2E_WEB_URL}/notification-settings
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.screen"
+    timeout: 20000
+- runFlow: ../../subflows/financial/scroll-list-up.yaml
+- extendedWaitUntil:
+    visible:
+      id: "notifications.settings.preview-empty"
+    timeout: 20000

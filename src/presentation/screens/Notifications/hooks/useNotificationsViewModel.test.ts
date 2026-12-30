@@ -18,6 +18,9 @@ jest.mock("@infrastructure/fetcher", () => ({
   useQuery: jest.fn(),
 }));
 jest.mock("./usePushDevice");
+jest.mock("@application/providers/user", () => ({
+  useUser: () => ({ data: { profile: { id: "u-1" } } }),
+}));
 jest.mock("./useUnreadCount");
 jest.mock("@presentation/i18n", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -257,4 +260,8 @@ it("SHOULD not report all types off WHEN the preferences could not be read", () 
   const { result } = setup({ preferences: { data: null } });
 
   expect(result.current.allTypesOff).toBe(false);
+});
+
+it("SHOULD expose the id of the viewer (the personal owner) for the turn alert (spec 180)", () => {
+  expect(setup().result.current.viewerId).toBe("u-1");
 });

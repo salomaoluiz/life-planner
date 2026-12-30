@@ -20,6 +20,8 @@ export interface IconButtonProps {
   onContextMenu?: () => void;
   onLongPress?: () => void;
   onPress: () => void;
+  /** Spec 180: a toggle button that is on (the muted bell): exposed to screen readers as selected */
+  selected?: boolean;
   /** Legacy, kept until spec 014: defaults to iconMd */
   size?: number;
   testID?: string;
@@ -73,6 +75,7 @@ function IconButton(props: IconButtonProps) {
       onContextMenu={props.onContextMenu}
       onLongPress={props.onLongPress}
       onPress={props.onPress}
+      selected={props.selected}
       style={[
         styles.base,
         props.variant === "plain"

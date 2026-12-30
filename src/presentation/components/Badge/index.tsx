@@ -13,7 +13,18 @@ export interface BadgeProps {
   label: string;
   /** Spec 177: `compact` is the phone row badge (radius 9, padding 3x8, 11/800); with `variant="soft"` it keeps that size */
   /** Spec 179: `tag` is the 22 px list tag (radius 11, padding 0x8, 12/800), `tagCompact` the 20 px phone tag (radius 10, padding 0x7, 11/800), `note` the wrapping alert line (radius 8, padding 4x6, 11/800) */
-  size?: "compact" | "default" | "note" | "tag" | "tagCompact";
+  /** Spec 180: `notice` is the notice center badge (22 px, radius 11, padding 0x8, 11/800, letter spacing 0.05em, uppercase), `pill` the 32 px type chip (radius 16, padding 0x12, 13/800), `pillCompact` the 28 px sheet chip (radius 14, padding 0x10, 12/800) */
+  size?:
+    | "compact"
+    | "default"
+    | "note"
+    | "notice"
+    | "pill"
+    | "pillCompact"
+    | "tag"
+    | "tagCompact";
+  /** Spec 180: a struck-through label (a type that is off in the settings) */
+  struck?: boolean;
   testID?: string;
   tone?: Tone;
   /** Spec 177: `soft` is the row badge of the Today screen (radius 10, padding 4x10, 12/800) */
@@ -23,9 +34,12 @@ export interface BadgeProps {
 interface ExactBadge {
   fontSize: number;
   height?: number;
+  /** Letter spacing in em (the notice badge) */
+  letterSpacing?: number;
   paddingHorizontal: number;
   paddingVertical: number;
   radius: number;
+  uppercase?: boolean;
   /** The label may wrap to several lines (the alert note) */
   wrap?: boolean;
 }
@@ -60,6 +74,31 @@ const TAG_COMPACT: ExactBadge = {
   radius: 10,
 };
 
+// Spec 180 (artboards "Central de avisos", "Avisos desta rotina" web and sheet).
+const NOTICE: ExactBadge = {
+  fontSize: 11,
+  height: 22,
+  letterSpacing: 0.05,
+  paddingHorizontal: 8,
+  paddingVertical: 0,
+  radius: 11,
+  uppercase: true,
+};
+const PILL: ExactBadge = {
+  fontSize: 13,
+  height: 32,
+  paddingHorizontal: 12,
+  paddingVertical: 0,
+  radius: 16,
+};
+const PILL_COMPACT: ExactBadge = {
+  fontSize: 12,
+  height: 28,
+  paddingHorizontal: 10,
+  paddingVertical: 0,
+  radius: 14,
+};
+
 const NOTE: ExactBadge = {
   fontSize: 11,
   paddingHorizontal: 6,
@@ -80,12 +119,22 @@ function Badge(props: BadgeProps) {
           color: tone.foreground,
           fontSize: exact.fontSize,
           lineHeight: Math.round(exact.fontSize * 1.4),
+          ...(exact.letterSpacing
+            ? { letterSpacing: exact.letterSpacing * exact.fontSize }
+            : {}),
+          ...(exact.uppercase ? { textTransform: "uppercase" as const } : {}),
+          ...(props.struck
+            ? { textDecorationLine: "line-through" as const }
+            : {}),
         }
       : {
           ...typography.caption,
           color: tone.foreground,
           fontFamily: typography.heading.fontFamily,
           fontWeight: typography.heading.fontWeight,
+          ...(props.struck
+            ? { textDecorationLine: "line-through" as const }
+            : {}),
         },
     root: {
       alignItems: "center",
@@ -126,6 +175,18 @@ function Badge(props: BadgeProps) {
 }
 
 function exactOf(props: BadgeProps): ExactBadge | null {
+  if (props.size === "notice") {
+    return NOTICE;
+  }
+
+  if (props.size === "pill") {
+    return PILL;
+  }
+
+  if (props.size === "pillCompact") {
+    return PILL_COMPACT;
+  }
+
   if (props.size === "tag") {
     return TAG;
   }

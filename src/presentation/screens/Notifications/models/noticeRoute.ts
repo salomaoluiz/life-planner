@@ -10,6 +10,7 @@ const TRANSACTION = /^\/finance\/transactions\/([^/?]+)$/;
 const INVOICE = /^\/credit-cards\/([^/]+)\/invoices\/(\d{4}-\d{2})$/;
 const OCCURRENCE = /^\/finance\/recurrences\//;
 const ROUTINE_TODAY = /^\/routines\/today(?:\?(.*))?$/;
+const ROUTINE_OVERDUE = /^\/routines\/overdue(?:\?(.*))?$/;
 const DATA_SOURCES = "/investments/data-sources";
 const TRAVEL_TRIP = /^\/travel\/trip\/([^/?]+)(\/[a-z]+)?(?:\?(.*))?$/;
 
@@ -69,6 +70,18 @@ export function resolveNoticeTarget(route: string): NoticeTarget {
     return {
       params: Object.keys(params).length > 0 ? params : undefined,
       pathname: "/routines/today",
+    };
+  }
+
+  // Spec 180: a turn alert opens Overdue with the person of the streak selected (`person=<memberId>`).
+  const overdue = ROUTINE_OVERDUE.exec(route);
+
+  if (overdue) {
+    const params = Object.fromEntries(new URLSearchParams(overdue[1] ?? ""));
+
+    return {
+      params: Object.keys(params).length > 0 ? params : undefined,
+      pathname: "/routines/overdue",
     };
   }
 

@@ -1,6 +1,7 @@
 import { useIsFocused } from "@react-navigation/native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, ScrollView } from "react-native";
 
 import { useUser } from "@application/providers/user";
 import { routineKeys } from "@application/queryKeys/routineKeys";
@@ -47,14 +48,19 @@ import routineTestIds from "@screens/Routine/testIds";
 import { NextDayItem } from "../components/NextDaysCard";
 import useTodayUiState from "./useTodayUiState";
 
+export interface FocusTarget {
+  dueDate: string;
+  taskId: string;
+}
+
+export default useTodayViewModel;
+
 export interface OwnerChip {
   id: string;
   label: string;
   testID: string;
   value: string;
 }
-
-export default useTodayViewModel;
 
 export interface SectionUI {
   key: string;
@@ -66,6 +72,8 @@ export interface SectionUI {
 export type TodayVM = ReturnType<typeof useTodayViewModel>;
 
 const WINDOW_DAYS = 7;
+const FOCUS_MS = 2000;
+const FOCUS_OFFSET = 80;
 const PERIOD_TITLES: Record<string, TranslationKeys> = {
   AFTERNOON: "routines.today.afternoon",
   ANY: "routines.today.anyTime",
@@ -102,14 +110,39 @@ function useTodayViewModel() {
   const [doneOpen, setDoneOpen] = useState<boolean>();
   const [nextOpen, setNextOpen] = useState(false);
   // Spec 177: a notice opens `/routines/today?date=<dueDate>&request=<id>`: the day is selected, then the params go.
-  const params = useLocalSearchParams<{ date?: string; request?: string }>();
+  const params = useLocalSearchParams<{
+    date?: string;
+    request?: string;
+    task?: string;
+  }>();
+  // Spec 180 FR 19: a reminder opens `?date=<dueDate>&task=<taskId>`: the day is selected, the task row is scrolled into
+  // view and highlighted for 2 seconds.
+  const [focus, setFocus] = useState<FocusTarget | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
     if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
       setDate(params.date);
-      router.setParams({ date: undefined, request: undefined });
+      if (params.task) {
+        setFocus({ dueDate: params.date, taskId: params.task });
+      }
+      router.setParams({
+        date: undefined,
+        request: undefined,
+        task: undefined,
+      });
     }
   }, [params.date]);
+
+  useEffect(() => {
+    if (!focus) {
+      return;
+    }
+
+    const timer = setTimeout(() => setFocus(null), FOCUS_MS);
+
+    return () => clearTimeout(timer);
+  }, [focus]);
   const query = useRoutineDay({ date });
   const day = query.data;
   const clock = useMinuteClock(day?.timeZone);
@@ -344,6 +377,7 @@ function useTodayViewModel() {
     doneTitle: t("routines.today.doneSection", { count: done.length }),
     errorKey:
       query.error && !day ? ("routines.today.errorLoad" as const) : undefined,
+    focus,
     group: ui.group,
     isEmpty: !!day && !hasAnything,
     isLoading: query.isFetching && !day,
@@ -415,6 +449,15 @@ function useTodayViewModel() {
     onRefuseRequest: (card: RequestCardUI) =>
       void requestMutations.refuse(card.request),
     onRetry: async () => query.refetch(),
+    // Scrolls the screen so the notified row shows under the header; no animation under reduced motion.
+    onReveal: (y: number) => {
+      void AccessibilityInfo.isReduceMotionEnabled().then((reduce) =>
+        scrollRef.current?.scrollTo({
+          animated: !reduce,
+          y: Math.max(0, y - FOCUS_OFFSET),
+        }),
+      );
+    },
     onSeeAllOverdue: () => router.push("/routines/overdue" as never),
     onSkip: (model: OccurrenceUI) =>
       openLater(() => openModal("routines_skip", paramsOf(model))),
@@ -451,6 +494,7 @@ function useTodayViewModel() {
     requestBusyId: requestMutations.busy,
     requestCards,
     requestResults,
+    scrollRef,
     sections,
     today,
     weekGoals,
