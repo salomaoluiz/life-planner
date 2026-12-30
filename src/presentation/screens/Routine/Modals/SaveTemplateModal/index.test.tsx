@@ -74,11 +74,13 @@ it("SHOULD show the two modes, the NEW form, what goes in AND save", () => {
     screen.getByTestId("routines.saveTemplate.owner.f-1"),
   ).toBeOnTheScreen();
 
+  fireEvent.press(screen.getByTestId("routines.saveTemplate.mode.NEW"));
   fireEvent.press(screen.getByTestId("routines.saveTemplate.mode.REPLACE"));
   fireEvent.press(screen.getByTestId("routines.saveTemplate.owner.u-1"));
   fireEvent.press(screen.getByTestId("routines.saveTemplate.confirm"));
   fireEvent.press(screen.getByTestId("routines.saveTemplate.cancel"));
 
+  expect(vm.onMode).toHaveBeenCalledWith("NEW");
   expect(vm.onMode).toHaveBeenCalledWith("REPLACE");
   expect(vm.onOwnerChange).toHaveBeenCalledWith("u-1");
   expect(vm.onSave).toHaveBeenCalled();
@@ -112,4 +114,23 @@ it("SHOULD stack the form AND the included tasks on the phone", () => {
 
   expect(vm.onSave).toHaveBeenCalled();
   expect(screen.getByTestId("routines.saveTemplate.tasks")).toBeOnTheScreen();
+});
+
+it("SHOULD hide the family hint, disable replace AND show the empty hint WHEN replace is unavailable", () => {
+  setup("expanded", { ownerFamily: false, replaceAvailable: false });
+
+  expect(
+    screen.getByText("routines.saveTemplate.noTemplates"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByText("routines.saveTemplate.familyHint"),
+  ).toBeNull();
+});
+
+it("SHOULD label the confirm button as replace WHEN in REPLACE mode", () => {
+  setup("compact", { mode: "REPLACE" });
+
+  expect(
+    screen.getByText("routines.saveTemplate.replaceAction"),
+  ).toBeOnTheScreen();
 });

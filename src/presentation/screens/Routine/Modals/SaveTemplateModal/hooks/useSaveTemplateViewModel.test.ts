@@ -180,3 +180,135 @@ it("SHOULD invalidate the templates, set the saved toast AND close on success", 
   });
   expect(modalNavigation.closeModal).toHaveBeenCalled();
 });
+
+it("SHOULD set the replaced toast WHEN a REPLACE succeeds", () => {
+  const { rerender, result } = setup(OwnerType.USER, {}, [
+    { canWrite: true, id: "t-9", name: "Old", owner: {}, taskCount: 1 },
+  ]);
+
+  act(() => result.current.onMode("REPLACE"));
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "success",
+  } as never);
+  rerender({});
+
+  expect(setRoutineFlash).toHaveBeenCalledWith({
+    message: "routines.saveTemplate.replaced",
+  });
+});
+
+it("SHOULD omit the description WHEN it is blank AND ignore a save that cannot happen", () => {
+  const { result } = setup(OwnerType.USER);
+
+  act(() => result.current.onDescriptionChange("  "));
+  act(() => result.current.onSave());
+
+  expect(mutate).toHaveBeenCalledWith({
+    input: {
+      mode: "NEW",
+      name: "Mel's care",
+      ownerId: "u-1",
+      ownerType: "USER",
+    },
+    routineId: "r-1",
+  });
+
+  mutate.mockClear();
+  act(() => result.current.onNameChange(" "));
+  act(() => result.current.onSave());
+
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD not save WHEN there is no owner to save under", () => {
+  const { result } = setup(OwnerType.USER);
+
+  jest.mocked(useOwners).mockReturnValue({ data: [] } as never);
+  const empty = renderHook(() => useSaveTemplateViewModel());
+
+  act(() => empty.result.current.onSave());
+
+  expect(empty.result.current.ownerId).toBe("");
+  expect(empty.result.current.canSave).toBe(false);
+  expect(mutate).not.toHaveBeenCalled();
+  expect(result.current.ownerChips).toHaveLength(2);
+});
+
+it("SHOULD label the owner chips, order same-name tasks by id, fall back the weight AND run the use case", async () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ routineId: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({
+    data: {
+      item: {
+        description: null,
+        id: "r-1",
+        name: "Mel",
+        owner: { id: "f-1", name: "", type: OwnerType.FAMILY },
+      },
+      tasks: [taskOf("b", "Dust", 9), taskOf("a", "dust", 3)],
+    },
+  } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
+  jest.mocked(useRoutineTemplates).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useSaveTemplateViewModel());
+
+  expect(result.current.rows.map((row) => row.id)).toEqual(["a", "b"]);
+  expect(result.current.rows[1].weightLabel).toBe("routines.tasks.form.weight.2");
+  expect(result.current.ownerChips.map((chip) => chip.label)).toEqual([
+    "routines.form.personal",
+    "Silva",
+  ]);
+
+  const { useCases } = jest.requireMock("@application/useCases");
+  const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (payload: unknown) => Promise<unknown>;
+  };
+
+  await options.fetch({ routineId: "r-1" });
+
+  expect(useCases.saveRoutineAsTemplateUseCase.execute).toHaveBeenCalledWith({
+    routineId: "r-1",
+  });
+});
+
+it("SHOULD be loading WHEN the routine is not loaded yet AND label a family template with its owner", () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ routineId: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoutineTemplates).mockReturnValue({
+    data: {
+      items: [
+        {
+          canWrite: true,
+          id: "t-1",
+          name: "Fam",
+          owner: { id: "f-1", name: "Silva", type: OwnerType.FAMILY },
+          taskCount: 2,
+        },
+      ],
+    },
+  } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useSaveTemplateViewModel());
+
+  act(() => result.current.onMode("REPLACE"));
+  act(() => result.current.onSave());
+
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.subtitle).toBe("");
+  expect(result.current.targetOptions).toHaveLength(1);
+  expect(mutate).not.toHaveBeenCalled();
+});

@@ -259,3 +259,36 @@ it("SHOULD go back, or to the list WHEN there is nothing to go back to", () => {
   act(() => result.current.onBack());
   expect(router.replace).toHaveBeenCalledWith("/routines");
 });
+
+it("SHOULD run the delete use case, retry the query AND open the review from the menu use item", async () => {
+  const refetch = jest.fn();
+  const { result } = setup({}, { data, error: null, isFetching: false, refetch });
+  const { useCases } = jest.requireMock("@application/useCases");
+  const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (id: string) => Promise<unknown>;
+  };
+  const [mine] = result.current.model?.mine ?? [];
+
+  await options.fetch("t-1");
+  await result.current.onRetry();
+  result.current.menuItems(mine)[0].onPress();
+
+  expect(useCases.deleteRoutineTemplateUseCase.execute).toHaveBeenCalledWith(
+    "t-1",
+  );
+  expect(refetch).toHaveBeenCalled();
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_new", {
+    templateId: "t-1",
+  });
+});
+
+it("SHOULD not delete WHEN nothing is awaiting confirmation AND tolerate a user with no profile", () => {
+  setup();
+  jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+  const { result } = renderHook(() => useTemplatesViewModel());
+
+  act(() => result.current.onDeleteConfirm());
+
+  expect(mutate).not.toHaveBeenCalled();
+  expect(result.current.filter).toBe("ALL");
+});

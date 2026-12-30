@@ -5,6 +5,7 @@ import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { TranslationKeys } from "@presentation/i18n/types";
 
 import Templates from "./";
+import TemplatesList from "./components/TemplatesList";
 import { TemplatesVM, useTemplatesViewModel } from "./hooks";
 import { buildTemplatesModel } from "./models/TemplatesUIModel";
 
@@ -155,5 +156,60 @@ describe("Compact", () => {
 
     expect(vm.onUse).toHaveBeenCalled();
     expect(screen.getByTestId("routines.templates.menu.t-1")).toBeTruthy();
+  });
+});
+
+describe("More states", () => {
+  it("SHOULD filter from a chip on the phone", () => {
+    const vm = setup("compact");
+
+    fireEvent.press(screen.getByTestId("routines.templates.chip.PET"));
+    fireEvent.press(screen.getByTestId("routines.templates.back"));
+
+    expect(vm.onFilter).toHaveBeenCalledWith("PET");
+    expect(vm.onBack).toHaveBeenCalled();
+  });
+
+  it("SHOULD hide the chips AND show the loading WHEN there is no model on the phone", () => {
+    setup("compact", { isLoading: true, model: undefined });
+
+    expect(screen.queryByTestId("routines.templates.chips")).toBeNull();
+    expect(screen.getByTestId("routines.templates.loading")).toBeTruthy();
+  });
+
+  it("SHOULD show the empty save card WHEN the user has no template AND the action error WHEN a delete failed", () => {
+    setup("expanded", {
+      actionError: "routines.errors.ROUTINE_ARCHIVED",
+      deleting: { id: "t-1", name: "My ABC" },
+      model: buildTemplatesModel({ ...data, items: [] }, "ALL", t),
+    });
+
+    expect(screen.getByTestId("routines.templates.mineEmpty")).toBeTruthy();
+    expect(
+      screen.getByText("routines.errors.ROUTINE_ARCHIVED"),
+    ).toBeTruthy();
+  });
+
+  it("SHOULD open the review WHEN the user template is used", () => {
+    const vm = setup("expanded", { menuFor: "t-1" });
+    const [mine] = buildTemplatesModel(data, "ALL", t).mine;
+
+    fireEvent.press(
+      screen.getByTestId(`routines.templates.use.${mine.testKey}`),
+    );
+
+    expect(vm.onUse).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "t-1" }),
+    );
+  });
+
+  it("SHOULD render nothing WHEN the list has no model", () => {
+    const vm = {
+      model: undefined,
+    } as unknown as TemplatesVM;
+
+    render(<TemplatesList layout="compact" vm={vm} />);
+
+    expect(screen.toJSON()).toBeNull();
   });
 });

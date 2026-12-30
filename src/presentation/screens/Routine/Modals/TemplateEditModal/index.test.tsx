@@ -53,3 +53,27 @@ it("SHOULD show the taken name on the field AND another error in the line", () =
   ).toBeTruthy();
   expect(screen.getByTestId("routines.templateEdit.error")).toBeTruthy();
 });
+
+it("SHOULD hide the cancel button AND show a full width save WHEN the density is compact", () => {
+  jest.requireMock("@presentation/theme").useBreakpoint.mockReturnValue("compact");
+  const vm = {
+    canSave: true,
+    description: "",
+    descriptionMax: 500,
+    formError: undefined,
+    isSaving: false,
+    name: "Dog care",
+    nameMax: 60,
+    nameTaken: false,
+    onClose: jest.fn(),
+    onDescriptionChange: jest.fn(),
+    onNameChange: jest.fn(),
+    onSave: jest.fn(),
+  } as unknown as TemplateEditVM;
+
+  jest.mocked(useTemplateEditViewModel).mockReturnValue(vm);
+  render(<TemplateEditModal />);
+
+  expect(screen.queryByTestId("routines.templateEdit.cancel")).toBeNull();
+  expect(screen.getByTestId("routines.templateEdit.save")).toBeTruthy();
+});

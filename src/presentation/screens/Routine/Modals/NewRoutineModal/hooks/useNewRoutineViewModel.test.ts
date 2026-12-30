@@ -373,3 +373,95 @@ it("SHOULD wait for the tasks of a saved template before the review", () => {
   expect(ready.rows).toHaveLength(2);
   expect(ready.name).toBe("My ABC");
 });
+
+it("SHOULD use a saved template, toggle the adjust row, the icon AND the color, AND retry the query", async () => {
+  const { result } = setup({ presetKey: "PET_DOG" });
+
+  act(() => result.current.onUse({ id: "t-1", isPreset: false }));
+  act(() => result.current.onUse({ id: "PET_DOG", isPreset: true }));
+  act(() => result.current.onAdjust(1));
+
+  expect(result.current.rows[1].open).toBe(true);
+
+  act(() => result.current.onAdjust(1));
+  act(() => result.current.onIconToggle());
+
+  expect(result.current.iconOpen).toBe(true);
+
+  act(() => result.current.onIconChange("cat"));
+  act(() => result.current.onColorChange("#000000"));
+  act(() => result.current.onDescriptionChange("  "));
+  act(() => result.current.onCreate());
+
+  expect(result.current.icon).toBe("cat");
+  expect(result.current.iconOpen).toBe(false);
+  expect(result.current.rows[1].open).toBe(false);
+  expect(mutate.mock.calls[0][0].description).toBeNull();
+  expect(mutate.mock.calls[0][0].appearance).toMatchObject({ icon: "cat" });
+  await result.current.onRetry();
+});
+
+it("SHOULD run the use case on fetch, with the appearance spread into the payload", async () => {
+  setup({ presetKey: "PET_DOG" });
+  const { useCases } = jest.requireMock("@application/useCases");
+  const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (payload: unknown) => Promise<unknown>;
+  };
+
+  await options.fetch({ appearance: { color: "#fff" }, name: "N" });
+
+  expect(
+    useCases.createRoutineFromTemplateUseCase.execute,
+  ).toHaveBeenCalledWith({ color: "#fff", name: "N" });
+});
+
+it("SHOULD ignore a create without an owner AND show nothing WHEN the preset is missing and there is no data", () => {
+  setup();
+  jest.mocked(useLocalSearchParams).mockReturnValue({ presetKey: "NOPE" });
+  jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+  jest
+    .mocked(useRoutineTemplates)
+    .mockReturnValue({ data: undefined, error: null } as never);
+  const { result } = renderHook(() => useNewRoutineViewModel());
+
+  act(() => result.current.onCreate());
+
+  expect(result.current.chooseCards).toEqual([]);
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.sourceName).toBe("");
+  expect(result.current.colorExtra).toBeUndefined();
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD fall back to the user id AND to the second weight label WHEN the weight is out of range", () => {
+  setup({ ownerId: "f-1", presetKey: "HOME_KITCHEN" });
+  jest.mocked(useOwners).mockReturnValue({ data: [owners[1]] } as never);
+  jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoutineTemplates).mockReturnValue({
+    data: {
+      ...templates,
+      presets: [{ ...templates.presets[1], tasks: [task("Dishes", 9)] }],
+    },
+    error: null,
+  } as never);
+  const { result } = renderHook(() => useNewRoutineViewModel());
+
+  expect(result.current.ownerId).toBe("f-1");
+  expect(result.current.ownerChips).toEqual([]);
+  expect(result.current.rows[0].weightLabel).toBe(
+    "routines.tasks.form.weight.2",
+  );
+});
+
+it("SHOULD report a load error WHEN the templates failed without data", () => {
+  setup();
+  jest.mocked(useRoutineTemplates).mockReturnValue({
+    data: undefined,
+    error: new Error("x"),
+    refetch: jest.fn(),
+  } as never);
+  const { result } = renderHook(() => useNewRoutineViewModel());
+
+  expect(result.current.errorLoading).toBe(true);
+});

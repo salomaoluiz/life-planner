@@ -209,3 +209,71 @@ it("SHOULD show the server error in the line", () => {
     "routines.errors.ROUTINE_TEMPLATE_NOTHING_TO_ADD",
   );
 });
+
+const withItem: RoutineTemplates = {
+  ...templates,
+  items: [
+    {
+      canWrite: true,
+      color: "#0E6B4F",
+      description: null,
+      icon: "home",
+      id: "t-1",
+      name: "Mine",
+      owner: { id: "u-1", name: "", type: OwnerType.USER },
+      taskCount: 1,
+      taskPreview: [],
+    },
+  ],
+};
+
+it("SHOULD read the tasks of a user template WHEN picked, reset the unticked rows AND show it loading", () => {
+  setup();
+  jest
+    .mocked(useRoutineTemplates)
+    .mockReturnValue({ data: withItem } as never);
+  jest.mocked(useRoutineTemplate).mockReturnValue({
+    data: { template: { tasks: [task("Water plants", 9)] } },
+    isFetching: true,
+  } as never);
+  const { result } = renderHook(() => useAddFromTemplateViewModel());
+  const mine = result.current.list.find((item) => !item.isPreset);
+
+  act(() => result.current.onToggle(0));
+  act(() => result.current.onPick(mine?.id ?? ""));
+
+  expect(result.current.rows.map((row) => row.name)).toEqual(["Water plants"]);
+  expect(result.current.rows[0].checked).toBe(true);
+  expect(result.current.rows[0].weightLabel).toBe(
+    "routines.tasks.form.weight.2",
+  );
+  expect(result.current.isTemplateLoading).toBe(true);
+});
+
+it("SHOULD be loading with no rows WHEN the templates are not loaded AND run the use case on fetch", async () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({ routineId: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoutineTemplates).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoutineTemplate).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    data: undefined,
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+  const { result } = renderHook(() => useAddFromTemplateViewModel());
+  const { useCases } = jest.requireMock("@application/useCases");
+  const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (payload: unknown) => Promise<unknown>;
+  };
+
+  await options.fetch({ routineId: "r-1", tasks: [] });
+  act(() => result.current.onConfirm());
+
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.rows).toEqual([]);
+  expect(result.current.subtitle).toBe("");
+  expect(useCases.addTemplateTasksUseCase.execute).toHaveBeenCalled();
+  expect(mutate).not.toHaveBeenCalled();
+});

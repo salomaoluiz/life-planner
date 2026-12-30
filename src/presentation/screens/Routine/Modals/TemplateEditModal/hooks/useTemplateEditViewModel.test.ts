@@ -84,3 +84,38 @@ it("SHOULD flag a taken name AND keep another error for the line", () => {
   expect(other.nameTaken).toBe(false);
   expect(other.formError).toBe("routines.errors.ROUTINE_ARCHIVED");
 });
+
+it("SHOULD keep a non-empty description trimmed WHEN saving AND start empty WHEN the cached description is null", async () => {
+  const { result } = setup();
+
+  act(() => result.current.onDescriptionChange("  Daily care "));
+  act(() => result.current.onSave());
+
+  expect(mutate).toHaveBeenCalledWith({
+    description: "Daily care",
+    name: "Dog care",
+  });
+
+  jest.mocked(useRoutineTemplates).mockReturnValue({
+    data: { items: [{ description: null, id: "t-1", name: "Dog care" }] },
+  } as never);
+  const second = renderHook(() => useTemplateEditViewModel());
+
+  expect(second.result.current.description).toBe("");
+});
+
+it("SHOULD run the update use case WHEN the mutation fetches", async () => {
+  setup();
+  const { useCases } = jest.requireMock("@application/useCases");
+  const options = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (payload: { description: null; name: string }) => Promise<unknown>;
+  };
+
+  await options.fetch({ description: null, name: "Cat" });
+
+  expect(useCases.updateRoutineTemplateUseCase.execute).toHaveBeenCalledWith({
+    description: null,
+    id: "t-1",
+    name: "Cat",
+  });
+});
