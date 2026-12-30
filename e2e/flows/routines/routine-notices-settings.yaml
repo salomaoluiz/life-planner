@@ -115,6 +115,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+# The report row (spec 183) made the list one row longer: nudge back so the reminder switch is in view.
+- swipe:
+    start: 50%, 40%
+    end: 50%, 60%
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
@@ -137,6 +141,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+# The report row (spec 183) made the list one row longer: nudge back so the reminder switch is in view.
+- swipe:
+    start: 50%, 40%
+    end: 50%, 60%
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - runFlow: ../../subflows/financial/scroll-list-up.yaml
@@ -157,6 +165,10 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
+# The report row (spec 183) made the list one row longer: nudge back so the reminder switch is in view.
+- swipe:
+    start: 50%, 40%
+    end: 50%, 60%
 - tapOn:
     id: "notifications.settings.type-switch-ROUTINE_REMINDER"
 - tapOn:
