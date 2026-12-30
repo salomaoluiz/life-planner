@@ -137,6 +137,10 @@ onFlowComplete:
     id: "routines.week.detail.action.done"
 - tapOn:
     id: "routines.week.detail.action.undo"
+# The page can come back at the top after the undo refresh: bring the detail bar into view again.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
 - extendedWaitUntil:
     visible:
       id: "routines.week.detail.action.done"
