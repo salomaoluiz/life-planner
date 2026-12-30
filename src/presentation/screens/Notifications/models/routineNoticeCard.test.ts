@@ -212,3 +212,127 @@ describe("summary", () => {
     expect(result.action).toBe("notifications.routineNotice.action.summary");
   });
 });
+
+describe("fallbacks and branches", () => {
+  function one(
+    snapshot: Partial<NotificationSnapshot>,
+    type = "ROUTINE_REMINDER",
+    viewerId?: string,
+  ) {
+    return card(row([{ snapshot, type }]), viewerId);
+  }
+
+  it("SHOULD fall back to the row time, the description AND skip the whose WHEN personal or missing", () => {
+    const none = one({ description: "Sweep" });
+    const personal = one({
+      description: "Sweep",
+      routineName: "House",
+      whose: "PERSONAL",
+    });
+
+    expect(none.kind).toBe("REMINDER");
+    expect(none.badge).toContain("20:00");
+    expect(none.title).toBe("Sweep");
+    expect(none.body).toBe("");
+    expect(personal.body).toBe("House");
+  });
+
+  it("SHOULD name the partner WHEN the task has several owners", () => {
+    const result = one({
+      description: "Sweep",
+      partnerName: "Ana",
+      whose: "SEVERAL",
+    });
+
+    expect(result.body).toContain("whose.SEVERAL");
+    expect(result.body).toContain("Ana");
+  });
+
+  it("SHOULD use empty strings for a late reminder without time AND a single late title", () => {
+    const result = one({ description: "Sweep", routineEvent: "LATE" }, "X");
+
+    expect(result.kind).toBe("LATE");
+    expect(result.body).toContain('"time":""');
+    expect(result.title).toContain("lateOne");
+  });
+
+  it("SHOULD title a grouped late alert AND fall back to the description", () => {
+    const result = card(
+      row(
+        ["A", "B"].map((name) => ({
+          snapshot: {
+            description: name,
+            routineEvent: "LATE" as const,
+          },
+          type: "ROUTINE_ALERT",
+        })),
+      ),
+    );
+
+    expect(result.title).toContain("lateMany");
+    expect(result.body).toBe("A · B");
+  });
+
+  it("SHOULD build a turn alert with no mode, no dates AND no viewer", () => {
+    const result = one({
+      description: "Trash",
+      memberId: "u-2",
+      routineEvent: "TURN",
+    });
+
+    expect(result.title).toContain("turnOther");
+    expect(result.title).toContain('"count":3');
+    expect(result.title).toContain('"name":""');
+    expect(result.body).toBe("");
+  });
+
+  it("SHOULD use the snapshot count, the single date AND the self copy without mode", () => {
+    const other = one({
+      count: 4,
+      description: "Trash",
+      memberId: "u-2",
+      missedDates: ["2026-12-21"],
+      routineEvent: "TURN",
+    });
+    const self = one(
+      {
+        count: 4,
+        description: "Trash",
+        memberId: "u-2",
+        routineEvent: "TURN",
+      },
+      "ROUTINE_ALERT",
+      "u-2",
+    );
+
+    expect(other.body).toContain("Mon 21");
+    expect(other.title).toContain('"count":1');
+    expect(self.title).toContain('"count":4');
+    expect(self.body).toBe(". notifications.routineNotice.body.turnHint");
+  });
+
+  it("SHOULD summarize without labels, counts or more AND label other routine items", () => {
+    const result = card(
+      row([
+        { snapshot: { routineEvent: "DAY_TODAY" }, type: "ROUTINE_DAY" },
+        { snapshot: { routineEvent: "DAY_OVERDUE" }, type: "ROUTINE_DAY" },
+        {
+          snapshot: { description: "Fed", routineEvent: "REMINDER" },
+          type: "ROUTINE_REMINDER",
+        },
+      ]),
+    );
+    const lines = result.body.split("\n");
+
+    expect(lines[0]).toContain('"count":0');
+    expect(lines[0]).toContain('"timed":0');
+    expect(lines[1]).toContain("summaryOverdue");
+    expect(lines).toHaveLength(3);
+  });
+
+  it("SHOULD throw WHEN the row has no items to read", () => {
+    const empty = { ...row([]), groups: [] } as unknown as NoticeRow;
+
+    expect(() => card(empty)).toThrow();
+  });
+});

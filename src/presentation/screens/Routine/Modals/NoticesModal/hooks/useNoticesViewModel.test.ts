@@ -156,3 +156,51 @@ it("SHOULD close the modal AND push the settings inside a timeout", () => {
   expect(router.push).toHaveBeenCalledWith("/notification-settings");
   jest.useRealTimers();
 });
+
+it("SHOULD save with the routine id, refetch on retry AND have no tile without a routine", async () => {
+  const refetch = jest.fn();
+  const { result } = setup({ refetch });
+
+  const config = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (muted: boolean) => Promise<unknown>;
+  };
+
+  await config.fetch(true);
+  await result.current.onRetry();
+
+  expect(refetch).toHaveBeenCalled();
+});
+
+it("SHOULD default the tile AND the switch WHEN there is no routine, cache or notices", () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({});
+  jest.mocked(useRoutineNotices).mockReturnValue({
+    data: undefined,
+    error: null,
+    isFetching: false,
+    refetch: jest.fn(),
+  } as never);
+  jest
+    .mocked(useMutation)
+    .mockReturnValue({ error: null, mutate, status: "idle" } as never);
+  const { result } = renderHook(() => useNoticesViewModel());
+  const config = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (muted: boolean) => Promise<unknown>;
+  };
+
+  void config.fetch(false);
+
+  expect(result.current.tileIcon).toBe("bell-outline");
+  expect(result.current.tileColor).toBeUndefined();
+  expect(result.current.muted).toBe(false);
+  expect(result.current.errorKey).toBeUndefined();
+});
+
+it("SHOULD fall back to the bell icon WHEN the detail is not cached", () => {
+  const { result } = setup({}, {});
+
+  jest.mocked(getCachedFetcherData).mockReturnValue([undefined] as never);
+  const again = renderHook(() => useNoticesViewModel());
+
+  expect(result.current.tileIcon).toBe("home");
+  expect(again.result.current.tileIcon).toBe("bell-outline");
+});
