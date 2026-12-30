@@ -41,6 +41,8 @@ const routineTestIds = {
     summary: "routines.changeOwner.summary",
   },
   detail: {
+    // Spec 179: the turn alert of a task on the routine detail.
+    alert: (taskId: string) => `routines.detail.task.${taskId}.alert`,
     archivedRow: "routines.detail.archived-row",
     archivedTask: (id: string) => `routines.detail.archived-task.${id}`,
     back: "routines.detail.back",
@@ -112,11 +114,55 @@ const routineTestIds = {
     sheet: "routines.move.sheet",
   },
   nav: {
+    // Spec 179: the danger pill of the "Today" rail item (the viewer's own overdue).
+    menuTodayBadge: "routines.menu.today.badge",
     railItem: "navigation-rail-routines-routines",
     railItemBalance: "navigation-rail-routines-balance",
     railItemToday: "navigation-rail-routines-today",
     railItemWeek: "navigation-rail-routines-week",
     tab: "tab-routines",
+  },
+  // Spec 179: the Overdue screen (`/routines/overdue`); the chips are a wrapper view (the kit ids are only prefixes).
+  overdue: {
+    alert: (taskId: string, userId: string) =>
+      `routines.overdue.alert.${taskId}.${userId}`,
+    alertOpen: (taskId: string, userId: string) =>
+      `routines.overdue.alert.${taskId}.${userId}.open`,
+    alertWeek: (taskId: string, userId: string) =>
+      `routines.overdue.alert.${taskId}.${userId}.week`,
+    back: "routines.overdue.back",
+    chip: (key: string) => `routines.overdue.chip.${key}`,
+    chips: "routines.overdue.chips",
+    empty: "routines.overdue.empty",
+    error: "routines.overdue.error",
+    filter: "routines.overdue.filter.routines",
+    filterOption: (routineId: string) => `routines.overdue.filter.${routineId}`,
+    group: (key: string) => `routines.overdue.group.${key}`,
+    item: (taskId: string, dueDate: string) =>
+      `routines.overdue.item.${taskId}.${dueDate}`,
+    itemDoNow: (taskId: string, dueDate: string) =>
+      `routines.overdue.item.${taskId}.${dueDate}.doNow`,
+    itemMenu: (taskId: string, dueDate: string) =>
+      `routines.overdue.item.${taskId}.${dueDate}.menu`,
+    itemSkip: (taskId: string, dueDate: string) =>
+      `routines.overdue.item.${taskId}.${dueDate}.skip`,
+    loading: "routines.overdue.loading",
+    missedItem: (taskId: string, dueDate: string) =>
+      `routines.overdue.missed.${taskId}.${dueDate}`,
+    missedMarkDone: (taskId: string, dueDate: string) =>
+      `routines.overdue.missed.${taskId}.${dueDate}.markDone`,
+    missedSkip: (taskId: string, dueDate: string) =>
+      `routines.overdue.missed.${taskId}.${dueDate}.skip`,
+    missedSkipAll: (taskId: string) =>
+      `routines.overdue.missed.${taskId}.skipAll`,
+    missedToggle: "routines.overdue.missed.toggle",
+    owner: (id: string) => `routines.overdue.owner.${id}`,
+    ownerAll: "routines.overdue.owner-all",
+    owners: "routines.overdue.owners",
+    rule: "routines.overdue.rule",
+    screen: "routines.overdue.screen",
+    toast: "routines.overdue.toast",
+    toastUndo: "routines.overdue.toast.undo",
   },
   skip: {
     cancel: "routines.skip.cancel",
@@ -129,6 +175,19 @@ const routineTestIds = {
     text: "routines.skip.text",
   },
   // Spec 177: the request modal (`routines_swap_request`); the targets are a wrapper view, each chip has its own id.
+  // Spec 179: the "Skip all of this task" modal (`routines_skip_all`); the reason chips are a wrapper view plus one
+  // pressable per chip.
+  skipAll: {
+    cancel: "routines.skipAll.cancel",
+    close: "routines.skipAll.close",
+    confirm: "routines.skipAll.confirm",
+    date: (dueDate: string) => `routines.skipAll.date.${dueDate}`,
+    error: "routines.skipAll.error",
+    modal: "routines.skipAll.modal",
+    note: "routines.skipAll.note",
+    reason: "routines.skipAll.reason",
+    reasonChip: (key: string) => `routines.skipAll.reason.${key}`,
+  },
   swapModal: {
     cancel: "routines.swapModal.cancel",
     empty: "routines.swapModal.empty",
@@ -245,6 +304,8 @@ const routineTestIds = {
     overflow: (taskId: string, dueDate: string) =>
       `routines.today.overflow.${taskId}.${dueDate}`,
     ownerChips: "routines.today.owner-chips",
+    previousBadge: "routines.today.previous.badge",
+    previousSeeAll: "routines.today.previous.seeAll",
     progress: "routines.today.progress",
     progressSkipped: "routines.today.progress-skipped",
     readOnly: "routines.today.read-only",
@@ -279,6 +340,8 @@ const routineTestIds = {
   },
   // Spec 178: the Week screen (`/routines/week`); the owner chips, the pills and the grid are wrapper views.
   week: {
+    // Spec 179: the "did not do the last N times" line under the name of a person.
+    alert: (userId: string) => `routines.week.alert.${userId}`,
     banner: "routines.week.banner",
     cell: (row: string, date: string) => `routines.week.cell.${row}.${date}`,
     cellMore: (row: string, date: string) =>
@@ -303,6 +366,7 @@ const routineTestIds = {
       `routines.week.item.${taskId}.${dueDate}`,
     label: "routines.week.label",
     legend: "routines.week.legend",
+    legendMissed: "routines.week.legendMissed",
     loading: "routines.week.loading",
     next: "routines.week.next",
     owner: (id: string) => `routines.week.owner.${id}`,

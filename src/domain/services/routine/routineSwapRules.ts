@@ -7,6 +7,7 @@ import {
   SWAP_REQUEST_DAYS_AHEAD,
 } from "@domain/entities/routine/RoutineEntities";
 
+import { routineIsMissed } from "./routineMissedRule";
 import { addDays } from "./routineSchedule";
 
 export interface SwapDraft {
@@ -39,9 +40,20 @@ export const SWAP_FAMILY_TARGET = "FAMILY";
 export function canChangeOwner(input: SwapMenuInput): boolean {
   const { occurrence } = input;
 
+  // Spec 179 FR 15: a missed turn cannot be handed over (the API answers SWAP_NOT_ALLOWED MISSED).
+  const missed =
+    occurrence.state === "MISSED" ||
+    routineIsMissed({
+      clock: { today: input.today },
+      frequencyKind: occurrence.task.frequencyKind,
+      mark: occurrence.mark,
+      missedOn: occurrence.missedOn,
+    });
+
   return (
     input.isFamily &&
     !input.readOnly &&
+    !missed &&
     occurrence.mark === null &&
     occurrence.ownerUserId !== null &&
     occurrence.task.frequencyKind !== "TIMES_PER_WEEK" &&

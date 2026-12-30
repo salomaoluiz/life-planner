@@ -35,10 +35,19 @@
   "routine.move-family.render.mount": {
     "maxCommits": 4
   },
-  "routine.routine-detail.mount.cold": {
+  "routine.overdue.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
     "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/overdue.tsx"
+  },
+  "routine.overdue.render.mount": {
+    "maxCommits": 5
+  },
+  "routine.routine-detail.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 4,
     "route": "app/(app)/(tabs)/routines/detail/[id].tsx"
   },
   "routine.routine-detail.render.mount": {
@@ -61,6 +70,15 @@
   },
   "routine.routines.render.mount": {
     "maxCommits": 5
+  },
+  "routine.skip-all.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 1,
+    "modal": "routines_skip_all"
+  },
+  "routine.skip-all.render.mount": {
+    "maxCommits": 4
   },
   "routine.skip.mount.cold": {
     "maxDepth": 1,
@@ -99,7 +117,7 @@
     "maxCommits": 4
   },
   "routine.today.mount.cold": {
-    "maxDepth": 1,
+    "maxDepth": 2,
     "maxDuplicates": 0,
     "maxRequests": 4,
     "route": "app/(app)/(tabs)/routines/today.tsx"

@@ -12,25 +12,60 @@ export interface BadgeProps {
   icon?: string;
   label: string;
   /** Spec 177: `compact` is the phone row badge (radius 9, padding 3x8, 11/800); with `variant="soft"` it keeps that size */
-  size?: "compact" | "default";
+  /** Spec 179: `tag` is the 22 px list tag (radius 11, padding 0x8, 12/800), `tagCompact` the 20 px phone tag (radius 10, padding 0x7, 11/800), `note` the wrapping alert line (radius 8, padding 4x6, 11/800) */
+  size?: "compact" | "default" | "note" | "tag" | "tagCompact";
   testID?: string;
   tone?: Tone;
   /** Spec 177: `soft` is the row badge of the Today screen (radius 10, padding 4x10, 12/800) */
   variant?: "default" | "soft";
 }
 
+interface ExactBadge {
+  fontSize: number;
+  height?: number;
+  paddingHorizontal: number;
+  paddingVertical: number;
+  radius: number;
+  /** The label may wrap to several lines (the alert note) */
+  wrap?: boolean;
+}
+
 // Spec 177 (artboards "Hoje com pedidos"): the exact numbers of the soft and compact badges.
-const SOFT = {
+const SOFT: ExactBadge = {
   fontSize: 12,
   paddingHorizontal: 10,
   paddingVertical: 4,
   radius: 10,
 };
-const COMPACT = {
+const COMPACT: ExactBadge = {
   fontSize: 11,
   paddingHorizontal: 8,
   paddingVertical: 3,
   radius: 9,
+};
+
+// Spec 179 (artboards "Atrasadas"): fixed-height tags.
+const TAG: ExactBadge = {
+  fontSize: 12,
+  height: 22,
+  paddingHorizontal: 8,
+  paddingVertical: 0,
+  radius: 11,
+};
+const TAG_COMPACT: ExactBadge = {
+  fontSize: 11,
+  height: 20,
+  paddingHorizontal: 7,
+  paddingVertical: 0,
+  radius: 10,
+};
+
+const NOTE: ExactBadge = {
+  fontSize: 11,
+  paddingHorizontal: 6,
+  paddingVertical: 4,
+  radius: 8,
+  wrap: true,
 };
 
 function Badge(props: BadgeProps) {
@@ -59,6 +94,7 @@ function Badge(props: BadgeProps) {
       borderRadius: exact ? exact.radius : radius.full,
       flexDirection: "row",
       gap: spacing.xxs,
+      height: exact?.height,
       paddingHorizontal: exact ? exact.paddingHorizontal : spacing.xs,
       paddingVertical: exact ? exact.paddingVertical : spacing.xxs,
     },
@@ -79,7 +115,7 @@ function Badge(props: BadgeProps) {
         />
       ) : null}
       <RNText
-        numberOfLines={1}
+        numberOfLines={exact?.wrap ? undefined : 1}
         style={styles.label}
         testID={props.testID && `${props.testID}-label`}
       >
@@ -89,7 +125,19 @@ function Badge(props: BadgeProps) {
   );
 }
 
-function exactOf(props: BadgeProps) {
+function exactOf(props: BadgeProps): ExactBadge | null {
+  if (props.size === "tag") {
+    return TAG;
+  }
+
+  if (props.size === "note") {
+    return NOTE;
+  }
+
+  if (props.size === "tagCompact") {
+    return TAG_COMPACT;
+  }
+
   if (props.size === "compact") {
     return COMPACT;
   }

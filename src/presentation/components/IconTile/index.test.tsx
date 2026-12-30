@@ -124,3 +124,50 @@ it("SHOULD draw a dashed ring in the tone color on a transparent round tile WHEN
     }),
   );
 });
+
+it("SHOULD take the exact radius, side AND glyph of a design (spec 179)", () => {
+  setup({ cornerRadius: 12, diameter: 36, glyphSize: 16 });
+  expect(style()).toEqual(
+    expect.objectContaining({ borderRadius: 12, height: 36, width: 36 }),
+  );
+});
+
+it("SHOULD draw the missed tile: dashed 1.5 px line, page fill AND a cross (spec 179)", () => {
+  setup({ cornerRadius: 12, missed: true, name: undefined });
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: lightTheme.colors.background,
+      borderRadius: 12,
+      borderStyle: "dashed",
+      borderWidth: 1.5,
+    }),
+  );
+  expect(screen.getByTestId("tile-icon")).toBeTruthy();
+});
+
+// A theme whose `%s` is not a hex color: the translucent border falls back to the plain border color.
+function mockUnparseable(key: string) {
+  const { useTheme } = jest.requireMock("@presentation/theme");
+  const light = useTheme();
+
+  useTheme.mockReturnValue({
+    ...light,
+    theme: {
+      ...light.theme,
+      colors: { ...light.theme.colors, [key]: "rgb(1, 2, 3)" },
+    },
+  });
+
+  return () => useTheme.mockReturnValue(light);
+}
+
+it("SHOULD fall back to the border color for the missed line WHEN the secondary text color is not a hex value", () => {
+  const restore = mockUnparseable("textSecondary");
+
+  setup({ cornerRadius: 12, missed: true, name: undefined });
+
+  expect(style()).toEqual(
+    expect.objectContaining({ borderColor: lightTheme.colors.border }),
+  );
+  restore();
+});

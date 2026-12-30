@@ -2,6 +2,7 @@ import { groupRoutineWeek } from "@domain/services/routine/groupRoutineWeek";
 import {
   buildWeek,
   WEEK_CLOCK,
+  weekGoal,
   weekItem,
   weekMark,
 } from "@domain/services/routine/routineWeekFixtures";
@@ -47,14 +48,25 @@ describe("toChipUI (FR 7-8)", () => {
     );
   });
 
-  it("SHOULD prefix Not done AND draw it muted for an old unmarked item", () => {
+  it("SHOULD draw a missed item as the missed chip with the Missed sub-label (spec 179)", () => {
     const chip = toChipUI(
-      weekItem("old", "2026-12-01", { name: "Old" }),
+      weekItem("old", "2026-12-01", { missedOn: "2026-12-02", name: "Old" }),
       ctxOf(),
     );
 
-    expect(chip.state).toBe("muted");
-    expect(chip.label).toBe("routines.week.state.notDone · Old");
+    expect(chip.state).toBe("missed");
+    expect(chip.label).toBe("Old");
+    expect(chip.subLabel).toBe("routines.week.state.missed");
+    expect(chip.accessibilityLabel).toContain(
+      '"state":"routines.week.state.missed"',
+    );
+  });
+
+  it("SHOULD keep an old unmarked item without a missed day overdue, with no sub-label", () => {
+    const chip = toChipUI(weekItem("old", "2026-12-01"), ctxOf());
+
+    expect(chip.state).toBe("overdue");
+    expect(chip.subLabel).toBeUndefined();
   });
 
   it("SHOULD paint a done mark done AND the unassigned person with the unassigned label", () => {
@@ -98,6 +110,7 @@ describe("toRowUI (FR 3, 11-13)", () => {
         count: "1/3",
         key: "gym",
         label: "gym",
+        missedLabel: null,
         progress: 1 / 3,
         taskId: "gym",
       },
@@ -131,13 +144,57 @@ describe("toDetailUI (FR 9, 15-16)", () => {
     expect(detail.person).toEqual({ name: "Alex", neutral: false });
   });
 
-  it("SHOULD say Not done AND offer only See task with the reason three weeks back", () => {
-    const detail = toDetailUI(weekItem("old", "2026-12-01"), ctxOf());
+  it("SHOULD say missed AND offer only See task with the reason three weeks back", () => {
+    const detail = toDetailUI(
+      weekItem("old", "2026-12-01", { missedOn: "2026-12-02" }),
+      ctxOf(),
+    );
 
     expect(detail.actions.map((action) => action.name)).toEqual(["open"]);
-    expect(detail.stateLabel).toBe("routines.week.state.notDoneDetail");
-    expect(detail.stateTone).toBe("expense");
+    expect(detail.stateLabel).toBe("routines.week.state.missedOutOfWindow");
+    expect(detail.stateTone).toBe("secondary");
     expect(detail.reason).toContain("routines.week.outOfWindow.mark");
+  });
+
+  it("SHOULD offer Mark done and Skip for a missed item inside the window (spec 179)", () => {
+    const detail = toDetailUI(
+      weekItem("late", "2026-12-19", { missedOn: "2026-12-20" }),
+      ctxOf(),
+    );
+
+    expect(detail.actions.map((action) => action.name)).toEqual([
+      "done",
+      "skip",
+      "markBy",
+      "open",
+    ]);
+    expect(detail.stateLabel).toBe("routines.week.state.missedDetail");
+    expect(detail.reason).toBeNull();
+  });
+
+  it("SHOULD build the dashed band label of an ended week with a shortfall AND the alert line (spec 179)", () => {
+    const week = buildWeek({
+      alerts: [
+        {
+          count: 3,
+          dueDates: ["2026-12-21"],
+          routineId: "routine-f",
+          taskId: "trash",
+          taskName: "Trash",
+          userId: VIEWER,
+        },
+      ],
+      weekGoals: [weekGoal("gym", { done: 3, missed: 1, target: 4 })],
+    });
+    const rows = groupRoutineWeek({
+      clock: WEEK_CLOCK,
+      filterRoutineIds: [],
+      week,
+    }).rows.map((row) => toRowUI(row, ctxOf(week)));
+
+    expect(rows[0].goals[0].missedLabel).toContain("routines.week.goalMissed");
+    expect(rows[0].alerts).toHaveLength(1);
+    expect(rows[0].alerts[0].label).toContain("routines.week.alert.under");
   });
 
   it("SHOULD say overdue since the date for an overdue item inside the window", () => {
@@ -253,7 +310,10 @@ it("SHOULD have every key it asks for in the en-US file", () => {
   const keys = [
     "action.done",
     "action.doNow",
-    "state.notDoneDetail",
+    "state.missedDetail",
+    "state.missedOutOfWindow",
+    "goalMissed",
+    "alert.under",
     "state.overdueSince",
     "outOfWindow.mark",
     "a11y.item",
@@ -315,7 +375,7 @@ describe("the corners of the week model", () => {
     expect(toDetailUI(week.items[1], ctxOf(week)).badge).toBeNull();
   });
 
-  it("SHOULD skip a row with no cell for the day AND tag a muted item as not done", () => {
+  it("SHOULD skip a row with no cell for the day AND tag an old open item as overdue (spec 179)", () => {
     const old = weekItem("old", "2026-12-23", { mark: null });
     const week = buildWeek({ items: [old, weekItem("p", "2026-12-23")] });
     const grid = groupRoutineWeek({
@@ -329,13 +389,13 @@ describe("the corners of the week model", () => {
     const chip = toChipUI(weekItem("m", "2026-12-01"), ctxOf(week));
 
     expect(sections[2].groups.map((group) => group.id)).not.toContain("empty");
-    expect(chip.state).toBe("muted");
+    expect(chip.state).toBe("overdue");
     expect(
       toDaySections(
         grid.days,
         [{ ...empty, cells: { "2026-12-23": [chip] } }],
         ctxOf(week),
       )[2].groups[0].items[0].tag.label,
-    ).toBe("routines.week.state.notDone");
+    ).toBe("routines.week.state.overdue");
   });
 });

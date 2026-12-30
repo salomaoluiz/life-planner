@@ -11,12 +11,16 @@ import routineTestIds from "@screens/Routine/testIds";
 
 export interface OccurrenceMenuProps {
   anchor: ReactNode;
+  // Spec 179: the Overdue screen has "Skip" as a button of the row, so the menu leaves it out.
+  hideSkip?: boolean;
   meId: string;
   model: OccurrenceUI;
   onCancelRequest: () => void;
   onChange: () => void;
   onClose: () => void;
   onMarkBy: () => void;
+  // Spec 179: a first "Mark done" entry (the phone missed rows have no button for it).
+  onMarkDone?: { label: string; onPress: () => void; testID: string };
   onOpenTask: () => void;
   onPass: () => void;
   onSkip: () => void;
@@ -75,8 +79,11 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
   };
   // Spec 177 FR 20: the request items come first, in order, then the existing ones.
   const items: MenuEntry[] = [
+    ...(props.onMarkDone && !readOnly && !marked
+      ? [{ key: "markDone", ...props.onMarkDone }]
+      : []),
     ...requestItems.map((item) => requestEntries[item]),
-    ...(!readOnly && !marked
+    ...(!readOnly && !marked && !props.hideSkip
       ? [
           {
             key: "skip",

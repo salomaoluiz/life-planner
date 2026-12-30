@@ -8,6 +8,7 @@ import {
   setInboxCount,
   setup,
   spies,
+  useRoutineBadges,
   useVisibleRoutineSections,
 } from "./mocks/index.mocks";
 
@@ -186,6 +187,48 @@ describe("the Split rail item (spec 176)", () => {
     expect(
       screen.getByTestId("navigation-rail-routines-today"),
     ).toBeOnTheScreen();
+  });
+});
+
+describe("the Today item of the Routines rail (specs 177 and 179)", () => {
+  function badge() {
+    setBreakpoint("expanded");
+    setup(6, "/routines/today");
+  }
+
+  it("SHOULD show the danger pill of the viewer's overdue, with the requests in the label", () => {
+    jest.mocked(useRoutineBadges).mockReturnValue({ overdue: 3, today: 2 });
+    badge();
+
+    expect(screen.getByTestId("routines.menu.today.badge")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.today.nav-badge")).toBeNull();
+    expect(
+      screen.getByLabelText(/routines.nav.todayBadgeBoth/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show only the overdue label WHEN there are no requests", () => {
+    jest.mocked(useRoutineBadges).mockReturnValue({ overdue: 1, today: 0 });
+    badge();
+
+    expect(
+      screen.getByLabelText(/routines.nav.todayBadgeOverdue/),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the accent requests pill WHEN nothing is overdue", () => {
+    jest.mocked(useRoutineBadges).mockReturnValue({ overdue: 0, today: 2 });
+    badge();
+
+    expect(screen.getByTestId("routines.today.nav-badge")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.menu.today.badge")).toBeNull();
+  });
+
+  it("SHOULD show no pill WHEN both are zero", () => {
+    badge();
+
+    expect(screen.queryByTestId("routines.menu.today.badge")).toBeNull();
+    expect(screen.queryByTestId("routines.today.nav-badge")).toBeNull();
   });
 });
 

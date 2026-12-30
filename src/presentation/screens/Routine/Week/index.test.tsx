@@ -11,7 +11,7 @@ import ptBR from "@presentation/i18n/translations/pt-BR";
 
 import Week from "./";
 import { RoutineWeekVM, useRoutineWeekViewModel } from "./hooks";
-import { sampleWeek, weekVm } from "./mocks/week.mocks";
+import { sampleWeek, VIEWER, weekVm } from "./mocks/week.mocks";
 
 jest.mock("./hooks");
 jest.mock(
@@ -118,7 +118,10 @@ describe("Wide (the grid)", () => {
   });
 
   it("SHOULD show the banner AND only See task with the reason for an old item", () => {
-    const old = weekItem("old", "2026-12-01", { name: "Old" });
+    const old = weekItem("old", "2026-12-01", {
+      missedOn: "2026-12-02",
+      name: "Old",
+    });
     const week = buildWeek({ items: [old] });
 
     setup(
@@ -133,7 +136,9 @@ describe("Wide (the grid)", () => {
     expect(screen.getByTestId("routines.week.detail.reason")).toBeTruthy();
     expect(screen.getByTestId("routines.week.detail.action.open")).toBeTruthy();
     expect(screen.queryByTestId("routines.week.detail.action.done")).toBeNull();
-    expect(screen.getByText("routines.week.state.notDoneDetail")).toBeTruthy();
+    expect(
+      screen.getByText("routines.week.state.missedOutOfWindow"),
+    ).toBeTruthy();
   });
 
   it("SHOULD highlight today AND hide actions in a read-only family", () => {
@@ -433,5 +438,28 @@ describe("the corners of the screens", () => {
 
     fireEvent.press(screen.getByTestId("routines.week.detail.action.done"));
     expect(vm.onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("turn alerts AND missed goals (spec 179)", () => {
+  const week = sampleWeek({
+    alerts: [
+      {
+        count: 3,
+        dueDates: ["2026-12-16"],
+        routineId: "routine-p",
+        taskId: "dishes",
+        taskName: "Dishes",
+        userId: VIEWER,
+      },
+    ],
+    weekGoals: [weekGoal("gym", { done: 1, missed: 2 })],
+  });
+
+  it("SHOULD show the alert line under the person AND the missed goal", () => {
+    setup("expanded", weekVm(week));
+
+    expect(screen.getByTestId(`routines.week.alert.${VIEWER}`)).toBeTruthy();
+    expect(screen.getByText(/routines.week.goalMissed/)).toBeTruthy();
   });
 });

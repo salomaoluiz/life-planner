@@ -63,6 +63,7 @@ const EXACT: TaskTime = { kind: "EXACT", time: "20:00" };
 
 export function buildWeek(overrides: Partial<RoutineWeek> = {}): RoutineWeek {
   return {
+    alerts: [],
     days: WEEK_DAYS,
     items: [],
     people: WEEK_PEOPLE,
@@ -82,6 +83,7 @@ export function weekGoal(
 ): RoutineWeekGoal {
   return {
     done: 0,
+    missed: null,
     routineId: "routine-p",
     rowUserId: VIEWER,
     target: 3,
@@ -104,6 +106,7 @@ export function weekItem(
     canRequest: false,
     dueDate,
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: VIEWER,
     request: null,

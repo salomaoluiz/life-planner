@@ -9,12 +9,12 @@ import {
   Text,
 } from "@components";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import OwnerChips from "@screens/Routine/components/OwnerChips";
+import RoutineFilter from "@screens/Routine/components/RoutineFilter";
 import TodayToast from "@screens/Routine/components/TodayToast";
 import SectionHeader from "@screens/Routine/Layout/components/SectionHeader";
 import routineTestIds from "@screens/Routine/testIds";
 
-import OwnerChips from "../components/OwnerChips";
-import RoutineFilter from "../components/RoutineFilter";
 import WeekBanner from "../components/WeekBanner";
 import WeekDaySection from "../components/WeekDaySection";
 import WeekGate from "../components/WeekGate";
@@ -100,9 +100,10 @@ function Compact({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
           chips={vm.chips}
           onChange={vm.onOwnerChange}
           small
+          testID={ids.owners}
           value={vm.ownerFilter}
         />
-        <RoutineFilter filter={vm.filter} hideTrigger />
+        <RoutineFilter filter={vm.filter} hideTrigger testID={ids.filter} />
         {vm.banner ? <WeekBanner message={vm.banner} /> : null}
         <WeekGate vm={vm}>
           <View

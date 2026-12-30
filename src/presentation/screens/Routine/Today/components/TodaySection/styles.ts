@@ -9,6 +9,14 @@ function useStyles() {
   return {
     styles: StyleSheet.create({
       body: { gap: spacing.xs },
+      // Spec 179 (artboard "Hoje com De dias anteriores"): the 48 px "See all" row, centered, chevron 16.
+      link: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: 6,
+        justifyContent: "center",
+        minHeight: theme.sizes.size.buttonHeight,
+      },
       root: { gap: spacing.xs },
       row: {
         alignItems: "center",

@@ -59,6 +59,7 @@ export const MODAL_NAMES = [
   "routines_move_family",
   "routines_routine_form",
   "routines_skip",
+  "routines_skip_all",
   "routines_swap_request",
   "routines_task_form",
   "routines_task_turns",
@@ -142,6 +143,8 @@ export const VALID_BASES: readonly string[] = [
     "/integrations",
     "/investments",
     "/routines",
+    // Spec 179: Overdue is not a section (no rail item), but modals open over it.
+    "/routines/overdue",
     "/settings",
     "/stock",
     "/travel",

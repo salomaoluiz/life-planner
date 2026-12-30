@@ -28,10 +28,10 @@ const AVATAR = 24;
 const CARD_RADIUS = 16;
 const CIRCLE = 24;
 const TODAY_BORDER = 2;
-// "Not done" has no circle of its own: it reads as the grey skipped one, next to its tag.
+// "Missed" has no circle of its own: it reads as the grey skipped one, next to its tag.
 const CIRCLE_STATE = {
   done: "done",
-  muted: "skipped",
+  missed: "skipped",
   overdue: "overdue",
   pending: "pending",
   skipped: "skipped",

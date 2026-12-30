@@ -79,3 +79,44 @@ it("SHOULD be a square outlined button WHEN cornerRadius and outlined are set (s
     expect.objectContaining({ borderRadius: 12, borderWidth: 1 }),
   );
 });
+
+it("SHOULD be a surface button with no line WHEN the variant is surface (spec 179)", () => {
+  render(
+    <IconButton
+      accessibilityLabel="Back"
+      cornerRadius={12}
+      name="chevron-left"
+      onPress={jest.fn()}
+      testID="icon-button"
+      variant="surface"
+    />,
+  );
+  const style = StyleSheet.flatten(
+    screen.getByTestId("icon-button").props.style,
+  );
+
+  expect(style).toEqual(
+    expect.objectContaining({ borderRadius: 12, height: 44, width: 44 }),
+  );
+  expect(style.borderWidth).toBeUndefined();
+  expect(style.backgroundColor).toBeDefined();
+});
+
+it("SHOULD take the exact side WHEN diameter is set (spec 179)", () => {
+  render(
+    <IconButton
+      accessibilityLabel="More"
+      cornerRadius={12}
+      diameter={40}
+      name="dots-horizontal"
+      onPress={jest.fn()}
+      testID="icon-button"
+      variant="outlined"
+    />,
+  );
+  const style = StyleSheet.flatten(
+    screen.getByTestId("icon-button").props.style,
+  );
+
+  expect(style).toEqual(expect.objectContaining({ height: 40, width: 40 }));
+});

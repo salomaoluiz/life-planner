@@ -19,7 +19,7 @@ import {
 } from "@screens/Routine/models/routineSummary";
 
 export interface OccurrenceBadge {
-  key: "ahead" | "any" | "overdue" | "week";
+  key: "ahead" | "any" | "missed" | "overdue" | "week";
   label: string;
   tone: "accent" | "expense" | "income" | "neutral";
 }
@@ -371,6 +371,14 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
       key: "overdue",
       label: t("routines.today.overdue"),
       tone: "expense",
+    });
+  }
+
+  if (state === "MISSED") {
+    badges.push({
+      key: "missed",
+      label: t("routines.today.missed"),
+      tone: "neutral",
     });
   }
 

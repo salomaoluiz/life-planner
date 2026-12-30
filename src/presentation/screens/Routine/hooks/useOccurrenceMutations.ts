@@ -5,6 +5,7 @@ import { useCases } from "@application/useCases";
 import {
   RoutineDay,
   RoutineOccurrence,
+  RoutineOverdue,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
 import { RoutineClock } from "@domain/services/routine/routineOccurrence";
@@ -12,7 +13,11 @@ import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 
-import { applyMarkToDay, OccurrenceTarget } from "../models/occurrencePatch";
+import {
+  applyMarkToDay,
+  applyMarkToOverdue,
+  OccurrenceTarget,
+} from "../models/occurrencePatch";
 
 export type OccurrenceMutationsVM = ReturnType<typeof useOccurrenceMutations>;
 
@@ -25,7 +30,7 @@ export interface TodayToast {
 
 export const TOAST_DURATION_MS = 5000;
 
-type Snapshot = [readonly unknown[], RoutineDay][];
+type Snapshot = [readonly unknown[], unknown][];
 
 function keyOf(target: OccurrenceTarget): string {
   return `${target.taskId}|${target.dueDate}`;
@@ -33,8 +38,13 @@ function keyOf(target: OccurrenceTarget): string {
 
 // Spec 174 FR 17, 28: one tap marks (optimistic, with a 5 s undo toast), a tap on a marked circle undoes, and an
 // error rolls the screen back with an error toast.
-function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
-  const { clock, meId } = input;
+function useOccurrenceMutations(input: {
+  clock: RoutineClock;
+  // Spec 179: the Overdue screen says "<task> marked as done today" instead of "<task> done".
+  doneToast?: "overdue" | "today";
+  meId: string;
+}) {
+  const { clock, doneToast, meId } = input;
   const { t } = useTranslation();
   const [toast, setToast] = useState<null | TodayToast>(null);
   const sequence = useRef(0);
@@ -58,13 +68,22 @@ function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
 
       return applyMarkToDay(day, target, mark, clock);
     });
+    // Spec 179: the overdue reads lose the item at once (an undo refetches them).
+    updateCachedFetcherData<RoutineOverdue>(
+      routineKeys.overdues(),
+      (overdue, queryKey) => {
+        snapshot.push([queryKey, overdue]);
+
+        return applyMarkToOverdue(overdue, target, mark, meId);
+      },
+    );
 
     return snapshot;
   }
 
   function rollback(snapshot: Snapshot) {
-    snapshot.forEach(([queryKey, day]) =>
-      updateCachedFetcherData<RoutineDay>(queryKey as string[], () => day),
+    snapshot.forEach(([queryKey, data]) =>
+      updateCachedFetcherData<unknown>(queryKey as string[], () => data),
     );
   }
 
@@ -142,7 +161,12 @@ function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
       async () => useCases.setRoutineMarkUseCase.execute({ ...target, input }),
       () =>
         showToast(
-          t("routines.today.toastDone", { name: occurrence.task.name }),
+          t(
+            doneToast === "overdue"
+              ? "routines.overdue.doneToast"
+              : "routines.today.toastDone",
+            { name: occurrence.task.name, task: occurrence.task.name },
+          ),
           () => {
             void undo(occurrence);
           },

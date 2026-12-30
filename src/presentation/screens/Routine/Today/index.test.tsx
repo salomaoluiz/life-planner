@@ -81,6 +81,7 @@ function setup(overrides: Partial<TodayVM> = {}) {
     onPrev: jest.fn(),
     onRefuseRequest: jest.fn(),
     onRetry: jest.fn(),
+    onSeeAllOverdue: jest.fn(),
     onSkip: jest.fn(),
     onSwap: jest.fn(),
     onToggleDone: jest.fn(),
@@ -89,7 +90,9 @@ function setup(overrides: Partial<TodayVM> = {}) {
     onUndoRequest: jest.fn(),
     ownerFilter: "ALL",
     previous: [],
-    previousTitle: "Previous days · 0",
+    previousBadge: { count: 0, label: "0 overdue of yours" },
+    previousSeeAll: null,
+    previousTitle: "From previous days",
     progress: { done: 0, skipped: 0, total: 1 },
     requestBusyId: null,
     requestCards: [],
@@ -171,8 +174,28 @@ describe.each(["compact", "expanded"] as const)("on %s", (breakpoint) => {
   it("SHOULD show the previous days in their own section", () => {
     setup({ previous: [row({ name: "Water plants" })] });
 
-    expect(screen.getByText("Previous days · 0")).toBeOnTheScreen();
+    expect(screen.getByText("From previous days")).toBeOnTheScreen();
     expect(screen.getByText("Water plants")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.today.previous.badge")).toBeNull();
+    expect(screen.queryByTestId("routines.today.previous.seeAll")).toBeNull();
+  });
+
+  it("SHOULD show the danger count pill AND the See all link with the total (spec 179)", () => {
+    const vm = setup({
+      previous: [row({ name: "Water plants" })],
+      previousBadge: { count: 2, label: "2 overdue of yours" },
+      previousSeeAll: "See all (7)",
+    });
+
+    expect(screen.getByLabelText("2 overdue of yours")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.today.previous.badge"),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId("routines.today.previous.seeAll"));
+
+    expect(screen.getByText("See all (7)")).toBeOnTheScreen();
+    expect(vm.onSeeAllOverdue).toHaveBeenCalledTimes(1);
   });
 
   it("SHOULD show the future banner AND the week goal", () => {

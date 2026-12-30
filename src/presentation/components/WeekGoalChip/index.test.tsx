@@ -57,3 +57,27 @@ it("SHOULD fall back to the border color WHEN the accent cannot be parsed", () =
     StyleSheet.flatten(screen.getByTestId("goal").props.style).borderColor,
   ).toBe(lightTheme.colors.border);
 });
+
+it("SHOULD draw the missed band chip: dashed 1.5 px border, page fill, no bar AND no count (spec 179)", () => {
+  render(
+    <WeekGoalChip
+      count="3/4"
+      label="Walk · 3 of 4 · 1 missing"
+      progress={0.75}
+      testID="goal"
+      tone="missed"
+    />,
+  );
+
+  expect(StyleSheet.flatten(screen.getByTestId("goal").props.style)).toEqual(
+    expect.objectContaining({
+      backgroundColor: lightTheme.colors.background,
+      borderRadius: 14,
+      borderStyle: "dashed",
+      borderWidth: 1.5,
+      height: 28,
+    }),
+  );
+  expect(screen.getByText("Walk · 3 of 4 · 1 missing")).toBeTruthy();
+  expect(screen.queryByText("3/4")).toBeNull();
+});

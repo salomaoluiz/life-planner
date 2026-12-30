@@ -29,6 +29,7 @@ function occurrence(
     canRequest: true,
     dueDate: TODAY,
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: "me",
     request: null,
@@ -161,6 +162,31 @@ describe("swapMenuItems", () => {
         occurrence: occurrence({ canRequest: false }),
       }),
     ).toBe(false);
+  });
+});
+
+describe("a missed occurrence (spec 179)", () => {
+  it("SHOULD NOT offer change WHEN the state is MISSED", () => {
+    const missed = occurrence({
+      dueDate: "2026-12-20",
+      missedOn: "2026-12-21",
+      state: "MISSED",
+    });
+
+    expect(canChangeOwner(input({ occurrence: missed }))).toBe(false);
+    expect(swapMenuItems(input({ occurrence: missed }))).not.toContain(
+      "change",
+    );
+  });
+
+  it("SHOULD NOT offer change WHEN the missed day passed on the client clock", () => {
+    const stale = occurrence({
+      dueDate: "2026-12-20",
+      missedOn: "2026-12-22",
+      state: "OVERDUE",
+    });
+
+    expect(canChangeOwner(input({ occurrence: stale }))).toBe(false);
   });
 });
 

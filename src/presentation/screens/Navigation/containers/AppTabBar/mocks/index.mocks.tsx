@@ -4,6 +4,7 @@ import { router, usePathname } from "expo-router";
 import { render } from "@tests";
 
 import useFinancialInboxCount from "@screens/Financial/hooks/useFinancialInboxCount";
+import useRoutineBadges from "@screens/Routine/hooks/useRoutineBadges";
 import useVisibleRoutineSections from "@screens/Routine/hooks/useVisibleRoutineSections";
 import { ROUTINE_SECTIONS } from "@screens/Routine/Layout/models/routineSections";
 
@@ -17,7 +18,7 @@ jest.mock("@screens/Financial/hooks/useFinancialInboxCount");
 jest.mock("@screens/Routine/hooks/useVisibleRoutineSections");
 jest.mock("@screens/Routine/hooks/useRoutineBadges", () => ({
   __esModule: true,
-  default: () => ({ today: 0 }),
+  default: jest.fn(() => ({ overdue: 0, today: 0 })),
 }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: jest.fn(() => ({ bottom: 0, left: 0, right: 0, top: 0 })),
@@ -60,6 +61,7 @@ beforeEach(() => {
   setBreakpoint("compact");
   setInboxCount(0);
   jest.mocked(useVisibleRoutineSections).mockReturnValue(ROUTINE_SECTIONS);
+  jest.mocked(useRoutineBadges).mockReturnValue({ overdue: 0, today: 0 });
 });
 
 function setup(activeIndex = 0, pathname = "/financial/transaction") {
@@ -80,5 +82,6 @@ export {
   setInboxCount,
   setup,
   spies,
+  useRoutineBadges,
   useVisibleRoutineSections,
 };

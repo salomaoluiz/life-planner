@@ -4,7 +4,11 @@ import {
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
-import { routineOccurrencePeriod } from "./routineOccurrence";
+import {
+  RoutineClock,
+  routineEffectiveState,
+  routineOccurrencePeriod,
+} from "./routineOccurrence";
 
 // Spec 174 FR 20-24: the pure grouping of the day read (period or person, only mine, owner filter, order, progress).
 export interface DaySection {
@@ -23,6 +27,8 @@ export interface GroupedDay {
 }
 
 export interface GroupRoutineDayInput {
+  // Spec 179: the client clock; an item that turned missed at midnight leaves "From previous days" without a reload.
+  clock?: RoutineClock;
   day: RoutineDay;
   group: "PERIOD" | "PERSON";
   meId: string;
@@ -63,7 +69,17 @@ export function groupRoutineDay(input: GroupRoutineDayInput): GroupedDay {
     return keep(occurrence) && occurrence.mark === null;
   }
   const items = day.items.filter(keep);
-  const previous = day.previous.filter(unmarked).sort(byDueDateThenOrder(day));
+  // Spec 179 FR 16: "From previous days" lists only OVERDUE (a MISSED one from a stale cache is left out).
+  function overdueOnly(occurrence: RoutineOccurrence): boolean {
+    return (
+      occurrence.state !== "MISSED" &&
+      (!input.clock ||
+        routineEffectiveState(occurrence, input.clock) === "OVERDUE")
+    );
+  }
+  const previous = day.previous
+    .filter((occurrence) => unmarked(occurrence) && overdueOnly(occurrence))
+    .sort(byDueDateThenOrder(day));
   const done = items.filter((item) => item.mark !== null).sort(byMarkedAtDesc);
   const open = items.filter((item) => item.mark === null).sort(byOrder(day));
   const skipped = done.filter((item) => item.mark?.status === "SKIPPED").length;

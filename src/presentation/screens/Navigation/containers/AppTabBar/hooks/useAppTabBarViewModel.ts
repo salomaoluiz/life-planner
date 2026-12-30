@@ -2,7 +2,7 @@ import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { CommonActions } from "@react-navigation/native";
 import { router, usePathname } from "expo-router";
 
-import { NavigationRailItem } from "@components";
+import { NavigationRailChild, NavigationRailItem } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import { useBreakpoint } from "@presentation/theme";
 import useFinancialInboxCount from "@screens/Financial/hooks/useFinancialInboxCount";
@@ -26,6 +26,7 @@ import {
   getRoutineSection,
   getRoutineSectionPath,
 } from "@screens/Routine/Layout/models/routineSections";
+import { Translate } from "@screens/Routine/models/routineSummary";
 import routineTestIds from "@screens/Routine/testIds";
 import {
   getStockSection,
@@ -84,6 +85,43 @@ function activeChildPathOf(routeName: string, pathname: string) {
     : undefined;
 }
 
+// Spec 179 decision 10: the viewer's overdue (danger pill, with the requests in the label) wins; with none it keeps
+// the spec 177 requests pill.
+function todayBadgeOf(
+  badges: { overdue: number; today: number },
+  t: Translate,
+): Pick<
+  NavigationRailChild,
+  "count" | "countLabel" | "countTestID" | "countTone"
+> {
+  if (badges.overdue > 0) {
+    return {
+      count: badges.overdue,
+      countLabel:
+        badges.today > 0
+          ? t("routines.nav.todayBadgeBoth", {
+              overdue: badges.overdue,
+              requests: badges.today,
+            })
+          : t("routines.nav.todayBadgeOverdue", { count: badges.overdue }),
+      countTestID: routineTestIds.nav.menuTodayBadge,
+      countTone: "danger",
+    };
+  }
+
+  if (badges.today > 0) {
+    return {
+      count: badges.today,
+      countLabel: t("routines.nav.todayBadge", { count: badges.today }),
+      countTestID: routineTestIds.today.navBadge,
+    };
+  }
+
+  return {};
+}
+
+export default useAppTabBarViewModel;
+
 function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
   const { t } = useTranslation();
   const { openModal } = useModalNavigation();
@@ -114,14 +152,8 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
       )
       .map((child) => ({
         badge: child.section === "inbox" ? inboxBadge : undefined,
-        ...(child.path === "/routines/today" && routineBadges.today > 0
-          ? {
-              count: routineBadges.today,
-              countLabel: t("routines.nav.todayBadge", {
-                count: routineBadges.today,
-              }),
-              countTestID: routineTestIds.today.navBadge,
-            }
+        ...(child.path === "/routines/today"
+          ? todayBadgeOf(routineBadges, t)
           : {}),
         label: t(child.labelKey),
         path: child.path,
@@ -198,5 +230,3 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
     },
   };
 }
-
-export default useAppTabBarViewModel;

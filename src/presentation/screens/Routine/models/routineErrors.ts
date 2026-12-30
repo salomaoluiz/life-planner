@@ -11,6 +11,7 @@ export type RoutineErrorCode =
   | "MARK_DATE_NOT_DUE"
   | "MARK_DATE_OUT_OF_RANGE"
   | "MARK_DONE_BY_INVALID"
+  | "MARK_NOT_ALLOWED"
   | "MESSAGE_TOO_LONG"
   | "OWNER_NOT_MEMBER"
   | "ROTATION_MEMBER_DUPLICATED"
@@ -51,6 +52,7 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   MARK_DATE_NOT_DUE: "routines.errors.MARK_DATE_NOT_DUE",
   MARK_DATE_OUT_OF_RANGE: "routines.errors.MARK_DATE_OUT_OF_RANGE",
   MARK_DONE_BY_INVALID: "routines.errors.MARK_DONE_BY_INVALID",
+  MARK_NOT_ALLOWED: "routines.errors.MARK_NOT_ALLOWED",
   MESSAGE_TOO_LONG: "routines.errors.MESSAGE_TOO_LONG",
   OWNER_NOT_MEMBER: "routines.errors.OWNER_NOT_MEMBER",
   ROTATION_MEMBER_DUPLICATED: "routines.errors.ROTATION_MEMBER_DUPLICATED",
@@ -87,6 +89,7 @@ const NOT_ALLOWED = {
   ALREADY_REQUESTED: "routines.swap.error.notAllowed.ALREADY_REQUESTED",
   ASSIGNMENT_MODE: "routines.swap.error.notAllowed.ASSIGNMENT_MODE",
   MARKED: "routines.swap.error.notAllowed.MARKED",
+  MISSED: "routines.swap.error.notAllowed.MISSED",
   NOT_FAMILY: "routines.swap.error.notAllowed.NOT_FAMILY",
   NOT_OWNER: "routines.swap.error.notAllowed.NOT_OWNER",
   OUT_OF_RANGE: "routines.swap.error.notAllowed.OUT_OF_RANGE",

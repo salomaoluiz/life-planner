@@ -1,6 +1,7 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
+import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
@@ -165,6 +166,18 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async getRoutineOverdue({ ownerId }) {
+    try {
+      return RoutineOverdueModel.toOverdue(
+        await api.get<Json>(`${BASE}/overdue${query({ ownerId })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineOverdue",
+        ownerId,
+      });
+    }
+  },
   async getRoutines({ archived, cursor, ownerId }) {
     try {
       return RoutineModel.toPage(
@@ -283,6 +296,28 @@ export const routineApi: RoutineDatasource = {
           taskId,
         },
         body,
+      );
+    }
+  },
+  async skipTaskMarksBatch({ dueDates, skipReason, skipReasonKey, taskId }) {
+    try {
+      const data = await api.post<{ items: Json[] }>(
+        `${BASE}/tasks/${taskId}/marks/skip-batch`,
+        {
+          dueDates,
+          reason: skipReason ?? null,
+          reasonKey: skipReasonKey ?? null,
+        },
+      );
+
+      return (data.items ?? []).map((item) =>
+        RoutineOccurrenceModel.toOccurrence(item),
+      );
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - skipTaskMarksBatch", taskId },
+        { dueDates, reason: skipReason },
       );
     }
   },

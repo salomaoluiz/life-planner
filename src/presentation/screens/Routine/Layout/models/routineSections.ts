@@ -47,9 +47,16 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
   },
 ];
 
+const OVERDUE_PATH = "/routines/overdue";
+
 // The longest path wins: `/routines/today` is Today; the list and the detail of a routine (`/routines/detail/<id>`)
 // belong to the Routines section.
 export function getRoutineSection(pathname: string): RoutineSection {
+  // Spec 179: Overdue is not a section; it opens from Today ("See all") and keeps Today highlighted on the rail.
+  if (pathname === OVERDUE_PATH || pathname.startsWith(`${OVERDUE_PATH}/`)) {
+    return "today";
+  }
+
   const match = [...ROUTINE_SECTIONS]
     .sort((a, b) => b.path.length - a.path.length)
     .find(

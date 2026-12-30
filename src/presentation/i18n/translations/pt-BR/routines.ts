@@ -1,4 +1,13 @@
 const routines = {
+  alert: {
+    dates: "Perdidas em {{dates}}",
+    line: "{{name}} não fez as últimas {{count}} vezes",
+    openTask: "Abrir tarefa",
+    rule: "Aparece com 3 perdidas seguidas da pessoa de quem era a vez. Feita por outra pessoa não conta; pulada corta a contagem.",
+    seeWeek: "Ver na Semana",
+    taskLine: "{{name}} não fez as últimas {{count}} vezes de {{task}}",
+    title: "A vez não vem sendo feita",
+  },
   archived: {
     banner: "Rotina arquivada. Reative para editar.",
     family: "Família arquivada",
@@ -145,6 +154,8 @@ const routines = {
     MARK_DATE_OUT_OF_RANGE:
       "Esse dia está longe demais de hoje para ser marcado.",
     MARK_DONE_BY_INVALID: "Essa pessoa não pode ser marcada como quem fez.",
+    MARK_NOT_ALLOWED:
+      "Uma destas datas não pode mais ser pulada. Recarregue e tente de novo.",
     MESSAGE_TOO_LONG: "O recado passa de 200 caracteres.",
     OWNER_NOT_MEMBER: "Essa pessoa não é membro desta família.",
     ROTATION_MEMBER_DUPLICATED: "Uma pessoa está repetida no rodízio.",
@@ -250,6 +261,73 @@ const routines = {
   },
   nav: {
     todayBadge: "Hoje, {{count}} pedidos",
+    todayBadgeBoth: "Hoje, {{overdue}} atrasadas suas e {{requests}} pedidos",
+    todayBadgeOverdue: "Hoje, {{count}} atrasadas suas",
+  },
+  overdue: {
+    age: {
+      days: "há {{count}} dias",
+      today: "hoje",
+      yesterday: "ontem",
+    },
+    back: "Voltar para Hoje",
+    chip: {
+      all: "Todas · {{count}}",
+      mine: "Minhas · {{count}}",
+      person: "{{name}} · {{count}}",
+      unassigned: "Sem dono fixo · {{count}}",
+    },
+    deadline: {
+      days: "Vira perdida {{date}} (7 dias)",
+      next: "Vira perdida {{date}} (próxima vez)",
+      once: "Uma vez: fica aqui até ser feita ou pulada",
+    },
+    deadlineShort: {
+      days: "Vira perdida {{date}}",
+      next: "Vira perdida {{date}}",
+      once: "Uma vez: fica até ser feita ou pulada",
+    },
+    doneToast: "{{task}} marcada como feita hoje",
+    doNow: "Fazer agora",
+    empty: {
+      body: "Tudo o que venceu foi feito ou pulado.",
+      title: "Nada atrasado aqui",
+    },
+    errorLoad: "Não foi possível carregar as atrasadas.",
+    filter: {
+      a11y: "Filtrar por rotina",
+      routinesAll: "Rotinas: todas",
+      routinesSome: "Rotinas: {{count}}",
+    },
+    group: {
+      count: "{{count}} atrasadas",
+      countOne: "1 atrasada",
+      unassigned: "Sem dono fixo",
+    },
+    markDone: "Marcar feita",
+    meta: {
+      due: "venceu {{date}}",
+      once: "Uma vez",
+      turnOf: "vez de {{name}}",
+    },
+    missed: {
+      hint: "ainda dá para corrigir",
+      statusMissed: "Perdida",
+      tag: "Perdida",
+      tagMany: "{{count}} perdidas",
+      title: "Perdidas nos últimos 7 dias · {{count}}",
+    },
+    rule: {
+      body: "À meia-noite do dia da próxima vez da tarefa, no seu fuso, ou 7 dias depois do vencimento, o que vier primeiro.",
+      special:
+        '"Uma vez" nunca vira perdida. "X vezes por semana" não entra aqui: a falta da meta aparece na Semana.',
+      title: "Quando vira perdida",
+    },
+    skipAll: "Pular todas",
+    subtitle:
+      "O que venceu e ainda não foi feito nem pulado. Vira perdida quando chega a próxima vez da tarefa, ou depois de 7 dias.",
+    tag: "Atrasada · {{age}}",
+    title: "Atrasadas",
   },
   sections: {
     balance: "Divisão",
@@ -277,6 +355,24 @@ const routines = {
     traveling: "Viajando",
     undoHint: "Dá para desfazer depois, em Feitas e puladas.",
     write: "Ou escreva",
+  },
+  skipAll: {
+    body: "As ocorrências abertas e perdidas dos últimos 7 dias desta tarefa viram puladas, com o mesmo motivo.",
+    cancel: "Cancelar",
+    close: "Fechar",
+    confirm: "Pular {{count}}",
+    dateLine: "{{date}} · {{state}}",
+    dates: "Ocorrências · {{selected}} de {{total}}",
+    noteLabel: "Outro motivo",
+    notePlaceholder: "Até 200 caracteres",
+    reasonLabel: "Motivo (opcional)",
+    state: {
+      missed: "Perdida",
+      overdue: "Atrasada",
+    },
+    title: 'Pular todas de "{{task}}"',
+    windowHint:
+      'Só entram datas dentro da janela de marcação (até 7 dias atrás). Pular corta a contagem do aviso "não fez as últimas vezes".',
   },
   summary: {
     everyDay: "Todo dia",
@@ -339,6 +435,7 @@ const routines = {
         ASSIGNMENT_MODE:
           "Esta tarefa não tem um único responsável para passar.",
         MARKED: "Esta ocorrência já foi marcada.",
+        MISSED: "Uma vez perdida não pode ser passada para outra pessoa.",
         NOT_FAMILY: "Só rotinas da família têm pedidos.",
         NOT_OWNER: "Só quem tem a vez pode pedir.",
         OUT_OF_RANGE: "Os pedidos valem até 14 dias à frente.",
@@ -601,6 +698,7 @@ const routines = {
     markedBy: "marcada por {{name}}",
     menuA11y: "Mais ações de {{name}}",
     menuClose: "Fechar",
+    missed: "Perdida",
     morning: "Manhã",
     next: "Próximos dias · {{count}}",
     nextHint: "Fazer uma agora fecha só aquela ocorrência. A agenda não muda.",
@@ -608,7 +706,10 @@ const routines = {
     onlyMine: "Só as minhas",
     overdue: "Atrasada",
     previous: "De dias anteriores · {{count}}",
+    previousBadge: "{{count}} atrasadas suas",
     previousMeta: "{{routine}} · {{date}}",
+    previousSeeAll: "Ver todas ({{count}})",
+    previousTitle: "De dias anteriores",
     progress: "{{done}} de {{total}} feitas hoje",
     readOnly: "Família arquivada, somente leitura",
     rotationMonth: "mês de {{name}}",
@@ -661,6 +762,9 @@ const routines = {
       doNow: "Fazer agora",
       undo: "Desfazer",
     },
+    alert: {
+      under: "Não fez as últimas {{count}} vezes de {{task}}",
+    },
     clearFilter: "Limpar filtro",
     dayToday: "{{day}} · hoje",
     doneCount: "{{done}}/{{total}} feitas",
@@ -678,10 +782,12 @@ const routines = {
       title: "Rotinas",
     },
     formerMember: "Ex-membro",
+    goalMissed: "{{done}} de {{target}} · faltou {{missing}}",
     hintViewer: "Você",
     leftFamily: "Saiu da família",
     legend: {
       done: "Feita",
+      missed: "Perdida",
       overdue: "Atrasada",
       pending: "Pendente",
       skipped: "Pulada",
@@ -690,7 +796,7 @@ const routines = {
     nextWeek: "Próxima semana",
     outOfWindow: {
       mark: "Dá para marcar até 7 dias atrás (desde {{date}}).",
-      week: 'Semana só para ver: dá para marcar até 7 dias atrás (desde {{date}}). O que passou sem marcação aparece como "Não feita".',
+      week: 'Semana só para ver: dá para marcar até 7 dias atrás (desde {{date}}). O que passou sem marcação aparece como "Perdida".',
     },
     person: "Pessoa",
     pickHint: "Toque numa tarefa para ver e agir.",
@@ -700,9 +806,10 @@ const routines = {
     showLess: "Mostrar menos",
     state: {
       done: "Feita",
-      notDone: "Não feita",
-      notDoneDetail:
-        "Não feita · fora da janela de marcação (até 7 dias atrás), então não dá mais para marcar nem pular",
+      missed: "Perdida",
+      missedDetail: "Perdida · ainda dá para marcar como feita ou pular",
+      missedOutOfWindow:
+        "Perdida · fora da janela de marcação (até 7 dias atrás), então não dá mais para marcar nem pular",
       overdue: "Atrasada",
       overdueSince: "Atrasada desde {{date}}",
       pending: "Pendente",

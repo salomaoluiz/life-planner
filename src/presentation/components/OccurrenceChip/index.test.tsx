@@ -70,12 +70,24 @@ it.each([
   expect(screen.getByTestId("chip-icon")).toBeTruthy();
 });
 
-it("SHOULD draw the Not done look with a dashed border", () => {
-  setup({ label: "Not done · Dishes", state: "muted" });
+it("SHOULD draw the missed look: dashed 1.5 px border, page fill, cross icon AND the sub-label", () => {
+  setup({ label: "Dishes", state: "missed", subLabel: "Missed" });
 
   expect(style().borderStyle).toBe("dashed");
-  expect(style().borderWidth).toBe(1);
-  expect(style().backgroundColor).toBe(lightTheme.colors.surfaceRaised);
+  expect(style().borderWidth).toBe(1.5);
+  expect(style().backgroundColor).toBe(lightTheme.colors.background);
+  expect(screen.getByTestId("chip-icon")).toBeTruthy();
+  const sub = screen.getByText("Missed");
+
+  expect(StyleSheet.flatten(sub.props.style)).toEqual(
+    expect.objectContaining({ fontSize: 11, lineHeight: 14 }),
+  );
+});
+
+it("SHOULD NOT draw a sub-label WHEN none is given", () => {
+  setup({ state: "missed" });
+
+  expect(screen.queryByText("Missed")).toBeNull();
 });
 
 it("SHOULD draw the accent ring only WHEN selected", () => {
@@ -92,4 +104,31 @@ it("SHOULD draw the accent ring only WHEN selected", () => {
       borderWidth: 2,
     }),
   );
+});
+
+// A theme whose `%s` is not a hex color: the translucent border falls back to the plain border color.
+function mockUnparseable(key: string) {
+  const { useTheme } = jest.requireMock("@presentation/theme");
+  const light = useTheme();
+
+  useTheme.mockReturnValue({
+    ...light,
+    theme: {
+      ...light.theme,
+      colors: { ...light.theme.colors, [key]: "rgb(1, 2, 3)" },
+    },
+  });
+
+  return () => useTheme.mockReturnValue(light);
+}
+
+it("SHOULD fall back to the border color for the missed look WHEN the secondary text color is not a hex value", () => {
+  const restore = mockUnparseable("textSecondary");
+
+  setup({ state: "missed" });
+
+  expect(style()).toEqual(
+    expect.objectContaining({ borderColor: lightTheme.colors.border }),
+  );
+  restore();
 });

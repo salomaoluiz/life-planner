@@ -21,6 +21,7 @@ type Json = Record<string, unknown>;
 
 const STATES: RoutineOccurrenceState[] = [
   "DONE",
+  "MISSED",
   "OVERDUE",
   "PENDING",
   "SKIPPED",
@@ -42,10 +43,14 @@ class RoutineOccurrenceModel {
       );
     }
 
+    const previous = list(data.previous);
+
     return {
       date: String(data.date),
       items: list(data.items),
-      previous: list(data.previous),
+      previous,
+      // Spec 179: an older API sends no total, so the list length is the best answer.
+      previousTotal: Number(data.previousTotal ?? previous.length),
       routines: Object.fromEntries(
         Object.entries(routines).map(([id, value]) => [
           id,
@@ -57,6 +62,7 @@ class RoutineOccurrenceModel {
         due: Number(summary.due ?? 0),
         // Spec 177: an older API sends none.
         incomingRequests: Number(summary.incomingRequests ?? 0),
+        myOverdue: Number(summary.myOverdue ?? 0),
         skipped: Number(summary.skipped ?? 0),
       },
       timeZone: typeof data.timeZone === "string" ? data.timeZone : undefined,
@@ -101,6 +107,8 @@ class RoutineOccurrenceModel {
       canRequest: data.canRequest === true,
       dueDate: String(data.dueDate),
       mark: data.mark ? RoutineOccurrenceModel.toMark(data.mark as Json) : null,
+      // Spec 179: an older API sends no missed day, so nothing flips to MISSED.
+      missedOn: typeof data.missedOn === "string" ? data.missedOn : null,
       override: RoutineOccurrenceModel.toOverride(data.override),
       ownerUserId:
         typeof data.ownerUserId === "string"

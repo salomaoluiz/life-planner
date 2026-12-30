@@ -14,6 +14,7 @@ const methods = [
   "getBalance",
   "getDay",
   "getRoutine",
+  "getRoutineOverdue",
   "getRoutineWeek",
   "getRoutines",
   "getSwapOptions",
@@ -22,6 +23,7 @@ const methods = [
   "refuseSwapRequest",
   "setMark",
   "setOccurrenceOwner",
+  "skipTaskMarksBatch",
   "updateRoutine",
   "updateRoutineTask",
 ] as const;

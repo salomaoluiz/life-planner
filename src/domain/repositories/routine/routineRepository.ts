@@ -4,6 +4,7 @@ import {
   RoutineDay,
   RoutineDetail,
   RoutineOccurrence,
+  RoutineOverdue,
   RoutinesPage,
   RoutineSummary,
   RoutineSwapKind,
@@ -15,6 +16,7 @@ import {
   RoutineTurnOverride,
   RoutineWeek,
   SetMarkInput,
+  SkipBatchInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
@@ -57,6 +59,11 @@ export interface GetRoutineBalanceParams {
 
 export interface GetRoutineDayParams {
   date?: string;
+  ownerId?: string;
+}
+
+// Spec 179: the overdue read (`ownerId` narrows to one owner).
+export interface GetRoutineOverdueParams {
   ownerId?: string;
 }
 
@@ -106,6 +113,7 @@ export type RoutineRepository = {
   getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
+  getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
   getRoutineWeek(params: GetRoutineWeekParams): Promise<RoutineWeek>;
   getSwapOptions(
@@ -119,6 +127,8 @@ export type RoutineRepository = {
   setOccurrenceOwner(
     params: SetOccurrenceOwnerParams,
   ): Promise<null | RoutineTurnOverride>;
+  // Spec 179 FR 14: skip several dates of one task, all or nothing.
+  skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
   updateRoutine(params: UpdateRoutineParams): Promise<RoutineSummary>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;
 };

@@ -9,13 +9,13 @@ import {
   WeekGrid,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import OwnerChips from "@screens/Routine/components/OwnerChips";
+import RoutineFilter from "@screens/Routine/components/RoutineFilter";
 import TodayToast from "@screens/Routine/components/TodayToast";
 import SectionHeader from "@screens/Routine/Layout/components/SectionHeader";
 import { formatShortDay } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
 
-import OwnerChips from "../components/OwnerChips";
-import RoutineFilter from "../components/RoutineFilter";
 import WeekBanner from "../components/WeekBanner";
 import WeekCell from "../components/WeekCell";
 import WeekDetailBar from "../components/WeekDetailBar";
@@ -69,6 +69,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
           <OwnerChips
             chips={vm.chips}
             onChange={vm.onOwnerChange}
+            testID={ids.owners}
             value={vm.ownerFilter}
           />
           {vm.chips.length > 0 ? (
@@ -76,7 +77,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
               <Divider vertical />
             </View>
           ) : null}
-          <RoutineFilter filter={vm.filter} />
+          <RoutineFilter filter={vm.filter} testID={ids.filter} />
           <View style={styles.spacer} />
           <WeekLegend />
         </View>
@@ -116,9 +117,10 @@ function Wide({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
                           <WeekGoalChip
                             count={goal.count}
                             key={goal.key}
-                            label={goal.label}
+                            label={goal.missedLabel ?? goal.label}
                             progress={goal.progress}
                             testID={ids.goal(goal.taskId)}
+                            tone={goal.missedLabel ? "missed" : "default"}
                           />
                         ))}
                       </View>

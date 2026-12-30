@@ -85,12 +85,16 @@ export interface RoutineDay {
   date: string;
   items: RoutineOccurrence[];
   previous: RoutineOccurrence[];
+  // Spec 179 FR 16: how many OVERDUE past occurrences exist, before the cap of `previous`.
+  previousTotal: number;
   routines: Record<string, RoutineRef>;
   summary: {
     done: number;
     due: number;
     // Spec 177 FR 20: the pending incoming requests of the readable families (feeds the "Today" nav badge).
     incomingRequests: number;
+    // Spec 179 FR 22: the viewer's own OVERDUE occurrences (owner is the viewer, or personal), today's late ones included.
+    myOverdue: number;
     skipped: number;
   };
   // The user's zone (additive to the spec contract); absent from an older API, then the device zone is used.
@@ -119,6 +123,8 @@ export interface RoutineOccurrence {
   canRequest: boolean;
   dueDate: string;
   mark: null | RoutineTaskMark;
+  // Spec 179 decision 1: the day an unmarked INTERVAL occurrence becomes MISSED (the client flips at midnight); null otherwise.
+  missedOn: null | string;
   // Spec 177 FR 4: the per-date override of the owner, when there is one.
   override: null | RoutineOccurrenceOverride;
   // Spec 177 FR 1: who has it after the per-date overrides; null when nobody has it.
@@ -162,7 +168,41 @@ export interface RoutineOccurrenceRequest {
   targetUserId: null | string;
 }
 
-export type RoutineOccurrenceState = "DONE" | "OVERDUE" | "PENDING" | "SKIPPED";
+export type RoutineOccurrenceState =
+  | "DONE"
+  | "MISSED"
+  | "OVERDUE"
+  | "PENDING"
+  | "SKIPPED";
+
+export interface RoutineOverdue {
+  alerts: RoutineTurnAlert[];
+  counts: {
+    byUser: Record<string, number>;
+    mine: number;
+    missed: number;
+    total: number;
+    unassigned: number;
+  };
+  markWindowStart: string;
+  missed: RoutineOverdueItem[];
+  overdue: RoutineOverdueItem[];
+  people: RoutineOverduePerson[];
+  routines: Record<string, RoutineRef>;
+  timeZone?: string;
+  today: string;
+}
+
+// Spec 179: an item of the overdue read; `missedBy` says why it is (or will be) missed.
+export type RoutineOverdueItem = RoutineOccurrence & {
+  missedBy: "DAYS_LIMIT" | "NEXT_OCCURRENCE" | null;
+};
+
+export interface RoutineOverduePerson {
+  kind: "MEMBER" | "VIEWER";
+  name: string;
+  userId: string;
+}
 
 export interface RoutineOwner {
   id: string;
@@ -347,6 +387,16 @@ export interface RoutineTaskTurns {
 
 export type RoutineTimeKind = "ANY" | "EXACT" | "PERIOD";
 
+// Spec 179 FR 17-21: "<person> did not do the last N times" of one task.
+export interface RoutineTurnAlert {
+  count: number;
+  dueDates: string[];
+  routineId: string;
+  taskId: string;
+  taskName: string;
+  userId: string;
+}
+
 // Spec 174 FR 15-16: a done mark (as the user or for a member) or a skip with an optional reason.
 // Spec 177 FR 4: a stored per-date change of the owner.
 export interface RoutineTurnOverride {
@@ -372,6 +422,8 @@ export interface RoutineTurnRow {
 
 // Spec 178 section 7: the week read (Monday to Sunday). Totals are computed by the client.
 export interface RoutineWeek {
+  // Spec 179 decision 4: the turn alerts, relative to today (not to the viewed week).
+  alerts: RoutineTurnAlert[];
   days: string[];
   items: RoutineWeekItem[];
   people: RoutineWeekPerson[];
@@ -386,6 +438,8 @@ export interface RoutineWeek {
 // Spec 178 FR 11: the "X times per week" band of one row.
 export interface RoutineWeekGoal {
   done: number;
+  // Spec 179 FR 16a: `target - done` once the week ended with a shortfall; null otherwise.
+  missed: null | number;
   routineId: string;
   rowUserId: null | string;
   target: number;
@@ -412,6 +466,13 @@ export type SetMarkInput =
       skipReasonKey?: RoutineSkipReason;
       status: "SKIPPED";
     };
+
+export interface SkipBatchInput {
+  dueDates: string[];
+  skipReason?: string;
+  skipReasonKey?: RoutineSkipReason;
+  taskId: string;
+}
 
 export type TaskFrequency =
   | { interval: number; kind: "INTERVAL"; unit: "DAY" | "MONTH" | "YEAR" }
@@ -472,6 +533,9 @@ export const ROUTINE_MAX_DATE = "2100-12-31";
 // Spec 174 FR 15 and 11: the skip text limit and the mark window around today (mirror of the API constants).
 export const ROUTINE_SKIP_REASON_MAX = 200;
 export const ROUTINE_MARK_WINDOW_DAYS = 7;
+// Spec 179: an unmarked INTERVAL occurrence is missed at the next due date or after this many days (mirror of the API).
+export const ROUTINE_MISSED_AFTER_DAYS = 7;
+export const ROUTINE_SKIP_BATCH_MAX = 14;
 // Spec 177: how far ahead a request or a direct change reaches, and the note/reason limit (mirror of the API constants).
 export const SWAP_REQUEST_DAYS_AHEAD = 14;
 export const SWAP_MESSAGE_MAX = 200;

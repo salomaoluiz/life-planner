@@ -10,6 +10,13 @@ jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("./useRoutineDay");
 
+function mockCache(days: unknown[], overdues: unknown[]) {
+  jest
+    .mocked(getCachedFetcherData)
+    .mockImplementation(((key: string[]) =>
+      key[1] === "overdue" ? overdues : days) as never);
+}
+
 const occurrence = {
   dueDate: "2026-12-21",
   routineId: "r-1",
@@ -36,7 +43,7 @@ beforeEach(() => {
 });
 
 it("SHOULD read the occurrence from the day the Today screen cached AND not fetch", () => {
-  jest.mocked(getCachedFetcherData).mockReturnValue([day] as never);
+  mockCache([day], []);
 
   const { result } = renderHook(() => useOccurrenceParam());
 
@@ -50,7 +57,7 @@ it("SHOULD read the occurrence from the day the Today screen cached AND not fetc
 });
 
 it("SHOULD fetch the day WHEN the cache has nothing (a deep link)", () => {
-  jest.mocked(getCachedFetcherData).mockReturnValue([]);
+  mockCache([], []);
   jest
     .mocked(useRoutineDay)
     .mockReturnValue({ data: undefined, isFetching: true } as never);
@@ -65,7 +72,7 @@ it("SHOULD fetch the day WHEN the cache has nothing (a deep link)", () => {
 });
 
 it("SHOULD find the occurrence in the fetched day", () => {
-  jest.mocked(getCachedFetcherData).mockReturnValue([]);
+  mockCache([], []);
   jest
     .mocked(useRoutineDay)
     .mockReturnValue({ data: day, isFetching: false } as never);
@@ -73,4 +80,28 @@ it("SHOULD find the occurrence in the fetched day", () => {
   const { result } = renderHook(() => useOccurrenceParam());
 
   expect(result.current.occurrence).toBe(occurrence);
+});
+
+it("SHOULD read an older occurrence from the cached overdue read AND not fetch the day (spec 179)", () => {
+  const old = { dueDate: "2026-12-01", routineId: "r-1", taskId: "t-9" };
+
+  jest.mocked(useLocalSearchParams).mockReturnValue({
+    date: "2026-12-01",
+    dueDate: "2026-12-01",
+    taskId: "t-9",
+  });
+  mockCache(
+    [],
+    [{ missed: [], overdue: [old], routines: { "r-1": { name: "Overdue" } } }],
+  );
+
+  const { result } = renderHook(() => useOccurrenceParam());
+
+  expect(result.current.occurrence).toBe(old);
+  expect(result.current.ref).toEqual({ name: "Overdue" });
+  expect(result.current.isLoading).toBe(false);
+  expect(useRoutineDay).toHaveBeenCalledWith({
+    date: "2026-12-01",
+    enabled: false,
+  });
 });

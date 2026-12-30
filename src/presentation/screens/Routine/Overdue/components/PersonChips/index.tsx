@@ -1,26 +1,22 @@
 import { View } from "react-native";
 
 import { ChipGroup } from "@components";
+import { OverdueChipUI } from "@screens/Routine/Overdue/hooks";
 import routineTestIds from "@screens/Routine/testIds";
-import { WeekOwnerChip } from "@screens/Routine/Week/hooks/useRoutineWeekViewModel";
 
-export interface OwnerChipsProps {
-  chips: WeekOwnerChip[];
+export interface PersonChipsProps {
+  chips: OverdueChipUI[];
   onChange: (value: string) => void;
   // 32 px chips on the phone, 36 px on the web.
   small?: boolean;
   value: string;
 }
 
-// Spec 178 FR 2: the owner chips (only with more than one owner), inside a wrapper View that carries the id (the kit
-// appends suffixes to the id of a ChipGroup).
-function OwnerChips(props: OwnerChipsProps) {
-  if (props.chips.length === 0) {
-    return null;
-  }
-
+// Spec 179 FR 13: "All · N", "Mine · N", one per person and "No fixed owner · N", inside a wrapper View that carries
+// the id (the kit appends suffixes to the id of a ChipGroup).
+function PersonChips(props: PersonChipsProps) {
   return (
-    <View testID={routineTestIds.week.owners}>
+    <View testID={routineTestIds.overdue.chips}>
       <ChipGroup
         layout="scroll"
         mode="single"
@@ -38,4 +34,4 @@ function OwnerChips(props: OwnerChipsProps) {
   );
 }
 
-export default OwnerChips;
+export default PersonChips;

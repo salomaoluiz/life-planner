@@ -9,7 +9,12 @@ const members = new Map([
   ["u-2", { name: "Bia" }],
 ]);
 
-function setup(assigneeIds: string[], compact = false, onPress?: jest.Mock) {
+function setup(
+  assigneeIds: string[],
+  compact = false,
+  onPress?: jest.Mock,
+  alert?: string,
+) {
   const model = new TaskRowUIModel(taskFixture({ assigneeIds }), {
     isFamily: true,
     languageTag: "en-US",
@@ -17,7 +22,9 @@ function setup(assigneeIds: string[], compact = false, onPress?: jest.Mock) {
     t: ((key: string) => key) as never,
   });
 
-  render(<TaskRow compact={compact} model={model} onPress={onPress} />);
+  render(
+    <TaskRow alert={alert} compact={compact} model={model} onPress={onPress} />,
+  );
 }
 
 it("SHOULD show Any member WHEN nobody is assigned", () => {
@@ -123,4 +130,19 @@ it("SHOULD show no weight on a personal routine (spec 176)", () => {
   render(<TaskRow compact={false} model={model} />);
 
   expect(screen.queryByTestId("routines.detail.task.t-1.weight")).toBeNull();
+});
+
+it("SHOULD show the turn alert line WHEN there is one (spec 179)", () => {
+  setup(["u-1"], false, undefined, "Ana did not do the last 3 times");
+
+  expect(screen.getByText("Ana did not do the last 3 times")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("routines.detail.task.t-1.alert"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD show no alert line WHEN there is none (spec 179)", () => {
+  setup(["u-1"]);
+
+  expect(screen.queryByTestId("routines.detail.task.t-1.alert")).toBeNull();
 });

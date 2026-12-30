@@ -2,7 +2,7 @@ import {
   cellVisible,
   dayDotTone,
   groupRoutineWeek,
-  isNotDone,
+  weekItemState,
 } from "./groupRoutineWeek";
 import {
   buildWeek,
@@ -183,36 +183,57 @@ describe("totals (FR 12-13)", () => {
   });
 });
 
-describe("Not done (FR 8)", () => {
-  it("SHOULD only label an overdue item older than 7 days", () => {
-    expect(isNotDone(weekItem("a", "2026-12-15"), WEEK_CLOCK)).toBe(true);
-    expect(isNotDone(weekItem("a", "2026-12-16"), WEEK_CLOCK)).toBe(false);
-    expect(isNotDone(weekItem("a", "2026-12-22"), WEEK_CLOCK)).toBe(false);
+describe("Missed items (spec 179)", () => {
+  it("SHOULD turn an unmarked interval item missed WHEN its missed day arrived", () => {
+    const item = weekItem("a", "2026-12-15", { missedOn: "2026-12-16" });
+
+    expect(weekItemState(item, WEEK_CLOCK)).toBe("MISSED");
   });
 
-  it("SHOULD NOT label a ONCE task, a marked item or a future one", () => {
-    const once = weekItem("o", "2026-12-01");
-
+  it("SHOULD keep an overdue item overdue WHEN the missed day is ahead AND a ONCE item forever", () => {
     expect(
-      isNotDone(
-        { ...once, task: { ...once.task, frequencyKind: "ONCE" } },
+      weekItemState(
+        weekItem("a", "2026-12-22", { missedOn: "2026-12-29" }),
         WEEK_CLOCK,
       ),
-    ).toBe(false);
-    expect(
-      isNotDone(weekItem("m", "2026-12-01", { mark: weekMark() }), WEEK_CLOCK),
-    ).toBe(false);
-    expect(isNotDone(weekItem("f", "2026-12-27"), WEEK_CLOCK)).toBe(false);
+    ).toBe("OVERDUE");
+    expect(weekItemState(weekItem("o", "2026-12-01"), WEEK_CLOCK)).toBe(
+      "OVERDUE",
+    );
+  });
+
+  it("SHOULD flag the day as missed, not overdue, WHEN it has only missed items", () => {
+    const week = buildWeek({
+      items: [weekItem("a", "2026-12-21", { missedOn: "2026-12-22" })],
+    });
+    const day = group(week).days.find((entry) => entry.date === "2026-12-21");
+
+    expect(day).toMatchObject({ hasMissed: true, hasOverdue: false });
+  });
+
+  it("SHOULD carry the shortfall of an ended week on the goal", () => {
+    const week = buildWeek({
+      weekGoals: [weekGoal("gym", { done: 3, missed: 1, target: 4 })],
+    });
+
+    expect(group(week).rows[0].goals[0]).toMatchObject({ done: 3, missed: 1 });
   });
 });
 
 describe("dayDotTone (FR 19)", () => {
-  const base = { date: "d", done: 0, hasOverdue: false, isToday: false };
+  const base = {
+    date: "d",
+    done: 0,
+    hasMissed: false,
+    hasOverdue: false,
+    isToday: false,
+  };
 
   it("SHOULD pick the tone of the day", () => {
     expect(dayDotTone({ ...base, total: 0 })).toBe("none");
     expect(dayDotTone({ ...base, done: 2, total: 2 })).toBe("success");
     expect(dayDotTone({ ...base, hasOverdue: true, total: 2 })).toBe("danger");
     expect(dayDotTone({ ...base, done: 1, total: 2 })).toBe("neutral");
+    expect(dayDotTone({ ...base, hasMissed: true, total: 2 })).toBe("neutral");
   });
 });

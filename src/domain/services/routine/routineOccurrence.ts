@@ -1,9 +1,12 @@
 import {
+  RoutineFrequencyKind,
   RoutineOccurrence,
   RoutineOccurrenceState,
   RoutineTaskMark,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
+
+import { routineIsMissed } from "./routineMissedRule";
 
 // Spec 174 FR 18-19: pure mirror of the API `OccurrenceState` (same fixtures). Times are wall-clock.
 export interface RoutineClock {
@@ -63,7 +66,9 @@ export function routineEffectiveState(
   return routineOccurrenceState({
     clock,
     dueDate: occurrence.dueDate,
+    frequencyKind: occurrence.task.frequencyKind,
     mark: occurrence.mark,
+    missedOn: occurrence.missedOn,
     time: occurrence.task.time,
   });
 }
@@ -89,11 +94,13 @@ export function routineOccurrencePeriod(
   return minutes < SIX_PM ? "AFTERNOON" : "EVENING";
 }
 
-// FR 18: marked wins; a past day is overdue; today is late when the time (or the period end) has passed.
+// FR 18: marked wins; a past day is overdue (missed once its missed day arrived, spec 179); today is late when the time (or the period end) has passed.
 export function routineOccurrenceState(input: {
   clock: RoutineClock;
   dueDate: string;
+  frequencyKind?: RoutineFrequencyKind;
   mark: null | Pick<RoutineTaskMark, "status">;
+  missedOn?: null | string;
   time: TaskTime;
 }): RoutineOccurrenceState {
   const { clock, dueDate, mark, time } = input;
@@ -103,7 +110,14 @@ export function routineOccurrenceState(input: {
   }
 
   if (dueDate < clock.today) {
-    return "OVERDUE";
+    return routineIsMissed({
+      clock,
+      frequencyKind: input.frequencyKind ?? "INTERVAL",
+      mark,
+      missedOn: input.missedOn ?? null,
+    })
+      ? "MISSED"
+      : "OVERDUE";
   }
 
   if (dueDate > clock.today) {

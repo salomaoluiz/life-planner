@@ -6,9 +6,10 @@ tags:
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
-# Spec 174: a task that started yesterday has yesterday's occurrence under "Previous days" and marking it records that
-# day; a task that starts tomorrow shows in "Next days": "Do it now" closes tomorrow's occurrence, and the next day
-# shows it as done ahead (with the future-day note).
+# Spec 174: a one-time task that was due yesterday has its occurrence under "From previous days" and marking it records
+# that day; a task that starts tomorrow shows in "Next days": "Do it now" closes tomorrow's occurrence, and the next day
+# shows it as done ahead (with the future-day note). Spec 179: a daily task started yesterday is now "Missed" today (the
+# next time arrived), so it would not be listed there: the past task is a ONCE one, which stays overdue.
 - launchApp:
     clearState: true
 - runFlow: ../../subflows/signup-via-api.yaml
@@ -28,6 +29,7 @@ onFlowComplete:
       TOKEN: ${output.OWNER_TOKEN}
       ROUTINE_ID: ${output.ROUTINE}
       NAME: E2E Yesterday Task
+      KIND: ONCE
       START_OFFSET: "-1"
 - evalScript: ${output.PAST_TASK = output.TASK_ID}
 - evalScript: ${output.PAST_DAY = output.START_DATE}

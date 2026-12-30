@@ -218,6 +218,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
             <Fragment key={model.id}>
               <Divider />
               <TaskRow
+                alert={vm.alertLines[model.id]}
                 compact={compact}
                 model={model}
                 onPress={onPress}

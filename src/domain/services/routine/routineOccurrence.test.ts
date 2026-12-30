@@ -73,6 +73,7 @@ describe("routineEffectiveState", () => {
     canRequest: false,
     dueDate: "2026-12-20",
     mark: null,
+    missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
@@ -114,5 +115,46 @@ describe("routineEffectiveState", () => {
     expect(routineEffectiveState({ ...weekly, week: null }, clock)).toBe(
       "OVERDUE",
     );
+  });
+
+  it("SHOULD flip to MISSED WHEN the missed day arrived AND not before (spec 179)", () => {
+    const daily: RoutineOccurrence = {
+      ...weekly,
+      missedOn: "2026-12-21",
+      task: { ...weekly.task, frequencyKind: "INTERVAL" },
+      week: null,
+    };
+
+    expect(routineEffectiveState(daily, clock)).toBe("MISSED");
+    expect(
+      routineEffectiveState({ ...daily, missedOn: "2026-12-22" }, clock),
+    ).toBe("OVERDUE");
+  });
+
+  it("SHOULD keep ONCE overdue forever AND today's late occurrence overdue (spec 179)", () => {
+    const once = {
+      ...weekly,
+      dueDate: "2025-01-01",
+      task: { ...weekly.task, frequencyKind: "ONCE" as const },
+      week: null,
+    };
+
+    expect(routineEffectiveState(once, clock)).toBe("OVERDUE");
+    expect(
+      routineEffectiveState(
+        {
+          ...weekly,
+          dueDate: "2026-12-21",
+          missedOn: "2026-12-21",
+          task: {
+            ...weekly.task,
+            frequencyKind: "INTERVAL",
+            time: { kind: "EXACT", time: "08:00" },
+          },
+          week: null,
+        },
+        clock,
+      ),
+    ).toBe("OVERDUE");
   });
 });

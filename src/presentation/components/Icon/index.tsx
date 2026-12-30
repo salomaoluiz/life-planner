@@ -12,6 +12,8 @@ export interface IconButtonProps {
   cornerRadius?: number;
   /** Press duration (ms) of `onLongPress` */
   delayLongPress?: number;
+  /** Spec 179: the exact side in px of a square button (40 on the phone missed rows); the touch target otherwise */
+  diameter?: number;
   disabled?: boolean;
   name: string;
   /** Web: right click (spec 117) */
@@ -22,8 +24,8 @@ export interface IconButtonProps {
   size?: number;
   testID?: string;
   /** `outlined` (spec 176): the surface with a line, no fill; `soft` (spec 177): the page background, no line (the
-   * close button of the request dialogs) */
-  variant?: "outlined" | "plain" | "raised" | "soft";
+   * close button of the request dialogs); `surface` (spec 179): the surface fill with no line (the phone header buttons) */
+  variant?: "outlined" | "plain" | "raised" | "soft" | "surface";
 }
 
 export interface IconProps {
@@ -43,9 +45,9 @@ function IconButton(props: IconButtonProps) {
     base: {
       alignItems: "center",
       borderRadius: props.cornerRadius ?? radius.full,
-      height: sizes.touchTarget,
+      height: props.diameter ?? sizes.touchTarget,
       justifyContent: "center",
-      width: sizes.touchTarget,
+      width: props.diameter ?? sizes.touchTarget,
     },
     outlined: {
       backgroundColor: colors.surface,
@@ -58,6 +60,7 @@ function IconButton(props: IconButtonProps) {
       borderWidth: 1,
     },
     soft: { backgroundColor: colors.background },
+    surface: { backgroundColor: colors.surface },
   });
 
   return (

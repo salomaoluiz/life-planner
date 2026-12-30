@@ -113,6 +113,20 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
       {requests}
       {vm.previous.length > 0 ? (
         <TodaySection
+          badge={
+            vm.previousBadge.count > 0
+              ? { ...vm.previousBadge, testID: ids.previousBadge }
+              : undefined
+          }
+          footerLink={
+            vm.previousSeeAll
+              ? {
+                  label: vm.previousSeeAll,
+                  onPress: vm.onSeeAllOverdue,
+                  testID: ids.previousSeeAll,
+                }
+              : undefined
+          }
           testID={ids.section("PREVIOUS")}
           title={vm.previousTitle}
           tone="expense"
