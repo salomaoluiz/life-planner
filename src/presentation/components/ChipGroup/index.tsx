@@ -20,6 +20,8 @@ export type ChipGroupProps = {
   scrollContentStyle?: StyleProp<ViewStyle>;
   /** `scroll` layout only: style of the horizontal ScrollView (for example to bleed to the screen edge) */
   scrollStyle?: StyleProp<ViewStyle>;
+  /** Spec 178: 32 px chips (the owner chips of the phone week) */
+  small?: boolean;
   testID?: string;
 } & (
   | { mode: "multiple"; onChange: (value: string[]) => void; value: string[] }
@@ -84,6 +86,7 @@ function ChipGroup(props: ChipGroupProps) {
       label={option.label}
       onPress={() => onPress(option)}
       selected={isSelected(option.value)}
+      small={props.small}
       solid={option.solid}
       tall={option.tall}
       testID={option.testID ?? (testID && `${testID}-${option.value}`)}

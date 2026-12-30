@@ -668,3 +668,18 @@ describe("swap badges (spec 177)", () => {
     ).toBeNull();
   });
 });
+
+describe("stored turn of a single-assignee task (spec 178 FR 5)", () => {
+  it("SHOULD show no turn badge nor turn avatar for a marked ASSIGNEES task", () => {
+    const ui = build(
+      occurrence({
+        mark: mark({ turnUserId: "u-1" }),
+        turnUserId: "u-1",
+      }),
+    );
+
+    expect(ui.turn).toBeNull();
+    expect(ui.swap).toBeNull();
+    expect(ui.assignees).toEqual([{ name: "You", photoUrl: undefined }]);
+  });
+});

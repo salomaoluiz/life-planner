@@ -1,10 +1,10 @@
 import { Toast } from "@components";
 import { useTranslation } from "@presentation/i18n";
-import routineTestIds from "@screens/Routine/testIds";
 import {
   TOAST_DURATION_MS,
   TodayToast as ToastState,
-} from "@screens/Routine/Today/hooks/useOccurrenceMutations";
+} from "@screens/Routine/hooks/useOccurrenceMutations";
+import routineTestIds from "@screens/Routine/testIds";
 
 export interface TodayToastProps {
   // Distance from the bottom: above the bottom bar on the phone.

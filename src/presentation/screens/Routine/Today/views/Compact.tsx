@@ -2,6 +2,7 @@ import { View } from "react-native";
 
 import { AdaptiveViewProps, Callout, Screen, Text } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import TodayToast from "@screens/Routine/components/TodayToast";
 import SectionHeader from "@screens/Routine/Layout/components/SectionHeader";
 import routineTestIds from "@screens/Routine/testIds";
 
@@ -10,7 +11,6 @@ import NextDaysCard from "../components/NextDaysCard";
 import ProgressCard from "../components/ProgressCard";
 import TodayBody from "../components/TodayBody";
 import TodaySection from "../components/TodaySection";
-import TodayToast from "../components/TodayToast";
 import TodayToolbar from "../components/TodayToolbar";
 import { TodayVM } from "../hooks";
 import useStyles from "../styles";

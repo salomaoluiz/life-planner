@@ -1,0 +1,97 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-week-old
+tags:
+  - routines
+  - spec-178
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 178: an old week is read-only past the mark window. A daily personal task that started 30 days ago: three weeks
+# back every item is unmarked and older than 7 days, so it shows "Not done" (muted), the banner explains the window and
+# the detail offers only "See task" with the reason; coming back to this week removes the banner. Traps of 173-177: (4)
+# an id exposes only its a11y label, so the "Not done" text is asserted apart from the chip id; (5) swipes use explicit
+# coordinates; (7) dates come from the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Old Task
+      START_OFFSET: "-30"
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/week
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.grid"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.week.banner"
+# Three weeks back.
+- tapOn:
+    id: "routines.week.prev"
+- tapOn:
+    id: "routines.week.prev"
+- tapOn:
+    id: "routines.week.prev"
+- extendedWaitUntil:
+    visible: ".*3 weeks ago.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.banner"
+    timeout: 20000
+- assertVisible: ".*Not done.*"
+# The first "Not done" item opens a detail with only "See task" and the reason.
+# The banner text also says "Not done", so the item is tapped by its id (any day of the week).
+- tapOn:
+    id: "routines.week.item.${output.TASK}.*"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.detail"
+    timeout: 20000
+- assertVisible:
+    id: "routines.week.detail.action.open"
+- assertNotVisible:
+    id: "routines.week.detail.action.done"
+- assertNotVisible:
+    id: "routines.week.detail.action.skip"
+- assertVisible: ".*You can mark up to 7 days back.*"
+# Back to this week: no banner.
+- swipe:
+    start: 45%, 30%
+    end: 45%, 70%
+- tapOn:
+    id: "routines.week.next"
+- tapOn:
+    id: "routines.week.next"
+- tapOn:
+    id: "routines.week.next"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.week.banner"
+    timeout: 20000

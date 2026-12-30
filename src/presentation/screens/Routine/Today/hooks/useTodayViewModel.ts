@@ -24,27 +24,27 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
+import useMinuteClock from "@screens/Routine/hooks/useMinuteClock";
+import useOccurrenceMutations from "@screens/Routine/hooks/useOccurrenceMutations";
+import useRequestMutations from "@screens/Routine/hooks/useRequestMutations";
 import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
 import useSwapRequests from "@screens/Routine/hooks/useSwapRequests";
 import { addDays } from "@screens/Routine/models/dates";
-import { routineTimeLabel } from "@screens/Routine/models/routineSummary";
-import routineTestIds from "@screens/Routine/testIds";
-
-import { NextDayItem } from "../components/NextDaysCard";
 import {
   formatShortDay,
   OccurrenceUI,
   toOccurrenceUIModel,
-} from "../models/OccurrenceUIModel";
+} from "@screens/Routine/models/OccurrenceUIModel";
 import {
   acceptedMessage,
   refusedMessage,
   RequestCardUI,
   toRequestCardUI,
-} from "../models/requestUIModel";
-import useMinuteClock from "./useMinuteClock";
-import useOccurrenceMutations from "./useOccurrenceMutations";
-import useRequestMutations from "./useRequestMutations";
+} from "@screens/Routine/models/requestUIModel";
+import { routineTimeLabel } from "@screens/Routine/models/routineSummary";
+import routineTestIds from "@screens/Routine/testIds";
+
+import { NextDayItem } from "../components/NextDaysCard";
 import useTodayUiState from "./useTodayUiState";
 
 export interface OwnerChip {

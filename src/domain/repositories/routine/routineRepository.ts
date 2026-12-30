@@ -13,6 +13,7 @@ import {
   RoutineTask,
   RoutineTaskTurns,
   RoutineTurnOverride,
+  RoutineWeek,
   SetMarkInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
@@ -65,6 +66,12 @@ export interface GetRoutinesParams {
   ownerId?: string;
 }
 
+// Spec 178 FR 1: one Monday-Sunday week (the API default is the current one); `ownerId` narrows to one owner.
+export interface GetRoutineWeekParams {
+  ownerId?: string;
+  week?: string;
+}
+
 // Spec 177 FR 7: the target's occurrences a swap can take (the next 14 days).
 export interface GetSwapOptionsParams {
   familyId: string;
@@ -100,6 +107,7 @@ export type RoutineRepository = {
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
+  getRoutineWeek(params: GetRoutineWeekParams): Promise<RoutineWeek>;
   getSwapOptions(
     params: GetSwapOptionsParams,
   ): Promise<RoutineSwapOccurrence[]>;

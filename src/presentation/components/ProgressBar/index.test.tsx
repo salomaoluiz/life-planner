@@ -89,3 +89,11 @@ it("SHOULD clamp the mark into the track", () => {
     StyleSheet.flatten(screen.getByTestId("progress-mark").props.style).left,
   ).toBe("100%");
 });
+
+it("SHOULD draw the thin 6 px bar (spec 178)", () => {
+  setup({ thin: true });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-fill").props.style).height,
+  ).toBe(6);
+});

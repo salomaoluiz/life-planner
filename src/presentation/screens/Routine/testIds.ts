@@ -115,6 +115,7 @@ const routineTestIds = {
     railItem: "navigation-rail-routines-routines",
     railItemBalance: "navigation-rail-routines-balance",
     railItemToday: "navigation-rail-routines-today",
+    railItemWeek: "navigation-rail-routines-week",
     tab: "tab-routines",
   },
   skip: {
@@ -275,6 +276,45 @@ const routineTestIds = {
     rowBadge: (date: string) => `routines.turns.row.${date}.badge`,
     rowMenu: (date: string) => `routines.turns.row.${date}.menu`,
     screen: "routines.turns.screen",
+  },
+  // Spec 178: the Week screen (`/routines/week`); the owner chips, the pills and the grid are wrapper views.
+  week: {
+    banner: "routines.week.banner",
+    cell: (row: string, date: string) => `routines.week.cell.${row}.${date}`,
+    cellMore: (row: string, date: string) =>
+      `routines.week.cell.${row}.${date}.more`,
+    current: "routines.week.current",
+    day: (date: string) => `routines.week.day.${date}`,
+    days: "routines.week.days",
+    daySection: (date: string) => `routines.week.day-section.${date}`,
+    detail: "routines.week.detail",
+    detailAction: (name: string) => `routines.week.detail.action.${name}`,
+    detailReason: "routines.week.detail.reason",
+    empty: "routines.week.empty",
+    // The kit empty state names its action `<id>-action`.
+    emptyFiltered: "routines.week.empty-filtered",
+    emptyLink: "routines.week.empty-action",
+    error: "routines.week.error",
+    filter: "routines.week.filter.routines",
+    filterOption: (routineId: string) => `routines.week.filter.${routineId}`,
+    goal: (taskId: string) => `routines.week.goal.${taskId}`,
+    grid: "routines.week.grid",
+    item: (taskId: string, dueDate: string) =>
+      `routines.week.item.${taskId}.${dueDate}`,
+    label: "routines.week.label",
+    legend: "routines.week.legend",
+    loading: "routines.week.loading",
+    next: "routines.week.next",
+    owner: (id: string) => `routines.week.owner.${id}`,
+    ownerAll: "routines.week.owner-all",
+    owners: "routines.week.owners",
+    pills: "routines.week.pills",
+    prev: "routines.week.prev",
+    row: (userIdOrUnassigned: string) =>
+      `routines.week.row.${userIdOrUnassigned}`,
+    screen: "routines.week.screen",
+    scrollHint: "routines.week.scroll-hint",
+    sheet: "routines.week.sheet",
   },
 };
 

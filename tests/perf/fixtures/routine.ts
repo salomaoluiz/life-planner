@@ -84,4 +84,25 @@ const routineDay = {
   weekGoals: [],
 };
 
-export { routineDay, routineDetail, routineItem, routinesPage };
+// Spec 178: the week of the same routine (one person, one occurrence, one goal).
+const routineWeek = {
+  days: [
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+  ],
+  items: [{ ...routineDay.items[0], rowUserId: routineItem.owner.id }],
+  people: [{ kind: "VIEWER", name: "Alex", userId: routineItem.owner.id }],
+  routines: routineDay.routines,
+  showUnassigned: false,
+  timeZone: "America/Sao_Paulo",
+  today: "2026-12-21",
+  week: "2026-12-21",
+  weekGoals: [],
+};
+
+export { routineDay, routineDetail, routineItem, routinesPage, routineWeek };

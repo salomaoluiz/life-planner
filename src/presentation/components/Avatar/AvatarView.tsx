@@ -13,6 +13,8 @@ export interface AvatarViewProps {
    * 12/800 at 32, 13/800 from 36. Wins over `size`. */
   diameter?: number;
   name?: string;
+  /** Spec 178: the gray neutral tone whatever the name (the "No fixed owner" row shows "·") */
+  neutral?: boolean;
   pending?: boolean;
   photoUrl?: string;
   /** xs (28) is the assignee stack of a routine (spec 173) */
@@ -28,7 +30,10 @@ function AvatarView(props: AvatarViewProps) {
   const { testID } = props;
   const name = props.name?.trim() ?? "";
   const initial = name ? Array.from(name)[0].toUpperCase() : "";
-  const tone = getToneColors(colors)[name ? getAvatarTone(name) : "neutral"];
+  const tone =
+    getToneColors(colors)[
+      name && !props.neutral ? getAvatarTone(name) : "neutral"
+    ];
   const size = props.diameter ?? SIZES[props.size ?? "md"];
   const showPhoto = !!props.photoUrl && !failed && !props.pending;
   const styles = StyleSheet.create({

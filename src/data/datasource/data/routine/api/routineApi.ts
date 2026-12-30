@@ -3,6 +3,7 @@ import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
+import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
 import { api } from "@infrastructure/api";
 
@@ -179,6 +180,19 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - getRoutines",
         ownerId,
+      });
+    }
+  },
+  async getRoutineWeek({ ownerId, week }) {
+    try {
+      return RoutineWeekModel.toWeek(
+        await api.get<Json>(`${BASE}/week${query({ ownerId, week })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineWeek",
+        ownerId,
+        week,
       });
     }
   },

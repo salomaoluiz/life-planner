@@ -197,3 +197,16 @@ it("SHOULD paint the soft accent with a line WHEN tone is accent, AND mark a pre
     selected: true,
   });
 });
+
+it("SHOULD draw a soft accent border of a given width (spec 178)", () => {
+  render(
+    <Card borderWidth={2} softAccent testID="card">
+      <Text>x</Text>
+    </Card>,
+  );
+
+  const style = StyleSheet.flatten(screen.getByTestId("card").props.style);
+
+  expect(style.borderWidth).toBe(2);
+  expect(style.borderColor).toMatch(/^rgba\(79,91,213,0\.3\)$/);
+});

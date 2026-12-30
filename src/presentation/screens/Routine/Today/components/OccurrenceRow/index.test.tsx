@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@tests";
 
-import { OccurrenceUI } from "../../models/OccurrenceUIModel";
+import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
+
 import OccurrenceRow from "./index";
 
 jest.mock("@presentation/hooks/useIsWideLayout", () => jest.fn(() => true));

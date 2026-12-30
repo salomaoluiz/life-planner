@@ -22,6 +22,17 @@ it("SHOULD key the day by date AND owner, with defaults (spec 174)", () => {
   expect(routineKeys.days()).toEqual(["routines", "day"]);
 });
 
+it("SHOULD key the week read by Monday AND owner (spec 178)", () => {
+  expect(routineKeys.week()).toEqual(["routines", "week", "current", "all"]);
+  expect(routineKeys.week("2026-12-21", "o-1")).toEqual([
+    "routines",
+    "week",
+    "2026-12-21",
+    "o-1",
+  ]);
+  expect(routineKeys.weeks()).toEqual(["routines", "week"]);
+});
+
 it("SHOULD key the balance by family AND week (spec 176)", () => {
   expect(routineKeys.balance("f-1", "2026-12-21")).toEqual([
     "routines",

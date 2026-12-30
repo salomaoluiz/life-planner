@@ -1,0 +1,69 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-week-empty
+tags:
+  - routines
+  - spec-178
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 178: a user with no routines gets "Nothing this week" with a link to Routines; a routine whose only task starts in
+# 30 days leaves the current week empty too. The Compact (phone) view has no viewport in the suite: it is covered by the
+# component tests. Traps of 173-177: (7) dates come from the host clock.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/week
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.empty"
+    timeout: 20000
+- assertVisible: "Nothing this week"
+# The link goes to the Routines list.
+- tapOn:
+    id: "routines.week.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.screen"
+    timeout: 20000
+# A routine with a task that is not due this week: the week is still empty.
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Later Task
+      START_OFFSET: "30"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines/week
+- extendedWaitUntil:
+    visible:
+      id: "routines.week.empty"
+    timeout: 20000
+- assertVisible: "Nothing this week"

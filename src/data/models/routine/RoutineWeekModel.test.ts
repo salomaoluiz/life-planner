@@ -1,0 +1,81 @@
+import RoutineWeekModel from "./RoutineWeekModel";
+
+describe("RoutineWeekModel", () => {
+  it("SHOULD adapt a full week", () => {
+    const week = RoutineWeekModel.toWeek({
+      days: ["2026-12-21"],
+      items: [
+        {
+          dueDate: "2026-12-21",
+          routineId: "r-1",
+          rowUserId: "u-1",
+          state: "DONE",
+          task: { frequencyKind: "TIMES_PER_WEEK", name: "Walk" },
+          taskId: "t-1",
+        },
+      ],
+      people: [{ kind: "FORMER_MEMBER", name: "Lee", userId: "u-4" }],
+      routines: {
+        "r-1": {
+          color: "#fff",
+          icon: "home",
+          name: "House",
+          owner: { id: "f", name: "F", type: "FAMILY" },
+        },
+      },
+      showUnassigned: true,
+      timeZone: "America/Sao_Paulo",
+      today: "2026-12-23",
+      week: "2026-12-21",
+      weekGoals: [
+        {
+          done: 1,
+          routineId: "r-1",
+          rowUserId: null,
+          target: 3,
+          task: { name: "Gym" },
+          taskId: "t-2",
+        },
+      ],
+    });
+
+    expect(week.items[0]).toMatchObject({ rowUserId: "u-1", state: "DONE" });
+    expect(week.people[0].kind).toBe("FORMER_MEMBER");
+    expect(week.routines["r-1"].name).toBe("House");
+    expect(week.weekGoals[0]).toMatchObject({ rowUserId: null, target: 3 });
+    expect(week.timeZone).toBe("America/Sao_Paulo");
+  });
+
+  it("SHOULD be defensive with missing data", () => {
+    const week = RoutineWeekModel.toWeek({
+      items: [{ dueDate: "2026-12-21", task: {}, taskId: "t" }],
+      people: [{ kind: "ALIEN", userId: "u" }],
+      today: "2026-12-23",
+      week: "2026-12-21",
+    });
+
+    expect(week.days).toEqual([]);
+    expect(week.weekGoals).toEqual([]);
+    expect(week.showUnassigned).toBe(false);
+    expect(week.timeZone).toBeUndefined();
+    expect(week.items[0].rowUserId).toBeNull();
+    expect(week.people[0]).toMatchObject({ kind: "MEMBER", name: "" });
+  });
+
+  it("SHOULD default a goal with no count, target, task or row", () => {
+    const week = RoutineWeekModel.toWeek({
+      today: "2026-12-23",
+      week: "2026-12-21",
+      weekGoals: [{ routineId: "r-1", taskId: "t-1" }],
+    });
+
+    expect(week.weekGoals[0]).toEqual({
+      done: 0,
+      routineId: "r-1",
+      rowUserId: null,
+      target: 1,
+      task: { frequencyKind: "TIMES_PER_WEEK", name: "" },
+      taskId: "t-1",
+    });
+  });
+});

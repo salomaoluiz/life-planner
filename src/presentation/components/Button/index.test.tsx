@@ -85,6 +85,20 @@ it("SHOULD round the small button by 12 with 18 of padding (spec 176)", () => {
   });
 });
 
+it("SHOULD draw the detail button 44 px, radius 12, padding 16 AND 18 on the primary (spec 178)", () => {
+  setup({ size: "detail", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 12,
+    height: 44,
+    paddingHorizontal: 16,
+  });
+});
+
+it("SHOULD pad the primary detail button by 18 (spec 178)", () => {
+  setup({ size: "detail" });
+  expect(rootStyle().paddingHorizontal).toBe(18);
+});
+
 it("SHOULD stretch WHEN fullWidth", () => {
   setup({ fullWidth: true });
   expect(rootStyle().alignSelf).toBe("stretch");

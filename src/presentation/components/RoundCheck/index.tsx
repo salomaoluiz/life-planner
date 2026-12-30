@@ -7,6 +7,10 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 export interface RoundCheckProps {
   /** Spoken name of the action: "Mark Dishes as done" on an open circle, "Undo Dishes" on a marked one */
   accessibilityLabel: string;
+  /** Spec 178: only the circle, no button (a row that is itself the button draws it) */
+  decorative?: boolean;
+  /** Spec 178: the circle size in px (24 on the phone week rows); 30 by default */
+  diameter?: number;
   /** Dimmed and not pressable (a read-only family) */
   disabled?: boolean;
   onPress?: () => void;
@@ -23,6 +27,7 @@ const HIT = 7;
 /** Spec 174: the round check button of an occurrence (30 px circle, 44 px hit area); the state is never only color. */
 function RoundCheck(props: RoundCheckProps) {
   const { colors } = useKitTheme();
+  const size = props.diameter ?? SIZE;
   const filled = props.state === "done";
   const skipped = props.state === "skipped";
   const ring = {
@@ -37,32 +42,42 @@ function RoundCheck(props: RoundCheckProps) {
       alignItems: "center",
       backgroundColor: filled ? colors.income : fill,
       borderColor: ring,
-      borderRadius: SIZE / 2,
+      borderRadius: size / 2,
       borderWidth: RING,
-      height: SIZE,
+      height: size,
       justifyContent: "center",
-      width: SIZE,
+      width: size,
     },
   });
+  const circle = (
+    <View
+      style={styles.circle}
+      testID={props.decorative ? props.testID : undefined}
+    >
+      {filled ? (
+        <Icon color={colors.onAccent} name="check" size={GLYPH} />
+      ) : null}
+      {skipped ? (
+        <Icon color={colors.textSecondary} name="minus" size={GLYPH} />
+      ) : null}
+    </View>
+  );
+
+  if (props.decorative) {
+    return circle;
+  }
 
   return (
     <Touchable
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="button"
       disabled={props.disabled}
-      focusRadius={SIZE / 2}
+      focusRadius={size / 2}
       hitSlop={{ bottom: HIT, left: HIT, right: HIT, top: HIT }}
       onPress={props.onPress}
       testID={props.testID}
     >
-      <View style={styles.circle}>
-        {filled ? (
-          <Icon color={colors.onAccent} name="check" size={GLYPH} />
-        ) : null}
-        {skipped ? (
-          <Icon color={colors.textSecondary} name="minus" size={GLYPH} />
-        ) : null}
-      </View>
+      {circle}
     </Touchable>
   );
 }

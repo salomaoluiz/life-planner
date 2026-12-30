@@ -49,4 +49,12 @@ export const routineKeys = {
     from,
     to,
   ],
+  // Spec 178: the week read (`week` is a Monday, undefined for the current week).
+  week: (week?: string, ownerId?: string): Key => [
+    ROOT,
+    "week",
+    week ?? "current",
+    ownerId ?? "all",
+  ],
+  weeks: (): Key => [ROOT, "week"],
 };

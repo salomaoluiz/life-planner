@@ -106,5 +106,14 @@
   },
   "routine.today.render.mount": {
     "maxCommits": 6
+  },
+  "routine.week.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/week.tsx"
+  },
+  "routine.week.render.mount": {
+    "maxCommits": 4
   }
 }

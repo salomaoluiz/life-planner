@@ -2,9 +2,9 @@ import { View } from "react-native";
 
 import { PanelCard, RequestCard, ResultCard } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import { RequestResult } from "@screens/Routine/hooks/useRequestMutations";
+import { RequestCardUI } from "@screens/Routine/models/requestUIModel";
 import routineTestIds from "@screens/Routine/testIds";
-import { RequestResult } from "@screens/Routine/Today/hooks/useRequestMutations";
-import { RequestCardUI } from "@screens/Routine/Today/models/requestUIModel";
 
 export interface RequestsBlockProps {
   busyId: null | string;

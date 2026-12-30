@@ -8,8 +8,8 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useOccurrenceParam from "@screens/Routine/hooks/useOccurrenceParam";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
+import { formatShortDay } from "@screens/Routine/models/OccurrenceUIModel";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
-import { formatShortDay } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
 export type MarkByVM = ReturnType<typeof useMarkByViewModel>;
 
