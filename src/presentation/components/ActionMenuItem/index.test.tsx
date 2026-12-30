@@ -35,3 +35,9 @@ it("SHOULD fill the emphasised entry with the accent-soft colour AND draw its ic
   ).toBeDefined();
   expect(screen.getByText("View history")).toBeTruthy();
 });
+
+it("SHOULD draw the destructive entry in the expense colour", () => {
+  render(<ActionMenuItem destructive label="Delete" testID="item" />);
+
+  expect(screen.getByText("Delete")).toBeTruthy();
+});

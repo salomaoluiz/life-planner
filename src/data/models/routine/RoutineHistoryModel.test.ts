@@ -138,3 +138,108 @@ describe("toHistory", () => {
     expect(personal.stats?.coveredCount).toBeNull();
   });
 });
+
+describe("defaults", () => {
+  it("SHOULD default every field WHEN the payload is empty", () => {
+    const history = RoutineHistoryModel.toHistory({});
+
+    expect(history).toMatchObject({
+      countFrom: "",
+      days: [],
+      month: "",
+      people: {},
+      range: { firstMonth: "", lastMonth: "" },
+      stats: null,
+      timeZone: "",
+      today: "",
+    });
+  });
+
+  it("SHOULD default the person AND drop actions that are unknown", () => {
+    const history = RoutineHistoryModel.toHistory({
+      ...payload,
+      days: [
+        {
+          actions: ["SKIP", "FLY"],
+          date: "2026-12-01",
+          reason: "NOT_DUE",
+          state: "SKIPPED",
+        },
+        { date: 5, state: "DONE" },
+      ],
+      people: { "u-9": {} },
+    });
+
+    expect(history.people["u-9"]).toEqual({ kind: "MEMBER", name: "" });
+    expect(history.days).toHaveLength(1);
+    expect(history.days[0]).toMatchObject({
+      actions: ["SKIP"],
+      kind: "DUE",
+      reason: "NOT_DUE",
+    });
+  });
+});
+
+describe("toMark", () => {
+  it("SHOULD default a mark with no fields", () => {
+    expect(RoutineHistoryModel.toMark({})).toEqual({
+      doneById: null,
+      doneOn: "",
+      markedAt: "",
+      markedById: null,
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+      turnUserId: null,
+    });
+  });
+
+  it("SHOULD keep a skipped mark with a known reason key", () => {
+    expect(
+      RoutineHistoryModel.toMark({
+        skipReason: "Sick",
+        skipReasonKey: "NO_TIME",
+        status: "SKIPPED",
+      }),
+    ).toMatchObject({
+      skipReason: "Sick",
+      skipReasonKey: "NO_TIME",
+      status: "SKIPPED",
+    });
+  });
+});
+
+describe("toStats", () => {
+  it("SHOULD default every stat WHEN the payload is empty", () => {
+    const stats = RoutineHistoryModel.toStats({});
+
+    expect(stats).toMatchObject({
+      closedInLookback: 0,
+      coveredCount: null,
+      doers: null,
+      period: { key: "30D", rate: null, unit: "OCCURRENCE" },
+      record: { capped: false, from: null, length: 0, to: null },
+      streak: { brokenOn: null, capped: false, current: 0, since: null },
+    });
+  });
+
+  it("SHOULD map the weekly unit, a known key AND doers with defaults", () => {
+    const stats = RoutineHistoryModel.toStats({
+      doers: [{ former: true }],
+      period: { cutByCountFrom: true, key: "12M", unit: "WEEK" },
+      record: { capped: true },
+      streak: { capped: true },
+    });
+
+    expect(stats.period).toMatchObject({
+      cutByCountFrom: true,
+      key: "12M",
+      unit: "WEEK",
+    });
+    expect(stats.doers).toEqual([
+      { count: 0, former: true, name: "", userId: null },
+    ]);
+    expect(stats.record.capped).toBe(true);
+    expect(stats.streak.capped).toBe(true);
+  });
+});

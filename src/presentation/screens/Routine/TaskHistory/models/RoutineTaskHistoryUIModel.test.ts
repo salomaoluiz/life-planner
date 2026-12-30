@@ -1,3 +1,5 @@
+import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
 import {
   contextFixture,
   dayFixture,
@@ -439,4 +441,99 @@ it("SHOULD read the same history in pt-BR", () => {
   expect(model.rate.title).toBe("Cumprimento · 30 dias");
   expect(model.dayDetail("2026-12-22")?.title).toBe("Feita");
   expect(model.kicker).toBe("House · Histórico");
+});
+
+it("SHOULD have no once status WHEN there are numbers AND no period label WHEN there are none", () => {
+  expect(modelFixture().onceStatus).toBeNull();
+
+  const once = modelFixture({ days: [dayFixture("2026-12-30")], stats: null });
+
+  expect(once.periodLabel).toBe("");
+});
+
+it("SHOULD keep the base summary for a personal routine", () => {
+  const routine = historyFixture().routine;
+  const model = modelFixture({
+    routine: { ...routine, owner: { ...routine.owner, type: OwnerType.USER } },
+  });
+
+  expect(model.summaryLine).toBe("Every day · 20:00");
+});
+
+describe("the gaps of the payload", () => {
+  it("SHOULD read zeros WHEN a task has no stats", () => {
+    const model = modelFixture({
+      days: [dayFixture("2026-12-30")],
+      stats: null,
+    });
+
+    expect(model.counts.map((row) => row.value)).toEqual(["0", "0", "0"]);
+    expect(model.streak.value).toBe("0");
+    expect(model.record.value).toBe("0");
+    expect(model.rate.value).toBeDefined();
+    expect(model.emptyNote).toBe(false);
+  });
+
+  it("SHOULD read a skipped ONCE task AND one with no entry", () => {
+    expect(
+      modelFixture({
+        days: [
+          dayFixture("2026-12-23", {
+            mark: markFixture({ status: "SKIPPED" }),
+            state: "SKIPPED",
+          }),
+        ],
+        stats: null,
+      }).onceStatus,
+    ).toBe("Skipped on Dec 22");
+    expect(
+      modelFixture({
+        days: [dayFixture("2026-12-23", { state: "SKIPPED" })],
+        stats: null,
+      }).onceStatus,
+    ).toBe("Skipped on Dec 23");
+    expect(modelFixture({ days: [], stats: null }).onceStatus).toBe(
+      "Planned for Sep 1",
+    );
+  });
+
+  it("SHOULD say any member WHEN nobody is assigned", () => {
+    const task = { ...historyFixture().task, assigneeIds: [] };
+
+    expect(modelFixture({ task }).summaryLine).toContain("Any member");
+  });
+
+  it("SHOULD name who skipped by the marker WHEN the doer is unknown, with the free text only", () => {
+    const model = modelFixture({
+      days: [
+        dayFixture("2026-12-20", {
+          mark: markFixture({
+            doneById: null,
+            markedById: SAM,
+            skipReason: "Sick",
+            status: "SKIPPED",
+          }),
+          state: "SKIPPED",
+        }),
+        dayFixture("2026-12-19", {
+          mark: markFixture({
+            doneById: null,
+            markedById: SAM,
+            status: "SKIPPED",
+          }),
+          state: "SKIPPED",
+        }),
+      ],
+    });
+
+    expect(model.dayDetail("2026-12-20")?.lines.join(" ")).toContain("Sick");
+    expect(model.dayDetail("2026-12-20")?.lines.join(" ")).toContain("Sam");
+    expect(model.dayDetail("2026-12-19")?.lines.join(" ")).toContain("Sam");
+  });
+
+  it("SHOULD format the mark time in UTC WHEN the time zone is missing", () => {
+    const model = modelFixture({ timeZone: "" });
+
+    expect(model.dayDetail("2026-12-22")?.lines.join(" ")).toContain("22:42");
+  });
 });

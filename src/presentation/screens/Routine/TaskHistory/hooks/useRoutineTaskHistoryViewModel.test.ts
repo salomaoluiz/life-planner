@@ -4,7 +4,8 @@ import { router } from "expo-router";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useUser } from "@application/providers/user";
-import { useMutation } from "@infrastructure/fetcher";
+import { useCases } from "@application/useCases";
+import { refetchStaleFetcherData, useMutation } from "@infrastructure/fetcher";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
@@ -261,5 +262,68 @@ describe("back", () => {
     jest.mocked(router.canGoBack).mockReturnValue(false);
     act(() => result.current.onBack());
     expect(router.replace).toHaveBeenCalledWith("/routines/detail/r-1");
+  });
+});
+
+describe("without data", () => {
+  it("SHOULD go to the routines list WHEN there is no history AND nothing opens", () => {
+    const { result } = setup({ data: undefined });
+
+    jest.mocked(router.canGoBack).mockReturnValue(false);
+    act(() => result.current.onBack());
+    act(() => result.current.onEdit());
+    act(() => result.current.onSkip("2026-12-23"));
+    act(() => {
+      jest.runAllTimers();
+    });
+    act(() => result.current.onNextMonth());
+    act(() => result.current.onPrevMonth());
+
+    expect(router.replace).toHaveBeenCalledWith("/routines");
+    expect(modalNavigation.openModal).not.toHaveBeenCalled();
+    expect(result.current.detail).toBeNull();
+    expect(result.current.detailDefault).toBeNull();
+    expect(result.current.defaultDate).toBeNull();
+  });
+
+  it("SHOULD close the day AND tolerate a missing profile AND members still loading", () => {
+    const { result } = setup();
+
+    jest.mocked(useUser).mockReturnValue({ data: undefined } as never);
+    jest
+      .mocked(useRoutineMembers)
+      .mockReturnValue({ isLoading: true, members: [] });
+    act(() => result.current.onSelect("2026-12-22"));
+    act(() => result.current.onCloseDay());
+
+    expect(result.current.selected).toBeNull();
+  });
+});
+
+describe("the mutation functions", () => {
+  it("SHOULD call the delete AND set mark use cases with the task AND the date", async () => {
+    setup();
+
+    const [undoCall, markCall] = jest.mocked(useMutation).mock.calls;
+
+    await undoCall[0].fetch("2026-12-22");
+    await markCall[0].fetch("2026-12-23");
+
+    expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+      dueDate: "2026-12-22",
+      taskId: "t-1",
+    });
+    expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+      dueDate: "2026-12-23",
+      input: { status: "DONE" },
+      taskId: "t-1",
+    });
+  });
+
+  it("SHOULD refetch the stale data only WHEN the screen is focused", () => {
+    mockFocused = false;
+    setup();
+
+    expect(refetchStaleFetcherData).not.toHaveBeenCalled();
   });
 });

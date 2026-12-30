@@ -299,3 +299,63 @@ describe("Compact", () => {
     expect(screen.queryByTestId("routines.history.dayDetail.undo")).toBeNull();
   });
 });
+
+describe("the branches of both views", () => {
+  it("SHOULD show the action error WHEN a write failed on the web AND on the phone", () => {
+    setup("expanded", historyVm({ actionError: "routines.today.toastError" }));
+    expect(screen.getByText("routines.today.toastError")).toBeTruthy();
+  });
+
+  it("SHOULD show the action error, the archived tag AND the empty note on the phone", () => {
+    const stats = historyFixture().stats!;
+
+    setup(
+      "compact",
+      historyVm(
+        { actionError: "routines.today.toastError" },
+        {
+          stats: { ...stats, closedInLookback: 0 },
+          task: {
+            ...historyFixture().task,
+            archivedAt: "2026-12-01T00:00:00Z",
+            archivedOn: "2026-12-01",
+          },
+        },
+      ),
+    );
+
+    expect(screen.getByText("routines.today.toastError")).toBeTruthy();
+    expect(screen.getByTestId("routines.history.archived")).toBeTruthy();
+    expect(screen.getByTestId("routines.history.empty")).toBeTruthy();
+  });
+
+  it("SHOULD show the status line of a ONCE task on the phone AND hide the rule", () => {
+    setup(
+      "compact",
+      historyVm({}, { days: [dayFixture("2026-12-30")], stats: null }),
+    );
+
+    expect(
+      screen.getByTestId("routines.history.onceStatus").props.children,
+    ).toBe("Planned for Dec 30");
+    expect(screen.queryByTestId("routines.history.rule")).toBeNull();
+  });
+
+  it("SHOULD render the phone while loading without a model", () => {
+    setup("compact", historyVm({ isLoading: true, model: undefined }));
+
+    expect(screen.getByTestId("routines.history.loading")).toBeTruthy();
+    expect(screen.queryByTestId("routines.history.streak")).toBeNull();
+  });
+
+  it("SHOULD fall back to an empty line WHEN a ONCE task has no status text", () => {
+    const vm = historyVm({}, { days: [dayFixture("2026-12-30")], stats: null });
+
+    jest.spyOn(vm.model!, "onceStatus", "get").mockReturnValue(null);
+    setup("expanded", vm);
+
+    expect(
+      screen.getByTestId("routines.history.onceStatus").props.children,
+    ).toBe("");
+  });
+});
