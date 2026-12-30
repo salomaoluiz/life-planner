@@ -171,7 +171,7 @@ describe("useRoutineHomeMarks", () => {
   });
 
   it("SHOULD NOT roll back an older failure over a newer tap on the same row", async () => {
-    let rejectMark: (error: unknown) => void = () => undefined;
+    let rejectMark!: (error: unknown) => void;
 
     setMark.mockImplementationOnce(
       () =>
@@ -199,7 +199,7 @@ describe("useRoutineHomeMarks", () => {
   });
 
   it("SHOULD NOT roll back an older undo failure over a newer mark", async () => {
-    let rejectDelete: (error: unknown) => void = () => undefined;
+    let rejectDelete!: (error: unknown) => void;
 
     deleteMark.mockImplementationOnce(
       () =>
