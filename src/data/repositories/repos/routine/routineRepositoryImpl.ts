@@ -6,8 +6,11 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
   const datasource = datasources.routineDatasource;
 
   return {
+    acceptSwapRequest: async (id) => datasource.acceptSwapRequest(id),
+    cancelSwapRequest: async (id) => datasource.cancelSwapRequest(id),
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineTask: async (params) => datasource.createRoutineTask(params),
+    createSwapRequest: async (params) => datasource.createSwapRequest(params),
     deleteMark: async (params) => datasource.deleteMark(params),
     deleteRoutine: async (id) => datasource.deleteRoutine(id),
     deleteRoutineTask: async (id) => datasource.deleteRoutineTask(id),
@@ -15,7 +18,12 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutines: async (params) => datasource.getRoutines(params),
+    getSwapOptions: async (params) => datasource.getSwapOptions(params),
+    getSwapRequests: async (params) => datasource.getSwapRequests(params),
+    getTaskTurns: async (params) => datasource.getTaskTurns(params),
+    refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
     setMark: async (params) => datasource.setMark(params),
+    setOccurrenceOwner: async (params) => datasource.setOccurrenceOwner(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),
   };

@@ -20,12 +20,18 @@ import useStyles from "./styles";
 export interface OccurrenceRowProps {
   // Phone layout: no routine tile (the artboard keeps the row to the circle, text, avatars and menu).
   compact: boolean;
+  meId: string;
   model: OccurrenceUI;
+  onCancelRequest: (model: OccurrenceUI) => void;
+  onChange: (model: OccurrenceUI) => void;
   onCheck: (model: OccurrenceUI) => void;
   onMarkBy: (model: OccurrenceUI) => void;
   onOpenTask: (model: OccurrenceUI) => void;
+  onPass: (model: OccurrenceUI) => void;
   onSkip: (model: OccurrenceUI) => void;
+  onSwap: (model: OccurrenceUI) => void;
   onUndo: (model: OccurrenceUI) => void;
+  today: string;
 }
 
 const ids = routineTestIds.today;
@@ -44,12 +50,58 @@ function OccurrenceRow(props: OccurrenceRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Spec 177: the phone row badge is the compact one (11/800, radius 9) and the owner avatar is 24 instead of 26.
+  const sizeOf = props.compact ? "compact" : "default";
   const checkState = {
     DONE: "done",
     OVERDUE: "overdue",
     PENDING: "pending",
     SKIPPED: "skipped",
   } as const;
+
+  const badgeList = (
+    <View style={styles.meta}>
+      {model.badges.map((badge) => (
+        <Badge
+          key={badge.key}
+          label={badge.label}
+          size={sizeOf}
+          tone={badge.tone}
+          variant="soft"
+        />
+      ))}
+      {model.swap ? (
+        <Badge
+          label={model.swap.label}
+          size={sizeOf}
+          testID={
+            model.swap.kind === "swapped" || model.swap.kind === "changed"
+              ? ids.rowBadge(model.taskId, model.dueDate)
+              : ids.rowRequest(model.taskId, model.dueDate)
+          }
+          tone={model.swap.tone}
+          variant="soft"
+        />
+      ) : null}
+      {model.turn ? (
+        <Badge
+          label={model.turn.label}
+          size={sizeOf}
+          testID={ids.turn(model.taskId, model.dueDate)}
+          tone={TURN_TONES[model.turn.badge]}
+          variant="soft"
+        />
+      ) : null}
+      {model.readOnly ? (
+        <Badge
+          label={t("routines.today.readOnly")}
+          size={sizeOf}
+          testID={ids.readOnly}
+          tone="neutral"
+        />
+      ) : null}
+    </View>
+  );
 
   return (
     <Card padding="sm" testID={ids.row(model.taskId, model.dueDate)}>
@@ -74,36 +126,16 @@ function OccurrenceRow(props: OccurrenceRowProps) {
             tone={model.marked ? "secondary" : undefined}
             value={model.name}
           />
-          <View style={styles.meta}>
-            <Text.Caption
-              numberOfLines={2}
-              tone="secondary"
-              value={model.meta}
-            />
-            {model.badges.map((badge) => (
-              <Badge key={badge.key} label={badge.label} tone={badge.tone} />
-            ))}
-            {model.turn ? (
-              <Badge
-                label={model.turn.label}
-                testID={ids.turn(model.taskId, model.dueDate)}
-                tone={TURN_TONES[model.turn.badge]}
-              />
-            ) : null}
-            {model.readOnly ? (
-              <Badge
-                label={t("routines.today.readOnly")}
-                testID={ids.readOnly}
-                tone="neutral"
-              />
-            ) : null}
-          </View>
+          <Text.Caption numberOfLines={2} tone="secondary" value={model.meta} />
+          {props.compact ? badgeList : null}
         </View>
+        {props.compact ? null : badgeList}
         {model.assignees.length > 0 ? (
           <AvatarStack
             accessibilityLabel={model.assignees
               .map((person) => person.name)
               .join(", ")}
+            diameter={props.compact ? 24 : 26}
             max={3}
             people={model.assignees}
           />
@@ -117,12 +149,18 @@ function OccurrenceRow(props: OccurrenceRowProps) {
               testID={ids.overflow(model.taskId, model.dueDate)}
             />
           }
+          meId={props.meId}
           model={model}
+          onCancelRequest={() => props.onCancelRequest(model)}
+          onChange={() => props.onChange(model)}
           onClose={() => setMenuOpen(false)}
           onMarkBy={() => props.onMarkBy(model)}
           onOpenTask={() => props.onOpenTask(model)}
+          onPass={() => props.onPass(model)}
           onSkip={() => props.onSkip(model)}
+          onSwap={() => props.onSwap(model)}
           onUndo={() => props.onUndo(model)}
+          today={props.today}
           visible={menuOpen}
         />
       </View>

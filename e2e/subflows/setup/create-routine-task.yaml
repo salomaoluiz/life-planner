@@ -1,6 +1,6 @@
 url: ${E2E_WEB_URL}
 ---
-# Params: TOKEN, ROUTINE_ID, NAME; optional KIND (DAILY default, WEEKDAYS or TIMES), WEEK_TIMES (1 to 6, for TIMES),
+# Params: TOKEN, ROUTINE_ID, NAME; optional KIND (DAILY default, WEEKDAYS, TIMES or ONCE, spec 177: one occurrence on the START_OFFSET day), WEEK_TIMES (1 to 6, for TIMES),
 # TIME ("HH:MM", any time by default), ASSIGNEES (comma separated user ids, none by default) and START_OFFSET (days
 # from today, may be negative, 0 by default), and for a rotation (spec 175) ROTATION_MEMBERS (comma separated user ids,
 # in order), ROTATION_UNIT (OCCURRENCE default, WEEK or MONTH) and ROTATION_START (a user id, the first member by

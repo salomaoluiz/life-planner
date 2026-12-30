@@ -29,6 +29,7 @@ const notifications = {
   filter: {
     all: "Todos",
     finance: "Finanças",
+    routines: "Rotinas",
     stock: "Estoque",
     travel: "Viagens",
     unread: "Não lidos · {{count}}",
@@ -61,6 +62,14 @@ const notifications = {
     title: "Receba avisos de validade e contas",
   },
   reminderBadge: "LEMBRETE · {{time}}",
+  routineSwap: {
+    accepted: '{{name}} pegou "{{task}}" {{when}}.',
+    changed: '{{name}} mudou "{{task}}" {{when}} para {{owner}}.',
+    newPass:
+      "{{name}} pede para você pegar uma tarefa: {{task}} · {{when}}. Toque para aceitar ou recusar.",
+    newSwap: "{{name}} propõe uma troca: {{theirs}} por {{yours}}.",
+    refused: '{{name}} recusou "{{task}}" {{when}}.',
+  },
   settings: {
     daysBefore_one: "{{count}} dia antes",
     daysBefore_other: "{{count}} dias antes",
@@ -84,6 +93,9 @@ const notifications = {
     quietFrom: "Silêncio a partir de",
     quietTo: "Até",
     remove: "Remover",
+    routineGroup: "Rotinas",
+    routineHint:
+      "Aviso urgente quando alguém pede para você pegar ou trocar uma tarefa, responde ao seu pedido ou muda de quem é a vez",
     summaryInQuiet: "Escolha um horário fora do silêncio",
     summaryTime: "Resumo diário às",
     test: "Enviar aviso de teste",
@@ -147,6 +159,7 @@ const notifications = {
     FINANCE_INVOICE_DUE: "Fatura vencendo",
     INVESTMENT_REVIEW_DUE: "Revisões de investimentos",
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
+    ROUTINE_SWAP: "Pedidos de rotina",
     STOCK_EXPIRING: "Validade chegando",
     STOCK_OPENED_EXPIRING: "Aberto perto de vencer",
     TRAVEL_BOOKING: "Reservas",

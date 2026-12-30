@@ -12,6 +12,8 @@ export interface AvatarStackPerson {
 export interface AvatarStackProps {
   /** Spoken for the whole stack: the names behind the circles */
   accessibilityLabel?: string;
+  /** Spec 177: the exact diameter in px of the circles (26 on the web row, 24 on the phone row of Today) */
+  diameter?: number;
   /** Circles drawn before "+N" (4 by default) */
   max?: number;
   people: AvatarStackPerson[];
@@ -31,9 +33,9 @@ function AvatarStack(props: AvatarStackProps) {
       alignItems: "center",
       backgroundColor: colors.surfaceRaised,
       borderRadius: radius.full,
-      height: 28,
+      height: props.diameter ?? 28,
       justifyContent: "center",
-      minWidth: 28,
+      minWidth: props.diameter ?? 28,
       paddingHorizontal: spacing.xxs,
     },
     row: { alignItems: "center", flexDirection: "row", gap: spacing.xxs },
@@ -52,6 +54,7 @@ function AvatarStack(props: AvatarStackProps) {
     >
       {shown.map((person, index) => (
         <Avatar
+          diameter={props.diameter}
           key={`${person.name}-${index}`}
           name={person.name}
           photoUrl={person.photoUrl}

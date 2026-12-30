@@ -14,7 +14,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     items: [occurrence()],
     previous: [],
     routines: {},
-    summary: { done: 0, due: 1, skipped: 0 },
+    summary: { done: 0, due: 1, incomingRequests: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -41,8 +41,12 @@ function occurrence(
   overrides: Partial<RoutineOccurrence> = {},
 ): RoutineOccurrence {
   return {
+    canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    override: null,
+    ownerUserId: null,
+    request: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -53,6 +57,7 @@ function occurrence(
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "EXACT", time: "20:00" },
+      weight: 2,
     },
     taskId: "t-1",
     turnUserId: null,
@@ -67,13 +72,23 @@ it("SHOULD mark the occurrence AND recount the summary", () => {
   const day = applyMarkToDay(dayOf(), target, mark(), clock);
 
   expect(day.items[0]).toMatchObject({ mark: mark(), state: "DONE" });
-  expect(day.summary).toEqual({ done: 1, due: 1, skipped: 0 });
+  expect(day.summary).toEqual({
+    done: 1,
+    due: 1,
+    incomingRequests: 0,
+    skipped: 0,
+  });
 });
 
 it("SHOULD count a skipped occurrence out of the due ones", () => {
   const day = applyMarkToDay(dayOf(), target, mark("SKIPPED"), clock);
 
-  expect(day.summary).toEqual({ done: 0, due: 0, skipped: 1 });
+  expect(day.summary).toEqual({
+    done: 0,
+    due: 0,
+    incomingRequests: 0,
+    skipped: 1,
+  });
 });
 
 it("SHOULD return an overdue state when a mark of a past day is undone", () => {
@@ -125,6 +140,7 @@ describe("TIMES_PER_WEEK", () => {
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "ANY" },
+      weight: 2,
     },
     week: { done: 1, target: 2 },
   });
@@ -157,6 +173,7 @@ describe("TIMES_PER_WEEK", () => {
 
   it("SHOULD bring a week goal back to the day items on undo", () => {
     const goal = occurrence({
+      canRequest: false,
       dueDate: "2026-12-20",
       mark: mark(),
       state: "DONE",
@@ -173,6 +190,7 @@ describe("TIMES_PER_WEEK", () => {
     expect(day.weekGoals).toEqual([]);
     expect(day.items).toHaveLength(1);
     expect(day.items[0]).toMatchObject({
+      canRequest: false,
       dueDate: "2026-12-21",
       mark: null,
       state: "PENDING",

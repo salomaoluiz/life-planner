@@ -153,6 +153,7 @@ function useOccurrenceMutations(input: { clock: RoutineClock; meId: string }) {
   return {
     dismissToast: () => setToast(null),
     markDone,
+    notify: showToast,
     toast,
     undo,
   };

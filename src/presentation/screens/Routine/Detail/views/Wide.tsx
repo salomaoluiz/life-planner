@@ -217,7 +217,12 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
           vm.tasks.map((model) => (
             <Fragment key={model.id}>
               <Divider />
-              <TaskRow compact={compact} model={model} onPress={onPress} />
+              <TaskRow
+                compact={compact}
+                model={model}
+                onPress={onPress}
+                onTurns={vm.onTurns}
+              />
             </Fragment>
           ))
         )}

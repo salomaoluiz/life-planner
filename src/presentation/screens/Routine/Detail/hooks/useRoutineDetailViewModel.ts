@@ -221,6 +221,7 @@ function useRoutineDetailViewModel() {
         openModal("routines_task_form", { id: taskId, routineId: routine.id });
       }
     },
+    onTurns: (taskId: string) => openModal("routines_task_turns", { taskId }),
     readOnly,
     rotationCount,
     routine,

@@ -86,6 +86,10 @@ export function resolveActivityTarget(
       };
     case "ROUTINE":
       return { path: `/routines/detail/${id}` };
+    case "ROUTINE_SWAP_REQUEST":
+    case "ROUTINE_TURN_OVERRIDE":
+      // Spec 177: a request or a turn change opens Today (the snapshot carries names, not ids).
+      return { path: "/routines/today" };
     case "ROUTINE_TASK":
       // The snapshot of a task carries no routine id: the task opens the routines list.
       return { path: "/routines" };

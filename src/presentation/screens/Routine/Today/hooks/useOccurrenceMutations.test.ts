@@ -23,8 +23,12 @@ const clock = { minutes: 9 * 60, today: "2026-12-21" };
 
 function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
   return {
+    canRequest: false,
     dueDate,
     mark: null,
+    override: null,
+    ownerUserId: null,
+    request: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -35,6 +39,7 @@ function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "ANY" },
+      weight: 2,
     },
     taskId,
     turnUserId: null,
@@ -51,7 +56,7 @@ function day(): RoutineDay {
     items: [occurrence("a"), occurrence("b")],
     previous: [],
     routines: {},
-    summary: { done: 0, due: 2, skipped: 0 },
+    summary: { done: 0, due: 2, incomingRequests: 0, skipped: 0 },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],

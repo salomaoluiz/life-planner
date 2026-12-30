@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.43.0] - 2026-12-30
+
+### Added
+
+- Ask someone to take a routine task or propose a swap: a "Requests for you" block on Today with Accept and Refuse, and a push for the other person (spec 177).
+- Change whose turn it is for one date, with no acceptance and with the week load before and after; it shows in the history (spec 177).
+- A "Next 14 days" list per rotation or single-assignee task, with the same request menu as Today (spec 177).
+- The Today item of the Routines menu shows the number of open requests (spec 177).
+
 ## [5.42.1] - 2026-12-29
 
 ### Fixed

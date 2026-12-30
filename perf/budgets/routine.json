@@ -8,6 +8,15 @@
   "routine.balance.render.mount": {
     "maxCommits": 3
   },
+  "routine.change-owner.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_change_owner"
+  },
+  "routine.change-owner.render.mount": {
+    "maxCommits": 4
+  },
   "routine.mark-by.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -62,6 +71,15 @@
   "routine.skip.render.mount": {
     "maxCommits": 4
   },
+  "routine.swap-request.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_swap_request"
+  },
+  "routine.swap-request.render.mount": {
+    "maxCommits": 4
+  },
   "routine.task-form.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
@@ -71,10 +89,19 @@
   "routine.task-form.render.mount": {
     "maxCommits": 4
   },
+  "routine.task-turns.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_task_turns"
+  },
+  "routine.task-turns.render.mount": {
+    "maxCommits": 4
+  },
   "routine.today.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,
-    "maxRequests": 3,
+    "maxRequests": 4,
     "route": "app/(app)/(tabs)/routines/today.tsx"
   },
   "routine.today.render.mount": {

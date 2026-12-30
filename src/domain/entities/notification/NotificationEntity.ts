@@ -2,13 +2,19 @@ type DevicePlatform = "ANDROID" | "IOS" | "WEB";
 type NotificationItemState = "DUE_TODAY" | "OVERDUE" | "UPCOMING";
 type NotificationKind = "REMINDER" | "SUMMARY" | "URGENT";
 type NotificationLocale = "en-US" | "pt-BR";
-type NotificationModule = "FINANCE" | "INVESTMENT" | "STOCK" | "TRAVEL";
+type NotificationModule =
+  | "FINANCE"
+  | "INVESTMENT"
+  | "ROUTINE"
+  | "STOCK"
+  | "TRAVEL";
 // Spec 124: the notice center, the preferences and the devices. Same enum values as the API.
 type NotificationType =
   | "FINANCE_BILL_DUE"
   | "FINANCE_INVOICE_DUE"
   | "INVESTMENT_REVIEW_DUE"
   | "MARKET_DATA_SOURCE"
+  | "ROUTINE_SWAP"
   | "STOCK_EXPIRING"
   | "STOCK_OPENED_EXPIRING"
   | "TRAVEL_BOOKING"
@@ -34,6 +40,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "TRAVEL_BUDGET",
   "TRAVEL_FX_ALERT",
   "TRAVEL_CLOSING",
+  "ROUTINE_SWAP",
 ];
 
 // Spec 157: the types of the "Trips" card of the settings.
@@ -46,6 +53,9 @@ const TRAVEL_TYPES: NotificationType[] = [
   "TRAVEL_FX_ALERT",
   "TRAVEL_CLOSING",
 ];
+
+// Spec 177: the types of the "Routines" card of the settings.
+const ROUTINE_TYPES: NotificationType[] = ["ROUTINE_SWAP"];
 
 interface NotificationDeviceEntity {
   enabled: boolean;
@@ -116,6 +126,8 @@ interface NotificationPreferencesPatch {
 
 interface NotificationSnapshot {
   accountName?: string;
+  // Spec 177: what a routine swap notice shows without reading the request again.
+  actorName?: string;
   // Spec 157: what a travel notice shows without reading the trip again.
   anticipated?: boolean;
   bookingId?: string;
@@ -142,11 +154,18 @@ interface NotificationSnapshot {
   quantity?: number;
   rate?: string;
   reason?: "BRAPI_EXHAUSTED" | "BRAPI_RESERVED" | "CLOSE_MISSING";
+  requestId?: string;
   resetsOn?: string;
+  swapEvent?: "ACCEPTED" | "CHANGED" | "REFUSED" | "REQUEST" | "TAKEN";
+  swapKind?: "PASS" | "SWAP";
+  taskName?: string;
+  theirsName?: string;
   tripId?: string;
   tripName?: string;
   unit?: string;
   valueCents?: number;
+  when?: string;
+  yoursName?: string;
 }
 
 interface NotificationSummaryPreview {
@@ -171,7 +190,7 @@ interface RegisterNotificationDeviceInput {
   webKeys?: { auth: string; p256dh: string };
 }
 
-export { NOTIFICATION_TYPES, TRAVEL_TYPES };
+export { NOTIFICATION_TYPES, ROUTINE_TYPES, TRAVEL_TYPES };
 export type {
   DevicePlatform,
   NotificationDeviceEntity,

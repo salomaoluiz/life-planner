@@ -11,6 +11,8 @@ export type RoutineErrorCode =
   | "MARK_DATE_NOT_DUE"
   | "MARK_DATE_OUT_OF_RANGE"
   | "MARK_DONE_BY_INVALID"
+  | "MESSAGE_TOO_LONG"
+  | "OWNER_NOT_MEMBER"
   | "ROTATION_MEMBER_DUPLICATED"
   | "ROTATION_MEMBER_NOT_MEMBER"
   | "ROTATION_MEMBERS_COUNT"
@@ -23,6 +25,10 @@ export type RoutineErrorCode =
   | "ROUTINE_NAME_TAKEN"
   | "ROUTINE_OWNER_CHANGE_NOT_ALLOWED"
   | "SKIP_REASON_TOO_LONG"
+  | "SWAP_COUNTERPART_INVALID"
+  | "SWAP_NOT_ALLOWED"
+  | "SWAP_TARGET_INVALID"
+  | "SWAP_TARGET_REQUIRED"
   | "TASK_ARCHIVED"
   | "TASK_ASSIGNEES_CHANGED"
   | "TASK_DATES_INVALID"
@@ -45,6 +51,8 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   MARK_DATE_NOT_DUE: "routines.errors.MARK_DATE_NOT_DUE",
   MARK_DATE_OUT_OF_RANGE: "routines.errors.MARK_DATE_OUT_OF_RANGE",
   MARK_DONE_BY_INVALID: "routines.errors.MARK_DONE_BY_INVALID",
+  MESSAGE_TOO_LONG: "routines.errors.MESSAGE_TOO_LONG",
+  OWNER_NOT_MEMBER: "routines.errors.OWNER_NOT_MEMBER",
   ROTATION_MEMBER_DUPLICATED: "routines.errors.ROTATION_MEMBER_DUPLICATED",
   ROTATION_MEMBER_NOT_MEMBER: "routines.errors.ROTATION_MEMBER_NOT_MEMBER",
   ROTATION_MEMBERS_COUNT: "routines.errors.ROTATION_MEMBERS_COUNT",
@@ -58,6 +66,10 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   ROUTINE_OWNER_CHANGE_NOT_ALLOWED:
     "routines.errors.ROUTINE_OWNER_CHANGE_NOT_ALLOWED",
   SKIP_REASON_TOO_LONG: "routines.errors.SKIP_REASON_TOO_LONG",
+  SWAP_COUNTERPART_INVALID: "routines.errors.SWAP_COUNTERPART_INVALID",
+  SWAP_NOT_ALLOWED: "routines.errors.SWAP_NOT_ALLOWED",
+  SWAP_TARGET_INVALID: "routines.errors.SWAP_TARGET_INVALID",
+  SWAP_TARGET_REQUIRED: "routines.errors.SWAP_TARGET_REQUIRED",
   TASK_ARCHIVED: "routines.errors.TASK_ARCHIVED",
   TASK_ASSIGNEES_CHANGED: "routines.errors.TASK_ASSIGNEES_CHANGED",
   TASK_DATES_INVALID: "routines.errors.TASK_DATES_INVALID",
@@ -70,6 +82,17 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   WEIGHT_INVALID: "routines.errors.WEIGHT_INVALID",
   WEIGHT_NOT_ALLOWED: "routines.errors.WEIGHT_NOT_ALLOWED",
 };
+
+const NOT_ALLOWED = {
+  ALREADY_REQUESTED: "routines.swap.error.notAllowed.ALREADY_REQUESTED",
+  ASSIGNMENT_MODE: "routines.swap.error.notAllowed.ASSIGNMENT_MODE",
+  MARKED: "routines.swap.error.notAllowed.MARKED",
+  NOT_FAMILY: "routines.swap.error.notAllowed.NOT_FAMILY",
+  NOT_OWNER: "routines.swap.error.notAllowed.NOT_OWNER",
+  OUT_OF_RANGE: "routines.swap.error.notAllowed.OUT_OF_RANGE",
+  OVERDUE: "routines.swap.error.notAllowed.OVERDUE",
+  TIMES_PER_WEEK: "routines.swap.error.notAllowed.TIMES_PER_WEEK",
+} as const satisfies Record<string, TranslationKeys>;
 
 // Spec 173 section 7: the 422 code of a refusal; undefined for any other error.
 export function routineErrorCode(error: unknown): RoutineErrorCode | undefined {
@@ -84,6 +107,12 @@ export function routineErrorCode(error: unknown): RoutineErrorCode | undefined {
 // text for).
 export function routineErrorKey(error: unknown): TranslationKeys {
   const code = routineErrorCode(error);
+  const reason = error instanceof RoutineRefused ? error.reason : undefined;
+
+  // Spec 177 FR 2: a refused request says why (`details.reason`).
+  if (code === "SWAP_NOT_ALLOWED" && reason && reason in NOT_ALLOWED) {
+    return NOT_ALLOWED[reason as keyof typeof NOT_ALLOWED];
+  }
 
   return code ? MESSAGES[code] : "routines.errors.generic";
 }

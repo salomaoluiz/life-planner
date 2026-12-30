@@ -20,11 +20,13 @@ import {
   NAVIGATION_ITEMS,
   SETTINGS_PATH,
 } from "@screens/Navigation/models/navigationItems";
+import useRoutineBadges from "@screens/Routine/hooks/useRoutineBadges";
 import useVisibleRoutineSections from "@screens/Routine/hooks/useVisibleRoutineSections";
 import {
   getRoutineSection,
   getRoutineSectionPath,
 } from "@screens/Routine/Layout/models/routineSections";
+import routineTestIds from "@screens/Routine/testIds";
 import {
   getStockSection,
   getStockSectionPath,
@@ -98,6 +100,10 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
   );
 
   const activeRouteName = state.routes[state.index].name;
+  // Spec 177 FR 20: the requests count on "Today" is read only while Routines is the open module.
+  const routineBadges = useRoutineBadges({
+    enabled: activeRouteName === "routines",
+  });
   const activeChildPath = activeChildPathOf(activeRouteName, pathname);
 
   const items: NavigationRailItem[] = NAVIGATION_ITEMS.map((item) => ({
@@ -108,6 +114,15 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
       )
       .map((child) => ({
         badge: child.section === "inbox" ? inboxBadge : undefined,
+        ...(child.path === "/routines/today" && routineBadges.today > 0
+          ? {
+              count: routineBadges.today,
+              countLabel: t("routines.nav.todayBadge", {
+                count: routineBadges.today,
+              }),
+              countTestID: routineTestIds.today.navBadge,
+            }
+          : {}),
         label: t(child.labelKey),
         path: child.path,
         testID: child.testID,

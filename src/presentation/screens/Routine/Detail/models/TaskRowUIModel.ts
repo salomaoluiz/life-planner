@@ -35,6 +35,8 @@ const SUMMARY_KEYS = {
 // Spec 173 FR 23: name, "frequency · time", and who does it.
 class TaskRowUIModel {
   readonly assigneeMode: AssigneeMode;
+  // Spec 177 FR 23: rotation and single-assignee family tasks open the "Next 14 days" list.
+  readonly hasTurns: boolean;
   readonly id: string;
   readonly name: string;
   readonly people: TaskPerson[];
@@ -78,6 +80,12 @@ class TaskRowUIModel {
           .map((id) => context.members.get(id))
           .filter((person): person is TaskPerson => person !== undefined)
       : [];
+
+    this.hasTurns =
+      context.isFamily &&
+      task.archivedAt === null &&
+      task.frequency.kind !== "TIMES_PER_WEEK" &&
+      (rotation !== null || task.assigneeIds.length === 1);
 
     if (!context.isFamily) {
       this.assigneeMode = "none";

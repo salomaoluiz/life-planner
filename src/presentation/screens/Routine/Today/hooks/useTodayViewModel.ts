@@ -1,5 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { useUser } from "@application/providers/user";
@@ -9,12 +9,14 @@ import {
   RoutineDay,
   RoutineOccurrence,
   RoutinesPage,
+  RoutineSwapRequest,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import {
   groupRoutineDay,
   ME_KEY,
 } from "@domain/services/routine/groupRoutineDay";
+import { isExpired } from "@domain/services/routine/routineSwapExpiry";
 import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
@@ -23,6 +25,7 @@ import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
+import useSwapRequests from "@screens/Routine/hooks/useSwapRequests";
 import { addDays } from "@screens/Routine/models/dates";
 import { routineTimeLabel } from "@screens/Routine/models/routineSummary";
 import routineTestIds from "@screens/Routine/testIds";
@@ -33,8 +36,15 @@ import {
   OccurrenceUI,
   toOccurrenceUIModel,
 } from "../models/OccurrenceUIModel";
+import {
+  acceptedMessage,
+  refusedMessage,
+  RequestCardUI,
+  toRequestCardUI,
+} from "../models/requestUIModel";
 import useMinuteClock from "./useMinuteClock";
 import useOccurrenceMutations from "./useOccurrenceMutations";
+import useRequestMutations from "./useRequestMutations";
 import useTodayUiState from "./useTodayUiState";
 
 export interface OwnerChip {
@@ -91,10 +101,21 @@ function useTodayViewModel() {
   const [ownerFilter, setOwnerFilter] = useState(ALL_OWNERS);
   const [doneOpen, setDoneOpen] = useState<boolean>();
   const [nextOpen, setNextOpen] = useState(false);
+  // Spec 177: a notice opens `/routines/today?date=<dueDate>&request=<id>`: the day is selected, then the params go.
+  const params = useLocalSearchParams<{ date?: string; request?: string }>();
+
+  useEffect(() => {
+    if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
+      setDate(params.date);
+      router.setParams({ date: undefined, request: undefined });
+    }
+  }, [params.date]);
   const query = useRoutineDay({ date });
   const day = query.data;
   const clock = useMinuteClock(day?.timeZone);
   const mutations = useOccurrenceMutations({ clock, meId });
+  const requestMutations = useRequestMutations(mutations.notify);
+  const swapRequests = useSwapRequests();
   const today = day?.today ?? clock.today;
   const current = day?.date ?? date ?? today;
   const isToday = current === today;
@@ -166,6 +187,30 @@ function useTodayViewModel() {
       timeZone: day?.timeZone,
     });
   }
+
+  // Spec 177 FR 20: the incoming requests ordered by expiry (the API order), minus the expired ones and the ones that
+  // already turned into a result card.
+  const now = new Date();
+  function requestInput(request: RoutineSwapRequest) {
+    return { languageTag, now, request, t, timeZone: day?.timeZone, today };
+  }
+  const requestCards: RequestCardUI[] = (swapRequests.data?.incoming ?? [])
+    .filter(
+      (request) =>
+        !isExpired(request.expiresAt, now) &&
+        requestMutations.results[request.id] === undefined,
+    )
+    .map((request) => toRequestCardUI(requestInput(request)));
+  const requestResults = Object.entries(requestMutations.results).map(
+    ([id, result]) => ({
+      id,
+      message:
+        result.kind === "accepted"
+          ? acceptedMessage(requestInput(result.request))
+          : refusedMessage(requestInput(result.request)),
+      result,
+    }),
+  );
 
   function sectionTitle(key: string, count: number): string {
     if (ui.group === "PERIOD") {
@@ -300,11 +345,29 @@ function useTodayViewModel() {
     isEmpty: !!day && !hasAnything,
     isLoading: query.isFetching && !day,
     isToday,
+    meId,
     mutations,
     next,
     nextOpen,
     nextTitle: t("routines.today.next", { count: next.length }),
     noRoutines,
+    onAcceptRequest: (card: RequestCardUI) =>
+      void requestMutations.accept(card.request),
+    onBackRequest: (id: string) => void requestMutations.back(id),
+    onCancelRequest: (model: OccurrenceUI) => {
+      const id = model.occurrence.request?.id;
+
+      if (id) {
+        void requestMutations.cancel(id);
+      }
+    },
+    onChangeOwner: (model: OccurrenceUI) =>
+      openLater(() =>
+        openModal("routines_change_owner", {
+          dueDate: model.dueDate,
+          taskId: model.taskId,
+        }),
+      ),
     onCheck: (model: OccurrenceUI) => {
       if (model.readOnly) {
         return;
@@ -337,20 +400,43 @@ function useTodayViewModel() {
         }),
       ),
     onOwnerChange: setOwnerFilter,
+    onPass: (model: OccurrenceUI) =>
+      openLater(() =>
+        openModal("routines_swap_request", {
+          dueDate: model.dueDate,
+          kind: "PASS",
+          taskId: model.taskId,
+        }),
+      ),
     onPrev: () => goTo(addDays(current, -1)),
+    onRefuseRequest: (card: RequestCardUI) =>
+      void requestMutations.refuse(card.request),
     onRetry: async () => query.refetch(),
     onSkip: (model: OccurrenceUI) =>
       openLater(() => openModal("routines_skip", paramsOf(model))),
+    onSwap: (model: OccurrenceUI) =>
+      openLater(() =>
+        openModal("routines_swap_request", {
+          dueDate: model.dueDate,
+          kind: "SWAP",
+          taskId: model.taskId,
+        }),
+      ),
     onToggleDone: (open: boolean) => setDoneOpen(!open),
     onToggleNext: () => setNextOpen(!nextOpen),
     onUndo: (model: OccurrenceUI) => {
       void mutations.undo(model.occurrence);
     },
+    onUndoRequest: (id: string) => void requestMutations.undo(id),
     ownerFilter,
     previous,
     previousTitle: t("routines.today.previous", { count: previous.length }),
     progress: grouped?.progress ?? { done: 0, skipped: 0, total: 0 },
+    requestBusyId: requestMutations.busy,
+    requestCards,
+    requestResults,
     sections,
+    today,
     weekGoals,
     weekGoalTitle: `✓ ${t("routines.today.weekGoal")}`,
   };

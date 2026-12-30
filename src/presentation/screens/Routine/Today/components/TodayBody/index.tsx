@@ -8,6 +8,7 @@ import { TodayVM } from "@screens/Routine/Today/hooks";
 import { OccurrenceUI } from "@screens/Routine/Today/models/OccurrenceUIModel";
 
 import OccurrenceRow from "../OccurrenceRow";
+import RequestsBlock from "../RequestsBlock";
 import TodaySection from "../TodaySection";
 import useStyles from "./styles";
 
@@ -32,15 +33,34 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
       <OccurrenceRow
         compact={compact}
         key={model.key}
+        meId={vm.meId}
         model={model}
+        onCancelRequest={vm.onCancelRequest}
+        onChange={vm.onChangeOwner}
         onCheck={vm.onCheck}
         onMarkBy={vm.onMarkBy}
         onOpenTask={vm.onOpenTask}
+        onPass={vm.onPass}
         onSkip={vm.onSkip}
+        onSwap={vm.onSwap}
         onUndo={vm.onUndo}
+        today={vm.today}
       />
     );
   }
+
+  const requests = (
+    <RequestsBlock
+      busyId={vm.requestBusyId}
+      compact={compact}
+      items={vm.requestCards}
+      onAccept={vm.onAcceptRequest}
+      onBack={vm.onBackRequest}
+      onRefuse={vm.onRefuseRequest}
+      onUndo={vm.onUndoRequest}
+      results={vm.requestResults}
+    />
+  );
 
   if (vm.isLoading) {
     return (
@@ -77,16 +97,20 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
 
   if (vm.isEmpty) {
     return (
-      <Text.Body
-        testID={ids.empty}
-        tone="secondary"
-        value={t("routines.today.empty")}
-      />
+      <View style={styles.root}>
+        {requests}
+        <Text.Body
+          testID={ids.empty}
+          tone="secondary"
+          value={t("routines.today.empty")}
+        />
+      </View>
     );
   }
 
   return (
     <View style={styles.root}>
+      {requests}
       {vm.previous.length > 0 ? (
         <TodaySection
           testID={ids.section("PREVIOUS")}

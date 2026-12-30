@@ -21,6 +21,7 @@ import useUnreadCount from "./useUnreadCount";
 export type NotificationFilter =
   | "all"
   | "FINANCE"
+  | "ROUTINE"
   | "STOCK"
   | "TRAVEL"
   | "unread";

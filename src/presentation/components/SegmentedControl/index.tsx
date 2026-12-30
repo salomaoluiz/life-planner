@@ -13,6 +13,8 @@ import { isWeb } from "@utils/platform";
 
 export interface SegmentedControlProps {
   accessibilityLabel: string;
+  /** Spec 177: the dialog segmented of the request modal: track radius 12, segments 40 px high with radius 9, 14/800 */
+  dense?: boolean;
   disabled?: boolean;
   /** Spec 170: when this number changes (and is above 0) the control takes the keyboard / screen reader focus */
   focusToken?: number;
@@ -35,6 +37,10 @@ interface FocusableDomNode {
 }
 
 type SegmentTone = "accent" | "expense" | "income";
+
+const DENSE_SEGMENT_HEIGHT = 40;
+const DENSE_SEGMENT_RADIUS = 9;
+const DENSE_TRACK_RADIUS = 12;
 
 function SegmentedControl(props: SegmentedControlProps) {
   const { colors, isDark, radius, sizes, spacing } = useKitTheme();
@@ -72,12 +78,14 @@ function SegmentedControl(props: SegmentedControlProps) {
   const styles = StyleSheet.create({
     segment: {
       alignItems: "center",
-      borderRadius: radius.sm,
+      borderRadius: props.dense ? DENSE_SEGMENT_RADIUS : radius.sm,
       flexBasis: "auto",
       flexGrow: 1,
       flexShrink: 0,
       justifyContent: "center",
-      minHeight: sizes.touchTarget - spacing.xs,
+      minHeight: props.dense
+        ? DENSE_SEGMENT_HEIGHT
+        : sizes.touchTarget - spacing.xs,
       paddingHorizontal: spacing.sm,
     },
     selected: {
@@ -91,7 +99,7 @@ function SegmentedControl(props: SegmentedControlProps) {
     },
     track: {
       backgroundColor: isDark ? colors.surface : colors.surfaceRaised,
-      borderRadius: radius.md,
+      borderRadius: props.dense ? DENSE_TRACK_RADIUS : radius.md,
       flexDirection: "row",
       gap: spacing.xxs,
       padding: spacing.xxs,
@@ -131,6 +139,7 @@ function SegmentedControl(props: SegmentedControlProps) {
                 selected ? selectedColor(option.tone) : colors.textSecondary
               }
               numberOfLines={1}
+              {...(props.dense ? { size: 14, weight: "800" as const } : {})}
               testID={testID && `${testID}-${option.value}-label`}
               value={option.label}
             />

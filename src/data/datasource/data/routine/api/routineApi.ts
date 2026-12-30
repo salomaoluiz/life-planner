@@ -1,6 +1,7 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
+import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
 import { api } from "@infrastructure/api";
@@ -21,6 +22,37 @@ function query(values: Record<string, string | undefined>): string {
 
 // Spec 173 section 7. The `tasks/:taskId` routes are separate paths, so `tasks` is never read as a routine id.
 export const routineApi: RoutineDatasource = {
+  async acceptSwapRequest(id) {
+    try {
+      const data = await api.post<Json>(`${BASE}/swap-requests/${id}/accept`);
+
+      return {
+        item: RoutineSwapModel.toRequest(data.item as Json),
+        overrides: ((data.overrides as Json[]) ?? [])
+          .map((override) => RoutineSwapModel.toOverride(override))
+          .filter((override) => override !== null),
+      };
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - acceptSwapRequest",
+        id,
+      });
+    }
+  },
+  async cancelSwapRequest(id) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/swap-requests/${id}/cancel`,
+      );
+
+      return RoutineSwapModel.toRequest(data.item);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - cancelSwapRequest",
+        id,
+      });
+    }
+  },
   async createRoutine(body) {
     try {
       const data = await api.post<{ item: Json }>(BASE, { ...body });
@@ -47,6 +79,21 @@ export const routineApi: RoutineDatasource = {
         error,
         { datasource: "RoutineDatasource - createRoutineTask", routineId },
         body,
+      );
+    }
+  },
+  async createSwapRequest(body) {
+    try {
+      const data = await api.post<{ item: Json }>(`${BASE}/swap-requests`, {
+        ...body,
+      });
+
+      return RoutineSwapModel.toRequest(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - createSwapRequest" },
+        { ...body },
       );
     }
   },
@@ -135,6 +182,60 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async getSwapOptions({ familyId, userId }) {
+    try {
+      return RoutineSwapModel.toOccurrences(
+        await api.get<Json>(
+          `${BASE}/swap-options${query({ familyId, userId })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getSwapOptions",
+        familyId,
+      });
+    }
+  },
+  async getSwapRequests({ familyId }) {
+    try {
+      return RoutineSwapModel.toRequests(
+        await api.get<Json>(`${BASE}/swap-requests${query({ familyId })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getSwapRequests",
+        familyId,
+      });
+    }
+  },
+  async getTaskTurns({ from, taskId, to }) {
+    try {
+      return RoutineSwapModel.toTurns(
+        await api.get<Json>(
+          `${BASE}/tasks/${taskId}/turns${query({ from, to })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getTaskTurns",
+        taskId,
+      });
+    }
+  },
+  async refuseSwapRequest(id) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/swap-requests/${id}/refuse`,
+      );
+
+      return RoutineSwapModel.toRequest(data.item);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - refuseSwapRequest",
+        id,
+      });
+    }
+  },
   async setMark({ dueDate, input, taskId }) {
     try {
       const data = await api.put<{ item: Json }>(
@@ -148,6 +249,26 @@ export const routineApi: RoutineDatasource = {
         error,
         { datasource: "RoutineDatasource - setMark", dueDate, taskId },
         { ...input },
+      );
+    }
+  },
+  async setOccurrenceOwner({ dueDate, taskId, ...body }) {
+    try {
+      const data = await api.put<{ override: Json | null }>(
+        `${BASE}/tasks/${taskId}/occurrences/${dueDate}/owner`,
+        body,
+      );
+
+      return RoutineSwapModel.toOverride(data.override);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        {
+          datasource: "RoutineDatasource - setOccurrenceOwner",
+          dueDate,
+          taskId,
+        },
+        body,
       );
     }
   },

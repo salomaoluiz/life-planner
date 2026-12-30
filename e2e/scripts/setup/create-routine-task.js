@@ -8,6 +8,7 @@
 // the task), TODAY (the local date of this machine, YYYY-MM-DD), OTHER_DAY (a day of the same Monday-Sunday week as
 // today that is not today: tomorrow, or yesterday on a Sunday) and OTHER_PREV ("true" when OTHER_DAY is before today).
 // Spec 176: WEIGHT (1 to 5; when set the body carries `weight`, absent = the API default 2, so older flows are unchanged).
+// Spec 177: KIND=ONCE (one occurrence, due on the START_OFFSET day).
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -67,6 +68,8 @@ if (kind === "WEEKDAYS") {
     unit: "WEEK",
     weekdays: [1, 3, 5],
   };
+} else if (kind === "ONCE") {
+  frequency = { kind: "ONCE" };
 } else if (kind === "TIMES") {
   frequency = { kind: "TIMES_PER_WEEK", timesPerWeek: weekTimes };
 }

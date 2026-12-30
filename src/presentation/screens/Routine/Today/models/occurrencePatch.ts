@@ -78,6 +78,7 @@ export function applyMarkToDay(
     summary: {
       done: items.filter((item) => item.mark?.status === "DONE").length,
       due: items.length - skipped.length,
+      incomingRequests: day.summary.incomingRequests,
       skipped: skipped.length,
     },
     upcoming: day.upcoming.map(patch),

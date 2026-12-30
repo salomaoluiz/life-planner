@@ -29,6 +29,7 @@ const notifications = {
   filter: {
     all: "All",
     finance: "Finances",
+    routines: "Routines",
     stock: "Stock",
     travel: "Trips",
     unread: "Unread · {{count}}",
@@ -60,6 +61,14 @@ const notifications = {
     title: "Get expiry and bill notices",
   },
   reminderBadge: "REMINDER · {{time}}",
+  routineSwap: {
+    accepted: '{{name}} took "{{task}}" {{when}}.',
+    changed: '{{name}} changed "{{task}}" {{when}} to {{owner}}.',
+    newPass:
+      "{{name}} asks you to take a task: {{task}} · {{when}}. Tap to accept or refuse.",
+    newSwap: "{{name}} proposes a swap: {{theirs}} for {{yours}}.",
+    refused: '{{name}} refused "{{task}}" {{when}}.',
+  },
   settings: {
     daysBefore_one: "{{count}} day before",
     daysBefore_other: "{{count}} days before",
@@ -83,6 +92,9 @@ const notifications = {
     quietFrom: "Quiet from",
     quietTo: "Until",
     remove: "Remove",
+    routineGroup: "Routines",
+    routineHint:
+      "Urgent notice when someone asks you to take or swap a task, answers your request or changes whose turn it is",
     summaryInQuiet: "Choose a time outside quiet hours",
     summaryTime: "Daily summary at",
     test: "Send test notice",
@@ -146,6 +158,7 @@ const notifications = {
     FINANCE_INVOICE_DUE: "Invoice due",
     INVESTMENT_REVIEW_DUE: "Investment reviews",
     MARKET_DATA_SOURCE: "Market data sources",
+    ROUTINE_SWAP: "Routine requests",
     STOCK_EXPIRING: "Expiry coming",
     STOCK_OPENED_EXPIRING: "Opened, close to expiring",
     TRAVEL_BOOKING: "Bookings",

@@ -61,7 +61,7 @@ const day: RoutineDay = {
       readOnly: false,
     },
   },
-  summary: { done: 0, due: 0, skipped: 0 },
+  summary: { done: 0, due: 0, incomingRequests: 0, skipped: 0 },
   today: "2026-12-21",
   upcoming: [],
   weekGoals: [],
@@ -104,9 +104,13 @@ function mark(overrides: Partial<RoutineTaskMark> = {}): RoutineTaskMark {
 function occurrence(
   overrides: Partial<RoutineOccurrence> = {},
 ): RoutineOccurrence {
-  return {
+  const merged: RoutineOccurrence = {
+    canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    override: null,
+    ownerUserId: null,
+    request: null,
     routineId: "r-family",
     state: "PENDING",
     task: {
@@ -117,11 +121,24 @@ function occurrence(
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "EXACT", time: "20:00" },
+      weight: 2,
     },
     taskId: "t-1",
     turnUserId: null,
     week: null,
     ...overrides,
+  };
+
+  // The owner follows the turn, then the single assignee, unless the test sets it.
+  return {
+    ...merged,
+    ownerUserId:
+      "ownerUserId" in overrides
+        ? (overrides.ownerUserId ?? null)
+        : (merged.turnUserId ??
+          (merged.task.assigneeIds.length === 1
+            ? merged.task.assigneeIds[0]
+            : null)),
   };
 }
 
@@ -528,5 +545,126 @@ describe("rotation (spec 175 FR 13, 18)", () => {
 
   it("SHOULD leave an ASSIGNEES task without a turn", () => {
     expect(build(occurrence()).turn).toBeNull();
+  });
+});
+
+describe("swap badges (spec 177)", () => {
+  const now = new Date("2026-12-21T13:00:00Z");
+  const request = {
+    expiresAt: "2026-12-21T23:00:00Z",
+    id: "q-1",
+    kind: "PASS" as const,
+    nobodyLeft: false,
+    refusedById: null,
+    status: "OPEN" as const,
+    targetUserId: null,
+  };
+
+  it("SHOULD badge a request sent to the family with its expiry in the meta", () => {
+    const row = build(occurrence({ request }), tEn, { now });
+
+    expect(row.swap).toEqual({
+      kind: "sent",
+      label: "Request sent",
+      tone: "warning",
+    });
+    expect(row.meta).toBe(
+      "House · 20:00 · open to the family, expires today 23:00",
+    );
+  });
+
+  it("SHOULD name the person of a personal request", () => {
+    const row = build(
+      occurrence({ request: { ...request, targetUserId: "u-2" } }),
+      tEn,
+      { now },
+    );
+
+    expect(row.meta).toContain("to Marina, expires today 23:00");
+  });
+
+  it("SHOULD say nobody accepted yet WHEN everyone refused", () => {
+    expect(
+      build(occurrence({ request: { ...request, nobodyLeft: true } }), tEn, {
+        now,
+      }).swap?.label,
+    ).toBe("Nobody accepted yet");
+  });
+
+  it("SHOULD badge a refused request with the name", () => {
+    expect(
+      build(
+        occurrence({
+          request: {
+            ...request,
+            refusedById: "u-2",
+            status: "REFUSED",
+            targetUserId: "u-2",
+          },
+        }),
+        tEn,
+        { now },
+      ).swap,
+    ).toEqual({ kind: "refused", label: "Marina refused", tone: "expense" });
+  });
+
+  it("SHOULD badge a passed occurrence mine, with the avatar of the new owner AND the meta", () => {
+    const row = build(
+      occurrence({
+        override: {
+          changedById: "u-2",
+          previousUserId: "u-2",
+          source: "REQUEST",
+          userId: "u-1",
+        },
+        ownerUserId: "u-1",
+      }),
+    );
+
+    expect(row.swap).toEqual({
+      kind: "swapped",
+      label: "Your turn · swapped",
+      tone: "accent",
+    });
+    expect(row.meta).toBe("House · 20:00 · was Marina's, passed by Marina");
+    expect(row.assignees).toHaveLength(1);
+    expect(row.turn).toBeNull();
+  });
+
+  it("SHOULD badge a changed occurrence of someone else, in pt-BR too", () => {
+    const override = {
+      changedById: "u-1",
+      previousUserId: "u-1",
+      source: "DIRECT" as const,
+      userId: "u-2",
+    };
+    const row = build(occurrence({ override, ownerUserId: "u-2" }));
+
+    expect(row.swap).toEqual({
+      kind: "changed",
+      label: "Marina's turn · changed",
+      tone: "expense",
+    });
+    expect(row.meta).toContain("changed by You");
+    expect(
+      build(occurrence({ override, ownerUserId: "u-2" }), tPt).swap?.label,
+    ).toBe("Vez de Marina · mudada");
+  });
+
+  it("SHOULD not badge a marked row nor a row with neither", () => {
+    expect(build(occurrence()).swap).toBeNull();
+    expect(
+      build(
+        occurrence({
+          mark: mark(),
+          override: {
+            changedById: "u-2",
+            previousUserId: "u-2",
+            source: "DIRECT",
+            userId: "u-1",
+          },
+        }),
+      ).swap,
+    ).toBeNull();
   });
 });

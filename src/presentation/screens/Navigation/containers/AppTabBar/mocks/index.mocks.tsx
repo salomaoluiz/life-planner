@@ -15,6 +15,10 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("@screens/Financial/hooks/useFinancialInboxCount");
 jest.mock("@screens/Routine/hooks/useVisibleRoutineSections");
+jest.mock("@screens/Routine/hooks/useRoutineBadges", () => ({
+  __esModule: true,
+  default: () => ({ today: 0 }),
+}));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: jest.fn(() => ({ bottom: 0, left: 0, right: 0, top: 0 })),
 }));

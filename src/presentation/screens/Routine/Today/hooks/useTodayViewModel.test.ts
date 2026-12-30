@@ -21,6 +21,7 @@ import useTodayViewModel from "./useTodayViewModel";
 const mockMutations = {
   dismissToast: jest.fn(),
   markDone: jest.fn(),
+  notify: jest.fn(),
   toast: null,
   undo: jest.fn(),
 };
@@ -53,7 +54,26 @@ jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useIsFocused: jest.fn(() => true),
 }));
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), setParams: jest.fn() },
+  useLocalSearchParams: jest.fn(() => ({})),
+}));
+jest.mock("@screens/Routine/hooks/useSwapRequests", () => ({
+  __esModule: true,
+  default: () => ({ data: { incoming: [], outgoing: [] } }),
+}));
+jest.mock("./useRequestMutations", () => ({
+  __esModule: true,
+  default: () => ({
+    accept: jest.fn(),
+    back: jest.fn(),
+    busy: null,
+    cancel: jest.fn(),
+    refuse: jest.fn(),
+    results: {},
+    undo: jest.fn(),
+  }),
+}));
 jest.mock("@application/useCases", () => ({
   useCases: { getRoutinesUseCase: { execute: jest.fn() } },
 }));
@@ -72,7 +92,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 1, skipped: 0 },
+    summary: { done: 0, due: 1, incomingRequests: 0, skipped: 0 },
     timeZone: "UTC",
     today: "2026-12-21",
     upcoming: [],
@@ -86,8 +106,12 @@ function occurrence(
   overrides: Partial<RoutineOccurrence> = {},
 ): RoutineOccurrence {
   return {
+    canRequest: false,
     dueDate: "2026-12-21",
     mark: null,
+    override: null,
+    ownerUserId: null,
+    request: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -98,6 +122,7 @@ function occurrence(
       rotationNext: null,
       rotationUnit: null,
       time: { kind: "ANY" },
+      weight: 2,
     },
     taskId,
     turnUserId: null,
@@ -648,6 +673,7 @@ describe("rotation (spec 175 FR 19)", () => {
 
     return {
       ...base,
+      ownerUserId: turn,
       task: {
         ...base.task,
         assigneeIds: [],

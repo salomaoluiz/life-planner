@@ -21,8 +21,9 @@ export interface IconButtonProps {
   /** Legacy, kept until spec 014: defaults to iconMd */
   size?: number;
   testID?: string;
-  /** `outlined` (spec 176): the surface with a line, no fill */
-  variant?: "outlined" | "plain" | "raised";
+  /** `outlined` (spec 176): the surface with a line, no fill; `soft` (spec 177): the page background, no line (the
+   * close button of the request dialogs) */
+  variant?: "outlined" | "plain" | "raised" | "soft";
 }
 
 export interface IconProps {
@@ -56,6 +57,7 @@ function IconButton(props: IconButtonProps) {
       borderColor: colors.border,
       borderWidth: 1,
     },
+    soft: { backgroundColor: colors.background },
   });
 
   return (

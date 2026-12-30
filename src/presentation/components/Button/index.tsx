@@ -5,7 +5,7 @@ import Text from "@components/Text";
 import Touchable from "@components/Touchable";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
-import useStyles, { ButtonVariant } from "./styles";
+import useStyles, { ButtonSize, ButtonVariant } from "./styles";
 
 export interface ButtonProps {
   accessibilityLabel?: string;
@@ -21,8 +21,11 @@ export interface ButtonProps {
   /** Truncates the label to this many lines (RN ellipsizes at the tail); the accessibility label stays complete */
   numberOfLines?: number;
   onPress: () => void;
-  /** `sm` (spec 176): 44 px high, radius 12, the Apply of a card row */
-  size?: "lg" | "md" | "sm";
+  /** `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
+   * button of a request dialog; `sheet`: 52 px, radius 14, the full-width send button of the phone sheet */
+  size?: ButtonSize;
+  /** Spec 177: the 800 weight of the design's buttons (14 px on `sm`, 15 px otherwise) */
+  strong?: boolean;
   /** Style of the container, for layout only (for example `flex: 1` in a row) */
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -86,6 +89,9 @@ function ButtonBase(props: ButtonProps & { variant: ButtonVariant }) {
       <Text.BodyStrong
         color={labelColor}
         numberOfLines={props.numberOfLines}
+        {...(props.strong
+          ? { size: props.size === "sm" ? 14 : 15, weight: "800" as const }
+          : {})}
         testID={testID && `${testID}-label`}
         value={props.label}
       />
@@ -99,6 +105,10 @@ function Destructive(props: ButtonProps) {
 }
 function Ghost(props: ButtonProps) {
   return <ButtonBase {...props} variant="ghost" />;
+}
+/** Spec 177: the surface fill with a line, the Refuse and Cancel buttons of the request dialogs */
+function Outline(props: ButtonProps) {
+  return <ButtonBase {...props} variant="outline" />;
 }
 function Primary(props: ButtonProps) {
   return <ButtonBase {...props} variant="primary" />;
@@ -116,6 +126,7 @@ const Button = {
   /** Legacy, kept until spec 014: use Button.Primary */
   Filled: Primary,
   Ghost,
+  Outline,
   /** Legacy, kept until spec 014: use Button.Secondary */
   Outlined: Secondary,
   Primary,

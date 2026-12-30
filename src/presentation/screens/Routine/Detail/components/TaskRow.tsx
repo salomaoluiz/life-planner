@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { AvatarStack, Badge, Text, Touchable } from "@components";
+import { AvatarStack, Badge, IconButton, Text, Touchable } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import routineTestIds from "@screens/Routine/testIds";
 
@@ -12,11 +12,13 @@ export interface TaskRowProps {
   model: TaskRowUIModel;
   // Without it the row is not pressable (an archived routine or a read-only family).
   onPress?: (id: string) => void;
+  // Spec 177 FR 23: opens the "Next 14 days" list of the task.
+  onTurns?: (id: string) => void;
 }
 
 // Spec 173 FR 23: the name, "frequency · time", and on the right who does it: "Any member" when nobody is assigned,
 // avatars for one person, "Anyone" and avatars for several.
-function TaskRow({ compact, model, onPress }: TaskRowProps) {
+function TaskRow({ compact, model, onPress, onTurns }: TaskRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
   const several = model.assigneeMode === "several";
@@ -77,34 +79,48 @@ function TaskRow({ compact, model, onPress }: TaskRowProps) {
     );
   }
 
+  const turns =
+    model.hasTurns && onTurns ? (
+      <IconButton
+        accessibilityLabel={t("routines.turns.open", { name: model.name })}
+        name="calendar-clock"
+        onPress={() => onTurns(model.id)}
+        testID={routineTestIds.detail.turns(model.id)}
+        variant="plain"
+      />
+    ) : null;
+
   return (
-    <Touchable
-      accessibilityLabel={model.name}
-      accessibilityRole="button"
-      disabled={!onPress}
-      onPress={() => onPress?.(model.id)}
-      style={styles.taskRow}
-      testID={routineTestIds.detail.taskRow(model.id)}
-    >
-      <View style={styles.taskText}>
-        <Text.BodyStrong numberOfLines={2} value={model.name} />
-        <Text.Caption tone="secondary">
-          {summary}
-          {model.weightText ? (
-            <>
-              {" · "}
-              <Text.Caption
-                testID={routineTestIds.detail.weight(model.id)}
-                tone="secondary"
-                value={model.weightText}
-              />
-            </>
-          ) : null}
-        </Text.Caption>
-        {compact ? chip : null}
-      </View>
-      {renderAssignees()}
-    </Touchable>
+    <View style={styles.taskLine}>
+      <Touchable
+        accessibilityLabel={model.name}
+        accessibilityRole="button"
+        disabled={!onPress}
+        onPress={() => onPress?.(model.id)}
+        style={styles.taskRow}
+        testID={routineTestIds.detail.taskRow(model.id)}
+      >
+        <View style={styles.taskText}>
+          <Text.BodyStrong numberOfLines={2} value={model.name} />
+          <Text.Caption tone="secondary">
+            {summary}
+            {model.weightText ? (
+              <>
+                {" · "}
+                <Text.Caption
+                  testID={routineTestIds.detail.weight(model.id)}
+                  tone="secondary"
+                  value={model.weightText}
+                />
+              </>
+            ) : null}
+          </Text.Caption>
+          {compact ? chip : null}
+        </View>
+        {renderAssignees()}
+      </Touchable>
+      {turns}
+    </View>
   );
 }
 

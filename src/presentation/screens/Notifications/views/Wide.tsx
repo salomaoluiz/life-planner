@@ -21,6 +21,7 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import NotificationPermissionCard from "../containers/NotificationPermissionCard";
 import { NotificationsVM } from "../hooks";
 import { NoticeItemRow, NoticeRow } from "../models/NoticeUIModel";
+import { routineItemLabel } from "../models/routineNoticeLabel";
 import { travelItemLabel } from "../models/travelNoticeLabel";
 import useStyles from "../styles";
 import notificationsTestIds from "../testIds";
@@ -37,6 +38,10 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
 
   // Spec 132: a data source warning reads from its reason; every other item keeps its stored name.
   function itemLabel(item: NoticeItemRow): string {
+    if (item.type.startsWith("ROUTINE_")) {
+      return routineItemLabel(item, t);
+    }
+
     if (item.type.startsWith("TRAVEL_")) {
       return travelItemLabel(item, t);
     }
@@ -204,6 +209,7 @@ function Wide({ vm }: AdaptiveViewProps<NotificationsVM>) {
           { label: t("notifications.filter.stock"), value: "STOCK" },
           { label: t("notifications.filter.finance"), value: "FINANCE" },
           { label: t("notifications.filter.travel"), value: "TRAVEL" },
+          { label: t("notifications.filter.routines"), value: "ROUTINE" },
         ]}
         testID={notificationsTestIds.filter}
         value={vm.filter}

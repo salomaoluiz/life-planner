@@ -70,6 +70,7 @@ describe("preferencesFromJSON", () => {
       FINANCE_INVOICE_DUE: false,
       INVESTMENT_REVIEW_DUE: true,
       MARKET_DATA_SOURCE: true,
+      ROUTINE_SWAP: true,
       STOCK_EXPIRING: true,
       STOCK_OPENED_EXPIRING: true,
       TRAVEL_BOOKING: true,

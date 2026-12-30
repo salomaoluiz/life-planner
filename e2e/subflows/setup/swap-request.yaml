@@ -1,0 +1,11 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 177. Params: TOKEN (the acting user), ACTION (create, accept, refuse, cancel or owner). accept, refuse and cancel:
+# REQUEST_ID or FIRST=true (the first incoming request of that user). create: TASK_ID, DUE_DATE, KIND (PASS or SWAP),
+# TARGET_USER_ID (empty = open to the family), SWAP_TASK_ID, SWAP_DUE_DATE, MESSAGE. owner: TASK_ID, DUE_DATE, USER_ID.
+# Output: REQUEST_ID.
+- runScript:
+    file: ../../scripts/setup/swap-request.js
+    env:
+      TOKEN: ${TOKEN}
+      ACTION: ${ACTION}
