@@ -97,3 +97,18 @@ it("SHOULD draw the thin 6 px bar (spec 178)", () => {
     StyleSheet.flatten(screen.getByTestId("progress-fill").props.style).height,
   ).toBe(6);
 });
+
+it("SHOULD draw the 10 px Home bar AND keep 8 px by default (spec 181)", () => {
+  setup({ size: "home" });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-fill").props.style).height,
+  ).toBe(10);
+
+  screen.unmount();
+  setup();
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("progress-fill").props.style).height,
+  ).toBe(8);
+});

@@ -11,11 +11,11 @@
   "home.home.mount.cold": {
     "maxDepth": 2,
     "maxDuplicates": 0,
-    "maxRequests": 13,
+    "maxRequests": 14,
     "route": "app/(app)/(tabs)/index/index.tsx"
   },
   "home.home.render.mount": {
-    "maxCommits": 3
+    "maxCommits": 5
   },
   "home.home.write.mounted": {
     "maxDepth": 2,

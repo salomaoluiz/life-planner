@@ -1,0 +1,54 @@
+import { TaskTime } from "./RoutineEntities";
+
+// Spec 181: the card on the Home. Rows shown before the "+N on Today" link, week goal lines before "+N week goals".
+export const HOME_ROWS = 3;
+export const HOME_WEEK_LINES = 2;
+// How long a ticked row stays struck through (with the undo toast) before it leaves.
+export const HOME_MARK_LINGER_MS = 4000;
+
+export interface RoutineHome {
+  hasRoutines: boolean;
+  pending: RoutineHomePending[];
+  pendingTotal: number;
+  routines: Record<string, RoutineHomeRoutine>;
+  summary: RoutineHomeSummary;
+  timeZone?: string;
+  today: string;
+  weekGoals: RoutineHomeWeekGoal[];
+  weekGoalsTotal: number;
+}
+
+export interface RoutineHomePending {
+  anyMember: boolean;
+  dueDate: string;
+  name: string;
+  ownerUserId: null | string;
+  routineId: string;
+  // The state the server computed; the client recomputes it every minute.
+  state: "OVERDUE" | "PENDING";
+  taskId: string;
+  time: TaskTime;
+}
+
+export interface RoutineHomeRoutine {
+  color: string;
+  icon: string;
+  name: string;
+}
+
+export interface RoutineHomeSummary {
+  done: number;
+  due: number;
+  incomingRequests: number;
+  myOverdue: number;
+  skipped: number;
+  tomorrowDue: number;
+}
+
+export interface RoutineHomeWeekGoal {
+  done: number;
+  name: string;
+  routineId: string;
+  target: number;
+  taskId: string;
+}

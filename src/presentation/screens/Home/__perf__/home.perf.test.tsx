@@ -14,6 +14,7 @@ import {
 
 import { useCases } from "@application/useCases";
 import runPendingChange from "@screens/Financial/Transactions/pending/runPendingChange";
+import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 
 import useHomeViewModel from "../hooks/useHomeViewModel";
 
@@ -63,5 +64,25 @@ it("SHOULD refresh only its finance blocks WHEN a transaction is created while m
   await flush();
 
   expectWithinBudget(report("home write"), "home.home.write.mounted");
+  view.unmount();
+});
+
+// Spec 181: a routine mark refreshes the routines keys only (the card, Today, Week), never the finance blocks.
+it("SHOULD refresh only the routines block WHEN a routine mark is written while mounted", async () => {
+  const view = await openScreen(useHomeViewModel);
+
+  network.mark();
+  await act(async () => {
+    const running = invalidateRoutines();
+
+    await network.flush(async (callback) => callback());
+    await running;
+  });
+  await flush();
+
+  const sent = network.requests();
+
+  expect(sent.some((entry) => entry.includes("/v1/routines/home"))).toBe(true);
+  expect(sent.some((entry) => entry.includes("/v1/finance"))).toBe(false);
   view.unmount();
 });

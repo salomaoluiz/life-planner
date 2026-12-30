@@ -31,6 +31,7 @@ import {
 import {
   routineDay,
   routineDetail,
+  routineHome,
   routinesPage,
   routineWeek,
 } from "./fixtures/routine";
@@ -159,6 +160,10 @@ function respond(method: Method, path: string): unknown {
   // Spec 174: one day of occurrences (before the routine detail, whose pattern would read `day` as an id).
   if (path.startsWith("/v1/routines/day")) {
     return routineDay;
+  }
+  // Spec 181: the Home card read (before the routine detail, whose pattern would read `home` as an id).
+  if (path.startsWith("/v1/routines/home")) {
+    return routineHome;
   }
   // Spec 178: the week read (before the routine detail, whose pattern would read `week` as an id).
   if (path.startsWith("/v1/routines/week")) {

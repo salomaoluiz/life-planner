@@ -9,6 +9,7 @@ import {
   SelectField,
   Toast,
 } from "@components";
+import { HOME_MARK_LINGER_MS } from "@domain/entities/routine/RoutineHomeEntities";
 import { useTranslation } from "@presentation/i18n";
 import inboxTestIds from "@screens/Financial/utils/inboxTestIds";
 import ProfileButton from "@screens/Navigation/containers/ProfileButton";
@@ -20,6 +21,7 @@ import FinanceBalanceCard from "../components/FinanceBalanceCard";
 import InvestmentsSection from "../components/InvestmentsSection";
 import LowestBalanceTiles from "../components/LowestBalanceTiles";
 import PendingPurchaseBanner from "../components/PendingPurchaseBanner";
+import RoutinesSection from "../components/RoutinesSection";
 import StockAttentionListCard from "../components/StockAttentionListCard";
 import StockShoppingListCard from "../components/StockShoppingListCard";
 import StockSummaryCard from "../components/StockSummaryCard";
@@ -31,6 +33,9 @@ import homeTestIds from "../testIds";
 
 // Home has two columns on wide screens, so it is wider than the 720 default.
 const HOME_MAX_WIDTH = 960;
+// Spec 181 artboards: the routine toast sits 28 px (web) / 20 px (phone) from the bottom.
+const ROUTINES_TOAST_BOTTOM_WEB = 28;
+const ROUTINES_TOAST_BOTTOM_PHONE = 20;
 
 function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
   const { styles } = useStyles();
@@ -57,6 +62,22 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
       </Section>
     ) : null;
 
+  // Spec 181 FR 17-18: right above Finance (after the Trip section when that one is on top); it hides on error and
+  // shows a skeleton only where the cache last saw it.
+  const { routines } = vm;
+  const routinesSection =
+    routines.data || (routines.isLoading && routines.lastSeen) ? (
+      <Section
+        actionInset
+        actionLabel={t("home.routines.seeAll")}
+        onActionPress={routines.onRoutinesSeeAll}
+        testID={homeTestIds.routinesSection}
+        title={t("home.routines.title")}
+      >
+        <RoutinesSection isSplitLayout={vm.isSplitLayout} routines={routines} />
+      </Section>
+    ) : null;
+
   return (
     <Screen
       maxWidth={HOME_MAX_WIDTH}
@@ -78,6 +99,22 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
             onHide={vm.onInboxToastHide}
             testID={inboxTestIds.toast}
             visible={!!vm.inboxToast}
+          />
+          <Toast
+            actionLabel={t("home.routines.undo")}
+            actionTestID={homeTestIds.routinesToastUndo}
+            bottom={
+              vm.isSplitLayout
+                ? ROUTINES_TOAST_BOTTOM_WEB
+                : ROUTINES_TOAST_BOTTOM_PHONE
+            }
+            durationMs={HOME_MARK_LINGER_MS}
+            message={routines.toast?.message ?? ""}
+            onAction={routines.toast?.undo}
+            onHide={routines.dismissToast}
+            testID={homeTestIds.routinesToast}
+            variant={vm.isSplitLayout ? "home" : "homeCompact"}
+            visible={!!routines.toast}
           />
           <Toast
             icon="lock-outline"
@@ -118,6 +155,7 @@ function Wide({ vm }: AdaptiveViewProps<HomeVM>) {
         value={vm.filter.value}
       />
       {travelPlacement === "TOP" ? travelSection : null}
+      {routinesSection}
       <Section
         actionInset
         actionLabel={t("home.finance.overview")}

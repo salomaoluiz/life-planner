@@ -1,0 +1,61 @@
+url: ${E2E_WEB_URL}
+name: home/home-routines-all-done
+tags:
+  - home
+  - routines
+  - spec-181
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 181 FR 15: every occurrence of today closed shows the compact "All done today" card with "1 of 1" and a full bar,
+# and no task row; the card is one link to Today.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Dishes
+- evalScript: ${output.DISHES = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.DISHES}
+      DUE_DATE: ${output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "home.routines.allDone"
+    timeout: 20000
+- assertVisible: "All done today"
+- assertVisible: "1 of 1"
+- assertNotVisible:
+    id: "home.routines.row.${output.DISHES}"
+- tapOn:
+    id: "home.routines.allDone"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.screen"
+    timeout: 20000

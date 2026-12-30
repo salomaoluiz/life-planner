@@ -260,6 +260,7 @@ export {
   TickerOption,
 } from "./TickerAutocomplete";
 export { default as TimeRow, TimeRowProps } from "./TimeRow";
+export { default as TintLink, TintLinkProps } from "./TintLink";
 export { default as Toast, ToastProps } from "./Toast";
 export { default as ToneDot, ToneDotProps } from "./ToneDot";
 export { default as Tooltip, TooltipProps } from "./Tooltip";

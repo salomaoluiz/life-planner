@@ -69,3 +69,40 @@ describe("RoundCheck decorative (spec 178)", () => {
     );
   });
 });
+
+describe("RoundCheck Home size (spec 181)", () => {
+  it("SHOULD draw a 44 px circle with an 18 px glyph AND no extra hit area", () => {
+    render(
+      <RoundCheck
+        accessibilityLabel="Undo Dishes"
+        diameter={44}
+        glyph={18}
+        state="done"
+        testID="check"
+      />,
+    );
+
+    const button = screen.getByTestId("check");
+
+    expect(button.props.hitSlop).toEqual({
+      bottom: 0,
+      left: 0,
+      right: 0,
+      top: 0,
+    });
+    expect(button.props.nativeID).toBe("check");
+  });
+
+  it("SHOULD keep the 7 px hit area on the default circle", () => {
+    render(
+      <RoundCheck accessibilityLabel="Check" state="pending" testID="check" />,
+    );
+
+    expect(screen.getByTestId("check").props.hitSlop).toEqual({
+      bottom: 7,
+      left: 7,
+      right: 7,
+      top: 7,
+    });
+  });
+});

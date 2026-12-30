@@ -13,6 +13,8 @@ export interface RoundCheckProps {
   diameter?: number;
   /** Dimmed and not pressable (a read-only family) */
   disabled?: boolean;
+  /** Spec 181: the check glyph size in px (18 on the Home rows); 16 by default */
+  glyph?: number;
   onPress?: () => void;
   /** `pending` a grey ring, `overdue` a red ring, `done` filled with a check, `skipped` grey with a dash */
   state: "done" | "overdue" | "pending" | "skipped";
@@ -23,11 +25,15 @@ const SIZE = 30;
 const RING = 2;
 const GLYPH = 16;
 const HIT = 7;
+const MIN_TARGET = 44;
 
-/** Spec 174: the round check button of an occurrence (30 px circle, 44 px hit area); the state is never only color. */
+/** Spec 174: the round check button of an occurrence (30 px circle, 44 px hit area); the state is never only color.
+ * Spec 181: from 44 px up the circle is the target itself, so no extra hit area is added. */
 function RoundCheck(props: RoundCheckProps) {
   const { colors } = useKitTheme();
   const size = props.diameter ?? SIZE;
+  const glyph = props.glyph ?? GLYPH;
+  const hit = size >= MIN_TARGET ? 0 : HIT;
   const filled = props.state === "done";
   const skipped = props.state === "skipped";
   const ring = {
@@ -55,10 +61,10 @@ function RoundCheck(props: RoundCheckProps) {
       testID={props.decorative ? props.testID : undefined}
     >
       {filled ? (
-        <Icon color={colors.onAccent} name="check" size={GLYPH} />
+        <Icon color={colors.onAccent} name="check" size={glyph} />
       ) : null}
       {skipped ? (
-        <Icon color={colors.textSecondary} name="minus" size={GLYPH} />
+        <Icon color={colors.textSecondary} name="minus" size={glyph} />
       ) : null}
     </View>
   );
@@ -73,7 +79,7 @@ function RoundCheck(props: RoundCheckProps) {
       accessibilityRole="button"
       disabled={props.disabled}
       focusRadius={size / 2}
-      hitSlop={{ bottom: HIT, left: HIT, right: HIT, top: HIT }}
+      hitSlop={{ bottom: hit, left: hit, right: hit, top: hit }}
       onPress={props.onPress}
       testID={props.testID}
     >

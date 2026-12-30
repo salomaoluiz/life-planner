@@ -21,6 +21,7 @@ import {
   SkipBatchInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 export interface CreateRoutineParams {
@@ -62,6 +63,11 @@ export interface GetRoutineBalanceParams {
 export interface GetRoutineDayParams {
   date?: string;
   ownerId?: string;
+}
+
+// Spec 181: the Home card read (`ownerIds` empty = every readable owner).
+export interface GetRoutineHomeParams {
+  ownerIds: string[];
 }
 
 export interface GetRoutineOverdueParams {
@@ -115,6 +121,7 @@ export type RoutineRepository = {
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
   getRoutine(id: string): Promise<RoutineDetail>;
   // Spec 180: the modal data of one routine, and the settings preview of the day.
+  getRoutineHome(params: GetRoutineHomeParams): Promise<RoutineHome>;
   getRoutineNotices(routineId: string): Promise<RoutineNotices>;
   getRoutineNoticesToday(): Promise<RoutineNoticesToday>;
   getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;

@@ -398,6 +398,27 @@ describe("week read (spec 178)", () => {
   });
 });
 
+describe("home card (spec 181)", () => {
+  it("SHOULD read the home with and without owner ids", async () => {
+    jest.mocked(api.get).mockResolvedValue({ today: "2026-12-24" });
+
+    const result = await routineApi.getRoutineHome({ ownerIds: ["a", "b"] });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/home?ownerIds=a%2Cb");
+    expect(result.today).toBe("2026-12-24");
+
+    await routineApi.getRoutineHome({ ownerIds: [] });
+
+    expect(api.get).toHaveBeenLastCalledWith("/v1/routines/home");
+  });
+
+  it("SHOULD wrap a failed home read", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+
+    await expect(routineApi.getRoutineHome({ ownerIds: [] })).rejects.toThrow();
+  });
+});
+
 describe("overdue and skip batch (spec 179)", () => {
   it("SHOULD read the overdue list with the owner filter", async () => {
     jest.mocked(api.get).mockResolvedValue({ today: "2026-12-24" });

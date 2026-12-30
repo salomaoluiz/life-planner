@@ -1,0 +1,82 @@
+import { RoutineHomeRoutine } from "@domain/entities/routine/RoutineHomeEntities";
+import { HomeRow } from "@domain/services/routine/routineHomeRows";
+import { TranslationKeys } from "@presentation/i18n/types";
+
+export type HomeTranslate = (
+  key: TranslationKeys,
+  params?: Record<string, unknown>,
+) => string;
+
+// Spec 181 FR 7: one row of the card. The user's own name never appears.
+export interface RoutineHomeRowUIModel {
+  anyMember: boolean;
+  anyMemberLabel: string;
+  checkLabel: string;
+  // The routine color of the data (undefined = the kit accent).
+  dotTint?: string;
+  dueDate: string;
+  name: string;
+  overdue: boolean;
+  routineLine: string;
+  struck: boolean;
+  taskId: string;
+  timeLabel: string;
+}
+
+const PERIOD_KEYS = {
+  AFTERNOON: "home.routines.period.afternoon",
+  EVENING: "home.routines.period.evening",
+  MORNING: "home.routines.period.morning",
+} as const satisfies Record<string, TranslationKeys>;
+
+export function buildRoutineHomeRow(
+  item: HomeRow,
+  routines: Record<string, RoutineHomeRoutine>,
+  t: HomeTranslate,
+): RoutineHomeRowUIModel {
+  const { row } = item;
+  const routine = routines[row.routineId];
+  const routineName = routine?.name ?? "";
+  const time = row.time;
+  const period =
+    time.kind === "PERIOD" ? t(PERIOD_KEYS[time.period]).toLowerCase() : "";
+  const overdue = row.state === "OVERDUE";
+
+  return {
+    anyMember: row.anyMember,
+    anyMemberLabel: t("home.routines.anyMember"),
+    checkLabel: t(
+      item.struck ? "home.routines.undoTask" : "home.routines.markDone",
+      { task: row.name },
+    ),
+    dotTint: routine?.color || undefined,
+    dueDate: row.dueDate,
+    name: row.name,
+    overdue,
+    routineLine:
+      period && routineName
+        ? t("home.routines.routineLine", { period, routine: routineName })
+        : routineName || period,
+    struck: item.struck,
+    taskId: row.taskId,
+    timeLabel: timeLabelOf(row, overdue, t),
+  };
+}
+
+function timeLabelOf(
+  row: HomeRow["row"],
+  overdue: boolean,
+  t: HomeTranslate,
+): string {
+  if (overdue) {
+    return t("home.routines.overdue");
+  }
+
+  if (row.time.kind === "EXACT") {
+    return row.time.time;
+  }
+
+  return row.time.kind === "PERIOD"
+    ? t(PERIOD_KEYS[row.time.period])
+    : t("home.routines.anyTime");
+}

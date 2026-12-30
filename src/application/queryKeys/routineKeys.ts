@@ -23,6 +23,9 @@ export const routineKeys = {
   ],
   days: (): Key => [ROOT, "day"],
   detail: (id: string): Key => [ROOT, "detail", id],
+  // Spec 181: the Home card (`ownersKey` = the Home owner filter), under the routines root so every mark write refreshes it.
+  home: (ownersKey: string): Key => [ROOT, "home", ownersKey],
+  homes: (): Key => [ROOT, "home"],
   list: (ownerId: string, archived: boolean): Key => [
     ROOT,
     "list",
