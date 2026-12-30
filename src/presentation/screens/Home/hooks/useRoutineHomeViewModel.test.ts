@@ -144,4 +144,48 @@ describe("useRoutineHomeViewModel", () => {
       'home.routines.doneToast {"task":"Task a"}',
     );
   });
+
+  it("SHOULD refetch on retry AND on the pull to refresh", async () => {
+    const { result } = renderHook(() => useRoutineHomeViewModel(params));
+
+    act(() => result.current.onRetry());
+    await act(async () => {
+      await result.current.refetch();
+    });
+
+    expect(query.value.refetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("SHOULD ignore a toggle of a row it does not know", async () => {
+    query.withData(routineHome());
+    const { result } = renderHook(() => useRoutineHomeViewModel(params));
+
+    await act(async () => {
+      result.current.onRoutineToggle("unknown", "2026-12-24");
+    });
+
+    expect(useCases.setRoutineMarkUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it("SHOULD open a task on the clock's day WHEN there is no card yet", () => {
+    const { result } = renderHook(() => useRoutineHomeViewModel(params));
+
+    result.current.onRoutineOpen("t1");
+
+    expect(router.push).toHaveBeenCalledWith(
+      "/routines/today?date=2026-12-24&task=t1",
+    );
+  });
+
+  it("SHOULD dismiss the toast", async () => {
+    query.withData(routineHome());
+    const { result } = renderHook(() => useRoutineHomeViewModel(params));
+
+    await act(async () => {
+      result.current.onRoutineToggle("a", "2026-12-24");
+    });
+    act(() => result.current.dismissToast());
+
+    expect(result.current.toast).toBeNull();
+  });
 });

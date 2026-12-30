@@ -144,6 +144,37 @@ describe.each([
     expect(screen.getByLabelText(/home.routines.undoTask/)).toBeOnTheScreen();
   });
 
+  it("SHOULD show the +N week link AND open the week from it", () => {
+    const goals = ["g1", "g2", "g3", "g4"].map((taskId) => ({
+      done: 1,
+      name: `Goal ${taskId}`,
+      routineId: "routine-9",
+      target: 3,
+      taskId,
+    }));
+    const routines = setup(
+      sectionOf({ weekGoals: goals, weekGoalsTotal: 4 }),
+      split,
+    );
+
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesWeekMore));
+
+    expect(routines.onRoutineWeek).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId(homeTestIds.routinesWeek("g3"))).toBeNull();
+  });
+
+  it("SHOULD draw only the needs group WHEN there is no week goal", () => {
+    setup(
+      sectionOf({
+        summary: { ...routineHome().summary, myOverdue: 2 },
+      }),
+      split,
+    );
+
+    expect(screen.getByTestId(homeTestIds.routinesOverdue)).toBeOnTheScreen();
+    expect(screen.queryByTestId(homeTestIds.routinesWeek("g1"))).toBeNull();
+  });
+
   it("SHOULD draw no extra line WHEN there is nothing for them", () => {
     setup(sectionOf(), split);
 

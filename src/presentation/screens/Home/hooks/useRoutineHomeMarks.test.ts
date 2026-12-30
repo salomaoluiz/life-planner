@@ -152,4 +152,105 @@ describe("useRoutineHomeMarks", () => {
 
     expect(jest.getTimerCount()).toBe(0);
   });
+
+  it("SHOULD roll back the undo, show the error AND refetch WHEN the delete fails", async () => {
+    deleteMark.mockRejectedValue(new RoutineRefused("ROUTINE_ARCHIVED"));
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+
+    expect(cache.summary.done).toBe(5);
+    expect(cache.pending.map((row) => row.taskId)).toEqual(["b"]);
+    expect(result.current.toast?.message).not.toBeUndefined();
+    expect(invalidateFetcherData).toHaveBeenCalled();
+  });
+
+  it("SHOULD NOT roll back an older failure over a newer tap on the same row", async () => {
+    let rejectMark: (error: unknown) => void = () => undefined;
+
+    setMark.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectMark = reject;
+        }) as never,
+    );
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      void result.current.toggle(rowA);
+    });
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+
+    expect(cache.summary.done).toBe(4);
+
+    await act(async () => {
+      rejectMark(new RoutineRefused("ROUTINE_ARCHIVED"));
+    });
+
+    expect(cache.summary.done).toBe(4);
+    expect(cache.pending.map((row) => row.taskId)).toEqual(["b", "a"]);
+  });
+
+  it("SHOULD NOT roll back an older undo failure over a newer mark", async () => {
+    let rejectDelete: (error: unknown) => void = () => undefined;
+
+    deleteMark.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectDelete = reject;
+        }) as never,
+    );
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+    await act(async () => {
+      void result.current.toggle(rowA);
+    });
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+
+    expect(cache.summary.done).toBe(5);
+
+    await act(async () => {
+      rejectDelete(new RoutineRefused("ROUTINE_ARCHIVED"));
+    });
+
+    expect(cache.summary.done).toBe(5);
+  });
+
+  it("SHOULD undo from the toast even after the row stopped lingering", async () => {
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+    act(() => jest.advanceTimersByTime(4000));
+    await act(async () => {
+      result.current.toast?.undo?.();
+    });
+
+    expect(deleteMark).toHaveBeenCalledTimes(1);
+    expect(cache.summary.done).toBe(4);
+  });
+
+  it("SHOULD hide the toast WHEN it is dismissed", async () => {
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.toggle(rowA);
+    });
+    act(() => result.current.dismissToast());
+
+    expect(result.current.toast).toBeNull();
+  });
 });
