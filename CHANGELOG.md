@@ -12,6 +12,12 @@ Format: [Keep a Changelog](https://keepachangelog.com).
 - A "Next 14 days" list per rotation or single-assignee task, with the same request menu as Today (spec 177).
 - The Today item of the Routines menu shows the number of open requests (spec 177).
 
+## [5.42.1] - 2026-12-29
+
+### Fixed
+
+- The production web container sends its logs to Loki through its own stack configuration; the stack now requires the `LOKI_URL` variable.
+
 ## [5.42.0] - 2026-12-23
 
 ### Added
