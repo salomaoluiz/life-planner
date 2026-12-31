@@ -1,12 +1,15 @@
 import { RoutineRefused } from "@domain/entities/errors";
 
 import {
+  consumptionBody,
   emptyToNull,
   frequencyBody,
+  markWriteBody,
   normalizeMarkInput,
   normalizeRotationInput,
   normalizeRoutineInput,
   normalizeTaskInput,
+  quantityBody,
   taskWriteBody,
 } from "./routineInput";
 
@@ -250,5 +253,59 @@ describe("task write body (spec 185)", () => {
     expect(taskWriteBody({ scheduleMode: "CALENDAR" })).toEqual({
       scheduleMode: "CALENDAR",
     });
+  });
+});
+
+describe("stock bodies (spec 186)", () => {
+  it("SHOULD format a quantity with 3 places", () => {
+    expect(quantityBody(0.2)).toBe("0.200");
+    expect(quantityBody(3)).toBe("3.000");
+  });
+
+  it("SHOULD send a skip without a quantity AND an entry without one as it is", () => {
+    expect(
+      consumptionBody([
+        { itemId: "a", quantity: 0.15 },
+        { itemId: "b", quantity: 2, skip: true },
+        { itemId: "c" },
+      ]),
+    ).toEqual([
+      { itemId: "a", quantity: "0.150" },
+      { itemId: "b", skip: true },
+      { itemId: "c" },
+    ]);
+  });
+
+  it("SHOULD add `consumption` to a DONE mark only when it has one", () => {
+    expect(
+      markWriteBody({
+        consumption: [{ itemId: "a", quantity: 1 }],
+        status: "DONE",
+      }),
+    ).toEqual({
+      consumption: [{ itemId: "a", quantity: "1.000" }],
+      status: "DONE",
+    });
+    expect(markWriteBody({ status: "DONE" })).toEqual({ status: "DONE" });
+    expect(markWriteBody({ status: "SKIPPED" })).toEqual({
+      status: "SKIPPED",
+    });
+  });
+
+  it("SHOULD keep `consumption` when the mark input is normalized", () => {
+    expect(
+      normalizeMarkInput({
+        consumption: [{ itemId: "a" }],
+        status: "DONE",
+      }),
+    ).toEqual({ consumption: [{ itemId: "a" }], status: "DONE" });
+  });
+
+  it("SHOULD put the links of a task write in the body (`[]` clears, absent leaves them alone)", () => {
+    expect(
+      taskWriteBody({ stockItems: [{ itemId: "a", quantity: 0.2 }] }),
+    ).toEqual({ stockItems: [{ itemId: "a", quantity: "0.200" }] });
+    expect(taskWriteBody({ stockItems: [] })).toEqual({ stockItems: [] });
+    expect(taskWriteBody({})).toEqual({});
   });
 });

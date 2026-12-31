@@ -15,6 +15,8 @@ function pending(
     roomId: null,
     routineId: "r",
     state,
+    stockItems: [],
+    stockMode: "AUTO",
     taskId: id,
     time,
   };

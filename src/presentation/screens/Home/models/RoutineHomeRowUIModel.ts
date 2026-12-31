@@ -18,6 +18,8 @@ export interface RoutineHomeRowUIModel {
   name: string;
   overdue: boolean;
   routineLine: string;
+  // Spec 186 FR 17: the word of the worst linked item ("Out of stock" over "Low stock"); null = nothing to warn about.
+  stock: null | { label: string; state: "LOW" | "OUT" };
   struck: boolean;
   taskId: string;
   timeLabel: string;
@@ -57,10 +59,24 @@ export function buildRoutineHomeRow(
       period && routineName
         ? t("home.routines.routineLine", { period, routine: routineName })
         : routineName || period,
+    stock: stockWarning(row.stockItems, t),
     struck: item.struck,
     taskId: row.taskId,
     timeLabel: timeLabelOf(row, overdue, t),
   };
+}
+
+function stockWarning(
+  items: HomeRow["row"]["stockItems"],
+  t: HomeTranslate,
+): RoutineHomeRowUIModel["stock"] {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return items.some((item) => item.state === "OUT")
+    ? { label: t("routines.stock.badge.out"), state: "OUT" }
+    : { label: t("routines.stock.badge.low"), state: "LOW" };
 }
 
 function timeLabelOf(

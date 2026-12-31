@@ -9,20 +9,25 @@ import {
   ConfirmDialog,
   ErrorState,
   FormColumns,
+  StockHistoryRow,
   Text,
   WeekBars,
 } from "@components";
 import Skeleton from "@components/Skeleton";
-import { useTranslation } from "@presentation/i18n";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 
+import DeleteRoutinesBox from "./components/DeleteRoutinesBox";
+import RoutineTasksCard from "./components/RoutineTasksCard";
 import { useStockItemDetailsViewModel } from "./hooks";
 import { Props } from "./hooks/useStockItemDetailsViewModel";
+import { routineTaskRows } from "./models/routineTaskRows";
 import {
   BrandName,
   DaysText,
   DetailsTile,
+  HistoryRow,
   QuantityText,
 } from "./models/StockItemDetailsUIModel";
 import useStyles from "./styles";
@@ -40,6 +45,7 @@ function LotTint(props: { children: React.ReactNode; tinted: boolean }) {
 function StockItemDetails(props: Props) {
   const { styles } = useStyles();
   const { t } = useTranslation();
+  const languageTag = useLocaleTag();
   const vm = useStockItemDetailsViewModel(props);
   const { model } = vm;
 
@@ -85,6 +91,9 @@ function StockItemDetails(props: Props) {
     return (
       <Card testID={stockItemDetailsTestIds.forecast}>
         <Text.Heading value={t("stock.forecast.title")} />
+        {forecast.scheduled ? (
+          <Text.Caption value={t("stock.forecast.scheduled")} />
+        ) : null}
         <View style={styles.figures}>
           <View style={styles.figure}>
             <Text.Caption value={t("stock.forecast.tileAverage")} />
@@ -338,6 +347,30 @@ function StockItemDetails(props: Props) {
     );
   }
 
+  // Spec 186 FR 22: "Used in routines" above the history (nothing when no task takes the item out).
+  function renderRoutineTasks() {
+    if (!model || model.routineTaskCount === 0) {
+      return null;
+    }
+
+    const forecast = model.routineForecast;
+
+    return (
+      <RoutineTasksCard
+        note={
+          forecast
+            ? t("stock.routines.forecastShort", {
+                date: forecast.date,
+                days: forecast.days,
+              })
+            : ""
+        }
+        onOpen={vm.onOpenRoutineTask}
+        rows={routineTaskRows(model.routineTasks, t, languageTag)}
+      />
+    );
+  }
+
   function nextLotLine() {
     const next = model?.nextLotText;
 
@@ -437,31 +470,72 @@ function StockItemDetails(props: Props) {
       return <Text.Caption value={t("stock.history.empty")} />;
     }
 
-    return vm.history.map((row) => (
-      <View
-        key={row.id}
-        style={styles.historyRow}
-        testID={stockItemDetailsTestIds.historyRow}
-      >
-        <Text.Caption value={row.createdAt} />
-        <View style={styles.historyInfo}>
-          <Text.BodyStrong value={t(row.titleKey)} />
-          <Text.Caption
-            value={[
-              row.brand ? brandText(row.brand) : undefined,
-              row.reasonKey ? t(row.reasonKey) : undefined,
-              row.user ?? t("stock.history.formerMember"),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+    return vm.history.map((row) => {
+      if (row.routine) {
+        return renderRoutineMovement(row, row.routine);
+      }
+
+      return (
+        <View
+          key={row.id}
+          style={styles.historyRow}
+          testID={stockItemDetailsTestIds.historyRow}
+        >
+          <Text.Caption value={row.createdAt} />
+          <View style={styles.historyInfo}>
+            <Text.BodyStrong value={t(row.titleKey)} />
+            <Text.Caption
+              value={[
+                row.brand ? brandText(row.brand) : undefined,
+                row.reasonKey ? t(row.reasonKey) : undefined,
+                row.user ?? t("stock.history.formerMember"),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          </View>
+          <Text.Body
+            tone={row.isPositive ? "income" : "primary"}
+            value={`${row.quantity.sign} ${quantityText(row.quantity)}`.trim()}
           />
         </View>
-        <Text.Body
-          tone={row.isPositive ? "income" : "primary"}
-          value={`${row.quantity.sign} ${quantityText(row.quantity)}`.trim()}
-        />
-      </View>
-    ));
+      );
+    });
+  }
+
+  // Spec 186 FR 22: a movement a routine task made: the sign tile on the routine tint, "Routine: <task>, done by <name>" (or
+  // "Routine (deleted)") and "Open task" (not for a deleted one).
+  function renderRoutineMovement(
+    row: HistoryRow,
+    routine: NonNullable<HistoryRow["routine"]>,
+  ) {
+    const link = routine.deleted
+      ? {}
+      : {
+          actionLabel: t("stock.routines.open"),
+          actionTestID: stockItemDetailsTestIds.routineOpen(row.id),
+          onAction: () => vm.onOpenMovementTask(routine),
+        };
+
+    return (
+      <StockHistoryRow
+        {...link}
+        key={row.id}
+        meta={`${t("stock.routines.consumption")} · ${row.createdAt}`}
+        quantity={`${row.quantity.sign}${quantityText(row.quantity)}`}
+        sign="−"
+        testID={stockItemDetailsTestIds.historyRoutine(row.id)}
+        title={
+          routine.deleted
+            ? t("stock.routines.historyDeleted")
+            : t("stock.routines.historyLine", {
+                name: routine.doneByName ?? t("stock.history.formerMember"),
+                task: routine.taskName,
+              })
+        }
+        tone="routine"
+      />
+    );
   }
 
   return (
@@ -574,6 +648,7 @@ function StockItemDetails(props: Props) {
             right={
               <>
                 {renderBrands()}
+                {renderRoutineTasks()}
                 <Text.Heading value={t("stock.history.title")} />
                 <Text.Caption value={t("stock.history.hint")} />
                 {renderHistory()}
@@ -618,6 +693,13 @@ function StockItemDetails(props: Props) {
         cancelLabel={t("common.actions.cancel")}
         closeLabel={t("common.actions.close")}
         confirmLabel={t("stock.details.delete")}
+        extra={
+          <DeleteRoutinesBox
+            count={model?.routineTaskCount ?? 0}
+            item={props.item.description}
+            names={model?.routineTasks.map((task) => task.taskName) ?? []}
+          />
+        }
         loading={vm.isDeleting}
         message={t("stock.details.deleteMessage")}
         onCancel={vm.onCancelDelete}

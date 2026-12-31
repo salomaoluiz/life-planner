@@ -9,6 +9,7 @@ import {
   TintCard,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import TodayToast from "@screens/Routine/components/TodayToast";
 import routineTestIds from "@screens/Routine/testIds";
 
 import DoersCard from "../components/DoersCard";
@@ -31,7 +32,18 @@ function Compact({ vm }: AdaptiveViewProps<RoutineTaskHistoryVM>) {
   const model = vm.model;
 
   return (
-    <Screen scroll testID={ids.screen}>
+    <Screen
+      overlay={
+        <TodayToast
+          compact
+          onHide={vm.dismissToast}
+          testIDs={{ toast: ids.toast, undo: ids.toastUndo }}
+          toast={vm.toast}
+        />
+      }
+      scroll
+      testID={ids.screen}
+    >
       <View style={styles.screenCompact}>
         <HistoryGate vm={vm}>
           <HistoryHeader compact vm={vm} />

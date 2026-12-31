@@ -75,3 +75,16 @@ it.each([
     `routines.errors.${code}`,
   );
 });
+
+it.each([
+  "CONSUMPTION_ITEM_NOT_LINKED",
+  "STOCK_ITEM_NOT_FOUND",
+  "STOCK_ITEM_NOT_IN_OWNER",
+  "STOCK_LINK_DUPLICATE",
+  "STOCK_LINK_LIMIT",
+  "STOCK_QUANTITY_INVALID",
+])("SHOULD map the stock code %s to its message (spec 186)", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

@@ -15,6 +15,7 @@ import {
 import Skeleton from "@components/Skeleton";
 import { ROUTINE_MARK_NOTE_MAX } from "@domain/entities/routine/RoutineEntities";
 import { useTranslation } from "@presentation/i18n";
+import StockAskCards from "@screens/Routine/components/StockAskCards";
 import { toIsoDay, toPickerDate } from "@screens/Routine/models/dates";
 import routineTestIds from "@screens/Routine/testIds";
 
@@ -75,6 +76,15 @@ function Wide({ vm }: AdaptiveViewProps<MarkDoneVM>) {
       variant={compact ? "line" : "compact"}
     />
   ) : null;
+  const stock =
+    vm.stockCards.length > 0 ? (
+      <StockAskCards
+        cards={vm.stockCards}
+        compact={compact}
+        onQuantityChange={vm.onQuantityChange}
+        onToggleSkip={vm.onToggleSkip}
+      />
+    ) : null;
   const error = vm.errorKey ? (
     <Text.Caption testID={ids.error} tone="expense" value={t(vm.errorKey)} />
   ) : null;
@@ -91,6 +101,7 @@ function Wide({ vm }: AdaptiveViewProps<MarkDoneVM>) {
           {doneBy}
           {note}
           {next}
+          {stock}
           {error}
         </View>
       );
@@ -110,6 +121,7 @@ function Wide({ vm }: AdaptiveViewProps<MarkDoneVM>) {
           right={note}
         />
         {next}
+        {stock}
         {error}
       </View>
     );

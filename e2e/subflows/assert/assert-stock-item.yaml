@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 186. Params: TOKEN, ITEM_ID; optional EXPECTED_QUANTITY (3 decimals, "1.000") and EXPECT_ROUTINE_MOVEMENTS (a count).
+# Output: STOCK_QUANTITY, LOT_QUANTITY, ROUTINE_MOVEMENT_ID (the first ROUTINE movement), ROUTINE_MOVEMENTS.
+- runScript:
+    file: ../../scripts/assert/assert-stock-item.js
+    env:
+      TOKEN: ${TOKEN}
+      ITEM_ID: ${ITEM_ID}

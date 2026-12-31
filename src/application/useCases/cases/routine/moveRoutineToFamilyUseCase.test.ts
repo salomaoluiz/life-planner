@@ -37,3 +37,16 @@ it("SHOULD rethrow an unknown error untouched", async () => {
 it("SHOULD expose the unique name", () => {
   expect(useCase.uniqueName).toBe("routine.move_routine_to_family_use_case");
 });
+
+it("SHOULD hand back the links the move cleared (spec 186)", async () => {
+  const cleared = [{ itemName: "Dog food", taskId: "t-1", taskName: "Feed" }];
+  updateRoutine.mockResolvedValue({
+    roomsCleared: 0,
+    stockLinksCleared: cleared,
+  });
+
+  await expect(useCase.execute({ familyId: "f", id: "x" })).resolves.toEqual({
+    roomsCleared: 0,
+    stockLinksCleared: cleared,
+  });
+});

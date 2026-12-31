@@ -245,6 +245,7 @@ describe("suggestions and owner change", () => {
       ownerChangePreview: {
         category: { from: "Dairy", to: undefined },
         location: { from: "Fridge", to: "Fridge" },
+        routineLinksRemoved: [],
         shoppingList: {},
       },
       values: values({ ownerId: "family-id" }),
@@ -270,6 +271,7 @@ describe("suggestions and owner change", () => {
       ownerChangePreview: {
         category: {},
         location: {},
+        routineLinksRemoved: [],
         shoppingList: { from: "Pharmacy", to: "Pharmacy" },
       },
       values: values({ ownerId: "family-id" }),
@@ -282,6 +284,29 @@ describe("suggestions and owner change", () => {
     ).toBeOnTheScreen();
   });
 
+  it("SHOULD list the routine tasks that stop using the item WHEN the owner changes (spec 186 FR 23)", () => {
+    setup({
+      isEdit: true,
+      isMoreOpen: true,
+      ownerChangePreview: {
+        category: {},
+        location: {},
+        routineLinksRemoved: [
+          { taskId: "t-1", taskName: "Feed the dog" },
+          { taskId: "t-2", taskName: "Groom" },
+        ],
+        shoppingList: {},
+      },
+      values: values({ ownerId: "family-id" }),
+    });
+
+    expect(
+      screen.getByTestId("stock.itemDetail.ownerChangeRoutines"),
+    ).toHaveTextContent(
+      'stock.routines.ownerChange_other {"count":2}: Feed the dog, Groom',
+    );
+  });
+
   it("SHOULD say a category that stays WHEN it exists in the new owner, and say nothing about an empty one", () => {
     setup({
       isEdit: true,
@@ -289,6 +314,7 @@ describe("suggestions and owner change", () => {
       ownerChangePreview: {
         category: { from: "Dairy", to: "Dairy" },
         location: {},
+        routineLinksRemoved: [],
         shoppingList: {},
       },
     });

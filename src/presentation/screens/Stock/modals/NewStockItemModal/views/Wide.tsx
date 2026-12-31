@@ -22,7 +22,9 @@ import {
   toQuantity,
 } from "@domain/entities/stock/stockQuantity";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import QuantityField from "@screens/Stock/components/QuantityField";
+import stockItemDetailsTestIds from "@screens/Stock/containers/StockItemDetails/testIds";
 
 import InlineScanner from "../components/InlineScanner";
 import SourceBadge from "../components/SourceBadge";
@@ -574,6 +576,20 @@ function Wide({ vm }: AdaptiveViewProps<NewStockItemVM>) {
                 : "stock.form.ownerChange.noList",
               { name: preview.shoppingList.from, owner },
             )}
+          />
+        ) : null}
+        {preview.routineLinksRemoved.length > 0 ? (
+          <Text.Caption
+            testID={stockItemDetailsTestIds.ownerChangeRoutines}
+            value={`${t(
+              pluralKey(
+                "stock.routines.ownerChange",
+                preview.routineLinksRemoved.length,
+              ),
+              { count: preview.routineLinksRemoved.length },
+            )}: ${preview.routineLinksRemoved
+              .map((link) => link.taskName)
+              .join(", ")}`}
           />
         ) : null}
       </>

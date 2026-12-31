@@ -216,7 +216,7 @@ class StockItemUIModel {
 
     if (
       this.dto.hasForecastRow &&
-      forecast?.status === "OK" &&
+      (forecast?.status === "OK" || forecast?.status === "SCHEDULED") &&
       forecast.emptyDate
     ) {
       const days = this.daysUntil(forecast.emptyDate);

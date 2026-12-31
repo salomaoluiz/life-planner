@@ -19,6 +19,7 @@ import {
 } from "@presentation/utils/categoryTreeNodes";
 import useActiveOwners from "@screens/Financial/hooks/useActiveOwners";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import invalidateRoutineStock from "@screens/Routine/hooks/invalidateRoutineStock";
 import NewStockItemUIModel from "@screens/Stock/modals/NewStockItemModal/models/NewStockItemUIModel";
 import { formatQuantity } from "@screens/Stock/models/quantityFormat";
 
@@ -322,6 +323,8 @@ function useNewStockItemViewModel() {
       }
 
       void invalidateFetcherData([useCases.getStockItemUseCase.uniqueName]);
+      // Spec 186: an edit (unit, owner) can pause or drop the routine links.
+      void invalidateRoutineStock();
       closeModal();
     }
   }, [save.status]);

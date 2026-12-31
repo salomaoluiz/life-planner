@@ -59,6 +59,15 @@ function setup(overrides: Partial<TaskFormVM> = {}, expanded = true) {
       owner: { id: "u", name: "", type: "USER" as never },
     }),
     state: { ...defaultTaskForm("2026-12-21"), name: "Dishes" },
+    stock: {
+      canAdd: true,
+      errorText: undefined,
+      forecastLine: undefined,
+      isEmpty: true,
+      mode: "AUTO",
+      pickable: [],
+      rows: [],
+    },
     summaryLine: "Every day",
     today: "2026-12-21",
     triedSave: false,
@@ -113,7 +122,8 @@ it("SHOULD show the personal owner on the subtitle AND the owner name on a famil
   screen.unmount();
 
   setup({ routine: routineFixture() });
-  expect(screen.getByText(/Family One/)).toBeOnTheScreen();
+  // The owner name shows on the subtitle and on the stock block hint (spec 186).
+  expect(screen.getAllByText(/Family One/)).toHaveLength(2);
 });
 
 it("SHOULD edit with archive AND delete, AND save WHEN editing (regular density)", () => {

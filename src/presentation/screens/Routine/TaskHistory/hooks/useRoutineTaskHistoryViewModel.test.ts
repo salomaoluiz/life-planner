@@ -7,6 +7,7 @@ import { useUser } from "@application/providers/user";
 import { useCases } from "@application/useCases";
 import { refetchStaleFetcherData, useMutation } from "@infrastructure/fetcher";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
 
@@ -52,6 +53,9 @@ jest.mock("@presentation/i18n", () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) =>
       params ? `${key} ${JSON.stringify(params)}` : key,
+  }),
+  useTranslationLocale: () => ({
+    getLocale: () => ({ languageTag: "en-US" }),
   }),
 }));
 
@@ -200,6 +204,39 @@ describe("the actions", () => {
     expect(markDone.mutate).toHaveBeenCalledWith("2026-12-23");
   });
 
+  it("SHOULD open the ask modal instead of writing WHEN the task asks before taking out of the stock (spec 186)", () => {
+    const fixture = historyFixture();
+    const { result } = setup({
+      data: {
+        ...fixture,
+        task: {
+          ...fixture.task,
+          stockItems: [
+            {
+              description: "Dog food",
+              forecastEmptyDate: null,
+              itemId: "item-1",
+              quantity: 0.2,
+              state: "OK",
+              stockQuantity: 1.2,
+              timesLeft: 6,
+              unit: "kilogram",
+            },
+          ],
+          stockMode: "ASK",
+        },
+      },
+    });
+
+    act(() => result.current.onMarkDone("2026-12-23"));
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_mark_stock",
+      expect.objectContaining({ dueDate: "2026-12-23" }),
+    );
+    expect(markDone.mutate).not.toHaveBeenCalled();
+  });
+
   it("SHOULD refetch everything AND close the sheet WHEN a write succeeds", () => {
     const { rerender, result } = setup();
 
@@ -250,6 +287,69 @@ describe("the actions", () => {
         routineId: "r-1",
       },
     );
+  });
+});
+
+describe("the stock toast (spec 186 FR 18)", () => {
+  const consumption = [
+    {
+      consumed: 0.2,
+      description: "Dog food",
+      fromExpiredLot: false,
+      itemId: "i-1",
+      outOfStock: false,
+      remaining: 1,
+      requested: 0.2,
+      unit: "kilogram" as const,
+    },
+  ];
+
+  it("SHOULD read the flash of the ask modal AND say what was taken out with an Undo that deletes the mark", async () => {
+    jest
+      .mocked(useCases.deleteRoutineMarkUseCase.execute)
+      .mockResolvedValue(undefined);
+    const { result } = setup();
+
+    act(() =>
+      setRoutineFlash({
+        consumption,
+        message: "routines.markStock.toast",
+        name: "Feed",
+        undo: { dueDate: "2026-12-23", taskId: "t-1" },
+      }),
+    );
+
+    expect(result.current.toast).toEqual(
+      expect.objectContaining({
+        message: expect.stringContaining("routines.stock.toast.took"),
+        stock: true,
+      }),
+    );
+
+    await act(async () => result.current.toast?.undo?.());
+
+    expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+      dueDate: "2026-12-23",
+      taskId: "t-1",
+    });
+    expect(invalidateRoutines).toHaveBeenCalledWith({ stock: true });
+
+    act(() => result.current.dismissToast());
+
+    expect(result.current.toast).toBeNull();
+  });
+
+  it("SHOULD say what a mark of the screen took out of the stock", () => {
+    markDone.status = "success";
+    (markDone as Record<string, unknown>).data = { consumption };
+    const { result } = setup();
+
+    act(() => result.current.onMarkDone("2026-12-22"));
+
+    expect(result.current.toast?.message).toContain(
+      "routines.stock.toast.took",
+    );
+    delete (markDone as Record<string, unknown>).data;
   });
 });
 

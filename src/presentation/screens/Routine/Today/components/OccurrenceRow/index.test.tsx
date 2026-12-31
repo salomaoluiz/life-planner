@@ -22,7 +22,7 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     meta: "House · 20:00",
     name: "Dishes",
     note: null,
-    occurrence: {} as never,
+    occurrence: { stockItems: [], stockMode: "AUTO" } as never,
     readOnly: false,
     room: null,
     routineColor: "#0E6B4F",
@@ -293,4 +293,66 @@ it("SHOULD outline the row WHEN highlighted AND report its y to scroll (spec 180
   );
 
   expect(onReveal).toHaveBeenCalledWith(320);
+});
+
+describe("stock (spec 186 FR 16-17)", () => {
+  const links = [
+    {
+      description: "Dog food",
+      itemId: "i-1",
+      quantity: 0.2,
+      state: "LOW" as const,
+      stockQuantity: 0.4,
+      timesLeft: 2,
+      unit: "kilogram" as const,
+    },
+    {
+      description: "Leash",
+      itemId: "i-2",
+      quantity: 1,
+      state: "OK" as const,
+      stockQuantity: 5,
+      timesLeft: 5,
+      unit: "unit" as const,
+    },
+  ];
+  const stocked = model({
+    occurrence: { stockItems: links, stockMode: "ASK" } as never,
+  });
+
+  it("SHOULD show a chip per item, the badge only for the low one AND the mode label on the web row", () => {
+    setup(stocked);
+
+    expect(
+      screen.getByTestId("routines.today.stockChip.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.today.stockChip.t-1.i-2"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.today.stockBadge.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("routines.today.stockBadge.t-1.i-2"),
+    ).toBeNull();
+    expect(
+      screen.getByTestId("routines.today.stockMode.t-1"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show only the chips AND the badge on the phone row", () => {
+    setup(stocked, true);
+
+    expect(
+      screen.getByTestId("routines.today.stockChip.t-1.i-1"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.today.stockMode.t-1")).toBeNull();
+  });
+
+  it("SHOULD draw nothing about the stock for a task without links", () => {
+    setup(model());
+
+    expect(screen.queryByTestId("routines.today.stockChip.t-1.i-1")).toBeNull();
+    expect(screen.queryByTestId("routines.today.stockMode.t-1")).toBeNull();
+  });
 });

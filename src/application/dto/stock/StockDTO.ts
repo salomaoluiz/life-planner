@@ -16,6 +16,7 @@ import StockEntity, {
 import StockLotEntity, {
   StockLotStatus,
 } from "@domain/entities/stock/StockLotEntity";
+import { StockRoutineTask } from "@domain/entities/stock/StockRoutineEntities";
 
 export interface IStockDTO {
   brands: StockBrandEntity[];
@@ -47,6 +48,9 @@ export interface IStockDTO {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  // Spec 186: the routine tasks that take the item out (the detail read only).
+  routineTaskCount?: number;
+  routineTasks?: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: StockUnits;
@@ -85,6 +89,9 @@ class StockDTO implements IStockDTO {
   quantity: number;
   quickStep?: number;
   restockQuantity: number;
+  // Spec 186: the routine tasks that take the item out (the detail read only).
+  routineTaskCount?: number;
+  routineTasks?: StockRoutineTask[];
   shoppingListId?: string;
   stockOnly: boolean;
   unit: StockUnits;
@@ -122,6 +129,8 @@ class StockDTO implements IStockDTO {
     this.quantity = params.quantity;
     this.quickStep = params.quickStep;
     this.restockQuantity = params.restockQuantity;
+    this.routineTaskCount = params.routineTaskCount;
+    this.routineTasks = params.routineTasks;
     this.shoppingListId = params.shoppingListId;
     this.stockOnly = params.stockOnly;
     this.unit = params.unit;
@@ -161,6 +170,8 @@ class StockDTO implements IStockDTO {
       quantity: entity.quantity,
       quickStep: entity.quickStep,
       restockQuantity: entity.restockQuantity,
+      routineTaskCount: entity.routineTaskCount,
+      routineTasks: entity.routineTasks,
       shoppingListId: entity.shoppingListId,
       stockOnly: entity.stockOnly,
       unit: entity.unit,

@@ -46,6 +46,8 @@ export function toStockEntity(stock: StockModel): StockEntity {
     quantity: stock.quantity,
     quickStep: stock.quickStep,
     restockQuantity: stock.restockQuantity,
+    routineTaskCount: stock.routineTaskCount,
+    routineTasks: stock.routineTasks,
     shoppingListId: stock.shoppingListId,
     stockOnly: stock.stockOnly,
     unit: stock.unit as StockUnits,
@@ -83,11 +85,25 @@ export function toStockMovementEntity(
     lotId: movement.lotId,
     note: movement.note,
     quantity: movement.quantity,
-    reason: movement.reason as StockMovementReasons | undefined,
+    reason: toMovementReason(movement.reason),
+    routine: movement.routine,
     type: movement.type as StockMovementTypes,
     unitPriceCents: movement.unitPriceCents,
     user: movement.user,
     valueCents: movement.valueCents,
     valueSource: movement.valueSource as DiscardValueSources | undefined,
   });
+}
+
+const MOVEMENT_REASONS = Object.values(StockMovementReasons) as string[];
+
+// A reason this app does not know (a newer API) reads as `OTHER`, never as a missing label.
+function toMovementReason(reason?: string): StockMovementReasons | undefined {
+  if (reason === undefined) {
+    return undefined;
+  }
+
+  return MOVEMENT_REASONS.includes(reason)
+    ? (reason as StockMovementReasons)
+    : StockMovementReasons.OTHER;
 }

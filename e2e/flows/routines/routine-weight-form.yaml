@@ -105,6 +105,10 @@ onFlowComplete:
 - tapOn:
     id: "routines.taskForm.weight.4"
 # The load box follows: 4 x 7 days = 28 points a week.
+# Spec 186: the "Consumes from stock" block above the load box grew the right column: one more planned swipe.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 45%
 - assertVisible:
     id: "routines.taskForm.load.points"
     text: ".*28.*"
@@ -131,6 +135,10 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 30%
+# Spec 186: one more planned swipe for the stock block.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 45%
 - assertVisible:
     id: "routines.taskForm.load.points"
     text: ".*28.*"
@@ -162,12 +170,11 @@ onFlowComplete:
     visible:
       id: "routines.task.name"
     timeout: 20000
-- swipe:
-    start: 50%, 70%
-    end: 50%, 20%
-- swipe:
-    start: 50%, 70%
-    end: 50%, 20%
+# Spec 186: the form has a stock block and forecast now, so the note is found with the swipe helper (it swipes both ways).
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.task.note"
 - assertVisible:
     id: "routines.task.note"
 - assertNotVisible:

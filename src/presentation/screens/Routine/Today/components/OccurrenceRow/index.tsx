@@ -16,6 +16,7 @@ import {
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
+import StockLines from "@screens/Routine/components/StockLines";
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
 
@@ -194,6 +195,14 @@ function OccurrenceRow(props: OccurrenceRowProps) {
           weight={grouped ? "700" : undefined}
         />
         {props.compact ? badgeList : null}
+        <StockLines
+          compact={props.compact}
+          items={model.occurrence.stockItems}
+          left={!props.compact}
+          mode={props.compact ? undefined : model.occurrence.stockMode}
+          taskId={model.taskId}
+          testIDs={ids}
+        />
       </View>
       {props.compact ? null : badgeList}
       {model.assignees.length > 0 ? (

@@ -46,10 +46,12 @@ const TEMPLATES = {
 export type SheetFrame =
   | "maintenanceNew"
   | "markDone"
+  | "markStock"
   | "notices"
   | "person"
   | "request"
   | "rooms"
+  | "stockPick"
   | "templates";
 
 // Spec 185 (artboards "Web · Cômodos", "Marcar feita" web and sheet): the Rooms dialog has radius 22, padding 32 and a gap of 22
@@ -59,9 +61,16 @@ export type SheetFrame =
 const DIALOG_FRAMES = {
   maintenanceNew: { gap: 20, padding: 28, radius: 20, width: 760 },
   markDone: { gap: 20, padding: 28, radius: 20, width: 760 },
+  // Spec 186 (artboards "Web · Marcar feita com estoque", the 820 ask dialog): the same look as Mark done, 820 wide; the item
+  // picker of the task form is the small sheet of the same look.
+  markStock: { gap: 20, padding: 28, radius: 20, width: 820 },
   rooms: { gap: 22, padding: 32, radius: 22, width: 1040 },
+  stockPick: { gap: 20, padding: 28, radius: 20, width: 560 },
 };
 const DIALOG_SHEET = { bottom: 28, gap: 14, grabberTop: 20, horizontal: 16 };
+// Spec 186 (artboards "Celular · Hoje" sheet, "Celular · Tarefa"): the ask sheet and the picker have a 40x4 grabber 12 px from the
+// top, padding 0x16x24, a gap of 12 and the buttons stacked (the primary 48 px, Cancel 44 px).
+const STOCK_SHEET = { bottom: 24, gap: 12, grabberTop: 12, horizontal: 16 };
 
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
@@ -88,7 +97,11 @@ function useStyles(
   frame?: SheetFrame,
 ) {
   const dialog =
-    frame === "rooms" || frame === "markDone" || frame === "maintenanceNew"
+    frame === "rooms" ||
+    frame === "markDone" ||
+    frame === "markStock" ||
+    frame === "maintenanceNew" ||
+    frame === "stockPick"
       ? DIALOG_FRAMES[frame]
       : undefined;
   const templates = frame === "templates";
@@ -313,6 +326,10 @@ function useStyles(
     wide: boolean,
   ) {
     const { gap, padding } = frameStyle;
+    const phone =
+      frame === "markStock" || frame === "stockPick"
+        ? STOCK_SHEET
+        : DIALOG_SHEET;
 
     return StyleSheet.create({
       body: wide
@@ -323,10 +340,10 @@ function useStyles(
             paddingTop: gap,
           }
         : {
-            gap: DIALOG_SHEET.gap,
-            paddingBottom: DIALOG_SHEET.gap,
-            paddingHorizontal: DIALOG_SHEET.horizontal,
-            paddingTop: DIALOG_SHEET.gap,
+            gap: phone.gap,
+            paddingBottom: phone.gap,
+            paddingHorizontal: phone.horizontal,
+            paddingTop: phone.gap,
           },
       footer: wide
         ? {
@@ -337,19 +354,19 @@ function useStyles(
             paddingTop: gap,
           }
         : {
-            flexDirection: "row-reverse",
-            gap: 10,
-            paddingBottom: DIALOG_SHEET.bottom,
-            paddingHorizontal: DIALOG_SHEET.horizontal,
+            flexDirection: phone === STOCK_SHEET ? "column" : "row-reverse",
+            gap: phone === STOCK_SHEET ? 12 : 10,
+            paddingBottom: phone.bottom,
+            paddingHorizontal: phone.horizontal,
           },
-      footerAction: wide ? {} : { flex: 1 },
+      footerAction: wide || phone === STOCK_SHEET ? {} : { flex: 1 },
       footerEnd: { flexDirection: "row", gap: 10 },
       grabber: {
         alignSelf: "center",
         backgroundColor: colors.border,
         borderRadius: NOTICES.grabber.radius,
         height: GRABBER.height,
-        marginTop: DIALOG_SHEET.grabberTop,
+        marginTop: phone.grabberTop,
         width: GRABBER.width,
       },
       grabberArea: { paddingVertical: 0 },
@@ -358,8 +375,8 @@ function useStyles(
         columnGap: spacing.sm,
         flexDirection: "row",
         justifyContent: "space-between",
-        paddingHorizontal: DIALOG_SHEET.horizontal,
-        paddingTop: DIALOG_SHEET.gap,
+        paddingHorizontal: phone.horizontal,
+        paddingTop: phone.gap,
       },
       headerForm: {
         alignItems: "center",

@@ -76,4 +76,26 @@ describe("buildRoutineHomeRow", () => {
     expect(row.dotTint).toBeUndefined();
     expect(row.struck).toBe(true);
   });
+
+  it("SHOULD warn with the worst word of the linked items, none for a task without low or out items (spec 186 FR 17)", () => {
+    function stockOf(items: { itemId: string; state: "LOW" | "OUT" }[]) {
+      return buildRoutineHomeRow(
+        { row: homePending("a", { stockItems: items }), struck: false },
+        routines,
+        fakeT,
+      ).stock;
+    }
+
+    expect(stockOf([])).toBeNull();
+    expect(stockOf([{ itemId: "i-1", state: "LOW" }])).toEqual({
+      label: "routines.stock.badge.low",
+      state: "LOW",
+    });
+    expect(
+      stockOf([
+        { itemId: "i-1", state: "LOW" },
+        { itemId: "i-2", state: "OUT" },
+      ]),
+    ).toEqual({ label: "routines.stock.badge.out", state: "OUT" });
+  });
 });

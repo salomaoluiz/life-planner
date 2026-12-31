@@ -68,6 +68,8 @@ function occurrence(
     roomId: null,
     routineId: "r-1",
     state: "PENDING",
+    stockItems: [],
+    stockMode: "AUTO",
     task: {
       assigneeIds: ["u-1", "u-2"],
       assignmentMode: "ASSIGNEES",

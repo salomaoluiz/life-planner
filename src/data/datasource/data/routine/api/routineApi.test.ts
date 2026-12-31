@@ -1281,3 +1281,183 @@ describe("rooms and maintenance (spec 185)", () => {
     expect(renamed.roomsCleared).toBe(0);
   });
 });
+
+describe("stock consumption (spec 186)", () => {
+  const taskRow = { id: "t-1", routineId: "r-1" };
+
+  it("SHOULD send the links as 3-place strings, `[]` to clear them AND nothing when unchanged", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: taskRow });
+    jest.mocked(api.patch).mockResolvedValue({ item: taskRow });
+
+    await routineApi.createRoutineTask({
+      frequency: { kind: "ONCE" },
+      name: "x",
+      routineId: "r-1",
+      startDate: "2026-12-28",
+      stockItems: [
+        { itemId: "i-1", quantity: 0.2 },
+        { itemId: "i-2", quantity: 3 },
+      ],
+      stockMode: "ASK",
+      time: { kind: "ANY" },
+    });
+    await routineApi.updateRoutineTask({ id: "t-1", stockItems: [] });
+    await routineApi.updateRoutineTask({ id: "t-1", name: "y" });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/r-1/tasks",
+      expect.objectContaining({
+        stockItems: [
+          { itemId: "i-1", quantity: "0.200" },
+          { itemId: "i-2", quantity: "3.000" },
+        ],
+        stockMode: "ASK",
+      }),
+    );
+    expect(api.patch).toHaveBeenNthCalledWith(1, "/v1/routines/tasks/t-1", {
+      stockItems: [],
+    });
+    expect(api.patch).toHaveBeenNthCalledWith(2, "/v1/routines/tasks/t-1", {
+      name: "y",
+    });
+  });
+
+  it("SHOULD send `consumption` only on a mark that has it, with quantities as strings AND a skip without one", async () => {
+    jest.mocked(api.put).mockResolvedValue({ item: { dueDate: "d" } });
+
+    await routineApi.setMark({
+      dueDate: "2026-12-21",
+      input: {
+        consumption: [
+          { itemId: "i-1", quantity: 0.15 },
+          { itemId: "i-2", quantity: 2, skip: true },
+          { itemId: "i-3" },
+        ],
+        status: "DONE",
+      },
+      taskId: "t-1",
+    });
+    await routineApi.setMark({
+      dueDate: "2026-12-21",
+      input: { status: "DONE" },
+      taskId: "t-1",
+    });
+
+    expect(api.put).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/tasks/t-1/marks/2026-12-21",
+      {
+        consumption: [
+          { itemId: "i-1", quantity: "0.150" },
+          { itemId: "i-2", skip: true },
+          { itemId: "i-3" },
+        ],
+        status: "DONE",
+      },
+    );
+    expect(api.put).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/tasks/t-1/marks/2026-12-21",
+      { status: "DONE" },
+    );
+  });
+
+  it("SHOULD read `consumption` (always an array) AND `restored` (only on a revert)", async () => {
+    jest
+      .mocked(api.put)
+      .mockResolvedValueOnce({
+        consumption: [
+          {
+            consumed: "0.200",
+            description: "Dog food",
+            fromExpiredLot: false,
+            itemId: "i-1",
+            outOfStock: false,
+            remaining: "1.000",
+            requested: "0.200",
+            unit: "kilogram",
+          },
+        ],
+        item: { dueDate: "d" },
+      })
+      .mockResolvedValueOnce({
+        consumption: [],
+        item: { dueDate: "d" },
+        restored: [
+          {
+            description: "Dog food",
+            itemId: "i-1",
+            quantity: "0.200",
+            unit: "kilogram",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ item: { dueDate: "d" } });
+    const params = {
+      dueDate: "d",
+      input: { status: "DONE" as const },
+      taskId: "t",
+    };
+
+    const done = await routineApi.setMark(params);
+    const reverted = await routineApi.setMark(params);
+    const older = await routineApi.setMark(params);
+
+    expect(done.consumption[0]).toMatchObject({ consumed: 0.2, remaining: 1 });
+    expect(done).not.toHaveProperty("restored");
+    expect(reverted.consumption).toEqual([]);
+    expect(reverted.restored).toEqual([
+      {
+        description: "Dog food",
+        itemId: "i-1",
+        quantity: 0.2,
+        unit: "kilogram",
+      },
+    ]);
+    expect(older.consumption).toEqual([]);
+  });
+
+  it("SHOULD read `stockLinksCleared` of an owner move AND [] otherwise", async () => {
+    jest
+      .mocked(api.patch)
+      .mockResolvedValueOnce({
+        item,
+        roomsCleared: 0,
+        stockLinksCleared: [
+          { itemName: "Dog food", taskId: "t-1", taskName: "Feed Mel" },
+        ],
+      })
+      .mockResolvedValueOnce({ item });
+
+    const moved = await routineApi.updateRoutine({
+      id: "r-1",
+      ownerId: "fam-1",
+      ownerType: OwnerType.FAMILY,
+    });
+    const renamed = await routineApi.updateRoutine({ id: "r-1", name: "x" });
+
+    expect(moved.stockLinksCleared).toEqual([
+      { itemName: "Dog food", taskId: "t-1", taskName: "Feed Mel" },
+    ]);
+    expect(renamed.stockLinksCleared).toEqual([]);
+  });
+
+  it.each([
+    "CONSUMPTION_ITEM_NOT_LINKED",
+    "STOCK_ITEM_NOT_FOUND",
+    "STOCK_ITEM_NOT_IN_OWNER",
+    "STOCK_LINK_DUPLICATE",
+    "STOCK_LINK_LIMIT",
+    "STOCK_QUANTITY_INVALID",
+  ])("SHOULD map the 422 code %s to a RoutineRefused", async (code) => {
+    jest.mocked(api.put).mockRejectedValue(refusal(code));
+
+    await expect(
+      routineApi.setMark({
+        dueDate: "d",
+        input: { status: "DONE" },
+        taskId: "t",
+      }),
+    ).rejects.toMatchObject({ routineCode: code });
+  });
+});

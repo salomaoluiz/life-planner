@@ -91,6 +91,8 @@ export function maintenanceItem(
     roomId: "room-1",
     routineId: "r-1",
     scheduleMode: "FROM_LAST_DONE",
+    stockItems: [],
+    stockMode: "AUTO",
     taskId: "t-1",
     ...overrides,
   };

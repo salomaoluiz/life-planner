@@ -57,6 +57,8 @@ const homeTestIds = {
   routinesSection: "home.routines.section",
   // The kit Section derives the id of its action from the section id.
   routinesSeeAll: "home.routines.section-action",
+  // Spec 186 FR 17: the low or out of stock word on a row whose task takes items out of the stock.
+  routinesStock: (taskId: string) => `home.routines.stock.${taskId}`,
   routinesToast: "home.routines.toast",
   routinesToastUndo: "home.routines.toastUndo",
   routinesWeek: (taskId: string) => `home.routines.week.${taskId}`,

@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.52.0] - 2026-12-31
+
+### Added
+
+- Routine tasks can take items out of the stock when they are done, automatically or asking first; the task form picks the items and the quantities (spec 186).
+- Stock chips and "Low stock" or "Out of stock" badges on the tasks of Today, Week, Overdue, Maintenance and the routine, and on the Home card (spec 186).
+- The toast says what was taken out of the stock, and Undo puts it back (spec 186).
+- The stock item lists the routines that use it and the movements they made, with a link to the task (spec 186).
+- Deleting a stock item or moving it to another owner tells how many routine tasks stop using it (spec 186).
+
 ## [5.51.0] - 2026-12-30
 
 ### Added

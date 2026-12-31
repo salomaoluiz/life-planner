@@ -7,6 +7,7 @@ import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 
 import { ownersFixture, routineFixture } from "../../../mocks/fixtures";
@@ -25,7 +26,10 @@ jest.mock("@application/useCases", () => ({
 
 const mutate = jest.fn();
 
-function setup(mutation: Record<string, unknown> = {}) {
+function setup(
+  mutation: Record<string, unknown> = {},
+  tasks: { stockItems: unknown[] }[] = [],
+) {
   jest.mocked(useLocalSearchParams).mockReturnValue({ id: "r-1" });
   jest.mocked(useOwners).mockReturnValue({
     data: [
@@ -35,7 +39,7 @@ function setup(mutation: Record<string, unknown> = {}) {
     ],
   } as never);
   jest.mocked(useRoutineQuery).mockReturnValue({
-    data: { item: routineFixture({ name: "Workout" }) },
+    data: { item: routineFixture({ name: "Workout" }), tasks },
   } as never);
   jest.mocked(useMutation).mockReturnValue({
     error: null,
@@ -128,4 +132,37 @@ it("SHOULD select nothing WHEN there is no family", () => {
 
   expect(result.current.selected).toBe("");
   expect(result.current.families).toEqual([]);
+});
+
+describe("stock links (spec 186 FR 24)", () => {
+  it("SHOULD say the links are matched by name only WHEN a task takes items out of the stock", () => {
+    expect(setup({}, []).result.current.hasStockLinks).toBe(false);
+    expect(setup({}, [{ stockItems: [] }]).result.current.hasStockLinks).toBe(
+      false,
+    );
+    expect(setup({}, [{ stockItems: [{}] }]).result.current.hasStockLinks).toBe(
+      true,
+    );
+  });
+
+  it("SHOULD hand the dropped links to the detail WHEN the move cleared some", () => {
+    const cleared = [
+      { itemName: "Dog food", taskId: "t-1", taskName: "Feed the dog" },
+      { itemName: "Leash", taskId: "t-2", taskName: "Walk" },
+    ];
+    setup({
+      data: { roomsCleared: 0, stockLinksCleared: cleared },
+      status: "success",
+    });
+
+    const { result: after } = renderHook(() => ({
+      flash: useRoutineFlash(),
+    }));
+
+    expect(after.current.flash.flash).toEqual({
+      count: 2,
+      message: "routines.toast.stockCleared",
+      stockCleared: cleared,
+    });
+  });
 });

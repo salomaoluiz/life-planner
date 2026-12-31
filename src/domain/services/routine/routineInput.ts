@@ -9,8 +9,25 @@ import {
   TaskFrequency,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
+import {
+  RoutineConsumptionInput,
+  RoutineStockLinkInput,
+} from "@domain/entities/routine/RoutineStockEntities";
 
 import { collapseFrequency } from "./routineWeekdays";
+
+// Spec 186 FR 9: the `consumption` of a done mark; an entry with a `skip` carries no quantity worth sending.
+export function consumptionBody(
+  consumption: RoutineConsumptionInput[],
+): Record<string, unknown>[] {
+  return consumption.map((entry) => ({
+    itemId: entry.itemId,
+    ...(entry.skip === true ? { skip: true } : {}),
+    ...(entry.quantity === undefined || entry.skip === true
+      ? {}
+      : { quantity: quantityBody(entry.quantity) }),
+  }));
+}
 
 export function emptyToNull(value?: null | string): null | string {
   const trimmed = value?.trim() ?? "";
@@ -35,6 +52,13 @@ export function frequencyBody(
   return { ...frequency };
 }
 
+// The body of a mark write: `consumption` is sent only when the mark has it.
+export function markWriteBody(input: SetMarkInput): Record<string, unknown> {
+  return input.status === "DONE" && input.consumption !== undefined
+    ? { ...input, consumption: consumptionBody(input.consumption) }
+    : { ...input };
+}
+
 // Spec 174 FR 15: the skip text is trimmed and an empty one is not sent; the reason key travels as it is. A text over
 // the limit is refused here (`null`) so the use case answers the same code as the API.
 // Spec 185 FR 13: the note of a DONE mark is trimmed; an empty one is sent as `null` (it clears the note) and a text over
@@ -44,6 +68,9 @@ export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
     const note = normalizeNote(input.note);
 
     return {
+      ...(input.consumption === undefined
+        ? {}
+        : { consumption: input.consumption }),
       ...(input.doneById ? { doneById: input.doneById } : {}),
       ...(input.doneOn ? { doneOn: input.doneOn } : {}),
       ...(note === undefined ? {} : { note }),
@@ -129,16 +156,38 @@ export function normalizeTaskInput<
   return result;
 }
 
-// The body of a task write (a task or a template task) with the frequency in its wire form.
+// Spec 186: the quantities travel as decimal strings with 3 places ("0.200").
+export function quantityBody(quantity: number): string {
+  return quantity.toFixed(3);
+}
+
+// Spec 186 FR 3: the whole link list of a task write (`[]` removes every link).
+export function stockItemsBody(
+  links: RoutineStockLinkInput[],
+): Record<string, unknown>[] {
+  return links.map((link) => ({
+    itemId: link.itemId,
+    quantity: quantityBody(link.quantity),
+  }));
+}
+
+// The body of a task write (a task or a template task) with the frequency in its wire form and the links as strings.
 export function taskWriteBody<
-  T extends { frequency?: TaskFrequency; scheduleMode?: RoutineScheduleMode },
+  T extends {
+    frequency?: TaskFrequency;
+    scheduleMode?: RoutineScheduleMode;
+    stockItems?: RoutineStockLinkInput[];
+  },
 >(body: T): Record<string, unknown> {
-  return body.frequency
-    ? {
-        ...body,
-        frequency: frequencyBody(body.frequency, body.scheduleMode),
-      }
-    : { ...body };
+  return {
+    ...body,
+    ...(body.frequency
+      ? { frequency: frequencyBody(body.frequency, body.scheduleMode) }
+      : {}),
+    ...(body.stockItems === undefined
+      ? {}
+      : { stockItems: stockItemsBody(body.stockItems) }),
+  };
 }
 
 function normalizeNote(note?: null | string): null | string | undefined {

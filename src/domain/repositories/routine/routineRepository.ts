@@ -37,6 +37,11 @@ import {
   UpdateRoutineRoomInput,
 } from "@domain/entities/routine/RoutineRoomEntities";
 import {
+  RoutineConsumption,
+  RoutineRestored,
+  RoutineStockLinkCleared,
+} from "@domain/entities/routine/RoutineStockEntities";
+import {
   RoutineTemplateDetail,
   RoutineTemplateItem,
   RoutineTemplates,
@@ -283,7 +288,13 @@ export interface SetMarkParams {
 }
 
 // Spec 185 FR 11: `nextDueDate` is the new open date of a task counting from the last time done, null for any other task.
-export type SetMarkResult = RoutineOccurrence & { nextDueDate: null | string };
+// Spec 186 FR 18: `consumption` is what the mark took out of the stock (one entry per linked item, empty when nothing was
+// taken); `restored` is what undoing a done mark (DONE -> SKIPPED) put back, present only when a revert ran.
+export type SetMarkResult = RoutineOccurrence & {
+  consumption: RoutineConsumption[];
+  nextDueDate: null | string;
+  restored?: RoutineRestored[];
+};
 
 export interface SetOccurrenceOwnerParams {
   dueDate: string;
@@ -318,7 +329,11 @@ export interface UpdateRoutineParams {
 }
 
 // Spec 185 FR 24: `roomsCleared` = tasks that lost their room on an owner move (0 on any other update).
-export type UpdateRoutineResult = RoutineSummary & { roomsCleared: number };
+// Spec 186 FR 24: `stockLinksCleared` = the links dropped on the owner move (empty on any other update).
+export type UpdateRoutineResult = RoutineSummary & {
+  roomsCleared: number;
+  stockLinksCleared: RoutineStockLinkCleared[];
+};
 
 export type UpdateRoutineRoomParams = UpdateRoutineRoomInput & { id: string };
 

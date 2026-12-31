@@ -1,5 +1,6 @@
 import { TaskTime } from "./RoutineEntities";
 import { RoutineRoomRef } from "./RoutineRoomEntities";
+import { RoutineStockHomeLink, RoutineStockMode } from "./RoutineStockEntities";
 
 // Spec 181: the card on the Home. Rows shown before the "+N on Today" link, week goal lines before "+N week goals".
 export const HOME_ROWS = 3;
@@ -29,6 +30,9 @@ export interface RoutineHomePending {
   routineId: string;
   // The state the server computed; the client recomputes it every minute.
   state: "OVERDUE" | "PENDING";
+  // Spec 186 FR 17: the linked items that are low or out (empty = nothing to warn about).
+  stockItems: RoutineStockHomeLink[];
+  stockMode: RoutineStockMode;
   taskId: string;
   time: TaskTime;
 }

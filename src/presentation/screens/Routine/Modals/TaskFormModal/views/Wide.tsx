@@ -29,6 +29,8 @@ import NextDatesPreview from "../components/NextDatesPreview";
 import RoomField from "../components/RoomField";
 import RotationFields from "../components/RotationFields";
 import RotationNextTurns from "../components/RotationNextTurns";
+import StockBlock from "../components/StockBlock";
+import StockForecastBox from "../components/StockForecastBox";
 import TaskLoadBox from "../components/TaskLoadBox";
 import TaskSummaryBox from "../components/TaskSummaryBox";
 import TimeOfDayField from "../components/TimeOfDayField";
@@ -49,6 +51,10 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const { state } = vm;
   const column = { gap: spacing.md };
   const once = state.frequency === "once";
+  const ownerName =
+    vm.routine && vm.routine.owner.name !== ""
+      ? vm.routine.owner.name
+      : t("routines.form.personal");
 
   function nameError() {
     if (vm.nameTaken) {
@@ -228,6 +234,30 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       />
     </Callout>
   ) : null;
+  // Spec 186 FR 3-6, 22: "Consumes from stock" under the maintenance card (the end of the phone sheet) and "STOCK FORECAST" at the
+  // bottom of the left column.
+  const stockBlock = (
+    <StockBlock
+      canAdd={vm.stock.canAdd}
+      compact={compact}
+      errorText={vm.stock.errorText}
+      isEmpty={vm.stock.isEmpty}
+      mode={vm.stock.mode}
+      onAdd={vm.onStockAdd}
+      onModeChange={vm.onStockModeChange}
+      onQuantityChange={vm.onStockQuantityChange}
+      onRemove={vm.onStockRemove}
+      owner={ownerName}
+      pickable={vm.stock.pickable}
+      rows={vm.stock.rows}
+    />
+  );
+  const stockForecast = compact ? null : (
+    <StockForecastBox
+      line={vm.stock.forecastLine}
+      linked={vm.stock.rows.length > 0}
+    />
+  );
   const timeField = (
     <TimeOfDayField
       choice={state.timeChoice}
@@ -285,6 +315,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {rotationFields}
       {weightField}
       {noteField}
+      {stockForecast}
     </View>
   ) : (
     <View style={column}>
@@ -295,12 +326,14 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {assignees}
       {weightField}
       {timeField}
+      {stockForecast}
     </View>
   );
   const right = vm.isRotation ? (
     <View style={column}>
       {frequency}
       {scheduleCards}
+      {stockBlock}
       {timeField}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
       {loadBox}
@@ -311,6 +344,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     <View style={column}>
       {frequency}
       {scheduleCards}
+      {stockBlock}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
       {loadBox}
       {loadNote}
@@ -332,6 +366,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {loadNote}
       {timeField}
       {noteField}
+      {stockBlock}
     </View>
   );
 
@@ -357,11 +392,6 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       </View>
     );
   }
-
-  const owner =
-    vm.routine && vm.routine.owner.name !== ""
-      ? vm.routine.owner.name
-      : t("routines.form.personal");
 
   return (
     <>
@@ -435,7 +465,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
         subtitle={
           vm.routine
             ? t("routines.task.subtitle", {
-                owner,
+                owner: ownerName,
                 routine: vm.routine.name,
               })
             : undefined

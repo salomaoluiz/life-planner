@@ -1,3 +1,6 @@
+import StockRoutineModel from "@data/models/stock/StockRoutineModel";
+import { StockMovementRoutine } from "@domain/entities/stock/StockRoutineEntities";
+
 class StockMovementModel {
   constructor(
     readonly id: string,
@@ -13,6 +16,7 @@ class StockMovementModel {
     readonly currency?: string,
     readonly valueSource?: string,
     readonly brandId?: string,
+    readonly routine?: StockMovementRoutine,
   ) {}
 
   static fromJSON(data: Record<string, unknown>): StockMovementModel {
@@ -32,6 +36,7 @@ class StockMovementModel {
       optionalString(data.currency),
       optionalString(data.valueSource),
       optionalString(data.brandId),
+      StockRoutineModel.toMovementRoutine(data.routine),
     );
   }
 }

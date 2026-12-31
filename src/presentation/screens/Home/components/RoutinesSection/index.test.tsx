@@ -88,6 +88,28 @@ describe.each([
     expect(screen.getByText("19:00")).toBeOnTheScreen();
   });
 
+  it("SHOULD warn with the stock word only on a row whose items are low or out (spec 186 FR 17)", () => {
+    setup(
+      sectionOf({
+        pending: [
+          homePending("a", { stockItems: [{ itemId: "i-1", state: "OUT" }] }),
+          homePending("b"),
+        ],
+        pendingTotal: 2,
+      }),
+      split,
+    );
+
+    expect(
+      screen.getByTestId(homeTestIds.routinesStock("a")),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(homeTestIds.routinesStock("a")).props.nativeID,
+    ).toBe(homeTestIds.routinesStock("a"));
+    expect(screen.getByText("routines.stock.badge.out")).toBeOnTheScreen();
+    expect(screen.queryByTestId(homeTestIds.routinesStock("b"))).toBeNull();
+  });
+
   it("SHOULD toggle from the circle AND open Today from the name", () => {
     const routines = setup(sectionOf(), split);
 

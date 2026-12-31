@@ -1,3 +1,5 @@
+import { StyleSheet } from "react-native";
+
 import { act, fireEvent, render, screen } from "@tests";
 
 import TodayToast from "./index";
@@ -62,4 +64,57 @@ it("SHOULD use the ids it is given WHEN a screen has its own (spec 179)", () => 
 
   expect(screen.getByTestId("custom.toast")).toBeOnTheScreen();
   expect(screen.getByTestId("custom.undo")).toBeOnTheScreen();
+});
+
+it("SHOULD use the stock toast WHEN the mark touched the stock AND the compact one on the phone (spec 186 FR 18)", () => {
+  const { rerender } = render(
+    <TodayToast
+      onHide={jest.fn()}
+      toast={{
+        hint: "Dog food: 1 kg left.",
+        id: 1,
+        message: "Took out 200 g of Dog food",
+        stock: true,
+        undo: jest.fn(),
+      }}
+    />,
+  );
+
+  expect(screen.getByText("Dog food: 1 kg left.")).toBeOnTheScreen();
+  expect(
+    StyleSheet.flatten(screen.getByTestId("routines.today.toast").props.style),
+  ).toEqual(
+    expect.objectContaining({
+      maxWidth: 760,
+      minWidth: 520,
+      paddingVertical: 14,
+    }),
+  );
+
+  rerender(
+    <TodayToast
+      compact
+      onHide={jest.fn()}
+      toast={{
+        id: 2,
+        message: "Took out 200 g of Dog food",
+        stock: true,
+        undo: jest.fn(),
+      }}
+    />,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("routines.today.toast").props.style),
+  ).toEqual(expect.objectContaining({ paddingVertical: 12 }));
+});
+
+it("SHOULD keep the default look for a toast that is not about the stock", () => {
+  render(
+    <TodayToast onHide={jest.fn()} toast={{ id: 3, message: "Dishes done" }} />,
+  );
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("routines.today.toast").props.style),
+  ).not.toEqual(expect.objectContaining({ minWidth: 520 }));
 });

@@ -1,6 +1,13 @@
 import { RecurrenceUnit } from "@domain/entities/financial/RecurrenceEntity";
 import { NotificationType } from "@domain/entities/notification/NotificationEntity";
 import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
+import {
+  RoutineConsumptionInput,
+  RoutineStockLink,
+  RoutineStockLinkInput,
+  RoutineStockLinkLite,
+  RoutineStockMode,
+} from "@domain/entities/routine/RoutineStockEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 // Spec 173: a routine groups tasks; a task has a frequency, a time of day and assignees.
@@ -30,6 +37,10 @@ export interface CreateRoutineTaskInput {
   scheduleMode?: RoutineScheduleMode;
   // Spec 185: not sent when the task counts from the last time done (the API sets it).
   startDate?: string;
+  // Spec 186 FR 3: the stock items the task takes out when done (the whole list; `[]` removes all; absent = unchanged).
+  stockItems?: RoutineStockLinkInput[];
+  // Spec 186 FR 6: `AUTO` takes the quantities out by itself, `ASK` asks first (absent = unchanged, `AUTO` on create).
+  stockMode?: RoutineStockMode;
   time: TaskTime;
   // Spec 176: 1-5 (family routines only; absent = 2 on create, kept on update).
   weight?: number;
@@ -168,6 +179,9 @@ export interface RoutineOccurrence {
   roomId: null | string;
   routineId: string;
   state: RoutineOccurrenceState;
+  // Spec 186 FR 17: the stock items the task takes out (empty = none; an older API sends none).
+  stockItems: RoutineStockLinkLite[];
+  stockMode: RoutineStockMode;
   task: {
     assigneeIds: string[];
     // Spec 175 (additive day fields): the mode, the rotation unit and the next due date with its turn (OCCURRENCE only).
@@ -403,6 +417,9 @@ export interface RoutineTask {
   scheduleChangedOn: null | string;
   scheduleMode: RoutineScheduleMode;
   startDate: string;
+  // Spec 186: the items the task takes out of the stock when done, in link order, and how.
+  stockItems: RoutineStockLink[];
+  stockMode: RoutineStockMode;
   time: TaskTime;
   // Spec 176: 1-5, default 2 (personal tasks always carry 2).
   weight: number;
@@ -523,6 +540,8 @@ export type RoutineWeekPersonKind = "FORMER_MEMBER" | "MEMBER" | "VIEWER";
 
 export type SetMarkInput =
   | {
+      // Spec 186 FR 9: what to take out of the stock (absent = the link quantities).
+      consumption?: RoutineConsumptionInput[];
       doneById?: string;
       // Spec 185 FR 12: the day it was really done (counting from the last time done only), default today.
       doneOn?: string;

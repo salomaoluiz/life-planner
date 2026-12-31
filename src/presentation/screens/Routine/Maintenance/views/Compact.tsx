@@ -34,6 +34,7 @@ function Compact({ vm }: AdaptiveViewProps<MaintenanceVM>) {
     <Screen
       overlay={
         <TodayToast
+          compact
           onHide={vm.mutations.dismissToast}
           toast={vm.mutations.toast}
         />

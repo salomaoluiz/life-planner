@@ -87,3 +87,16 @@ it("SHOULD draw the wide row without the meta AND the test ids WHEN they are not
   expect(screen.queryByTestId("row-last")).toBeNull();
   expect(screen.getByText("last")).toBeTruthy();
 });
+
+it("SHOULD draw the stock slot under the title on both layouts AND nothing WHEN it has none (spec 186)", () => {
+  setup({ stock: <Text>chips</Text> });
+  expect(screen.getByText("chips")).toBeOnTheScreen();
+  screen.unmount();
+
+  setup({ compact: true, stock: <Text>chips</Text> });
+  expect(screen.getByText("chips")).toBeOnTheScreen();
+  screen.unmount();
+
+  setup();
+  expect(screen.queryByText("chips")).toBeNull();
+});

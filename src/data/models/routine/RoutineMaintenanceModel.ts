@@ -10,6 +10,7 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import RoutineRoomModel from "./RoutineRoomModel";
+import RoutineStockModel from "./RoutineStockModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
 type Json = Record<string, unknown>;
@@ -32,6 +33,8 @@ class RoutineMaintenanceModel {
       roomId: text(data.roomId),
       routineId: String(data.routineId),
       scheduleMode: RoutineTaskModel.toScheduleMode(data.scheduleMode),
+      stockItems: RoutineStockModel.toLinksLite(data.stockItems),
+      stockMode: RoutineStockModel.toMode(data.stockMode),
       taskId: String(data.taskId),
     };
   }

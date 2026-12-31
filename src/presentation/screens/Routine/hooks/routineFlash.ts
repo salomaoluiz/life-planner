@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 
+import {
+  RoutineConsumption,
+  RoutineStockLinkCleared,
+} from "@domain/entities/routine/RoutineStockEntities";
+import { stockToastText } from "@domain/services/routine/stockToastText";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 
@@ -9,12 +14,16 @@ export type FlashMessage =
   | "routines.addTemplate.done"
   | "routines.addTemplate.doneSkipped"
   | "routines.markDone.toastDone"
+  | "routines.markStock.toast"
   | "routines.review.created"
   | "routines.saveTemplate.done"
   | "routines.saveTemplate.replaced"
-  | "routines.toast.roomsCleared";
+  | "routines.toast.roomsCleared"
+  | "routines.toast.stockCleared";
 
 export interface RoutineFlash {
+  // Spec 186 FR 9, 18: what the ask modal took out of the stock (the text is built from it, not from a key).
+  consumption?: RoutineConsumption[];
   count?: number;
   message: FlashMessage;
   // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
@@ -22,12 +31,15 @@ export interface RoutineFlash {
   // Spec 185 FR 25: the names of the rooms a template created; the message gets "Rooms created: ..." after it.
   rooms?: string[];
   skipped?: number;
+  // Spec 186 FR 24: the stock links the move to a family dropped (the detail lists them in a warning panel).
+  stockCleared?: RoutineStockLinkCleared[];
   undo?: { dueDate: string; taskId: string };
 }
 
 type FlashMessageCounted = Exclude<
   FlashMessage,
   | "routines.markDone.toastDone"
+  | "routines.markStock.toast"
   | "routines.saveTemplate.done"
   | "routines.saveTemplate.replaced"
 >;
@@ -46,10 +58,40 @@ export function flashText(
     : text;
 }
 
+// Spec 185 FR 24 and spec 186 FR 24: what the detail says after "Move to family": the rooms lost (the toast) and the stock
+// links dropped (the toast when no room was lost, and always the panel). `null` = nothing to say.
+export function movedFlash(result: {
+  roomsCleared: number;
+  stockLinksCleared: RoutineStockLinkCleared[];
+}): null | RoutineFlash {
+  const stockCleared =
+    result.stockLinksCleared.length > 0 ? result.stockLinksCleared : undefined;
+
+  if (result.roomsCleared > 0) {
+    return {
+      count: result.roomsCleared,
+      message: "routines.toast.roomsCleared",
+      stockCleared,
+    };
+  }
+
+  return stockCleared
+    ? {
+        count: new Set(stockCleared.map((link) => link.taskId)).size,
+        message: "routines.toast.stockCleared",
+        stockCleared,
+      }
+    : null;
+}
+
 function baseText(
   flash: RoutineFlash,
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {
+  if (flash.consumption) {
+    return stockToastText(flash.consumption, t).title;
+  }
+
   if (flash.name !== undefined) {
     return t(flash.message as TranslationKeys, { name: flash.name });
   }

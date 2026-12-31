@@ -43,6 +43,7 @@ function setup(
     markTotal: 0,
     menuOpen: true,
     moveFamilyName: "Family One",
+    moveHasStockLinks: false,
     muted: false,
     onAddFromTemplate: jest.fn(),
     onArchive: jest.fn(),
@@ -70,6 +71,7 @@ function setup(
     roomFilter: "ALL",
     roomOf: jest.fn(),
     routine: routineFixture({ description: "Chores" }),
+    stockCleared: null,
     tasks: [row()],
     taskTotal: 2,
     writable: true,
@@ -358,4 +360,52 @@ it("SHOULD show the one-shot message of the flash store (spec 184)", () => {
 
   expect(screen.getByTestId("routines.detail.toast")).toBeOnTheScreen();
   expect(screen.getByText(/routines.review.created_other/)).toBeOnTheScreen();
+});
+
+describe("stock (spec 186 FR 24)", () => {
+  it("SHOULD list the links the move dropped in the amber panel, one line per task", () => {
+    setup({
+      stockCleared: {
+        lines: [
+          { taskId: "t-1", text: "Feed the dog stops using Dog food" },
+          { taskId: "t-2", text: "Groom stops using Brush" },
+        ],
+        title: "2 tasks stopped using a stock item",
+      },
+    });
+
+    expect(
+      screen.getByTestId("routines.moveToFamily.stockClearedPanel"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.moveToFamily.stockCleared.t-1"),
+    ).toHaveTextContent("Feed the dog stops using Dog food");
+    expect(
+      screen.getByTestId("routines.moveToFamily.stockCleared.t-2"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD show no panel WHEN nothing was dropped", () => {
+    setup();
+
+    expect(
+      screen.queryByTestId("routines.moveToFamily.stockClearedPanel"),
+    ).toBeNull();
+  });
+
+  it("SHOULD add the matched-by-name note to the move confirmation only WHEN a task has links", () => {
+    setup({ confirm: "move", moveHasStockLinks: true });
+
+    expect(
+      screen.getByTestId("routines.move.confirm-message"),
+    ).toHaveTextContent(/routines.move.stockNote/);
+  });
+
+  it("SHOULD keep the move confirmation as it was WHEN no task has links", () => {
+    setup({ confirm: "move" });
+
+    expect(
+      screen.getByTestId("routines.move.confirm-message"),
+    ).not.toHaveTextContent(/routines.move.stockNote/);
+  });
 });

@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 186. Params: TOKEN, TASK_ID, DUE_DATE (YYYY-MM-DD), EXPECT_MARK ("true" = marked done, "false" = no mark). Output: MARK_STATE.
+- runScript:
+    file: ../../scripts/assert/assert-routine-mark-stock.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}
+      DUE_DATE: ${DUE_DATE}
+      EXPECT_MARK: ${EXPECT_MARK}

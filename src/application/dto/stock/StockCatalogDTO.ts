@@ -3,10 +3,12 @@ import {
   StockCategoryEntity,
   StockLocationEntity,
 } from "@domain/entities/stock/StockCatalogEntity";
+import { StockRoutineLinkRemoved } from "@domain/entities/stock/StockRoutineEntities";
 
 export interface StockOwnerChangePreviewDTO {
   category: { from?: string; to?: string };
   location: { from?: string; to?: string };
+  routineLinksRemoved: StockRoutineLinkRemoved[];
   shoppingList: { from?: string; to?: string };
 }
 

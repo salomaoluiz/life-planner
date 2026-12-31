@@ -287,3 +287,112 @@ it("SHOULD write the mark of the task with its open date through the use case", 
     taskId: "t-1",
   });
 });
+
+describe("an ASK task with stock links (spec 186 FR 8, 18)", () => {
+  const link = {
+    description: "Dog food",
+    forecastEmptyDate: null,
+    itemId: "i-1",
+    quantity: 0.2,
+    state: "OK" as const,
+    stockQuantity: 1.2,
+    timesLeft: 6,
+    unit: "kilogram" as const,
+  };
+  const askTask = taskFixture({
+    ...floatingTask,
+    stockItems: [link],
+    stockMode: "ASK",
+  });
+
+  it("SHOULD show a card per link AND send the typed quantity with the mark", () => {
+    const { result } = setup(askTask);
+
+    expect(result.current.vm.stockCards).toHaveLength(1);
+    expect(result.current.vm.stockCards[0]).toEqual(
+      expect.objectContaining({ itemId: "i-1", text: "200", unitLabel: "g" }),
+    );
+
+    act(() => result.current.vm.onQuantityChange("i-1", "150"));
+    act(() => result.current.vm.onSubmit());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        consumption: [{ itemId: "i-1", quantity: 0.15 }],
+        status: "DONE",
+      }),
+    );
+  });
+
+  it("SHOULD send skip for a card the user switched off", () => {
+    const { result } = setup(askTask);
+
+    act(() => result.current.vm.onToggleSkip("i-1"));
+    act(() => result.current.vm.onSubmit());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        consumption: [{ itemId: "i-1", skip: true }],
+      }),
+    );
+  });
+
+  it("SHOULD refuse a quantity the API would refuse AND say so", () => {
+    const { result } = setup(askTask);
+
+    act(() => result.current.vm.onQuantityChange("i-1", "0"));
+    act(() => result.current.vm.onSubmit());
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(result.current.vm.errorKey).toBe(
+      "routines.errors.STOCK_QUANTITY_INVALID",
+    );
+  });
+
+  it("SHOULD hand the consumption to the screen below WHEN the mark took something out", () => {
+    const { rerender, result } = setup(askTask);
+
+    jest.mocked(useMutation).mockReturnValue({
+      data: {
+        consumption: [
+          {
+            consumed: 0.2,
+            description: "Dog food",
+            fromExpiredLot: false,
+            itemId: "i-1",
+            outOfStock: false,
+            remaining: 1,
+            requested: 0.2,
+            unit: "kilogram",
+          },
+        ],
+      },
+      error: null,
+      isFetching: false,
+      mutate,
+      status: "success",
+    } as never);
+    rerender({});
+
+    expect(result.current.flash.flash).toEqual(
+      expect.objectContaining({
+        message: "routines.markStock.toast",
+        undo: { dueDate: "2026-11-12", taskId: "t-1" },
+      }),
+    );
+  });
+
+  it("SHOULD send no consumption for an AUTO task", () => {
+    const { result } = setup(
+      taskFixture({ ...floatingTask, stockItems: [link], stockMode: "AUTO" }),
+    );
+
+    expect(result.current.vm.stockCards).toEqual([]);
+
+    act(() => result.current.vm.onSubmit());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.not.objectContaining({ consumption: expect.anything() }),
+    );
+  });
+});

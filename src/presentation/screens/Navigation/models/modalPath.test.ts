@@ -209,11 +209,12 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 105 unique modal names", () => {
+it("SHOULD have 106 unique modal names", () => {
   // Spec 179 added routines_skip_all, spec 180 routines_notices, spec 184 routines_new, routines_add_template,
-  // routines_save_template and routines_template_edit, spec 185 routines_rooms and routines_mark_done.
-  expect(MODAL_NAMES).toHaveLength(105);
-  expect(new Set(MODAL_NAMES).size).toBe(105);
+  // routines_save_template and routines_template_edit, spec 185 routines_rooms and routines_mark_done,
+  // spec 186 routines_mark_stock.
+  expect(MODAL_NAMES).toHaveLength(106);
+  expect(new Set(MODAL_NAMES).size).toBe(106);
 });
 
 describe("screenPath", () => {
@@ -292,6 +293,21 @@ describe("spec 185 routine modals", () => {
       expect.objectContaining({
         base: "/routines/detail/abc",
         modal: "routines_mark_done",
+      }),
+    );
+  });
+});
+
+describe("spec 186 routine modal", () => {
+  it("SHOULD name routines_mark_stock a modal AND build its static path over every routines base", () => {
+    expect(isModalName("routines_mark_stock")).toBe(true);
+    expect(buildModalPath("/routines/today", "routines_mark_stock")).toBe(
+      "/routines/today/routines_mark_stock",
+    );
+    expect(splitModalPath("/routines/detail/abc/routines_mark_stock")).toEqual(
+      expect.objectContaining({
+        base: "/routines/detail/abc",
+        modal: "routines_mark_stock",
       }),
     );
   });

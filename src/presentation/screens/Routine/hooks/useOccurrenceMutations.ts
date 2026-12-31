@@ -8,11 +8,14 @@ import {
   RoutineOverdue,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineConsumption } from "@domain/entities/routine/RoutineStockEntities";
 import { RoutineClock } from "@domain/services/routine/routineOccurrence";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
+import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
+import useStockMarkResult from "@screens/Routine/hooks/useStockMarkResult";
 
 import {
   applyMarkToDay,
@@ -25,8 +28,12 @@ export type OccurrenceMutationsVM = ReturnType<typeof useOccurrenceMutations>;
 export interface TodayToast {
   // Spec 185 FR 22: the "marked as done" toast of the Mark done dialog lasts 4 s (the default is `TOAST_DURATION_MS`).
   durationMs?: number;
+  // Spec 186 FR 18: the second line of the toast of a mark that touched the stock.
+  hint?: string;
   id: number;
   message: string;
+  // Spec 186 FR 18: the toast of a mark that touched the stock (the dark stock toast with its hint line).
+  stock?: boolean;
   // Undoes exactly the occurrence this toast is about (a later tap on another row never reaches it).
   undo?: () => void;
 }
@@ -40,6 +47,18 @@ function keyOf(target: OccurrenceTarget): string {
   return `${target.taskId}|${target.dueDate}`;
 }
 
+// What undoing a mark puts back: the entries that were really taken out.
+function restoredFrom(consumption: RoutineConsumption[]) {
+  return consumption
+    .filter((entry) => entry.skipped === undefined && entry.consumed > 0)
+    .map((entry) => ({
+      description: entry.description,
+      itemId: entry.itemId,
+      quantity: entry.consumed,
+      unit: entry.unit,
+    }));
+}
+
 // Spec 174 FR 17, 28: one tap marks (optimistic, with a 5 s undo toast), a tap on a marked circle undoes, and an
 // error rolls the screen back with an error toast.
 function useOccurrenceMutations(input: {
@@ -50,14 +69,29 @@ function useOccurrenceMutations(input: {
 }) {
   const { clock, doneToast, meId } = input;
   const { t } = useTranslation();
+  const { openModal } = useModalNavigation();
+  const stockResult = useStockMarkResult();
   const [toast, setToast] = useState<null | TodayToast>(null);
   const sequence = useRef(0);
   // The latest write per occurrence: an older failure never rolls back a newer tap.
   const latest = useRef(new Map<string, number>());
 
-  function showToast(message: string, undo?: () => void, durationMs?: number) {
+  function showToast(
+    message: string,
+    undo?: () => void,
+    durationMs?: number,
+    hint?: string,
+    stock?: boolean,
+  ) {
     sequence.current += 1;
-    setToast({ durationMs, id: sequence.current, message, undo });
+    setToast({
+      durationMs,
+      hint,
+      id: sequence.current,
+      message,
+      stock,
+      undo,
+    });
   }
 
   // Spec 185 FR 22: the Mark done dialog hands over "<task> marked as done"; the screen under it shows it for 4 s with an
@@ -76,10 +110,39 @@ function useOccurrenceMutations(input: {
       () => {
         void useCases.deleteRoutineMarkUseCase
           .execute(target)
-          .then(async () => invalidateRoutines())
+          .then(async () => invalidateRoutines({ stock: true }))
           .catch(() => showToast(t("routines.today.toastError")));
       },
       MARK_DONE_TOAST_MS,
+    );
+    dismissFlash();
+  }, [flash]);
+
+  // Spec 186 FR 9, 18: the ask modal hands over what it took out; the toast says it (6 s) with an Undo that deletes the mark.
+  useEffect(() => {
+    if (
+      flash?.message !== "routines.markStock.toast" ||
+      !flash.undo ||
+      !flash.consumption
+    ) {
+      return;
+    }
+
+    const target = flash.undo;
+    const result = stockResult.toast(flash.consumption);
+
+    showToast(
+      result?.message ??
+        t("routines.markDone.toastDone", { name: flash.name ?? "" }),
+      () => {
+        void useCases.deleteRoutineMarkUseCase
+          .execute(target)
+          .then(async () => invalidateRoutines({ stock: true }))
+          .catch(() => showToast(t("routines.today.toastError")));
+      },
+      result?.durationMs,
+      result?.hint,
+      true,
     );
     dismissFlash();
   }, [flash]);
@@ -115,11 +178,13 @@ function useOccurrenceMutations(input: {
     );
   }
 
-  async function write(
+  async function write<Result>(
     target: OccurrenceTarget,
     mark: null | RoutineTaskMark,
-    request: () => Promise<unknown>,
+    request: () => Promise<Result>,
     announce: () => void,
+    // Spec 186 FR 18: what the server answered (a linked task shows its toast from the consumption it carries).
+    onResult?: (result: Result) => void,
   ): Promise<void> {
     sequence.current += 1;
     const ticket = sequence.current;
@@ -129,8 +194,10 @@ function useOccurrenceMutations(input: {
     announce();
 
     try {
-      await request();
-      void invalidateRoutines();
+      const result = await request();
+
+      void invalidateRoutines({ stock: true });
+      onResult?.(result);
     } catch {
       if (latest.current.get(keyOf(target)) === ticket) {
         rollback(snapshot);
@@ -160,23 +227,53 @@ function useOccurrenceMutations(input: {
     };
   }
 
-  async function undo(occurrence: RoutineOccurrence) {
+  async function undo(
+    occurrence: RoutineOccurrence,
+    consumption?: RoutineConsumption[],
+  ) {
     const target = {
       dueDate: occurrence.dueDate,
       taskId: occurrence.taskId,
     };
+    // Spec 186 FR 14: undoing a mark that took out of the stock says what went back (the API answers 204: the toast is built
+    // from the consumption the mark answered with).
+    const restored = stockResult.restoredToast(restoredFrom(consumption ?? []));
+
     await write(
       target,
       null,
       async () => useCases.deleteRoutineMarkUseCase.execute(target),
       () =>
-        showToast(
-          t("routines.today.toastUndone", { name: occurrence.task.name }),
-        ),
+        restored
+          ? showToast(
+              restored.message,
+              undefined,
+              restored.durationMs,
+              undefined,
+              true,
+            )
+          : showToast(
+              t("routines.today.toastUndone", { name: occurrence.task.name }),
+            ),
     );
   }
 
   async function markDone(occurrence: RoutineOccurrence, doneById?: string) {
+    // Spec 186 FR 8 (decision 9): a task that asks before taking out of the stock opens the ask modal and writes nothing yet.
+    if (
+      !doneById &&
+      occurrence.stockMode === "ASK" &&
+      occurrence.stockItems.length > 0
+    ) {
+      openModal("routines_mark_stock", {
+        dueDate: occurrence.dueDate,
+        routineId: occurrence.routineId,
+        taskId: occurrence.taskId,
+      });
+
+      return;
+    }
+
     const target = {
       dueDate: occurrence.dueDate,
       taskId: occurrence.taskId,
@@ -184,22 +281,53 @@ function useOccurrenceMutations(input: {
     const input = doneById
       ? ({ doneById, status: "DONE" } as const)
       : ({ status: "DONE" } as const);
+    const linked = occurrence.stockItems.length > 0;
+
+    function doneText() {
+      return t(
+        doneToast === "overdue"
+          ? "routines.overdue.doneToast"
+          : "routines.today.toastDone",
+        { name: occurrence.task.name, task: occurrence.task.name },
+      );
+    }
+
+    // Spec 186 decision 10: a linked task shows no "done" toast at once; the answer says what was taken out of the stock.
     await write(
       target,
       optimisticMark(occurrence, doneById ?? meId),
       async () => useCases.setRoutineMarkUseCase.execute({ ...target, input }),
-      () =>
-        showToast(
-          t(
-            doneToast === "overdue"
-              ? "routines.overdue.doneToast"
-              : "routines.today.toastDone",
-            { name: occurrence.task.name, task: occurrence.task.name },
-          ),
-          () => {
+      () => {
+        if (!linked) {
+          showToast(doneText(), () => {
             void undo(occurrence);
-          },
-        ),
+          });
+        }
+      },
+      linked
+        ? (result) => {
+            const consumption = result.consumption;
+            const stockToast = stockResult.toast(consumption);
+
+            if (stockToast) {
+              showToast(
+                stockToast.message,
+                () => {
+                  void undo(occurrence, consumption);
+                },
+                stockToast.durationMs,
+                stockToast.hint,
+                true,
+              );
+
+              return;
+            }
+
+            showToast(doneText(), () => {
+              void undo(occurrence);
+            });
+          }
+        : undefined,
     );
   }
 

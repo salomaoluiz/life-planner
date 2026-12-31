@@ -68,3 +68,13 @@ it("SHOULD refuse a rotation with assignees locally AND not call the repository"
   ).rejects.toBeInstanceOf(RoutineRefused);
   expect(updateRoutineTask).not.toHaveBeenCalled();
 });
+
+it("SHOULD pass `[]` through so the links are cleared (spec 186)", async () => {
+  updateRoutineTask.mockResolvedValue("result");
+
+  await useCase.execute({ id: "x", stockItems: [] } as never);
+
+  expect(updateRoutineTask).toHaveBeenCalledWith(
+    expect.objectContaining({ stockItems: [] }),
+  );
+});

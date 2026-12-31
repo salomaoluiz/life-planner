@@ -12,6 +12,10 @@ import {
 import { StockBrandPrices } from "@domain/entities/stock/StockBrandEntity";
 import { StockLotStatus } from "@domain/entities/stock/StockLotEntity";
 import { StockMovementTypes } from "@domain/entities/stock/StockMovementEntity";
+import {
+  StockMovementRoutine,
+  StockRoutineTask,
+} from "@domain/entities/stock/StockRoutineEntities";
 import { ConsumptionWeekEntity } from "@domain/entities/stock/StockWasteEntity";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -59,6 +63,8 @@ export type ForecastSection =
       kind: "ok";
       min: { date: string; days: DaysText; limit?: QuantityText };
       perDay: QuantityText;
+      // Spec 186 FR 21: the forecast comes from the routines that take the item out ("Based on your routines").
+      scheduled: boolean;
       weekly: QuantityText;
     }
   | { kind: "insufficient" }
@@ -71,6 +77,8 @@ export interface HistoryRow {
   isPositive: boolean;
   quantity: { sign: string; text: string; unitKey: TranslationKeys };
   reasonKey?: TranslationKeys;
+  // Spec 186 FR 22: set on a `ROUTINE` movement (the sign tile, "Routine: <task>, done by <name>" and "Open task").
+  routine?: StockMovementRoutine;
   titleKey: TranslationKeys;
   user?: string;
 }
@@ -167,6 +175,7 @@ class StockItemDetailsUIModel {
             : formatQuantity(this.dto.minQuantity, unit, this.locale),
       },
       perDay: formatQuantity(forecast.dailyRate, unit, this.locale),
+      scheduled: forecast.status === "SCHEDULED",
       weekly: formatQuantity(forecast.weeklyRate, unit, this.locale),
     };
   }
@@ -250,6 +259,33 @@ class StockItemDetailsUIModel {
     }
 
     return formatQuantity(this.dto.restockQuantity, this.dto.unit, this.locale);
+  }
+
+  // Spec 186 FR 22: "By the routines it runs out in ~N days (date)", only for a forecast that comes from the routines.
+  get routineForecast(): undefined | { date: string; days: number } {
+    const forecast = this.dto.forecast;
+
+    if (
+      this.dto.stockOnly ||
+      forecast?.status !== "SCHEDULED" ||
+      !forecast.emptyDate
+    ) {
+      return undefined;
+    }
+
+    return {
+      date: this.shortDate(forecast.emptyDate),
+      days: this.daysAhead(forecast.emptyDate),
+    };
+  }
+
+  // Spec 186 FR 22: the "Used in routines" card (the detail read only; an older API sends none).
+  get routineTaskCount(): number {
+    return this.dto.routineTaskCount ?? this.routineTasks.length;
+  }
+
+  get routineTasks(): StockRoutineTask[] {
+    return this.dto.routineTasks ?? [];
   }
 
   // Spec 133 FR 4: one default brand without a code = no brand parts anywhere.
@@ -414,16 +450,21 @@ class StockItemDetailsUIModel {
     return movements.map((movement) => this.toHistoryRow(movement));
   }
 
-  private daysText(date: Date): DaysText {
+  private daysAhead(date: Date): number {
     const today = new Date(
       this.now.getFullYear(),
       this.now.getMonth(),
       this.now.getDate(),
     );
-    const days = Math.max(
+
+    return Math.max(
       0,
       Math.round((date.getTime() - today.getTime()) / 86_400_000),
     );
+  }
+
+  private daysText(date: Date): DaysText {
+    const days = this.daysAhead(date);
 
     return days === 0
       ? { key: "stock.forecast.now", params: {} }
@@ -512,6 +553,7 @@ class StockItemDetailsUIModel {
       reasonKey: movement.reason
         ? (`stock.history.reason.${movement.reason.toLowerCase()}` as TranslationKeys)
         : undefined,
+      routine: movement.routine,
       titleKey: `stock.history.type.${type}` as TranslationKeys,
       user: movement.user?.name,
     };

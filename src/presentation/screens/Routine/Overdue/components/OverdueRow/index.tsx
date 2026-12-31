@@ -11,6 +11,7 @@ import {
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
+import StockLines from "@screens/Routine/components/StockLines";
 import { RoutineOverdueVM } from "@screens/Routine/Overdue/hooks";
 import { OverdueRowUI } from "@screens/Routine/Overdue/models/RoutineOverdueUIModel";
 import useStyles from "@screens/Routine/Overdue/styles";
@@ -123,6 +124,12 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
               value={row.deadlineShort}
               weight="700"
             />
+            <StockLines
+              compact
+              items={model.occurrence.stockItems}
+              taskId={row.taskId}
+              testIDs={ids}
+            />
           </View>
           {row.readOnly ? null : (
             <View style={styles.actionsCompact}>
@@ -171,6 +178,13 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
             tone="warning"
             value={row.deadline}
             weight="700"
+          />
+          <StockLines
+            items={model.occurrence.stockItems}
+            left
+            mode={model.occurrence.stockMode}
+            taskId={row.taskId}
+            testIDs={ids}
           />
         </View>
         {row.readOnly ? null : (

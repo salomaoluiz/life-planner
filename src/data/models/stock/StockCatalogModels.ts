@@ -1,3 +1,6 @@
+import StockRoutineModel from "@data/models/stock/StockRoutineModel";
+import { StockRoutineLinkRemoved } from "@domain/entities/stock/StockRoutineEntities";
+
 const DEFAULT_COLOR = "#8A8F98";
 const DEFAULT_ICON = "package-variant";
 
@@ -106,6 +109,7 @@ export class StockOwnerChangePreviewModel {
     readonly category: { from?: string; to?: string },
     readonly location: { from?: string; to?: string },
     readonly shoppingList: { from?: string; to?: string },
+    readonly routineLinksRemoved: StockRoutineLinkRemoved[] = [],
   ) {}
 
   static fromJSON(data: Record<string, unknown>): StockOwnerChangePreviewModel {
@@ -119,6 +123,7 @@ export class StockOwnerChangePreviewModel {
       side(data.category),
       side(data.location),
       side(data.shoppingList),
+      StockRoutineModel.toLinksRemoved(data.routineLinksRemoved),
     );
   }
 }

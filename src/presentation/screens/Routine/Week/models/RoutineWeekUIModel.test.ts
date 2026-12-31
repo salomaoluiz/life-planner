@@ -146,6 +146,29 @@ describe("toDetailUI (FR 9, 15-16)", () => {
     expect(detail.person).toEqual({ name: "Alex", neutral: false });
   });
 
+  it("SHOULD carry the stock items AND the mode of the task for the chips (spec 186)", () => {
+    const link = {
+      description: "Dog food",
+      itemId: "i-1",
+      quantity: 0.2,
+      state: "LOW" as const,
+      stockQuantity: 0.4,
+      timesLeft: 2,
+      unit: "kilogram" as const,
+    };
+    const detail = toDetailUI(
+      weekItem("dishes", "2026-12-23", {
+        stockItems: [link],
+        stockMode: "ASK",
+      }),
+      ctxOf(),
+    );
+
+    expect(detail.stockItems).toEqual([link]);
+    expect(detail.stockMode).toBe("ASK");
+    expect(detail.taskId).toBe("dishes");
+  });
+
   it("SHOULD say missed AND offer only See task with the reason three weeks back", () => {
     const detail = toDetailUI(
       weekItem("old", "2026-12-01", { missedOn: "2026-12-02" }),

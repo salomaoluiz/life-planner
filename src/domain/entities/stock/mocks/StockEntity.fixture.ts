@@ -69,6 +69,8 @@ class StockEntityFixture {
       quantity: 10,
       quickStep: undefined,
       restockQuantity: 1,
+      routineTaskCount: 0,
+      routineTasks: [],
       stockOnly: false,
       unit: StockUnits.UNIT,
       warnDaysClosed: 7,

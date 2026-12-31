@@ -73,6 +73,8 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/templateAppearance.ts",
   // the fixed colors of the rooms and maintenance design (spec 185)
   "src/presentation/constants/roomAppearance.ts",
+  // the fixed colors of the stock consumption design (spec 186)
+  "src/presentation/constants/stockAppearance.ts",
 ];
 
 const testsAndMocks = [

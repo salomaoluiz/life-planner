@@ -68,3 +68,20 @@ it("SHOULD refuse a rotation with assignees locally AND not call the repository"
   ).rejects.toBeInstanceOf(RoutineRefused);
   expect(createRoutineTask).not.toHaveBeenCalled();
 });
+
+it("SHOULD pass the stock mode AND links through (spec 186)", async () => {
+  createRoutineTask.mockResolvedValue("result");
+
+  await useCase.execute({
+    id: "x",
+    stockItems: [{ itemId: "i-1", quantity: 0.2 }],
+    stockMode: "ASK",
+  } as never);
+
+  expect(createRoutineTask).toHaveBeenCalledWith(
+    expect.objectContaining({
+      stockItems: [{ itemId: "i-1", quantity: 0.2 }],
+      stockMode: "ASK",
+    }),
+  );
+});

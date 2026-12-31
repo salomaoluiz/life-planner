@@ -5,8 +5,14 @@ import {
   RoutineDayPeriod,
   RoutineRotationUnit,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineStockMode } from "@domain/entities/routine/RoutineStockEntities";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
+import {
+  canAddLink,
+  linkFromItem,
+  StockPickItem,
+} from "../models/stockTaskForm";
 import {
   canCountFromLastDone,
   defaultTaskForm,
@@ -122,6 +128,33 @@ function useForm(today: string) {
     onScheduleModeChange: (on: boolean) =>
       patch({ scheduleMode: on ? "FROM_LAST_DONE" : "CALENDAR" }),
     onStartChange: (startDate: string) => patch({ startDate }),
+    // Spec 186 FR 3-6: add (up to 5, never twice), remove and retype a link; the mode.
+    onStockAdd: (item: StockPickItem) =>
+      setState((current) =>
+        canAddLink(current.stockItems) &&
+        !current.stockItems.some((link) => link.itemId === item.id)
+          ? {
+              ...current,
+              stockItems: [...current.stockItems, linkFromItem(item)],
+              stockTouched: true,
+            }
+          : current,
+      ),
+    onStockModeChange: (stockMode: RoutineStockMode) => patch({ stockMode }),
+    onStockQuantityChange: (itemId: string, quantityText: string) =>
+      setState((current) => ({
+        ...current,
+        stockItems: current.stockItems.map((link) =>
+          link.itemId === itemId ? { ...link, quantityText } : link,
+        ),
+        stockTouched: true,
+      })),
+    onStockRemove: (itemId: string) =>
+      setState((current) => ({
+        ...current,
+        stockItems: current.stockItems.filter((link) => link.itemId !== itemId),
+        stockTouched: true,
+      })),
     onTimeChoiceChange: (timeChoice: TimeChoice) => patch({ timeChoice }),
     onTimesChange: (times: number) => patch({ times }),
     onTimeTextChange: (text: string) =>

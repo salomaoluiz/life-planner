@@ -81,6 +81,8 @@ describe("routineEffectiveState", () => {
     roomId: null,
     routineId: "r-1",
     state: "PENDING",
+    stockItems: [],
+    stockMode: "AUTO",
     task: {
       assigneeIds: [],
       assignmentMode: "ASSIGNEES",

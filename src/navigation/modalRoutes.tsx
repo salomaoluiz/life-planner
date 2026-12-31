@@ -192,6 +192,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_mark_done: lazyModal(
     async () => import("@screens/Routine/Modals/MarkDoneModal"),
   ),
+  routines_mark_stock: lazyModal(
+    async () => import("@screens/Routine/Modals/MarkStockModal"),
+  ),
   routines_move_family: lazyModal(
     async () => import("@screens/Routine/Modals/MoveToFamilyModal"),
   ),

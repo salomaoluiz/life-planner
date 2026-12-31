@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { fireEvent, screen } from "@tests";
 
@@ -50,4 +50,12 @@ it("SHOULD not allow a second confirm WHEN loading", () => {
 it("SHOULD render nothing WHEN not visible", () => {
   setup({ visible: false });
   expect(screen.queryByTestId("dialog-title")).toBeNull();
+});
+
+it("SHOULD draw the extra content under the message WHEN it has one (spec 186)", () => {
+  setup({
+    extra: <Text testID="dialog-extra">2 routine tasks use this item</Text>,
+  });
+
+  expect(screen.getByTestId("dialog-extra")).toBeOnTheScreen();
 });

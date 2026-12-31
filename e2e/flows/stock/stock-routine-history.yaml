@@ -1,0 +1,131 @@
+url: ${E2E_WEB_URL}
+name: stock/stock-routine-history
+tags:
+  - stock
+  - routines
+  - spec-186
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 186: the stock side. A routine task marked done (through the API) took 200 g of "Dog food": the item sheet lists the task
+# under "Used in routines" and the movement in the history as "Routine: Feed the dog" (the person is never asserted, both users are
+# "E2E User"); "Open task" goes to Today on that task; the delete box of the item says one routine task uses it.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      DESCRIPTION: Dog food
+      QUANTITY: "1.2"
+      MIN_QUANTITY: "0.5"
+      UNIT: kilogram
+- evalScript: ${output.ITEM = output.STOCK_ITEM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pets
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Feed the dog
+      STOCK_MODE: AUTO
+      STOCK_ITEMS: "${output.ITEM}:0.2"
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+- runFlow:
+    file: ../../subflows/assert/assert-stock-item.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ITEM_ID: ${output.ITEM}
+      EXPECTED_QUANTITY: "1.000"
+      EXPECT_ROUTINE_MOVEMENTS: "1"
+- evalScript: ${output.MOVEMENT = output.ROUTINE_MOVEMENT_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- runFlow: ../../subflows/stock/open-stock.yaml
+- extendedWaitUntil:
+    visible:
+      id: "stock.list.row-title"
+      text: Dog food
+    timeout: 20000
+- tapOn:
+    id: "stock.list.row-title"
+    text: Dog food
+# The sheet is open when its sticky footer shows (the lots are under the 625px fold, below the forecast card).
+- extendedWaitUntil:
+    visible:
+      id: "stock.item-details.delete-button"
+    timeout: 20000
+# "Used in routines" and the history are in the right column of the sheet, under the fold: explicit swipes, twice (the helper
+# stops at the first visible pixel).
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "stock.itemDetail.routineTasks"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- assertVisible:
+    id: "stock.itemDetail.routineTasks"
+- assertVisible:
+    id: "stock.itemDetail.routineTask.${output.TASK}"
+- assertVisible: "Used in routines"
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "stock.itemDetail.history.routine.${output.MOVEMENT}"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- assertVisible:
+    id: "stock.itemDetail.history.routine.${output.MOVEMENT}"
+- assertVisible: ".*Routine: Feed the dog.*"
+- tapOn:
+    id: "stock.itemDetail.routineOpen.${output.MOVEMENT}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+# Back in the stock, the delete box counts the routine tasks that use the item; cancel keeps it.
+- openLink: ${E2E_WEB_URL}/stock
+- extendedWaitUntil:
+    visible:
+      id: "stock.list.row-title"
+      text: Dog food
+    timeout: 20000
+- tapOn:
+    id: "stock.list.row-title"
+    text: Dog food
+- extendedWaitUntil:
+    visible:
+      id: "stock.item-details.delete-button"
+    timeout: 20000
+- tapOn:
+    id: "stock.item-details.delete-button"
+- extendedWaitUntil:
+    visible:
+      id: "stock.itemDetail.deleteRoutines"
+    timeout: 20000
+- assertVisible: "1 routine task uses this item"
+- tapOn:
+    id: "stock.item-details.delete-dialog-cancel"

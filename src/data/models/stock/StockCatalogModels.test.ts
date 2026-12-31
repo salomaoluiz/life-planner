@@ -74,7 +74,14 @@ it("SHOULD read locations, suggestions and the owner change preview", () => {
   expect(StockOwnerChangePreviewModel.fromJSON({})).toMatchObject({
     category: {},
     location: {},
+    // Spec 186: always present, empty when the API sends none.
+    routineLinksRemoved: [],
   });
+  expect(
+    StockOwnerChangePreviewModel.fromJSON({
+      routineLinksRemoved: [{ taskId: "t-1", taskName: "Feed Mel" }],
+    }).routineLinksRemoved,
+  ).toEqual([{ taskId: "t-1", taskName: "Feed Mel" }]);
 });
 
 it("SHOULD read lots and movements, the author only while a member", () => {

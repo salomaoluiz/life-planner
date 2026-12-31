@@ -16,6 +16,7 @@ import {
   Text,
   Toast,
   useDensity,
+  WarnPanel,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
@@ -342,6 +343,17 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
       <>
         {renderBanner()}
         {renderHeader()}
+        {vm.stockCleared ? (
+          <WarnPanel
+            lines={vm.stockCleared.lines.map((line) => ({
+              testID: routineTestIds.moveToFamily.stockCleared(line.taskId),
+              text: line.text,
+            }))}
+            testID={routineTestIds.moveToFamily.stockClearedPanel}
+            title={vm.stockCleared.title}
+            tone="confirm"
+          />
+        ) : null}
         {vm.actionError ? (
           <Text.Caption tone="expense" value={t(vm.actionError)} />
         ) : null}
@@ -420,10 +432,15 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
           closeLabel={t("common.actions.close")}
           confirmLabel={t("routines.move.confirm")}
           loading={vm.isMutating}
-          message={t("routines.move.confirmSingle", {
-            family: vm.moveFamilyName,
-            name: routine.name,
-          })}
+          message={[
+            t("routines.move.confirmSingle", {
+              family: vm.moveFamilyName,
+              name: routine.name,
+            }),
+            vm.moveHasStockLinks ? t("routines.move.stockNote") : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onCancel={vm.onConfirmCancel}
           onConfirm={vm.onMoveConfirm}
           testID={routineTestIds.move.confirm}

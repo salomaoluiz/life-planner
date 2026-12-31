@@ -66,7 +66,7 @@ function useSkipViewModel() {
 
   useEffect(() => {
     if (skip.status === "success") {
-      void invalidateRoutines();
+      void invalidateRoutines({ stock: true });
       closeModal();
     }
   }, [skip.status]);

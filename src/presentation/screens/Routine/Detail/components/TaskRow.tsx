@@ -11,6 +11,7 @@ import {
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import RoutineMenu from "@screens/Routine/components/RoutineMenu";
+import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 
 import TaskRowUIModel from "../models/TaskRowUIModel";
@@ -231,6 +232,16 @@ function TaskRow({
               testID={routineTestIds.taskRow.room(model.id)}
             />
           ) : null}
+          <StockLines
+            compact={compact}
+            forecast
+            items={model.stockItems}
+            left
+            mode={compact ? undefined : model.stockMode}
+            taskId={model.id}
+            testIDs={routineTestIds.detail}
+            today={model.today}
+          />
           {compact ? chip : null}
           {compact ? chips : null}
           {alert ? (

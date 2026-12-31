@@ -7,6 +7,7 @@ import {
 } from "@domain/entities/routine/RoutineHomeEntities";
 
 import RoutineRoomModel from "./RoutineRoomModel";
+import RoutineStockModel from "./RoutineStockModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
 type Json = Record<string, unknown>;
@@ -66,6 +67,9 @@ class RoutineHomeModel {
       roomId: typeof data.roomId === "string" ? data.roomId : null,
       routineId: String(data.routineId),
       state: data.state === "OVERDUE" ? "OVERDUE" : "PENDING",
+      // Spec 186: only the low or out links travel on the Home; an older API sends none.
+      stockItems: RoutineStockModel.toHomeLinks(data.stockItems),
+      stockMode: RoutineStockModel.toMode(data.stockMode),
       taskId: String(data.taskId),
       time: RoutineHomeModel.toTime(data),
     };
