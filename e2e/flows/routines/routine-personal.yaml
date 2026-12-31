@@ -78,11 +78,28 @@ onFlowComplete:
     id: "routines.task.weekday.3"
 - tapOn:
     id: "routines.task.weekday.5"
+# Spec 185: the room field makes the form taller: one explicit swipe so the next field is above the sticky footer (a tap under it hits Cancel).
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - tapOn:
     id: "routines.task.time-exact"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - tapOn:
     id: "routines.task.time"
 - inputText: "2000"
+# Spec 185: the summary line sits under the taller form: one explicit swipe first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - assertVisible: "Mon, Wed, Fri · 20:00"
 - tapOn:
     id: "routines.task.save"
@@ -102,6 +119,13 @@ onFlowComplete:
 - inputText: "Stretch"
 - tapOn:
     id: "routines.task.frequency-times-per-week"
+# Spec 185: the summary line sits under the taller form: one explicit swipe first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - assertVisible: "2 times a week · Any time"
 - tapOn:
     id: "routines.task.save"
