@@ -105,6 +105,16 @@ it("SHOULD open the picker, list the items that are not linked AND add the picke
   expect(screen.queryByTestId("routines.taskForm.stock.picker")).toBeNull();
 });
 
+it("SHOULD close the picker WITHOUT adding WHEN it is cancelled", () => {
+  const props = setup({ rows: [] });
+
+  fireEvent.press(screen.getByTestId("routines.taskForm.stock.add"));
+  fireEvent.press(screen.getByText("common.actions.cancel"));
+
+  expect(props.onAdd).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("routines.taskForm.stock.picker")).toBeNull();
+});
+
 function baseProps(overrides: Partial<StockBlockProps>): StockBlockProps {
   return {
     canAdd: true,

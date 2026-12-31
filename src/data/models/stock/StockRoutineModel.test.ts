@@ -76,3 +76,39 @@ it("SHOULD read the links an owner change removes", () => {
   ).toEqual([{ taskId: "t-1", taskName: "Feed Mel" }]);
   expect(StockRoutineModel.toLinksRemoved(undefined)).toEqual([]);
 });
+
+describe("defaults for a row that lacks fields", () => {
+  it("SHOULD fall back to empty text, the unit unit AND the default frequency", () => {
+    expect(StockRoutineModel.toLinksRemoved([{}, "x", null])).toEqual([
+      { taskId: "", taskName: "" },
+    ]);
+    expect(StockRoutineModel.toRoutineTasks([{}])).toEqual([
+      expect.objectContaining({
+        quantity: 0,
+        routineColor: "",
+        routineId: "",
+        routineName: "",
+        taskId: "",
+        taskName: "",
+        unit: "unit",
+      }),
+    ]);
+  });
+
+  it("SHOULD read a movement routine WHEN it is deleted, empty or missing fields", () => {
+    expect(StockRoutineModel.toMovementRoutine(null)).toBeUndefined();
+    expect(StockRoutineModel.toMovementRoutine("x")).toBeUndefined();
+    expect(StockRoutineModel.toMovementRoutine({ deleted: true })).toEqual({
+      deleted: true,
+    });
+    expect(StockRoutineModel.toMovementRoutine({})).toBeUndefined();
+    expect(StockRoutineModel.toMovementRoutine({ taskId: "t-1" })).toEqual({
+      deleted: false,
+      doneByName: null,
+      dueDate: "",
+      routineId: "",
+      taskId: "t-1",
+      taskName: "",
+    });
+  });
+});

@@ -67,6 +67,14 @@ afterEach(() => {
 describe("wide dialog", () => {
   beforeEach(wide);
 
+  it("SHOULD show a skeleton instead of the cards WHILE the item states load", () => {
+    setup({ isLoading: true });
+
+    expect(
+      screen.queryByTestId("routines.markSheet.stock.item-1.quantity"),
+    ).toBeNull();
+  });
+
   it("SHOULD title the dialog, show a card per item with its badge AND stock line, AND confirm or cancel", () => {
     const vm = setup();
 
