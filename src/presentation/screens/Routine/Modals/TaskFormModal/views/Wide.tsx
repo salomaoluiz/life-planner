@@ -11,10 +11,12 @@ import {
   Text,
   TextField,
   useDensity,
+  WarnPanel,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import FrequencyKindButtons from "@screens/Routine/components/FrequencyKindButtons";
 import { toIsoDay } from "@screens/Routine/models/dates";
 import routineTestIds from "@screens/Routine/testIds";
@@ -483,6 +485,25 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
           cancelLabel={t("common.actions.cancel")}
           closeLabel={t("common.actions.close")}
           confirmLabel={t("routines.delete.confirm")}
+          extra={
+            vm.linkedExpenseCount > 0 ? (
+              <WarnPanel
+                lines={[
+                  {
+                    testID: ids.deleteLinkedExpenses,
+                    text: t(
+                      pluralKey(
+                        "routines.delete.taskLinkedExpenses",
+                        vm.linkedExpenseCount,
+                      ),
+                      { count: vm.linkedExpenseCount },
+                    ),
+                  },
+                ]}
+                tone="confirm"
+              />
+            ) : undefined
+          }
           message={
             vm.markCount > 0
               ? t("routines.delete.taskMessageWithMarks", {

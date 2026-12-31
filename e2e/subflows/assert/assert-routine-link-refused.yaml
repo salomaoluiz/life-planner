@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 187. Params: TOKEN, ROUTINE_ID, GROUP_ID (a transaction of another user), EXPECT_REASON (OWNER_NOT_ALLOWED).
+- runScript:
+    file: ../../scripts/assert/assert-routine-link-refused.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      GROUP_ID: ${GROUP_ID}
+      EXPECT_REASON: ${EXPECT_REASON}

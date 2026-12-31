@@ -567,3 +567,54 @@ describe("stock links of a move (spec 186 FR 24)", () => {
     expect(setup(linked).result.current.moveHasStockLinks).toBe(true);
   });
 });
+
+describe("Expenses tab (spec 187)", () => {
+  it("SHOULD open on the Tasks tab AND read no month WHEN the route has no tab", () => {
+    const { result } = setup();
+
+    expect(result.current.tab).toBe("tasks");
+    expect(result.current.initialMonth).toBeUndefined();
+  });
+
+  it("SHOULD open on the Expenses tab at the month of the link WHEN the route says so, never writing the params back", () => {
+    const { result } = setup();
+
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ id: "r-1", month: "2026-11", tab: "expenses" });
+    const next = renderHook(() => useRoutineDetailViewModel());
+
+    expect(next.result.current.tab).toBe("expenses");
+    expect(next.result.current.initialMonth).toBe("2026-11");
+    expect(result.current.tab).toBe("tasks");
+  });
+
+  it("SHOULD switch the tab locally AND ignore an unknown one", () => {
+    const { result } = setup();
+
+    act(() => result.current.onTabChange("expenses"));
+    expect(result.current.tab).toBe("expenses");
+
+    act(() => result.current.onTabChange("history"));
+    expect(result.current.tab).toBe("tasks");
+  });
+
+  it("SHOULD hand the linked expense count to the delete confirmation AND open the link modal for the routine", () => {
+    const { result } = setup({ ...detail, linkedExpenseCount: 3 });
+
+    expect(result.current.linkedExpenseCount).toBe(3);
+
+    act(() => result.current.onLinkExpenses());
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_link_expenses",
+      { routineId: "r-1" },
+    );
+  });
+
+  it("SHOULD count none WHEN the API sends no count", () => {
+    const { result } = setup({ ...detail, linkedExpenseCount: undefined });
+
+    expect(result.current.linkedExpenseCount).toBe(0);
+  });
+});

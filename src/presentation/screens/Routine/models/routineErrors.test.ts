@@ -1,6 +1,10 @@
 import { GenericError, RoutineRefused } from "@domain/entities/errors";
 
-import { routineErrorCode, routineErrorKey } from "./routineErrors";
+import {
+  linkRefusalKey,
+  routineErrorCode,
+  routineErrorKey,
+} from "./routineErrors";
 
 it("SHOULD read the code of a routine refusal", () => {
   expect(routineErrorCode(new RoutineRefused("TASK_LIMIT"))).toBe("TASK_LIMIT");
@@ -87,4 +91,27 @@ it.each([
   expect(routineErrorKey(new RoutineRefused(code))).toBe(
     `routines.errors.${code}`,
   );
+});
+
+it.each([
+  "ROUTINE_ARCHIVED",
+  "ROUTINE_LINK_NOT_ALLOWED",
+  "TASK_NOT_IN_ROUTINE",
+])(
+  "SHOULD map the linked expenses code %s to its message (spec 187)",
+  (code) => {
+    expect(routineErrorKey(new RoutineRefused(code))).toBe(
+      `routines.errors.${code}`,
+    );
+  },
+);
+
+it("SHOULD name the reason of a refused group AND ignore an unknown one (spec 187)", () => {
+  expect(linkRefusalKey("TRANSFER")).toBe(
+    "routines.linkExpenses.refusal.TRANSFER",
+  );
+  expect(linkRefusalKey("SYSTEM_ROW")).toBe(
+    "routines.linkExpenses.refusal.SYSTEM_ROW",
+  );
+  expect(linkRefusalKey("NOPE")).toBeUndefined();
 });

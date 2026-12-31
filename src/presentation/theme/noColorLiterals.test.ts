@@ -72,6 +72,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}stockAppearance.ts`),
     )
+    // Fixed colors of the routine linked expenses design (spec 187), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}expenseAppearance.ts`),
+    )
     .filter(
       (file) =>
         !file.endsWith(

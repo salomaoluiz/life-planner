@@ -37,6 +37,7 @@ import { useBreakpoint } from "@presentation/theme";
 import { translateChoices } from "@screens/Financial/models/ownerOptions";
 import LocalCurrencyBlock from "@screens/Financial/Transactions/components/LocalCurrencyBlock";
 import RecurrenceBlock from "@screens/Financial/Transactions/components/RecurrenceBlock";
+import RoutineDetailLine from "@screens/Financial/Transactions/components/RoutineDetailLine";
 import TripField from "@screens/Financial/Transactions/components/TripField";
 import { toInvoiceFieldOption } from "@screens/Financial/utils/invoiceFieldOption";
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
@@ -798,6 +799,14 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
             />
           ) : null}
           <TripField field={vm.tripField.field} />
+          {vm.routineLine ? (
+            <RoutineDetailLine
+              date={vm.routineLine.date}
+              routineId={vm.routineLine.routineId}
+              routineName={vm.routineLine.routineName}
+              taskName={vm.routineLine.taskName}
+            />
+          ) : null}
           {vm.bookingTitle ? (
             <Badge
               icon="bookmark-outline"

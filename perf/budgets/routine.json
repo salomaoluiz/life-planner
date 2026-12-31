@@ -26,6 +26,15 @@
   "routine.change-owner.render.mount": {
     "maxCommits": 4
   },
+  "routine.link-expenses.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_link_expenses"
+  },
+  "routine.link-expenses.render.mount": {
+    "maxCommits": 5
+  },
   "routine.maintenance.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

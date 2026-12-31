@@ -85,6 +85,7 @@ export function resolveActivityTarget(
         },
       };
     case "ROUTINE":
+    case "ROUTINE_EXPENSE_LINKS":
       return { path: `/routines/detail/${id}` };
     case "ROUTINE_ROOM":
       // Spec 185: a room (created, renamed, deleted, reordered) opens the Maintenance screen.

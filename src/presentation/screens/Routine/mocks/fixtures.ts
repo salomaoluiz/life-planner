@@ -38,6 +38,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
     history: null,
     id: "t-1",
     lastDoneBefore: null,
+    linkedExpenseCount: 0,
     maintenance: { automatic: true, value: false },
     markCount: 0,
     name: "Take out the trash",

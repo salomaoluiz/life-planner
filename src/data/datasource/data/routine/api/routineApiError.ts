@@ -38,6 +38,7 @@ export const ROUTINE_ERROR_CODES = [
   "ROTATION_UNIT_NOT_ALLOWED",
   "ROTATION_WITH_ASSIGNEES",
   "ROUTINE_ARCHIVED",
+  "ROUTINE_LINK_NOT_ALLOWED",
   "ROUTINE_LIMIT",
   "ROUTINE_NAME_TAKEN",
   "ROUTINE_OWNER_CHANGE_NOT_ALLOWED",
@@ -54,6 +55,7 @@ export const ROUTINE_ERROR_CODES = [
   "TASK_ARCHIVED",
   "TASK_DATES_INVALID",
   "TASK_LIMIT",
+  "TASK_NOT_IN_ROUTINE",
   "TASK_NAME_TAKEN",
   "TIME_INVALID",
   "WEEK_NOT_MONDAY",
@@ -94,7 +96,14 @@ function handleRoutineApiError(
     }
 
     if (typeof code === "string" && CODES.has(code)) {
-      throw new RoutineRefused(code, error.details, reasonOf(error.body));
+      throw new RoutineRefused(
+        code,
+        error.details,
+        reasonOf(error.body),
+        code === "ROUTINE_LINK_NOT_ALLOWED"
+          ? refusedItemsOf(error.body)
+          : undefined,
+      );
     }
   }
 
@@ -106,6 +115,23 @@ function reasonOf(body: Record<string, unknown>): string | undefined {
   const details = body.details as Record<string, unknown> | undefined;
 
   return typeof details?.reason === "string" ? details.reason : undefined;
+}
+
+// Spec 187: the groups a link was refused for (`items: [{ groupId, reason }]` of the error body).
+function refusedItemsOf(
+  body: Record<string, unknown>,
+): { groupId: string; reason: string }[] {
+  const items = Array.isArray(body.items) ? body.items : [];
+
+  return items
+    .filter(
+      (item): item is { groupId: string; reason: string } =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as Record<string, unknown>).groupId === "string" &&
+        typeof (item as Record<string, unknown>).reason === "string",
+    )
+    .map((item) => ({ groupId: item.groupId, reason: item.reason }));
 }
 
 export default handleRoutineApiError;

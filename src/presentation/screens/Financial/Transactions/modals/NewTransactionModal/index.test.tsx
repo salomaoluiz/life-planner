@@ -94,6 +94,28 @@ it("SHOULD show the edit title, save changes and the delete button", () => {
   ).toBeOnTheScreen();
 });
 
+it("SHOULD show the routine line of a linked row AND none otherwise (spec 187)", () => {
+  setup({
+    isEditing: true,
+    routineLine: {
+      date: "2026-12-03",
+      routineId: "r-1",
+      routineName: "Mel's care",
+      taskName: "Yearly vaccine",
+    },
+  });
+
+  expect(
+    screen.getByTestId("finance.transactionDetail.routine"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD show no routine line WHEN the row is not linked (spec 187)", () => {
+  setup({ isEditing: true });
+
+  expect(screen.queryByTestId("finance.transactionDetail.routine")).toBeNull();
+});
+
 it("SHOULD NOT render a Cancel button", () => {
   setup();
 

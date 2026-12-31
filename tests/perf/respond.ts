@@ -31,6 +31,7 @@ import {
 import {
   routineDay,
   routineDetail,
+  routineExpenseCandidates,
   routineHome,
   routinesPage,
   routineWeek,
@@ -168,6 +169,10 @@ function respond(method: Method, path: string): unknown {
   // Spec 178: the week read (before the routine detail, whose pattern would read `week` as an id).
   if (path.startsWith("/v1/routines/week")) {
     return routineWeek;
+  }
+  // Spec 187: the candidates of the link modal (before the routine detail, whose pattern stops at a `/`).
+  if (/^\/v1\/routines\/[^/?]+\/expense-candidates/.test(path)) {
+    return routineExpenseCandidates;
   }
   // Spec 173: the routines list and one routine with its tasks.
   if (/^\/v1\/routines\/[^/?]+(\?|$)/.test(path)) {

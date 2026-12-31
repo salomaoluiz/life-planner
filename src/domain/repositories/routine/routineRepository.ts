@@ -27,6 +27,16 @@ import {
   SkipBatchInput,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
+import {
+  ChangeRoutineExpenseTaskInput,
+  GetRoutineExpenseCandidatesParams,
+  GetRoutineExpensesParams,
+  LinkRoutineExpensesInput,
+  LinkRoutineExpensesResult,
+  RoutineExpenseCandidatesPage,
+  RoutineExpensePage,
+  UnlinkRoutineExpenseInput,
+} from "@domain/entities/routine/RoutineExpenseEntities";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { RoutineMaintenance } from "@domain/entities/routine/RoutineMaintenanceEntities";
 import {
@@ -207,6 +217,8 @@ export type RoutineRepository = {
     params: AddTemplateTasksParams,
   ): Promise<AddTemplateTasksResult>;
   cancelSwapRequest(id: string): Promise<RoutineSwapRequest>;
+  // Spec 187: answers how many rows were updated (a plan or series scope touches several).
+  changeExpenseTask(params: ChangeRoutineExpenseTaskInput): Promise<number>;
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
   createRoutineFromTemplate(
     params: CreateRoutineFromTemplateParams,
@@ -223,6 +235,12 @@ export type RoutineRepository = {
   deleteRoutineTemplate(id: string): Promise<void>;
   getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
   getDay(params: GetRoutineDayParams): Promise<RoutineDay>;
+  // Spec 187: the candidates of the link modal (suggestions on the first page only).
+  getExpenseCandidates(
+    params: GetRoutineExpenseCandidatesParams,
+  ): Promise<RoutineExpenseCandidatesPage>;
+  // Spec 187: the finance rows linked to the routine in one month, with the summary on the first page.
+  getExpenses(params: GetRoutineExpensesParams): Promise<RoutineExpensePage>;
   getRoutine(id: string): Promise<RoutineDetail>;
   // Spec 180: the modal data of one routine, and the settings preview of the day.
   getRoutineHome(params: GetRoutineHomeParams): Promise<RoutineHome>;
@@ -251,8 +269,12 @@ export type RoutineRepository = {
   ): Promise<RoutineSwapOccurrence[]>;
   getSwapRequests(params: GetSwapRequestsParams): Promise<RoutineSwapRequests>;
   getTaskTurns(params: GetTaskTurnsParams): Promise<RoutineTaskTurns>;
-  refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
   // Spec 185 FR 4: every room of the owner exactly once; answers the rooms in the new order.
+  // Spec 187: links whole groups (a plan, a series, a split) to the routine; `moved` = groups that left another routine.
+  linkExpenses(
+    params: LinkRoutineExpensesInput,
+  ): Promise<LinkRoutineExpensesResult>;
+  refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
   reorderRoutineRooms(params: ReorderRoutineRoomsInput): Promise<RoutineRoom[]>;
   saveRoutineAsTemplate(
     params: SaveRoutineAsTemplateParams,
@@ -268,6 +290,8 @@ export type RoutineRepository = {
   ): Promise<RoutineNotices>;
   // Spec 179 FR 14: skip several dates of one task, all or nothing.
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
+  // Spec 187: the row stays in Finances without a routine.
+  unlinkExpense(params: UnlinkRoutineExpenseInput): Promise<void>;
   updateRoutine(params: UpdateRoutineParams): Promise<UpdateRoutineResult>;
   updateRoutineRoom(params: UpdateRoutineRoomParams): Promise<RoutineRoom>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;

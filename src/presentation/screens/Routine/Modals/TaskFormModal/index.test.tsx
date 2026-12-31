@@ -30,6 +30,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
     isRotation: false,
     isSaving: false,
     lastDoneError: false,
+    linkedExpenseCount: 0,
     maintenanceChosen: false,
     maintenanceValue: false,
     markCount: 0,
@@ -217,6 +218,20 @@ it("SHOULD count the marks of the task in the delete confirmation (spec 174)", (
     screen.getByText(/routines.delete.taskMessageWithMarks/),
   ).toBeOnTheScreen();
   expect(screen.getByText(/"marks":9/)).toBeOnTheScreen();
+});
+
+it("SHOULD say the linked expenses stay on the routine without a task WHEN there are some (spec 187)", () => {
+  setup({ confirmDelete: true, isEditing: true, linkedExpenseCount: 2 });
+
+  expect(
+    screen.getByTestId("routines.task.delete-linked-expenses"),
+  ).toHaveTextContent(/routines.delete.taskLinkedExpenses_other.*"count":2/);
+  screen.unmount();
+
+  setup({ confirmDelete: true, isEditing: true, linkedExpenseCount: 0 });
+  expect(
+    screen.queryByTestId("routines.task.delete-linked-expenses"),
+  ).toBeNull();
 });
 
 it("SHOULD show the errors: a taken name, the form error AND the field errors after a save attempt", () => {

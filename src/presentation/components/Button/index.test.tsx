@@ -147,6 +147,38 @@ it("SHOULD draw the template dialog buttons: footer 44/12/18 (20 primary), card 
   expect(rootStyle()).toMatchObject({ borderRadius: 14, height: 48 });
 });
 
+it("SHOULD draw the link dialog buttons 44 px high with radius 10 AND padding 18 (20 on the primary) (spec 187)", () => {
+  setup({ size: "link", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 44,
+    paddingHorizontal: 18,
+  });
+  screen.unmount();
+  setup({ size: "link" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 44,
+    paddingHorizontal: 20,
+  });
+});
+
+it("SHOULD draw the list header button 40 px high with radius 10 AND padding 16 on the primary (spec 187)", () => {
+  setup({ size: "listAction" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 16,
+  });
+  screen.unmount();
+  setup({ size: "listAction", variant: "Outline" });
+  expect(rootStyle()).toMatchObject({
+    borderRadius: 10,
+    height: 40,
+    paddingHorizontal: 12,
+  });
+});
+
 it("SHOULD stretch WHEN fullWidth", () => {
   setup({ fullWidth: true });
   expect(rootStyle().alignSelf).toBe("stretch");

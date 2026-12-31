@@ -2112,6 +2112,12 @@ const financial = {
       saving: "Saving",
     },
     previousMonth: "Previous month",
+    routine: {
+      chip: "Routine: {{name}}",
+      label: "Routine",
+      line: "{{routine}} · {{task}}",
+      open: "Open routine",
+    },
     scope: {
       all: "Everything",
       label: "Show transactions of",

@@ -45,6 +45,10 @@ export interface BottomSheetProps {
    * header 10x16x12, 19/800 title, no close button and a footer 12x16x24 with a line) */
   /** Spec 186: `markStock` is the ask dialog of a task that takes out of the stock (the `markDone` look, 820 wide) and `stockPick` the
    * small picker of the task form (560 wide); on the phone both are the sheet of `markDone` */
+  /** Spec 187: `linkExpenses` is the dialog of "Link expenses" (1080 wide, radius 22, header 22x28 with a line, a 20/800 title with a
+   * 13/600 subtitle and a 44 px outlined close button of radius 10, body 24x28, footer 18x28 with a line, the scrim of the expenses design);
+   * on the phone a sheet of radius 22 22 0 0, a 40x4 grabber 10 px from the top, padding 0x16, gap 12, an 18/800 title, no close
+   * button, max height 720 and a footer 12x16x24 with the primary button */
   /** Spec 185: `rooms` is the Rooms dialog (radius 22, padding 32, no line under the 22/800 header, a 40 px outlined close button of
    * radius 10), `markDone` the Mark done dialog (760 wide, radius 20, padding 28, 20/800 title, no close button, footer without a
    * line) and `maintenanceNew` the small picker sheet of the same look; on the phone all three are a sheet of radius 20 with a 40x4
@@ -89,8 +93,10 @@ function BottomSheet(props: BottomSheetProps) {
   const templates = props.frame === "templates";
   const request = props.frame === "request" || notices || templates;
   const rooms = props.frame === "rooms";
+  const linkExpenses = props.frame === "linkExpenses";
   const plain =
     rooms ||
+    linkExpenses ||
     props.frame === "markDone" ||
     props.frame === "markStock" ||
     props.frame === "maintenanceNew" ||
@@ -229,6 +235,22 @@ function BottomSheet(props: BottomSheetProps) {
   function renderHeaderEnd() {
     if ((notices || templates) && !wideForm) {
       return props.headerTrailing;
+    }
+
+    // Spec 187: the link dialog has a 44 px outlined close button of radius 10; the phone sheet has none.
+    if (linkExpenses && wideForm) {
+      return (
+        <IconButton
+          accessibilityLabel={props.closeLabel}
+          cornerRadius={10}
+          diameter={44}
+          name="close"
+          onPress={props.onClose}
+          size={18}
+          testID={testID && `${testID}-close`}
+          variant="outlined"
+        />
+      );
     }
 
     // Spec 185: the Mark done and picker sheets have no close button (Cancel, the backdrop and Esc close them).

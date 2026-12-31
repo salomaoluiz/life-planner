@@ -143,6 +143,8 @@ export type RoutineDayPeriod = "AFTERNOON" | "EVENING" | "MORNING";
 export interface RoutineDetail {
   archivedTasks: ArchivedRoutineTask[];
   item: RoutineSummary;
+  // Spec 187 FR 20: the finance rows linked to the routine (the delete confirmation); 0 from an older API.
+  linkedExpenseCount: number;
   // Spec 174 FR 29: the marks of the routine, for the delete confirmation.
   markCount: number;
   // Spec 180 decision 10: the viewer muted the notices of this routine (the detail bell).
@@ -400,6 +402,8 @@ export interface RoutineTask {
   id: string;
   // Spec 185 FR 14: the day typed for "last time done before using the app".
   lastDoneBefore: null | string;
+  // Spec 187 FR 20: the finance rows linked to the task (the detail read only; 0 otherwise).
+  linkedExpenseCount: number;
   // Spec 185 FR 18: the stored choice or the computed default.
   maintenance: RoutineMaintenanceChoice;
   // Spec 174 FR 29: the marks of the task, for the delete confirmation.

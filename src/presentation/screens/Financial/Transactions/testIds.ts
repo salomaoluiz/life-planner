@@ -158,6 +158,8 @@ const transactionsTestIds = {
   periodChip: "financial.transactions.period-chip",
   readOnlyBanner: "financial.transactions.readonly-banner",
   readOnlyToast: "financial.transactions.readonly-toast",
+  // Spec 187: the routine chip of a row (per row id) and the "Routine" line of the edit modal.
+  routineChip: (rowId: string) => `finance.transaction.routineChip.${rowId}`,
   row: "financial.transactions.row",
   rowConfirmAmount: "finance.transactions.rowConfirmAmount",
   rowIncomeTag: "financial.transactions.row.income-tag",
@@ -202,6 +204,7 @@ const transactionsTestIds = {
   summaryToPay: "financial.transactions.summary.toPay",
   summaryToReceive: "financial.transactions.summary.toReceive",
   totalsUpdating: "financial.transactions.totalsUpdating",
+  transactionDetailRoutine: "finance.transactionDetail.routine",
   tripChip: "finance.transactions.tripChip",
   tripClear: "finance.form.tripClear",
   tripField: "finance.form.tripField",

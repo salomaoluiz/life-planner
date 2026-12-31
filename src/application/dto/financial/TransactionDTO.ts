@@ -9,6 +9,8 @@ import TransactionEntity, {
   EarlyPaymentRefEntity,
   FinancingRefEntity,
   LocalAmountEntity,
+  RoutineRefEntity,
+  RoutineTaskRefEntity,
   TripRefEntity,
 } from "@domain/entities/financial/TransactionEntity";
 import { TransferRefEntity } from "@domain/entities/financial/TransferEntity";
@@ -49,6 +51,10 @@ export interface ITransactionDTO {
   projected?: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: RoutineRefEntity;
+  routineId?: string;
+  routineTask?: RoutineTaskRefEntity;
+  routineTaskId?: string;
   split?: SplitRefEntity;
   splitId?: string;
   splitPosition?: number;
@@ -99,6 +105,10 @@ class TransactionDTO {
   projected: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: RoutineRefEntity;
+  routineId?: string;
+  routineTask?: RoutineTaskRefEntity;
+  routineTaskId?: string;
   split?: SplitRefEntity;
   splitId?: string;
   splitPosition?: number;
@@ -154,6 +164,10 @@ class TransactionDTO {
     this.local = params.local;
     this.financing = params.financing;
     this.financingId = params.financingId;
+    this.routine = params.routine;
+    this.routineId = params.routineId;
+    this.routineTask = params.routineTask;
+    this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -198,6 +212,10 @@ class TransactionDTO {
       projected: entity.projected,
       recurrenceFrequency: entity.recurrenceFrequency,
       recurrenceId: entity.recurrenceId,
+      routine: entity.routine,
+      routineId: entity.routineId,
+      routineTask: entity.routineTask,
+      routineTaskId: entity.routineTaskId,
       split: entity.split,
       splitId: entity.splitId,
       splitPosition: entity.splitPosition,

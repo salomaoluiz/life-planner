@@ -1,0 +1,190 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expenses-recurrence
+tags:
+  - routines
+  - finance
+  - spec-187
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 187: a monthly series linked whole (through the API) lists its occurrence of the month. "Change task" of that row asks the scope
+# first (a series row), then the task: "All of them" and "Bath" move every row of the series from "Yearly vaccine" to "Bath" (asserted
+# through the API). The row's unlink button then asks the scope again; "All of them" unlinks the series, the tab is empty again and the
+# transaction still exists without a routine.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Pet care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Yearly vaccine
+- evalScript: ${output.TASK_A = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Bath
+- evalScript: ${output.TASK_B = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/create-recurrence.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+      DESCRIPTION: E2E Pet daycare
+      VALUE_CENTS: "15000"
+      PAID: "true"
+- evalScript: ${output.SERIES = output.RECURRENCE_ID}
+- runFlow:
+    file: ../../subflows/setup/link-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      GROUP_ID: ${output.SERIES}
+      GROUP_TYPE: RECURRENCE
+      TASK_ID: ${output.TASK_A}
+# The occurrence of the month is the only row; its id is the id of the UI row.
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "15000"
+      EXPECTED_COUNT: "1"
+      EXPECT_TASK_ID: ${output.TASK_A}
+      EXPECT_TASK_TOTAL: "15000"
+- evalScript: ${output.ROW = output.FIRST_ROW_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK_A}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.tab.expenses"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.row.${output.ROW}"
+    timeout: 20000
+- assertVisible: "E2E Pet daycare"
+- assertVisible:
+    id: "routines.expenses.total.month.value"
+- assertVisible: "R$150.00"
+# Change task: row menu, the scope first (a series row), then the task.
+- tapOn:
+    id: "routines.expenses.row.${output.ROW}.menu"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.menu.changeTask"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.menu.changeTask"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.scope.ALL"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.scope.ALL"
+- tapOn:
+    id: "routines.expenses.scope.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.changeTask.select"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.changeTask.select"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.changeTask.select-option-${output.TASK_B}"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.changeTask.select-option-${output.TASK_B}"
+- tapOn:
+    id: "routines.expenses.changeTask.confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.expenses.changeTask.dialog"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "15000"
+      EXPECTED_COUNT: "1"
+      EXPECT_TASK_ID: ${output.TASK_B}
+      EXPECT_TASK_TOTAL: "15000"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECT_TASK_ID: ${output.TASK_A}
+      EXPECT_TASK_TOTAL: "0"
+- runFlow:
+    file: ../../subflows/assert/assert-transaction-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.ROW}
+      EXPECT_ROUTINE_ID: ${output.ROUTINE}
+      EXPECT_TASK_ID: ${output.TASK_B}
+# Unlink the whole series from the row's own button.
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.row.${output.ROW}.unlink"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.row.${output.ROW}.unlink"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.scope.ALL"
+    timeout: 20000
+- tapOn:
+    id: "routines.expenses.scope.ALL"
+- tapOn:
+    id: "routines.expenses.scope.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expenses.empty"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "0"
+- runFlow:
+    file: ../../subflows/assert/assert-transaction-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.ROW}

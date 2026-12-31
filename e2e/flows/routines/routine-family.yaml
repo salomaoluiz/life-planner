@@ -83,13 +83,10 @@ onFlowComplete:
 - tapOn:
     id: "routines.task.name"
 - inputText: "E2E Both Task"
-# Spec 185: the room field makes the form taller: one explicit swipe so the next field is above the sticky footer (a tap under it hits Cancel).
+# Specs 185-187: the assignee row sits under the sticky footer (still "visible" to Maestro): swipe before the taps.
 - swipe:
     start: 50%, 70%
-    end: 50%, 40%
-- swipe:
-    start: 50%, 70%
-    end: 50%, 40%
+    end: 50%, 30%
 - tapOn:
     id: "routines.task.assignee.${output.OWNER_USER_ID}"
 - tapOn:

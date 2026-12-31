@@ -205,7 +205,7 @@ function useRoutinesListViewModel() {
     if (reactivate.status === "success" || remove.status === "success") {
       setDeleting(undefined);
       setActionError(undefined);
-      void invalidateRoutines();
+      void invalidateRoutines({ finance: true });
     }
   }, [reactivate.status, remove.status]);
 

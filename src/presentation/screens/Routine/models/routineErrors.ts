@@ -34,6 +34,7 @@ export type RoutineErrorCode =
   | "ROTATION_WITH_ASSIGNEES"
   | "ROUTINE_ARCHIVED"
   | "ROUTINE_LIMIT"
+  | "ROUTINE_LINK_NOT_ALLOWED"
   | "ROUTINE_NAME_TAKEN"
   | "ROUTINE_OWNER_CHANGE_NOT_ALLOWED"
   | "ROUTINE_TEMPLATE_EMPTY"
@@ -56,6 +57,7 @@ export type RoutineErrorCode =
   | "TASK_DATES_INVALID"
   | "TASK_LIMIT"
   | "TASK_NAME_TAKEN"
+  | "TASK_NOT_IN_ROUTINE"
   | "TIME_INVALID"
   | "WEEK_NOT_MONDAY"
   | "WEEK_OUT_OF_RANGE"
@@ -96,6 +98,7 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   ROTATION_WITH_ASSIGNEES: "routines.errors.ROTATION_WITH_ASSIGNEES",
   ROUTINE_ARCHIVED: "routines.errors.ROUTINE_ARCHIVED",
   ROUTINE_LIMIT: "routines.errors.ROUTINE_LIMIT",
+  ROUTINE_LINK_NOT_ALLOWED: "routines.errors.ROUTINE_LINK_NOT_ALLOWED",
   ROUTINE_NAME_TAKEN: "routines.errors.ROUTINE_NAME_TAKEN",
   ROUTINE_OWNER_CHANGE_NOT_ALLOWED:
     "routines.errors.ROUTINE_OWNER_CHANGE_NOT_ALLOWED",
@@ -120,6 +123,7 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   TASK_DATES_INVALID: "routines.errors.TASK_DATES_INVALID",
   TASK_LIMIT: "routines.errors.TASK_LIMIT",
   TASK_NAME_TAKEN: "routines.errors.TASK_NAME_TAKEN",
+  TASK_NOT_IN_ROUTINE: "routines.errors.TASK_NOT_IN_ROUTINE",
   TIME_INVALID: "routines.errors.TIME_INVALID",
   WEEK_NOT_MONDAY: "routines.errors.WEEK_NOT_MONDAY",
   WEEK_OUT_OF_RANGE: "routines.errors.WEEK_OUT_OF_RANGE",
@@ -139,6 +143,22 @@ const NOT_ALLOWED = {
   OVERDUE: "routines.swap.error.notAllowed.OVERDUE",
   TIMES_PER_WEEK: "routines.swap.error.notAllowed.TIMES_PER_WEEK",
 } as const satisfies Record<string, TranslationKeys>;
+
+// Spec 187: why a group cannot be linked (`RoutineLinkRefusal`), by reason.
+export const LINK_REFUSAL_KEYS = {
+  EXTERNALLY_LOCKED: "routines.linkExpenses.refusal.EXTERNALLY_LOCKED",
+  OWNER_NOT_ALLOWED: "routines.linkExpenses.refusal.OWNER_NOT_ALLOWED",
+  STOCK_PURCHASE: "routines.linkExpenses.refusal.STOCK_PURCHASE",
+  SYSTEM_ROW: "routines.linkExpenses.refusal.SYSTEM_ROW",
+  TRANSFER: "routines.linkExpenses.refusal.TRANSFER",
+} as const satisfies Record<string, TranslationKeys>;
+
+// The text of one refused group's reason; an unknown reason has no text of its own (the generic link message shows).
+export function linkRefusalKey(reason: string): TranslationKeys | undefined {
+  return reason in LINK_REFUSAL_KEYS
+    ? LINK_REFUSAL_KEYS[reason as keyof typeof LINK_REFUSAL_KEYS]
+    : undefined;
+}
 
 // Spec 173 section 7: the 422 code of a refusal; undefined for any other error.
 export function routineErrorCode(error: unknown): RoutineErrorCode | undefined {

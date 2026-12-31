@@ -1,6 +1,7 @@
 import { StyleSheet, ViewStyle } from "react-native";
 
 import { useKitTheme } from "@components/utils/useKitTheme";
+import { expensePalette } from "@presentation/constants/expenseAppearance";
 import { isWeb } from "@utils/platform";
 
 const FOOTER_BUTTON_MIN_WIDTH = 200;
@@ -44,6 +45,7 @@ const TEMPLATES = {
 };
 
 export type SheetFrame =
+  | "linkExpenses"
   | "maintenanceNew"
   | "markDone"
   | "markStock"
@@ -71,6 +73,24 @@ const DIALOG_SHEET = { bottom: 28, gap: 14, grabberTop: 20, horizontal: 16 };
 // Spec 186 (artboards "Celular · Hoje" sheet, "Celular · Tarefa"): the ask sheet and the picker have a 40x4 grabber 12 px from the
 // top, padding 0x16x24, a gap of 12 and the buttons stacked (the primary 48 px, Cancel 44 px).
 const STOCK_SHEET = { bottom: 24, gap: 12, grabberTop: 12, horizontal: 16 };
+
+// Spec 187 (artboards "Web · Rotina Gastos" modal, "Celular · Gastos" sheet): the link dialog is 1080 wide with radius 22, a header of
+// padding 22x28 with a line and a gap of 12, a body of padding 24x28 and a footer of padding 18x28 with a line and a gap of 10; the
+// phone sheet has radius 22 22 0 0, a 40x4 grabber 10 px from the top, a gap of 12, a max height of 720 and a footer 12x16x24.
+const LINK_EXPENSES = {
+  body: { horizontal: 28, vertical: 24 },
+  footer: { gap: 10, horizontal: 28, vertical: 18 },
+  header: { gap: 12, horizontal: 28, vertical: 22 },
+  radius: 22,
+  sheet: {
+    bottom: 24,
+    gap: 12,
+    grabberTop: 10,
+    horizontal: 16,
+    maxHeight: 720,
+  },
+  width: 1080,
+};
 
 function requestFooter(wide: boolean, borderColor: string): ViewStyle {
   return wide
@@ -105,16 +125,18 @@ function useStyles(
       ? DIALOG_FRAMES[frame]
       : undefined;
   const templates = frame === "templates";
+  const link = frame === "linkExpenses";
   const person = frame === "person";
   const notices = frame === "notices" || person;
   const request = frame === "request" || notices || templates;
-  const { colors, radius, sizes, spacing } = useKitTheme();
+  const { colors, isDark, radius, sizes, spacing } = useKitTheme();
   const wideForm = wide && form;
   let maxWidth = sizes.formMaxWidth;
   if (wideForm) {
     maxWidth =
       wideMaxWidth ??
       dialog?.width ??
+      (link ? LINK_EXPENSES.width : undefined) ??
       (medium ? sizes.formDialogMaxWidthMedium : sizes.formDialogMaxWidth);
   }
   // Spec 047 FR 30: the import wizard is a wider form (about 1040 px on expanded).
@@ -138,13 +160,15 @@ function useStyles(
     maxHeight: "90%",
     maxWidth,
     // Outer breathing room: the close button never touches the dialog border.
-    paddingTop: request || dialog ? 0 : spacing.xs,
+    paddingTop: request || dialog || link ? 0 : spacing.xs,
     width: "100%",
   } as const;
   const compactSheet = {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: request || dialog ? frameRadius() : radius.sheet,
-    borderTopRightRadius: request || dialog ? frameRadius() : radius.sheet,
+    borderTopLeftRadius:
+      request || dialog || link ? frameRadius() : radius.sheet,
+    borderTopRightRadius:
+      request || dialog || link ? frameRadius() : radius.sheet,
     maxHeight: "90%",
   } as const;
   let sheetStyle: ViewStyle = compactSheet;
@@ -260,6 +284,10 @@ function useStyles(
 
   if (templates) {
     return { ...base, ...templatesStyles(wideForm) };
+  }
+
+  if (link) {
+    return { ...base, ...linkExpensesStyles(wideForm) };
   }
 
   return notices ? { ...base, ...noticesStyles(wideForm) } : base;
@@ -389,9 +417,82 @@ function useStyles(
     });
   }
 
+  function linkExpensesStyles(wide: boolean) {
+    const { footer, header, sheet } = LINK_EXPENSES;
+
+    return StyleSheet.create({
+      backdrop: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: expensePalette(isDark).overlay,
+      },
+      body: wide
+        ? {
+            gap: 0,
+            paddingHorizontal: LINK_EXPENSES.body.horizontal,
+            paddingVertical: LINK_EXPENSES.body.vertical,
+          }
+        : {
+            gap: sheet.gap,
+            paddingBottom: sheet.gap,
+            paddingHorizontal: sheet.horizontal,
+            paddingTop: sheet.gap,
+          },
+      footer: wide
+        ? {
+            alignItems: "center",
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            flexDirection: "row",
+            paddingHorizontal: footer.horizontal,
+            paddingVertical: footer.vertical,
+          }
+        : {
+            gap: sheet.gap,
+            paddingBottom: sheet.bottom,
+            paddingHorizontal: sheet.horizontal,
+            paddingTop: sheet.gap,
+          },
+      footerAction: {},
+      footerEnd: { flexDirection: "row", gap: footer.gap },
+      grabber: {
+        alignSelf: "center",
+        backgroundColor: colors.border,
+        borderRadius: NOTICES.grabber.radius,
+        height: GRABBER.height,
+        marginTop: sheet.grabberTop,
+        width: GRABBER.width,
+      },
+      grabberArea: { paddingVertical: 0 },
+      header: {
+        alignItems: "center",
+        columnGap: header.gap,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: sheet.horizontal,
+        paddingTop: sheet.gap,
+      },
+      headerForm: {
+        alignItems: "center",
+        borderBottomColor: colors.border,
+        borderBottomWidth: 1,
+        columnGap: header.gap,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingHorizontal: header.horizontal,
+        paddingVertical: header.vertical,
+      },
+      sheet: { ...sheetStyle, ...(wide ? {} : { maxHeight: sheet.maxHeight }) },
+      title: { flex: 1, gap: 3 },
+    });
+  }
+
   function frameRadius() {
     if (dialog) {
       return dialog.radius;
+    }
+
+    if (link) {
+      return LINK_EXPENSES.radius;
     }
 
     if (notices) {

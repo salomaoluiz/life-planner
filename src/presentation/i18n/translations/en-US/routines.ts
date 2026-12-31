@@ -127,10 +127,18 @@ const routines = {
     archive: "Archive",
     cancel: "Cancel",
     confirm: "Delete",
+    linkedExpenses_one:
+      "{{count}} expense will stay in Finances without a routine",
+    linkedExpenses_other:
+      "{{count}} expenses will stay in Finances without a routine",
     message:
       "{{name}} and its {{count}} tasks will be deleted. This can't be undone. To keep the history, archive it.",
     messageWithMarks:
       "{{name}}, its {{count}} tasks and the {{marks}} marks already made will be deleted. This can't be undone. To keep the history, archive it.",
+    taskLinkedExpenses_one:
+      "{{count}} expense stays on the routine without a task",
+    taskLinkedExpenses_other:
+      "{{count}} expenses stay on the routine without a task",
     taskMessageWithMarks:
       "{{name}} and its {{marks}} marks will be deleted. This can't be undone. To keep the history, archive it.",
     title: "Delete “{{name}}”?",
@@ -174,6 +182,10 @@ const routines = {
       todayOnly: "Today: {{name}}",
     },
     since: "since {{date}}",
+    tab: {
+      expenses: "Expenses",
+      tasks: "Tasks",
+    },
     task: {
       edit: "Edit task",
       menu: "Task actions",
@@ -236,6 +248,8 @@ const routines = {
     ROTATION_WITH_ASSIGNEES: "A rotation task can't also have assignees.",
     ROUTINE_ARCHIVED: "This routine is archived. Reactivate it to change it.",
     ROUTINE_LIMIT: "You reached the limit of 200 routines.",
+    ROUTINE_LINK_NOT_ALLOWED:
+      "Some of the selected expenses can't be linked to a routine.",
     ROUTINE_NAME_TAKEN: "Another routine already has this name.",
     ROUTINE_OWNER_CHANGE_NOT_ALLOWED:
       "This routine can't be moved. Only personal routines move to a family.",
@@ -263,6 +277,7 @@ const routines = {
     TASK_DATES_INVALID: "The end date can't be before the start date.",
     TASK_LIMIT: "You reached the limit of 100 tasks in this routine.",
     TASK_NAME_TAKEN: "Another task in this routine already has this name.",
+    TASK_NOT_IN_ROUTINE: "This task does not belong to this routine.",
     TIME_INVALID: "Check the time of the task.",
     WEEK_NOT_MONDAY: "The week must start on a Monday.",
     WEEK_OUT_OF_RANGE:
@@ -270,6 +285,100 @@ const routines = {
     WEEK_TARGET_REACHED: "The weekly target of this task is already reached.",
     WEIGHT_INVALID: "The weight must be a whole number from 1 to 5.",
     WEIGHT_NOT_ALLOWED: "A personal task has no weight.",
+  },
+  expenses: {
+    approx: "approx.",
+    bars: {
+      byMonth: "By month",
+      byTask: "By task",
+      monthTitle: "Per month",
+      note: "Values in BRL. Spending in another currency is converted at the day's rate (approx.)",
+      taskTitle: "Per task · 12 months",
+    },
+    changeTask: {
+      body: "Choose the task of this expense.",
+      cancel: "Cancel",
+      confirm: "Change task",
+      select: "Task",
+      title: "Change task",
+    },
+    empty:
+      "No expenses linked yet. Link vet bills, food or fees to see how much this routine costs.",
+    emptyAction: "Link expenses",
+    error: "Couldn't load the expenses.",
+    errors: {
+      monthNotAllowed: "Choose the current month or one of the 24 before it.",
+    },
+    flash: {
+      linked_one: "{{count}} expense linked",
+      linked_other: "{{count}} expenses linked",
+      moved_one: "{{count}} moved from another routine",
+      moved_other: "{{count}} moved from another routine",
+      taskChanged: "Task changed",
+      unlinked: "Unlinked",
+    },
+    footer:
+      "Planned and unpaid rows are grey and not in the total. Unlinking never deletes the transaction.",
+    hint: "Swipe an expense left to unlink.",
+    link: "Link expenses",
+    linkShort: "+ Link expenses",
+    loadMore: "Load more",
+    menu: {
+      changeTask: "Change task",
+      open: "Open in Finances",
+      unlink: "Unlink",
+    },
+    monthEmpty: "No expenses linked in this month.",
+    monthPicker: "Choose the month",
+    noTask: "Routine only",
+    planned: "planned",
+    row: {
+      actions: "Expense actions",
+      installment: "{{number}} of {{count}}",
+      personal: "{{payer}} · personal",
+      series: "Series {{number}}",
+      split: "Split",
+      unlink: "Unlink",
+    },
+    scope: {
+      body: "Unlinking never deletes the transaction.",
+      cancel: "Cancel",
+      changeTitle: "Change the task of which expenses?",
+      confirmChange: "Change task",
+      confirmUnlink: "Unlink",
+      hints: {
+        ALL: "Every row of the plan or series.",
+        ONLY_THIS: "Just the row you picked.",
+        THIS_AND_NEXT: "The row you picked and every row after it.",
+      },
+      options: {
+        ALL: "All of them",
+        ONLY_THIS: "Only this one",
+        THIS_AND_NEXT: "This and the next ones",
+      },
+      unlinkTitle: "Unlink which expenses?",
+    },
+    tabs: "Routine sections",
+    tiles: {
+      approx: "approx.",
+      last12: "Last 12 months",
+      last12Sub: "average of {{value}} per month",
+      missing_one: "{{count}} expense without a rate is not counted",
+      missing_other: "{{count}} expenses without a rate are not counted",
+      month: "In {{month}}",
+      monthSub_one: "{{count}} expense · paid and past",
+      monthSub_other: "{{count}} expenses · paid and past",
+      planned: "Planned until the end of the month",
+      plannedShort: "+ {{value}} planned",
+      plannedSub_one: "{{count}} occurrence of the series · not in the total",
+      plannedSub_other:
+        "{{count}} occurrences of the series · not in the total",
+      stock: "Stock consumption",
+      stockNote: "outside the finance total",
+      stockNoValue_one: "{{count}} withdrawal without value",
+      stockNoValue_other: "{{count}} withdrawals without value",
+    },
+    title: "Linked expenses",
   },
   form: {
     cancel: "Cancel",
@@ -420,6 +529,59 @@ const routines = {
       title: "Current streak",
       weeks: "weeks in a row on goal, since {{date}}",
     },
+  },
+  linkExpenses: {
+    all: "All · 90 days",
+    allDays: "All · {{days}} days",
+    cancel: "Cancel",
+    candidate: {
+      installments: "Installments {{count}}x",
+      linkedTo: "linked to {{routine}}",
+      personal: "{{payer}} · personal",
+      projected: "planned",
+      series: "Series",
+      split: "Split",
+    },
+    confirm_one: "Link {{count}} expense",
+    confirm_other: "Link {{count}} expenses",
+    earlier: "Show {{days}} more days",
+    earlierLimit: "Up to 2 years back.",
+    empty: "No expenses found in this period.",
+    error: "Couldn't load the expenses.",
+    foreign: "Expenses in another currency are not in the total (approx.).",
+    loadMore: "Load more",
+    movedNote:
+      "An expense already linked to another routine shows its name and moves to this one on confirm.",
+    moveNote_one:
+      "{{count}} expense is linked to another routine and will move here.",
+    moveNote_other:
+      "{{count}} expenses are linked to another routine and will move here.",
+    note: "Installments, recurrences and splits are linked whole: the series includes the coming occurrences.",
+    refusal: {
+      EXTERNALLY_LOCKED:
+        "This row is managed by another module (investments) and cannot be linked.",
+      OWNER_NOT_ALLOWED:
+        "This row belongs to an owner that cannot be linked to this routine.",
+      STOCK_PURCHASE: "Stock purchase postings cannot be linked.",
+      SYSTEM_ROW:
+        "System rows (balance adjustments, invoice payments and the like) cannot be linked.",
+      TRANSFER: "Transfers cannot be linked.",
+    },
+    search: "Search by description",
+    searchClear: "Clear the search",
+    searchPlaceholder: "Description, category or amount",
+    selected: "Selected",
+    selectedCount_one: "{{count}} expense",
+    selectedCount_other: "{{count}} expenses",
+    subtitleFamily: "Family and members' personal ones · last {{days}} days",
+    subtitlePersonal: "Your own expenses · last {{days}} days",
+    suggestions: "Suggestions",
+    suggestionsNote: "Categories and descriptions already used in this routine",
+    task: "Task (optional)",
+    taskNone: "Routine only",
+    title: "Link expenses",
+    titleNamed: "Link expenses to {{routine}}",
+    total: "Total",
   },
   list: {
     activeLink: "Routines",

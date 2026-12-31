@@ -404,3 +404,72 @@ describe("estimated local-currency row (spec 145)", () => {
     expect(model.toJSON()).not.toHaveProperty("local");
   });
 });
+
+describe("routine link (spec 187)", () => {
+  const item = {
+    accountId: "a1",
+    categoryId: "c1",
+    currency: "BRL",
+    date: "2026-12-03",
+    description: "Vet",
+    id: "row-1",
+    owner: "USER",
+    ownerId: "u1",
+    paid: true,
+    routineId: "r-1",
+    routineTaskId: "t-1",
+    type: "EXPENSE",
+    value: 12000,
+  };
+  const lookups = {
+    categories: { c1: { name: "Vet" } },
+    routines: {
+      "r-1": { color: "#3F4AC0", icon: "paw", id: "r-1", name: "Mel's care" },
+    },
+    routineTasks: { "t-1": { id: "t-1", name: "Yearly vaccine" } },
+    tags: {},
+  };
+
+  it("SHOULD join the routine AND task lookups (name, color, icon) AND keep the ids", () => {
+    const model = TransactionModel.fromLeanJSON(item, lookups);
+
+    expect(model.routineId).toBe("r-1");
+    expect(model.routineTaskId).toBe("t-1");
+    expect(model.routine).toEqual({
+      color: "#3F4AC0",
+      icon: "paw",
+      name: "Mel's care",
+    });
+    expect(model.routineTask).toEqual({ name: "Yearly vaccine" });
+  });
+
+  it("SHOULD have no routine WHEN the row is not linked OR the routine is unreadable", () => {
+    const plain = TransactionModel.fromLeanJSON(
+      { ...item, routineId: undefined, routineTaskId: undefined },
+      lookups,
+    );
+    const unreadable = TransactionModel.fromLeanJSON(item, {
+      ...lookups,
+      routines: undefined,
+      routineTasks: undefined,
+    });
+
+    expect(plain.routine).toBeUndefined();
+    expect(plain.routineId).toBeUndefined();
+    expect(plain.toJSON()).not.toHaveProperty("routineId");
+    expect(unreadable.routine).toBeUndefined();
+    expect(unreadable.routineId).toBe("r-1");
+  });
+
+  it("SHOULD round-trip the routine pair through the cache JSON", () => {
+    const model = TransactionModel.fromLeanJSON(item, lookups);
+    const again = TransactionModel.fromJSON(
+      JSON.parse(JSON.stringify(model.toJSON())),
+    );
+
+    expect(again.routine).toEqual(model.routine);
+    expect(again.routineId).toBe("r-1");
+    expect(again.routineTask).toEqual({ name: "Yearly vaccine" });
+    expect(again.routineTaskId).toBe("t-1");
+  });
+});

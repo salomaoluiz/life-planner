@@ -272,7 +272,7 @@ function useTaskFormViewModel() {
       archive.status === "success" ||
       remove.status === "success"
     ) {
-      void invalidateRoutines({ stock: true });
+      void invalidateRoutines({ finance: true, stock: true });
       clearTaskFormDraft();
       closeModal();
     }
@@ -432,6 +432,7 @@ function useTaskFormViewModel() {
     isRotation,
     isSaving: save.isFetching,
     lastDoneError: form.errors.lastDone && form.triedSave,
+    linkedExpenseCount: existing?.linkedExpenseCount ?? 0,
     maintenanceChosen: form.state.maintenance !== null,
     maintenanceValue: effectiveMaintenance(form.state),
     markCount: existing?.markCount ?? 0,

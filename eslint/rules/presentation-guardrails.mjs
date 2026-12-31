@@ -75,6 +75,8 @@ export const colorLiteralIgnores = [
   "src/presentation/constants/roomAppearance.ts",
   // the fixed colors of the stock consumption design (spec 186)
   "src/presentation/constants/stockAppearance.ts",
+  // the fixed colors of the routine linked expenses design (spec 187)
+  "src/presentation/constants/expenseAppearance.ts",
 ];
 
 const testsAndMocks = [

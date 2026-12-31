@@ -43,6 +43,12 @@ export interface TransactionLookups {
   >;
   // Spec 167: only present when a row pays a financing the caller reads.
   financings?: Record<string, { color?: string; icon?: string; name: string }>;
+  // Spec 187: only present when a row is linked to a routine the caller reads.
+  routines?: Record<
+    string,
+    { color: string; icon: string; id?: string; name: string }
+  >;
+  routineTasks?: Record<string, { id?: string; name: string }>;
   // Spec 119: only present when a row of the response is a part of a split (amounts in cents).
   splits?: Record<string, Record<string, unknown>>;
   tags: Record<string, { name: string }>;
@@ -106,6 +112,10 @@ interface ITransactionModel {
   projected?: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: { color: string; icon: string; name: string };
+  routineId?: string;
+  routineTask?: { name: string };
+  routineTaskId?: string;
   split?: SplitRefModel;
   splitId?: string;
   splitPosition?: number;
@@ -150,6 +160,10 @@ class TransactionModel implements ITransactionModel {
   projected: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: { color: string; icon: string; name: string };
+  routineId?: string;
+  routineTask?: { name: string };
+  routineTaskId?: string;
   split?: SplitRefModel;
   splitId?: string;
   splitPosition?: number;
@@ -199,6 +213,10 @@ class TransactionModel implements ITransactionModel {
     this.local = params.local;
     this.financing = params.financing;
     this.financingId = params.financingId;
+    this.routine = params.routine;
+    this.routineId = params.routineId;
+    this.routineTask = params.routineTask;
+    this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;
@@ -247,6 +265,11 @@ class TransactionModel implements ITransactionModel {
       recurrenceFrequency:
         (data.recurrenceFrequency as null | RecurrenceFrequency) ?? undefined,
       recurrenceId: (data.recurrenceId as null | string) ?? undefined,
+      routine: (data.routine as TransactionModel["routine"]) ?? undefined,
+      routineId: (data.routineId as null | string) ?? undefined,
+      routineTask:
+        (data.routineTask as TransactionModel["routineTask"]) ?? undefined,
+      routineTaskId: (data.routineTaskId as null | string) ?? undefined,
       split: (data.split as SplitRefModel | undefined) ?? undefined,
       splitId: (data.splitId as null | string) ?? undefined,
       splitPosition: (data.splitPosition as null | number) ?? undefined,
@@ -278,6 +301,10 @@ class TransactionModel implements ITransactionModel {
         systemKey: category.systemKey,
       },
       financing: lookups.financings?.[item.financingId as string],
+      routine: toRoutineRef(lookups.routines?.[item.routineId as string]),
+      routineTask: toRoutineTaskRef(
+        lookups.routineTasks?.[item.routineTaskId as string],
+      ),
       split: toSplitRef(lookups.splits?.[item.splitId as string]),
       tags: tagIds.map((id) => ({ id, name: lookups.tags?.[id]?.name ?? "" })),
       transfer: toTransferRef(lookups.transfers?.[item.transferId as string]),
@@ -333,6 +360,11 @@ class TransactionModel implements ITransactionModel {
       // Spec 144: kept so a cached row still draws its trip chip.
       ...(this.financing ? { financing: this.financing } : {}),
       ...(this.financingId ? { financingId: this.financingId } : {}),
+      // Spec 187: kept so a cached row still draws its routine chip.
+      ...(this.routine ? { routine: this.routine } : {}),
+      ...(this.routineId ? { routineId: this.routineId } : {}),
+      ...(this.routineTask ? { routineTask: this.routineTask } : {}),
+      ...(this.routineTaskId ? { routineTaskId: this.routineTaskId } : {}),
       ...(this.trip ? { trip: this.trip } : {}),
       ...(this.tripId ? { tripId: this.tripId } : {}),
       type: this.type,
@@ -358,6 +390,19 @@ function toLocalAmount(value: unknown): LocalAmountEntity | undefined {
     originalAmount: data.originalAmount,
     originalCurrency: String(data.originalCurrency),
   };
+}
+
+// Spec 187: the chip only needs the name, color and icon (the lookup also carries the id).
+function toRoutineRef(
+  ref: undefined | { color: string; icon: string; name: string },
+): TransactionModel["routine"] {
+  return ref && { color: ref.color, icon: ref.icon, name: ref.name };
+}
+
+function toRoutineTaskRef(
+  ref: undefined | { name: string },
+): TransactionModel["routineTask"] {
+  return ref && { name: ref.name };
 }
 
 // A split lookup of the API (cents) as the row model keeps it (decimal text).

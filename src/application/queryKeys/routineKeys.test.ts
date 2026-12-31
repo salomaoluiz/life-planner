@@ -115,3 +115,43 @@ it("SHOULD key the report by period, start AND owner, with the defaults (spec 18
     "ALL",
   ]);
 });
+
+it("SHOULD build the linked expenses keys under the routines root (spec 187)", () => {
+  expect(routineKeys.expenses("r-1", "2026-12")).toEqual([
+    "routines",
+    "expenses",
+    "r-1",
+    "2026-12",
+  ]);
+  expect(routineKeys.expensesOf("r-1")).toEqual([
+    "routines",
+    "expenses",
+    "r-1",
+  ]);
+  expect(routineKeys.expensesAll()).toEqual(["routines", "expenses"]);
+  expect(
+    routineKeys.expenseCandidates("r-1", "vet", "2026-09-29", "2026-12-28"),
+  ).toEqual([
+    "routines",
+    "expense-candidates",
+    "r-1",
+    "vet",
+    "2026-09-29",
+    "2026-12-28",
+  ]);
+  expect(routineKeys.expenseCandidatesOf("r-1")).toEqual([
+    "routines",
+    "expense-candidates",
+    "r-1",
+  ]);
+});
+
+it("SHOULD nest every month of a routine under its prefix AND under the feature prefix", () => {
+  const key = routineKeys.expenses("r-1", "2026-11");
+
+  expect(key.slice(0, 3)).toEqual(routineKeys.expensesOf("r-1"));
+  expect(key.slice(0, 2)).toEqual(routineKeys.expensesAll());
+  expect(
+    routineKeys.expenseCandidates("r-1", "", "a", "b").slice(0, 3),
+  ).toEqual(routineKeys.expenseCandidatesOf("r-1"));
+});

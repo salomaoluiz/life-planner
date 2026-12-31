@@ -150,9 +150,50 @@ const routineHome = {
   weekGoalsTotal: 1,
 };
 
+// Spec 187: the first page of the link modal (a suggestion and a plain row).
+const routineExpenseCandidates = {
+  items: [
+    {
+      categoryId: "category-1",
+      currency: "BRL",
+      date: "2026-12-20",
+      description: "Pet shop",
+      groupId: "group-2",
+      groupType: "SINGLE",
+      kind: "EXPENSE",
+      value: 3990,
+    },
+  ],
+  lookups: {
+    categories: {
+      "category-1": {
+        color: "#4F5BD5",
+        icon: "paw",
+        id: "category-1",
+        name: "Pet",
+        path: ["Pet"],
+      },
+    },
+  },
+  nextCursor: null,
+  suggestions: [
+    {
+      categoryId: "category-1",
+      currency: "BRL",
+      date: "2026-12-22",
+      description: "Vet clinic",
+      groupId: "group-1",
+      groupType: "SINGLE",
+      kind: "EXPENSE",
+      value: 12000,
+    },
+  ],
+};
+
 export {
   routineDay,
   routineDetail,
+  routineExpenseCandidates,
   routineHome,
   routineItem,
   routinesPage,

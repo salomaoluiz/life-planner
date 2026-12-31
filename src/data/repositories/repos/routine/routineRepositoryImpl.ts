@@ -9,6 +9,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     acceptSwapRequest: async (id) => datasource.acceptSwapRequest(id),
     addTemplateTasks: async (params) => datasource.addTemplateTasks(params),
     cancelSwapRequest: async (id) => datasource.cancelSwapRequest(id),
+    changeExpenseTask: async (params) => datasource.changeExpenseTask(params),
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineFromTemplate: async (params) =>
       datasource.createRoutineFromTemplate(params),
@@ -22,6 +23,9 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     deleteRoutineTemplate: async (id) => datasource.deleteRoutineTemplate(id),
     getBalance: async (params) => datasource.getBalance(params),
     getDay: async (params) => datasource.getDay(params),
+    getExpenseCandidates: async (params) =>
+      datasource.getExpenseCandidates(params),
+    getExpenses: async (params) => datasource.getExpenses(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutineHome: async (params) => datasource.getRoutineHome(params),
     getRoutineMaintenance: async (params) =>
@@ -44,6 +48,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getSwapOptions: async (params) => datasource.getSwapOptions(params),
     getSwapRequests: async (params) => datasource.getSwapRequests(params),
     getTaskTurns: async (params) => datasource.getTaskTurns(params),
+    linkExpenses: async (params) => datasource.linkExpenses(params),
     refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
     reorderRoutineRooms: async (params) =>
       datasource.reorderRoutineRooms(params),
@@ -54,6 +59,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     setRoutineNoticesMute: async (params) =>
       datasource.setRoutineNoticesMute(params),
     skipTaskMarksBatch: async (params) => datasource.skipTaskMarksBatch(params),
+    unlinkExpense: async (params) => datasource.unlinkExpense(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineRoom: async (params) => datasource.updateRoutineRoom(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),

@@ -24,6 +24,11 @@ export function monthName(day: string, languageTag: string): string {
     .replace(/\./g, "");
 }
 
+// "22 dec" / "22 dez": the day and the short month of the language (spec 187: the rows of the expenses).
+export function shortDay(day: string, languageTag: string): string {
+  return `${day.slice(8, 10)} ${monthName(day, languageTag).toLowerCase()}`;
+}
+
 export function toIsoDay(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

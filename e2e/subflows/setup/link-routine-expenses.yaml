@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 187. Params: TOKEN, ROUTINE_ID, GROUP_ID (a transaction id, or a recurrence id with GROUP_TYPE=RECURRENCE); optional GROUP_TYPE
+# (SINGLE default, INSTALLMENT_PLAN, RECURRENCE or SPLIT) and TASK_ID (absent = the routine only). Output: LINKED.
+- runScript:
+    file: ../../scripts/setup/link-routine-expenses.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      GROUP_ID: ${GROUP_ID}

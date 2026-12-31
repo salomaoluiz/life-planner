@@ -65,6 +65,8 @@ const routineTestIds = {
     banner: "routines.detail.banner",
     deleteArchive: "routines.detail.delete-archive",
     deleteConfirm: "routines.detail.delete-confirm",
+    // Spec 187: the line "N expenses will stay in Finances without a routine" of the delete confirmation.
+    deleteLinkedExpenses: "routines.detail.delete-linked-expenses",
     edit: "routines.detail.edit",
     empty: "routines.detail.empty",
     error: "routines.detail.error",
@@ -97,6 +99,12 @@ const routineTestIds = {
     stockMode: (taskId: string) => `routines.detail.stockMode.${taskId}`,
     // Spec 182: the streak chip of a task row.
     streak: (taskId: string) => `routines.detail.task.${taskId}.streak`,
+    // Spec 187: the Tasks | Expenses tabs of the detail.
+    tab: {
+      expenses: "routines.detail.tab.expenses",
+      tasks: "routines.detail.tab.tasks",
+    },
+    tabs: "routines.detail.tabs",
     // Spec 182: the overflow menu of a task row and its entries.
     taskMenu: (taskId: string) => `routines.detail.task.${taskId}.menu`,
     taskMenuEdit: (taskId: string) =>
@@ -114,6 +122,55 @@ const routineTestIds = {
     turnsRow: (taskId: string, date: string) =>
       `routines.detail.task.${taskId}.turns.${date}`,
     weight: (taskId: string) => `routines.detail.task.${taskId}.weight`,
+  },
+  // Spec 187: the Expenses tab of the routine detail. `scope` and `monthOption` take the enum value / `YYYY-MM`; the
+  // wrappers (not the kit parts) carry the ids, the value texts keep `.value` ids.
+  expenses: {
+    changeTask: {
+      cancel: "routines.expenses.changeTask.cancel",
+      confirm: "routines.expenses.changeTask.confirm",
+      dialog: "routines.expenses.changeTask.dialog",
+      select: "routines.expenses.changeTask.select",
+    },
+    // The kit empty state names its action `<id>-action`.
+    empty: "routines.expenses.empty",
+    emptyLink: "routines.expenses.empty-action",
+    error: "routines.expenses.error",
+    hint: "routines.expenses.hint",
+    link: "routines.expenses.link",
+    loadMore: "routines.expenses.loadMore",
+    menu: {
+      changeTask: "routines.expenses.menu.changeTask",
+      open: "routines.expenses.menu.open",
+      unlink: "routines.expenses.menu.unlink",
+    },
+    month: "routines.expenses.month",
+    monthBars: "routines.expenses.monthBars",
+    monthOption: (month: string) => `routines.expenses.monthOption.${month}`,
+    panel: "routines.expenses.panel",
+    row: (rowId: string) => `routines.expenses.row.${rowId}`,
+    rowMenu: (rowId: string) => `routines.expenses.row.${rowId}.menu`,
+    rowPlanned: (rowId: string) => `routines.expenses.row.${rowId}.planned`,
+    rowTask: (rowId: string) => `routines.expenses.row.${rowId}.task`,
+    rowUnlink: (rowId: string) => `routines.expenses.row.${rowId}.unlink`,
+    scope: {
+      cancel: "routines.expenses.scope.cancel",
+      confirm: "routines.expenses.scope.confirm",
+      dialog: "routines.expenses.scope.dialog",
+      option: (scope: string) => `routines.expenses.scope.${scope}`,
+    },
+    taskBars: "routines.expenses.taskBars",
+    total: {
+      last12: "routines.expenses.total.last12",
+      last12Value: "routines.expenses.total.last12.value",
+      missing: "routines.expenses.total.missing",
+      month: "routines.expenses.total.month",
+      monthValue: "routines.expenses.total.month.value",
+      planned: "routines.expenses.total.planned",
+      plannedValue: "routines.expenses.total.planned.value",
+      stock: "routines.expenses.total.stock",
+      stockValue: "routines.expenses.total.stock.value",
+    },
   },
   form: {
     cancel: "routines.form.cancel",
@@ -173,6 +230,29 @@ const routineTestIds = {
     // Spec 186 FR 18: the stock toast of a mark made from this screen (and its Undo).
     toast: "routines.history.toast",
     toastUndo: "routines.history.toast-undo",
+  },
+  // Spec 187: the "Link expenses" modal (`routines_link_expenses`); `candidate` takes the group id.
+  linkExpenses: {
+    all: "routines.linkExpenses.all",
+    cancel: "routines.linkExpenses.cancel",
+    candidate: (groupId: string) =>
+      `routines.linkExpenses.candidate.${groupId}`,
+    candidateLinked: (groupId: string) =>
+      `routines.linkExpenses.candidate.${groupId}.linked`,
+    confirm: "routines.linkExpenses.confirm",
+    count: "routines.linkExpenses.count",
+    empty: "routines.linkExpenses.empty",
+    error: "routines.linkExpenses.error",
+    loadMore: "routines.linkExpenses.loadMore",
+    note: "routines.linkExpenses.note",
+    period: "routines.linkExpenses.period",
+    refused: (groupId: string) => `routines.linkExpenses.refused.${groupId}`,
+    screen: "routines.linkExpenses.screen",
+    search: "routines.linkExpenses.search",
+    submitError: "routines.linkExpenses.submit-error",
+    suggestions: "routines.linkExpenses.suggestions",
+    task: "routines.linkExpenses.task",
+    total: "routines.linkExpenses.total",
   },
   list: {
     archivedLink: "routines.list.archived-link",
@@ -559,6 +639,8 @@ const routineTestIds = {
     cancel: "routines.task.cancel",
     delete: "routines.task.delete",
     deleteConfirm: "routines.task.delete-confirm",
+    // Spec 187: the line "N expenses stay on the routine without a task" of the delete confirmation.
+    deleteLinkedExpenses: "routines.task.delete-linked-expenses",
     end: "routines.task.end",
     error: "routines.task.error",
     frequencyDaily: "routines.task.frequency-daily",

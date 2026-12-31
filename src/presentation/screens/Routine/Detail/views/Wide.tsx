@@ -13,8 +13,10 @@ import {
   IconButton,
   IconTile,
   Screen,
+  StickyActionBar,
   Text,
   Toast,
+  UnderlineTabs,
   useDensity,
   WarnPanel,
 } from "@components";
@@ -30,6 +32,7 @@ import { flashText } from "@screens/Routine/hooks/routineFlash";
 import routineTestIds from "@screens/Routine/testIds";
 
 import ArchivedTasksRow from "../components/ArchivedTasksRow";
+import ExpensesTab from "../components/ExpensesTab";
 import RoomFilterChips from "../components/RoomFilterChips";
 import TaskRow from "../components/TaskRow";
 import { RoutineDetailVM } from "../hooks";
@@ -321,6 +324,76 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
     ) : null;
   }
 
+  function renderTabs() {
+    return (
+      <UnderlineTabs
+        accessibilityLabel={t("routines.expenses.tabs")}
+        onSelect={vm.onTabChange}
+        selected={vm.tab}
+        size={compact ? "compact" : "default"}
+        tabs={[
+          {
+            id: "tasks",
+            label: t("routines.detail.tab.tasks"),
+            testID: ids.tab.tasks,
+          },
+          {
+            id: "expenses",
+            label: t("routines.detail.tab.expenses"),
+            testID: ids.tab.expenses,
+          },
+        ]}
+        testID={ids.tabs}
+      />
+    );
+  }
+
+  // The wide delete confirmation is a box beside the list; it shows on both tabs (above the expenses).
+  function renderInlineDelete() {
+    return routine && !compact && vm.confirm === "delete" ? (
+      <DeleteRoutineConfirm
+        count={vm.taskTotal}
+        layout="inline"
+        linkedExpenses={vm.linkedExpenseCount}
+        loading={vm.isMutating}
+        marks={vm.markTotal}
+        name={routine.name}
+        onArchive={vm.isArchived ? undefined : vm.onArchive}
+        onCancel={vm.onConfirmCancel}
+        onDelete={vm.onDeleteConfirm}
+        visible
+      />
+    ) : null;
+  }
+
+  function renderExpenses() {
+    return routine ? (
+      <>
+        {renderInlineDelete()}
+        <ExpensesTab
+          initialMonth={vm.initialMonth}
+          onLink={vm.onLinkExpenses}
+          routineId={routine.id}
+          tasks={vm.taskRefs}
+          writable={vm.writable}
+        />
+      </>
+    ) : null;
+  }
+
+  function renderTasksTab() {
+    const inline = !compact && vm.confirm === "delete";
+
+    return (
+      <View style={styles.body}>
+        <View style={styles.list}>{renderTasks()}</View>
+        {inline && routine ? (
+          <View style={styles.aside}>{renderInlineDelete()}</View>
+        ) : null}
+      </View>
+    );
+  }
+
   function renderBody() {
     if (vm.isLoading) {
       return <Skeleton.Card testID={ids.loading} />;
@@ -336,8 +409,6 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
         />
       );
     }
-
-    const inline = !compact && vm.confirm === "delete";
 
     return (
       <>
@@ -357,24 +428,8 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
         {vm.actionError ? (
           <Text.Caption tone="expense" value={t(vm.actionError)} />
         ) : null}
-        <View style={styles.body}>
-          <View style={styles.list}>{renderTasks()}</View>
-          {inline ? (
-            <View style={styles.aside}>
-              <DeleteRoutineConfirm
-                count={vm.taskTotal}
-                layout="inline"
-                loading={vm.isMutating}
-                marks={vm.markTotal}
-                name={routine.name}
-                onArchive={vm.isArchived ? undefined : vm.onArchive}
-                onCancel={vm.onConfirmCancel}
-                onDelete={vm.onDeleteConfirm}
-                visible
-              />
-            </View>
-          ) : null}
-        </View>
+        {renderTabs()}
+        {vm.tab === "expenses" ? renderExpenses() : renderTasksTab()}
       </>
     );
   }
@@ -405,7 +460,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
         testID={ids.toast}
         visible={vm.flash !== null && Boolean(routine)}
       />
-      {compact && vm.writable ? (
+      {compact && vm.writable && vm.tab === "tasks" ? (
         <Fab
           extended
           label={t("routines.detail.newTaskShort")}
@@ -413,10 +468,23 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
           testID={ids.newTask}
         />
       ) : null}
+      {compact && vm.writable && vm.tab === "expenses" ? (
+        <StickyActionBar>
+          <Button.Primary
+            fullWidth
+            label={t("routines.expenses.linkShort")}
+            onPress={vm.onLinkExpenses}
+            size="dialog"
+            strong
+            testID={routineTestIds.expenses.link}
+          />
+        </StickyActionBar>
+      ) : null}
       {routine && compact && vm.confirm === "delete" ? (
         <DeleteRoutineConfirm
           count={vm.taskTotal}
           layout="dialog"
+          linkedExpenses={vm.linkedExpenseCount}
           loading={vm.isMutating}
           marks={vm.markTotal}
           name={routine.name}

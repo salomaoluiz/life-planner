@@ -110,3 +110,56 @@ it.each([
     expect(style()).toEqual(expect.objectContaining(expected));
   },
 );
+
+it("SHOULD draw the aside with the grey fill, radius 16 AND padding 20 (spec 187)", () => {
+  render(
+    <SurfaceBlock gap={16} testID="block" variant="aside">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#F8F9FB",
+      borderRadius: 16,
+      gap: 16,
+      paddingHorizontal: 20,
+      paddingVertical: 20,
+    }),
+  );
+});
+
+it("SHOULD draw the list card with a 1 px line, radius 18, no padding AND clipped rows (spec 187)", () => {
+  render(
+    <SurfaceBlock testID="block" variant="list">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: 18,
+      borderWidth: 1,
+      overflow: "hidden",
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    }),
+  );
+});
+
+it("SHOULD draw the phone list card with radius 16 (spec 187)", () => {
+  render(
+    <SurfaceBlock testID="block" variant="listPhone">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      borderRadius: 16,
+      borderWidth: 1,
+      overflow: "hidden",
+      paddingHorizontal: 0,
+    }),
+  );
+});

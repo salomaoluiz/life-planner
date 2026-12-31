@@ -849,3 +849,81 @@ describe("ask and picker frames (spec 186)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("linkExpenses frame (spec 187)", () => {
+  it("SHOULD draw the wide dialog 1080 wide with radius 22, a 20/800 title, a 44 px outlined close button, a header of 22x28 AND a footer of 18x28 with a line", () => {
+    setup(
+      {
+        footer: <Text>footer</Text>,
+        frame: "linkExpenses",
+        size: "form",
+        subtitle: "Last 90 days",
+      },
+      "expanded",
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderRadius: 22,
+        maxWidth: 1080,
+        paddingTop: 0,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 20, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-subtitle").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 13, fontWeight: "600" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({ borderRadius: 10, height: 44, width: 44 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        borderTopWidth: 1,
+        paddingHorizontal: 28,
+        paddingVertical: 18,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-body").props.contentContainerStyle,
+      ),
+    ).toEqual(
+      expect.objectContaining({ paddingHorizontal: 28, paddingVertical: 24 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-backdrop").props.style)
+        .backgroundColor,
+    ).toBe("rgba(17,24,39,0.45)");
+  });
+
+  it("SHOULD draw the phone sheet with radius 22 22 0 0, a max height of 720, an 18/800 title, a 40x4 grabber AND no close button", () => {
+    setup({ footer: <Text>footer</Text>, frame: "linkExpenses" });
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
+        maxHeight: 720,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 18, fontWeight: "800" }));
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        paddingBottom: 24,
+        paddingHorizontal: 16,
+        paddingTop: 12,
+      }),
+    );
+  });
+});

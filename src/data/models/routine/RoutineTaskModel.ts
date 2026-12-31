@@ -160,6 +160,7 @@ class RoutineTaskModel {
       id: String(data.id),
       lastDoneBefore:
         typeof data.lastDoneBefore === "string" ? data.lastDoneBefore : null,
+      linkedExpenseCount: Number(data.linkedExpenseCount ?? 0),
       maintenance: RoutineTaskModel.toMaintenance(data.maintenance),
       markCount: Number(data.markCount ?? 0),
       name: String(data.name ?? ""),

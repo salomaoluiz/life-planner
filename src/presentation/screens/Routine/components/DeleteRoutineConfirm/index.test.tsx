@@ -75,3 +75,32 @@ it("SHOULD draw nothing WHEN not visible", () => {
 
   expect(screen.queryByTestId("routines.detail.delete-confirm")).toBeNull();
 });
+
+it("SHOULD add the line about the linked expenses WHEN there are some, in both layouts (spec 187)", () => {
+  setup({ linkedExpenses: 2 });
+
+  expect(
+    screen.getByTestId("routines.detail.delete-linked-expenses"),
+  ).toHaveTextContent(/routines.delete.linkedExpenses_other.*"count":2/);
+  expect(screen.getByText(/routines.delete.message/)).toBeOnTheScreen();
+
+  screen.unmount();
+  setup({ layout: "inline", linkedExpenses: 1 });
+
+  expect(
+    screen.getByTestId("routines.detail.delete-linked-expenses"),
+  ).toHaveTextContent(/routines.delete.linkedExpenses_one/);
+});
+
+it("SHOULD show no line WHEN no expense is linked (spec 187)", () => {
+  setup({ linkedExpenses: 0 });
+  expect(
+    screen.queryByTestId("routines.detail.delete-linked-expenses"),
+  ).toBeNull();
+
+  screen.unmount();
+  setup();
+  expect(
+    screen.queryByTestId("routines.detail.delete-linked-expenses"),
+  ).toBeNull();
+});

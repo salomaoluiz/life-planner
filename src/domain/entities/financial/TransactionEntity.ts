@@ -37,6 +37,17 @@ export interface LocalAmountEntity {
   originalCurrency: string;
 }
 
+// Spec 187: what the chip of a row linked to a routine shows (the routine and its task, `lookups.routines`).
+export interface RoutineRefEntity {
+  color: string;
+  icon: string;
+  name: string;
+}
+
+export interface RoutineTaskRefEntity {
+  name: string;
+}
+
 // Spec 144: what the chip of a row that belongs to a trip shows.
 export interface TripRefEntity {
   color: string;
@@ -83,6 +94,10 @@ interface ITransactionEntity {
   projected?: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: RoutineRefEntity;
+  routineId?: string;
+  routineTask?: RoutineTaskRefEntity;
+  routineTaskId?: string;
   // Spec 119: the row is a part of a split; `split` is its lookup (absent when the API did not send it).
   split?: SplitRefEntity;
   splitId?: string;
@@ -130,6 +145,10 @@ class TransactionEntity {
   projected: boolean;
   recurrenceFrequency?: RecurrenceFrequency;
   recurrenceId?: string;
+  routine?: RoutineRefEntity;
+  routineId?: string;
+  routineTask?: RoutineTaskRefEntity;
+  routineTaskId?: string;
   split?: SplitRefEntity;
   splitId?: string;
   splitPosition?: number;
@@ -179,6 +198,10 @@ class TransactionEntity {
     this.local = params.local;
     this.financing = params.financing;
     this.financingId = params.financingId;
+    this.routine = params.routine;
+    this.routineId = params.routineId;
+    this.routineTask = params.routineTask;
+    this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;
     this.tripId = params.tripId;
     this.type = params.type;

@@ -1461,3 +1461,147 @@ describe("stock consumption (spec 186)", () => {
     ).rejects.toMatchObject({ routineCode: code });
   });
 });
+
+describe("linked expenses (spec 187)", () => {
+  it("SHOULD read the month page with the month AND the cursor in the query", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ items: [], lookups: {}, nextCursor: null });
+
+    const page = await routineApi.getExpenses({
+      cursor: "2026-12-10|r-2",
+      month: "2026-12",
+      routineId: "r-1",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/r-1/expenses?cursor=2026-12-10%7Cr-2&month=2026-12",
+    );
+    expect(page.items).toEqual([]);
+  });
+
+  it("SHOULD read the current month WHEN none is given", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [] });
+
+    await routineApi.getExpenses({ routineId: "r-1" });
+
+    expect(api.get).toHaveBeenCalledWith("/v1/routines/r-1/expenses");
+  });
+
+  it("SHOULD read the candidates with the search AND the period", async () => {
+    jest.mocked(api.get).mockResolvedValue({ items: [], suggestions: [] });
+
+    await routineApi.getExpenseCandidates({
+      from: "2026-09-29",
+      q: "vet clinic",
+      routineId: "r-1",
+      to: "2026-12-28",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/r-1/expense-candidates?from=2026-09-29&q=vet%20clinic&to=2026-12-28",
+    );
+  });
+
+  it("SHOULD post the groups with the task AND answer the counts", async () => {
+    jest.mocked(api.post).mockResolvedValue({ linked: 3, moved: 1 });
+
+    const result = await routineApi.linkExpenses({
+      items: [{ groupId: "g-1", groupType: "SINGLE" }],
+      routineId: "r-1",
+      taskId: "t-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/expense-links", {
+      items: [{ groupId: "g-1", groupType: "SINGLE" }],
+      taskId: "t-1",
+    });
+    expect(result).toEqual({ linked: 3, moved: 1 });
+  });
+
+  it("SHOULD leave the task out of the body WHEN none is chosen", async () => {
+    jest.mocked(api.post).mockResolvedValue({});
+
+    const result = await routineApi.linkExpenses({
+      items: [{ groupId: "g-1", groupType: "SPLIT" }],
+      routineId: "r-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/r-1/expense-links", {
+      items: [{ groupId: "g-1", groupType: "SPLIT" }],
+    });
+    expect(result).toEqual({ linked: 0, moved: 0 });
+  });
+
+  it("SHOULD patch the task with the scope as a query AND send null to clear it", async () => {
+    jest.mocked(api.patch).mockResolvedValue({ updated: 2 });
+
+    await expect(
+      routineApi.changeExpenseTask({
+        routineId: "r-1",
+        rowId: "row-1",
+        scope: "THIS_AND_NEXT",
+        taskId: null,
+      }),
+    ).resolves.toBe(2);
+    expect(api.patch).toHaveBeenCalledWith(
+      "/v1/routines/r-1/expense-links/row-1?scope=THIS_AND_NEXT",
+      { taskId: null },
+    );
+  });
+
+  it("SHOULD delete the link with the scope as a query", async () => {
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await routineApi.unlinkExpense({
+      routineId: "r-1",
+      rowId: "row-1",
+      scope: "ALL",
+    });
+    await routineApi.unlinkExpense({ routineId: "r-1", rowId: "row-2" });
+
+    expect(api.delete).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/r-1/expense-links/row-1?scope=ALL",
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/r-1/expense-links/row-2",
+    );
+  });
+
+  it("SHOULD keep the refused groups of ROUTINE_LINK_NOT_ALLOWED", async () => {
+    const items = [
+      { groupId: "g-1", reason: "TRANSFER" },
+      { groupId: "g-2", reason: "SYSTEM_ROW" },
+    ];
+    jest
+      .mocked(api.post)
+      .mockRejectedValue(
+        new ApiBusinessError(
+          "refused",
+          422,
+          {},
+          { code: "ROUTINE_LINK_NOT_ALLOWED", items },
+        ),
+      );
+
+    await expect(
+      routineApi.linkExpenses({
+        items: [{ groupId: "g-1", groupType: "SINGLE" }],
+        routineId: "r-1",
+      }),
+    ).rejects.toMatchObject({ items, routineCode: "ROUTINE_LINK_NOT_ALLOWED" });
+  });
+
+  it.each(["ROUTINE_ARCHIVED", "TASK_NOT_IN_ROUTINE"])(
+    "SHOULD map the 422 code %s to a RoutineRefused without items",
+    async (code) => {
+      jest.mocked(api.delete).mockRejectedValue(refusal(code));
+
+      await expect(
+        routineApi.unlinkExpense({ routineId: "r-1", rowId: "row-1" }),
+      ).rejects.toMatchObject({ items: undefined, routineCode: code });
+    },
+  );
+});
