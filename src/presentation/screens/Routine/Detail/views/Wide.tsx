@@ -14,6 +14,7 @@ import {
   IconTile,
   Screen,
   Text,
+  Toast,
   useDensity,
 } from "@components";
 import Skeleton from "@components/Skeleton";
@@ -24,6 +25,7 @@ import OwnerBadge from "@screens/Routine/components/OwnerBadge";
 import RoutineMenu, {
   RoutineMenuItem,
 } from "@screens/Routine/components/RoutineMenu";
+import { flashText } from "@screens/Routine/hooks/routineFlash";
 import routineTestIds from "@screens/Routine/testIds";
 
 import ArchivedTasksRow from "../components/ArchivedTasksRow";
@@ -32,6 +34,8 @@ import { RoutineDetailVM } from "../hooks";
 import useStyles from "../styles";
 
 const ids = routineTestIds.detail;
+// The flash starts counting once the routine is on screen (not while the skeleton shows) and stays long enough to be read.
+const FLASH_MS = 6000;
 
 function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
   const { styles } = useStyles();
@@ -41,6 +45,30 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
 
   function menuItems(): RoutineMenuItem[] {
     const items: RoutineMenuItem[] = [];
+
+    // Spec 184: "Add tasks from a template" (active routines the user can write) and "Save as template" (any routine that is
+    // not archived, also a read-only one).
+    if (vm.writable) {
+      items.push({
+        key: "add-template",
+        label: t("routines.menu.addFromTemplate"),
+        onPress: vm.onAddFromTemplate,
+        testID: ids.menuAddTemplate,
+      });
+    }
+
+    if (vm.canSaveTemplate) {
+      items.push({
+        key: "save-template",
+        label: t("routines.menu.saveAsTemplate"),
+        onPress: vm.onSaveAsTemplate,
+        testID: ids.menuSaveTemplate,
+      });
+    }
+
+    if (vm.readOnly) {
+      return items;
+    }
 
     if (vm.isArchived) {
       items.push({
@@ -85,7 +113,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
   }
 
   function renderMenu() {
-    if (vm.readOnly) {
+    if (vm.readOnly && !vm.canSaveTemplate) {
       return null;
     }
 
@@ -348,6 +376,15 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
           {renderBody()}
         </View>
       </Screen>
+      <Toast
+        durationMs={FLASH_MS}
+        icon="check"
+        key={vm.flash ? `${vm.flash.message}-${vm.flash.count}` : "none"}
+        message={vm.flash ? flashText(vm.flash, t) : ""}
+        onHide={vm.onFlashDismiss}
+        testID={ids.toast}
+        visible={vm.flash !== null && Boolean(routine)}
+      />
       {compact && vm.writable ? (
         <Fab
           extended

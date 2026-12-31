@@ -57,6 +57,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}routineAppearance.ts`),
     )
+    // Group tints of the ready-made routine templates (spec 184), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}templateAppearance.ts`),
+    )
     .filter(
       (file) =>
         !file.endsWith(

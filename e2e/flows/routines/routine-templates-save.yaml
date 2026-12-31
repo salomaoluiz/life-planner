@@ -1,0 +1,172 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-templates-save
+tags:
+  - routines
+  - spec-184
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 184: a personal routine is saved as a family template (it shows under "Your templates"), saving again with the same name
+# is refused on the name field, "Replace" swaps its tasks, and the template is deleted from the Templates screen.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Mel
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Feed
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Walk
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-save-template"
+- extendedWaitUntil:
+    visible:
+      id: "routines.saveTemplate.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.saveTemplate.tasks"
+- tapOn:
+    id: "routines.saveTemplate.owner.${output.FAMILY}"
+- tapOn:
+    id: "routines.saveTemplate.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.toast"
+    timeout: 20000
+- assertVisible: "Template saved"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-template.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: E2E Mel
+      EXPECTED_TASKS: 2
+      OWNER_TYPE: FAMILY
+- evalScript: ${output.TEMPLATE = output.TEMPLATE_ID}
+# It is listed under "Your templates".
+- openLink: ${E2E_WEB_URL}/routines/templates
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.templates.chip.MINE"
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.card.${output.TEMPLATE}"
+    timeout: 20000
+# Saving again with the same name: the 409 shows on the name field and the dialog stays open.
+- openLink: ${E2E_WEB_URL}/routines/detail/${output.ROUTINE}
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-save-template"
+- extendedWaitUntil:
+    visible:
+      id: "routines.saveTemplate.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.saveTemplate.owner.${output.FAMILY}"
+- tapOn:
+    id: "routines.saveTemplate.confirm"
+- extendedWaitUntil:
+    visible: "You already have a template with this name."
+    timeout: 20000
+- assertVisible:
+    id: "routines.saveTemplate.screen"
+# Replace the template with this routine: it keeps its two tasks.
+- tapOn:
+    id: "routines.saveTemplate.mode.REPLACE"
+- tapOn:
+    id: "routines.saveTemplate.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.toast"
+    timeout: 20000
+- assertVisible: "Template replaced"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-template.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: E2E Mel
+      EXPECTED_TASKS: 2
+# Delete it from the Templates screen.
+- openLink: ${E2E_WEB_URL}/routines/templates
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.templates.chip.MINE"
+- tapOn:
+    id: "routines.templates.menu.${output.TEMPLATE}"
+- tapOn:
+    id: "routines.templates.menuDelete.${output.TEMPLATE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.deleteConfirm-confirm"
+    timeout: 20000
+- tapOn:
+    id: "routines.templates.deleteConfirm-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.templates.mineEmpty"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-template.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: E2E Mel
+      EXPECTED_TASKS: -1

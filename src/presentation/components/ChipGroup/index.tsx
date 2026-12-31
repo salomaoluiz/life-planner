@@ -36,6 +36,7 @@ export type ChipOption = Pick<
   | "icon"
   | "label"
   | "solid"
+  | "strong"
   | "tall"
   | "variant"
 > & {
@@ -88,6 +89,7 @@ function ChipGroup(props: ChipGroupProps) {
       selected={isSelected(option.value)}
       small={props.small}
       solid={option.solid}
+      strong={option.strong}
       tall={option.tall}
       testID={option.testID ?? (testID && `${testID}-${option.value}`)}
       variant={option.variant}

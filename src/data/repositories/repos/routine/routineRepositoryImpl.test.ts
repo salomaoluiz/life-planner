@@ -3,6 +3,13 @@ import { Datasources } from "@data/datasource";
 import routineRepositoryImpl from "./routineRepositoryImpl";
 
 const methods = [
+  "addTemplateTasks",
+  "createRoutineFromTemplate",
+  "deleteRoutineTemplate",
+  "getRoutineTemplate",
+  "getRoutineTemplates",
+  "saveRoutineAsTemplate",
+  "updateRoutineTemplate",
   "acceptSwapRequest",
   "cancelSwapRequest",
   "createRoutine",

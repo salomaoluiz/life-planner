@@ -625,3 +625,92 @@ describe("person frame (spec 183)", () => {
     expect(screen.queryByTestId("sheet-close")).toBeNull();
   });
 });
+
+describe("templates frame (spec 184)", () => {
+  it("SHOULD draw the wide dialog with radius 24, a 22/800 title, a 40 px soft close button AND a header of 22x28 with a line", () => {
+    setup(
+      { footer: <Text>footer</Text>, frame: "templates", size: "form" },
+      "expanded",
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 24, paddingTop: 0 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 22, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.background,
+        borderRadius: 12,
+        height: 40,
+        width: 40,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        borderTopWidth: 1,
+        paddingHorizontal: 28,
+        paddingVertical: 16,
+      }),
+    );
+  });
+
+  it("SHOULD draw the body without padding on the dialog AND clamp wideHeight to the window", () => {
+    setup(
+      {
+        frame: "templates",
+        paneScroll: true,
+        size: "form",
+        wideHeight: 5000,
+      },
+      "expanded",
+    );
+
+    const body = screen.getByTestId("sheet-body");
+
+    expect(StyleSheet.flatten(body.props.style)).toEqual(
+      expect.objectContaining({ flex: 1 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet").props.style).height,
+    ).toBeLessThan(5000);
+  });
+
+  it("SHOULD draw the phone sheet with a 19/800 title, a 40x4 grabber, a body of 0x16x16 AND no close button", () => {
+    setup({ footer: <Text>footer</Text>, frame: "templates" });
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 19, fontWeight: "800" }));
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+    expect(
+      screen.getByTestId("sheet-grabber", { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-body").props.contentContainerStyle,
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        gap: 10,
+        paddingBottom: 16,
+        paddingHorizontal: 16,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        borderTopWidth: 1,
+        paddingBottom: 24,
+        paddingHorizontal: 16,
+        paddingTop: 12,
+      }),
+    );
+  });
+});

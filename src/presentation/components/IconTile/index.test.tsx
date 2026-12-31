@@ -171,3 +171,10 @@ it("SHOULD fall back to the border color for the missed line WHEN the secondary 
   );
   restore();
 });
+
+it("SHOULD paint the exact tint of a design instead of the 16% of the color (spec 184)", () => {
+  setup({ color: "#0E6B4F", tint: "#E3F4EC" });
+  expect(style()).toEqual(
+    expect.objectContaining({ backgroundColor: "#E3F4EC" }),
+  );
+});

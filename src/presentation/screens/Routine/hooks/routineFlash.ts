@@ -1,0 +1,71 @@
+import { useEffect, useState } from "react";
+
+import pluralKey from "@presentation/i18n/pluralKey";
+import { TranslationKeys } from "@presentation/i18n/types";
+
+// Spec 184 decision 11: a one-shot message handed from a modal that closes to the screen below it (the detail shows
+// "Routine created with N tasks"). It lives in memory only: it is read and cleared by the screen.
+export type FlashMessage =
+  | "routines.addTemplate.done"
+  | "routines.addTemplate.doneSkipped"
+  | "routines.review.created"
+  | "routines.saveTemplate.done"
+  | "routines.saveTemplate.replaced";
+
+export interface RoutineFlash {
+  count?: number;
+  message: FlashMessage;
+  skipped?: number;
+}
+
+type FlashMessageCounted = Exclude<
+  FlashMessage,
+  "routines.saveTemplate.done" | "routines.saveTemplate.replaced"
+>;
+
+type Listener = (flash: null | RoutineFlash) => void;
+
+// The text of a flash: the counted messages pick their plural form, the others are plain.
+export function flashText(
+  flash: RoutineFlash,
+  t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
+): string {
+  if (flash.count === undefined) {
+    return t(flash.message as TranslationKeys);
+  }
+
+  return t(pluralKey(flash.message as FlashMessageCounted, flash.count), {
+    count: flash.count,
+    skipped: flash.skipped ?? 0,
+  });
+}
+
+let current: null | RoutineFlash = null;
+const listeners = new Set<Listener>();
+
+export function setRoutineFlash(flash: RoutineFlash): void {
+  publish(flash);
+}
+
+export function useRoutineFlash(): {
+  dismiss: () => void;
+  flash: null | RoutineFlash;
+} {
+  const [flash, setFlash] = useState<null | RoutineFlash>(current);
+
+  useEffect(() => {
+    listeners.add(setFlash);
+    setFlash(current);
+
+    return () => {
+      listeners.delete(setFlash);
+    };
+  }, []);
+
+  return { dismiss: () => publish(null), flash };
+}
+
+function publish(flash: null | RoutineFlash) {
+  current = flash;
+  listeners.forEach((listener) => listener(flash));
+}

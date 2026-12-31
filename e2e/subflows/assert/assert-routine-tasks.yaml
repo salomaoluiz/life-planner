@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 184. Params: TOKEN, EXPECTED_COUNT and ROUTINE_ID (or ROUTINE_NAME for a routine created through the app); optional INCLUDE, EXCLUDE (comma separated names), WEIGHTS and
+# MIN_START_TODAY ("true"). Fails unless the active tasks of the routine match. Output: ASSERT_TASK_COUNT.
+- runScript:
+    file: ../../scripts/assert/assert-routine-tasks.js
+    env:
+      TOKEN: ${TOKEN}
+      EXPECTED_COUNT: ${EXPECTED_COUNT}

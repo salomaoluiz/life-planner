@@ -17,12 +17,16 @@ import {
 } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import { useTranslation } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
+import useRoutineTemplates from "@screens/Routine/hooks/useRoutineTemplates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+import { GROUP_ICONS } from "@screens/Routine/models/templateGroups";
+import { templateTint } from "@screens/Routine/models/templateTints";
 import routineTestIds from "@screens/Routine/testIds";
 
 import RoutineCardUIModel from "../models/RoutineCardUIModel";
@@ -74,6 +78,12 @@ function useRoutinesListViewModel() {
       useCases.getRoutinesUseCase.execute({ archived, ownerId }),
   });
   const query = ownQuery ? filteredQuery : allQuery;
+  // Spec 184 FR 21: no routine at all (active or archived, every owner): the empty state offers the five groups. The templates
+  // are read only then, so the list keeps its requests for a user with routines.
+  const allCounts = allQuery.data?.counts;
+  const hasNoRoutines =
+    !!allCounts && allCounts.active + allCounts.archived === 0;
+  const templates = useRoutineTemplates({ enabled: hasNoRoutines });
 
   useEffect(() => {
     setMore(undefined);
@@ -110,6 +120,12 @@ function useRoutinesListViewModel() {
         ? item.owner.type === OwnerType.USER
         : item.owner.id === owner.id,
     ).length;
+  }
+
+  function writableOwnerId(): string | undefined {
+    const chosen = readable.find((owner) => owner.id === filter);
+
+    return chosen && !chosen.archived ? chosen.id : undefined;
   }
 
   const personal = readable.find((owner) => owner.type === OwnerType.USER);
@@ -152,6 +168,25 @@ function useRoutinesListViewModel() {
         })),
       ]
     : [];
+
+  const groupTiles = (templates.data?.groups ?? []).map((group) => {
+    const presets = (templates.data?.presets ?? []).filter(
+      (preset) => preset.group === group.key,
+    );
+    const color = presets[0]?.color ?? "";
+
+    return {
+      count: t(pluralKey("routines.empty.templatesCount", presets.length), {
+        count: presets.length,
+      }),
+      icon: GROUP_ICONS[group.key],
+      key: group.key,
+      label: group.name,
+      testID: routineTestIds.list.emptyGroup(group.key),
+      tileColor: color,
+      tint: templateTint(color),
+    };
+  });
 
   const cards = items.map(
     (item) => new RoutineCardUIModel(item, { members, selfId, showOwner, t }),
@@ -217,6 +252,8 @@ function useRoutinesListViewModel() {
     errorKey:
       query.error && !query.data ? ("routines.list.error" as const) : undefined,
     filter,
+    groupTiles,
+    hasNoRoutines,
     isEmpty: !!query.data && items.length === 0,
     isLoading: query.isFetching && !query.data,
     isLoadingMore: loadingMore,
@@ -257,10 +294,22 @@ function useRoutinesListViewModel() {
       setActionError(undefined);
       setFilter(value);
     },
+    // Spec 184 decision 9: "New routine" opens the choice; the owner chip selected in the list is the default owner when the user
+    // can write it.
+    onGroupTile: (group: string) =>
+      router.push({
+        params: { group },
+        pathname: "/routines/templates",
+      } as never),
     onLoadMore,
-    onNewPress: () => openModal("routines_routine_form"),
+    onNewPress: () =>
+      openModal("routines_new", {
+        ownerId: writableOwnerId(),
+      }),
     onReactivate: (id: string) => reactivate.mutate(id),
     onRetry: async () => query.refetch(),
+    onScratch: () => openModal("routines_routine_form"),
+    onTemplatesPress: () => router.push("/routines/templates" as never),
     preparingDeleteId: preparing,
     showChips: showOwner,
   };

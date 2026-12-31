@@ -2,6 +2,7 @@ import { taskFixture } from "../../../mocks/fixtures";
 import {
   defaultTaskForm,
   formatTimeInput,
+  formFromFrequencyTime,
   fromTask,
   isTaskFormValid,
   taskFormErrors,
@@ -397,5 +398,45 @@ describe("weight (spec 176)", () => {
   it("SHOULD start at the default 2 AND read the stored weight on an edit", () => {
     expect(defaultTaskForm(today).weight).toBe(2);
     expect(fromTask(taskFixture({ weight: 5 }), today).weight).toBe(5);
+  });
+});
+
+describe("formFromFrequencyTime (spec 184)", () => {
+  it("SHOULD read the same form as an edit of a task with that frequency AND time", () => {
+    const task = taskFixture({
+      frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK", weekdays: [6] },
+      time: { kind: "EXACT", time: "07:00" },
+    });
+    const fromEdit = fromTask(task, today);
+    const fromTemplate = formFromFrequencyTime(
+      task.frequency,
+      task.time,
+      today,
+    );
+
+    expect(fromTemplate).toMatchObject({
+      frequency: "weekdays",
+      timeChoice: "exact",
+      timeText: "07:00",
+      weekdays: [6],
+      weeks: 2,
+    });
+    expect(toTaskFrequency(fromTemplate)).toEqual(toTaskFrequency(fromEdit));
+    expect(toTaskTime(fromTemplate)).toEqual(toTaskTime(fromEdit));
+  });
+
+  it("SHOULD start from today's defaults for a monthly task", () => {
+    expect(
+      formFromFrequencyTime(
+        { interval: 1, kind: "INTERVAL", unit: "MONTH" },
+        { kind: "ANY" },
+        today,
+      ),
+    ).toMatchObject({
+      everyInterval: 1,
+      everyUnit: "MONTH",
+      frequency: "every",
+      startDate: today,
+    });
   });
 });

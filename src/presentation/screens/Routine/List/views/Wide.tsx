@@ -5,6 +5,7 @@ import {
   Button,
   ChipGroup,
   EmptyState,
+  EmptyTemplates,
   ErrorState,
   Fab,
   Screen,
@@ -87,6 +88,25 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
       );
     }
 
+    if (vm.isEmpty && vm.hasNoRoutines && !vm.archived) {
+      return (
+        <EmptyTemplates
+          allLabel={t("routines.empty.allTemplates")}
+          allTestID={ids.emptyTemplates}
+          body={t("routines.empty.body")}
+          compact={compact}
+          onAll={vm.onTemplatesPress}
+          onGroup={vm.onGroupTile}
+          onScratch={vm.onScratch}
+          scratchLabel={t("routines.empty.scratch")}
+          scratchTestID={ids.emptyScratch}
+          testID={ids.empty}
+          tiles={vm.groupTiles}
+          title={t("routines.empty.title")}
+        />
+      );
+    }
+
     if (vm.isEmpty) {
       return vm.archived ? (
         <Text.Body
@@ -132,11 +152,22 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
           <SectionHeader
             actions={
               compact ? undefined : (
-                <Button.Primary
-                  label={t("routines.list.new")}
-                  onPress={vm.onNewPress}
-                  testID={ids.new}
-                />
+                <>
+                  <Button.Secondary
+                    label={t("routines.list.templates")}
+                    onPress={vm.onTemplatesPress}
+                    size="detail"
+                    strong
+                    testID={ids.templates}
+                  />
+                  <Button.Primary
+                    label={t("routines.list.new")}
+                    onPress={vm.onNewPress}
+                    size="detail"
+                    strong
+                    testID={ids.new}
+                  />
+                </>
               )
             }
             section="routines"
@@ -144,6 +175,14 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
           />
           <View style={styles.chips}>
             <View style={styles.chipsSpacer}>{renderChips()}</View>
+            {compact ? (
+              <Button.Ghost
+                inline
+                label={t("routines.list.templates")}
+                onPress={vm.onTemplatesPress}
+                testID={ids.templates}
+              />
+            ) : null}
             {vm.archived || vm.archivedCount > 0 ? (
               <Button.Ghost
                 inline

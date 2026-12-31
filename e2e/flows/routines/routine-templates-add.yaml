@@ -1,0 +1,122 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-templates-add
+tags:
+  - routines
+  - spec-184
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 184: "Add tasks from a template" on a family routine that has two of the six tasks of "Weekly cleaning": four are
+# added, the two repeated names are listed apart and the toast counts the four; the second time nothing is left to add.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Clean the bathrooms
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Dust the furniture
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-add-template"
+- extendedWaitUntil:
+    visible:
+      id: "routines.addTemplate.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.addTemplate.pick.HOME_WEEKLY_CLEANING"
+- assertVisible:
+    id: "routines.addTemplate.existing"
+- assertVisible:
+    id: "routines.addTemplate.confirm-label"
+- assertVisible: "Add 4 tasks"
+- tapOn:
+    id: "routines.addTemplate.confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.toast"
+    timeout: 20000
+# The two repeated names were already left out of the request by the modal, so the server skipped none: no ", 2 already existed".
+- assertVisible: "4 tasks added"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-tasks.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_COUNT: 6
+      INCLUDE: "Vacuum the house,Clean the fridge"
+# The same template again: every name exists, nothing can be added.
+- tapOn:
+    id: "routines.detail.menu"
+- tapOn:
+    id: "routines.detail.menu-add-template"
+- extendedWaitUntil:
+    visible:
+      id: "routines.addTemplate.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.addTemplate.pick.HOME_WEEKLY_CLEANING"
+- assertVisible:
+    id: "routines.addTemplate.existing"
+- assertVisible: "Add 0 tasks"
+- tapOn:
+    id: "routines.addTemplate.confirm"
+- assertVisible:
+    id: "routines.addTemplate.screen"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-tasks.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_COUNT: 6

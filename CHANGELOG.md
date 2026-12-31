@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.50.0] - 2026-12-30
+
+### Added
+
+- Routines › Templates (`/routines/templates`): 11 ready-made templates in 5 groups (House, Pet, Workout, Health, Study) and your own, with use, rename and delete (spec 184).
+- "New routine" starts from scratch or from a template: untick tasks, change the name, owner, color, icon and each task's frequency and time, and create everything in one tap (spec 184).
+- Routine menu: "Add tasks from a template" (repeated names are skipped) and "Save as template" (new or replace, personal or family) (spec 184).
+- The empty routines list offers the five groups as shortcuts (spec 184).
+
 ## [5.49.0] - 2026-12-30
 
 ### Added

@@ -1,0 +1,92 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-templates-create
+tags:
+  - routines
+  - spec-184
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 184: a user with a family and no routine opens "New routine" from the empty state, picks Pet > Dog care, switches the
+# owner to the family (the weights show), unticks "Flea treatment" (the last rows are below the fold of the dialog: swipe in
+# the right column) and creates: the detail opens with the toast and 7 tasks exist.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.new.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.new.group.PET"
+- tapOn:
+    id: "routines.new.use.PET_DOG"
+- extendedWaitUntil:
+    visible:
+      id: "routines.review.screen"
+    timeout: 20000
+# The family owner: the weights of the template show on every ticked task.
+- tapOn:
+    id: "routines.review.owner.${output.FAMILY}"
+- assertVisible:
+    id: "routines.review.task.0-weight"
+- assertVisible:
+    id: "routines.review.count"
+- assertVisible: "8 of 8 tasks ticked"
+# "Flea treatment" is the 7th row (index 6): swipe the task column up, then untick it.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.review.task.6"
+- assertVisible:
+    id: "routines.review.task.6-name"
+- assertVisible: "Flea treatment"
+- tapOn:
+    id: "routines.review.task.6"
+- assertVisible: "7 of 8 tasks ticked"
+- tapOn:
+    id: "routines.review.create"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- assertVisible:
+    id: "routines.detail.toast"
+- assertVisible: "Routine created with 7 tasks"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-tasks.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_NAME: Dog care
+      EXPECTED_COUNT: 7
+      INCLUDE: "Feed (morning),Walk (morning)"
+      EXCLUDE: Flea treatment

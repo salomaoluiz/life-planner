@@ -1,0 +1,79 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-templates-name-taken
+tags:
+  - routines
+  - spec-184
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 184: the preset name is already a routine of the family: the review shows the error on the name field, the dialog stays
+# open and nothing is created.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: Dog care
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY}
+- evalScript: ${output.EXISTING = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- extendedWaitUntil:
+    visible:
+      id: "home.home.screen"
+    timeout: 20000
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.new"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.new.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.new.group.PET"
+- tapOn:
+    id: "routines.new.use.PET_DOG"
+- extendedWaitUntil:
+    visible:
+      id: "routines.review.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.review.owner.${output.FAMILY}"
+- tapOn:
+    id: "routines.review.create"
+- extendedWaitUntil:
+    visible: "Another routine already has this name."
+    timeout: 20000
+- assertVisible:
+    id: "routines.review.screen"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-tasks.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.EXISTING}
+      EXPECTED_COUNT: 0

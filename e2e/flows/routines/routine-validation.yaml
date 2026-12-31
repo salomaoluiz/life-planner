@@ -6,7 +6,8 @@ tags:
 onFlowComplete:
   - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
 ---
-# Spec 173: with no routine the list invites to create one; a second routine with the name of an existing one is
+# Spec 173: with no routine the list invites to create one (spec 184: the shortcuts card, and "New routine" opens the choice
+# first, "Start from scratch" opens the form); a second routine with the name of an existing one is
 # refused under the name field and the form stays open.
 - launchApp:
     clearState: true
@@ -27,7 +28,8 @@ onFlowComplete:
     visible:
       id: "routines.list.empty"
     timeout: 20000
-- assertVisible: "No routines yet"
+# Spec 184: with no routine at all the empty state has its own title (the group shortcuts).
+- assertVisible: "You don't have routines yet"
 # One routine through the API, then the same name through the form.
 - runFlow:
     file: ../../subflows/setup/create-routine.yaml
@@ -37,6 +39,12 @@ onFlowComplete:
       NAME: E2E Duplicate
 - tapOn:
     id: "routines.list.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.new.scratch"
+    timeout: 20000
+- tapOn:
+    id: "routines.new.scratch"
 - extendedWaitUntil:
     visible:
       id: "routines.form.name"

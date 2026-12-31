@@ -25,6 +25,7 @@ describe("resolveActivityTarget", () => {
     ["ROUTINE", { path: "/routines/detail/e" }],
     ["ROUTINE_TASK", { path: "/routines" }],
     ["ROUTINE_TASK_MARK", { path: "/routines/today" }],
+    ["ROUTINE_TEMPLATE", { path: "/routines/templates" }],
     ["ROUTINE_SWAP_REQUEST", { path: "/routines/today" }],
     ["ROUTINE_TURN_OVERRIDE", { path: "/routines/today" }],
     ["INSTALLMENT_PLAN", { path: "/financial/cards" }],

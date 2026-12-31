@@ -13,6 +13,8 @@ export interface OwnerChipsProps {
   onChange: (value: string) => void;
   // 32 px chips on the phone, 36 px on the web.
   small?: boolean;
+  // Spec 184: the 40 px chips of the template review (all 800).
+  tall?: boolean;
   // The id of the wrapper View (the kit appends suffixes to the id of a ChipGroup).
   testID: string;
   value: string;
@@ -34,6 +36,7 @@ function OwnerChips(props: OwnerChipsProps) {
           label: chip.label,
           testID: chip.testID,
           value: chip.value,
+          ...(props.tall ? { strong: true, tall: true } : {}),
           variant: "ink" as const,
         }))}
         small={props.small}
