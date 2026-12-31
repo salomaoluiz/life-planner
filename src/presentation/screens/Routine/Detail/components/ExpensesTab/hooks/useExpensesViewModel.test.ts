@@ -471,7 +471,7 @@ it("SHOULD not load more WHEN there is no next page OR a load is running", async
   ).not.toHaveBeenCalled();
 
   const busy = setup();
-  let release: (value: unknown) => void = () => undefined;
+  let release: (value: unknown) => void = noop;
 
   jest
     .mocked(useCases.getRoutineExpensesUseCase.execute)
@@ -491,7 +491,7 @@ it("SHOULD not load more WHEN there is no next page OR a load is running", async
 
 it("SHOULD drop a page that arrives after the month changed", async () => {
   const { result } = setup();
-  let release: (value: unknown) => void = () => undefined;
+  let release: (value: unknown) => void = noop;
 
   jest
     .mocked(useCases.getRoutineExpensesUseCase.execute)
@@ -542,3 +542,7 @@ it("SHOULD join the second extra page to the first one", async () => {
     "row-5",
   ]);
 });
+
+function noop(): void {
+  return undefined;
+}

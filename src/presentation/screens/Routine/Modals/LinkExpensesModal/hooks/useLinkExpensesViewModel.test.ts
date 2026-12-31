@@ -357,7 +357,7 @@ it("SHOULD not load more WHEN there is no next page OR a load is running", async
   expect(execute).not.toHaveBeenCalled();
 
   const busy = setup();
-  let release: (value: unknown) => void = () => undefined;
+  let release: (value: unknown) => void = noop;
 
   execute.mockReturnValue(
     new Promise((resolve) => (release = resolve)) as never,
@@ -375,7 +375,7 @@ it("SHOULD not load more WHEN there is no next page OR a load is running", async
 
 it("SHOULD drop a page that arrives after the search changed", async () => {
   const { result } = setup();
-  let release: (value: unknown) => void = () => undefined;
+  let release: (value: unknown) => void = noop;
 
   jest
     .mocked(useCases.getRoutineExpenseCandidatesUseCase.execute)
@@ -455,3 +455,7 @@ it("SHOULD hand the candidates use case to the query AND the link use case to th
     routineId: "r-1",
   });
 });
+
+function noop(): void {
+  return undefined;
+}
