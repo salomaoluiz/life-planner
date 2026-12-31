@@ -62,6 +62,15 @@ export interface OwnerChip {
   value: string;
 }
 
+// Spec 185 FR 5: a room card of "By room": the tile, the name, "1 of 3" and the rows (the done ones after the open ones).
+export interface RoomGroupUI {
+  count: string;
+  dot: null | string;
+  key: string;
+  name: string;
+  rows: OccurrenceUI[];
+}
+
 export interface SectionUI {
   key: string;
   rows: OccurrenceUI[];
@@ -275,7 +284,21 @@ function useTodayViewModel() {
     tone: "secondary",
   }));
   const previous = (grouped?.previous ?? []).map((item) => rowOf(item));
-  const done = (grouped?.done ?? []).map((item) => rowOf(item));
+  // By room the marked rows live in their room card; the separate "Done and skipped" section is for the other groupings.
+  const allDone = (grouped?.done ?? []).map((item) => rowOf(item));
+  const done = ui.group === "ROOM" ? [] : allDone;
+  const roomGroups: RoomGroupUI[] = (grouped?.roomGroups ?? []).map(
+    (group) => ({
+      count: t("routines.today.groupRoomCount", {
+        done: group.done,
+        total: group.total,
+      }),
+      dot: group.room?.color ?? null,
+      key: group.key,
+      name: group.room?.name ?? t("routines.today.noRoom"),
+      rows: group.items.map((item) => rowOf(item)),
+    }),
+  );
   const weekGoals = (grouped?.weekGoals ?? []).map((item) => ({
     ...rowOf(item),
     meta: t("routines.today.weekGoalMeta", {
@@ -302,8 +325,15 @@ function useTodayViewModel() {
       item,
     ]),
   );
-  const hasOpen = previous.length > 0 || sections.length > 0;
-  const hasAnything = hasOpen || done.length > 0 || weekGoals.length > 0;
+  const hasOpen =
+    previous.length > 0 ||
+    sections.length > 0 ||
+    roomGroups.some((group) => group.rows.some((row) => !row.marked));
+  const hasAnything =
+    hasOpen ||
+    allDone.length > 0 ||
+    roomGroups.length > 0 ||
+    weekGoals.length > 0;
   const noRoutines = dayIsEmpty && routinesQuery.data?.counts.active === 0;
 
   const readable = owners ?? [];
@@ -365,7 +395,7 @@ function useTodayViewModel() {
   const previousTotal = day?.previousTotal ?? 0;
 
   return {
-    allDone: isToday && done.length > 0 && !hasOpen,
+    allDone: isToday && allDone.length > 0 && !hasOpen,
     backToToday: () => goTo(today),
     banner: isFuture,
     canGoNext: current < addDays(today, WINDOW_DAYS),
@@ -422,10 +452,13 @@ function useTodayViewModel() {
       }
     },
     onGroupChange: (value: string) =>
-      ui.setGroup(value === "PERSON" ? "PERSON" : "PERIOD"),
+      ui.setGroup(value === "PERSON" || value === "ROOM" ? value : "PERIOD"),
     onlyMine: ui.onlyMine,
     onMarkBy: (model: OccurrenceUI) =>
       openLater(() => openModal("routines_mark_by", paramsOf(model))),
+    // Spec 185 FR 22: "Mark done with a note" opens the Mark done dialog for this occurrence.
+    onMarkNote: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_mark_done", paramsOf(model))),
     onNewRoutine: () => router.push("/routines" as never),
     onNext: () => goTo(addDays(current, 1)),
     onOnlyMineChange: () => ui.setOnlyMine(!ui.onlyMine),
@@ -499,6 +532,7 @@ function useTodayViewModel() {
     requestBusyId: requestMutations.busy,
     requestCards,
     requestResults,
+    roomGroups,
     scrollRef,
     sections,
     today,

@@ -11,6 +11,7 @@ import {
 } from "@domain/services/routine/routineOverdueFixtures";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 
 import useOccurrenceMutations from "./useOccurrenceMutations";
 
@@ -29,11 +30,13 @@ function occurrence(taskId: string, dueDate = "2026-12-21"): RoutineOccurrence {
   return {
     canRequest: false,
     dueDate,
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -61,8 +64,16 @@ function day(): RoutineDay {
     items: [occurrence("a"), occurrence("b")],
     previous: [],
     previousTotal: 0,
+    rooms: [],
     routines: {},
-    summary: { done: 0, due: 2, incomingRequests: 0, myOverdue: 0, skipped: 0 },
+    summary: {
+      done: 0,
+      due: 2,
+      incomingRequests: 0,
+      maintenanceOverdue: 0,
+      myOverdue: 0,
+      skipped: 0,
+    },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -245,4 +256,29 @@ it("SHOULD take the item out of every cached overdue read AND put it back WHEN t
   await act(async () => result.current.markDone(occurrence("a")));
 
   expect(overdue.overdue.map((item) => item.taskId)).toEqual(["a"]);
+});
+
+it("SHOULD show the marked as done flash of the Mark done dialog for 4 s AND undo it by deleting that mark (spec 185 FR 22)", async () => {
+  const { result } = setup();
+
+  act(() =>
+    setRoutineFlash({
+      message: "routines.markDone.toastDone",
+      name: "Filter",
+      undo: { dueDate: "2026-12-21", taskId: "a" },
+    }),
+  );
+
+  expect(result.current.toast).toMatchObject({
+    durationMs: 4000,
+    message: expect.stringContaining("routines.markDone.toastDone"),
+  });
+
+  await act(async () => result.current.toast?.undo?.());
+
+  expect(useCases.deleteRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-12-21",
+    taskId: "a",
+  });
+  expect(invalidateRoutines).toHaveBeenCalled();
 });

@@ -107,3 +107,35 @@ describe("RoutineOverdueModel", () => {
     expect(result.overdue[0].task.rotationNext).toBeNull();
   });
 });
+
+describe("rooms (spec 185)", () => {
+  it("SHOULD read the room of an item AND the rooms in use", () => {
+    const result = RoutineOverdueModel.toOverdue({
+      overdue: [item({ roomId: "room-1" })],
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "home",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+      today: "2026-12-24",
+    });
+
+    expect(result.overdue[0].roomId).toBe("room-1");
+    expect(result.overdue[0].maintenance).toBe(false);
+    expect(result.rooms[0].name).toBe("Kitchen");
+  });
+
+  it("SHOULD default an older API to no room AND no rooms", () => {
+    const result = RoutineOverdueModel.toOverdue({
+      overdue: [item()],
+      today: "2026-12-24",
+    });
+
+    expect(result.overdue[0].roomId).toBeNull();
+    expect(result.rooms).toEqual([]);
+  });
+});

@@ -1,0 +1,157 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-rooms-manage
+tags:
+  - routines
+  - spec-185
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 185: deleting a room asks first and says how many tasks lose it, the task keeps existing without a room; a name that
+# another room already has is refused and the modal stays; with every room deleted the empty state shows and the list is never
+# reseeded. Traps of 173-184: (4) text and ids asserted apart, the stored room is read through the API; (5) the confirmation
+# panel and the form button sit under the fold of the 1024x625 dialog: explicit swipes (the helper stops at the first visible
+# pixel, so a second swipe follows); (6) both users are "E2E User".
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      NAME: Kitchen
+      EXPECTED_COUNT: "7"
+- evalScript: ${output.KITCHEN = output.ROOM_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Wipe the counters
+      ROOM_ID: ${output.KITCHEN}
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/assert/assert-routine-task-room.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_ROOM_ID: ${output.KITCHEN}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/maintenance
+- extendedWaitUntil:
+    visible:
+      id: "routines.maintenance.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.maintenance.rooms"
+- extendedWaitUntil:
+    visible:
+      id: "routines.rooms.row.${output.KITCHEN}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.rooms.count.${output.KITCHEN}"
+- assertVisible: "1 task"
+# Delete asks first: the panel is under the form, so swipe to it, then read what it says.
+- tapOn:
+    id: "routines.rooms.delete.${output.KITCHEN}"
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.rooms.deleteConfirm-confirm"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- assertVisible:
+    id: "routines.rooms.deleteConfirm"
+- assertVisible: 'Delete "Kitchen"?'
+- assertVisible: "1 task loses its room. Tasks, marks and templates do not change."
+- tapOn:
+    id: "routines.rooms.deleteConfirm-confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.rooms.row.${output.KITCHEN}"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      NAME: Kitchen
+      EXPECT_PRESENT: "false"
+      EXPECTED_COUNT: "6"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-task-room.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_ROOM_ID: NONE
+# A name another room has is refused and the modal stays open.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.rooms.name"
+- tapOn:
+    id: "routines.rooms.name"
+- inputText: Bathroom
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.rooms.submit"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- tapOn:
+    id: "routines.rooms.submit"
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.rooms.name"
+- assertVisible: "Another room already has this name."
+- assertVisible:
+    id: "routines.rooms.screen"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      EXPECTED_COUNT: "6"
+# Every room deleted: the empty state shows and nothing is seeded again.
+- runFlow:
+    file: ../../subflows/setup/delete-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- openLink: ${E2E_WEB_URL}/routines/maintenance
+- extendedWaitUntil:
+    visible:
+      id: "routines.maintenance.screen"
+    timeout: 20000
+- tapOn:
+    id: "routines.maintenance.rooms"
+- extendedWaitUntil:
+    visible:
+      id: "routines.rooms.empty"
+    timeout: 20000
+- assertVisible: "No rooms yet. Add the first one."
+- runFlow:
+    file: ../../subflows/assert/assert-routine-rooms.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+      EXPECTED_COUNT: "0"

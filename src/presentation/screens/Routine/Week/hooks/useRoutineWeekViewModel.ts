@@ -290,6 +290,8 @@ function useRoutineWeekViewModel() {
           router.push(`/routines/tasks/${item.taskId}/history` as never),
         ),
       markBy: () => openLater(() => openModal("routines_mark_by", params)),
+      // Spec 185 FR 22: "Mark done with a note" opens the Mark done dialog.
+      markNote: () => openLater(() => openModal("routines_mark_done", params)),
       open: () =>
         openLater(() =>
           openModal("routines_task_form", {

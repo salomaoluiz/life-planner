@@ -19,12 +19,15 @@ function row(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     dueDate: "2026-12-21",
     isFamily: true,
     key: "t-1.2026-12-21",
+    maintenance: false,
     marked: false,
     menuLabel: "More actions for Dishes",
     meta: "House · 20:00",
     name: "Dishes",
+    note: null,
     occurrence: {} as never,
     readOnly: false,
+    room: null,
     routineColor: "#0E6B4F",
     routineIcon: "home",
     state: "PENDING",
@@ -97,6 +100,7 @@ function setup(overrides: Partial<TodayVM> = {}) {
     requestBusyId: null,
     requestCards: [],
     requestResults: [],
+    roomGroups: [],
     sections: [
       { key: "ANY", rows: [row()], title: "Any time", tone: "secondary" },
     ],
@@ -128,6 +132,50 @@ describe.each(["compact", "expanded"] as const)("on %s", (breakpoint) => {
     expect(vm.onCheck).toHaveBeenCalledWith(
       expect.objectContaining({ taskId: "t-1" }),
     );
+  });
+
+  it("SHOULD draw a card per room with its count AND the rows inside, the room without a color last (spec 185)", () => {
+    setup({
+      group: "ROOM",
+      roomGroups: [
+        {
+          count: "1 of 2",
+          dot: "#C2410C",
+          key: "room-1",
+          name: "Kitchen",
+          rows: [
+            row({ name: "Wash dishes" }),
+            row({
+              key: "t-2.2026-12-21",
+              marked: true,
+              name: "Clean stove",
+              state: "DONE",
+              taskId: "t-2",
+            }),
+          ],
+        },
+        {
+          count: "0 of 1",
+          dot: null,
+          key: "NONE",
+          name: "No room",
+          rows: [
+            row({ key: "t-3.2026-12-21", name: "Walk Mel", taskId: "t-3" }),
+          ],
+        },
+      ],
+      sections: [],
+    });
+
+    expect(screen.getByTestId("routines.today.group.room-1")).toBeOnTheScreen();
+    expect(screen.getByText("Kitchen")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.today.groupCount.room-1").props.children,
+    ).toBe("1 of 2");
+    expect(screen.getByText("Wash dishes")).toBeOnTheScreen();
+    expect(screen.getByText("Clean stove")).toBeOnTheScreen();
+    expect(screen.getByTestId("routines.today.group.NONE")).toBeOnTheScreen();
+    expect(screen.getByText("No room")).toBeOnTheScreen();
   });
 
   it("SHOULD show the skeleton WHILE loading", () => {

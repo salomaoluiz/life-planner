@@ -6,6 +6,9 @@ import { useSheetLayout } from "@components/BottomSheet/SheetLayoutContext";
 import useStyles from "./styles";
 
 export interface FormColumnsProps {
+  // Spec 185 (artboards "Web · Tarefa", "Web · Cômodos", "Marcar feita"): two columns `columnGap` px apart (36 by default) with no
+  // line between them; the proportion comes from `leftFlex` and `rightFlex` (1.3fr 1fr on the Rooms dialog)
+  columnGap?: number;
   // Gap of the single stack (compact / dialog); defaults to the form's `md`.
   compactGap?: "lg" | "md";
   left: React.ReactNode;
@@ -18,6 +21,7 @@ export interface FormColumnsProps {
   // a fluid sheet the pane is not drawn: the caller puts the same content in `right`.
   middle?: React.ReactNode;
   middleFlex?: number;
+  plain?: boolean;
   right: React.ReactNode;
   // Fluid sheet only (spec 048 FR 28): the proportion of the panes and their test ids.
   rightFlex?: number;
@@ -28,14 +32,22 @@ export interface FormColumnsProps {
 
 // Two columns inside a wide `form` BottomSheet, one vertical stack everywhere
 // else. The tree is identical in both modes so inputs keep focus and state.
+const PLAIN_GAP = 36;
+
 function FormColumns(props: FormColumnsProps) {
   const { columns, fluid } = useSheetLayout();
-  const styles = useStyles(columns, props.leftWidth, props.compactGap, {
-    fluid,
-    leftFlex: props.leftFlex,
-    middleFlex: props.middleFlex,
-    rightFlex: props.rightFlex,
-  });
+  const styles = useStyles(
+    columns,
+    props.leftWidth,
+    props.compactGap,
+    {
+      fluid,
+      leftFlex: props.leftFlex,
+      middleFlex: props.middleFlex,
+      rightFlex: props.rightFlex,
+    },
+    props.plain ? { gap: props.columnGap ?? PLAIN_GAP } : false,
+  );
   const { testID } = props;
 
   // Spec 048 FR 28: the left pane scrolls; the right one stays in view and scrolls only when it is taller.

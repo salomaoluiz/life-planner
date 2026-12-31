@@ -16,12 +16,15 @@ function model(overrides: Partial<OccurrenceUI> = {}): OccurrenceUI {
     dueDate: "2026-12-21",
     isFamily: true,
     key: "t-1.2026-12-21",
+    maintenance: false,
     marked: false,
     menuLabel: "More actions for Dishes",
     meta: "House · 20:00",
     name: "Dishes",
+    note: null,
     occurrence: {} as never,
     readOnly: false,
+    room: null,
     routineColor: "#0E6B4F",
     routineIcon: "home",
     state: "OVERDUE",
@@ -93,6 +96,80 @@ it("SHOULD disable the circle AND say it is read only on an archived family", ()
 
   expect(handlers.onCheck).not.toHaveBeenCalled();
   expect(screen.getByTestId("routines.today.read-only")).toBeOnTheScreen();
+});
+
+it("SHOULD show the room badge, the Maintenance badge AND the note icon (spec 185)", () => {
+  setup(
+    model({
+      maintenance: true,
+      note: "New filter",
+      room: { dot: "#C2410C", id: "room-1", name: "Kitchen" },
+    }),
+  );
+
+  expect(screen.getByTestId("routines.taskRow.room.t-1")).toBeOnTheScreen();
+  expect(screen.getByText("Kitchen")).toBeOnTheScreen();
+  expect(screen.getByText("routines.today.maintenanceBadge")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.note"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD leave the room badge out WHEN the row is inside a room card (spec 185)", () => {
+  render(
+    <OccurrenceRow
+      compact={false}
+      grouped
+      meId="u-1"
+      model={model({
+        room: { dot: "#C2410C", id: "room-1", name: "Kitchen" },
+      })}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onCheck={jest.fn()}
+      onMarkBy={jest.fn()}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      onViewHistory={jest.fn()}
+      today="2026-12-21"
+    />,
+  );
+
+  expect(screen.queryByTestId("routines.taskRow.room.t-1")).toBeNull();
+  expect(screen.getByText("Dishes")).toBeOnTheScreen();
+});
+
+it("SHOULD open Mark done with a note from the menu (spec 185)", () => {
+  const onMarkNote = jest.fn();
+  const value = model();
+
+  render(
+    <OccurrenceRow
+      compact={false}
+      meId="u-1"
+      model={value}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onCheck={jest.fn()}
+      onMarkBy={jest.fn()}
+      onMarkNote={onMarkNote}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      onViewHistory={jest.fn()}
+      today="2026-12-21"
+    />,
+  );
+
+  fireEvent.press(screen.getByTestId("routines.today.overflow.t-1.2026-12-21"));
+  fireEvent.press(screen.getByTestId("routines.occurrenceMenu.markNote"));
+
+  expect(onMarkNote).toHaveBeenCalledWith(value);
 });
 
 it("SHOULD omit the routine tile on the phone", () => {

@@ -24,6 +24,7 @@ export interface ButtonProps {
   /** `detail` (spec 178): 44 px, radius 12, padding 16 (18 on the primary), the action of the week detail bar; pair with `strong`.
    * `slim` / `slimCompact` (spec 179): 40 px, radius 12, 13/800, padding 14 / 12 (alert card, phone missed rows); pair with `strong`.
    * `row` (spec 179): 44 px, radius 12, padding 14 (16 on the primary), the action of an overdue row; pair with `strong`.
+   * `mark` / `markCompact` (spec 185): 40 px, radius 10, 13/800, padding 14 / 12 (the Mark done button of a maintenance row, the Rooms button of the phone header); pair with `strong`.
    * `sm` (spec 176): 44 px high, radius 12, the Apply of a card row; `dialog` (spec 177): 48 px, radius 12, the footer
    * button of a request dialog; `sheet`: 52 px, radius 14, the full-width send button of the phone sheet.
    * Spec 184: `footer` 44 px, radius 12, padding 18 (20 on the primary); `card` and `adjust` 36 px, radius 10, padding 14 and 12;
@@ -34,7 +35,7 @@ export interface ButtonProps {
   /** Style of the container, for layout only (for example `flex: 1` in a row) */
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** Ghost only ("Delete ..." in edit forms); ignored by the other variants */
+  /** Ghost ("Delete ..." in edit forms) and, spec 185, Outline (the Delete of a room row); ignored by the other variants */
   tone?: "expense";
   /** Rendered after the label inside the button (e.g. the Integrations count chip, spec 165) */
   trailing?: React.ReactNode;
@@ -140,7 +141,9 @@ function strongSize(size: ButtonProps["size"]): number {
   return size === "slim" ||
     size === "slimCompact" ||
     size === "card" ||
-    size === "adjust"
+    size === "adjust" ||
+    size === "mark" ||
+    size === "markCompact"
     ? 13
     : 15;
 }

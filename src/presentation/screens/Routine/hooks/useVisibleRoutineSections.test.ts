@@ -29,7 +29,13 @@ const family = {
 };
 
 it("SHOULD hide Split WHILE the owners load (no flicker)", () => {
-  expect(sections(undefined)).toEqual(["today", "week", "routines", "summary"]);
+  expect(sections(undefined)).toEqual([
+    "today",
+    "week",
+    "routines",
+    "maintenance",
+    "summary",
+  ]);
 });
 
 it("SHOULD hide Split for a user with no family", () => {
@@ -37,6 +43,7 @@ it("SHOULD hide Split for a user with no family", () => {
     "today",
     "week",
     "routines",
+    "maintenance",
     "summary",
   ]);
 });
@@ -46,6 +53,7 @@ it("SHOULD show Split with one family, an archived one included", () => {
     "today",
     "week",
     "routines",
+    "maintenance",
     "balance",
     "summary",
   ]);
@@ -53,6 +61,7 @@ it("SHOULD show Split with one family, an archived one included", () => {
     "today",
     "week",
     "routines",
+    "maintenance",
     "balance",
     "summary",
   ]);

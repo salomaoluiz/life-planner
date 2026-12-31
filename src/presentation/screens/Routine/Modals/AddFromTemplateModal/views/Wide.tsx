@@ -4,6 +4,7 @@ import {
   AdaptiveViewProps,
   BottomSheet,
   Button,
+  DashedNote,
   Divider,
   ExistingTasksBox,
   PickOption,
@@ -76,6 +77,11 @@ function Wide({ vm }: AdaptiveViewProps<AddFromTemplateVM>) {
             key={row.index}
             name={row.name}
             onToggle={() => vm.onToggle(row.index)}
+            room={
+              row.room
+                ? { ...row.room, testID: ids.room(row.index) }
+                : undefined
+            }
             summary={
               row.checked
                 ? row.summary
@@ -85,6 +91,12 @@ function Wide({ vm }: AdaptiveViewProps<AddFromTemplateVM>) {
             weightLabel={row.checked ? row.weightLabel : undefined}
           />
         ))}
+        {vm.createsRooms ? (
+          <DashedNote
+            testID={routineTestIds.templates.rooms}
+            text={vm.createsRooms}
+          />
+        ) : null}
         {vm.existing.length > 0 ? (
           <>
             <View style={styles.existingLabel}>

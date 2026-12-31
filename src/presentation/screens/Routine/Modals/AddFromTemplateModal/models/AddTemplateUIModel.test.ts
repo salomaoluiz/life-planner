@@ -14,8 +14,11 @@ function t(key: TranslationKeys, params?: Record<string, unknown>) {
 function task(name: string): TemplateTask {
   return {
     frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+    maintenance: null,
     name,
     notes: null,
+    room: null,
+    scheduleMode: "CALENDAR" as const,
     time: { kind: "ANY" },
     weight: 2,
   };

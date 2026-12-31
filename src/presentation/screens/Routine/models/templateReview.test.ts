@@ -14,8 +14,11 @@ import {
 const day = { interval: 1, kind: "INTERVAL", unit: "DAY" } as const;
 const tasks: TemplateTask[] = Array.from({ length: 8 }, (_, index) => ({
   frequency: day,
+  maintenance: null,
   name: index === 2 ? "Walk (morning)" : `Task ${index}`,
   notes: null,
+  room: null,
+  scheduleMode: "CALENDAR" as const,
   time: { kind: "PERIOD", period: "MORNING" },
   weight: 2,
 }));

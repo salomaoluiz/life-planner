@@ -17,6 +17,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     items: [],
     previous: [],
     previousTotal: 0,
+    rooms: [],
     routines: {
       "r-family": {
         color: "#0E6B4F",
@@ -33,7 +34,14 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 0, incomingRequests: 0, myOverdue: 0, skipped: 0 },
+    summary: {
+      done: 0,
+      due: 0,
+      incomingRequests: 0,
+      maintenanceOverdue: 0,
+      myOverdue: 0,
+      skipped: 0,
+    },
     today: "2026-12-21",
     upcoming: [],
     weekGoals: [],
@@ -51,6 +59,7 @@ function mark(
     id: `mark-${markedAt}`,
     markedAt,
     markedById: ME,
+    note: null,
     skipReason: null,
     skipReasonKey: null,
     status,
@@ -72,11 +81,13 @@ function occurrence(
   return {
     canRequest: false,
     dueDate: "2026-12-21",
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: assigneeIds?.length === 1 ? assigneeIds[0] : null,
     request: null,
+    roomId: null,
     routineId: "r-family",
     state: "PENDING",
     task: {
@@ -618,5 +629,165 @@ describe("routineIsMine (spec 181)", () => {
     expect(routineIsMine({ ownerUserId, task: taskInput }, context)).toBe(
       expected,
     );
+  });
+});
+
+describe("by room (spec 185)", () => {
+  const kitchen = {
+    color: "#C2410C",
+    icon: "silverware-fork-knife",
+    id: "room-kitchen",
+    name: "Kitchen",
+    position: 0,
+  };
+  const bath = {
+    color: "#0E7490",
+    icon: "shower",
+    id: "room-bath",
+    name: "Bathroom",
+    position: 1,
+  };
+  const garage = {
+    color: "#475467",
+    icon: "garage",
+    id: "room-garage",
+    name: "Garage",
+    position: 2,
+  };
+
+  function byRoom(day: RoutineDay, extra: Record<string, unknown> = {}) {
+    return group(day, { group: "ROOM", ...extra });
+  }
+
+  it("SHOULD list the rooms by position, then No room last, with the open ones before the done ones", () => {
+    const result = byRoom(
+      dayOf({
+        // The API sends the rooms by position; the groups follow `position`, not the array order.
+        items: [
+          occurrence("loose"),
+          occurrence("bath-open", { roomId: bath.id }),
+          occurrence("kitchen-done", {
+            mark: mark("DONE"),
+            roomId: kitchen.id,
+            state: "DONE",
+          }),
+          occurrence("kitchen-open", { roomId: kitchen.id }),
+        ],
+        rooms: [bath, kitchen],
+      }),
+    );
+
+    expect(result.sections).toEqual([]);
+    expect(result.previous).toEqual([]);
+    expect(
+      result.roomGroups.map((item) => [
+        item.key,
+        item.items.map((row) => row.taskId),
+        item.done,
+        item.total,
+      ]),
+    ).toEqual([
+      ["room-kitchen", ["kitchen-open", "kitchen-done"], 1, 2],
+      ["room-bath", ["bath-open"], 0, 1],
+      ["NONE", ["loose"], 0, 1],
+    ]);
+    expect(result.roomGroups[0].room).toEqual(kitchen);
+    expect(result.roomGroups[2].room).toBeNull();
+  });
+
+  it("SHOULD never show an empty room, nor No room without a loose task", () => {
+    const result = byRoom(
+      dayOf({
+        items: [occurrence("a", { roomId: garage.id })],
+        rooms: [kitchen, bath, garage],
+      }),
+    );
+
+    expect(result.roomGroups.map((item) => item.key)).toEqual(["room-garage"]);
+  });
+
+  it("SHOULD keep the 174 order inside a group (EXACT time before ANY) AND put the previous days first in their room", () => {
+    const result = byRoom(
+      dayOf({
+        items: [
+          occurrence("any", { roomId: kitchen.id }),
+          occurrence("exact", {
+            roomId: kitchen.id,
+            time: { kind: "EXACT", time: "08:00" },
+          }),
+        ],
+        previous: [
+          occurrence("old", { dueDate: "2026-12-19", roomId: kitchen.id }),
+        ],
+        rooms: [kitchen],
+      }),
+    );
+
+    expect(result.roomGroups[0].items.map((item) => item.taskId)).toEqual([
+      "old",
+      "exact",
+      "any",
+    ]);
+  });
+
+  it("SHOULD leave a skipped task out of the total AND count only the done ones as done", () => {
+    const result = byRoom(
+      dayOf({
+        items: [
+          occurrence("done", {
+            mark: mark("DONE"),
+            roomId: kitchen.id,
+            state: "DONE",
+          }),
+          occurrence("skipped", {
+            mark: mark("SKIPPED"),
+            roomId: kitchen.id,
+            state: "SKIPPED",
+          }),
+          occurrence("open", { roomId: kitchen.id }),
+        ],
+        rooms: [kitchen],
+      }),
+    );
+
+    expect(result.roomGroups[0]).toMatchObject({ done: 1, total: 2 });
+  });
+
+  it("SHOULD still apply Only mine AND the owner filter", () => {
+    const day = dayOf({
+      items: [
+        occurrence("mine", { assigneeIds: [ME], roomId: kitchen.id }),
+        occurrence("hers", { assigneeIds: [MARINA], roomId: kitchen.id }),
+        occurrence("personal", {
+          roomId: bath.id,
+          routineId: "r-personal",
+        }),
+      ],
+      rooms: [kitchen, bath],
+    });
+
+    expect(
+      byRoom(day, { onlyMine: true }).roomGroups.map((item) =>
+        item.items.map((row) => row.taskId),
+      ),
+    ).toEqual([["mine"], ["personal"]]);
+    expect(
+      byRoom(day, { ownerId: ME }).roomGroups.map((item) => item.key),
+    ).toEqual(["room-bath"]);
+  });
+
+  it("SHOULD put a task of a room that is not in the rooms list under No room", () => {
+    const result = byRoom(
+      dayOf({ items: [occurrence("ghost", { roomId: "room-gone" })] }),
+    );
+
+    expect(result.roomGroups.map((item) => item.key)).toEqual(["NONE"]);
+  });
+
+  it("SHOULD leave the room groups empty by period AND by person", () => {
+    const day = dayOf({ items: [occurrence("a", { roomId: kitchen.id })] });
+
+    expect(group(day).roomGroups).toEqual([]);
+    expect(group(day, { group: "PERSON" }).roomGroups).toEqual([]);
   });
 });

@@ -142,3 +142,42 @@ it("SHOULD start at weight 2 AND change it (spec 176)", () => {
 
   expect(result.current.state.weight).toBe(5);
 });
+
+it("SHOULD set the room, the mode, the last time done AND the maintenance choice (spec 185)", () => {
+  const { result } = renderHook(() => useForm("2026-12-21"));
+
+  act(() => {
+    result.current.onRoomChange("room-1");
+    result.current.onScheduleModeChange(true);
+    result.current.onLastDoneChange("2026-08-12");
+    result.current.onMaintenanceChange(false);
+  });
+
+  expect(result.current.state).toMatchObject({
+    lastDoneBefore: "2026-08-12",
+    maintenance: false,
+    maintenanceTouched: true,
+    roomId: "room-1",
+    scheduleMode: "FROM_LAST_DONE",
+  });
+
+  act(() => result.current.onMaintenanceAutomatic());
+
+  expect(result.current.state).toMatchObject({
+    maintenance: null,
+    maintenanceTouched: true,
+  });
+});
+
+it("SHOULD drop the mode WHEN the frequency cannot count from the last time", () => {
+  const { result } = renderHook(() => useForm("2026-12-21"));
+
+  act(() => result.current.onScheduleModeChange(true));
+  act(() => result.current.onFrequencyChange("weekdays"));
+
+  expect(result.current.state.scheduleMode).toBe("FROM_LAST_DONE");
+
+  act(() => result.current.onFrequencyChange("timesPerWeek"));
+
+  expect(result.current.state.scheduleMode).toBe("CALENDAR");
+});

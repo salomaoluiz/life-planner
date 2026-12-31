@@ -2,10 +2,12 @@ import { RoutineRefused } from "@domain/entities/errors";
 
 import {
   emptyToNull,
+  frequencyBody,
   normalizeMarkInput,
   normalizeRotationInput,
   normalizeRoutineInput,
   normalizeTaskInput,
+  taskWriteBody,
 } from "./routineInput";
 
 describe("normalizeTaskInput", () => {
@@ -169,5 +171,84 @@ describe("expected assignees (spec 176)", () => {
     expect(
       normalizeTaskInput({ expectedAssigneeIds: ["u-1"], weight: 3 }),
     ).toEqual({ weight: 3 });
+  });
+});
+
+describe("normalizeMarkInput note and doneOn (spec 185)", () => {
+  it("SHOULD trim the note, send an empty one as null (clears it) AND keep doneOn", () => {
+    expect(
+      normalizeMarkInput({
+        doneOn: "2026-12-20",
+        note: "  Used vinegar ",
+        status: "DONE",
+      }),
+    ).toEqual({ doneOn: "2026-12-20", note: "Used vinegar", status: "DONE" });
+    expect(normalizeMarkInput({ note: "   ", status: "DONE" })).toEqual({
+      note: null,
+      status: "DONE",
+    });
+    expect(normalizeMarkInput({ note: null, status: "DONE" })).toEqual({
+      note: null,
+      status: "DONE",
+    });
+  });
+
+  it("SHOULD accept 200 characters AND refuse 201 with NOTE_TOO_LONG", () => {
+    expect(
+      normalizeMarkInput({ note: "x".repeat(200), status: "DONE" }),
+    ).not.toBeNull();
+    expect(() =>
+      normalizeMarkInput({ note: "x".repeat(201), status: "DONE" }),
+    ).toThrow(RoutineRefused);
+    expect(() =>
+      normalizeMarkInput({ note: "x".repeat(201), status: "DONE" }),
+    ).toThrow(expect.objectContaining({ routineCode: "NOTE_TOO_LONG" }));
+  });
+});
+
+describe("task write body (spec 185)", () => {
+  const weekly = {
+    interval: 2,
+    kind: "INTERVAL" as const,
+    unit: "WEEK" as const,
+    weekdays: [],
+  };
+
+  it("SHOULD drop the weekdays of a WEEK frequency that counts from the last time done", () => {
+    expect(frequencyBody(weekly, "FROM_LAST_DONE")).toEqual({
+      interval: 2,
+      kind: "INTERVAL",
+      unit: "WEEK",
+    });
+  });
+
+  it("SHOULD keep the weekdays of a calendar task AND the other frequencies", () => {
+    expect(frequencyBody({ ...weekly, weekdays: [1, 3] })).toEqual({
+      ...weekly,
+      weekdays: [1, 3],
+    });
+    expect(
+      frequencyBody(
+        { interval: 3, kind: "INTERVAL", unit: "MONTH" },
+        "FROM_LAST_DONE",
+      ),
+    ).toEqual({ interval: 3, kind: "INTERVAL", unit: "MONTH" });
+  });
+
+  it("SHOULD rewrite only the frequency of a body AND leave a body without one alone", () => {
+    expect(
+      taskWriteBody({
+        frequency: weekly,
+        name: "Mop",
+        scheduleMode: "FROM_LAST_DONE" as const,
+      }),
+    ).toEqual({
+      frequency: { interval: 2, kind: "INTERVAL", unit: "WEEK" },
+      name: "Mop",
+      scheduleMode: "FROM_LAST_DONE",
+    });
+    expect(taskWriteBody({ scheduleMode: "CALENDAR" })).toEqual({
+      scheduleMode: "CALENDAR",
+    });
   });
 });

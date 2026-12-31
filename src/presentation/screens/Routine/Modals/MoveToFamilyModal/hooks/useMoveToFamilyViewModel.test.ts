@@ -67,7 +67,11 @@ it("SHOULD move the routine to the chosen family", () => {
   act(() => result.current.onFamilyChange("f-2"));
   act(() => result.current.onConfirm());
 
-  expect(mutate).toHaveBeenCalledWith({ familyId: "f-2", id: "r-1" });
+  expect(mutate).toHaveBeenCalledWith({
+    familyId: "f-2",
+    id: "r-1",
+    locale: "en-US",
+  });
 });
 
 it("SHOULD refresh the routines AND close WHEN the move succeeded", () => {

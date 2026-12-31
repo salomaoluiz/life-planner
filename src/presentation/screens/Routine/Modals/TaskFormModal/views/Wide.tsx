@@ -22,7 +22,11 @@ import routineTestIds from "@screens/Routine/testIds";
 import AssigneeChips from "../components/AssigneeChips";
 import AssignModeSwitch from "../components/AssignModeSwitch";
 import DateRangeFields from "../components/DateRangeFields";
+import FloatingModeCard from "../components/FloatingModeCard";
 import FrequencyFields from "../components/FrequencyFields";
+import MaintenanceCard from "../components/MaintenanceCard";
+import NextDatesPreview from "../components/NextDatesPreview";
+import RoomField from "../components/RoomField";
 import RotationFields from "../components/RotationFields";
 import RotationNextTurns from "../components/RotationNextTurns";
 import TaskLoadBox from "../components/TaskLoadBox";
@@ -32,8 +36,10 @@ import WeightField from "../components/WeightField";
 import { TaskFormVM } from "../hooks";
 
 const ids = routineTestIds.task;
-// Spec 175: the artboard dialog is 1060 wide (the 173 form was 1000).
+// Spec 175: the artboard dialog of the rotation is 1060 wide (the 173 form was 1000); spec 185: the task form with the room and the
+// cards is 1040.
 const DIALOG_WIDTH = 1060;
+const DIALOG_WIDTH_TASK = 1040;
 
 function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const { t } = useTranslation();
@@ -57,7 +63,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       return null;
     }
 
-    if (compact && !vm.rangeOpen) {
+    if (compact && !vm.rangeOpen && !vm.floating) {
       return (
         <View
           style={{
@@ -92,6 +98,8 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       <DateRangeFields
         endDate={state.endDate}
         error={showErrors && vm.errors.dates}
+        // Spec 185: "Starts on" is in the card of "Count from the last time done" (the phone keeps its schedule line).
+        hideStart={vm.floating || (!compact && vm.canCountFromLastDone)}
         onEndChange={(date) => vm.onEndChange(date ? toIsoDay(date) : "")}
         onStartChange={(date) => {
           if (date) {
@@ -112,6 +120,43 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       testID={ids.name}
       value={state.name}
     />
+  );
+  const roomField = (
+    <RoomField
+      choices={vm.roomChoices}
+      onChange={vm.onRoomChange}
+      onManage={vm.onManageRooms}
+      phone={compact}
+      value={vm.roomId}
+    />
+  );
+  // Spec 185 FR 10, 15, 18: the cards of the schedule and the maintenance choice, and the "NEXT DATES" panel.
+  const scheduleCards = (
+    <>
+      <FloatingModeCard
+        compact={compact}
+        disabled={!vm.canCountFromLastDone}
+        lastDoneBefore={state.lastDoneBefore}
+        lastDoneError={vm.lastDoneError}
+        onLastDoneChange={vm.onLastDoneChange}
+        onStartChange={vm.onStartChange}
+        onToggle={vm.onScheduleModeChange}
+        startDate={state.startDate}
+        value={vm.floating}
+      />
+      <MaintenanceCard
+        chosen={vm.maintenanceChosen}
+        compact={compact}
+        onAutomatic={vm.onMaintenanceAutomatic}
+        onToggle={vm.onMaintenanceChange}
+        value={vm.maintenanceValue}
+      />
+      <NextDatesPreview
+        compact={compact}
+        hint={vm.nextDates.hint}
+        value={vm.nextDates.value}
+      />
+    </>
   );
   const noteField = (
     <TextField
@@ -235,6 +280,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const left = vm.isRotation ? (
     <View style={column}>
       {nameField}
+      {roomField}
       {assignMode}
       {rotationFields}
       {weightField}
@@ -243,6 +289,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   ) : (
     <View style={column}>
       {nameField}
+      {roomField}
       {noteField}
       {assignMode}
       {assignees}
@@ -253,6 +300,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const right = vm.isRotation ? (
     <View style={column}>
       {frequency}
+      {scheduleCards}
       {timeField}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
       {loadBox}
@@ -262,6 +310,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   ) : (
     <View style={column}>
       {frequency}
+      {scheduleCards}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
       {loadBox}
       {loadNote}
@@ -271,7 +320,9 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const stacked = (
     <View style={column}>
       {nameField}
+      {roomField}
       {frequency}
+      {scheduleCards}
       {assignMode}
       {assignees}
       {rotationFields}
@@ -291,7 +342,11 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
 
     return (
       <View style={column}>
-        {compact ? stacked : <FormColumns left={left} right={right} />}
+        {compact ? (
+          stacked
+        ) : (
+          <FormColumns left={left} plain={!vm.isRotation} right={right} />
+        )}
         {vm.formError ? (
           <Text.Caption
             testID={ids.error}
@@ -389,7 +444,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
           vm.isEditing ? "routines.task.title.edit" : "routines.task.title.new",
         )}
         visible
-        wideMaxWidth={DIALOG_WIDTH}
+        wideMaxWidth={vm.isRotation ? DIALOG_WIDTH : DIALOG_WIDTH_TASK}
       >
         {renderBody()}
       </BottomSheet>

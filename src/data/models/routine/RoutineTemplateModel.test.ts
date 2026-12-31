@@ -127,3 +127,47 @@ it("SHOULD read a preset AND a task WHEN every optional field is missing OR set"
     { key: "HOME", name: "" },
   ]);
 });
+
+describe("rooms and modes (spec 185)", () => {
+  it("SHOULD read the room of a preset task as a key AND a name, the mode AND the maintenance choice", () => {
+    const [preset] = RoutineTemplateModel.toTemplates({
+      presets: [
+        {
+          group: "HOME",
+          key: "HOME_MAINTENANCE",
+          tasks: [
+            {
+              ...task,
+              maintenance: true,
+              room: { key: "KITCHEN", name: "Kitchen" },
+              scheduleMode: "FROM_LAST_DONE",
+            },
+          ],
+        },
+      ],
+    }).presets;
+
+    expect(preset.tasks[0]).toMatchObject({
+      maintenance: true,
+      room: { key: "KITCHEN", name: "Kitchen" },
+      scheduleMode: "FROM_LAST_DONE",
+    });
+  });
+
+  it("SHOULD read the room NAME of a saved template task AND an older task as no room, calendar, automatic", () => {
+    expect(
+      RoutineTemplateModel.toTask({ ...task, room: "Cozinha" }),
+    ).toMatchObject({
+      room: { key: null, name: "Cozinha" },
+    });
+    expect(RoutineTemplateModel.toTask(task)).toMatchObject({
+      maintenance: null,
+      room: null,
+      scheduleMode: "CALENDAR",
+    });
+    expect(RoutineTemplateModel.toTask({ ...task, room: "" }).room).toBeNull();
+    expect(
+      RoutineTemplateModel.toTask({ ...task, room: { key: "X" } }).room,
+    ).toBeNull();
+  });
+});

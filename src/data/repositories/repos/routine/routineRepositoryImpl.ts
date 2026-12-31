@@ -12,16 +12,20 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineFromTemplate: async (params) =>
       datasource.createRoutineFromTemplate(params),
+    createRoutineRoom: async (params) => datasource.createRoutineRoom(params),
     createRoutineTask: async (params) => datasource.createRoutineTask(params),
     createSwapRequest: async (params) => datasource.createSwapRequest(params),
     deleteMark: async (params) => datasource.deleteMark(params),
     deleteRoutine: async (id) => datasource.deleteRoutine(id),
+    deleteRoutineRoom: async (id) => datasource.deleteRoutineRoom(id),
     deleteRoutineTask: async (id) => datasource.deleteRoutineTask(id),
     deleteRoutineTemplate: async (id) => datasource.deleteRoutineTemplate(id),
     getBalance: async (params) => datasource.getBalance(params),
     getDay: async (params) => datasource.getDay(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutineHome: async (params) => datasource.getRoutineHome(params),
+    getRoutineMaintenance: async (params) =>
+      datasource.getRoutineMaintenance(params),
     getRoutineNotices: async (routineId) =>
       datasource.getRoutineNotices(routineId),
     getRoutineNoticesToday: async () => datasource.getRoutineNoticesToday(),
@@ -29,6 +33,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getRoutinePersonReport: async (params) =>
       datasource.getRoutinePersonReport(params),
     getRoutineReport: async (params) => datasource.getRoutineReport(params),
+    getRoutineRooms: async (params) => datasource.getRoutineRooms(params),
     getRoutines: async (params) => datasource.getRoutines(params),
     getRoutineTaskHistory: async (params) =>
       datasource.getRoutineTaskHistory(params),
@@ -40,6 +45,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getSwapRequests: async (params) => datasource.getSwapRequests(params),
     getTaskTurns: async (params) => datasource.getTaskTurns(params),
     refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
+    reorderRoutineRooms: async (params) =>
+      datasource.reorderRoutineRooms(params),
     saveRoutineAsTemplate: async (params) =>
       datasource.saveRoutineAsTemplate(params),
     setMark: async (params) => datasource.setMark(params),
@@ -48,6 +55,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
       datasource.setRoutineNoticesMute(params),
     skipTaskMarksBatch: async (params) => datasource.skipTaskMarksBatch(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
+    updateRoutineRoom: async (params) => datasource.updateRoutineRoom(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),
     updateRoutineTemplate: async (params) =>
       datasource.updateRoutineTemplate(params),

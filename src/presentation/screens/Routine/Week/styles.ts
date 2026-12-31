@@ -62,6 +62,8 @@ function useStyles() {
         minHeight: 48,
         paddingVertical: spacing.xxs,
       },
+      itemTitle: { alignItems: "center", flexDirection: "row", gap: 6 },
+      itemTitleText: { flex: 1, minWidth: 0 },
       legend: {
         alignItems: "center",
         flexDirection: "row",

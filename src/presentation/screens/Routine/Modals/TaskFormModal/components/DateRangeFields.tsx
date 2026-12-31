@@ -9,6 +9,8 @@ import routineTestIds from "@screens/Routine/testIds";
 export interface DateRangeFieldsProps {
   endDate: string;
   error: boolean;
+  // Spec 185: "Starts on" lives in the "Count from the last time done" card, so only "Ends on" shows here.
+  hideStart?: boolean;
   onEndChange: (date?: Date) => void;
   onStartChange: (date?: Date) => void;
   startDate: string;
@@ -22,21 +24,30 @@ function DateRangeFields(props: DateRangeFieldsProps) {
 
   return (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
-      <View style={{ flex: 1 }}>
-        <DateField
-          error={
-            props.error ? t("routines.errors.TASK_DATES_INVALID") : undefined
-          }
-          label={t("routines.task.start")}
-          onChange={props.onStartChange}
-          testID={ids.start}
-          value={props.startDate ? toPickerDate(props.startDate) : undefined}
-        />
-      </View>
+      {props.hideStart ? null : (
+        <View style={{ flex: 1 }}>
+          <DateField
+            error={
+              props.error && !props.hideStart
+                ? t("routines.errors.TASK_DATES_INVALID")
+                : undefined
+            }
+            label={t("routines.task.start")}
+            onChange={props.onStartChange}
+            testID={ids.start}
+            value={props.startDate ? toPickerDate(props.startDate) : undefined}
+          />
+        </View>
+      )}
       <View style={{ flex: 1 }}>
         <DateField
           clearable
           clearLabel={t("common.actions.clear")}
+          error={
+            props.error && props.hideStart
+              ? t("routines.errors.TASK_DATES_INVALID")
+              : undefined
+          }
           label={t("routines.task.end")}
           minDate={props.startDate ? toPickerDate(props.startDate) : undefined}
           onChange={props.onEndChange}

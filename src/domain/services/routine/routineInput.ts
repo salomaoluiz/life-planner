@@ -1,9 +1,12 @@
 import { RoutineRefused } from "@domain/entities/errors";
 import {
   CreateRoutineTaskInput,
+  ROUTINE_MARK_NOTE_MAX,
   ROUTINE_SKIP_REASON_MAX,
   RoutineRotationInput,
+  RoutineScheduleMode,
   SetMarkInput,
+  TaskFrequency,
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
 
@@ -15,13 +18,37 @@ export function emptyToNull(value?: null | string): null | string {
   return trimmed === "" ? null : trimmed;
 }
 
+// Spec 185 FR 10: the API refuses `weekdays` on a `WEEK` frequency that counts from the last time done
+// (`FREQUENCY_INVALID`), so the write body drops them (the app models that frequency with an empty list).
+export function frequencyBody(
+  frequency: TaskFrequency,
+  scheduleMode?: RoutineScheduleMode,
+): Record<string, unknown> {
+  if (
+    scheduleMode === "FROM_LAST_DONE" &&
+    frequency.kind === "INTERVAL" &&
+    frequency.unit === "WEEK"
+  ) {
+    return { interval: frequency.interval, kind: "INTERVAL", unit: "WEEK" };
+  }
+
+  return { ...frequency };
+}
+
 // Spec 174 FR 15: the skip text is trimmed and an empty one is not sent; the reason key travels as it is. A text over
 // the limit is refused here (`null`) so the use case answers the same code as the API.
+// Spec 185 FR 13: the note of a DONE mark is trimmed; an empty one is sent as `null` (it clears the note) and a text over
+// the limit is refused with the same code as the API.
 export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
   if (input.status === "DONE") {
-    return input.doneById
-      ? { doneById: input.doneById, status: "DONE" }
-      : input;
+    const note = normalizeNote(input.note);
+
+    return {
+      ...(input.doneById ? { doneById: input.doneById } : {}),
+      ...(input.doneOn ? { doneOn: input.doneOn } : {}),
+      ...(note === undefined ? {} : { note }),
+      status: "DONE",
+    };
   }
 
   const text = emptyToNull(input.skipReason);
@@ -100,4 +127,30 @@ export function normalizeTaskInput<
   }
 
   return result;
+}
+
+// The body of a task write (a task or a template task) with the frequency in its wire form.
+export function taskWriteBody<
+  T extends { frequency?: TaskFrequency; scheduleMode?: RoutineScheduleMode },
+>(body: T): Record<string, unknown> {
+  return body.frequency
+    ? {
+        ...body,
+        frequency: frequencyBody(body.frequency, body.scheduleMode),
+      }
+    : { ...body };
+}
+
+function normalizeNote(note?: null | string): null | string | undefined {
+  if (note === undefined) {
+    return undefined;
+  }
+
+  const text = emptyToNull(note);
+
+  if (text !== null && text.length > ROUTINE_MARK_NOTE_MAX) {
+    throw new RoutineRefused("NOTE_TOO_LONG");
+  }
+
+  return text;
 }

@@ -2,8 +2,10 @@ import {
   ArchivedRoutineTask,
   RoutineAssignmentMode,
   RoutineDayPeriod,
+  RoutineMaintenanceChoice,
   RoutineRotation,
   RoutineRotationUnit,
+  RoutineScheduleMode,
   RoutineTask,
   RoutineTaskHistorySummary,
   TaskFrequency,
@@ -103,6 +105,17 @@ class RoutineTaskModel {
     };
   }
 
+  // Spec 185 FR 18: an older API sends none, so the task is automatic and not maintenance.
+  static toMaintenance(data: unknown): RoutineMaintenanceChoice {
+    const value = (data ?? null) as Json | null;
+
+    if (value === null || typeof value.value !== "boolean") {
+      return { automatic: true, value: false };
+    }
+
+    return { automatic: value.automatic !== false, value: value.value };
+  }
+
   static toRotation(data: unknown): null | RoutineRotation {
     const value = (data ?? null) as Json | null;
 
@@ -124,6 +137,11 @@ class RoutineTaskModel {
     };
   }
 
+  // Spec 185 FR 10: an older API (or an unknown value) is the calendar mode.
+  static toScheduleMode(data: unknown): RoutineScheduleMode {
+    return data === "FROM_LAST_DONE" ? "FROM_LAST_DONE" : "CALENDAR";
+  }
+
   static toTask(data: Json): RoutineTask {
     const rotation = RoutineTaskModel.toRotation(data.rotation);
 
@@ -138,15 +156,22 @@ class RoutineTaskModel {
       frequency: RoutineTaskModel.toFrequency(data.frequency),
       history: RoutineTaskModel.toHistory(data.history),
       id: String(data.id),
+      lastDoneBefore:
+        typeof data.lastDoneBefore === "string" ? data.lastDoneBefore : null,
+      maintenance: RoutineTaskModel.toMaintenance(data.maintenance),
       markCount: Number(data.markCount ?? 0),
       name: String(data.name ?? ""),
+      nextDueDate:
+        typeof data.nextDueDate === "string" ? data.nextDueDate : null,
       notes: typeof data.notes === "string" ? data.notes : null,
+      roomId: typeof data.roomId === "string" ? data.roomId : null,
       rotation,
       routineId: String(data.routineId),
       scheduleChangedOn:
         typeof data.scheduleChangedOn === "string"
           ? data.scheduleChangedOn
           : null,
+      scheduleMode: RoutineTaskModel.toScheduleMode(data.scheduleMode),
       startDate: String(data.startDate ?? ""),
       time: RoutineTaskModel.toTime(data.time),
       weight: RoutineTaskModel.toWeight(data.weight),

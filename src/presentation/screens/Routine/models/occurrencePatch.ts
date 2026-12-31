@@ -81,6 +81,7 @@ export function applyMarkToDay(
       done: items.filter((item) => item.mark?.status === "DONE").length,
       due: items.length - skipped.length,
       incomingRequests: day.summary.incomingRequests,
+      maintenanceOverdue: day.summary.maintenanceOverdue,
       myOverdue: day.summary.myOverdue,
       skipped: skipped.length,
     },

@@ -3,6 +3,7 @@ import routineTestIds from "@screens/Routine/testIds";
 
 export type RoutineSection =
   | "balance"
+  | "maintenance"
   | "routines"
   | "summary"
   | "today"
@@ -41,6 +42,14 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
     path: "/routines",
     section: "routines",
     testID: routineTestIds.nav.railItem,
+  },
+  // Spec 185: the tasks flagged as maintenance with their last and next time, right after the routines list.
+  {
+    icon: "wrench-clock",
+    labelKey: "routines.sections.maintenance",
+    path: "/routines/maintenance",
+    section: "maintenance",
+    testID: routineTestIds.nav.railItemMaintenance,
   },
   {
     icon: "scale-balance",

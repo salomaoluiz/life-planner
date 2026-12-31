@@ -1,6 +1,7 @@
 import {
   CreateRoutineTaskInput,
   ROUTINE_INTERVAL_LIMITS,
+  ROUTINE_LAST_DONE_MAX_YEARS,
   ROUTINE_MAX_DATE,
   ROUTINE_MAX_TIMES_PER_WEEK,
   ROUTINE_MIN_DATE,
@@ -12,11 +13,13 @@ import {
   RoutineDayPeriod,
   RoutineRotationInput,
   RoutineRotationUnit,
+  RoutineScheduleMode,
   RoutineTask,
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
 import { emptyToNull } from "@domain/services/routine/routineInput";
+import { isMaintenance } from "@domain/services/routine/routineMaintenanceRule";
 import {
   routineRotationAnchor,
   routineRotationStartFor,
@@ -28,11 +31,20 @@ import {
 } from "@domain/services/routine/routineWeekdays";
 import { ROUTINE_WEIGHT } from "@domain/services/routine/routineWeight";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
+import { localToday } from "@screens/Routine/models/dates";
 
 export type EveryUnit = "DAY" | "MONTH" | "YEAR";
+// What the saved task was, for the body of an edit (a create has none of these).
+export interface ExistingTask {
+  editing: boolean;
+  wasFloating: boolean;
+}
+
 export interface TaskFormErrors {
   dates: boolean;
   interval: boolean;
+  // Spec 185 FR 14: "Last time done on" after today or more than 10 years back.
+  lastDone: boolean;
   name: boolean;
   notes: boolean;
   // Spec 175 FR 3, 16: fewer than 2 or more than 20 members, a start outside the list, a unit the frequency refuses.
@@ -56,13 +68,23 @@ export interface TaskFormState {
   everyInterval: number;
   everyUnit: EveryUnit;
   frequency: FrequencyChoice;
+  // Spec 185 FR 14: "" = not typed; only sent while the task counts from the last time done.
+  lastDoneBefore: string;
+  // Spec 185 FR 18: the owner's choice; `null` = automatic. `maintenanceTouched` = the choice changed in this form (an edit
+  // sends it, `null` included, so "Back to automatic" reaches the API).
+  maintenance: boolean | null;
+  maintenanceTouched: boolean;
   name: string;
   notes: string;
   period: RoutineDayPeriod;
+  // Spec 185 FR 5: the room of the task, `null` = no room.
+  roomId: null | string;
   // Spec 175: the ordered members, who starts and the unit (only used with the ROTATION mode).
   rotationMemberIds: string[];
   rotationStartId: string;
   rotationUnit: RoutineRotationUnit;
+  // Spec 185 FR 10: a calendar task or one that counts from the last time done.
+  scheduleMode: RoutineScheduleMode;
   startDate: string;
   timeChoice: TimeChoice;
   times: number;
@@ -75,7 +97,19 @@ export interface TaskFormState {
 
 export type TimeChoice = "any" | "exact" | "period";
 
+const NEW_TASK: ExistingTask = { editing: false, wasFloating: false };
+
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Spec 185 FR 10: the frequencies a task can count from the last time done: every N days, weeks without fixed days, months and
+// years (a daily task is every day, an interval of 1). A one-time task and a weekly goal cannot.
+export function canCountFromLastDone(state: TaskFormState): boolean {
+  return (
+    state.frequency === "daily" ||
+    state.frequency === "every" ||
+    state.frequency === "weekdays"
+  );
+}
 
 export function defaultTaskForm(today: string): TaskFormState {
   return {
@@ -85,12 +119,17 @@ export function defaultTaskForm(today: string): TaskFormState {
     everyInterval: 2,
     everyUnit: "DAY",
     frequency: "daily",
+    lastDoneBefore: "",
+    maintenance: null,
+    maintenanceTouched: false,
     name: "",
     notes: "",
     period: "MORNING",
+    roomId: null,
     rotationMemberIds: [],
     rotationStartId: "",
     rotationUnit: "OCCURRENCE",
+    scheduleMode: "CALENDAR",
     startDate: today,
     timeChoice: "any",
     times: 2,
@@ -99,6 +138,15 @@ export function defaultTaskForm(today: string): TaskFormState {
     weeks: 1,
     weight: ROUTINE_WEIGHT.DEFAULT,
   };
+}
+
+// The switch the user sees: the stored choice, else what the rule says for this frequency and mode.
+export function effectiveMaintenance(state: TaskFormState): boolean {
+  return isMaintenance({
+    frequency: toTaskFrequency(state),
+    maintenance: state.maintenance,
+    scheduleMode: isFromLastDone(state) ? "FROM_LAST_DONE" : "CALENDAR",
+  }).value;
 }
 
 // "2000" -> "20:00": only digits, the colon after the hour.
@@ -126,38 +174,65 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     ...defaultTaskForm(today),
     assigneeIds: task.assigneeIds,
     endDate: task.endDate ?? "",
+    lastDoneBefore: task.lastDoneBefore ?? "",
+    // Spec 185 FR 18: an automatic choice stays `null`, so the form shows the computed value and sends nothing.
+    maintenance: task.maintenance.automatic ? null : task.maintenance.value,
     name: task.name,
     notes: task.notes ?? "",
+    roomId: task.roomId,
+    scheduleMode: task.scheduleMode,
     startDate: task.startDate,
     weekdays: [isoWeekday(task.startDate)],
     weight: task.weight,
   };
-  return applyFrequency(
+  const form = applyFrequency(
     applyTime(applyRotation(base, task, today), task.time),
     task.frequency,
   );
+
+  // A floating week has no fixed days: keep the default day for when the switch goes back off.
+  return form.weekdays.length === 0
+    ? { ...form, weekdays: base.weekdays }
+    : form;
 }
 
-export function isTaskFormValid(state: TaskFormState): boolean {
-  return !Object.values(taskFormErrors(state)).some(Boolean);
+export function isFromLastDone(state: TaskFormState): boolean {
+  return state.scheduleMode === "FROM_LAST_DONE" && canCountFromLastDone(state);
+}
+
+export function isTaskFormValid(
+  state: TaskFormState,
+  today = localToday(),
+): boolean {
+  return !Object.values(taskFormErrors(state, today)).some(Boolean);
 }
 
 // Spec 173 FR 5-11: the same limits as the API, so the form says what is wrong before the call.
-export function taskFormErrors(state: TaskFormState): TaskFormErrors {
+export function taskFormErrors(
+  state: TaskFormState,
+  today = localToday(),
+): TaskFormErrors {
   const name = state.name.trim();
   const once = state.frequency === "once";
   const everyLimit = ROUTINE_INTERVAL_LIMITS[state.everyUnit];
+  const floating = isFromLastDone(state);
 
   return {
-    dates:
-      !state.startDate ||
-      outOfRange(state.startDate) ||
-      (!once &&
-        state.endDate !== "" &&
-        (outOfRange(state.endDate) || state.endDate < state.startDate)),
+    // A task that counts from the last time done has no start date to check (the API sets it).
+    dates: floating
+      ? state.endDate !== "" && outOfRange(state.endDate)
+      : !state.startDate ||
+        outOfRange(state.startDate) ||
+        (!once &&
+          state.endDate !== "" &&
+          (outOfRange(state.endDate) || state.endDate < state.startDate)),
     interval:
       state.frequency === "every" &&
       (state.everyInterval < 1 || state.everyInterval > everyLimit),
+    lastDone:
+      floating &&
+      state.lastDoneBefore !== "" &&
+      lastDoneOutOfRange(state.lastDoneBefore, today),
     name: name.length === 0 || name.length > ROUTINE_TASK_NAME_MAX,
     notes: state.notes.trim().length > ROUTINE_TASK_NOTES_MAX,
     rotation: rotationInvalid(state),
@@ -167,6 +242,7 @@ export function taskFormErrors(state: TaskFormState): TaskFormErrors {
       (state.times < 1 || state.times > ROUTINE_MAX_TIMES_PER_WEEK),
     weekdays:
       state.frequency === "weekdays" &&
+      !floating &&
       normalizeWeekdays(state.weekdays).length === 0,
     weeks:
       state.frequency === "weekdays" &&
@@ -195,6 +271,16 @@ export function toTaskFrequency(state: TaskFormState): TaskFrequency {
     case "timesPerWeek":
       return { kind: "TIMES_PER_WEEK", timesPerWeek: state.times };
     case "weekdays":
+      // Spec 185: counting from the last time done a week has no fixed days (the API refuses the key).
+      if (isFromLastDone(state)) {
+        return {
+          interval: state.weeks,
+          kind: "INTERVAL",
+          unit: "WEEK",
+          weekdays: [],
+        };
+      }
+
       return collapseFrequency({
         interval: state.weeks,
         kind: "INTERVAL",
@@ -210,6 +296,7 @@ export function toTaskInput(
   state: TaskFormState,
   isFamily: boolean,
   wasRotation = false,
+  existing: ExistingTask = NEW_TASK,
 ): TaskFormInput {
   const once = state.frequency === "once";
   const rotating = isFamily && state.assignMode === "ROTATION";
@@ -218,7 +305,11 @@ export function toTaskInput(
     frequency: toTaskFrequency(state),
     name: state.name.trim(),
     notes: emptyToNull(state.notes),
-    startDate: state.startDate,
+    ...scheduleFields(state, existing),
+    ...(existing.editing || state.roomId !== null
+      ? { roomId: state.roomId }
+      : {}),
+    ...(state.maintenanceTouched ? { maintenance: state.maintenance } : {}),
     time: toTaskTime(state),
     // Spec 176 FR 2: a personal task sends no weight (the API keeps 2 and refuses another value).
     ...(isFamily ? { weight: state.weight } : {}),
@@ -331,6 +422,14 @@ function applyTime(state: TaskFormState, time: TaskTime): TaskFormState {
     : { ...state, timeChoice: "any" };
 }
 
+// Spec 185 FR 14: a day up to today and at most ten years back.
+function lastDoneOutOfRange(day: string, today: string): boolean {
+  const [year, month, date] = today.split("-");
+  const oldest = `${String(Number(year) - ROUTINE_LAST_DONE_MAX_YEARS).padStart(4, "0")}-${month}-${date}`;
+
+  return day > today || day < oldest;
+}
+
 function outOfRange(day: string): boolean {
   return day < ROUTINE_MIN_DATE || day > ROUTINE_MAX_DATE;
 }
@@ -348,4 +447,27 @@ function rotationInvalid(state: TaskFormState): boolean {
     !state.rotationMemberIds.includes(state.rotationStartId) ||
     state.frequency === "once"
   );
+}
+
+// Spec 185 FR 10, 14: a task that counts from the last time done sends the mode and "last time done" (no start date); a calendar
+// task sends its start date, and one that leaves the mode on an edit sends `CALENDAR` and clears "last time done".
+function scheduleFields(state: TaskFormState, existing: ExistingTask) {
+  if (isFromLastDone(state)) {
+    const lastDone = state.lastDoneBefore;
+    // An edit that empties the field clears it; a create just leaves it out.
+    const clears = lastDone === "" && existing.editing;
+
+    return {
+      scheduleMode: "FROM_LAST_DONE" as const,
+      ...(lastDone === "" ? {} : { lastDoneBefore: lastDone }),
+      ...(clears ? { lastDoneBefore: null } : {}),
+    };
+  }
+
+  return {
+    startDate: state.startDate,
+    ...(existing.wasFloating
+      ? { lastDoneBefore: null, scheduleMode: "CALENDAR" as const }
+      : {}),
+  };
 }

@@ -121,3 +121,54 @@ describe("RoutineWeekModel", () => {
     });
   });
 });
+
+describe("rooms (spec 185)", () => {
+  it("SHOULD read the rooms in use AND the room and maintenance flag of an item", () => {
+    const week = RoutineWeekModel.toWeek({
+      items: [
+        {
+          dueDate: "2026-12-21",
+          maintenance: true,
+          roomId: "room-1",
+          routineId: "r-1",
+          rowUserId: null,
+          state: "PENDING",
+          task: { frequencyKind: "INTERVAL", name: "Oven" },
+          taskId: "t-1",
+        },
+      ],
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "home",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+      today: "2026-12-23",
+      week: "2026-12-21",
+    });
+
+    expect(week.rooms).toEqual([
+      {
+        color: "#C2410C",
+        icon: "home",
+        id: "room-1",
+        name: "Kitchen",
+        position: 0,
+      },
+    ]);
+    expect(week.items[0]).toMatchObject({
+      maintenance: true,
+      roomId: "room-1",
+    });
+  });
+
+  it("SHOULD default an older API week to no rooms", () => {
+    expect(
+      RoutineWeekModel.toWeek({ today: "2026-12-23", week: "2026-12-21" })
+        .rooms,
+    ).toEqual([]);
+  });
+});

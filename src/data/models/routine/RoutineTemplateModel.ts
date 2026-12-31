@@ -6,6 +6,7 @@ import {
   RoutineTemplateItem,
   RoutineTemplates,
   TemplateTask,
+  TemplateTaskRoom,
 } from "@domain/entities/routine/RoutineTemplateEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
@@ -68,11 +69,33 @@ class RoutineTemplateModel {
     };
   }
 
+  static toRoom(room: Json | null | string): null | TemplateTaskRoom {
+    if (typeof room === "string") {
+      return room === "" ? null : { key: null, name: room };
+    }
+
+    if (room === null || typeof room.name !== "string") {
+      return null;
+    }
+
+    return {
+      key: typeof room.key === "string" ? room.key : null,
+      name: room.name,
+    };
+  }
+
+  // Spec 185 FR 25: a saved template stores the room NAME; a preset sends `{ key, name }` (null = no room).
   static toTask(data: Json): TemplateTask {
+    const room = (data.room ?? null) as Json | null | string;
+
     return {
       frequency: RoutineTaskModel.toFrequency(data.frequency),
+      maintenance:
+        typeof data.maintenance === "boolean" ? data.maintenance : null,
       name: String(data.name ?? ""),
       notes: typeof data.notes === "string" ? data.notes : null,
+      room: RoutineTemplateModel.toRoom(room),
+      scheduleMode: RoutineTaskModel.toScheduleMode(data.scheduleMode),
       time: RoutineTaskModel.toTime(data.time),
       weight: RoutineTaskModel.toWeight(data.weight),
     };

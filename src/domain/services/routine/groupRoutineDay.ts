@@ -2,6 +2,7 @@ import {
   RoutineDay,
   RoutineOccurrence,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 import {
@@ -22,6 +23,8 @@ export interface GroupedDay {
   next: RoutineOccurrence[];
   previous: RoutineOccurrence[];
   progress: { done: number; skipped: number; total: number };
+  // Spec 185 FR 5: the "By room" groups (empty unless `group` is ROOM); `sections` is empty then.
+  roomGroups: RoomGroup[];
   sections: DaySection[];
   weekGoals: RoutineOccurrence[];
 }
@@ -30,14 +33,24 @@ export interface GroupRoutineDayInput {
   // Spec 179: the client clock; an item that turned missed at midnight leaves "From previous days" without a reload.
   clock?: RoutineClock;
   day: RoutineDay;
-  group: "PERIOD" | "PERSON";
+  group: "PERIOD" | "PERSON" | "ROOM";
   meId: string;
   members: { id: string; name: string }[];
   onlyMine: boolean;
   ownerId?: string;
 }
 
+// Spec 185 FR 5: `key` is the room id or `NONE`; the done ones follow the open ones (the card shows "1 of 3").
+export interface RoomGroup {
+  done: number;
+  items: RoutineOccurrence[];
+  key: string;
+  room: null | RoutineRoomRef;
+  total: number;
+}
+
 export const ANY_MEMBER_KEY = "ANY_MEMBER";
+export const NO_ROOM_KEY = "NONE";
 export const ME_KEY = "ME";
 
 const PERIODS = ["MORNING", "AFTERNOON", "EVENING", "ANY"] as const;
@@ -98,11 +111,21 @@ export function groupRoutineDay(input: GroupRoutineDayInput): GroupedDay {
     return {
       ...base,
       previous: [],
+      roomGroups: [],
       sections: personSections([...previous, ...open], input),
     };
   }
 
-  return { ...base, previous, sections: periodSections(open) };
+  if (input.group === "ROOM") {
+    return {
+      ...base,
+      previous: [],
+      roomGroups: roomGroups([...previous, ...open], done, day.rooms),
+      sections: [],
+    };
+  }
+
+  return { ...base, previous, roomGroups: [], sections: periodSections(open) };
 }
 
 // Accent- and case-insensitive key of a name (FR 21).
@@ -233,6 +256,48 @@ function personSections(
   return [ME_KEY, ...known, ...unknown, ANY_MEMBER_KEY]
     .map((key) => ({ key, occurrences: byKey.get(key) ?? [] }))
     .filter((section) => section.occurrences.length > 0);
+}
+
+// Spec 185 FR 5: the rooms in the order of `rooms` (by position), then "No room" last; a room with nothing today never
+// appears. Inside a group the 174 order holds (open ones by time, then the marked ones, latest first).
+function roomGroups(
+  open: RoutineOccurrence[],
+  done: RoutineOccurrence[],
+  rooms: RoutineRoomRef[],
+): RoomGroup[] {
+  const known = new Set(rooms.map((room) => room.id));
+
+  function keyOf(occurrence: RoutineOccurrence): string {
+    return occurrence.roomId !== null && known.has(occurrence.roomId)
+      ? occurrence.roomId
+      : NO_ROOM_KEY;
+  }
+
+  const sources: { key: string; room: null | RoutineRoomRef }[] = [
+    ...[...rooms]
+      .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+      .map((room) => ({ key: room.id, room })),
+    { key: NO_ROOM_KEY, room: null },
+  ];
+
+  return sources
+    .map(({ key, room }) => {
+      const items = [...open, ...done].filter(
+        (occurrence) => keyOf(occurrence) === key,
+      );
+      const skipped = items.filter(
+        (item) => item.mark?.status === "SKIPPED",
+      ).length;
+
+      return {
+        done: items.filter((item) => item.mark?.status === "DONE").length,
+        items,
+        key,
+        room,
+        total: items.length - skipped,
+      };
+    })
+    .filter((group) => group.items.length > 0);
 }
 
 function sortKey(occurrence: RoutineOccurrence): string {

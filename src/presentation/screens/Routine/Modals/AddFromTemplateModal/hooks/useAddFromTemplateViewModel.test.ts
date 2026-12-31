@@ -21,6 +21,10 @@ import useAddFromTemplateViewModel from "./useAddFromTemplateViewModel";
 jest.mock("expo-router", () => ({ useLocalSearchParams: jest.fn() }));
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
+jest.mock("@screens/Routine/hooks/useRoutineRooms", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
 jest.mock("@screens/Routine/hooks/useRoutineTemplate");
 jest.mock("@screens/Routine/hooks/useRoutineTemplates");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
@@ -36,8 +40,11 @@ jest.mock("@application/useCases", () => ({
 function task(name: string, weight = 3): TemplateTask {
   return {
     frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+    maintenance: null,
     name,
     notes: null,
+    room: null,
+    scheduleMode: "CALENDAR" as const,
     time: { kind: "ANY" },
     weight,
   };

@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useCases } from "@application/useCases";
 import {
@@ -7,26 +7,37 @@ import {
   RoutineRotationUnit,
   RoutineTask,
   RoutineTurnRow,
+  TaskFrequency,
 } from "@domain/entities/routine/RoutineEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { openDateFrom } from "@domain/services/routine/routineFloatingSchedule";
 import {
   routineRotationAnchor,
   routineRotationNextTurns,
 } from "@domain/services/routine/routineRotation";
 import {
   mondayOf,
+  nextDueDates,
   ScheduledTask,
 } from "@domain/services/routine/routineSchedule";
 import { useMutation } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
+import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import {
+  clearTaskFormDraft,
+  setTaskFormDraft,
+  takeTaskFormDraft,
+} from "@screens/Routine/hooks/taskFormDraft";
 import useRoutineBalance from "@screens/Routine/hooks/useRoutineBalance";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import useTaskTurns from "@screens/Routine/hooks/useTaskTurns";
 import { localToday } from "@screens/Routine/models/dates";
+import { formatFullDay } from "@screens/Routine/models/fullDay";
 import {
   routineErrorCode,
   routineErrorKey,
@@ -40,7 +51,10 @@ import {
 } from "@screens/Routine/models/routineSummary";
 
 import {
+  canCountFromLastDone,
+  effectiveMaintenance,
   fromTask,
+  isFromLastDone,
   TaskFormInput,
   TaskFormState,
   toRotationUnit,
@@ -48,6 +62,7 @@ import {
   toTaskInput,
   toTaskTime,
 } from "../models/taskFormMapping";
+import { effectiveRoomId, roomChoices } from "../models/taskFormRoomModel";
 import { toTaskLoad } from "../models/taskLoad";
 import useForm from "./useForm";
 
@@ -132,8 +147,12 @@ function rotationView(input: RotationViewInput) {
 // Spec 173 FR 27: create or edit a task (two columns on web and tablet, one on the phone). The edit adds Archive task
 // and Delete task.
 function useTaskFormViewModel() {
-  const params = useLocalSearchParams<{ id?: string; routineId?: string }>();
-  const { closeModal } = useModalNavigation();
+  const params = useLocalSearchParams<{
+    id?: string;
+    maintenance?: string;
+    routineId?: string;
+  }>();
+  const { closeModal, openModal } = useModalNavigation();
   const { t } = useTranslation();
   const { getLocale } = useTranslationLocale();
   const languageTag = getLocale().languageTag;
@@ -145,6 +164,12 @@ function useTaskFormViewModel() {
   const isFamily = routine?.owner.type === OwnerType.FAMILY;
   const { members } = useRoutineMembers(routine?.owner.type, routine?.owner.id);
   const form = useForm(today);
+  // Spec 185 decision 2: what the user typed before opening the Rooms modal, restored once when the form is mounted again.
+  const restored = useRef(false);
+  const rooms = useRoutineRooms({
+    ownerId: routine?.owner.id,
+    ownerType: routine?.owner.type,
+  });
   // Spec 176 plan decision 10: the cached split of the current week (the same key as the Split screen).
   const balance = useRoutineBalance(
     isFamily ? routine?.owner.id : undefined,
@@ -186,9 +211,29 @@ function useTaskFormViewModel() {
       useCases.deleteRoutineTaskUseCase.execute(taskId),
   });
 
+  // Spec 185 decision 2: a draft left by "Manage rooms" wins over the stored task, once; "New maintenance" opens a create with
+  // the maintenance choice stored as on.
+  useEffect(() => {
+    const draft = params.routineId
+      ? takeTaskFormDraft({
+          routineId: params.routineId,
+          taskId: editingId ?? null,
+        })
+      : null;
+    const values = draft ? restoreForm(draft.values) : null;
+
+    if (values) {
+      restored.current = true;
+      setLoaded(true);
+      form.load(values);
+    } else if (params.maintenance === "ON" && !isEditing) {
+      form.onMaintenanceChange(true);
+    }
+  }, []);
+
   // Editing: the form starts from the stored task, once.
   useEffect(() => {
-    if (!existing || loaded) {
+    if (!existing || loaded || restored.current) {
       return;
     }
 
@@ -203,6 +248,7 @@ function useTaskFormViewModel() {
       remove.status === "success"
     ) {
       void invalidateRoutines();
+      clearTaskFormDraft();
       closeModal();
     }
   }, [save.status, archive.status, remove.status]);
@@ -212,6 +258,7 @@ function useTaskFormViewModel() {
     !!save.error && routineErrorCode(save.error) === "TASK_NAME_TAKEN";
   const formError: TranslationKeys | undefined =
     error && !nameTaken ? routineErrorKey(error) : undefined;
+  const floating = isFromLastDone(form.state);
   const scheduled = {
     endDate:
       form.state.frequency === "once" || form.state.endDate === ""
@@ -220,6 +267,15 @@ function useTaskFormViewModel() {
     frequency: toTaskFrequency(form.state),
     startDate: form.state.startDate,
   };
+  const roomId = effectiveRoomId(form.state.roomId, rooms.data?.items);
+  const preview = nextDatesPreview({
+    existingStart: existing?.startDate,
+    languageTag,
+    scheduled,
+    state: form.state,
+    t,
+    today,
+  });
   const context = { languageTag, t };
   const wasRotation = existing?.assignmentMode === "ROTATION";
   const rotation = rotationView({
@@ -291,29 +347,62 @@ function useTaskFormViewModel() {
       return;
     }
 
-    save.mutate(toTaskInput(form.state, isFamily, wasRotation));
+    save.mutate(
+      toTaskInput({ ...form.state, roomId }, isFamily, wasRotation, {
+        editing: isEditing,
+        wasFloating: existing?.scheduleMode === "FROM_LAST_DONE",
+      }),
+    );
+  }
+
+  // Spec 185 decision 2: the Rooms modal opens over the form; what was typed waits in memory in case the router remounts it.
+  function onManageRooms() {
+    if (!routine) {
+      return;
+    }
+
+    setTaskFormDraft({
+      routineId: params.routineId ?? routine.id,
+      taskId: editingId ?? null,
+      values: { ...form.state },
+    });
+    openModal("routines_rooms", {
+      ownerId: routine.owner.id,
+      ownerType: routine.owner.type,
+    });
   }
 
   return {
     ...form,
+    canCountFromLastDone: canCountFromLastDone(form.state),
     confirmDelete,
-    detailLine: routineDetailLine(scheduled, today, context),
+    detailLine: floating
+      ? preview.hint
+      : routineDetailLine(scheduled, today, context),
+    floating,
     formError,
     isEditing,
     isFamily,
     isLoading: isEditing && !existing && !loaded,
     isRotation,
     isSaving: save.isFetching,
+    lastDoneError: form.errors.lastDone && form.triedSave,
+    maintenanceChosen: form.state.maintenance !== null,
+    maintenanceValue: effectiveMaintenance(form.state),
     markCount: existing?.markCount ?? 0,
     members,
     nameTaken,
+    nextDates: preview,
     onArchive: () => {
       if (editingId) {
         archive.mutate(editingId);
       }
     },
     onAssignModeChange,
-    onClose: closeModal,
+    onClose: () => {
+      clearTaskFormDraft();
+      closeModal();
+    },
     onDeleteCancel: () => setConfirmDelete(false),
     onDeleteConfirm: () => {
       if (editingId) {
@@ -321,9 +410,15 @@ function useTaskFormViewModel() {
       }
     },
     onDeleteRequest: () => setConfirmDelete(true),
+    onManageRooms,
     onRangeToggle: () => setRangeOpen((value) => !value),
     onSave,
     rangeOpen,
+    roomChoices: roomChoices(
+      rooms.data?.items ?? [],
+      t("routines.task.room.none"),
+    ),
+    roomId,
     ...rotation,
     rotationDisabledReason: onceDisabled ? ("ONCE" as const) : null,
     rotationError:
@@ -334,7 +429,7 @@ function useTaskFormViewModel() {
     showWeight: isFamily,
     summaryLine: routineSummaryLine(
       {
-        frequency: scheduled.frequency,
+        frequency: summaryFrequency(scheduled.frequency, form.state),
         startDate: form.state.startDate,
         time: toTaskTime(form.state),
       },
@@ -352,6 +447,90 @@ function useTaskFormViewModel() {
 }
 
 const ROTATION_NEXT_COUNT = 6;
+const DAYS_PER_WEEK = 7;
+
+// Spec 185 FR 15: "NEXT DATES". A calendar task shows its next three due dates; one that counts from the last time done
+// shows its open date ("Overdue since ..." when it is behind) and what happens after it is done, always computed here.
+function nextDatesPreview(input: {
+  existingStart?: string;
+  languageTag: string;
+  scheduled: ScheduledTask;
+  state: TaskFormState;
+  t: Translate;
+  today: string;
+}): { hint: string; value: string } {
+  const { languageTag, scheduled, state, t, today } = input;
+
+  if (!isFromLastDone(state)) {
+    const dates = nextDueDates(scheduled, today, NEXT_DATES_COUNT);
+
+    return {
+      hint: t("routines.task.preview.fixedHint"),
+      value:
+        dates.length > 0
+          ? dates.map((day) => formatFullDay(day, languageTag)).join(" · ")
+          : t("routines.task.nextNone"),
+    };
+  }
+
+  const anchor = state.lastDoneBefore === "" ? null : state.lastDoneBefore;
+  const open = openDateFrom({
+    anchor,
+    endDate: scheduled.endDate,
+    frequency: scheduled.frequency,
+    startDate: anchor ?? input.existingStart ?? today,
+  });
+  const { frequency } = scheduled;
+  const unit =
+    frequency.kind === "INTERVAL"
+      ? t(pluralKey(UNIT_KEYS[frequency.unit], frequency.interval))
+      : "";
+  const hint = t("routines.task.preview.afterDone", {
+    count: frequency.kind === "INTERVAL" ? frequency.interval : 0,
+    unit,
+  });
+
+  if (open === null) {
+    return { hint, value: t("routines.task.nextNone") };
+  }
+
+  return {
+    hint,
+    value:
+      open < today
+        ? t("routines.task.preview.overdueSince", {
+            date: formatFullDay(open, languageTag),
+          })
+        : formatFullDay(open, languageTag),
+  };
+}
+
+// Spec 185 FR 15: a task from the saved draft: only a value that has the shape of the form is accepted.
+function restoreForm(values: Record<string, unknown>): null | TaskFormState {
+  return typeof values.name === "string" &&
+    Array.isArray(values.weekdays) &&
+    typeof values.scheduleMode === "string"
+    ? (values as unknown as TaskFormState)
+    : null;
+}
+
+// A task that counts from the last time done has no fixed weekdays: "every 2 weeks" reads as "every 14 days".
+function summaryFrequency(
+  frequency: TaskFrequency,
+  state: TaskFormState,
+): TaskFrequency {
+  return isFromLastDone(state) && state.frequency === "weekdays"
+    ? { interval: state.weeks * DAYS_PER_WEEK, kind: "INTERVAL", unit: "DAY" }
+    : frequency;
+}
+
+const NEXT_DATES_COUNT = 3;
+const UNIT_KEYS = {
+  DAY: "routines.task.preview.unit.day",
+  MONTH: "routines.task.preview.unit.month",
+  WEEK: "routines.task.preview.unit.week",
+  YEAR: "routines.task.preview.unit.year",
+} as const;
 
 // Spec 177 FR 23: "swapped", "changed" or "Request sent" on a date of a saved task.
 function savedMark(

@@ -177,6 +177,20 @@ function useRoutineTaskHistoryViewModel() {
       }
     },
     onMarkDone: (date: string) => markDone.mutate(date),
+    // Spec 185 FR 22: "Mark done with a note" (and editing the note of a done day) opens the Mark done dialog.
+    onMarkNote: (date: string) => {
+      if (!data) {
+        return;
+      }
+
+      openLater(() =>
+        openModal("routines_mark_done", {
+          dueDate: date,
+          routineId: data.routine.id,
+          taskId: data.task.id,
+        }),
+      );
+    },
     onNextMonth: () => model && change(model.nextMonth),
     onPeriod: (key: RoutineHistoryPeriod) => setPeriod(key),
     onPrevMonth: () => model && change(model.prevMonth),

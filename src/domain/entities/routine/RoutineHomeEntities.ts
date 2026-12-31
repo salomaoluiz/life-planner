@@ -1,4 +1,5 @@
 import { TaskTime } from "./RoutineEntities";
+import { RoutineRoomRef } from "./RoutineRoomEntities";
 
 // Spec 181: the card on the Home. Rows shown before the "+N on Today" link, week goal lines before "+N week goals".
 export const HOME_ROWS = 3;
@@ -10,6 +11,7 @@ export interface RoutineHome {
   hasRoutines: boolean;
   pending: RoutineHomePending[];
   pendingTotal: number;
+  rooms: RoutineRoomRef[];
   routines: Record<string, RoutineHomeRoutine>;
   summary: RoutineHomeSummary;
   timeZone?: string;
@@ -23,6 +25,7 @@ export interface RoutineHomePending {
   dueDate: string;
   name: string;
   ownerUserId: null | string;
+  roomId: null | string;
   routineId: string;
   // The state the server computed; the client recomputes it every minute.
   state: "OVERDUE" | "PENDING";

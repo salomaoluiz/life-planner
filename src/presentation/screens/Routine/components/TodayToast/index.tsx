@@ -28,7 +28,7 @@ function TodayToast(props: TodayToastProps) {
       actionLabel={t("routines.today.undo")}
       actionTestID={props.testIDs?.undo ?? ids.toastUndo}
       bottom={props.bottom}
-      durationMs={TOAST_DURATION_MS}
+      durationMs={toast?.durationMs ?? TOAST_DURATION_MS}
       icon={undo ? "check" : "information-outline"}
       key={toast?.id}
       message={toast?.message ?? ""}

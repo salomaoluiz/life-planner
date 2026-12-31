@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { asyncStorage } from "@infrastructure/storage";
 
-export type TodayGroup = "PERIOD" | "PERSON";
+export type TodayGroup = "PERIOD" | "PERSON" | "ROOM";
 
 export interface TodayUiState {
   group: TodayGroup;
@@ -19,7 +19,7 @@ export function readTodayUiState(userId: string): TodayUiState {
     ) as Partial<TodayUiState>;
 
     return {
-      group: parsed.group === "PERSON" ? "PERSON" : "PERIOD",
+      group: groupOf(parsed.group),
       onlyMine: parsed.onlyMine === true,
     };
   } catch {
@@ -29,6 +29,11 @@ export function readTodayUiState(userId: string): TodayUiState {
 
 export function todayUiStorageKey(userId: string): string {
   return `routines.today.ui.${userId}`;
+}
+
+// Spec 185 FR 5: "ROOM" is a stored grouping too; anything else is the default.
+function groupOf(value: unknown): TodayGroup {
+  return value === "PERSON" || value === "ROOM" ? value : "PERIOD";
 }
 
 function useTodayUiState(userId: string) {

@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 
+import { dangerLine } from "@components/utils/dangerLine";
 import { useKitTheme } from "@components/utils/useKitTheme";
 
 // Spec 176: the small button of a card row (the Apply of a suggestion): 44 px high, radius 12, padding 18.
@@ -40,6 +41,12 @@ const CTA_HEIGHT = 48;
 const CARD_RADIUS = 10;
 const CTA_RADIUS = 14;
 
+// Spec 185 (artboards "Manutenção"): `mark` is the "Mark done" button of a maintenance row (40 px, radius 10, padding 14, 13/800)
+// and `markCompact` the "Rooms" button of the phone header (40 px, radius 10, padding 12, 13/800).
+const MARK_HEIGHT = 40;
+const MARK_PADDING = 14;
+const MARK_COMPACT_PADDING = 12;
+
 export type ButtonSize =
   | "adjust"
   | "card"
@@ -48,6 +55,8 @@ export type ButtonSize =
   | "dialog"
   | "footer"
   | "lg"
+  | "mark"
+  | "markCompact"
   | "md"
   | "pick"
   | "row"
@@ -71,6 +80,8 @@ function HEIGHTS(sizes: { buttonHeight: number; touchTarget: number }) {
     dialog: sizes.buttonHeight,
     footer: sizes.touchTarget,
     lg: sizes.buttonHeight + 6,
+    mark: MARK_HEIGHT,
+    markCompact: MARK_HEIGHT,
     md: sizes.buttonHeight,
     pick: PICK_HEIGHT,
     row: sizes.touchTarget,
@@ -120,6 +131,14 @@ function useStyles(
       return PICK_PADDING;
     }
 
+    if (size === "mark") {
+      return MARK_PADDING;
+    }
+
+    if (size === "markCompact") {
+      return MARK_COMPACT_PADDING;
+    }
+
     if (size === "slim") {
       return SLIM_PADDING;
     }
@@ -147,10 +166,11 @@ function useStyles(
       border: undefined,
       label: tone === "expense" ? colors.expense : colors.accentText,
     },
+    // Spec 185 `tone="expense"`: the Delete of a room row (a soft red line and the expense label).
     outline: {
       background: colors.surface,
-      border: colors.border,
-      label: colors.textPrimary,
+      border: tone === "expense" ? dangerLine(colors) : colors.border,
+      label: tone === "expense" ? colors.expense : colors.textPrimary,
     },
     primary: {
       background: colors.accent,
@@ -193,7 +213,12 @@ function useStyles(
   };
 
   function cornerOf() {
-    if (size === "card" || size === "adjust") {
+    if (
+      size === "card" ||
+      size === "adjust" ||
+      size === "mark" ||
+      size === "markCompact"
+    ) {
       return CARD_RADIUS;
     }
 

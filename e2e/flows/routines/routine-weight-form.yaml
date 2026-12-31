@@ -94,6 +94,10 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 30%
+# Spec 185: the room field and the floating-mode cards push the weight field one swipe further down.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 # The radiogroup node itself is not exposed by id (the tiles are), so the field is asserted by its label and its radios.
 - assertVisible: "Weight"
 - assertVisible:
@@ -120,6 +124,10 @@ onFlowComplete:
       id: "routines.task.name"
     timeout: 20000
 # The radios sit under the sticky footer first (still "visible" to Maestro), so one swipe always comes first.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+# Spec 185: the room field and the floating-mode cards push the weight field one swipe further down.
 - swipe:
     start: 50%, 70%
     end: 50%, 30%

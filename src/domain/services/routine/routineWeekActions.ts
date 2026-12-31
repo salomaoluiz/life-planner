@@ -14,6 +14,8 @@ export type WeekAction =
   | "doNow"
   | "history"
   | "markBy"
+  // Spec 185 FR 22: "Mark done with a note" follows the mark entry; the screen adds it (this service lists the base actions).
+  | "markNote"
   | "open"
   | "pass"
   | "skip"

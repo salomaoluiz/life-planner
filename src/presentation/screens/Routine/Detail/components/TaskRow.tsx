@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { AvatarStack, Badge, IconButton, Text, Touchable } from "@components";
+import {
+  AvatarStack,
+  Badge,
+  IconButton,
+  RoomBadge,
+  Text,
+  Touchable,
+} from "@components";
 import { useTranslation } from "@presentation/i18n";
 import RoutineMenu from "@screens/Routine/components/RoutineMenu";
 import routineTestIds from "@screens/Routine/testIds";
@@ -20,6 +27,8 @@ export interface TaskRowProps {
   onTurns?: (id: string) => void;
   // Spec 182 FR 2: opens the history of the task (the entry stays in a read-only family: a read does not write).
   onViewHistory?: (id: string) => void;
+  // Spec 185 FR 1: the room badge under the summary; none for a task with no room.
+  room?: { dot: string; name: string };
 }
 
 // Spec 173 FR 23: the name, "frequency · time", and on the right who does it: "Any member" when nobody is assigned,
@@ -31,6 +40,7 @@ function TaskRow({
   onPress,
   onTurns,
   onViewHistory,
+  room,
 }: TaskRowProps) {
   const { styles } = useStyles();
   const { t } = useTranslation();
@@ -213,6 +223,14 @@ function TaskRow({
               </>
             ) : null}
           </Text.Caption>
+          {room ? (
+            <RoomBadge
+              color={room.dot}
+              label={room.name}
+              size="tagCompact"
+              testID={routineTestIds.taskRow.room(model.id)}
+            />
+          ) : null}
           {compact ? chip : null}
           {compact ? chips : null}
           {alert ? (

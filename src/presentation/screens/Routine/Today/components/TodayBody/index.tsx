@@ -1,6 +1,12 @@
 import { View } from "react-native";
 
-import { EmptyState, ErrorState, Text } from "@components";
+import {
+  EmptyState,
+  ErrorState,
+  RoomGroupCard,
+  RoomTile,
+  Text,
+} from "@components";
 import Skeleton from "@components/Skeleton";
 import { useTranslation } from "@presentation/i18n";
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
@@ -28,10 +34,11 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
   // "Done and skipped" is open on web and tablet, closed on the phone, until the user toggles it.
   const doneOpen = vm.doneOpen ?? !compact;
 
-  function renderRow(model: OccurrenceUI) {
+  function renderRow(model: OccurrenceUI, grouped = false) {
     return (
       <OccurrenceRow
         compact={compact}
+        grouped={grouped}
         highlighted={
           vm.focus?.taskId === model.taskId &&
           vm.focus.dueDate === model.dueDate
@@ -43,6 +50,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
         onChange={vm.onChangeOwner}
         onCheck={vm.onCheck}
         onMarkBy={vm.onMarkBy}
+        onMarkNote={vm.onMarkNote}
         onOpenTask={vm.onOpenTask}
         onPass={vm.onPass}
         onReveal={vm.onReveal}
@@ -137,8 +145,28 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
           title={vm.previousTitle}
           tone="expense"
         >
-          {vm.previous.map(renderRow)}
+          {vm.previous.map((row) => renderRow(row))}
         </TodaySection>
+      ) : null}
+      {vm.roomGroups.length > 0 ? (
+        <View style={styles.groups}>
+          {vm.roomGroups.map((group) => (
+            <View
+              key={group.key}
+              style={compact ? styles.groupCompact : styles.group}
+            >
+              <RoomGroupCard
+                count={group.count}
+                countTestID={ids.groupCount(group.key)}
+                testID={ids.group(group.key)}
+                tile={<RoomTile color={group.dot} size={32} />}
+                title={group.name}
+              >
+                {group.rows.map((row) => renderRow(row, true))}
+              </RoomGroupCard>
+            </View>
+          ))}
+        </View>
       ) : null}
       {vm.sections.map((section) => (
         <TodaySection
@@ -146,7 +174,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
           testID={ids.section(section.key)}
           title={section.title}
         >
-          {section.rows.map(renderRow)}
+          {section.rows.map((row) => renderRow(row))}
         </TodaySection>
       ))}
       {vm.allDone ? (
@@ -167,7 +195,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
           title={vm.doneTitle}
           tone="income"
         >
-          {vm.done.map(renderRow)}
+          {vm.done.map((row) => renderRow(row))}
           <Text.Caption tone="secondary" value={t("routines.today.doneHint")} />
         </TodaySection>
       ) : null}
@@ -177,7 +205,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
           title={vm.weekGoalTitle}
           tone="income"
         >
-          {vm.weekGoals.map(renderRow)}
+          {vm.weekGoals.map((row) => renderRow(row))}
         </TodaySection>
       ) : null}
     </View>

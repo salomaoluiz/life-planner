@@ -28,6 +28,14 @@ import {
   UpdateRoutineTaskInput,
 } from "@domain/entities/routine/RoutineEntities";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
+import { RoutineMaintenance } from "@domain/entities/routine/RoutineMaintenanceEntities";
+import {
+  CreateRoutineRoomInput,
+  ReorderRoutineRoomsInput,
+  RoutineRoom,
+  RoutineRooms,
+  UpdateRoutineRoomInput,
+} from "@domain/entities/routine/RoutineRoomEntities";
 import {
   RoutineTemplateDetail,
   RoutineTemplateItem,
@@ -38,6 +46,8 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 
 export interface AddTemplateTasksParams {
+  // Spec 185: the language of the rooms the batch may seed.
+  locale?: string;
   routineId: string;
   tasks: TemplateTaskInput[];
 }
@@ -45,14 +55,24 @@ export interface AddTemplateTasksParams {
 export interface AddTemplateTasksResult {
   created: number;
   items: RoutineTask[];
+  // Spec 185 FR 25: the names of the rooms the batch created.
+  roomsCreated: string[];
   skipped: string[];
 }
 
 // Spec 184 FR 13: the routine and its ticked tasks in one request (`templateName` is for the activity history only).
 export type CreateRoutineFromTemplateParams = CreateRoutineParams & {
+  locale?: string;
   tasks: TemplateTaskInput[];
   templateName?: string;
 };
+
+export interface CreateRoutineFromTemplateResult {
+  item: RoutineSummary;
+  // Spec 185 FR 25: the names of the rooms the template created.
+  roomsCreated: string[];
+  taskCount: number;
+}
 
 export interface CreateRoutineParams {
   color?: string;
@@ -100,6 +120,12 @@ export interface GetRoutineHomeParams {
   ownerIds: string[];
 }
 
+// Spec 185 FR 20-23: `roomId` is a room id or `NONE` (tasks without a room); no `ownerId` = every readable owner.
+export interface GetRoutineMaintenanceParams {
+  ownerId?: string;
+  roomId?: string;
+}
+
 export interface GetRoutineOverdueParams {
   ownerId?: string;
 }
@@ -116,6 +142,13 @@ export interface GetRoutineReportParams {
   ownerId?: string;
   period: RoutineReportKind;
   start?: string;
+}
+
+// Spec 185 FR 2: the first read of an owner seeds the suggested rooms in `locale`.
+export interface GetRoutineRoomsParams {
+  locale?: string;
+  ownerId: string;
+  ownerType?: OwnerType;
 }
 
 export interface GetRoutinesParams {
@@ -172,13 +205,15 @@ export type RoutineRepository = {
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
   createRoutineFromTemplate(
     params: CreateRoutineFromTemplateParams,
-  ): Promise<{ item: RoutineSummary; taskCount: number }>;
+  ): Promise<CreateRoutineFromTemplateResult>;
+  createRoutineRoom(params: CreateRoutineRoomInput): Promise<RoutineRoom>;
   createRoutineTask(params: CreateRoutineTaskParams): Promise<RoutineTask>;
   createSwapRequest(
     params: CreateSwapRequestParams,
   ): Promise<RoutineSwapRequest>;
   deleteMark(params: DeleteMarkParams): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
+  deleteRoutineRoom(id: string): Promise<void>;
   deleteRoutineTask(id: string): Promise<void>;
   deleteRoutineTemplate(id: string): Promise<void>;
   getBalance(params: GetRoutineBalanceParams): Promise<RoutineBalance>;
@@ -186,6 +221,9 @@ export type RoutineRepository = {
   getRoutine(id: string): Promise<RoutineDetail>;
   // Spec 180: the modal data of one routine, and the settings preview of the day.
   getRoutineHome(params: GetRoutineHomeParams): Promise<RoutineHome>;
+  getRoutineMaintenance(
+    params: GetRoutineMaintenanceParams,
+  ): Promise<RoutineMaintenance>;
   getRoutineNotices(routineId: string): Promise<RoutineNotices>;
   getRoutineNoticesToday(): Promise<RoutineNoticesToday>;
   getRoutineOverdue(params: GetRoutineOverdueParams): Promise<RoutineOverdue>;
@@ -193,6 +231,7 @@ export type RoutineRepository = {
     params: GetRoutinePersonReportParams,
   ): Promise<RoutinePersonReport>;
   getRoutineReport(params: GetRoutineReportParams): Promise<RoutineReport>;
+  getRoutineRooms(params: GetRoutineRoomsParams): Promise<RoutineRooms>;
   getRoutines(params: GetRoutinesParams): Promise<RoutinesPage>;
   getRoutineTaskHistory(
     params: GetRoutineTaskHistoryParams,
@@ -208,10 +247,12 @@ export type RoutineRepository = {
   getSwapRequests(params: GetSwapRequestsParams): Promise<RoutineSwapRequests>;
   getTaskTurns(params: GetTaskTurnsParams): Promise<RoutineTaskTurns>;
   refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
+  // Spec 185 FR 4: every room of the owner exactly once; answers the rooms in the new order.
+  reorderRoutineRooms(params: ReorderRoutineRoomsInput): Promise<RoutineRoom[]>;
   saveRoutineAsTemplate(
     params: SaveRoutineAsTemplateParams,
   ): Promise<RoutineTemplateItem>;
-  setMark(params: SetMarkParams): Promise<RoutineOccurrence>;
+  setMark(params: SetMarkParams): Promise<SetMarkResult>;
   // Spec 177 FR 15: `null` = back to the computed owner.
   setOccurrenceOwner(
     params: SetOccurrenceOwnerParams,
@@ -222,7 +263,8 @@ export type RoutineRepository = {
   ): Promise<RoutineNotices>;
   // Spec 179 FR 14: skip several dates of one task, all or nothing.
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
-  updateRoutine(params: UpdateRoutineParams): Promise<RoutineSummary>;
+  updateRoutine(params: UpdateRoutineParams): Promise<UpdateRoutineResult>;
+  updateRoutineRoom(params: UpdateRoutineRoomParams): Promise<RoutineRoom>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;
   updateRoutineTemplate(
     params: UpdateRoutineTemplateParams,
@@ -239,6 +281,9 @@ export interface SetMarkParams {
   input: SetMarkInput;
   taskId: string;
 }
+
+// Spec 185 FR 11: `nextDueDate` is the new open date of a task counting from the last time done, null for any other task.
+export type SetMarkResult = RoutineOccurrence & { nextDueDate: null | string };
 
 export interface SetOccurrenceOwnerParams {
   dueDate: string;
@@ -265,10 +310,17 @@ export interface UpdateRoutineParams {
   description?: null | string;
   icon?: string;
   id: string;
+  // Spec 185 FR 24: the language of the rooms seeded for the family on an owner move.
+  locale?: string;
   name?: string;
   ownerId?: string;
   ownerType?: OwnerType;
 }
+
+// Spec 185 FR 24: `roomsCleared` = tasks that lost their room on an owner move (0 on any other update).
+export type UpdateRoutineResult = RoutineSummary & { roomsCleared: number };
+
+export type UpdateRoutineRoomParams = UpdateRoutineRoomInput & { id: string };
 
 export type UpdateRoutineTaskParams = UpdateRoutineTaskInput & {
   id: string;

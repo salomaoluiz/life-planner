@@ -1,0 +1,124 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-maintenance-mark
+tags:
+  - routines
+  - spec-185
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 185: a task that counts from the last time done (every 3 months, last done about 100 days ago, so its open date passed)
+# is listed as overdue on Maintenance; "Mark done" with a note moves it out of Overdue and the next date lands after today, and
+# the note shows in the task history. Traps of 173-184: (7) period maths stays in the unit tests, the script only compares the
+# order of dates; (12) the row menu closes by choosing an entry; (13) rows are tapped by id, not by text; (14) the counts belong to
+# this screen; (5) the history page is a long scroll, swiped with explicit coordinates.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: Clean the AC filter
+      SCHEDULE_MODE: FROM_LAST_DONE
+      UNIT: MONTH
+      INTERVAL: "3"
+      LAST_DONE_OFFSET: "100"
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/assert/assert-routine-task-room.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_MODE: FROM_LAST_DONE
+      EXPECTED_MAINTENANCE: "true"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/maintenance
+- extendedWaitUntil:
+    visible:
+      id: "routines.maintenance.row.${output.TASK}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.maintenance.section.overdue"
+- assertVisible: "Clean the AC filter"
+- tapOn:
+    id: "routines.maintenance.markDone.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.markDone.screen"
+    timeout: 20000
+- assertVisible:
+    id: "routines.markDone.confirm"
+- tapOn:
+    id: "routines.markDone.note"
+- inputText: model X
+- tapOn:
+    id: "routines.markDone.confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.markDone.screen"
+    timeout: 20000
+# The row leaves Overdue and is still listed (in Later or Next 30 days).
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.maintenance.section.overdue"
+    timeout: 20000
+- assertVisible:
+    id: "routines.maintenance.row.${output.TASK}"
+- runFlow:
+    file: ../../subflows/assert/assert-routine-mark.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECTED_NOTE: model X
+      EXPECT_NEXT_AFTER_TODAY: "true"
+- evalScript: ${output.DUE = output.MARK_DUE}
+- evalScript: ${output.DUE_PREV = output.MARK_PREV}
+# The note shows in the history of the task (opened from the row menu).
+- tapOn:
+    id: "routines.maintenance.menu.${output.TASK}"
+- tapOn:
+    id: "routines.maintenance.menuHistory.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.screen"
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${output.DUE_PREV == "true"}
+    commands:
+      - runFlow:
+          file: ../../subflows/routines/scroll-to.yaml
+          env:
+            TARGET: "routines.history.month.prev"
+      - tapOn:
+          id: "routines.history.month.prev"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.DUE}"
+- tapOn:
+    id: "routines.history.day.${output.DUE}"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.note.${output.DUE}"
+- assertVisible:
+    id: "routines.history.note.${output.DUE}"
+- assertVisible: "Note: model X"

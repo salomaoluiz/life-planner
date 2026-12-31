@@ -12,12 +12,15 @@ import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import { setRoutineFlash } from "@screens/Routine/hooks/routineFlash";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 import useRoutineTemplate from "@screens/Routine/hooks/useRoutineTemplate";
 import useRoutineTemplates from "@screens/Routine/hooks/useRoutineTemplates";
 import { localToday } from "@screens/Routine/models/dates";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 import { templateTaskLines } from "@screens/Routine/models/templateLines";
 import {
+  missingRooms,
+  nameKey,
   reviewPayload,
   reviewTasks,
 } from "@screens/Routine/models/templateReview";
@@ -88,7 +91,7 @@ function useAddFromTemplateViewModel() {
 
   useEffect(() => {
     if (add.status === "success" && add.data) {
-      const { created, skipped } = add.data;
+      const { created, roomsCreated, skipped } = add.data;
 
       void invalidateRoutines();
       setRoutineFlash({
@@ -97,16 +100,44 @@ function useAddFromTemplateViewModel() {
           skipped.length > 0
             ? "routines.addTemplate.doneSkipped"
             : "routines.addTemplate.done",
+        rooms: roomsCreated,
         skipped: skipped.length,
       });
       closeModal();
     }
   }, [add.status]);
 
+  // Spec 185 FR 25: the rooms of the routine's owner are read only when an addable task has a room.
+  const ownerRooms = useRoutineRooms({
+    enabled: split.addable.some((row) => row.task.room !== null),
+    ownerId: routine?.item.owner.id,
+    ownerType: routine?.item.owner.type,
+  }).data?.items;
+  const toCreate = ownerRooms
+    ? missingRooms(
+        split.addable.map((row) => ({
+          adjusted: null,
+          id: row.index,
+          on: !off[row.index],
+          task: row.task,
+        })),
+        ownerRooms,
+      )
+    : [];
   const rows = split.addable.map((row) => ({
     checked: !off[row.index],
     index: row.index,
     name: row.task.name,
+    room: row.task.room
+      ? {
+          dot:
+            ownerRooms?.find(
+              (room) =>
+                nameKey(room.name) === nameKey(row.task.room?.name ?? ""),
+            )?.color ?? null,
+          name: row.task.room.name,
+        }
+      : undefined,
     summary: lines[row.index]?.summary ?? "",
     weightLabel: family
       ? t(
@@ -141,6 +172,10 @@ function useAddFromTemplateViewModel() {
     confirmLabel: t(pluralKey("routines.addTemplate.confirm", ticked.length), {
       count: ticked.length,
     }),
+    createsRooms:
+      toCreate.length > 0
+        ? t("routines.review.createsRooms", { names: toCreate.join(", ") })
+        : null,
     errorKey: add.error ? routineErrorKey(add.error) : undefined,
     existing: split.existing.map((task) => task.name),
     footer: t(pluralKey("routines.addTemplate.footer", ticked.length), {

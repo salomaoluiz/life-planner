@@ -714,3 +714,98 @@ describe("templates frame (spec 184)", () => {
     );
   });
 });
+
+describe("rooms, mark done and picker frames (spec 185)", () => {
+  it("SHOULD draw the Rooms dialog with radius 22, a 22/800 title, a 40 px outlined close button of radius 10 AND a 1040 width", () => {
+    setup(
+      { frame: "rooms", size: "form", subtitle: "Each owner has its list" },
+      "expanded",
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderRadius: 22,
+        maxWidth: 1040,
+        paddingTop: 0,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 22, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-close").props.style),
+    ).toEqual(
+      expect.objectContaining({ borderRadius: 10, height: 40, width: 40 }),
+    );
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("sheet-body").props.contentContainerStyle,
+      ),
+    ).toEqual(
+      expect.objectContaining({
+        gap: 22,
+        paddingBottom: 32,
+        paddingHorizontal: 32,
+      }),
+    );
+  });
+
+  it("SHOULD draw the Mark done dialog with radius 20, a 20/800 title, no close button, a 760 width AND a footer without a line", () => {
+    setup(
+      { footer: <Text>footer</Text>, frame: "markDone", size: "form" },
+      "expanded",
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({ borderRadius: 20, maxWidth: 760 }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 20, fontWeight: "800" }));
+    expect(screen.queryByTestId("sheet-close")).toBeNull();
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        paddingBottom: 28,
+        paddingHorizontal: 28,
+        paddingTop: 20,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style)
+        .borderTopWidth,
+    ).toBeUndefined();
+  });
+
+  it("SHOULD draw the phone sheet with radius 20, an 18/800 title, a 40x4 grabber, a padding of 16 AND the buttons side by side", () => {
+    setup({
+      footer: <Text>primary</Text>,
+      footerSecondary: <Text>cancel</Text>,
+      frame: "maintenanceNew",
+    });
+
+    expect(StyleSheet.flatten(screen.getByTestId("sheet").props.style)).toEqual(
+      expect.objectContaining({
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-title").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 18, fontWeight: "800" }));
+    expect(
+      StyleSheet.flatten(screen.getByTestId("sheet-footer").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        flexDirection: "row-reverse",
+        gap: 10,
+        paddingBottom: 28,
+        paddingHorizontal: 16,
+      }),
+    );
+    expect(
+      screen.getByTestId("sheet-grabber", { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+});

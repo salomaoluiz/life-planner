@@ -12,9 +12,25 @@ function useStyles(
     middleFlex?: number;
     rightFlex?: number;
   } = {},
+  plain: false | { gap: number } = false,
 ) {
   const { colors, spacing } = useKitTheme();
   const wide = columns === 2;
+
+  function wideRight() {
+    if (plain) {
+      return { flex: fluid.rightFlex ?? 1, gap: spacing.lg, minWidth: 0 };
+    }
+
+    return {
+      borderLeftColor: colors.border,
+      borderLeftWidth: 1,
+      flex: 1,
+      gap: spacing.lg,
+      minWidth: 0,
+      paddingLeft: spacing.xxl,
+    };
+  }
 
   return StyleSheet.create({
     fluidContent: { gap: spacing.lg, padding: spacing.xxl },
@@ -36,21 +52,14 @@ function useStyles(
     left: wide
       ? {
           gap: spacing.lg,
-          ...(leftWidth ? { width: leftWidth } : { flex: 1, minWidth: 0 }),
+          ...(leftWidth
+            ? { width: leftWidth }
+            : { flex: plain ? (fluid.leftFlex ?? 1) : 1, minWidth: 0 }),
         }
       : { gap: spacing[compactGap] },
-    right: wide
-      ? {
-          borderLeftColor: colors.border,
-          borderLeftWidth: 1,
-          flex: 1,
-          gap: spacing.lg,
-          minWidth: 0,
-          paddingLeft: spacing.xxl,
-        }
-      : { gap: spacing[compactGap] },
+    right: wide ? wideRight() : { gap: spacing[compactGap] },
     root: wide
-      ? { columnGap: spacing.xxl, flexDirection: "row" }
+      ? { columnGap: plain ? plain.gap : spacing.xxl, flexDirection: "row" }
       : { gap: spacing[compactGap] },
   });
 }

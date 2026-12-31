@@ -27,6 +27,10 @@ jest.mock("@infrastructure/fetcher");
 jest.mock("@application/providers/user");
 jest.mock("@presentation/hooks/useOwners");
 jest.mock("@screens/Routine/hooks/useRoutineTemplates");
+jest.mock("@screens/Routine/hooks/useRoutineRooms", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
 jest.mock("@screens/Routine/hooks/useRoutineTemplate");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
 jest.mock("@screens/Routine/hooks/routineFlash", () => ({
@@ -44,8 +48,11 @@ jest.mock("@application/useCases", () => ({
 function task(name: string, weight = 2): TemplateTask {
   return {
     frequency: { interval: 1, kind: "INTERVAL", unit: "DAY" },
+    maintenance: null,
     name,
     notes: null,
+    room: null,
+    scheduleMode: "CALENDAR" as const,
     time: { kind: "PERIOD", period: "MORNING" },
     weight,
   };

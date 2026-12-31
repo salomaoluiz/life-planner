@@ -132,3 +132,22 @@ it("SHOULD fall back to the border color for the missed look WHEN the secondary 
   );
   restore();
 });
+
+it("SHOULD draw a 6 px dot of the room color before the name ONLY WHEN a dot color is given (spec 185)", () => {
+  setup();
+  expect(screen.queryByTestId("chip-room")).toBeNull();
+  screen.unmount();
+  setup({ dotColor: "#C2410C" });
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId("chip-room").props.style),
+  ).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#C2410C",
+      borderRadius: 3,
+      height: 6,
+      width: 6,
+    }),
+  );
+  expect(screen.getByText("Dishes")).toBeTruthy();
+});

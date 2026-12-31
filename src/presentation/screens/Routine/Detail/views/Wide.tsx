@@ -29,6 +29,7 @@ import { flashText } from "@screens/Routine/hooks/routineFlash";
 import routineTestIds from "@screens/Routine/testIds";
 
 import ArchivedTasksRow from "../components/ArchivedTasksRow";
+import RoomFilterChips from "../components/RoomFilterChips";
 import TaskRow from "../components/TaskRow";
 import { RoutineDetailVM } from "../hooks";
 import useStyles from "../styles";
@@ -248,6 +249,12 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
             />
           ) : null}
         </View>
+        <RoomFilterChips
+          chips={vm.roomChips}
+          compact={compact}
+          onChange={vm.onRoomFilterChange}
+          value={vm.roomFilter}
+        />
         {vm.tasks.length === 0 ? (
           <View style={styles.empty} testID={ids.empty}>
             <Text.Body
@@ -272,6 +279,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
                 onPress={onPress}
                 onTurns={vm.onTurns}
                 onViewHistory={vm.onViewHistory}
+                room={vm.roomOf(model.roomId)}
               />
             </Fragment>
           ))

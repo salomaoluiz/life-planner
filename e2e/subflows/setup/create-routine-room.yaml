@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 185. Params: TOKEN, OWNER_ID, NAME; optional OWNER_TYPE (USER default, or FAMILY), COLOR ("#RRGGBB") and ICON. Output: ROOM_ID.
+- runScript:
+    file: ../../scripts/setup/create-routine-room.js
+    env:
+      TOKEN: ${TOKEN}
+      OWNER_ID: ${OWNER_ID}
+      NAME: ${NAME}

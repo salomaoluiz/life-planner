@@ -40,6 +40,28 @@ function HistoryDayDetail({
           },
         ]
       : []),
+    ...(detail.canMarkDone
+      ? [
+          {
+            key: "markNote",
+            kind: "outline" as const,
+            label: t("routines.markDone.confirmNote"),
+            onPress: () => vm.onMarkNote(date),
+            testID: ids.dayMarkNote,
+          },
+        ]
+      : []),
+    ...(detail.canEditNote
+      ? [
+          {
+            key: "editNote",
+            kind: "outline" as const,
+            label: t("routines.history.day.editNote"),
+            onPress: () => vm.onMarkNote(date),
+            testID: ids.dayEditNote,
+          },
+        ]
+      : []),
     ...(detail.canSkip
       ? [
           {
@@ -78,6 +100,10 @@ function HistoryDayDetail({
     <DayDetailPanel
       actions={actions}
       doer={detail.doer}
+      extras={detail.extras.map((extra) => ({
+        testID: extra.key === "note" ? ids.note(date) : ids.late(date),
+        text: extra.text,
+      }))}
       inPlaceOf={detail.inPlaceOf}
       kicker={sheet ? detail.kicker : detail.dateLabel}
       lines={detail.lines}

@@ -5,6 +5,7 @@ import {
   Avatar,
   Badge,
   Card,
+  ColorDot,
   Divider,
   RoundCheck,
   Text,
@@ -27,6 +28,7 @@ export interface WeekDaySectionProps {
 const AVATAR = 24;
 const CARD_RADIUS = 16;
 const CIRCLE = 24;
+const ROOM_DOT = 6;
 const TODAY_BORDER = 2;
 // "Missed" has no circle of its own: it reads as the grey skipped one, next to its tag.
 const CIRCLE_STATE = {
@@ -122,12 +124,23 @@ function WeekDaySection(props: WeekDaySectionProps) {
                       state={CIRCLE_STATE[item.state]}
                     />
                     <View style={styles.itemMeta}>
-                      <Text.BodyStrong
-                        numberOfLines={2}
-                        size={14}
-                        value={item.label}
-                        weight="800"
-                      />
+                      <View style={styles.itemTitle}>
+                        {item.dotColor ? (
+                          <ColorDot
+                            color={item.dotColor}
+                            shape="circle"
+                            size={ROOM_DOT}
+                          />
+                        ) : null}
+                        <View style={styles.itemTitleText}>
+                          <Text.BodyStrong
+                            numberOfLines={2}
+                            size={14}
+                            value={item.label}
+                            weight="800"
+                          />
+                        </View>
+                      </View>
                       <Text.Caption
                         numberOfLines={2}
                         size={12}

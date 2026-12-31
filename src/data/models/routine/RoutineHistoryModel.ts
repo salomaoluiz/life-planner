@@ -47,6 +47,7 @@ class RoutineHistoryModel {
         : [],
       date: data.date,
       daysEarly: Number(data.daysEarly ?? 0),
+      daysLate: typeof data.daysLate === "number" ? data.daysLate : null,
       kind: data.kind === "OFF_SCHEDULE" ? "OFF_SCHEDULE" : "DUE",
       mark: data.mark ? RoutineHistoryModel.toMark(data.mark as Json) : null,
       ownerUserId: text(data.ownerUserId),
@@ -105,6 +106,7 @@ class RoutineHistoryModel {
       doneOn: String(data.doneOn ?? ""),
       markedAt: String(data.markedAt ?? ""),
       markedById: text(data.markedById),
+      note: text(data.note),
       skipReason: text(data.skipReason),
       skipReasonKey: SKIP_REASONS.includes(data.skipReasonKey as never)
         ? (data.skipReasonKey as RoutineSkipReason)

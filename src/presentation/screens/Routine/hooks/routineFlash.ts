@@ -8,19 +8,28 @@ import { TranslationKeys } from "@presentation/i18n/types";
 export type FlashMessage =
   | "routines.addTemplate.done"
   | "routines.addTemplate.doneSkipped"
+  | "routines.markDone.toastDone"
   | "routines.review.created"
   | "routines.saveTemplate.done"
-  | "routines.saveTemplate.replaced";
+  | "routines.saveTemplate.replaced"
+  | "routines.toast.roomsCleared";
 
 export interface RoutineFlash {
   count?: number;
   message: FlashMessage;
+  // Spec 185 FR 22: "<task> marked as done" (`name`) with an Undo that deletes this mark.
+  name?: string;
+  // Spec 185 FR 25: the names of the rooms a template created; the message gets "Rooms created: ..." after it.
+  rooms?: string[];
   skipped?: number;
+  undo?: { dueDate: string; taskId: string };
 }
 
 type FlashMessageCounted = Exclude<
   FlashMessage,
-  "routines.saveTemplate.done" | "routines.saveTemplate.replaced"
+  | "routines.markDone.toastDone"
+  | "routines.saveTemplate.done"
+  | "routines.saveTemplate.replaced"
 >;
 
 type Listener = (flash: null | RoutineFlash) => void;
@@ -30,6 +39,21 @@ export function flashText(
   flash: RoutineFlash,
   t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
 ): string {
+  const text = baseText(flash, t);
+
+  return flash.rooms && flash.rooms.length > 0
+    ? `${text} · ${t("routines.toast.roomsCreated", { names: flash.rooms.join(", ") })}`
+    : text;
+}
+
+function baseText(
+  flash: RoutineFlash,
+  t: (key: TranslationKeys, params?: Record<string, unknown>) => string,
+): string {
+  if (flash.name !== undefined) {
+    return t(flash.message as TranslationKeys, { name: flash.name });
+  }
+
   if (flash.count === undefined) {
     return t(flash.message as TranslationKeys);
   }

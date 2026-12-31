@@ -10,6 +10,7 @@ import useOwners from "@presentation/hooks/useOwners";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineOverdue from "@screens/Routine/hooks/useRoutineOverdue";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
+import useRoutineRooms from "@screens/Routine/hooks/useRoutineRooms";
 
 import {
   ownersFixture,
@@ -27,6 +28,7 @@ jest.mock("@presentation/hooks/useOwners");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
 jest.mock("@screens/Routine/hooks/useRoutineOverdue");
 jest.mock("@screens/Routine/hooks/useRoutineMembers");
+jest.mock("@screens/Routine/hooks/useRoutineRooms");
 jest.mock("@screens/Routine/hooks/invalidateRoutines", () => jest.fn());
 jest.mock("@presentation/i18n", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -90,7 +92,10 @@ function setup(
   return renderHook(() => useRoutineDetailViewModel());
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(useRoutineRooms).mockReturnValue({ data: undefined } as never);
+});
 
 it("SHOULD build the task rows AND the totals of the delete message", () => {
   const { result } = setup();
@@ -210,7 +215,11 @@ it("SHOULD move to the only family after a confirmation", () => {
   expect(result.current.moveFamilyName).toBe("Family One");
 
   act(() => result.current.onMoveConfirm());
-  expect(mutate).toHaveBeenCalledWith({ familyId: "f-1", id: "r-1" });
+  expect(mutate).toHaveBeenCalledWith({
+    familyId: "f-1",
+    id: "r-1",
+    locale: "en-US",
+  });
 });
 
 it("SHOULD open the family picker WHEN there are several families", () => {
@@ -428,4 +437,65 @@ it("SHOULD open the history of a task as a screen (spec 182)", () => {
   result.current.onViewHistory("t-9");
 
   expect(router.push).toHaveBeenCalledWith("/routines/tasks/t-9/history");
+});
+
+describe("room filter (spec 185)", () => {
+  const rooms = [
+    { color: "#C2410C", id: "room-1", name: "Kitchen" },
+    { color: "#0E7490", id: "room-2", name: "Bathroom" },
+  ];
+  const withRooms = {
+    ...detail,
+    tasks: [
+      taskFixture({ roomId: "room-1" }),
+      taskFixture({ id: "t-2", name: "Dishes", roomId: null }),
+    ],
+  };
+
+  function setupRooms() {
+    jest.mocked(useRoutineRooms).mockReturnValue({
+      data: { items: rooms },
+    } as never);
+
+    return setup(withRooms);
+  }
+
+  it("SHOULD show no chips AND skip the rooms read WHEN no task has a room", () => {
+    const { result } = setup();
+
+    expect(result.current.roomChips).toEqual([]);
+    expect(useRoutineRooms).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
+    );
+  });
+
+  it("SHOULD list all rooms, the rooms in use AND no room, with the room of each task", () => {
+    const { result } = setupRooms();
+
+    expect(result.current.roomChips.map((chip) => chip.id)).toEqual([
+      "ALL",
+      "room-1",
+      "NONE",
+    ]);
+    expect(result.current.roomOf("room-1")).toEqual({
+      dot: "#C2410C",
+      name: "Kitchen",
+    });
+    expect(result.current.roomOf(null)).toBeUndefined();
+  });
+
+  it("SHOULD filter the tasks by room AND restore them with all rooms", () => {
+    const { result } = setupRooms();
+
+    act(() => result.current.onRoomFilterChange("room-1"));
+    expect(result.current.tasks.map((task) => task.name)).toEqual([
+      "Take out the trash",
+    ]);
+
+    act(() => result.current.onRoomFilterChange("NONE"));
+    expect(result.current.tasks.map((task) => task.name)).toEqual(["Dishes"]);
+
+    act(() => result.current.onRoomFilterChange("ALL"));
+    expect(result.current.tasks).toHaveLength(2);
+  });
 });

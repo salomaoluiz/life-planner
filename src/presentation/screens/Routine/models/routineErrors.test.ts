@@ -56,3 +56,22 @@ it.each([
     `routines.errors.${code}`,
   );
 });
+
+it.each([
+  "DONE_ON_INVALID",
+  "LAST_DONE_INVALID",
+  "MARK_NOT_LATEST",
+  "NOTE_NOT_ALLOWED",
+  "NOTE_TOO_LONG",
+  "ROOM_LIMIT",
+  "ROOM_NAME_TAKEN",
+  "ROOM_NOT_IN_OWNER",
+  "ROOM_ORDER_INVALID",
+  "ROTATION_UNIT_NOT_ALLOWED",
+  "SCHEDULE_MODE_NOT_ALLOWED",
+])("SHOULD map the spec 185 code %s to its message", (code) => {
+  expect(routineErrorCode(new RoutineRefused(code))).toBe(code);
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

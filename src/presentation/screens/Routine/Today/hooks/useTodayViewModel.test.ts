@@ -26,7 +26,7 @@ const mockMutations = {
   undo: jest.fn(),
 };
 const mockUi = {
-  group: "PERIOD" as "PERIOD" | "PERSON",
+  group: "PERIOD" as "PERIOD" | "PERSON" | "ROOM",
   onlyMine: false,
   setGroup: jest.fn(),
   setOnlyMine: jest.fn(),
@@ -84,6 +84,7 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
     items: [occurrence("a")],
     previous: [],
     previousTotal: 0,
+    rooms: [],
     routines: {
       "r-1": {
         color: "#0E6B4F",
@@ -93,7 +94,14 @@ function dayOf(overrides: Partial<RoutineDay> = {}): RoutineDay {
         readOnly: false,
       },
     },
-    summary: { done: 0, due: 1, incomingRequests: 0, myOverdue: 0, skipped: 0 },
+    summary: {
+      done: 0,
+      due: 1,
+      incomingRequests: 0,
+      maintenanceOverdue: 0,
+      myOverdue: 0,
+      skipped: 0,
+    },
     timeZone: "UTC",
     today: "2026-12-21",
     upcoming: [],
@@ -109,11 +117,13 @@ function occurrence(
   return {
     canRequest: false,
     dueDate: "2026-12-21",
+    maintenance: false,
     mark: null,
     missedOn: null,
     override: null,
     ownerUserId: null,
     request: null,
+    roomId: null,
     routineId: "r-1",
     state: "PENDING",
     task: {
@@ -181,6 +191,7 @@ it("SHOULD build the sections of the day AND the progress", () => {
             id: "m",
             markedAt: "2026-12-21T10:00:00Z",
             markedById: "u-1",
+            note: null,
             skipReason: null,
             skipReasonKey: null,
             status: "DONE",
@@ -278,6 +289,7 @@ describe("menu actions (the push waits one tick after the menu closed)", () => {
   it.each([
     ["onSkip", "routines_skip"],
     ["onMarkBy", "routines_mark_by"],
+    ["onMarkNote", "routines_mark_done"],
   ] as const)("SHOULD open the modal of %s", (action, modal) => {
     const { result } = setup();
     const open = result.current.sections[0].rows[0];
@@ -420,6 +432,65 @@ it("SHOULD hand the grouping AND only mine to the device state", () => {
 
   expect(mockUi.setGroup).toHaveBeenCalledWith("PERSON");
   expect(mockUi.setOnlyMine).toHaveBeenCalledWith(true);
+
+  act(() => result.current.onGroupChange("ROOM"));
+
+  expect(mockUi.setGroup).toHaveBeenCalledWith("ROOM");
+});
+
+it("SHOULD group by room with the rooms in order, the done rows inside their card AND no done section (spec 185)", () => {
+  mockUi.group = "ROOM";
+  const done = occurrence("b", {
+    mark: {
+      doneById: "u-1",
+      doneOn: "2026-12-21",
+      id: "m-1",
+      markedAt: "2026-12-21T10:00:00Z",
+      markedById: "u-1",
+      note: null,
+      skipReason: null,
+      skipReasonKey: null,
+      status: "DONE",
+      turnUserId: null,
+      weight: null,
+    },
+    roomId: "room-1",
+    state: "DONE",
+  });
+  const { result } = setup(
+    dayOf({
+      items: [
+        occurrence("a", { roomId: "room-1" }),
+        done,
+        occurrence("c", { roomId: null }),
+      ],
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "silverware-fork-knife",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+    }),
+  );
+
+  expect(result.current.sections).toEqual([]);
+  expect(result.current.done).toEqual([]);
+  expect(result.current.roomGroups.map((group) => group.key)).toEqual([
+    "room-1",
+    "NONE",
+  ]);
+  expect(result.current.roomGroups[0]).toMatchObject({
+    dot: "#C2410C",
+    name: "Kitchen",
+  });
+  expect(result.current.roomGroups[0].rows).toHaveLength(2);
+  expect(result.current.roomGroups[0].count).toContain(
+    "routines.today.groupRoomCount",
+  );
+  expect(result.current.roomGroups[1].name).toBe("routines.today.noRoom");
 });
 
 it("SHOULD group by person with the section titles", () => {
@@ -530,6 +601,7 @@ describe("previous days, week goals AND people", () => {
       id: "m",
       markedAt: "2026-12-21T10:00:00Z",
       markedById: "u-1",
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",

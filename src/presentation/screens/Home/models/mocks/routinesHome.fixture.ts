@@ -17,6 +17,7 @@ export function homePending(
     dueDate: "2026-12-24",
     name: `Task ${id}`,
     ownerUserId: "user-1",
+    roomId: null,
     routineId: "routine-1",
     state: "PENDING",
     taskId: id,
@@ -30,6 +31,7 @@ export function routineHome(overrides: Partial<RoutineHome> = {}): RoutineHome {
     hasRoutines: true,
     pending: [homePending("a"), homePending("b", { time: { kind: "ANY" } })],
     pendingTotal: 2,
+    rooms: [],
     routines: {
       "routine-1": { color: "#C2410C", icon: "dog", name: "Mel care" },
     },

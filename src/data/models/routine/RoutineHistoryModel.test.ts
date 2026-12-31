@@ -187,6 +187,7 @@ describe("toMark", () => {
       doneOn: "",
       markedAt: "",
       markedById: null,
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
@@ -241,5 +242,30 @@ describe("toStats", () => {
     ]);
     expect(stats.record.capped).toBe(true);
     expect(stats.streak.capped).toBe(true);
+  });
+});
+
+describe("note and days late (spec 185)", () => {
+  it("SHOULD read the note of a mark AND the days late of a day", () => {
+    const day = RoutineHistoryModel.toDay({
+      date: "2026-12-22",
+      daysLate: 3,
+      mark: { doneOn: "2026-12-25", note: "Used vinegar", status: "DONE" },
+      state: "DONE",
+    });
+
+    expect(day?.daysLate).toBe(3);
+    expect(day?.mark?.note).toBe("Used vinegar");
+  });
+
+  it("SHOULD read an older API day as on time with no note", () => {
+    const day = RoutineHistoryModel.toDay({
+      date: "2026-12-22",
+      mark: { doneOn: "2026-12-22", status: "DONE" },
+      state: "DONE",
+    });
+
+    expect(day?.daysLate).toBeNull();
+    expect(day?.mark?.note).toBeNull();
   });
 });

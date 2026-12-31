@@ -189,6 +189,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_mark_by: lazyModal(
     async () => import("@screens/Routine/Modals/MarkByModal"),
   ),
+  routines_mark_done: lazyModal(
+    async () => import("@screens/Routine/Modals/MarkDoneModal"),
+  ),
   routines_move_family: lazyModal(
     async () => import("@screens/Routine/Modals/MoveToFamilyModal"),
   ),
@@ -200,6 +203,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   ),
   routines_person_report: lazyModal(
     async () => import("@screens/Routine/Modals/PersonReportModal"),
+  ),
+  routines_rooms: lazyModal(
+    async () => import("@screens/Routine/Modals/RoomsModal"),
   ),
   routines_routine_form: lazyModal(
     async () => import("@screens/Routine/Modals/RoutineFormModal"),

@@ -9,6 +9,7 @@ const contract = {
       dueDate: "2026-12-24",
       name: "Feed Mel",
       ownerUserId: "user-1",
+      roomId: null,
       routineId: "routine-1",
       state: "PENDING",
       taskId: "task-1",
@@ -69,6 +70,7 @@ describe("RoutineHomeModel", () => {
       dueDate: "2026-12-24",
       name: "Feed Mel",
       ownerUserId: "user-1",
+      roomId: null,
       routineId: "routine-1",
       state: "PENDING",
       taskId: "task-1",
@@ -138,5 +140,30 @@ describe("RoutineHomeModel", () => {
     expect(home.pending[0].time).toEqual({ kind: "ANY" });
     expect(home.pending[0].state).toBe("PENDING");
     expect(home.pending[0].ownerUserId).toBeNull();
+  });
+});
+
+describe("rooms (spec 185)", () => {
+  it("SHOULD read the room of a pending row AND the rooms in use", () => {
+    const home = RoutineHomeModel.toHome({
+      ...contract,
+      pending: [{ ...contract.pending[0], roomId: "room-1" }],
+      rooms: [
+        {
+          color: "#C2410C",
+          icon: "home",
+          id: "room-1",
+          name: "Kitchen",
+          position: 0,
+        },
+      ],
+    });
+
+    expect(home.pending[0].roomId).toBe("room-1");
+    expect(home.rooms[0].name).toBe("Kitchen");
+  });
+
+  it("SHOULD default an older API to no rooms", () => {
+    expect(RoutineHomeModel.toHome({ today: "2026-12-24" }).rooms).toEqual([]);
   });
 });

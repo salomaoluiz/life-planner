@@ -9,7 +9,7 @@ import useStyles from "./styles";
 
 export interface TodayToolbarProps {
   chips: OwnerChip[];
-  group: "PERIOD" | "PERSON";
+  group: "PERIOD" | "PERSON" | "ROOM";
   onGroupChange: (value: string) => void;
   onlyMine: boolean;
   onOnlyMineChange: () => void;
@@ -40,6 +40,11 @@ function TodayToolbar(props: TodayToolbarProps) {
             label: t("routines.today.groupPerson"),
             testID: ids.groupPerson,
             value: "PERSON",
+          },
+          {
+            label: t("routines.today.groupRoom"),
+            testID: ids.groupByRoom,
+            value: "ROOM",
           },
         ]}
         value={props.group}

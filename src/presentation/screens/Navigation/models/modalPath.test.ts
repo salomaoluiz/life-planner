@@ -1,6 +1,7 @@
 import {
   buildModalPath,
   fallbackBase,
+  isModalName,
   isValidBase,
   MODAL_NAMES,
   screenPath,
@@ -55,8 +56,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the thirty-nine bases (Routines Templates joined in spec 184, Routines Summary joined in spec 183, Routines Overdue joined in spec 179, Routines Week joined in spec 178, Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(39);
+  it("SHOULD accept exactly the forty bases (Routines Maintenance joined in spec 185, Routines Templates joined in spec 184, Routines Summary joined in spec 183, Routines Overdue joined in spec 179, Routines Week joined in spec 178, Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(40);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -146,6 +147,13 @@ describe("isValidBase", () => {
     expect(isValidBase("/routines/today")).toBe(true);
     expect(isValidBase("/routines/week")).toBe(true);
     expect(isValidBase("/routines/summary")).toBe(true);
+    expect(isValidBase("/routines/maintenance")).toBe(true);
+    expect(
+      splitModalPath("/routines/maintenance/routines_mark_done"),
+    ).toMatchObject({
+      base: "/routines/maintenance",
+      modal: "routines_mark_done",
+    });
     expect(isValidBase("/routines/routines_routine_form")).toBe(false);
     expect(splitModalPath("/routines/today/routines_skip")).toMatchObject({
       base: "/routines/today",
@@ -201,11 +209,11 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 103 unique modal names", () => {
+it("SHOULD have 105 unique modal names", () => {
   // Spec 179 added routines_skip_all, spec 180 routines_notices, spec 184 routines_new, routines_add_template,
-  // routines_save_template and routines_template_edit.
-  expect(MODAL_NAMES).toHaveLength(103);
-  expect(new Set(MODAL_NAMES).size).toBe(103);
+  // routines_save_template and routines_template_edit, spec 185 routines_rooms and routines_mark_done.
+  expect(MODAL_NAMES).toHaveLength(105);
+  expect(new Set(MODAL_NAMES).size).toBe(105);
 });
 
 describe("screenPath", () => {
@@ -259,5 +267,32 @@ describe("Routines templates (spec 184)", () => {
       splitModalPath("/routines/detail/r-1/routines_save_template")?.modal,
     ).toBe("routines_save_template");
     expect(isValidBase("/routines/detail/r-1")).toBe(true);
+  });
+});
+
+describe("spec 185 routine modals", () => {
+  it.each(["routines_rooms", "routines_mark_done"] as const)(
+    "SHOULD name %s a modal AND build its static path over a routines base",
+    (name) => {
+      expect(isModalName(name)).toBe(true);
+      expect(buildModalPath("/routines/today", name)).toBe(
+        `/routines/today/${name}`,
+      );
+    },
+  );
+
+  it("SHOULD split the static paths over Today AND over the detail of a routine", () => {
+    expect(splitModalPath("/routines/today/routines_rooms")).toEqual(
+      expect.objectContaining({
+        base: "/routines/today",
+        modal: "routines_rooms",
+      }),
+    );
+    expect(splitModalPath("/routines/detail/abc/routines_mark_done")).toEqual(
+      expect.objectContaining({
+        base: "/routines/detail/abc",
+        modal: "routines_mark_done",
+      }),
+    );
   });
 });

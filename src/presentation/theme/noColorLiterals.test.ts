@@ -62,6 +62,11 @@ it("SHOULD NOT hard-code colors in src/presentation (only theme/constants and th
       (file) =>
         !file.endsWith(`${path.sep}constants${path.sep}templateAppearance.ts`),
     )
+    // Fixed colors of the rooms and maintenance design (spec 185), also in colorLiteralIgnores.
+    .filter(
+      (file) =>
+        !file.endsWith(`${path.sep}constants${path.sep}roomAppearance.ts`),
+    )
     .filter(
       (file) =>
         !file.endsWith(
