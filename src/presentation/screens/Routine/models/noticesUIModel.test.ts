@@ -118,3 +118,23 @@ it("SHOULD name the family on the wide subtitle only", () => {
     ),
   ).toContain("subtitlePersonal");
 });
+
+it("SHOULD NOT list the weekly report as a chip of one routine (spec 183)", () => {
+  const chips = toNoticeChips(
+    {
+      muted: false,
+      quiet: null,
+      routine: { id: "r", name: "n", ownerName: "o", ownerType: "FAMILY" },
+      timeZone: "UTC",
+      types: [
+        { enabled: true, type: "ROUTINE_ALERT" },
+        { enabled: false, type: "ROUTINE_REPORT" },
+      ],
+      upcoming: [],
+    } as never,
+    false,
+    ((key: string) => key) as never,
+  );
+
+  expect(chips.map((chip) => chip.type)).toEqual(["ROUTINE_ALERT"]);
+});

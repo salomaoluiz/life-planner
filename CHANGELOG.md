@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.49.0] - 2026-12-30
+
+### Added
+
+- Routines › Summary (`/routines/summary`): a Week or Month report (up to 12 months back) with the completion rate and its change from the previous period, a done × missed chart, one card per person (you first, then alphabetical, no ranking) with done, skipped, missed, the rate on their own turns, the load against the fair share and who covered for whom, a "No fixed owner" line, a row per routine and highlights (longest streaks, most missed, turn alerts) (spec 183).
+- The occurrences of a person (a two-column dialog on the web, a sheet on the phone): the counted occurrences of the period grouped by day with the All, Missed, Skipped and In someone's place filters; each row opens the task history on that month (spec 183).
+- Settings › Notifications › Routines: the "Weekly and monthly report" switch (Monday and day 1, at the summary time), off by default; the push opens the Summary on that period (spec 183).
+
 ## [5.48.0] - 2026-12-30
 
 ### Added

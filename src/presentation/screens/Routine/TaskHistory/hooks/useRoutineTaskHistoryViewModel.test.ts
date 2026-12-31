@@ -11,7 +11,9 @@ import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineTaskHistory from "@screens/Routine/hooks/useRoutineTaskHistory";
 
 import { historyFixture, ME, SAM } from "../mocks/history.mocks";
-import useRoutineTaskHistoryViewModel from "./useRoutineTaskHistoryViewModel";
+import useRoutineTaskHistoryViewModel, {
+  validHistoryMonth,
+} from "./useRoutineTaskHistoryViewModel";
 
 let mockFocused = true;
 
@@ -325,5 +327,16 @@ describe("the mutation functions", () => {
     setup();
 
     expect(refetchStaleFetcherData).not.toHaveBeenCalled();
+  });
+});
+
+describe("validHistoryMonth (spec 183)", () => {
+  it("SHOULD keep a month inside the 12 months AND ignore any other value", () => {
+    expect(validHistoryMonth("2026-12", "2026-12-24")).toBe("2026-12");
+    expect(validHistoryMonth("2025-12", "2026-12-24")).toBe("2025-12");
+    expect(validHistoryMonth("2025-11", "2026-12-24")).toBeUndefined();
+    expect(validHistoryMonth("2027-01", "2026-12-24")).toBeUndefined();
+    expect(validHistoryMonth("2026-13", "2026-12-24")).toBeUndefined();
+    expect(validHistoryMonth(undefined, "2026-12-24")).toBeUndefined();
   });
 });

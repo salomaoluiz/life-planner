@@ -221,3 +221,21 @@ it("SHOULD hide the preview card WHEN its read failed (spec 180)", () => {
 
   expect(screen.queryByTestId(ids.preview)).toBeNull();
 });
+
+it("SHOULD render the weekly and monthly report switch last of the routine types, off by default, AND toggle it (spec 183)", () => {
+  setup();
+
+  const sw = screen.getByTestId(`${ids.typeSwitch}-ROUTINE_REPORT`);
+
+  expect(sw).toBeOnTheScreen();
+  expect(
+    screen.getByText("notifications.type.ROUTINE_REPORT"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText("notifications.settings.routineHint.ROUTINE_REPORT"),
+  ).toBeOnTheScreen();
+
+  fireEvent(sw, "valueChange", true);
+
+  expect(base.onTypeToggle).toHaveBeenCalledWith("ROUTINE_REPORT", true);
+});

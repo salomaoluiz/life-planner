@@ -288,6 +288,8 @@ const repositoriesMocks: Repositories = {
     getRoutineNotices: jest.fn(),
     getRoutineNoticesToday: jest.fn(),
     getRoutineOverdue: jest.fn(),
+    getRoutinePersonReport: jest.fn(),
+    getRoutineReport: jest.fn(),
     getRoutines: jest.fn(),
     getRoutineTaskHistory: jest.fn(),
     getRoutineWeek: jest.fn(),

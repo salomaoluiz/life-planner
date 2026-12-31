@@ -7,17 +7,21 @@ import { useKitTheme } from "@components/utils/useKitTheme";
 export interface NumberTileProps {
   /** The line under the value (12/600, 11/600 when `compact`) */
   caption?: string;
-  /** The phone tile: radius 14, padding 12x14, gap 2, label 12/700, value 28/800, caption 11/600 */
+  /** The phone tile: radius 14, padding 12x14, gap 2, label 12/700, value 28/800, caption 11/600 (alias of
+   * `density="compact"`) */
   compact?: boolean;
+  /** `regular` is the web tile, `compact` the phone tile of the history, `tight` the 2 x 2 tile of the summary phone
+   * (radius 12, padding 10x12, gap 0, label 12/700, value 26/800, caption 11/600). @default "regular" */
+  density?: "compact" | "regular" | "tight";
   /** An icon before the title (the flame of the streak) */
   icon?: string;
   /** A tile of label/value rows (the counts) instead of a value and a caption */
   rows?: NumberTileRow[];
   testID?: string;
   title: string;
-  /** `warning` and `income` are the soft tints (streak, completion), `muted` the page fill (web record and counts),
-   * `surface` the white tile of the phone */
-  tone: "income" | "muted" | "surface" | "warning";
+  /** `warning`, `income` and `expense` are the soft tints (streak, completion, missed), `muted` the page fill (web
+   * record and counts), `surface` the white tile of the phone */
+  tone: "expense" | "income" | "muted" | "surface" | "warning";
   value?: string;
 }
 
@@ -44,6 +48,14 @@ const PHONE = {
   title: 12,
   value: 28,
 };
+const TIGHT = {
+  caption: 11,
+  gap: 0,
+  padding: { horizontal: 12, vertical: 10 },
+  radius: 12,
+  title: 12,
+  value: 26,
+};
 const ROWS_WEB = { gap: 8, size: 14 };
 const ROWS_PHONE = { gap: 4, size: 13 };
 
@@ -51,14 +63,17 @@ const ROWS_PHONE = { gap: 4, size: 13 };
  * tinted, record and counts are plain; the value goes on the id so a `text:` assertion matches it. */
 function NumberTile(props: NumberTileProps) {
   const { colors } = useKitTheme();
-  const exact = props.compact ? PHONE : WEB;
+  const density = props.density ?? (props.compact ? "compact" : "regular");
+  const exact = { compact: PHONE, regular: WEB, tight: TIGHT }[density];
+  const small = density !== "regular";
   const palette = {
+    expense: { background: colors.expenseSoft, ink: colors.expense },
     income: { background: colors.incomeSoft, ink: colors.income },
     muted: { background: colors.background, ink: colors.textPrimary },
     surface: { background: colors.surface, ink: colors.textPrimary },
     warning: { background: colors.warningSoft, ink: colors.warning },
   }[props.tone];
-  const rows = props.compact ? ROWS_PHONE : ROWS_WEB;
+  const rows = small ? ROWS_PHONE : ROWS_WEB;
   const styles = StyleSheet.create({
     root: {
       backgroundColor: palette.background,
@@ -75,11 +90,7 @@ function NumberTile(props: NumberTileProps) {
     <View style={styles.root} testID={props.testID && `${props.testID}-tile`}>
       <View style={styles.title}>
         {props.icon ? (
-          <Icon
-            color={palette.ink}
-            name={props.icon}
-            size={props.compact ? 14 : 16}
-          />
+          <Icon color={palette.ink} name={props.icon} size={small ? 14 : 16} />
         ) : null}
         <Text.Caption
           color={palette.ink}

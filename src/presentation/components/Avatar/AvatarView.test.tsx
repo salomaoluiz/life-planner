@@ -83,3 +83,29 @@ it("SHOULD draw the neutral tone WHEN neutral is set, whatever the name (spec 17
   render(<Avatar name="·" neutral testID="avatar" />);
   expect(style().backgroundColor).toBe(lightTheme.colors.surfaceRaised);
 });
+
+describe("solid disc (spec 183)", () => {
+  it("SHOULD fill the disc with the tone colour AND draw the initial at the exact size", () => {
+    render(
+      <Avatar
+        diameter={36}
+        initialSize={14}
+        name="Marina"
+        solid="warning"
+        testID="avatar"
+      />,
+    );
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId("avatar").props.style),
+    ).toEqual(
+      expect.objectContaining({
+        backgroundColor: lightTheme.colors.warning,
+        height: 36,
+      }),
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("avatar-initial").props.style),
+    ).toEqual(expect.objectContaining({ fontSize: 14 }));
+  });
+});

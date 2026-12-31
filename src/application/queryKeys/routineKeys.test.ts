@@ -74,3 +74,44 @@ it("SHOULD key the task history by task, month AND period (spec 182)", () => {
     "t-1",
   ]);
 });
+
+it("SHOULD key the report by period, start AND owner, with the defaults (spec 183)", () => {
+  expect(routineKeys.report("WEEK", undefined, undefined)).toEqual([
+    "routines",
+    "report",
+    "WEEK",
+    "current",
+    "ALL",
+  ]);
+  expect(routineKeys.report("MONTH", "2026-11-01", "f-1")).toEqual([
+    "routines",
+    "report",
+    "MONTH",
+    "2026-11-01",
+    "f-1",
+  ]);
+  expect(
+    routineKeys.personReport("u-1", "MONTH", "2026-11-01", "f-1", "MISSED"),
+  ).toEqual([
+    "routines",
+    "report",
+    "person",
+    "u-1",
+    "MONTH",
+    "2026-11-01",
+    "f-1",
+    "MISSED",
+  ]);
+  expect(
+    routineKeys.personReport("u-1", "WEEK", undefined, undefined, undefined),
+  ).toEqual([
+    "routines",
+    "report",
+    "person",
+    "u-1",
+    "WEEK",
+    "current",
+    "ALL",
+    "ALL",
+  ]);
+});

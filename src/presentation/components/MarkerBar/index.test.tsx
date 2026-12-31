@@ -74,3 +74,27 @@ it("SHOULD paint planned with the accent", () => {
     borderRadius: 5,
   });
 });
+
+it.each([
+  ["accent", lightTheme.colors.accent],
+  ["income", lightTheme.colors.income],
+  ["warning", lightTheme.colors.warning],
+] as const)(
+  "SHOULD paint the person tone %s on the fill (spec 183)",
+  (tone, color) => {
+    setup({ markerRatio: 0.5, tone });
+
+    expect(style("bar-fill").backgroundColor).toBe(color);
+    expect(style("bar-marker").width).toBe(2);
+  },
+);
+
+it("SHOULD paint the exact colour of a routine over the tone (spec 183)", () => {
+  setup({ color: "#123456", height: 8 });
+
+  expect(style("bar-fill")).toMatchObject({
+    backgroundColor: "#123456",
+    borderRadius: 4,
+    height: 8,
+  });
+});

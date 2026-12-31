@@ -220,6 +220,11 @@ export {
 export { default as PersonBarRow, PersonBarRowProps } from "./PersonBarRow";
 export { default as Picker } from "./Picker";
 export { default as PieBreakdown, PieBreakdownProps } from "./PieBreakdown";
+export {
+  default as PillSwitch,
+  PillSwitchOption,
+  PillSwitchProps,
+} from "./PillSwitch";
 export { default as ProgressBar, ProgressBarProps } from "./ProgressBar";
 export { default as ProgressChip, ProgressChipProps } from "./ProgressChip";
 export { default as QrCode, QrCodeProps } from "./QrCode";
@@ -266,6 +271,8 @@ export {
   StackedColumnSegment,
   StackedColumnsProps,
 } from "./StackedColumns";
+export { default as StateRow, StateRowProps } from "./StateRow";
+export { default as StatMini, StatMiniProps } from "./StatMini";
 export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as StatusPanel, StatusPanelProps } from "./StatusPanel";

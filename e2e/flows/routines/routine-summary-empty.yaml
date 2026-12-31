@@ -1,0 +1,111 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-summary-empty
+tags:
+  - routines
+  - spec-183
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 183: the empty states and the Personal chip. (a) A new account without a routine: "Create a routine to see the summary"
+# and its button goes to Routines. (b) A personal routine whose only occurrence is today (open, never counted): "Nothing closed in
+# this period yet" and the tiles read "—". (c) With a family and the report seed, the Personal chip shows only the viewer card:
+# no member card and no "No fixed owner". Traps: (3) the chips are a wrapper view with per-chip ids; (6) names are never asserted;
+# (5) the cards are below the fold (scroll-to); the browser does not learn about API writes, so each step reloads with
+# login-by-token.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/summary
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.empty"
+    timeout: 20000
+- assertVisible: "Create a routine to see the summary"
+- tapOn:
+    id: "routines.summary.empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.empty"
+    timeout: 20000
+# (b) A personal routine with a task that starts today: nothing is closed yet.
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Personal
+- evalScript: ${output.PERSONAL_ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.PERSONAL_ROUTINE}
+      NAME: E2E Today only
+      ASSIGNEES: ${output.OWNER_USER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/summary
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.nothingClosed"
+    timeout: 20000
+- assertVisible: "Nothing closed in this period yet"
+- assertVisible:
+    id: "routines.summary.overview.rate"
+    text: "—"
+# (c) A family with the report seed: Personal shows only the viewer.
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-report.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      FAMILY_ID: ${output.FAMILY_ID}
+      OWNER_USER_ID: ${output.OWNER_USER_ID}
+      MEMBER_USER_ID: ${output.MEMBER_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/summary
+- extendedWaitUntil:
+    visible:
+      id: "routines.summary.owners"
+    timeout: 20000
+- tapOn:
+    id: "routines.summary.owner.PERSONAL"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.summary.person.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.summary.person.${output.OWNER_USER_ID}"
+- assertNotVisible:
+    id: "routines.summary.person.${output.MEMBER_ID}"
+- assertNotVisible:
+    id: "routines.summary.unowned"

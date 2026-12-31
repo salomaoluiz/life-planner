@@ -64,13 +64,16 @@ export function toNoticeChips(
   compact: boolean,
   t: Translate,
 ): NoticeChipUI[] {
-  return notices.types.map((item) => ({
-    enabled: item.enabled,
-    label: t(
-      `routines.notices.${compact ? "chipShort" : "chip"}.${item.type}` as TranslationKeys,
-    ),
-    type: item.type,
-  }));
+  // Spec 183: the weekly report belongs to the owner, never to one routine: it is not a chip here.
+  return notices.types
+    .filter((item) => item.type !== "ROUTINE_REPORT")
+    .map((item) => ({
+      enabled: item.enabled,
+      label: t(
+        `routines.notices.${compact ? "chipShort" : "chip"}.${item.type}` as TranslationKeys,
+      ),
+      type: item.type,
+    }));
 }
 
 export function toNoticeRows(

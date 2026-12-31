@@ -34,10 +34,12 @@ export interface BottomSheetProps {
   footerStart?: React.ReactNode;
   /** Spec 177: `request` draws the frame of the request dialogs exactly (radius 24, header with a line, 22/800 title,
    * square close button, body and footer paddings; on the phone grabber 40x5, padding 12x16x20, title 20/800) */
-  frame?: "notices" | "request";
+  frame?: "notices" | "person" | "request";
   /** Spec 180: `notices` draws the routine notices dialog exactly (radius 22, header without a line, 22/800 title, outlined
    * 44 px close button, body 20x32x28 with gap 20; on the phone grabber 40x4, padding 10x16x24, gap 12, 18/800 title and
    * no close button: the sheet closes by the backdrop or a swipe) */
+  /** Spec 183: `person` is the notices frame with a header of padding 20x28 and a line under it, a 20/800 title and a 13/700
+   * subtitle on the dialog; the body of the dialog has no padding (the views draw their columns) */
   headerTrailing?: React.ReactNode;
   /** Drawn before the title in the header, e.g. the tile of the routine a task belongs to (spec 173) */
   leading?: React.ReactNode;
@@ -71,7 +73,8 @@ function BottomSheet(props: BottomSheetProps) {
   const isForm =
     props.size === "form" || props.size === "wizard" || props.size === "fluid";
   const wideForm = wide && isForm;
-  const notices = props.frame === "notices";
+  const person = props.frame === "person";
+  const notices = props.frame === "notices" || person;
   const request = props.frame === "request" || notices;
   const fluid =
     wideForm && props.size === "fluid" ? fluidSheetSize(window) : undefined;
@@ -154,7 +157,7 @@ function BottomSheet(props: BottomSheetProps) {
 
   function titleSize() {
     if (wideForm) {
-      return 22;
+      return person ? 20 : 22;
     }
 
     return notices ? 18 : 20;
@@ -162,7 +165,10 @@ function BottomSheet(props: BottomSheetProps) {
 
   function subtitleStyle() {
     if (notices) {
-      return { size: wideForm ? 13 : 12, weight: "600" as const };
+      return {
+        size: wideForm ? 13 : 12,
+        weight: person && wideForm ? ("700" as const) : ("600" as const),
+      };
     }
 
     return { size: 13, weight: "700" as const };

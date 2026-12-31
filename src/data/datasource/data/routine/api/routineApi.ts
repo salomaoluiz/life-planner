@@ -5,6 +5,7 @@ import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
+import RoutineReportModel from "@data/models/routine/RoutineReportModel";
 import RoutineSwapModel from "@data/models/routine/RoutineSwapModel";
 import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
@@ -216,6 +217,39 @@ export const routineApi: RoutineDatasource = {
     } catch (error) {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - getRoutineOverdue",
+        ownerId,
+      });
+    }
+  },
+  async getRoutinePersonReport({ filter, ownerId, period, start, userKey }) {
+    try {
+      return RoutineReportModel.toPersonReport(
+        await api.get<Json>(
+          `${BASE}/report/person/${encodeURIComponent(userKey)}${query({
+            filter,
+            ownerId,
+            period,
+            start,
+          })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutinePersonReport",
+        ownerId,
+      });
+    }
+  },
+  async getRoutineReport({ ownerId, period, start }) {
+    try {
+      return RoutineReportModel.toReport(
+        await api.get<Json>(
+          `${BASE}/report${query({ ownerId, period, start })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineReport",
         ownerId,
       });
     }

@@ -1,0 +1,63 @@
+import { StyleSheet } from "react-native";
+
+// Spec 183 (artboards "Web · Resumo" and "Celular · Resumo do mês"): layout only; the radii, tints, bars and tiles live in
+// the kit (`SurfaceBlock`, `NumberTile`, `StackedColumns`, `MarkerBar`, `StatMini`, `PillSwitch`).
+const styles = StyleSheet.create({
+  alertRow: { gap: 2 },
+  bottom: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 20,
+  },
+  card: { flexBasis: 280, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  cardBody: { gap: 12 },
+  cardBodyCompact: { gap: 10 },
+  cardHead: { alignItems: "center", flexDirection: "row", gap: 10 },
+  chart: { gap: 8 },
+  chartHead: { alignItems: "center", flexDirection: "row", gap: 14 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chipsScroll: { gap: 8 },
+  column: { gap: 20 },
+  columnCompact: { gap: 14 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
+  group: { gap: 6 },
+  groupTitle: { alignItems: "center", flexDirection: "row", gap: 6 },
+  grow: { flex: 1, minWidth: 0 },
+  highlights: { flex: 1, flexBasis: 420, flexShrink: 1, minWidth: 0 },
+  legend: { alignItems: "center", flexDirection: "row", gap: 14 },
+  mini: { flexDirection: "row", gap: 8 },
+  peopleHead: { alignItems: "baseline", flexDirection: "row", gap: 10 },
+  period: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  periodCompact: { gap: 10 },
+  periodRow: { alignItems: "center", flexDirection: "row", gap: 8 },
+  periodText: { flexShrink: 1, minWidth: 260 },
+  periodTextCompact: { alignItems: "center", flex: 1 },
+  routineMissed: { width: 96 },
+  routineName: { gap: 2, width: 150 },
+  routineRate: { width: 44 },
+  routineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 12,
+    minHeight: 48,
+    paddingTop: 8,
+  },
+  routineRowCompact: { gap: 6, minHeight: 44 },
+  routines: { flex: 1, flexBasis: 520, flexShrink: 1, minWidth: 0 },
+  routineTop: { alignItems: "center", flexDirection: "row", gap: 8 },
+  row: { alignItems: "center", flexDirection: "row", gap: 10 },
+  rowBetween: { flexDirection: "row", justifyContent: "space-between" },
+  section: { gap: 12 },
+  tile: { flexBasis: 150, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  tileCompact: { flexBasis: "47%", flexGrow: 1, minWidth: 0 },
+  tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
+  tileGridCompact: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+});
+
+export default styles;

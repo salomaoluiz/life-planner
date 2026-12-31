@@ -453,6 +453,52 @@ describe("overdue and skip batch (spec 179)", () => {
     );
   });
 
+  it("SHOULD read the report AND the person report, omitting empty query values (spec 183)", async () => {
+    jest.mocked(api.get).mockResolvedValue({ today: "2026-12-24" });
+
+    const report = await routineApi.getRoutineReport({
+      ownerId: "f-1",
+      period: "MONTH",
+      start: "2026-11-01",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/report?ownerId=f-1&period=MONTH&start=2026-11-01",
+    );
+    expect(report.today).toBe("2026-12-24");
+
+    await routineApi.getRoutineReport({ period: "WEEK" });
+
+    expect(api.get).toHaveBeenLastCalledWith("/v1/routines/report?period=WEEK");
+
+    const person = await routineApi.getRoutinePersonReport({
+      filter: "MISSED",
+      period: "WEEK",
+      start: "2026-12-21",
+      userKey: "fm-abc 1",
+    });
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/v1/routines/report/person/fm-abc%201?filter=MISSED&period=WEEK&start=2026-12-21",
+    );
+    expect(person.today).toBe("2026-12-24");
+  });
+
+  it("SHOULD wrap a report error with the datasource name (spec 183)", async () => {
+    jest.mocked(api.get).mockRejectedValue(new Error("boom"));
+
+    await expect(
+      routineApi.getRoutineReport({ period: "WEEK" }),
+    ).rejects.toMatchObject({
+      context: { datasource: "RoutineDatasource - getRoutineReport" },
+    });
+    await expect(
+      routineApi.getRoutinePersonReport({ period: "WEEK", userKey: "u" }),
+    ).rejects.toMatchObject({
+      context: { datasource: "RoutineDatasource - getRoutinePersonReport" },
+    });
+  });
+
   it("SHOULD read the history of a task with the month AND the period (spec 182)", async () => {
     jest
       .mocked(api.get)

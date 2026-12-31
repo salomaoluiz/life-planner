@@ -73,7 +73,13 @@ class NotificationModels {
       tickMinutes: Number(data.tickMinutes ?? 15),
       timeZone: String(data.timeZone ?? "America/Sao_Paulo"),
       types: Object.fromEntries(
-        NOTIFICATION_TYPES.map((type) => [type, types[type] !== false]),
+        NOTIFICATION_TYPES.map((type) => [
+          type,
+          // Spec 183: the weekly / monthly report is off by default, so a payload without it reads as off.
+          type === "ROUTINE_REPORT"
+            ? types[type] === true
+            : types[type] !== false,
+        ]),
       ) as Record<NotificationType, boolean>,
     };
   }
