@@ -317,3 +317,141 @@ it("SHOULD cancel without writing", () => {
   expect(modalNavigation.closeModal).toHaveBeenCalled();
   expect(mutate).not.toHaveBeenCalled();
 });
+
+it("SHOULD label a payer, an installment plan AND a group linked to another routine", () => {
+  const { result } = setup({
+    page: {
+      ...firstPage,
+      items: [
+        candidate("g-5", {
+          currentRoutine: { id: "r-9", name: "Garden" },
+          groupType: "INSTALLMENT_PLAN",
+          installmentCount: 3,
+          payer: { id: "u-2", name: "Ana" },
+        }),
+      ],
+      suggestions: [],
+    },
+  });
+  const [row] = result.current.vm.items;
+
+  expect(row.meta).toContain(
+    'routines.linkExpenses.candidate.personal {"payer":"Ana"}',
+  );
+  expect(row.meta).toContain(
+    'routines.linkExpenses.candidate.installments {"count":3}',
+  );
+  expect(row.linkedLabel).toBe(
+    'routines.linkExpenses.candidate.linkedTo {"routine":"Garden"}',
+  );
+});
+
+it("SHOULD not load more WHEN there is no next page OR a load is running", async () => {
+  const execute = jest.mocked(
+    useCases.getRoutineExpenseCandidatesUseCase.execute,
+  );
+  const last = setup({ page: { ...firstPage, nextCursor: null } });
+
+  await act(async () => last.result.current.vm.onLoadMore());
+
+  expect(execute).not.toHaveBeenCalled();
+
+  const busy = setup();
+  let release: (value: unknown) => void = () => undefined;
+
+  execute.mockReturnValue(
+    new Promise((resolve) => (release = resolve)) as never,
+  );
+  act(() => {
+    void busy.result.current.vm.onLoadMore();
+  });
+  await act(async () => busy.result.current.vm.onLoadMore());
+
+  expect(execute).toHaveBeenCalledTimes(1);
+  await act(async () =>
+    release({ categories: {}, items: [], nextCursor: null, suggestions: [] }),
+  );
+});
+
+it("SHOULD drop a page that arrives after the search changed", async () => {
+  const { result } = setup();
+  let release: (value: unknown) => void = () => undefined;
+
+  jest
+    .mocked(useCases.getRoutineExpenseCandidatesUseCase.execute)
+    .mockReturnValue(new Promise((resolve) => (release = resolve)) as never);
+  act(() => {
+    void result.current.vm.onLoadMore();
+  });
+  act(() => result.current.vm.onQueryChange("vet"));
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  await act(async () =>
+    release({
+      categories: {},
+      items: [candidate("g-late")],
+      nextCursor: null,
+      suggestions: [],
+    }),
+  );
+
+  expect(result.current.vm.items.map((row) => row.groupId)).not.toContain(
+    "g-late",
+  );
+});
+
+it("SHOULD join a second extra page to the first one AND ignore a toggle of an unknown row", async () => {
+  const { result } = setup();
+  const execute = jest.mocked(
+    useCases.getRoutineExpenseCandidatesUseCase.execute,
+  );
+
+  execute.mockResolvedValueOnce({
+    categories: {},
+    items: [candidate("g-4")],
+    nextCursor: "next",
+    suggestions: [],
+  });
+  execute.mockResolvedValueOnce({
+    categories: {},
+    items: [candidate("g-5")],
+    nextCursor: null,
+    suggestions: [],
+  });
+
+  await act(async () => result.current.vm.onLoadMore());
+  await act(async () => result.current.vm.onLoadMore());
+  act(() => result.current.vm.onToggle("SINGLE:unknown"));
+
+  expect(result.current.vm.items.map((row) => row.groupId)).toEqual([
+    "g-3",
+    "g-4",
+    "g-5",
+  ]);
+  expect(result.current.vm.selectedCount).toBe(0);
+});
+
+it("SHOULD hand the candidates use case to the query AND the link use case to the mutation", async () => {
+  setup();
+  const query = jest.mocked(useQuery).mock.calls[0][0];
+  const mutation = jest.mocked(useMutation).mock.calls[0][0];
+
+  jest
+    .mocked(useCases.getRoutineExpenseCandidatesUseCase.execute)
+    .mockResolvedValue(firstPage);
+  await query.fetch();
+  await mutation.fetch({ items: [{ groupId: "g-1", groupType: "SINGLE" }] });
+
+  expect(
+    jest.mocked(useCases.getRoutineExpenseCandidatesUseCase.execute),
+  ).toHaveBeenCalledWith(
+    expect.objectContaining({ q: undefined, routineId: "r-1" }),
+  );
+  expect(
+    jest.mocked(useCases.linkRoutineExpensesUseCase.execute),
+  ).toHaveBeenCalledWith({
+    items: [{ groupId: "g-1", groupType: "SINGLE" }],
+    routineId: "r-1",
+  });
+});

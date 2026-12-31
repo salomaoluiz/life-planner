@@ -208,3 +208,42 @@ it("SHOULD hand the menu button to menuWrap WHEN given, so a menu can anchor to 
   expect(screen.getByTestId("anchor")).toBeTruthy();
   expect(onMenu).toHaveBeenCalledTimes(1);
 });
+
+it("SHOULD run the unlink action WHEN the compact row gets the accessibility action", () => {
+  const onUnlink = setup({ size: "compact" });
+  const root = screen.getByTestId("row");
+
+  expect(root.props.accessibilityActions).toEqual([
+    { label: "Unlink", name: "activate" },
+  ]);
+  act(() => {
+    root.props.onAccessibilityAction();
+  });
+
+  expect(onUnlink).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD offer no accessibility action AND ignore the gesture WHEN the compact row cannot be unlinked", () => {
+  setup({ onUnlink: undefined, size: "compact" });
+
+  expect(screen.getByTestId("row").props.accessibilityActions).toBeUndefined();
+  act(() => {
+    screen.getByTestId("row").props.onAccessibilityAction();
+  });
+  expect(
+    screen
+      .getByTestId("row.content")
+      .props.onMoveShouldSetResponder(touchEvent(-80)),
+  ).toBe(false);
+});
+
+it("SHOULD claim a horizontal move WHEN the compact row can be unlinked", () => {
+  setup({ size: "compact" });
+  const content = screen.getByTestId("row.content");
+  const event = touchEvent(-80);
+
+  event.touchHistory.mostRecentTimeStamp = 2;
+  content.props.onMoveShouldSetResponderCapture(event);
+
+  expect(content.props.onMoveShouldSetResponder(event)).toBe(true);
+});

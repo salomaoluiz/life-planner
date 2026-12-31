@@ -43,6 +43,7 @@ jest.mock("@application/useCases", () => ({
 
 const unlinkMutate = jest.fn();
 const changeMutate = jest.fn();
+const refetch = jest.fn();
 
 const page = {
   categories: categoriesFixture,
@@ -79,6 +80,7 @@ function setup(
     data: "data" in options ? options.data : page,
     error: null,
     isFetching: false,
+    refetch,
     status: "data" in options && !options.data ? "pending" : "success",
   } as never);
   jest.mocked(useMutation).mockImplementation(((props: {
@@ -400,4 +402,143 @@ it("SHOULD open the month menu AND close it when a month is picked", () => {
   act(() => result.current.vm.onMonthMenuOpen());
   act(() => result.current.vm.onMonthMenuClose());
   expect(result.current.vm.monthMenuOpen).toBe(false);
+});
+
+it("SHOULD hand the three use cases to the query AND the mutations", async () => {
+  setup();
+  const query = jest.mocked(useQuery).mock.calls[0][0];
+  const mutations = jest.mocked(useMutation).mock.calls.map(([props]) => props);
+  const unlinkProps = mutations.find(
+    (props) => props.cacheKey[0] === "unlink",
+  ) as never as { fetch: (input: unknown) => Promise<unknown> };
+  const changeProps = mutations.find(
+    (props) => props.cacheKey[0] === "change",
+  ) as never as { fetch: (input: unknown) => Promise<unknown> };
+  const plain = { id: "row-1" };
+
+  jest
+    .mocked(useCases.getRoutineExpensesUseCase.execute)
+    .mockResolvedValue(page);
+
+  await query.fetch();
+  await unlinkProps.fetch({ row: plain, scope: "ALL" });
+  await changeProps.fetch({ row: plain, scope: "ONLY_THIS", taskId: "t-2" });
+
+  expect(
+    jest.mocked(useCases.getRoutineExpensesUseCase.execute),
+  ).toHaveBeenCalledWith({ month: "2026-12", routineId: "r-1" });
+  expect(
+    jest.mocked(useCases.unlinkRoutineExpenseUseCase.execute),
+  ).toHaveBeenCalledWith({ routineId: "r-1", rowId: "row-1", scope: "ALL" });
+  expect(
+    jest.mocked(useCases.changeRoutineExpenseTaskUseCase.execute),
+  ).toHaveBeenCalledWith({
+    routineId: "r-1",
+    rowId: "row-1",
+    scope: "ONLY_THIS",
+    taskId: "t-2",
+  });
+});
+
+it("SHOULD refetch on retry AND close the row menu", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.vm.onRetry());
+  act(() => result.current.vm.onMenuOpen(row(result, "row-1")));
+  act(() => result.current.vm.onMenuClose());
+
+  expect(refetch).toHaveBeenCalledTimes(1);
+  expect(result.current.vm.menuRowId).toBeUndefined();
+});
+
+it("SHOULD do nothing WHEN a dialog answer arrives with no write pending", () => {
+  const { result } = setup();
+
+  act(() => result.current.vm.onScopeConfirm("ALL"));
+  act(() => result.current.vm.onTaskConfirm("t-2"));
+
+  expect(unlinkMutate).not.toHaveBeenCalled();
+  expect(changeMutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD not load more WHEN there is no next page OR a load is running", async () => {
+  const last = setup({}, { data: { ...page, nextCursor: null } });
+
+  await act(async () => last.result.current.vm.onLoadMore());
+
+  expect(
+    jest.mocked(useCases.getRoutineExpensesUseCase.execute),
+  ).not.toHaveBeenCalled();
+
+  const busy = setup();
+  let release: (value: unknown) => void = () => undefined;
+
+  jest
+    .mocked(useCases.getRoutineExpensesUseCase.execute)
+    .mockReturnValue(new Promise((resolve) => (release = resolve)) as never);
+  act(() => {
+    void busy.result.current.vm.onLoadMore();
+  });
+  await act(async () => busy.result.current.vm.onLoadMore());
+
+  expect(
+    jest.mocked(useCases.getRoutineExpensesUseCase.execute),
+  ).toHaveBeenCalledTimes(1);
+  await act(async () =>
+    release({ categories: {}, items: [], nextCursor: null, tasks: {} }),
+  );
+});
+
+it("SHOULD drop a page that arrives after the month changed", async () => {
+  const { result } = setup();
+  let release: (value: unknown) => void = () => undefined;
+
+  jest
+    .mocked(useCases.getRoutineExpensesUseCase.execute)
+    .mockReturnValue(new Promise((resolve) => (release = resolve)) as never);
+  act(() => {
+    void result.current.vm.onLoadMore();
+  });
+  act(() => result.current.vm.onMonthChange("2026-11"));
+  await act(async () =>
+    release({
+      categories: {},
+      items: [itemFixture({ id: "row-late" })],
+      nextCursor: null,
+      tasks: {},
+    }),
+  );
+
+  expect(result.current.vm.rows.map((item) => item.id)).not.toContain(
+    "row-late",
+  );
+});
+
+it("SHOULD join the second extra page to the first one", async () => {
+  const { result } = setup();
+  const execute = jest.mocked(useCases.getRoutineExpensesUseCase.execute);
+
+  execute.mockResolvedValueOnce({
+    categories: {},
+    items: [itemFixture({ id: "row-4" })],
+    nextCursor: "next",
+    tasks: {},
+  });
+  execute.mockResolvedValueOnce({
+    categories: {},
+    items: [itemFixture({ id: "row-5" })],
+    nextCursor: null,
+    tasks: {},
+  });
+
+  await act(async () => result.current.vm.onLoadMore());
+  await act(async () => result.current.vm.onLoadMore());
+
+  expect(result.current.vm.rows.map((item) => item.id)).toEqual([
+    "row-1",
+    "row-2",
+    "row-3",
+    "row-4",
+    "row-5",
+  ]);
 });

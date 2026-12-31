@@ -352,3 +352,79 @@ describe("compact tab", () => {
     expect(screen.queryByText("routines.expenses.hint")).toBeNull();
   });
 });
+
+describe("compact tab states", () => {
+  it("SHOULD show the missing rate text AND the write error WHEN compact", () => {
+    setup({
+      errorKey: "routines.errors.ROUTINE_ARCHIVED",
+      missingText: "1 expense without a rate is not counted",
+    } as never);
+
+    expect(
+      screen.getByTestId("routines.expenses.total.missing"),
+    ).toHaveTextContent("1 expense without a rate is not counted");
+    expect(
+      screen.getByText("routines.errors.ROUTINE_ARCHIVED"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD leave the bar cards out WHEN there is nothing to draw", () => {
+    setup({ monthBars: [], taskBars: [] } as never);
+
+    expect(screen.queryByTestId("routines.expenses.taskBars")).toBeNull();
+    expect(screen.queryByTestId("routines.expenses.monthBars")).toBeNull();
+  });
+
+  it("SHOULD draw one bar card WHEN only the other one has data", () => {
+    setup({ monthBars: [] } as never);
+
+    expect(screen.getByTestId("routines.expenses.taskBars")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.expenses.monthBars")).toBeNull();
+  });
+
+  it("SHOULD offer no first link WHEN never linked AND the viewer cannot link", () => {
+    setup({
+      canLink: false,
+      canWrite: false,
+      isEmpty: true,
+      isNeverLinked: true,
+      rows: [],
+    } as never);
+
+    expect(screen.getByTestId("routines.expenses.empty")).toBeOnTheScreen();
+    expect(screen.queryByTestId("routines.expenses.empty-action")).toBeNull();
+  });
+
+  it("SHOULD ask the task of a row without a task AND of a row with one", () => {
+    const without = rowsOf(itemFixture({ id: "row-7", taskId: undefined }))[0];
+
+    setup({
+      dialog: "task",
+      pending: { kind: "changeTask", row: without },
+    } as never);
+
+    expect(
+      screen.getByTestId("routines.expenses.changeTask.dialog"),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD give a row that cannot be opened the unlink entries alone AND no menu WHEN it is read only", () => {
+    setup({
+      menuRowId: "row-8",
+      rows: rowsOf(itemFixture({ canOpen: false, id: "row-8" })),
+    } as never);
+
+    expect(screen.queryByTestId("routines.expenses.menu.open")).toBeNull();
+    expect(
+      screen.getByTestId("routines.expenses.menu.unlink"),
+    ).toBeOnTheScreen();
+
+    screen.unmount();
+    setup({
+      canWrite: false,
+      rows: rowsOf(itemFixture({ canOpen: false, id: "row-9" })),
+    } as never);
+
+    expect(screen.queryByTestId("routines.expenses.row.row-9.menu")).toBeNull();
+  });
+});

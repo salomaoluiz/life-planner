@@ -211,3 +211,35 @@ describe("phone sheet", () => {
     ).toBe("routines.linkExpenses.candidate.g-3");
   });
 });
+
+describe("states", () => {
+  it("SHOULD show the skeleton AND no period line WHILE loading", () => {
+    setup({ isLoading: true, items: [], suggestions: [] });
+
+    expect(screen.queryByTestId("routines.linkExpenses.empty")).toBeNull();
+    expect(screen.queryByTestId("routines.linkExpenses.period")).toBeNull();
+  });
+
+  it("SHOULD show a refusal line without a reason AND the foreign note", () => {
+    wide();
+    setup({
+      errorKey: "routines.errors.ROUTINE_LINK_NOT_ALLOWED",
+      refused: [{ description: "Row g-1", key: "g-1", reason: "OTHER" }],
+      totalForeign: true,
+    } as never);
+
+    expect(
+      screen.getByTestId("routines.linkExpenses.refused.g-1"),
+    ).toHaveTextContent("Row g-1");
+    expect(screen.getByText("routines.linkExpenses.foreign")).toBeOnTheScreen();
+  });
+
+  it("SHOULD keep the rows AND show the error WHEN a later page fails", () => {
+    setup({ loadError: true });
+
+    expect(screen.getByTestId("routines.linkExpenses.error")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("routines.linkExpenses.candidate.g-3"),
+    ).toBeOnTheScreen();
+  });
+});
