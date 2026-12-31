@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Caller env: TOKEN, LANGUAGE (en-US or pt-BR). Saves the user language through PATCH /v1/user/me (fix 14).
+- runScript:
+    file: ../../scripts/setup/set-user-language.js
+    env:
+      TOKEN: ${TOKEN}
+      LANGUAGE: ${LANGUAGE}

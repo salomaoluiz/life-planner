@@ -5,6 +5,7 @@ import { LogBox } from "react-native";
 import GlobalProviders from "@/src/providers";
 import { ErrorBoundary, MonitoringWrapper } from "@infrastructure/monitoring";
 import { useInitializeRouter } from "@navigation";
+import { UserLanguageSync } from "@presentation/i18n";
 import { useNavigationTheme } from "@presentation/theme";
 import {
   GenericErrorBoundary,
@@ -27,6 +28,7 @@ function RootLayout() {
   return (
     <ErrorBoundary FallbackComponent={GlobalBoundaryFallback}>
       <GlobalProviders>
+        <UserLanguageSync />
         <ErrorBoundary FallbackComponent={GenericErrorBoundary}>
           <RenderStack />
         </ErrorBoundary>

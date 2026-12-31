@@ -1,4 +1,4 @@
-import { availableLanguages } from "@presentation/i18n/translations";
+import { Language, resolveDeviceLanguage } from "./languages";
 
 export enum ThemeMode {
   DARK = "DARK",
@@ -7,12 +7,12 @@ export enum ThemeMode {
 }
 
 interface IConfigsEntity {
-  language: (typeof availableLanguages)[number];
+  language: Language;
   themeMode: ThemeMode;
 }
 
 class ConfigsEntity {
-  language: (typeof availableLanguages)[number];
+  language: Language;
   themeMode: ThemeMode;
 
   constructor(params: IConfigsEntity) {
@@ -20,9 +20,10 @@ class ConfigsEntity {
     this.themeMode = params.themeMode;
   }
 
-  static defaultConfigs(): ConfigsEntity {
+  // The language defaults to the device language (fix 14 FR 7); the infrastructure supplies the device tag.
+  static defaultConfigs(deviceLanguageTag?: string): ConfigsEntity {
     return new ConfigsEntity({
-      language: "en-US",
+      language: resolveDeviceLanguage(deviceLanguageTag),
       themeMode: ThemeMode.SYSTEM,
     });
   }

@@ -1,7 +1,7 @@
 import ConfigsEntity, {
   ThemeMode,
 } from "@domain/entities/configs/ConfigsEntity";
-import { availableLanguages } from "@presentation/i18n/translations";
+import { Language } from "@domain/entities/configs/languages";
 
 class ConfigsEntityFixture {
   value = {} as ConfigsEntity;
@@ -22,7 +22,7 @@ class ConfigsEntityFixture {
     return this;
   }
 
-  withLanguage(language: (typeof availableLanguages)[number]) {
+  withLanguage(language: Language) {
     this.value.language = language;
 
     return this;

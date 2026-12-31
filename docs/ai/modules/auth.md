@@ -109,3 +109,11 @@ presentation: src/presentation/screens/Config/containers/DeleteAccount (index.ts
 flow: Settings "Delete account" -> ConfirmDialog (names owned families) -> BottomSheet with email TextField (submit enabled when trimmed+lowercased email equals the user's) -> request; success = same cleanup as Logout + setAccountDeletedNotice + router.replace("/login")
 login notice: auth.login.account-deleted-notice (i18n login.accountDeletedNotice)
 ```
+
+## Language kept per user (fix 14)
+
+```yaml
+device configs: language + theme live in persistent storage (`StorageKeys.string.DEVICE_CONFIGS` = "@device_configs"), NOT in the cache; logout and session expiry (cache.invalidateAll) keep them. getConfigs migrates the legacy cache entry once and defaults the language from the device (`resolveDeviceLanguage`: pt* -> pt-BR, else en-US; tag from `@infrastructure/locale`).
+profile: GET /v1/user/me `language` (en-US | pt-BR | null) -> UserModel/UserProfileEntity/UserDTO `language`; the cached profile carries it (a cached profile without it is read again from the API).
+sync: `UserLanguageSync` (mounted in app/_layout, hook `useSyncUserLanguage`) runs `syncUserLanguageUseCase` once per session after the profile arrives: server language set and different -> saved on the device and applied; server null -> `userRepository.updateLanguage(shown)` (PATCH /v1/user/me, failure swallowed, retried next start).
+```

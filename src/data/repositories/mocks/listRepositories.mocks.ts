@@ -532,6 +532,7 @@ const repositoriesMocks: Repositories = {
     getOwners: jest.fn(),
     getUser: jest.fn(),
     getUserById: jest.fn(),
+    updateLanguage: jest.fn(),
   },
   versionRepository: {
     getVersionInfo: jest.fn(),

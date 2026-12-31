@@ -4,6 +4,7 @@ import * as deleteAccount from "../deleteAccount";
 import * as getOwners from "../getOwners";
 import * as getUser from "../getUser";
 import * as getUserById from "../getUserById";
+import * as updateLanguage from "../updateLanguage";
 import userRepositoryImpl from "../userRepositoryImpl";
 
 // region mocks
@@ -24,6 +25,9 @@ getUserSpy.mockResolvedValue("getUser response" as never);
 const getUserByIdSpy = jest.spyOn(getUserById, "default");
 getUserByIdSpy.mockResolvedValue("getUserById response" as never);
 
+const updateLanguageSpy = jest.spyOn(updateLanguage, "default");
+updateLanguageSpy.mockResolvedValue("updateLanguage response" as never);
+
 // endregion spies
 
 beforeEach(() => {
@@ -39,6 +43,7 @@ const spies = {
   getOwners: getOwnersSpy,
   getUser: getUserSpy,
   getUserById: getUserByIdSpy,
+  updateLanguage: updateLanguageSpy,
 };
 
 const mocks = {

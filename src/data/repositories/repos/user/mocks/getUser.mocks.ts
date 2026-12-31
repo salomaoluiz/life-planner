@@ -9,6 +9,7 @@ const userModelMock = new UserModel({
   avatarURL: "https://example.com/avatar.jpg",
   email: "test@gmail.com",
   id: "05ff9a60-a7a4-44f7-a1d6-d82ce68fc9b6",
+  language: "en-US",
   name: "Test User",
 });
 // endregion mocks

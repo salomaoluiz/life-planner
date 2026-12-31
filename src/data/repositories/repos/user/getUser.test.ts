@@ -1,3 +1,4 @@
+import UserModel from "@data/models/user/UserModel";
 import UserProfileEntity from "@domain/entities/user/UserProfileEntity";
 import { CacheStringKeys } from "@infrastructure/cache";
 
@@ -16,6 +17,7 @@ it("SHOULD return the user WHEN has a user in the cache", async () => {
     new UserProfileEntity({
       email: mocks.userModel.email,
       id: mocks.userModel.id,
+      language: mocks.userModel.language,
       name: mocks.userModel.name,
       photoUrl: mocks.userModel.avatarURL,
     }),
@@ -40,8 +42,33 @@ it("SHOULD return the user WHEN has no user in the cache", async () => {
     new UserProfileEntity({
       email: mocks.userModel.email,
       id: mocks.userModel.id,
+      language: mocks.userModel.language,
       name: mocks.userModel.name,
       photoUrl: mocks.userModel.avatarURL,
     }),
   );
+});
+
+it("SHOULD read the API again WHEN the cached profile has no language (cached before fix 14)", async () => {
+  spies.cache.get.mockReturnValue({
+    email: mocks.userModel.email,
+    id: mocks.userModel.id,
+    name: mocks.userModel.name,
+  });
+  spies.userDatasource.getUser.mockResolvedValue(mocks.userModel);
+
+  await setup();
+
+  expect(spies.userDatasource.getUser).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD carry the language of the profile", async () => {
+  spies.cache.get.mockReturnValue(undefined);
+  spies.userDatasource.getUser.mockResolvedValue(
+    new UserModel({ ...mocks.userModel, language: "pt-BR" }),
+  );
+
+  const result = await setup();
+
+  expect(result.language).toBe("pt-BR");
 });

@@ -1,3 +1,5 @@
+import { AVAILABLE_LANGUAGES } from "@domain/entities/configs/languages";
+
 import enUS from "./en-US";
 import ptBR from "./pt-BR";
 
@@ -6,6 +8,6 @@ export const translations = {
   "pt-BR": ptBR,
 };
 
-export const availableLanguages = ["en-US", "pt-BR"] as const;
+export const availableLanguages = AVAILABLE_LANGUAGES;
 
 export const fallbackLanguage = "en-US";
