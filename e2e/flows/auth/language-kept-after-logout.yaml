@@ -29,6 +29,8 @@ onFlowComplete:
       id: "auth.login.welcome"
       text: "Bem-vindo ao Life Planner"
     timeout: 20000
+# Reopen the app (state kept): the Home still mounted behind Config shows its error screen after a logout.
+- launchApp
 - runFlow:
     file: ../../subflows/login.yaml
     env:
