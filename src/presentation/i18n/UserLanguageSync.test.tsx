@@ -2,8 +2,8 @@ import { render } from "@tests";
 
 import { useProviderLoader } from "@providers/loader";
 
-import useSyncUserLanguage from "./useSyncUserLanguage";
 import UserLanguageSync from "./UserLanguageSync";
+import useSyncUserLanguage from "./useSyncUserLanguage";
 
 jest.mock("@providers/loader");
 jest.mock("./useSyncUserLanguage");
