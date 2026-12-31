@@ -89,6 +89,7 @@ function MissedRow(props: {
           onSkip={() => vm.onSkip(first.ui)}
           onSwap={noop}
           onUndo={noop}
+          onViewHistory={() => vm.onViewHistory(first.ui)}
           today={vm.today}
           visible={menuOpen}
         />

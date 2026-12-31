@@ -134,6 +134,15 @@ describe("isValidBase", () => {
     expect(isValidBase("/routines")).toBe(true);
     expect(isValidBase("/routines/detail/routine-1")).toBe(true);
     expect(isValidBase("/routines/detail/routine-1/extra")).toBe(false);
+    expect(isValidBase("/routines/tasks/task-1/history")).toBe(true);
+    expect(isValidBase("/routines/tasks/task-1")).toBe(false);
+    expect(isValidBase("/routines/tasks/task-1/history/extra")).toBe(false);
+    expect(
+      splitModalPath("/routines/tasks/task-1/history/routines_skip"),
+    ).toMatchObject({
+      base: "/routines/tasks/task-1/history",
+      modal: "routines_skip",
+    });
     expect(isValidBase("/routines/today")).toBe(true);
     expect(isValidBase("/routines/week")).toBe(true);
     expect(isValidBase("/routines/routines_routine_form")).toBe(false);

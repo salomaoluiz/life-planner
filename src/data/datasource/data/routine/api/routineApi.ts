@@ -1,4 +1,5 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
+import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
 import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
 import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
@@ -234,6 +235,20 @@ export const routineApi: RoutineDatasource = {
       return handleRoutineApiError(error, {
         datasource: "RoutineDatasource - getRoutines",
         ownerId,
+      });
+    }
+  },
+  async getRoutineTaskHistory({ month, period, taskId }) {
+    try {
+      return RoutineHistoryModel.toHistory(
+        await api.get<Json>(
+          `${BASE}/tasks/${taskId}/history${query({ month, period })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getRoutineTaskHistory",
+        taskId,
       });
     }
   },

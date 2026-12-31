@@ -14,8 +14,10 @@ export interface BadgeProps {
   /** Spec 177: `compact` is the phone row badge (radius 9, padding 3x8, 11/800); with `variant="soft"` it keeps that size */
   /** Spec 179: `tag` is the 22 px list tag (radius 11, padding 0x8, 12/800), `tagCompact` the 20 px phone tag (radius 10, padding 0x7, 11/800), `note` the wrapping alert line (radius 8, padding 4x6, 11/800) */
   /** Spec 180: `notice` is the notice center badge (22 px, radius 11, padding 0x8, 11/800, letter spacing 0.05em, uppercase), `pill` the 32 px type chip (radius 16, padding 0x12, 13/800), `pillCompact` the 28 px sheet chip (radius 14, padding 0x10, 12/800) */
+  /** Spec 182: `chip` is the task row chip of the routine detail (28 px, radius 14, padding 0x10, gap 5, 13/800); it also sets `nativeID` so an id lookup finds its label */
   /** Spec 181: `home` is the "Any member" badge of the Home rows on web (22 px, radius 11, padding 0x8, 11/800); the phone one is `tagCompact` (same numbers) */
   size?:
+    | "chip"
     | "compact"
     | "default"
     | "home"
@@ -35,6 +37,8 @@ export interface BadgeProps {
 
 interface ExactBadge {
   fontSize: number;
+  /** The gap between the icon and the label in px (default 4) */
+  gap?: number;
   height?: number;
   /** Letter spacing in em (the notice badge) */
   letterSpacing?: number;
@@ -110,6 +114,16 @@ const PILL_COMPACT: ExactBadge = {
   radius: 14,
 };
 
+// Spec 182 (artboard "Detalhe da rotina com sequência"): the streak and the rate chips of a task row.
+const CHIP: ExactBadge = {
+  fontSize: 13,
+  gap: 5,
+  height: 28,
+  paddingHorizontal: 10,
+  paddingVertical: 0,
+  radius: 14,
+};
+
 const NOTE: ExactBadge = {
   fontSize: 11,
   paddingHorizontal: 6,
@@ -153,7 +167,7 @@ function Badge(props: BadgeProps) {
       backgroundColor: tone.background,
       borderRadius: exact ? exact.radius : radius.full,
       flexDirection: "row",
-      gap: spacing.xxs,
+      gap: exact?.gap ?? spacing.xxs,
       height: exact?.height,
       paddingHorizontal: exact ? exact.paddingHorizontal : spacing.xs,
       paddingVertical: exact ? exact.paddingVertical : spacing.xxs,
@@ -163,6 +177,7 @@ function Badge(props: BadgeProps) {
   return (
     <View
       accessibilityLabel={props.accessibilityLabel}
+      nativeID={props.size === "chip" ? props.testID : undefined}
       style={styles.root}
       testID={props.testID}
     >
@@ -186,6 +201,10 @@ function Badge(props: BadgeProps) {
 }
 
 function exactOf(props: BadgeProps): ExactBadge | null {
+  if (props.size === "chip") {
+    return CHIP;
+  }
+
   if (props.size === "home") {
     return HOME;
   }

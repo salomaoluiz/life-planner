@@ -14,6 +14,7 @@ export { default as getRoutineNoticesTodayUseCase } from "./getRoutineNoticesTod
 export { default as getRoutineNoticesUseCase } from "./getRoutineNoticesUseCase";
 export { default as getRoutineOverdueUseCase } from "./getRoutineOverdueUseCase";
 export { default as getRoutinesUseCase } from "./getRoutinesUseCase";
+export { default as getRoutineTaskHistoryUseCase } from "./getRoutineTaskHistoryUseCase";
 export { default as getRoutineUseCase } from "./getRoutineUseCase";
 export { default as getRoutineWeekUseCase } from "./getRoutineWeekUseCase";
 export { default as getSwapOptionsUseCase } from "./getSwapOptionsUseCase";

@@ -255,6 +255,7 @@ const useCases = {
   getRoutineNoticesUseCase: expect.any(Function),
   getRoutineOverdueUseCase: expect.any(Function),
   getRoutinesUseCase: expect.any(Function),
+  getRoutineTaskHistoryUseCase: expect.any(Function),
   getRoutineUseCase: expect.any(Function),
   getRoutineWeekUseCase: expect.any(Function),
   getSavingsCandidatesUseCase: expect.any(Function),

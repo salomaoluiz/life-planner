@@ -1,0 +1,110 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-history-actions
+tags:
+  - routines
+  - spec-182
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 182: an action in the history refreshes the numbers. The history opens from the Today row menu ("View task
+# history"): Undo on yesterday leaves it unmarked while today's occurrence is due, so it is missed at once and the streak
+# reads 0 with "Missed on ..."; Mark done on it brings the streak back to 3. Traps of 173-181: (2) the menu closes, then the push
+# is deferred, so the screen is awaited; (4) the tile values carry the id on the text; (5) the page is swiped with
+# explicit coordinates; (7) dates come from the host clock; (9) the Today menu is opened by its overflow id and closes by
+# choosing an entry; (11) this is the history of one task, not a Today counter.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-history.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+- evalScript: ${output.TASK = output.HISTORY_TASK}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.D0}"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.overflow.${output.TASK}.${output.D0}"
+- tapOn:
+    id: "routines.occurrenceMenu.history"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.streak"
+    timeout: 20000
+- assertVisible:
+    id: "routines.history.streak"
+    text: "3"
+# Undo yesterday: the streak is 0 and says when it was missed.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.month.prev"
+- runFlow:
+    when:
+      true: ${output.D1_PREV == "true"}
+    commands:
+      - tapOn:
+          id: "routines.history.month.prev"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.D1}"
+- tapOn:
+    id: "routines.history.day.${output.D1}"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail.undo"
+- tapOn:
+    id: "routines.history.dayDetail.undo"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.streak"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.streak"
+      text: "0"
+    timeout: 20000
+- assertVisible:
+    id: "routines.history.streak-caption"
+    text: "Missed on.*"
+# Mark it done again from the card: the streak is back to 3.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail.markDone"
+- tapOn:
+    id: "routines.history.dayDetail.markDone"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.streak"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.streak"
+      text: "3"
+    timeout: 20000

@@ -19,7 +19,7 @@ import {
 import useRoutineDetailViewModel from "./useRoutineDetailViewModel";
 
 jest.mock("expo-router", () => ({
-  router: { replace: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock("@infrastructure/fetcher");
@@ -420,4 +420,12 @@ it("SHOULD open the notices modal of the routine AND expose its muted flag (spec
     routineId: "r-1",
   });
   expect(result.current.muted).toBe(false);
+});
+
+it("SHOULD open the history of a task as a screen (spec 182)", () => {
+  const { result } = setup();
+
+  result.current.onViewHistory("t-9");
+
+  expect(router.push).toHaveBeenCalledWith("/routines/tasks/t-9/history");
 });

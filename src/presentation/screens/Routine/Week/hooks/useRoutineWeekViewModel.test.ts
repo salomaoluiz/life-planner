@@ -281,9 +281,11 @@ describe("the detail AND the actions (FR 15-17)", () => {
     act(() => result.current.onAction("change", item));
     act(() => result.current.onAction("markBy", item));
     act(() => result.current.onAction("open", item));
+    act(() => result.current.onAction("history", item));
     act(() => {
       jest.runAllTimers();
     });
+    expect(router.push).toHaveBeenCalledWith("/routines/tasks/dishes/history");
     expect(modalNavigation.openModal).toHaveBeenCalledWith(
       "routines_swap_request",
       expect.objectContaining({ kind: "SWAP" }),

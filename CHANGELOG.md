@@ -3,6 +3,19 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.48.0] - 2026-12-30
+
+### Added
+
+- The history of a task (`/routines/tasks/<id>/history`): a month calendar up to 12 months back with each due date done, done ahead, skipped, missed, overdue or planned, and what happened on a day (who did it, in place of whom, when it was marked, the skip reason), with Undo, Mark done and Skip inside the 7-day window (spec 182).
+- The current streak, the record and the completion rate over 30 days, 90 days or 12 months with the done, skipped and missed counts; "Who did it" with a bar per person and how many times someone covered for another (family routines) (spec 182).
+- A streak chip (from 2 in a row) and a 30-day completion chip on every task of the routine detail, a task menu with "View history", and "streak frozen at N" on archived tasks with their own history (spec 182).
+- "View task history" in the menu of Today, Week and Overdue; a hint in the task form that changing the frequency restarts the streak and the % (spec 182).
+
+### Changed
+
+- A schedule change notice on the history: the numbers count from the change and older marks show as "off schedule" (spec 182).
+
 ## [5.47.0] - 2026-12-30
 
 ### Added

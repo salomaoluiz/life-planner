@@ -1,0 +1,156 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-history-numbers
+tags:
+  - routines
+  - spec-182
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 182: the history of a task, happy path. A daily personal task that started 6 days ago (seed: done, skipped, one
+# miss, three done): the routine detail shows the streak (3) and the rate (80%) chips, the task menu opens "View history",
+# the screen shows streak 3, record "the current one", 80% "4 of 5 closed times" and the counts 4 / 1 / 1, the 90 days chip
+# changes the rate title (the data is younger than 30 days, so the numbers stay: the period maths is unit tested), a done
+# day says "Done by You" and the missed one says nobody marked it and offers Mark done and Skip; a personal routine
+# has no "Who did it". Traps of 173-181: (4) an id with an a11y label exposes only that label, so chips are asserted by
+# their label text and tile values carry the id on the text; (5) the page is one long scroll, so it is swiped with
+# explicit coordinates (subflows/routines/scroll-to); (6) names are never asserted, "You" is; (7) dates come from the host
+# clock; (12) the task menu closes with its entry; (13) entries are tapped by testID; (14) the numbers are per task and
+# are not Today counters.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Home
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/seed-routine-history.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+- evalScript: ${output.TASK = output.HISTORY_TASK}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+# The chips of the task row: Maestro web reads the visible text of the chip ("3", "80%"), not its aria-label; the labels are unit tested.
+- assertVisible:
+    id: "routines.detail.task.${output.TASK}.streak-label"
+    text: "3"
+- assertVisible:
+    id: "routines.detail.task.${output.TASK}.rate-label"
+    text: "80%"
+# The task menu: View history opens the screen.
+- tapOn:
+    id: "routines.detail.task.${output.TASK}.menu"
+- tapOn:
+    id: "routines.detail.task.${output.TASK}.menu.history"
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.streak"
+    timeout: 20000
+- assertVisible:
+    id: "routines.history.streak"
+    text: "3"
+- assertVisible:
+    id: "routines.history.record-caption"
+    text: "the current one"
+- assertVisible:
+    id: "routines.history.rate"
+    text: "80%"
+- assertVisible:
+    id: "routines.history.rate-caption"
+    text: "4 of 5 closed times"
+- assertVisible:
+    id: "routines.history.counts-Done"
+    text: "4"
+- assertVisible:
+    id: "routines.history.counts-Skipped"
+    text: "1"
+- assertVisible:
+    id: "routines.history.counts-Missed"
+    text: "1"
+# The 90 days chip changes the period of the rate. The data is younger than 30 days, so the period is cut by the start of
+# the task and the title reads "since <date>" (FR 14) instead of naming the period.
+- tapOn:
+    id: "routines.history.period.90D"
+- assertVisible:
+    id: "routines.history.rate-title"
+    text: ".*since.*"
+- assertVisible:
+    id: "routines.history.rate"
+    text: "80%"
+# Yesterday: done by the viewer. The previous month arrow first when yesterday is in it.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.month.prev"
+- runFlow:
+    when:
+      true: ${output.D1_PREV == "true"}
+    commands:
+      - tapOn:
+          id: "routines.history.month.prev"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.D1}"
+- tapOn:
+    id: "routines.history.day.${output.D1}"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail"
+- swipe:
+    start: 45%, 70%
+    end: 45%, 40%
+- assertVisible: ".*Done by You.*"
+# D4: nobody marked it, and it is inside the 7-day window, so Mark done and Skip are offered.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.month.prev"
+- runFlow:
+    when:
+      true: ${output.D1_PREV == "false" && output.D4_PREV == "true"}
+    commands:
+      - tapOn:
+          id: "routines.history.month.prev"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.D4}"
+- tapOn:
+    id: "routines.history.day.${output.D4}"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail.markDone"
+- assertVisible: ".*Nobody marked it.*"
+- assertVisible:
+    id: "routines.history.dayDetail.skip"
+# A personal routine shows no "Who did it".
+- assertNotVisible:
+    id: "routines.history.doers"

@@ -147,3 +147,41 @@ it("SHOULD leave Skip out WHEN hideSkip AND offer a first Mark done entry (spec 
 
   expect(onMarkDone).toHaveBeenCalledTimes(1);
 });
+
+it("SHOULD offer View task history after Open task WHEN the handler is given (spec 182)", () => {
+  const onViewHistory = jest.fn();
+  const handlers = {
+    onCancelRequest: jest.fn(),
+    onChange: jest.fn(),
+    onClose: jest.fn(),
+    onMarkBy: jest.fn(),
+    onOpenTask: jest.fn(),
+    onPass: jest.fn(),
+    onSkip: jest.fn(),
+    onSwap: jest.fn(),
+    onUndo: jest.fn(),
+  };
+
+  render(
+    <OccurrenceMenu
+      anchor={<Text>anchor</Text>}
+      meId="u-1"
+      model={model({ readOnly: true })}
+      onViewHistory={onViewHistory}
+      today="2026-12-21"
+      visible
+      {...handlers}
+    />,
+  );
+
+  fireEvent.press(screen.getByTestId("routines.occurrenceMenu.history"));
+
+  expect(handlers.onClose).toHaveBeenCalled();
+  expect(onViewHistory).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD NOT offer the history entry WITHOUT the handler", () => {
+  setup(model());
+
+  expect(screen.queryByTestId("routines.occurrenceMenu.history")).toBeNull();
+});

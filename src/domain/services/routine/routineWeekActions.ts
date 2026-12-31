@@ -12,6 +12,7 @@ export type WeekAction =
   | "change"
   | "done"
   | "doNow"
+  | "history"
   | "markBy"
   | "open"
   | "pass"
@@ -46,7 +47,7 @@ export function routineWeekActions(input: WeekActionsInput): WeekActions {
   const { isFamily, item, meId, readOnly, today } = input;
 
   if (readOnly) {
-    return { actions: ["open"], reason: null };
+    return { actions: ["open", "history"], reason: null };
   }
 
   const requests = swapMenuItems({
@@ -88,12 +89,14 @@ export function routineWeekActions(input: WeekActionsInput): WeekActions {
     actions.push("undo");
   }
 
-  actions.push("open");
+  // Spec 182 FR 2: "View task history" after "See task"; a read, so it stays in a read-only family.
+  actions.push("open", "history");
 
   return {
     actions,
     reason:
-      !marking && !actions.some((action) => action !== "open")
+      !marking &&
+      !actions.some((action) => action !== "open" && action !== "history")
         ? "OUT_OF_WINDOW"
         : null,
   };

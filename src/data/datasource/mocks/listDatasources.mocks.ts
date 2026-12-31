@@ -280,6 +280,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     getRoutineNoticesToday: jest.fn(),
     getRoutineOverdue: jest.fn(),
     getRoutines: jest.fn(),
+    getRoutineTaskHistory: jest.fn(),
     getRoutineWeek: jest.fn(),
     getSwapOptions: jest.fn(),
     getSwapRequests: jest.fn(),

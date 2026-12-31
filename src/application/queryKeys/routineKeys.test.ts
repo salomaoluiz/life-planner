@@ -52,3 +52,25 @@ it("SHOULD key the Home card by owner filter under the routines root (spec 181)"
   expect(routineKeys.home("ALL")).toEqual(["routines", "home", "ALL"]);
   expect(routineKeys.homes()).toEqual(["routines", "home"]);
 });
+
+it("SHOULD key the task history by task, month AND period (spec 182)", () => {
+  expect(routineKeys.taskHistory("t-1", undefined, "30D")).toEqual([
+    "routines",
+    "task-history",
+    "t-1",
+    "current",
+    "30D",
+  ]);
+  expect(routineKeys.taskHistory("t-1", "2026-11", "90D")).toEqual([
+    "routines",
+    "task-history",
+    "t-1",
+    "2026-11",
+    "90D",
+  ]);
+  expect(routineKeys.taskHistories("t-1")).toEqual([
+    "routines",
+    "task-history",
+    "t-1",
+  ]);
+});

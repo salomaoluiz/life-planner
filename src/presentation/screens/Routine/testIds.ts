@@ -43,6 +43,9 @@ const routineTestIds = {
   detail: {
     // Spec 179: the turn alert of a task on the routine detail.
     alert: (taskId: string) => `routines.detail.task.${taskId}.alert`,
+    // Spec 182: "View history" on an archived row.
+    archivedHistory: (taskId: string) =>
+      `routines.detail.archived.${taskId}.history`,
     archivedRow: "routines.detail.archived-row",
     archivedTask: (id: string) => `routines.detail.archived-task.${id}`,
     back: "routines.detail.back",
@@ -62,8 +65,20 @@ const routineTestIds = {
     // Spec 180: the bell that opens the routine notices modal.
     notices: "routines.detail.notices",
     overflow: "routines.detail.overflow",
+    // Spec 182: the 30 day rate chip of a task row.
+    rate: (taskId: string) => `routines.detail.task.${taskId}.rate`,
     reactivateTask: (id: string) => `routines.detail.reactivate-task.${id}`,
     screen: "routines.detail.screen",
+    // Spec 182: the streak chip of a task row.
+    streak: (taskId: string) => `routines.detail.task.${taskId}.streak`,
+    // Spec 182: the overflow menu of a task row and its entries.
+    taskMenu: (taskId: string) => `routines.detail.task.${taskId}.menu`,
+    taskMenuEdit: (taskId: string) =>
+      `routines.detail.task.${taskId}.menu.edit`,
+    taskMenuHistory: (taskId: string) =>
+      `routines.detail.task.${taskId}.menu.history`,
+    taskMenuTurns: (taskId: string) =>
+      `routines.detail.task.${taskId}.menu.turns`,
     taskRow: (id: string) => `routines.detail.task.${id}`,
     title: "routines.detail.title",
     turn: (taskId: string) => `routines.detail.task.${taskId}.turn`,
@@ -85,6 +100,43 @@ const routineTestIds = {
     // The kit appends `-swatch-<hex>` to the group id.
     swatch: (hex: string) => `routines.form.swatches-swatch-${hex}`,
     swatches: "routines.form.swatches",
+  },
+  // Spec 182: the task history screen (`/routines/tasks/:taskId/history`); the period chips sit in a wrapper view (the kit
+  // ids are only prefixes) and the tile values carry the id on the text.
+  history: {
+    archived: "routines.history.archived",
+    back: "routines.history.back",
+    calendar: "routines.history.calendar",
+    calendarGrid: "routines.history.calendar.grid",
+    counts: "routines.history.counts",
+    covered: "routines.history.covered",
+    day: (date: string) => `routines.history.day.${date}`,
+    dayClose: "routines.history.dayDetail.close",
+    dayDetail: "routines.history.dayDetail",
+    dayMarkDone: "routines.history.dayDetail.markDone",
+    daySkip: "routines.history.dayDetail.skip",
+    dayUndo: "routines.history.dayDetail.undo",
+    doer: (userId: string) => `routines.history.doer.${userId}`,
+    doers: "routines.history.doers",
+    edit: "routines.history.edit",
+    empty: "routines.history.empty",
+    error: "routines.history.error",
+    legend: "routines.history.legend",
+    loading: "routines.history.loading",
+    monthNext: "routines.history.month.next",
+    monthPrev: "routines.history.month.prev",
+    monthTitle: "routines.history.month.title",
+    onceStatus: "routines.history.onceStatus",
+    period: (key: string) => `routines.history.period.${key}`,
+    periods: "routines.history.periods",
+    rate: "routines.history.rate",
+    readOnly: "routines.history.readOnly",
+    record: "routines.history.record",
+    rule: "routines.history.rule",
+    scheduleNotice: "routines.history.scheduleNotice",
+    screen: "routines.history.screen",
+    streak: "routines.history.streak",
+    title: "routines.history.title",
   },
   list: {
     archivedLink: "routines.list.archived-link",
@@ -147,6 +199,8 @@ const routineTestIds = {
     tz: "routines.notices.tz",
     upcoming: "routines.notices.upcoming",
   },
+  // Spec 182: the "View task history" entry the occurrence menu of Today, Week and Overdue share.
+  occurrenceMenu: { history: "routines.occurrenceMenu.history" },
   overdue: {
     alert: (taskId: string, userId: string) =>
       `routines.overdue.alert.${taskId}.${userId}`,
@@ -284,6 +338,8 @@ const routineTestIds = {
       unit: (unit: string) => `routines.taskForm.rotation.unit.${unit}`,
       units: "routines.taskForm.rotation.units",
     },
+    // Spec 182 FR 27: the hint under the frequency of a task that already has marks.
+    scheduleHint: "routines.taskForm.scheduleHint",
     weight: "routines.taskForm.weight",
     weightOption: (weight: number) => `routines.taskForm.weight.${weight}`,
   },

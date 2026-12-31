@@ -298,6 +298,19 @@ describe("menu actions (the push waits one tick after the menu closed)", () => {
     });
   });
 
+  it("SHOULD open the history of the task one tick after the menu closed (spec 182)", () => {
+    const { result } = setup();
+
+    act(() => result.current.onViewHistory(result.current.sections[0].rows[0]));
+    expect(router.push).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(0);
+    });
+
+    expect(router.push).toHaveBeenCalledWith("/routines/tasks/a/history");
+  });
+
   it("SHOULD open the task form of the routine", () => {
     const { result } = setup();
 

@@ -43,6 +43,7 @@ function setup(value: OccurrenceUI, compact = false) {
     onSkip: jest.fn(),
     onSwap: jest.fn(),
     onUndo: jest.fn(),
+    onViewHistory: jest.fn(),
   };
 
   render(
@@ -209,6 +210,7 @@ it("SHOULD outline the row WHEN highlighted AND report its y to scroll (spec 180
       onSkip={jest.fn()}
       onSwap={jest.fn()}
       onUndo={jest.fn()}
+      onViewHistory={jest.fn()}
       today="2026-12-21"
     />,
   );

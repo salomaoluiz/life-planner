@@ -26,6 +26,8 @@ export interface OccurrenceMenuProps {
   onSkip: () => void;
   onSwap: () => void;
   onUndo: () => void;
+  // Spec 182 FR 2: "View task history" after "Open task" (a read: it stays for a read-only family).
+  onViewHistory?: () => void;
   today: string;
   visible: boolean;
 }
@@ -109,6 +111,16 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
       onPress: props.onOpenTask,
       testID: ids.menuOpenTask,
     },
+    ...(props.onViewHistory
+      ? [
+          {
+            key: "history",
+            label: t("routines.occurrenceMenu.history"),
+            onPress: props.onViewHistory,
+            testID: routineTestIds.occurrenceMenu.history,
+          },
+        ]
+      : []),
     ...(!readOnly && marked
       ? [
           {

@@ -453,6 +453,27 @@ describe("overdue and skip batch (spec 179)", () => {
     );
   });
 
+  it("SHOULD read the history of a task with the month AND the period (spec 182)", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValue({ month: "2026-11", today: "2026-12-24" });
+
+    const result = await routineApi.getRoutineTaskHistory({
+      month: "2026-11",
+      period: "90D",
+      taskId: "t-1",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/history?month=2026-11&period=90D",
+    );
+    expect(result.month).toBe("2026-11");
+
+    await routineApi.getRoutineTaskHistory({ taskId: "t-1" });
+
+    expect(api.get).toHaveBeenLastCalledWith("/v1/routines/tasks/t-1/history");
+  });
+
   it("SHOULD read the notices of a routine, the today preview AND put the mute (spec 180)", async () => {
     jest.mocked(api.get).mockResolvedValue({ muted: true });
     jest.mocked(api.put).mockResolvedValue({ muted: false });

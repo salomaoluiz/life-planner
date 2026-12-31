@@ -1,6 +1,10 @@
 export type { TreeNode } from "./CategoryTreePicker/treeModel";
 export { default as Accordion, AccordionProps } from "./Accordion";
 export {
+  default as ActionMenuItem,
+  ActionMenuItemProps,
+} from "./ActionMenuItem";
+export {
   default as AdaptiveLayout,
   AdaptiveLayoutProps,
   AdaptiveViewProps,
@@ -106,12 +110,24 @@ export { default as DashedNote, DashedNoteProps } from "./DashedNote";
 export { default as DateChip, DateChipProps } from "./DateChip";
 export { default as DateField, DateFieldProps } from "./DateField";
 export { default as DatePicker, DatePickerProps } from "./DatePicker";
+export { default as DayCell, DayCellLook, DayCellProps } from "./DayCell";
+export {
+  DayDetailAction,
+  default as DayDetailPanel,
+  DayDetailPanelProps,
+} from "./DayDetailPanel";
+export {
+  default as DayLegend,
+  DayLegendItem,
+  DayLegendProps,
+} from "./DayLegend";
 export {
   DayPill,
   DayPillDot,
   default as DayPillStrip,
   DayPillStripProps,
 } from "./DayPillStrip";
+export { default as DaySheet, DaySheetProps } from "./DaySheet";
 export { default as Divider, DividerProps } from "./Divider";
 export {
   default as DonutChart,
@@ -173,6 +189,7 @@ export { default as ListItem, ListItemProps } from "./ListItem";
 export { default as MarkerBar, MarkerBarProps } from "./MarkerBar";
 export { default as Menu, MenuProps } from "./Menu";
 export { default as MetricBlock, MetricBlockProps } from "./MetricBlock";
+export { default as MonthCalendar, MonthCalendarProps } from "./MonthCalendar";
 export { default as MonthStrip, MonthStripProps } from "./MonthStrip";
 export {
   default as NavigationRail,
@@ -182,6 +199,11 @@ export {
 } from "./NavigationRail";
 export { default as NoteBox, NoteBoxProps } from "./NoteBox";
 export { default as NumberStepper, NumberStepperProps } from "./NumberStepper";
+export {
+  default as NumberTile,
+  NumberTileProps,
+  NumberTileRow,
+} from "./NumberTile";
 export {
   default as OccurrenceChip,
   OccurrenceChipProps,
@@ -195,6 +217,7 @@ export {
   PendingItemsDialogProps,
   PendingItemsSection,
 } from "./PendingItemsDialog";
+export { default as PersonBarRow, PersonBarRowProps } from "./PersonBarRow";
 export { default as Picker } from "./Picker";
 export { default as PieBreakdown, PieBreakdownProps } from "./PieBreakdown";
 export { default as ProgressBar, ProgressBarProps } from "./ProgressBar";
@@ -247,6 +270,7 @@ export { default as StatTile, StatTileProps } from "./StatTile";
 export { default as StatusBanner, StatusBannerProps } from "./StatusBanner";
 export { default as StatusPanel, StatusPanelProps } from "./StatusPanel";
 export { default as Stepper, StepperProps, StepperStep } from "./Stepper";
+export { default as SurfaceBlock, SurfaceBlockProps } from "./SurfaceBlock";
 export { default as Switch, SwitchProps } from "./Switch";
 export { default as SwitchRow, SwitchRowProps } from "./SwitchRow";
 export { default as TabBar, TabBarItem, TabBarProps } from "./TabBar";
@@ -260,6 +284,7 @@ export {
   TickerOption,
 } from "./TickerAutocomplete";
 export { default as TimeRow, TimeRowProps } from "./TimeRow";
+export { default as TintCard, TintCardProps } from "./TintCard";
 export { default as TintLink, TintLinkProps } from "./TintLink";
 export { default as Toast, ToastProps } from "./Toast";
 export { default as ToneDot, ToneDotProps } from "./ToneDot";

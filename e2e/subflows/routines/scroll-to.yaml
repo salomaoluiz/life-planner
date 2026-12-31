@@ -1,0 +1,25 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 182. Params: TARGET (an element id). The history page is one long scroll at 1024x625 and Maestro web only finds
+# elements inside the viewport; `scrollUntilVisible` does not move it, so swipe with explicit coordinates, first
+# down the page and, when the target is above, back up.
+- repeat:
+    while:
+      notVisible:
+        id: ${TARGET}
+    times: 4
+    commands:
+      - swipe:
+          start: 45%, 70%
+          end: 45%, 30%
+- repeat:
+    while:
+      notVisible:
+        id: ${TARGET}
+    times: 8
+    commands:
+      - swipe:
+          start: 45%, 30%
+          end: 45%, 70%
+- assertVisible:
+    id: ${TARGET}

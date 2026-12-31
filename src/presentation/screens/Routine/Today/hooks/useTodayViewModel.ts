@@ -475,6 +475,11 @@ function useTodayViewModel() {
       void mutations.undo(model.occurrence);
     },
     onUndoRequest: (id: string) => void requestMutations.undo(id),
+    // Spec 182 FR 2: the menu has closed first, so the push waits one tick (a screen, not a modal).
+    onViewHistory: (model: OccurrenceUI) =>
+      openLater(() =>
+        router.push(`/routines/tasks/${model.taskId}/history` as never),
+      ),
     ownerFilter,
     previous,
     // Spec 179 FR 16: the title says "From previous days"; the pill counts the viewer's own overdue and the link says

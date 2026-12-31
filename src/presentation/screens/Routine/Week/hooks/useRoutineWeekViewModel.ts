@@ -284,6 +284,11 @@ function useRoutineWeekViewModel() {
         ),
       done: () => void mutations.markDone(item),
       doNow: () => void mutations.markDone(item),
+      // Spec 182 FR 2: the menu has closed first, so the push waits one tick.
+      history: () =>
+        openLater(() =>
+          router.push(`/routines/tasks/${item.taskId}/history` as never),
+        ),
       markBy: () => openLater(() => openModal("routines_mark_by", params)),
       open: () =>
         openLater(() =>

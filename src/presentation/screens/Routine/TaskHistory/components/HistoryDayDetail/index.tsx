@@ -1,0 +1,109 @@
+import { DayDetailPanel, DaySheet, SurfaceBlock } from "@components";
+import { useTranslation } from "@presentation/i18n";
+import { RoutineTaskHistoryVM } from "@screens/Routine/TaskHistory/hooks";
+import { HistoryDayDetailUI } from "@screens/Routine/TaskHistory/models/RoutineTaskHistoryUIModel";
+import routineTestIds from "@screens/Routine/testIds";
+
+export interface HistoryDayDetailProps {
+  date: null | string;
+  detail: HistoryDayDetailUI | null;
+  variant: "card" | "sheet";
+  vm: RoutineTaskHistoryVM;
+}
+
+const ids = routineTestIds.history;
+
+// The detail of one day: a card next to the calendar on the web, a bottom sheet on the phone. The buttons come from the
+// `actions` the API allows (Undo, Mark done, Skip); the sheet adds Close.
+function HistoryDayDetail({
+  date,
+  detail,
+  variant,
+  vm,
+}: HistoryDayDetailProps) {
+  const { t } = useTranslation();
+
+  if (!date || !detail) {
+    return null;
+  }
+
+  const sheet = variant === "sheet";
+  const actions = [
+    ...(detail.canMarkDone
+      ? [
+          {
+            key: "markDone",
+            kind: "ink" as const,
+            label: t("routines.history.day.markDone"),
+            onPress: () => vm.onMarkDone(date),
+            testID: ids.dayMarkDone,
+          },
+        ]
+      : []),
+    ...(detail.canSkip
+      ? [
+          {
+            key: "skip",
+            kind: "outline" as const,
+            label: t("routines.history.day.skip"),
+            onPress: () => vm.onSkip(date),
+            testID: ids.daySkip,
+          },
+        ]
+      : []),
+    ...(detail.canUndo
+      ? [
+          {
+            key: "undo",
+            kind: "outline" as const,
+            label: t("routines.history.day.undo"),
+            onPress: () => vm.onUndo(date),
+            testID: ids.dayUndo,
+          },
+        ]
+      : []),
+    ...(sheet
+      ? [
+          {
+            key: "close",
+            kind: "ink" as const,
+            label: t("routines.history.day.close"),
+            onPress: vm.onCloseDay,
+            testID: ids.dayClose,
+          },
+        ]
+      : []),
+  ];
+  const panel = (
+    <DayDetailPanel
+      actions={actions}
+      doer={detail.doer}
+      inPlaceOf={detail.inPlaceOf}
+      kicker={sheet ? detail.kicker : detail.dateLabel}
+      lines={detail.lines}
+      note={detail.windowNote ?? detail.readOnlyNote}
+      testID={sheet ? undefined : ids.dayDetail}
+      title={detail.title}
+      titleTone={detail.titleTone}
+      variant={variant}
+    />
+  );
+
+  if (sheet) {
+    return (
+      <DaySheet
+        accessibilityLabel={detail.kicker}
+        closeLabel={t("routines.history.day.close")}
+        onClose={vm.onCloseDay}
+        testID={ids.dayDetail}
+        visible
+      >
+        {panel}
+      </DaySheet>
+    );
+  }
+
+  return <SurfaceBlock gap={8}>{panel}</SurfaceBlock>;
+}
+
+export default HistoryDayDetail;

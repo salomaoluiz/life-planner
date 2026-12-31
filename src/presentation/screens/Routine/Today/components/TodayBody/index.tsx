@@ -49,6 +49,7 @@ function TodayBody({ compact, vm }: TodayBodyProps) {
         onSkip={vm.onSkip}
         onSwap={vm.onSwap}
         onUndo={vm.onUndo}
+        onViewHistory={vm.onViewHistory}
         today={vm.today}
       />
     );
