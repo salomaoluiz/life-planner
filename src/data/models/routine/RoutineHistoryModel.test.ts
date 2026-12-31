@@ -187,6 +187,7 @@ describe("toMark", () => {
       doneOn: "",
       markedAt: "",
       markedById: null,
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",

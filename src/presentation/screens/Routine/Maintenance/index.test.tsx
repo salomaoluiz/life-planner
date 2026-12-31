@@ -183,6 +183,14 @@ describe.each(["compact", "expanded"] as const)("on %s", (breakpoint) => {
     expect(empty.onUseTemplate).toHaveBeenCalled();
   });
 
+  it("SHOULD say there is no maintenance in the room WHEN the filter hides every row", () => {
+    setup({ isEmptyFiltered: true, sections: [] });
+
+    expect(
+      screen.getByText("routines.maintenance.noneInRoom"),
+    ).toBeOnTheScreen();
+  });
+
   it("SHOULD hide Mark done on a read-only family AND on a task without a next date", () => {
     const maintenance = maintenanceFixture();
 

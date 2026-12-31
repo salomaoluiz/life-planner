@@ -275,3 +275,167 @@ it("SHOULD open the form for a new room on the phone AND close it", () => {
 
   expect(modalNavigation.closeModal).toHaveBeenCalled();
 });
+
+it("SHOULD report the loading AND the failed states WHEN the rooms have not come", () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({});
+  jest.mocked(useOwners).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useRoomMutations).mockReturnValue(mutations as never);
+  jest
+    .mocked(useRoutineRooms)
+    .mockReturnValue({ data: undefined, isFetching: true } as never);
+
+  const loading = renderHook(() => useRoomsViewModel());
+
+  expect(loading.result.current.isLoading).toBe(true);
+  expect(loading.result.current.isLoadingFailed).toBe(false);
+  expect(loading.result.current.rooms).toEqual([]);
+  expect(loading.result.current.readOnly).toBe(false);
+  expect(useRoutineRooms).toHaveBeenLastCalledWith({
+    ownerId: "u-1",
+    ownerType: OwnerType.USER,
+  });
+
+  jest.mocked(useRoutineRooms).mockReturnValue({
+    data: undefined,
+    error: new Error("boom"),
+    isFetching: false,
+  } as never);
+
+  const failed = renderHook(() => useRoomsViewModel());
+
+  expect(failed.result.current.isLoadingFailed).toBe(true);
+});
+
+it("SHOULD read the family type of the params AND read no owner id WHEN it is empty", () => {
+  setup(undefined, [], false, { ownerId: "", ownerType: "FAMILY" });
+
+  expect(useRoutineRooms).toHaveBeenLastCalledWith({
+    ownerId: undefined,
+    ownerType: OwnerType.FAMILY,
+  });
+});
+
+it("SHOULD keep the order just chosen WHILE the reorder is saving", async () => {
+  const { result } = setup([room("a", 1), room("b", 2), room("c", 3)]);
+  const release: { current?: () => void } = {};
+
+  mutations.reorder.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      release.current = resolve;
+    }),
+  );
+
+  let pending: Promise<void> = Promise.resolve();
+
+  act(() => {
+    pending = result.current.onReorder([
+      result.current.rooms[1],
+      { ...room("zzz", 9) },
+    ]);
+  });
+
+  expect(result.current.rooms.map((item) => item.id)).toEqual(["b", "a", "c"]);
+
+  await act(async () => {
+    release.current?.();
+    await pending;
+  });
+
+  expect(result.current.rooms.map((item) => item.id)).toEqual(["a", "b", "c"]);
+});
+
+it("SHOULD NOT block an edit WHEN the owner has 50 rooms", () => {
+  const many = Array.from({ length: 50 }, (_, index) =>
+    room(`r${index}`, index),
+  );
+  const { result } = setup(many);
+
+  act(() => result.current.onEdit("r1"));
+
+  expect(result.current.limitReached).toBe(false);
+
+  act(() => result.current.onEdit("missing"));
+
+  expect(result.current.editingId).toBe("r1");
+});
+
+it("SHOULD NOT save WHEN the list is read-only", async () => {
+  const { result } = setup(undefined, undefined, true);
+
+  act(() => result.current.onNameChange("Office"));
+  await act(async () => result.current.onSubmit());
+
+  expect(mutations.create).not.toHaveBeenCalled();
+});
+
+it("SHOULD keep the form open AND show the refusal WHEN the update fails", async () => {
+  const { result } = setup();
+
+  mutations.update.mockRejectedValueOnce(new RoutineRefused("ICON_NOT_FOUND"));
+  act(() => result.current.onEdit("a"));
+  await act(async () => result.current.onSubmit());
+
+  expect(result.current.formOpen).toBe(true);
+  expect(result.current.editingId).toBe("a");
+  expect(result.current.formError).toBe("routines.errors.ICON_NOT_FOUND");
+});
+
+it("SHOULD do nothing WHEN a delete is confirmed without a request", async () => {
+  const { result } = setup();
+
+  await act(async () => result.current.onDeleteConfirm());
+
+  expect(mutations.remove).not.toHaveBeenCalled();
+});
+
+it("SHOULD close the form WHEN the room being edited is deleted", async () => {
+  const { result } = setup();
+
+  act(() => result.current.onEdit("a"));
+  act(() => result.current.onDeleteRequest("a"));
+  await act(async () => result.current.onDeleteConfirm());
+
+  expect(result.current.formOpen).toBe(false);
+  expect(result.current.editingId).toBeNull();
+  expect(result.current.deleting).toBeNull();
+});
+
+it("SHOULD keep the confirmation open AND show the refusal WHEN the delete fails", async () => {
+  const { result } = setup();
+
+  mutations.remove.mockRejectedValueOnce(new RoutineRefused("ICON_NOT_FOUND"));
+  act(() => result.current.onDeleteRequest("b"));
+  await act(async () => result.current.onDeleteConfirm());
+
+  expect(result.current.deleting?.id).toBe("b");
+  expect(result.current.formError).toBe("routines.errors.ICON_NOT_FOUND");
+});
+
+it("SHOULD keep the form of another room open WHEN a different room is deleted", async () => {
+  const { result } = setup();
+
+  act(() => result.current.onEdit("a"));
+  act(() => result.current.onDeleteRequest("b"));
+  await act(async () => result.current.onDeleteConfirm());
+
+  expect(result.current.formOpen).toBe(true);
+  expect(result.current.editingId).toBe("a");
+});
+
+it("SHOULD name the family WHEN the owner is a family AND label a personal chip as personal", () => {
+  const { result } = setup(
+    undefined,
+    [
+      { archived: false, id: "u-1", name: "Ana", type: OwnerType.USER },
+      { archived: false, id: "f-1", name: "Silva", type: OwnerType.FAMILY },
+    ],
+    false,
+    { ownerId: "f-1", ownerType: "FAMILY" },
+  );
+
+  expect(result.current.ownerName).toBe("Silva");
+  expect(result.current.ownerOptions.map((option) => option.label)).toEqual([
+    "routines.form.personal",
+    "Silva",
+  ]);
+});

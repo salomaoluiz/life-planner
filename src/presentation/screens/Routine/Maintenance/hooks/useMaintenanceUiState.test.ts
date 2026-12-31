@@ -52,3 +52,25 @@ it("SHOULD store the room AND reset it WHEN the owner changes", () => {
   expect(result.current.roomId).toBe("ALL");
   expect(result.current.ownerId).toBe("f-1");
 });
+
+it("SHOULD fall back to every owner AND every room WHEN the stored fields are empty or not text", () => {
+  jest
+    .spyOn(asyncStorage, "getString")
+    .mockReturnValue(JSON.stringify({ ownerId: "", roomId: 3 }));
+
+  const { result } = renderHook(() => useMaintenanceUiState("user-1"));
+
+  expect(result.current.ownerId).toBe("ALL");
+  expect(result.current.roomId).toBe("ALL");
+});
+
+it("SHOULD NOT read or store anything WHEN there is no user", () => {
+  const { result } = renderHook(() => useMaintenanceUiState(""));
+
+  expect(asyncStorage.getString).not.toHaveBeenCalled();
+
+  act(() => result.current.setRoomId("room-1"));
+
+  expect(result.current.roomId).toBe("room-1");
+  expect(asyncStorage.setString).not.toHaveBeenCalled();
+});

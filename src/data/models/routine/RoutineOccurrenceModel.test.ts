@@ -218,6 +218,7 @@ describe("defaults", () => {
       id: "",
       markedAt: "",
       markedById: null,
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",
@@ -246,6 +247,7 @@ describe("defaults", () => {
       done: 0,
       due: 0,
       incomingRequests: 0,
+      maintenanceOverdue: 0,
       myOverdue: 0,
       skipped: 0,
     });

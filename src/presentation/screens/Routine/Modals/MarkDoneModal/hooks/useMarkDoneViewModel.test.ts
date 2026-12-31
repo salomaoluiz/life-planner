@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 
 import { modalNavigation } from "@tests/modalNavigation";
 
+import { useCases } from "@application/useCases";
 import { RoutineRefused } from "@domain/entities/errors";
 import { useMutation } from "@infrastructure/fetcher";
 import {
@@ -223,4 +224,66 @@ it("SHOULD cancel by closing the modal", () => {
   act(() => result.current.vm.onCancel());
 
   expect(modalNavigation.closeModal).toHaveBeenCalled();
+});
+
+it("SHOULD stay loading AND do nothing WHEN the task is not in the routine", () => {
+  const { result } = setup();
+
+  jest.mocked(useLocalSearchParams).mockReturnValue({ routineId: "r-1" });
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  const missing = renderHook(() => useMarkDoneViewModel());
+
+  act(() => missing.result.current.onSubmit());
+
+  expect(missing.result.current.isLoading).toBe(true);
+  expect(missing.result.current.next).toBe("");
+  expect(missing.result.current.title).toBe("");
+  expect(missing.result.current.taskName).toBe("");
+  expect(missing.result.current.isFamily).toBe(false);
+  expect(mutate).not.toHaveBeenCalled();
+  expect(result.current.vm.isLoading).toBe(false);
+});
+
+it("SHOULD NOT close WHEN the mark is written but the task is gone", () => {
+  setup();
+  jest.mocked(useRoutineQuery).mockReturnValue({ data: undefined } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "success",
+  } as never);
+  renderHook(() => useMarkDoneViewModel());
+
+  expect(modalNavigation.closeModal).not.toHaveBeenCalled();
+});
+
+it("SHOULD use today as the open date WHEN none is given AND offer no person WHEN there are no members", () => {
+  setup();
+  jest.mocked(useLocalSearchParams).mockReturnValue({
+    routineId: "r-1",
+    taskId: "t-1",
+  });
+  jest
+    .mocked(useRoutineMembers)
+    .mockReturnValue({ isLoading: false, members: [] });
+  const { result } = renderHook(() => useMarkDoneViewModel());
+
+  expect(result.current.doneBy.value).toBe("");
+  expect(result.current.next).toContain("routines.markDone.next");
+});
+
+it("SHOULD write the mark of the task with its open date through the use case", async () => {
+  setup();
+  const config = jest.mocked(useMutation).mock.calls[0][0] as unknown as {
+    fetch: (input: unknown) => Promise<unknown>;
+  };
+
+  await config.fetch({ doneOn: "2026-12-24", status: "DONE" });
+
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenCalledWith({
+    dueDate: "2026-11-12",
+    input: { doneOn: "2026-12-24", status: "DONE" },
+    taskId: "t-1",
+  });
 });

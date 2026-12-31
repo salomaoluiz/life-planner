@@ -54,16 +54,29 @@ function firstRow(
   return result.current.sections[0].rows[0];
 }
 
-function setup(data = maintenanceFixture()) {
+function setup(
+  data: null | ReturnType<typeof maintenanceFixture> = maintenanceFixture(),
+  options: {
+    error?: unknown;
+    isFetching?: boolean;
+    owners?: unknown;
+    profile?: unknown;
+    refetch?: jest.Mock;
+  } = {},
+) {
   jest.mocked(useUser).mockReturnValue({
-    data: { profile: { id: "u-1" } },
+    data: {
+      profile: "profile" in options ? options.profile : { id: "u-1" },
+    },
   } as never);
-  jest.mocked(useOwners).mockReturnValue({ data: owners } as never);
+  jest.mocked(useOwners).mockReturnValue({
+    data: "owners" in options ? options.owners : owners,
+  } as never);
   jest.mocked(useRoutineMaintenance).mockReturnValue({
-    data,
-    error: null,
-    isFetching: false,
-    refetch: jest.fn(),
+    data: data ?? undefined,
+    error: options.error ?? null,
+    isFetching: options.isFetching ?? false,
+    refetch: options.refetch ?? jest.fn(),
   } as never);
   jest.mocked(useQuery).mockReturnValue({
     data: {
@@ -232,4 +245,123 @@ it("SHOULD say it is empty WHEN no task is maintenance AND say a room has none",
   const filtered = setup();
 
   expect(filtered.result.current.isEmptyFiltered).toBe(false);
+});
+
+it("SHOULD ignore Mark done AND Skip WHEN the row has no open date", () => {
+  const { result } = setup();
+  const row = { ...firstRow(result), dueDate: null };
+
+  act(() => {
+    result.current.onMarkDone(row);
+    result.current.onSkip(row);
+  });
+  act(() => jest.runOnlyPendingTimers());
+
+  expect(modalNavigation.openModal).not.toHaveBeenCalled();
+});
+
+it("SHOULD flag the read-only rows", () => {
+  expect(setup().result.current.anyReadOnly).toBe(false);
+
+  const base = maintenanceFixture();
+  const readOnly = maintenanceFixture({
+    sections: {
+      ...base.sections,
+      overdue: base.sections.overdue.map((item) => ({
+        ...item,
+        readOnly: true,
+      })),
+    },
+  });
+
+  expect(setup(readOnly).result.current.anyReadOnly).toBe(true);
+});
+
+it("SHOULD expose the loading AND the error states WHEN there is no data", () => {
+  const loading = setup(null, { isFetching: true });
+
+  expect(loading.result.current.isLoading).toBe(true);
+  expect(loading.result.current.errorKey).toBeUndefined();
+  expect(loading.result.current.sections).toEqual([]);
+  expect(loading.result.current.roomChips).toEqual([]);
+  expect(loading.result.current.emptyAll).toBe(false);
+  expect(loading.result.current.isEmptyFiltered).toBe(false);
+
+  const failed = setup(null, { error: new Error("boom") });
+
+  expect(failed.result.current.errorKey).toBe("routines.maintenance.error");
+});
+
+it("SHOULD refetch on retry", async () => {
+  const refetch = jest.fn();
+  const { result } = setup(null, { refetch });
+
+  await act(async () => result.current.onRetry());
+
+  expect(refetch).toHaveBeenCalled();
+});
+
+it("SHOULD have no owner chips AND no Rooms owner WHEN there are no owners", () => {
+  const { result } = setup(null, { owners: undefined, profile: undefined });
+
+  expect(result.current.ownerChips).toEqual([]);
+
+  act(() => result.current.onRooms());
+
+  expect(modalNavigation.openModal).not.toHaveBeenCalled();
+});
+
+it("SHOULD sort the families by archived first AND name AND skip the personal chip WHEN there is none", () => {
+  const { result } = setup(null, {
+    owners: [
+      { archived: true, id: "f-3", name: "Old", type: OwnerType.FAMILY },
+      { archived: false, id: "f-2", name: "Zed", type: OwnerType.FAMILY },
+      { archived: false, id: "f-1", name: "Amy", type: OwnerType.FAMILY },
+    ],
+  });
+
+  expect(result.current.ownerChips.map((chip) => chip.value)).toEqual([
+    "ALL",
+    "f-1",
+    "f-2",
+    "f-3",
+  ]);
+});
+
+it("SHOULD only continue from the sheet WHEN a routine can be picked", () => {
+  mockUi.ownerId = "f-1";
+  const { result } = setup();
+
+  act(() => result.current.onNew());
+  act(() => result.current.newSheet.onChange("r-2"));
+
+  expect(result.current.newSheet.value).toBe("r-2");
+
+  act(() => result.current.newSheet.onClose());
+
+  expect(result.current.newSheet.open).toBe(false);
+});
+
+it("SHOULD NOT continue WHEN there is no writable routine", () => {
+  const { result } = setup();
+
+  jest.mocked(useQuery).mockReturnValue({ data: undefined } as never);
+  const empty = renderHook(() => useMaintenanceViewModel());
+
+  act(() => empty.result.current.newSheet.onContinue());
+
+  expect(empty.result.current.newSheet.options).toEqual([]);
+  expect(modalNavigation.openModal).not.toHaveBeenCalled();
+  expect(result.current.newSheet.options).toHaveLength(2);
+});
+
+it("SHOULD open the Home maintenance template from the sheet one tick later", () => {
+  const { result } = setup();
+
+  act(() => result.current.newSheet.onUseTemplate());
+  act(() => jest.runOnlyPendingTimers());
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_new", {
+    presetKey: "HOME_MAINTENANCE",
+  });
 });

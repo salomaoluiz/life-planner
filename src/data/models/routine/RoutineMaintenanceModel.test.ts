@@ -106,3 +106,46 @@ describe("toItem", () => {
     expect(mapped.maintenance).toEqual({ automatic: true, value: false });
   });
 });
+
+describe("fallbacks", () => {
+  it("SHOULD default every missing field of an item", () => {
+    const mapped = RoutineMaintenanceModel.toItem({
+      lastDone: { doneOn: "2026-08-12" },
+      next: { dueDate: "2026-11-12", state: "OTHER" },
+      routineId: "r-1",
+      taskId: "t-1",
+    });
+
+    expect(mapped.name).toBe("");
+    expect(mapped.ownerId).toBe("");
+    expect(mapped.readOnly).toBe(false);
+    expect(mapped.lastDone).toEqual({
+      daysAgo: 0,
+      doneById: null,
+      doneByName: null,
+      doneOn: "2026-08-12",
+      note: null,
+    });
+    expect(mapped.next).toEqual({ dueDate: "2026-11-12", state: "PENDING" });
+  });
+
+  it("SHOULD read a last done or next without a date as null", () => {
+    expect(RoutineMaintenanceModel.toLastDone(undefined)).toBeNull();
+    expect(RoutineMaintenanceModel.toNext({ state: "OVERDUE" })).toBeNull();
+  });
+
+  it("SHOULD default the fields of an owner AND a routine", () => {
+    expect(RoutineMaintenanceModel.toOwner({ type: "USER" })).toEqual({
+      id: "",
+      name: "",
+      readOnly: false,
+      type: "USER",
+    });
+    expect(RoutineMaintenanceModel.toRoutine({ id: "r-1" })).toEqual({
+      color: "",
+      icon: "",
+      id: "r-1",
+      name: "",
+    });
+  });
+});

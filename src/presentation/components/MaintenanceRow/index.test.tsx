@@ -66,3 +66,24 @@ it("SHOULD draw the phone card with radius 16 AND padding 12x14", () => {
     }),
   );
 });
+
+it("SHOULD draw the phone card without the dot AND the meta WHEN they are not given", () => {
+  setup({ compact: true, dotColor: undefined, meta: undefined });
+
+  expect(screen.getByText("Clean the filter")).toBeTruthy();
+  expect(screen.queryByText("every 3 months")).toBeNull();
+});
+
+it("SHOULD draw the phone card with the meta line WHEN it is given", () => {
+  setup({ compact: true });
+
+  expect(screen.getByText("every 3 months")).toBeTruthy();
+});
+
+it("SHOULD draw the wide row without the meta AND the test ids WHEN they are not given", () => {
+  setup({ meta: undefined, testID: undefined });
+
+  expect(screen.queryByText("every 3 months")).toBeNull();
+  expect(screen.queryByTestId("row-last")).toBeNull();
+  expect(screen.getByText("last")).toBeTruthy();
+});

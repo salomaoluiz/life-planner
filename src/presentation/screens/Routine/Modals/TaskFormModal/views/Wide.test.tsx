@@ -49,9 +49,12 @@ function setup(overrides: Partial<TaskFormVM> = {}, expanded = true) {
     isSaving: false,
     members: [],
     nameTaken: false,
+    nextDates: { hint: "", value: "" },
     onEndChange: jest.fn(),
     onStartChange: jest.fn(),
     rangeOpen: false,
+    roomChoices: [],
+    roomId: null,
     routine: routineFixture({
       owner: { id: "u", name: "", type: "USER" as never },
     }),
