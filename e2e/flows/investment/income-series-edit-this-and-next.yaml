@@ -39,7 +39,7 @@ onFlowComplete:
       ASSET_ID: ${output.ASSET_ID}
       ACCOUNT_ID: ${output.ACCOUNT_ID}
       CATEGORY_ID: ${output.INCOME_CATEGORY_ID}
-      FIRST_DATE: ${output.THREE_MONTHS_AGO_KEY}
+      FIRST_DATE: ${output.SERIES_ANCHOR_KEY}
       AMOUNT_PER_UNIT: "1.10"
 - runFlow:
     file: ../../subflows/login-by-token.yaml

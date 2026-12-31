@@ -43,3 +43,18 @@ function monthsAgo(n) {
 }
 output.THREE_MONTHS_AGO_KEY = key(monthsAgo(3));
 output.SIX_MONTHS_AGO_KEY = key(monthsAgo(6));
+// Spec 115 (date-proof): the series that must still have a planned occurrence THIS month needs an anchor whose day exists in
+// every month it covers. On the 31st (or 29th and 30th) the clamped anchor of three months ago (e.g. 30 Sep) falls before today in
+// the current month, so every occurrence is received and "this and the next ones" has nothing left to create (422).
+// Walk back from three months until the month really has today's day.
+(function () {
+  var n = 3;
+  while (
+    new Date(now.getFullYear(), now.getMonth() - n + 1, 0).getDate() <
+      now.getDate() &&
+    n < 15
+  ) {
+    n += 1;
+  }
+  output.SERIES_ANCHOR_KEY = key(monthsAgo(n));
+})();
