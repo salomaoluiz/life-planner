@@ -601,6 +601,7 @@ describe("previous days, week goals AND people", () => {
       id: "m",
       markedAt: "2026-12-21T10:00:00Z",
       markedById: "u-1",
+      note: null,
       skipReason: null,
       skipReasonKey: null,
       status: "DONE",

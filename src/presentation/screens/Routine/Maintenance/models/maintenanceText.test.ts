@@ -50,7 +50,14 @@ describe("frequencyText", () => {
   it("SHOULD count the unit WHEN the interval is more than 1", () => {
     expect(
       frequencyText(
-        { frequency: { interval: 3, kind: "INTERVAL", unit: "WEEK" } },
+        {
+          frequency: {
+            interval: 3,
+            kind: "INTERVAL",
+            unit: "WEEK",
+            weekdays: [],
+          },
+        },
         ctx,
       ),
     ).toBe('routines.maintenance.every.weeks|{"count":3}');
