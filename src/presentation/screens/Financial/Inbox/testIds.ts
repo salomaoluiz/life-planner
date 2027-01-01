@@ -27,6 +27,7 @@ const inboxScreenTestIds = {
   toastUndo: "financial.inbox.toast-undo",
   upcomingButton: "financial.inbox.upcomingButton",
   upcomingPanel: "financial.inbox.upcomingPanel",
+  upcomingPanelBars: "financial.inbox.upcomingPanel-bars",
   upcomingPanelOpen: "financial.inbox.upcomingPanel.open",
 } as const;
 

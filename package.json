@@ -1,7 +1,7 @@
 {
   "name": "life-planner",
   "main": "expo-router/entry",
-  "version": "5.54.0",
+  "version": "5.54.1",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",

@@ -131,3 +131,55 @@ describe("StackedColumns summary variants (spec 183)", () => {
     );
   });
 });
+
+describe("StackedColumns column stretch (fix 16)", () => {
+  it("SHOULD NOT align the columns to flex-end AND give each segment its share of the column", () => {
+    render(
+      <StackedColumns
+        accessibilityLabel="x"
+        columns={[
+          {
+            key: "2027-01",
+            segments: [
+              { tone: "accent", value: 50 },
+              { tone: "income", value: 50 },
+            ],
+          },
+        ]}
+        testID="bars"
+      />,
+    );
+
+    const column = screen.getByTestId("bars-2027-01");
+    const row = StyleSheet.flatten(column.parent?.props.style);
+
+    expect(row.alignItems).not.toBe("flex-end");
+    expect(StyleSheet.flatten(column.props.style).justifyContent).toBe(
+      "flex-end",
+    );
+    expect(
+      StyleSheet.flatten(screen.getByTestId("bars-2027-01-accent").props.style)
+        .height,
+    ).toBe("50%");
+    expect(
+      StyleSheet.flatten(screen.getByTestId("bars-2027-01-income").props.style)
+        .height,
+    ).toBe("50%");
+  });
+
+  it("SHOULD draw no segment AND not crash when every value is zero", () => {
+    render(
+      <StackedColumns
+        accessibilityLabel="x"
+        columns={[
+          { key: "2027-01", segments: [{ tone: "accent", value: 0 }] },
+          { key: "2027-02", segments: [] },
+        ]}
+        testID="bars"
+      />,
+    );
+
+    expect(screen.getByTestId("bars-2027-01")).toBeOnTheScreen();
+    expect(screen.queryByTestId("bars-2027-01-accent")).toBeNull();
+  });
+});

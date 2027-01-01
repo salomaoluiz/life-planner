@@ -305,7 +305,7 @@ describe("InboxItemUIModel", () => {
     });
   });
 
-  it("SHOULD show the goal icon, the route, the skip label AND stay out of the totals for a GOAL item (spec 168)", () => {
+  it("SHOULD show the goal icon, the route, the skip label AND count a GOAL item in the outflow (spec 168, fix 16)", () => {
     const goalItem = item({
       accountId: "account-1",
       amount: 88500,
@@ -338,7 +338,35 @@ describe("InboxItemUIModel", () => {
         new InboxListDTO({ count: 1, items: [goalItem] }),
         context,
       ).outTotal,
-    ).toBe(0);
+    ).toBe(88500);
+  });
+
+  it("SHOULD sum CONTRIBUTION AND TRANSFER goal items with expenses in the outflow, never in the inflow (fix 16)", () => {
+    const contribution = item({
+      amount: 88500,
+      id: "g-1",
+      kind: "CONTRIBUTION",
+      source: "GOAL",
+    });
+    const transfer = item({
+      amount: 346200,
+      id: "g-2",
+      kind: "TRANSFER",
+      source: "GOAL",
+    });
+    const expense = item({ amount: 2340, id: "e-1" });
+    const income = item({ amount: 5000, id: "i-1", kind: "INCOME" });
+
+    const goalsOnly = new InboxUIModel(list([contribution, transfer]), context);
+    const mixed = new InboxUIModel(
+      list([contribution, transfer, expense, income]),
+      context,
+    );
+
+    expect(goalsOnly.outTotal).toBe(434700);
+    expect(goalsOnly.inTotal).toBe(0);
+    expect(mixed.outTotal).toBe(437040);
+    expect(mixed.inTotal).toBe(5000);
   });
 
   it("SHOULD name the route of a transfer GOAL item with both accounts AND tolerate a missing one", () => {

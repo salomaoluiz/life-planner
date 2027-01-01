@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.54.1] - 2026-12-31
+
+### Fixed
+
+- The "Next 12 months" dialog opens centered with spacing and scrolls down to the last month (fix 16).
+- The 12-month charts in the dialog and in the sidebar now draw their bars (fix 16).
+- The inbox summary counts goal items in Outflows (fix 16).
+
 ## [5.54.0] - 2026-12-31
 
 ### Fixed

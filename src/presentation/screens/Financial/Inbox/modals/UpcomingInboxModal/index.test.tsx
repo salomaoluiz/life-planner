@@ -1,3 +1,5 @@
+import { ScrollView, StyleSheet } from "react-native";
+
 import { fireEvent, screen } from "@tests";
 
 import InboxUpcomingDTO from "@application/dto/financial/InboxUpcomingDTO";
@@ -31,6 +33,53 @@ describe("UpcomingInboxModal wide (spec 172 FR 11)", () => {
     expect(
       screen.getByTestId(upcomingModalTestIds.fxMissing),
     ).toBeOnTheScreen();
+  });
+
+  it("SHOULD draw the 12 month columns with a segment AND keep the dialog frame, the scroll chain and the chips separator (fix 16)", () => {
+    setup();
+
+    const bars = `${upcomingModalTestIds.summary}-bars`;
+
+    expect(screen.getByTestId(bars)).toBeOnTheScreen();
+    for (let month = 1; month <= 12; month += 1) {
+      expect(
+        screen.getByTestId(`${bars}-2027-${String(month).padStart(2, "0")}`),
+      ).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId(`${bars}-2027-01-accent`)).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(upcomingModalTestIds.month("2027-01")),
+    ).toBeOnTheScreen();
+
+    let node = screen.getByTestId(upcomingModalTestIds.filter("all")).parent;
+    while (node && !StyleSheet.flatten(node.props.style)?.borderBottomWidth) {
+      node = node.parent;
+    }
+    const chipsRow = StyleSheet.flatten(node?.props.style);
+    expect(chipsRow.borderBottomWidth).toBe(1);
+    expect(chipsRow.paddingHorizontal).toBeGreaterThan(0);
+
+    const scroll = screen.UNSAFE_getByType(ScrollView);
+    expect(StyleSheet.flatten(scroll.props.style)).toMatchObject({
+      flex: 1,
+      minHeight: 0,
+    });
+  });
+
+  it("SHOULD change the segments of the chart WHEN the filter changes (fix 16)", () => {
+    const bars = `${upcomingModalTestIds.summary}-bars`;
+    function model(filter: "all" | "REINVESTMENT") {
+      return new UpcomingUIModel(mixedDto, { filter, languageTag: "en-US" });
+    }
+
+    const all = setup({ model: model("all") });
+    expect(screen.getByTestId(`${bars}-2027-01-accent`)).toBeOnTheScreen();
+    expect(screen.getByTestId(`${bars}-2027-01-warning`)).toBeOnTheScreen();
+    all.unmount();
+
+    setup({ model: model("REINVESTMENT") }, "REINVESTMENT");
+    expect(screen.queryByTestId(`${bars}-2027-01-accent`)).toBeNull();
+    expect(screen.getByTestId(`${bars}-2027-01-warning`)).toBeOnTheScreen();
   });
 
   it("SHOULD change the filter AND open the origin of a row", () => {
