@@ -1,0 +1,76 @@
+url: ${E2E_WEB_URL}
+name: financial/inbox/upcoming-modal-scroll-and-chart
+tags:
+  - financial
+  - spec-fix-16
+onFlowComplete:
+  - runFlow: ../../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Fix 16: the "Next 12 months" modal draws the 12 bars, scrolls its month list down to the last month, and the sidebar
+# card draws the 12 bars too.
+- launchApp:
+    clearState: true
+- runFlow: ../../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+- runScript:
+    file: ../../../scripts/random-name.js
+    env:
+      PREFIX: E2E Upcoming
+      KEY: FINANCING_NAME
+- runFlow:
+    file: ../../../subflows/setup/create-financing.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: ${output.FINANCING_NAME}
+      ACCOUNT_ID: ${output.ACCOUNT_ID}
+      CATEGORY_ID: ${output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../../subflows/financial/open-transactions.yaml
+- tapOn:
+    id: "navigation-rail-financial-inbox"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.originCard.FINANCING.${output.FINANCING_ID}"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.record"
+- assertVisible:
+    id: "financial.inbox.screen.item.${output.INBOX_ITEM_ID}.discard"
+- assertVisible:
+    id: "financial.inbox.originCard.upcomingLine.${output.FINANCING_ID}"
+- assertVisible:
+    text: ".*\\+12 (próximas|upcoming).*"
+- assertVisible:
+    id: "financial.inbox.upcomingPanel-bars-[0-9]{4}-[0-9]{2}"
+- takeScreenshot: fix-16-inbox-summary
+- tapOn:
+    id: "financial.inbox.upcomingButton"
+- extendedWaitUntil:
+    visible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000
+- assertVisible:
+    id: "financial.inbox.upcomingModal.summary-bars-[0-9]{4}-[0-9]{2}"
+- assertVisible:
+    id: "financial.inbox.upcomingModal.summary-bars-[0-9]{4}-[0-9]{2}-accent"
+- takeScreenshot: fix-16-upcoming-modal
+- scrollUntilVisible:
+    element:
+      id: "financial.inbox.upcomingModal.month.[0-9]{4}-[0-9]{2}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "financial.inbox.upcomingModal-close"
+- extendedWaitUntil:
+    notVisible:
+      id: "financial.inbox.upcomingModal"
+    timeout: 20000

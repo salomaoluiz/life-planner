@@ -1,6 +1,6 @@
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
-import { AmountText, Card, ColorDot, Text } from "@components";
+import { AmountText, ColorDot, SurfaceBlock, Text } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
 import { DEFAULT_CURRENCY } from "@domain/entities/financial/Currency";
 import { useLocaleTag, useTranslation } from "@presentation/i18n";
@@ -25,64 +25,73 @@ function UpcomingSummary({ model }: Props) {
   const filterText = text ?? (textKey ? t(textKey) : "");
 
   return (
-    <View style={styles.summary}>
-      <Card padding="md" testID={upcomingModalTestIds.summary} variant="raised">
-        <View style={styles.summaryStack}>
-          <Text.Caption
-            tone="secondary"
-            value={t("financial.inbox.upcoming.summary", {
-              filter: filterText,
-            })}
-          />
-          <AmountText
-            currency={DEFAULT_CURRENCY}
-            size="display"
-            value={model.total}
-          />
-          <Text.Caption
-            tone="secondary"
-            value={t("financial.inbox.upcoming.count", { count: model.count })}
-          />
-          <UpcomingBars model={model} />
-          <View style={styles.summaryStack}>
-            {model.legend.map((entry) => (
-              <View key={entry.source} style={styles.legendRow}>
-                <View style={styles.legendLabel}>
-                  <ColorDot color={colorOf(entry.source)} size={10} />
-                  <Text.Caption
-                    value={`${t(entry.textKey)}${
-                      entry.estimated
-                        ? ` (${t("financial.inbox.upcoming.estimated")})`
-                        : ""
-                    }`}
-                  />
-                </View>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.summary}>
+      <SurfaceBlock
+        gap={14}
+        testID={upcomingModalTestIds.summary}
+        variant="dialogAside"
+      >
+        <Text.Caption
+          tone="secondary"
+          value={t("financial.inbox.upcoming.summary", {
+            filter: filterText,
+          })}
+        />
+        <AmountText
+          currency={DEFAULT_CURRENCY}
+          size="display"
+          value={model.total}
+        />
+        <Text.Caption
+          tone="secondary"
+          value={t("financial.inbox.upcoming.count", { count: model.count })}
+        />
+        <UpcomingBars
+          gap={5}
+          height={120}
+          model={model}
+          testID={`${upcomingModalTestIds.summary}-bars`}
+        />
+        <View style={styles.summaryStackPlain}>
+          {model.legend.map((entry) => (
+            <View key={entry.source} style={styles.legendRow}>
+              <View style={styles.legendLabel}>
+                <ColorDot color={colorOf(entry.source)} size={10} />
                 <Text.Caption
-                  value={formatAmount(
-                    entry.amount,
-                    languageTag,
-                    DEFAULT_CURRENCY,
-                  )}
+                  value={`${t(entry.textKey)}${
+                    entry.estimated
+                      ? ` (${t("financial.inbox.upcoming.estimated")})`
+                      : ""
+                  }`}
                 />
               </View>
-            ))}
-          </View>
+              <Text.Caption
+                value={formatAmount(
+                  entry.amount,
+                  languageTag,
+                  DEFAULT_CURRENCY,
+                )}
+              />
+            </View>
+          ))}
+        </View>
+        <View style={styles.summaryNote}>
           <Text.Caption
             tone="secondary"
             value={t("financial.inbox.upcoming.note")}
           />
-          {model.fxMissingCount > 0 ? (
-            <Text.Caption
-              testID={upcomingModalTestIds.fxMissing}
-              tone="warning"
-              value={t("financial.inbox.upcoming.fxMissing", {
-                count: model.fxMissingCount,
-              })}
-            />
-          ) : null}
         </View>
-      </Card>
-    </View>
+        {model.fxMissingCount > 0 ? (
+          <Text.Caption
+            testID={upcomingModalTestIds.fxMissing}
+            tone="warning"
+            value={t("financial.inbox.upcoming.fxMissing", {
+              count: model.fxMissingCount,
+            })}
+          />
+        ) : null}
+      </SurfaceBlock>
+    </ScrollView>
   );
 }
 

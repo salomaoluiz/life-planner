@@ -33,7 +33,9 @@ function UpcomingMonthList({ compact, model, onRowPress }: Props) {
           key={group.month}
           testID={upcomingModalTestIds.month(group.month)}
         >
-          <View style={styles.monthHeader}>
+          <View
+            style={[styles.monthHeader, !compact && styles.monthHeaderWide]}
+          >
             <Text.BodyStrong value={group.title} />
             <Text.BodyStrong
               value={formatAmount(group.total, languageTag, DEFAULT_CURRENCY)}

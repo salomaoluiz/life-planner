@@ -60,8 +60,9 @@ function Wide({ vm }: AdaptiveViewProps<UpcomingInboxVM>) {
         ) : (
           <View style={styles.body}>
             <ScrollView
+              contentContainerStyle={styles.listContent}
               showsVerticalScrollIndicator={false}
-              style={styles.list}
+              style={styles.listScroll}
             >
               <UpcomingMonthList model={model} onRowPress={vm.onRowPress} />
             </ScrollView>
@@ -76,8 +77,9 @@ function Wide({ vm }: AdaptiveViewProps<UpcomingInboxVM>) {
     <BottomSheet
       closeLabel={t("financial.inbox.upcoming.close")}
       onClose={vm.onClose}
+      paneScroll
       presentation="inline"
-      size="fluid"
+      size="form"
       subtitle={
         model
           ? t("financial.inbox.upcoming.subtitle", {
@@ -89,6 +91,8 @@ function Wide({ vm }: AdaptiveViewProps<UpcomingInboxVM>) {
       testID={upcomingModalTestIds.sheet}
       title={t("financial.inbox.upcoming.title")}
       visible
+      wideHeight={820}
+      wideMaxWidth={1040}
     >
       {renderBody()}
     </BottomSheet>

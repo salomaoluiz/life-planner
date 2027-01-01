@@ -137,12 +137,13 @@ class InboxUIModel {
 
     this.builtCards = cards;
     this.builtGroups = groups;
-    // A GOAL item (a transfer or an investment contribution) never counts as income or expense (spec 168 FR 21).
+    // A GOAL item (a transfer or an investment contribution) never counts as income (spec 168 FR 21), but it is money
+    // that leaves the origin account, so the inbox summary card adds it to the outflow (fix 16 FR 8).
     this.builtIn = rows
       .filter((row) => row.source !== "GOAL" && row.amountType === "INCOME")
       .reduce((sum, row) => sum + row.amount, 0);
     this.builtOut = rows
-      .filter((row) => row.source !== "GOAL" && row.amountType === "EXPENSE")
+      .filter((row) => row.amountType === "EXPENSE")
       .reduce((sum, row) => sum + row.amount, 0);
     this.builtRows = rows;
     this.dto = dto;

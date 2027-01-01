@@ -4,13 +4,15 @@ import UpcomingUIModel from "@screens/Financial/Inbox/models/UpcomingUIModel";
 import { upcomingTone } from "@screens/Financial/utils/upcomingFormat";
 
 interface Props {
+  gap?: number;
+  height?: number;
   model: UpcomingUIModel;
   testID?: string;
 }
 
 // Spec 172 FR 11/12: one stacked bar per month of the horizon (financing at the bottom, goal in the middle, reinvestment
 // on top), all on one scale. Heights follow the filtered items.
-function UpcomingBars({ model, testID }: Props) {
+function UpcomingBars({ gap, height, model, testID }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -26,6 +28,8 @@ function UpcomingBars({ model, testID }: Props) {
           }),
         ),
       }))}
+      gap={gap}
+      height={height}
       testID={testID}
     />
   );

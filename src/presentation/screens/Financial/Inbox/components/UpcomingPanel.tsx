@@ -43,7 +43,12 @@ function UpcomingPanel({ model, onOpen }: Props) {
             to: model.rangeTo,
           })}
         />
-        <UpcomingBars model={model} />
+        <UpcomingBars
+          gap={4}
+          height={84}
+          model={model}
+          testID={inboxScreenTestIds.upcomingPanelBars}
+        />
         {model.legend.map((entry) => (
           <View key={entry.source} style={modalStyles.legendRow}>
             <View style={modalStyles.legendLabel}>

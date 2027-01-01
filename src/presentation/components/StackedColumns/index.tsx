@@ -73,8 +73,8 @@ function StackedColumns(props: StackedColumnsProps) {
       justifyContent: "flex-end",
       ...(centred ? { alignItems: "center", gap: spacing.xxs } : {}),
     },
+    // Fix 16: no cross-axis `flex-end`: each column stretches to the chart height so the `%` segment heights resolve
     columns: {
-      alignItems: "flex-end",
       flexDirection: "row",
       gap,
       height: props.height ?? DEFAULT_HEIGHT,
