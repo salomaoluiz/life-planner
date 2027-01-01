@@ -24,16 +24,16 @@ export interface RoundCheckProps {
 const SIZE = 30;
 const RING = 2;
 const GLYPH = 16;
-const HIT = 7;
 const MIN_TARGET = 44;
 
 /** Spec 174: the round check button of an occurrence (30 px circle, 44 px hit area); the state is never only color.
+ * Fix 17: the pressable box is the circle itself (no min target), the 44 px comes from `hitSlop`, so hover and focus are circles.
  * Spec 181: from 44 px up the circle is the target itself, so no extra hit area is added. */
 function RoundCheck(props: RoundCheckProps) {
   const { colors } = useKitTheme();
   const size = props.diameter ?? SIZE;
   const glyph = props.glyph ?? GLYPH;
-  const hit = size >= MIN_TARGET ? 0 : HIT;
+  const hit = Math.max(0, Math.ceil((MIN_TARGET - size) / 2));
   const filled = props.state === "done";
   const skipped = props.state === "skipped";
   const ring = {
@@ -80,6 +80,7 @@ function RoundCheck(props: RoundCheckProps) {
       disabled={props.disabled}
       focusRadius={size / 2}
       hitSlop={{ bottom: hit, left: hit, right: hit, top: hit }}
+      minTouchTarget={false}
       onPress={props.onPress}
       testID={props.testID}
     >

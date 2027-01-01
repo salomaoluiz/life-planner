@@ -106,3 +106,36 @@ describe("RoundCheck Home size (spec 181)", () => {
     });
   });
 });
+
+describe("RoundCheck alignment (fix 17)", () => {
+  it.each([24, 30, 44])(
+    "SHOULD make the pressable the %s px circle with hitSlop reaching 44 px",
+    (diameter) => {
+      render(
+        <RoundCheck
+          accessibilityLabel="Check"
+          diameter={diameter}
+          state="pending"
+          testID="check"
+        />,
+      );
+
+      const button = screen.getByTestId("check");
+      const style = StyleSheet.flatten(
+        typeof button.props.style === "function"
+          ? button.props.style({ pressed: false })
+          : button.props.style,
+      );
+      const { hitSlop } = button.props;
+
+      expect(style.minHeight ?? 0).toBeLessThanOrEqual(diameter);
+      expect(style.minWidth ?? 0).toBeLessThanOrEqual(diameter);
+      expect(diameter + hitSlop.left + hitSlop.right).toBeGreaterThanOrEqual(
+        44,
+      );
+      expect(diameter + hitSlop.top + hitSlop.bottom).toBeGreaterThanOrEqual(
+        44,
+      );
+    },
+  );
+});
