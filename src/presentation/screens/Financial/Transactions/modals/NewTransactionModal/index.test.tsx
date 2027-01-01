@@ -2,7 +2,13 @@ import { StyleSheet } from "react-native";
 
 import { RecurrenceHasPaidOccurrences } from "@domain/entities/errors";
 
-import { fireEvent, screen, setup, within } from "./mocks/index.mocks";
+import {
+  defaultViewModel,
+  fireEvent,
+  screen,
+  setup,
+  within,
+} from "./mocks/index.mocks";
 import transactionFormTestIds from "./testIds";
 
 it("SHOULD show the create title and the save expense footer", () => {
@@ -1137,6 +1143,66 @@ describe("projected switch (spec 096)", () => {
 
     expect(
       screen.queryByTestId(transactionFormTestIds.projectedSwitch),
+    ).toBeNull();
+  });
+});
+
+describe("series a routine task drives (spec 188)", () => {
+  function managed(isOpenOccurrence: boolean) {
+    return {
+      isOpenOccurrence,
+      onEditInRoutine: jest.fn(),
+      onSkipInRoutine: jest.fn(),
+      routineName: "House care",
+    };
+  }
+
+  it("SHOULD show the managed card with Edit in the routine", () => {
+    const vm = managed(false);
+    setup({
+      isEditing: true,
+      managed: vm,
+      recurrence: { ...defaultViewModel.recurrence, isRecurring: true },
+    });
+
+    expect(
+      screen.getByTestId(transactionFormTestIds.managedByRoutine),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'financial.transactions.managedByRoutine {"routine":"House care"}',
+      ),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId(transactionFormTestIds.editInRoutine));
+
+    expect(vm.onEditInRoutine).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByTestId(transactionFormTestIds.skipInRoutine),
+    ).toBeNull();
+    expect(
+      screen.getByTestId(transactionFormTestIds.deleteButton),
+    ).toBeOnTheScreen();
+  });
+
+  it("SHOULD hide Delete AND offer Skip in the routine on the open occurrence", () => {
+    const vm = managed(true);
+    setup({ isEditing: true, managed: vm });
+
+    expect(
+      screen.queryByTestId(transactionFormTestIds.deleteButton),
+    ).toBeNull();
+
+    fireEvent.press(screen.getByTestId(transactionFormTestIds.skipInRoutine));
+
+    expect(vm.onSkipInRoutine).toHaveBeenCalledTimes(1);
+  });
+
+  it("SHOULD show no managed card for an ordinary series", () => {
+    setup({ isEditing: true });
+
+    expect(
+      screen.queryByTestId(transactionFormTestIds.managedByRoutine),
     ).toBeNull();
   });
 });

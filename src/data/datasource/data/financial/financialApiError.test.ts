@@ -7,6 +7,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
+  SeriesManagedByRoutine,
   UserNotLoggedError,
 } from "@domain/entities/errors";
 import { captureMessage } from "@infrastructure/monitoring";
@@ -173,5 +174,21 @@ it("SHOULD keep 500 and network failures generic AND unreported", () => {
     GenericError,
   );
   expect(setupThrowable(new Error("network"))).toBeInstanceOf(GenericError);
+  expect(captureMessage).not.toHaveBeenCalled();
+});
+
+it("SHOULD map a 422 SERIES_MANAGED_BY_ROUTINE to SeriesManagedByRoutine with the ids (spec 188)", () => {
+  const error = setupThrowable(
+    new ApiBusinessError(
+      "managed",
+      422,
+      {},
+      { code: "SERIES_MANAGED_BY_ROUTINE", routineId: "r-1", taskId: "t-1" },
+      "PATCH",
+    ),
+  );
+
+  expect(error).toBeInstanceOf(SeriesManagedByRoutine);
+  expect(error).toMatchObject({ routineId: "r-1", taskId: "t-1" });
   expect(captureMessage).not.toHaveBeenCalled();
 });

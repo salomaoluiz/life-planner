@@ -39,6 +39,12 @@ import {
 } from "./mocks/useNewTransactionViewModel.mocks";
 import { withWalletsFirst } from "./useNewTransactionViewModel";
 
+// Spec 188: the name of a managed series' routine comes from the routine read when the row has none.
+jest.mock("@screens/Routine/hooks/useRoutineQuery", () => ({
+  __esModule: true,
+  default: () => ({ data: undefined }),
+}));
+
 it("SHOULD be loading until owners, accounts and categories are loaded", () => {
   expect(setup().result.current.isLoading).toBe(true);
 
@@ -128,6 +134,43 @@ it("SHOULD give no routine line WHEN the row has no readable routine OR the form
 
   givenLoaded({});
   expect(setup().result.current.routineLine).toBeUndefined();
+});
+
+it("SHOULD flag a row of a series a routine task drives AND open the task from Edit in the routine (spec 188)", () => {
+  givenLoaded({
+    params: { id: "tx-1" },
+    transactions: [
+      tx("tx-1", {
+        recurrenceId: "rec-1",
+        routine: { color: "#EA580C", icon: "paw", name: "Mel's care" },
+        routineId: "r-1",
+        routineManaged: true,
+        routineTaskId: "t-1",
+      }),
+    ],
+  });
+  const { result } = setup();
+
+  expect(result.current.managed).toMatchObject({
+    isOpenOccurrence: false,
+    routineName: "Mel's care",
+  });
+
+  act(() => result.current.managed?.onEditInRoutine());
+
+  expect(modalNavigation.openModal).toHaveBeenCalledWith("routines_task_form", {
+    id: "t-1",
+    routineId: "r-1",
+  });
+});
+
+it("SHOULD flag nothing for an ordinary series (spec 188)", () => {
+  givenLoaded({
+    params: { id: "tx-1" },
+    transactions: [tx("tx-1", { recurrenceId: "rec-1" })],
+  });
+
+  expect(setup().result.current.managed).toBeUndefined();
 });
 
 it("SHOULD send no routine key WHEN a linked row is edited (spec 187 FR 7)", () => {

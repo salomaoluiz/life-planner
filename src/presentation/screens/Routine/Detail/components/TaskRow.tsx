@@ -10,6 +10,7 @@ import {
   Touchable,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import RoutineMenu from "@screens/Routine/components/RoutineMenu";
 import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
@@ -241,6 +242,11 @@ function TaskRow({
             taskId={model.id}
             testIDs={routineTestIds.detail}
             today={model.today}
+          />
+          <ExpensePlanChip
+            compact={compact}
+            plan={model.expensePlan}
+            testID={routineTestIds.detail.expensePlanChip(model.id)}
           />
           {compact ? chip : null}
           {compact ? chips : null}

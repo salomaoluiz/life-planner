@@ -1,4 +1,5 @@
 import { TaskTime } from "./RoutineEntities";
+import { RoutineExpensePlanSummary } from "./RoutineExpensePlanEntities";
 import { RoutineRoomRef } from "./RoutineRoomEntities";
 import { RoutineStockHomeLink, RoutineStockMode } from "./RoutineStockEntities";
 
@@ -24,6 +25,8 @@ export interface RoutineHome {
 export interface RoutineHomePending {
   anyMember: boolean;
   dueDate: string;
+  // Spec 188: the planned value (the Home row does not draw it).
+  expensePlan?: null | RoutineExpensePlanSummary;
   name: string;
   ownerUserId: null | string;
   roomId: null | string;

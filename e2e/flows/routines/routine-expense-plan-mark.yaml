@@ -1,0 +1,93 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expense-plan-mark
+tags:
+  - routines
+  - finance
+  - spec-188
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 188: a task with a plan (set through the API) is due today. Marking it done on Today shows the toast "Done · expense of ... added
+# (unpaid)"; the row made by the mark is unpaid, linked to the routine and carries the planned value (asserted through the API), and
+# the next forecast is after today.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- evalScript: ${output.ACCOUNT = output.ACCOUNT_ID}
+- evalScript: ${output.CATEGORY = output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Pest control
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/set-task-expense-plan.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      CATEGORY_ID: ${output.CATEGORY}
+      ACCOUNT_ID: ${output.ACCOUNT}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}.expensePlanChip-label"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible: ".*expense of.*350.*unpaid.*"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      # The month total counts paid rows only: the row made by the mark is unpaid, so the total stays 0 and the row is listed.
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "1"
+      EXPECT_TASK_ID: ${output.TASK}
+      EXPECT_TASK_TOTAL: "0"
+- evalScript: ${output.ROW = output.FIRST_ROW_ID}
+- runFlow:
+    file: ../../subflows/assert/assert-expense-row.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.ROW}
+      EXPECT_PAID: "false"
+      EXPECT_VALUE: "35000"
+      EXPECT_ROUTINE_ID: ${output.ROUTINE}
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expense-plan.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECT_STATUS: ACTIVE
+      EXPECT_VALUE: "35000"

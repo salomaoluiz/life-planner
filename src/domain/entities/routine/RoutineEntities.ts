@@ -1,5 +1,10 @@
 import { RecurrenceUnit } from "@domain/entities/financial/RecurrenceEntity";
 import { NotificationType } from "@domain/entities/notification/NotificationEntity";
+import {
+  ExpensePlanInput,
+  RoutineExpensePlan,
+  RoutineExpensePlanSummary,
+} from "@domain/entities/routine/RoutineExpensePlanEntities";
 import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
 import {
   RoutineConsumptionInput,
@@ -22,6 +27,8 @@ export interface ArchivedRoutineTask {
 export interface CreateRoutineTaskInput {
   assigneeIds?: string[];
   endDate?: null | string;
+  // Spec 188 FR 1: the expense plan the task drives (`null` removes it; absent keeps it).
+  expensePlan?: ExpensePlanInput | null;
   frequency: TaskFrequency;
   // Spec 185 FR 14: the day it was last done before using the app (counting from the last time done only); `null` clears.
   lastDoneBefore?: null | string;
@@ -166,6 +173,8 @@ export interface RoutineOccurrence {
   // Spec 177 FR 2: the viewer may ask for this occurrence to be taken or swapped (the API decides).
   canRequest: boolean;
   dueDate: string;
+  // Spec 188 FR 13: the planned value chip; null without a plan (or an older API).
+  expensePlan?: null | RoutineExpensePlanSummary;
   // Spec 185 FR 18: the task is maintenance (day and week reads; false on the overdue read).
   maintenance: boolean;
   mark: null | RoutineTaskMark;
@@ -396,6 +405,8 @@ export interface RoutineTask {
   assigneeIds: string[];
   assignmentMode: RoutineAssignmentMode;
   endDate: null | string;
+  // Spec 188: the plan the task drives; null without one.
+  expensePlan?: null | RoutineExpensePlan;
   frequency: TaskFrequency;
   // Spec 182: the streak and the 30 day rate (the detail read only; null otherwise and for ONCE).
   history: null | RoutineTaskHistorySummary;

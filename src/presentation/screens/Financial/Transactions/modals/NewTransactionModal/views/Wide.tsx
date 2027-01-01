@@ -43,6 +43,7 @@ import { toInvoiceFieldOption } from "@screens/Financial/utils/invoiceFieldOptio
 import { recurrenceLabel } from "@screens/Financial/utils/recurrenceLabel";
 
 import FinancingPanel from "../components/FinancingPanel";
+import ManagedByRoutineCard from "../components/ManagedByRoutineCard";
 import MissingRecordHint from "../components/MissingRecordHint";
 import NotesField from "../components/NotesField";
 import RecurrenceDeleteSheet from "../components/RecurrenceDeleteSheet";
@@ -143,16 +144,26 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                       value: "ONLY_THIS",
                     },
                     {
+                      disabled: !!vm.managed,
                       label: t("financial.recurrence.scope.thisAndNext"),
                       value: "THIS_AND_NEXT",
                     },
                     {
+                      disabled: !!vm.managed,
                       label: t("financial.recurrence.scope.all"),
                       value: "ALL",
                     },
                   ]}
                   testID={transactionFormTestIds.recurrenceEditScope}
                   value={vm.recurrence.scope}
+                />
+              ) : null}
+              {vm.managed ? (
+                <ManagedByRoutineCard
+                  isOpenOccurrence={vm.managed.isOpenOccurrence}
+                  onEditInRoutine={vm.managed.onEditInRoutine}
+                  onSkipInRoutine={vm.managed.onSkipInRoutine}
+                  routineName={vm.managed.routineName}
                 />
               ) : null}
               {vm.hasCards ? (
@@ -757,7 +768,7 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
                 testID={transactionFormTestIds.split}
               />
             )}
-            {vm.isEditing && (
+            {vm.isEditing && !vm.managed?.isOpenOccurrence && (
               <Button.Ghost
                 disabled={vm.isBlocking}
                 label={t("financial.transactions.delete")}
@@ -841,6 +852,7 @@ function Wide({ vm }: AdaptiveViewProps<NewTransactionVM>) {
         currency={vm.currency}
         isAllConfirmOpen={vm.recurrence.isAllDeleteOpen}
         isDeleting={vm.isDeleting}
+        managed={!!vm.managed}
         onAllCancel={vm.onRecurrenceDeleteCancel}
         onAllConfirm={vm.onRecurrenceDeleteConfirm}
         onClose={vm.onDeleteCancel}

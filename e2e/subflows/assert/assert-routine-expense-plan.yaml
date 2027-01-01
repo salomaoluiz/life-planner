@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 188. Params: TOKEN, ROUTINE_ID, TASK_ID, EXPECT_STATUS (ACTIVE, ENDED or NONE); optional EXPECT_VALUE (minor units). Output: NEXT_DATE.
+- runScript:
+    file: ../../scripts/assert/assert-routine-expense-plan.js
+    env:
+      TOKEN: ${TOKEN}
+      ROUTINE_ID: ${ROUTINE_ID}
+      TASK_ID: ${TASK_ID}
+      EXPECT_STATUS: ${EXPECT_STATUS}

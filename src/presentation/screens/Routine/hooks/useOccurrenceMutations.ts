@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from "react";
 
 import { routineKeys } from "@application/queryKeys/routineKeys";
 import { useCases } from "@application/useCases";
+import { formatAmount } from "@components/AmountText/formatAmount";
+import { RoutineExpenseRowPaid } from "@domain/entities/errors";
+import { toCurrencyCode } from "@domain/entities/financial/Currency";
 import {
   RoutineDay,
   RoutineOccurrence,
   RoutineOverdue,
   RoutineTaskMark,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineMarkExpense } from "@domain/entities/routine/RoutineExpensePlanEntities";
 import { RoutineConsumption } from "@domain/entities/routine/RoutineStockEntities";
 import { RoutineClock } from "@domain/services/routine/routineOccurrence";
 import { updateCachedFetcherData } from "@infrastructure/fetcher";
-import { useTranslation } from "@presentation/i18n";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import { useRoutineFlash } from "@screens/Routine/hooks/routineFlash";
@@ -32,6 +36,8 @@ export interface TodayToast {
   hint?: string;
   id: number;
   message: string;
+  // Spec 188 FR 10: the undo was refused because the expense of the mark is paid (the screen shows its dialog, not a toast).
+  paidRowId?: string;
   // Spec 186 FR 18: the toast of a mark that touched the stock (the dark stock toast with its hint line).
   stock?: boolean;
   // Undoes exactly the occurrence this toast is about (a later tap on another row never reaches it).
@@ -42,6 +48,11 @@ export const TOAST_DURATION_MS = 5000;
 export const MARK_DONE_TOAST_MS = 4000;
 
 type Snapshot = [readonly unknown[], unknown][];
+
+// Spec 188: the task drives an expense plan (a mark or an undo moves a finance row).
+function hasPlan(occurrence: RoutineOccurrence): boolean {
+  return occurrence.expensePlan?.status === "ACTIVE";
+}
 
 function keyOf(target: OccurrenceTarget): string {
   return `${target.taskId}|${target.dueDate}`;
@@ -69,6 +80,7 @@ function useOccurrenceMutations(input: {
 }) {
   const { clock, doneToast, meId } = input;
   const { t } = useTranslation();
+  const localeTag = useLocaleTag();
   const { openModal } = useModalNavigation();
   const stockResult = useStockMarkResult();
   const [toast, setToast] = useState<null | TodayToast>(null);
@@ -94,6 +106,37 @@ function useOccurrenceMutations(input: {
     });
   }
 
+  // Spec 188 FR 10: `409 EXPENSE_ROW_PAID`: the mark stays and the dialog offers to open the expense.
+  function showPaidExpense(rowId: string) {
+    sequence.current += 1;
+    setToast({
+      id: sequence.current,
+      message: t("routines.expensePlan.undoPaid"),
+      paidRowId: rowId,
+    });
+  }
+
+  // Spec 188 FR 8: "Done · expense of R$ 350,00 added (unpaid)" with the undo of the mark.
+  function expenseToast(expense: RoutineMarkExpense) {
+    return t("routines.expensePlan.toast", {
+      value: formatAmount(
+        expense.value,
+        localeTag,
+        toCurrencyCode(expense.currency),
+      ),
+    });
+  }
+
+  function onUndoError(error: unknown) {
+    if (error instanceof RoutineExpenseRowPaid) {
+      showPaidExpense(error.rowId);
+
+      return;
+    }
+
+    showToast(t("routines.today.toastError"));
+  }
+
   // Spec 185 FR 22: the Mark done dialog hands over "<task> marked as done"; the screen under it shows it for 4 s with an
   // Undo that deletes that mark and reads the lists again.
   const { dismiss: dismissFlash, flash } = useRoutineFlash();
@@ -110,8 +153,8 @@ function useOccurrenceMutations(input: {
       () => {
         void useCases.deleteRoutineMarkUseCase
           .execute(target)
-          .then(async () => invalidateRoutines({ stock: true }))
-          .catch(() => showToast(t("routines.today.toastError")));
+          .then(async () => invalidateRoutines({ finance: true, stock: true }))
+          .catch(onUndoError);
       },
       MARK_DONE_TOAST_MS,
     );
@@ -137,8 +180,8 @@ function useOccurrenceMutations(input: {
       () => {
         void useCases.deleteRoutineMarkUseCase
           .execute(target)
-          .then(async () => invalidateRoutines({ stock: true }))
-          .catch(() => showToast(t("routines.today.toastError")));
+          .then(async () => invalidateRoutines({ finance: true, stock: true }))
+          .catch(onUndoError);
       },
       result?.durationMs,
       result?.hint,
@@ -185,6 +228,8 @@ function useOccurrenceMutations(input: {
     announce: () => void,
     // Spec 186 FR 18: what the server answered (a linked task shows its toast from the consumption it carries).
     onResult?: (result: Result) => void,
+    // Spec 188: the task drives an expense plan, so the finance lists refetch too.
+    finance = false,
   ): Promise<void> {
     sequence.current += 1;
     const ticket = sequence.current;
@@ -196,13 +241,15 @@ function useOccurrenceMutations(input: {
     try {
       const result = await request();
 
-      void invalidateRoutines({ stock: true });
+      void invalidateRoutines(
+        finance ? { finance, stock: true } : { stock: true },
+      );
       onResult?.(result);
-    } catch {
+    } catch (error) {
       if (latest.current.get(keyOf(target)) === ticket) {
         rollback(snapshot);
       }
-      showToast(t("routines.today.toastError"));
+      onUndoError(error);
     }
   }
 
@@ -255,6 +302,8 @@ function useOccurrenceMutations(input: {
           : showToast(
               t("routines.today.toastUndone", { name: occurrence.task.name }),
             ),
+      undefined,
+      hasPlan(occurrence),
     );
   }
 
@@ -293,6 +342,7 @@ function useOccurrenceMutations(input: {
     }
 
     // Spec 186 decision 10: a linked task shows no "done" toast at once; the answer says what was taken out of the stock.
+    // Spec 188 FR 8: a DONE that made an unpaid expense says so ("Done · expense of ... added (unpaid)").
     await write(
       target,
       optimisticMark(occurrence, doneById ?? meId),
@@ -304,7 +354,7 @@ function useOccurrenceMutations(input: {
           });
         }
       },
-      linked
+      linked || hasPlan(occurrence)
         ? (result) => {
             const consumption = result.consumption;
             const stockToast = stockResult.toast(consumption);
@@ -323,11 +373,15 @@ function useOccurrenceMutations(input: {
               return;
             }
 
-            showToast(doneText(), () => {
-              void undo(occurrence);
-            });
+            showToast(
+              result.expense ? expenseToast(result.expense) : doneText(),
+              () => {
+                void undo(occurrence);
+              },
+            );
           }
         : undefined,
+      hasPlan(occurrence),
     );
   }
 

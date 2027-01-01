@@ -33,6 +33,9 @@ class ProjectedOccurrenceDTO {
   owner: string;
   ownerId: string;
   recurrenceId: string;
+  routineId?: string;
+  routineManaged?: boolean;
+  routineTaskId?: string;
   tags: TagRefEntity[];
   transferSide?: "IN" | "OUT";
   type: string;
@@ -61,6 +64,9 @@ class ProjectedOccurrenceDTO {
     owner: string;
     ownerId: string;
     recurrenceId: string;
+    routineId?: string;
+    routineManaged?: boolean;
+    routineTaskId?: string;
     tags?: TagRefEntity[];
     transferSide?: "IN" | "OUT";
     type: string;
@@ -88,6 +94,9 @@ class ProjectedOccurrenceDTO {
     this.owner = params.owner;
     this.ownerId = params.ownerId;
     this.recurrenceId = params.recurrenceId;
+    this.routineId = params.routineId;
+    this.routineManaged = params.routineManaged;
+    this.routineTaskId = params.routineTaskId;
     this.tags = params.tags ?? [];
     this.transferSide = params.transferSide;
     this.type = params.type;
@@ -137,6 +146,9 @@ class ProjectedOccurrenceDTO {
       paid: false,
       recurrenceFrequency: this.frequency,
       recurrenceId: this.recurrenceId,
+      routineId: this.routineId,
+      routineManaged: this.routineManaged,
+      routineTaskId: this.routineTaskId,
       tags: this.tags,
       type: this.type,
       value: this.value,

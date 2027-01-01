@@ -24,6 +24,7 @@ import routineTestIds from "@screens/Routine/testIds";
 import AssigneeChips from "../components/AssigneeChips";
 import AssignModeSwitch from "../components/AssignModeSwitch";
 import DateRangeFields from "../components/DateRangeFields";
+import ExpensePlanCard from "../components/ExpensePlanCard";
 import FloatingModeCard from "../components/FloatingModeCard";
 import FrequencyFields from "../components/FrequencyFields";
 import MaintenanceCard from "../components/MaintenanceCard";
@@ -166,6 +167,24 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       />
     </>
   );
+  // Spec 188 FR 1: the "Recurring expense" card below the schedule (only for the repeats that can carry a plan).
+  const expensePlanCard = vm.expensePlan.shown ? (
+    <ExpensePlanCard
+      categoryNodes={vm.expensePlan.categoryNodes}
+      compact={compact}
+      currency={vm.expensePlan.currency}
+      endedLastValue={vm.expensePlan.endedLastValue}
+      endedReasonKey={vm.expensePlan.endedReasonKey}
+      errorKey={vm.expensePlan.errorKey}
+      form={vm.expensePlan.form}
+      invalid={vm.expensePlan.invalid}
+      onChange={vm.onPlanChange}
+      onNewPlan={vm.onPlanNew}
+      preview={vm.expensePlan.preview}
+      sourceOptions={vm.expensePlan.sourceOptions}
+      taskName={state.name}
+    />
+  ) : null;
   const noteField = (
     <TextField
       counter={`${state.notes.length}/1000`}
@@ -335,6 +354,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     <View style={column}>
       {frequency}
       {scheduleCards}
+      {expensePlanCard}
       {stockBlock}
       {timeField}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
@@ -346,6 +366,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     <View style={column}>
       {frequency}
       {scheduleCards}
+      {expensePlanCard}
       {stockBlock}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
       {loadBox}
@@ -359,6 +380,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {roomField}
       {frequency}
       {scheduleCards}
+      {expensePlanCard}
       {assignMode}
       {assignees}
       {rotationFields}

@@ -34,6 +34,14 @@ import { ROUTINE_WEIGHT } from "@domain/services/routine/routineWeight";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 import { localToday } from "@screens/Routine/models/dates";
 
+import {
+  defaultExpensePlanForm,
+  expensePlanEligible,
+  ExpensePlanForm,
+  expensePlanInvalid,
+  initialExpensePlanForm,
+  toExpensePlanInput,
+} from "./expensePlanForm";
 import { linksFromTask, StockFormLink, toStockInputs } from "./stockTaskForm";
 
 export type EveryUnit = "DAY" | "MONTH" | "YEAR";
@@ -45,6 +53,8 @@ export interface ExistingTask {
 
 export interface TaskFormErrors {
   dates: boolean;
+  // Spec 188: the recurring expense card is on without a value, a category or an account or card.
+  expensePlan: boolean;
   interval: boolean;
   // Spec 185 FR 14: "Last time done on" after today or more than 10 years back.
   lastDone: boolean;
@@ -80,6 +90,8 @@ export interface TaskFormState {
   name: string;
   notes: string;
   period: RoutineDayPeriod;
+  // Spec 188: the "Recurring expense" card.
+  plan: ExpensePlanForm;
   // Spec 185 FR 5: the room of the task, `null` = no room.
   roomId: null | string;
   // Spec 175: the ordered members, who starts and the unit (only used with the ROTATION mode).
@@ -133,6 +145,7 @@ export function defaultTaskForm(today: string): TaskFormState {
     name: "",
     notes: "",
     period: "MORNING",
+    plan: defaultExpensePlanForm(),
     roomId: null,
     rotationMemberIds: [],
     rotationStartId: "",
@@ -190,6 +203,7 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     maintenance: task.maintenance.automatic ? null : task.maintenance.value,
     name: task.name,
     notes: task.notes ?? "",
+    plan: initialExpensePlanForm(task),
     roomId: task.roomId,
     scheduleMode: task.scheduleMode,
     startDate: task.startDate,
@@ -220,6 +234,12 @@ export function isTaskFormValid(
   return !Object.values(taskFormErrors(state, today)).some(Boolean);
 }
 
+// Spec 188 FR 1: the card shows for the frequencies that can carry a plan, and for a task that already has an active one (so it
+// can be switched off when the repeat changed to one that cannot carry it).
+export function planShown(state: TaskFormState): boolean {
+  return expensePlanEligible(toTaskFrequency(state)) || state.plan.hadActive;
+}
+
 // Spec 173 FR 5-11: the same limits as the API, so the form says what is wrong before the call.
 export function taskFormErrors(
   state: TaskFormState,
@@ -231,7 +251,6 @@ export function taskFormErrors(
   const floating = isFromLastDone(state);
 
   return {
-    // A task that counts from the last time done has no start date to check (the API sets it).
     dates: floating
       ? state.endDate !== "" && outOfRange(state.endDate)
       : !state.startDate ||
@@ -239,6 +258,8 @@ export function taskFormErrors(
         (!once &&
           state.endDate !== "" &&
           (outOfRange(state.endDate) || state.endDate < state.startDate)),
+    // A task that counts from the last time done has no start date to check (the API sets it).
+    expensePlan: planShown(state) && expensePlanInvalid(state.plan),
     interval:
       state.frequency === "every" &&
       (state.everyInterval < 1 || state.everyInterval > everyLimit),
@@ -324,6 +345,7 @@ export function toTaskInput(
       : {}),
     ...(state.maintenanceTouched ? { maintenance: state.maintenance } : {}),
     ...stockFields(state, existing),
+    ...planFields(state),
     time: toTaskTime(state),
     // Spec 176 FR 2: a personal task sends no weight (the API keeps 2 and refuses another value).
     ...(isFamily ? { weight: state.weight } : {}),
@@ -446,6 +468,17 @@ function lastDoneOutOfRange(day: string, today: string): boolean {
 
 function outOfRange(day: string): boolean {
   return day < ROUTINE_MIN_DATE || day > ROUTINE_MAX_DATE;
+}
+
+// Spec 188 FR 1: the plan the card asks for (`null` removes an active one); nothing when the card is hidden or untouched.
+function planFields(state: TaskFormState) {
+  if (!planShown(state)) {
+    return {};
+  }
+
+  const expensePlan = toExpensePlanInput(state.plan, state.name);
+
+  return expensePlan === undefined ? {} : { expensePlan };
 }
 
 function rotationInvalid(state: TaskFormState): boolean {

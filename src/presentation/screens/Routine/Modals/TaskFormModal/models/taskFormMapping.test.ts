@@ -7,6 +7,7 @@ import {
   formFromFrequencyTime,
   fromTask,
   isTaskFormValid,
+  planShown,
   taskFormErrors,
   TaskFormState,
   toTaskFrequency,
@@ -702,5 +703,106 @@ describe("stock fields (spec 186)", () => {
         quantityText: "200",
       }),
     ]);
+  });
+});
+
+describe("expense plan (spec 188)", () => {
+  const plan = {
+    ...defaultTaskForm(today).plan,
+    categoryId: "cat-1",
+    on: true,
+    sourceId: "acc-1",
+    touched: true,
+    valueCents: 35000,
+  };
+
+  it("SHOULD show the card for the repeats that can carry a plan", () => {
+    expect(planShown(form({ frequency: "daily" }))).toBe(true);
+    expect(planShown(form({ everyUnit: "MONTH", frequency: "every" }))).toBe(
+      true,
+    );
+    expect(planShown(form({ frequency: "weekdays", weekdays: [3] }))).toBe(
+      true,
+    );
+  });
+
+  it("SHOULD hide the card for a one-time task, a weekly goal AND a weekly repeat with two days", () => {
+    expect(planShown(form({ frequency: "once" }))).toBe(false);
+    expect(planShown(form({ frequency: "timesPerWeek" }))).toBe(false);
+    expect(planShown(form({ frequency: "weekdays", weekdays: [1, 3] }))).toBe(
+      false,
+    );
+  });
+
+  it("SHOULD keep the card for a task with an active plan even WHEN the repeat cannot carry one", () => {
+    expect(
+      planShown(
+        form({ frequency: "once", plan: { ...plan, hadActive: true } }),
+      ),
+    ).toBe(true);
+  });
+
+  it("SHOULD send the plan in minor units WHEN the card is on AND touched", () => {
+    expect(toTaskInput(form({ plan }), false).expensePlan).toMatchObject({
+      accountId: "acc-1",
+      categoryId: "cat-1",
+      description: "Dishes",
+      value: 35000,
+    });
+  });
+
+  it("SHOULD send no plan WHEN the card is untouched OR hidden", () => {
+    expect(
+      toTaskInput(form({ plan: { ...plan, touched: false } }), false),
+    ).not.toHaveProperty("expensePlan");
+    expect(
+      toTaskInput(form({ frequency: "once", plan }), false),
+    ).not.toHaveProperty("expensePlan");
+  });
+
+  it("SHOULD send null WHEN an active plan is switched off", () => {
+    expect(
+      toTaskInput(
+        form({ plan: { ...plan, hadActive: true, on: false } }),
+        false,
+      ).expensePlan,
+    ).toBeNull();
+  });
+
+  it("SHOULD refuse to save a plan that is on without a value, a category or a source", () => {
+    expect(
+      taskFormErrors(form({ plan: { ...plan, valueCents: 0 } }), today)
+        .expensePlan,
+    ).toBe(true);
+    expect(taskFormErrors(form({ plan }), today).expensePlan).toBe(false);
+    expect(
+      isTaskFormValid(form({ plan: { ...plan, sourceId: "" } }), today),
+    ).toBe(false);
+  });
+
+  it("SHOULD read the stored plan of a task back into the card", () => {
+    const stored = taskFixture({
+      expensePlan: {
+        accountId: "acc-1",
+        categoryId: "cat-1",
+        creditCardId: null,
+        currency: "BRL",
+        description: "Take out the trash",
+        endedReason: null,
+        nextDate: "2027-01-01",
+        notes: null,
+        recurrenceId: "rec-1",
+        status: "ACTIVE",
+        tagIds: [],
+        value: 1000,
+      },
+    });
+
+    expect(fromTask(stored, today).plan).toMatchObject({
+      hadActive: true,
+      on: true,
+      touched: false,
+      valueCents: 1000,
+    });
   });
 });

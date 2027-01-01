@@ -114,6 +114,7 @@ interface ITransactionModel {
   recurrenceId?: string;
   routine?: { color: string; icon: string; name: string };
   routineId?: string;
+  routineManaged?: boolean;
   routineTask?: { name: string };
   routineTaskId?: string;
   split?: SplitRefModel;
@@ -162,6 +163,7 @@ class TransactionModel implements ITransactionModel {
   recurrenceId?: string;
   routine?: { color: string; icon: string; name: string };
   routineId?: string;
+  routineManaged?: boolean;
   routineTask?: { name: string };
   routineTaskId?: string;
   split?: SplitRefModel;
@@ -215,6 +217,7 @@ class TransactionModel implements ITransactionModel {
     this.financingId = params.financingId;
     this.routine = params.routine;
     this.routineId = params.routineId;
+    this.routineManaged = params.routineManaged;
     this.routineTask = params.routineTask;
     this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;
@@ -267,6 +270,7 @@ class TransactionModel implements ITransactionModel {
       recurrenceId: (data.recurrenceId as null | string) ?? undefined,
       routine: (data.routine as TransactionModel["routine"]) ?? undefined,
       routineId: (data.routineId as null | string) ?? undefined,
+      routineManaged: data.routineManaged === true ? true : undefined,
       routineTask:
         (data.routineTask as TransactionModel["routineTask"]) ?? undefined,
       routineTaskId: (data.routineTaskId as null | string) ?? undefined,
@@ -363,6 +367,7 @@ class TransactionModel implements ITransactionModel {
       // Spec 187: kept so a cached row still draws its routine chip.
       ...(this.routine ? { routine: this.routine } : {}),
       ...(this.routineId ? { routineId: this.routineId } : {}),
+      ...(this.routineManaged ? { routineManaged: true } : {}),
       ...(this.routineTask ? { routineTask: this.routineTask } : {}),
       ...(this.routineTaskId ? { routineTaskId: this.routineTaskId } : {}),
       ...(this.trip ? { trip: this.trip } : {}),

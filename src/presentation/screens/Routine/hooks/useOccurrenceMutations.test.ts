@@ -3,6 +3,7 @@ import { act, renderHook } from "@testing-library/react-native";
 import { modalNavigation } from "@tests/modalNavigation";
 
 import { useCases } from "@application/useCases";
+import { RoutineExpenseRowPaid } from "@domain/entities/errors";
 import {
   RoutineDay,
   RoutineOccurrence,
@@ -471,5 +472,63 @@ describe("stock (spec 186)", () => {
       });
       expect(result.current.toast?.stock).toBeUndefined();
     });
+  });
+});
+
+describe("expense plan (spec 188)", () => {
+  function planned(taskId: string): RoutineOccurrence {
+    return {
+      ...occurrence(taskId),
+      expensePlan: { currency: "BRL", status: "ACTIVE", value: 35000 },
+    };
+  }
+
+  it("SHOULD say the unpaid expense in the toast AND refresh the finance lists WHEN the mark created one", async () => {
+    jest.mocked(useCases.setRoutineMarkUseCase.execute).mockResolvedValue({
+      consumption: [],
+      expense: {
+        currency: "BRL",
+        date: "2026-12-21",
+        rowId: "row-1",
+        value: 35000,
+      },
+    } as never);
+    const { result } = setup();
+
+    await act(async () => result.current.markDone(planned("a")));
+
+    expect(result.current.toast?.message).toContain(
+      "routines.expensePlan.toast",
+    );
+    expect(result.current.toast?.undo).toBeDefined();
+    expect(invalidateRoutines).toHaveBeenCalledWith({
+      finance: true,
+      stock: true,
+    });
+  });
+
+  it("SHOULD keep the usual toast WHEN the mark created no expense", async () => {
+    jest
+      .mocked(useCases.setRoutineMarkUseCase.execute)
+      .mockResolvedValue({ consumption: [] } as never);
+    const { result } = setup();
+
+    await act(async () => result.current.markDone(planned("a")));
+
+    expect(result.current.toast?.message).toContain("routines.today.toastDone");
+  });
+
+  it("SHOULD keep the mark AND open the paid expense dialog WHEN the undo answers EXPENSE_ROW_PAID", async () => {
+    jest
+      .mocked(useCases.deleteRoutineMarkUseCase.execute)
+      .mockRejectedValue(new RoutineExpenseRowPaid("row-1"));
+    const { result } = setup();
+
+    await act(async () => result.current.undo(planned("a")));
+
+    expect(result.current.toast).toMatchObject({ paidRowId: "row-1" });
+    expect(result.current.toast?.message).toContain(
+      "routines.expensePlan.undoPaid",
+    );
   });
 });

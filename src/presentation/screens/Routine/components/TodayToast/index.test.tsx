@@ -4,6 +4,17 @@ import { act, fireEvent, render, screen } from "@tests";
 
 import TodayToast from "./index";
 
+const mockOpenTransactionModal = jest.fn();
+
+jest.mock(
+  "@screens/Financial/Transactions/pending/openTransactionModal",
+  () => ({
+    __esModule: true,
+    default: (params: Record<string, string>) =>
+      mockOpenTransactionModal(params),
+  }),
+);
+
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
@@ -117,4 +128,22 @@ it("SHOULD keep the default look for a toast that is not about the stock", () =>
   expect(
     StyleSheet.flatten(screen.getByTestId("routines.today.toast").props.style),
   ).not.toEqual(expect.objectContaining({ minWidth: 520 }));
+});
+
+it("SHOULD show the paid expense dialog, not a toast, WHEN an undo was refused (spec 188)", () => {
+  const onHide = jest.fn();
+  render(
+    <TodayToast
+      onHide={onHide}
+      toast={{ id: 3, message: "paid", paidRowId: "row-1" }}
+    />,
+  );
+
+  expect(screen.queryByTestId("routines.today.toast")).toBeNull();
+  expect(screen.getByTestId("routines.expensePlan.undoPaid")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("routines.expensePlan.undoPaid.open"));
+
+  expect(mockOpenTransactionModal).toHaveBeenCalledWith({ id: "row-1" });
+  expect(onHide).toHaveBeenCalledTimes(1);
 });

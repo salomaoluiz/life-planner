@@ -1,5 +1,6 @@
 import {
   ApiBusinessError,
+  RoutineExpenseRowPaid,
   RoutineRefused,
   RoutineStale,
 } from "@domain/entities/errors";
@@ -1604,4 +1605,157 @@ describe("linked expenses (spec 187)", () => {
       ).rejects.toMatchObject({ items: undefined, routineCode: code });
     },
   );
+});
+
+describe("expense plan (spec 188)", () => {
+  const plan = {
+    accountId: "acc-1",
+    categoryId: "cat-1",
+    description: "Pest control",
+    value: 35000,
+  };
+
+  it("SHOULD send the plan with the task and read it back", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      item: {
+        expensePlan: {
+          accountId: "acc-1",
+          categoryId: "cat-1",
+          creditCardId: null,
+          currency: "BRL",
+          description: "Pest control",
+          nextDate: "2027-09-12",
+          notes: null,
+          recurrenceId: "rec-1",
+          status: "ACTIVE",
+          tagIds: [],
+          value: 35000,
+        },
+        id: "t-1",
+        routineId: "r-1",
+      },
+    });
+
+    const task = await routineApi.createRoutineTask({
+      expensePlan: plan,
+      frequency: { interval: 6, kind: "INTERVAL", unit: "MONTH" },
+      name: "Pest control",
+      routineId: "r-1",
+      time: { kind: "ANY" },
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/r-1/tasks",
+      expect.objectContaining({ expensePlan: plan }),
+    );
+    expect(task.expensePlan).toMatchObject({ status: "ACTIVE", value: 35000 });
+  });
+
+  it("SHOULD send a null plan to remove it", async () => {
+    jest.mocked(api.patch).mockResolvedValue({ item: { id: "t-1" } });
+
+    const task = await routineApi.updateRoutineTask({
+      expensePlan: null,
+      id: "t-1",
+    });
+
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/tasks/t-1", {
+      expensePlan: null,
+    });
+    expect(task.expensePlan).toBeNull();
+  });
+
+  it("SHOULD return the expense a DONE mark created", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      consumption: [],
+      expense: {
+        currency: "BRL",
+        date: "2027-03-12",
+        rowId: "row-1",
+        value: 35000,
+      },
+      item: { dueDate: "2027-03-12", routineId: "r", task: {}, taskId: "t" },
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "2027-03-12",
+      input: { status: "DONE" },
+      taskId: "t",
+    });
+
+    expect(result.expense).toEqual({
+      currency: "BRL",
+      date: "2027-03-12",
+      rowId: "row-1",
+      value: 35000,
+    });
+  });
+
+  it("SHOULD leave the expense out when the mark created none", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      item: { dueDate: "2027-03-12", routineId: "r", task: {}, taskId: "t" },
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "2027-03-12",
+      input: { status: "DONE" },
+      taskId: "t",
+    });
+
+    expect(result).not.toHaveProperty("expense");
+  });
+
+  it("SHOULD map EXPENSE_PLAN_NOT_ALLOWED with the reason at the top of the body", async () => {
+    jest.mocked(api.patch).mockRejectedValue(
+      new ApiBusinessError(
+        "refused",
+        422,
+        {},
+        {
+          code: "EXPENSE_PLAN_NOT_ALLOWED",
+          reason: "WEEKDAYS",
+        },
+      ),
+    );
+
+    await expect(
+      routineApi.updateRoutineTask({ expensePlan: plan, id: "t-1" }),
+    ).rejects.toMatchObject({
+      reason: "WEEKDAYS",
+      routineCode: "EXPENSE_PLAN_NOT_ALLOWED",
+    });
+  });
+
+  it.each([
+    "EXPENSE_SOURCE_NOT_ALLOWED",
+    "EXPENSE_CATEGORY_NOT_ALLOWED",
+    "EXPENSE_PLAN_REMOVE_FIRST",
+  ])("SHOULD map the 422 code %s to a RoutineRefused", async (code) => {
+    jest.mocked(api.patch).mockRejectedValue(refusal(code));
+
+    await expect(
+      routineApi.updateRoutineTask({ expensePlan: plan, id: "t-1" }),
+    ).rejects.toMatchObject({ routineCode: code });
+  });
+
+  it("SHOULD map a 409 EXPENSE_ROW_PAID of the undo to RoutineExpenseRowPaid", async () => {
+    jest.mocked(api.delete).mockRejectedValue(
+      new ApiBusinessError(
+        "conflict",
+        409,
+        {},
+        {
+          code: "EXPENSE_ROW_PAID",
+          rowId: "row-1",
+        },
+      ),
+    );
+
+    const error = await routineApi
+      .deleteMark({ dueDate: "2027-03-12", taskId: "t-1" })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(RoutineExpenseRowPaid);
+    expect(error).toHaveProperty("rowId", "row-1");
+  });
 });

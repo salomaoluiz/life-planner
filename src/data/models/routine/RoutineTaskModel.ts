@@ -17,6 +17,7 @@ import {
   ROUTINE_WEIGHT,
 } from "@domain/services/routine/routineWeight";
 
+import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
 import RoutineStockModel from "./RoutineStockModel";
 
 type Json = Record<string, unknown>;
@@ -155,6 +156,8 @@ class RoutineTaskModel {
         rotation,
       ),
       endDate: typeof data.endDate === "string" ? data.endDate : null,
+      // Spec 188: an older API sends none (no plan).
+      expensePlan: RoutineExpensePlanModel.toPlan(data.expensePlan),
       frequency: RoutineTaskModel.toFrequency(data.frequency),
       history: RoutineTaskModel.toHistory(data.history),
       id: String(data.id),

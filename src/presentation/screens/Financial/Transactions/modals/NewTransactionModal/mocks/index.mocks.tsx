@@ -71,6 +71,14 @@ const defaultViewModel: ReturnType<typeof useNewTransactionViewModel> = {
   isSaveDisabled: false,
   isSaving: false,
   isSavingNext: false,
+  managed: undefined as
+    | undefined
+    | {
+        isOpenOccurrence: boolean;
+        onEditInRoutine: () => void;
+        onSkipInRoutine: () => void;
+        routineName: string;
+      },
   mostUsedCategoryIds: ["food"],
   notes: "",
   onAccountChange: jest.fn(),

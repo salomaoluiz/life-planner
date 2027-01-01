@@ -42,6 +42,7 @@ function setup(overrides: Partial<TaskFormVM> = {}, expanded = true) {
       weekdays: false,
       weeks: false,
     },
+    expensePlan: { shown: false },
     formError: undefined,
     isEditing: false,
     isFamily: false,

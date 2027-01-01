@@ -18,3 +18,6 @@ if (!response.ok) {
     "E2E setup: routine mark failed with status " + response.status,
   );
 }
+// Spec 188: a DONE mark of a task with an expense plan made an unpaid row; its id is EXPENSE_ROW_ID ("" when none).
+var marked = json(response.body);
+output.EXPENSE_ROW_ID = marked.expense ? marked.expense.rowId : "";

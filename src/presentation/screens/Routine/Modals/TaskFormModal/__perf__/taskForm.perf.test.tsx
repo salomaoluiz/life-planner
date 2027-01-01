@@ -1,7 +1,9 @@
 import "@tests/perf/mocks";
+import { act } from "@tests";
 import { expectWithinBudget } from "@tests/perf/budgets";
 import {
   countHookCommits,
+  flush,
   openScreen,
   report,
   setupPerf,
@@ -33,5 +35,19 @@ it("SHOULD mount within the render budget", async () => {
   );
 
   expectWithinBudget({ commits: commits() }, "routine.task-form.render.mount");
+  view.unmount();
+});
+
+// Spec 188: the "Recurring expense" card reads the accounts, cards and categories of the owner only while its switch is on.
+it("SHOULD open within the request budget WHEN the recurring expense card is on", async () => {
+  const view = await openScreen(() => useTaskFormViewModel(), params);
+
+  act(() => view.result.current.onPlanChange({ on: true }));
+  await flush();
+
+  expectWithinBudget(
+    report("task-form-plan"),
+    "routine.task-form.plan.mount.cold",
+  );
   view.unmount();
 });

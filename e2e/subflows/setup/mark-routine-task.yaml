@@ -1,6 +1,7 @@
 url: ${E2E_WEB_URL}
 ---
 # Params: TOKEN, TASK_ID, DUE_DATE (YYYY-MM-DD); optional STATUS (DONE by default, or SKIPPED, spec 182). Marks that occurrence as the token's user.
+# Spec 188: output EXPENSE_ROW_ID, the unpaid row a DONE mark of a task with a plan made ("" otherwise).
 - runScript:
     file: ../../scripts/setup/mark-routine-task.js
     env:

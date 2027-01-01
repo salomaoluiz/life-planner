@@ -36,6 +36,9 @@ interface IProjectedOccurrenceModel {
   owner: OwnerType;
   ownerId: string;
   recurrenceId: string;
+  routineId?: string;
+  routineManaged?: boolean;
+  routineTaskId?: string;
   tags?: TagRefModel[];
   transferSide?: "IN" | "OUT";
   type: TransactionType;
@@ -66,6 +69,9 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
   owner: OwnerType;
   ownerId: string;
   recurrenceId: string;
+  routineId?: string;
+  routineManaged?: boolean;
+  routineTaskId?: string;
   tags: TagRefModel[];
   transferSide?: "IN" | "OUT";
   type: TransactionType;
@@ -94,6 +100,9 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
     this.owner = params.owner;
     this.ownerId = params.ownerId;
     this.recurrenceId = params.recurrenceId;
+    this.routineId = params.routineId;
+    this.routineManaged = params.routineManaged;
+    this.routineTaskId = params.routineTaskId;
     this.tags = params.tags ?? [];
     this.transferSide = params.transferSide;
     this.type = params.type;
@@ -137,6 +146,9 @@ class ProjectedOccurrenceModel implements IProjectedOccurrenceModel {
       owner: data.owner as OwnerType,
       ownerId: data.ownerId as string,
       recurrenceId: data.recurrenceId as string,
+      routineId: (data.routineId as null | string) ?? undefined,
+      routineManaged: data.routineManaged === true ? true : undefined,
+      routineTaskId: (data.routineTaskId as null | string) ?? undefined,
       tags: tagRefsFromJSON(data.tags),
       transferSide: (data.transferSide as "IN" | "OUT" | null) ?? undefined,
       type: data.type as TransactionType,

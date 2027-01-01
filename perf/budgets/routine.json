@@ -203,6 +203,12 @@
     "maxRequests": 4,
     "modal": "routines_task_form"
   },
+  "routine.task-form.plan.mount.cold": {
+    "maxDepth": 3,
+    "maxDuplicates": 0,
+    "maxRequests": 6,
+    "modal": "routines_task_form"
+  },
   "routine.task-form.render.mount": {
     "maxCommits": 4
   },

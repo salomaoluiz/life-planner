@@ -14,6 +14,7 @@ import {
   InvoiceHasProjected,
   ReinvestmentInvalidAccount,
   ReinvestmentInvalidCategory,
+  SeriesManagedByRoutine,
   TransactionNotProjected,
   TransferAccountArchived,
   TransferAmountInRequired,
@@ -121,4 +122,10 @@ it("SHOULD map ActionRefused to the neutral refused copy (fix 18)", () => {
   expect(getFinancialErrorMessageKey(new ActionRefused("x", "NEW"))).toBe(
     "common.errors.actionRefused",
   );
+});
+
+it("SHOULD tell a series-wide write on a series a routine drives stays in the task (spec 188)", () => {
+  expect(
+    getFinancialErrorMessageKey(new SeriesManagedByRoutine("r-1", "t-1")),
+  ).toBe("financial.transactions.scopeManagedHint");
 });

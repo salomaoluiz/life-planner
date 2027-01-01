@@ -356,3 +356,27 @@ describe("stock (spec 186 FR 16-17)", () => {
     expect(screen.queryByTestId("routines.today.stockMode.t-1")).toBeNull();
   });
 });
+
+it("SHOULD show the planned value chip of an active expense plan AND none without one (spec 188)", () => {
+  setup(
+    model({
+      occurrence: {
+        expensePlan: { currency: "BRL", status: "ACTIVE", value: 35000 },
+        stockItems: [],
+        stockMode: "AUTO",
+      } as never,
+    }),
+  );
+
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.expensePlanChip"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD show no value chip WHEN the task has no plan (spec 188)", () => {
+  setup(model());
+
+  expect(
+    screen.queryByTestId("routines.today.row.t-1.2026-12-21.expensePlanChip"),
+  ).toBeNull();
+});

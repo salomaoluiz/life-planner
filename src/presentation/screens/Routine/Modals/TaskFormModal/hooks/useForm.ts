@@ -8,6 +8,7 @@ import {
 import { RoutineStockMode } from "@domain/entities/routine/RoutineStockEntities";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
+import { ExpensePlanForm } from "../models/expensePlanForm";
 import {
   canAddLink,
   linkFromItem,
@@ -116,6 +117,18 @@ function useForm(today: string) {
     onNameChange: (name: string) => patch({ name }),
     onNotesChange: (notes: string) => patch({ notes }),
     onPeriodChange: (period: RoutineDayPeriod) => patch({ period }),
+    // Spec 188: touching the card (switch, value, category, source, description) marks it as changed, so an edit sends the plan.
+    onPlanChange: (values: Partial<ExpensePlanForm>) =>
+      setState((current) => ({
+        ...current,
+        plan: { ...current.plan, ...values, touched: true },
+      })),
+    // Spec 188: "Set a new plan" of an ended plan starts a card with the stored values and the switch on.
+    onPlanNew: () =>
+      setState((current) => ({
+        ...current,
+        plan: { ...current.plan, ended: null, on: true, touched: true },
+      })),
     onRoomChange: (roomId: null | string) => patch({ roomId }),
     onRotationAdd,
     onRotationOrderChange: (rotationMemberIds: string[]) =>

@@ -1,8 +1,17 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 
+import AccountDTO from "@application/dto/financial/AccountDTO";
+import CategoryDTO from "@application/dto/financial/CategoryDTO";
+import CreditCardDTO from "@application/dto/financial/CreditCardDTO";
 import StockDTO from "@application/dto/stock/StockDTO";
+import { financeKeys } from "@application/queryKeys/financeKeys";
 import { useCases } from "@application/useCases";
+import { formatAmount } from "@components/AmountText/formatAmount";
+import {
+  CurrencyCode,
+  DEFAULT_CURRENCY,
+} from "@domain/entities/financial/Currency";
 import {
   RoutineAssignmentMode,
   RoutineRotationUnit,
@@ -10,6 +19,7 @@ import {
   RoutineTurnRow,
   TaskFrequency,
 } from "@domain/entities/routine/RoutineEntities";
+import { ExpensePlanEndedReason } from "@domain/entities/routine/RoutineExpensePlanEntities";
 import { RoutineStockUnit } from "@domain/entities/routine/RoutineStockEntities";
 import { StockUnits } from "@domain/entities/stock/StockEntity";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
@@ -27,6 +37,8 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useTranslation, useTranslationLocale } from "@presentation/i18n";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
+import { toTreeNodes } from "@presentation/utils/categoryTreeNodes";
+import NewTransactionUIModel from "@screens/Financial/Transactions/modals/NewTransactionModal/models/NewTransactionUIModel";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import {
@@ -53,6 +65,7 @@ import {
   Translate,
 } from "@screens/Routine/models/routineSummary";
 
+import { defaultExpensePlanForm } from "../models/expensePlanForm";
 import {
   canAddLink,
   daysUntil,
@@ -67,6 +80,7 @@ import {
   effectiveMaintenance,
   fromTask,
   isFromLastDone,
+  planShown,
   TaskFormInput,
   TaskFormState,
   toRotationUnit,
@@ -200,6 +214,30 @@ function useTaskFormViewModel() {
         ownerIds: [routine?.owner.id as string],
       }),
   });
+  // Spec 188: the owner's accounts, cards and categories feed the "Recurring expense" card (read only while it is switched on).
+  const planOwnerId = routine?.owner.id;
+  const planEnabled = !!planOwnerId && form.state.plan.on;
+  const planAccounts = useQuery<AccountDTO[]>({
+    cacheKey: financeKeys.accounts.raw("routine-plan", planOwnerId ?? "none"),
+    enabled: planEnabled,
+    fetch: async () =>
+      useCases.getFinancialAccountsUseCase.execute([planOwnerId as string]),
+  });
+  const planCards = useQuery<CreditCardDTO[]>({
+    cacheKey: financeKeys.creditCards.raw(
+      "routine-plan",
+      planOwnerId ?? "none",
+    ),
+    enabled: planEnabled,
+    fetch: async () =>
+      useCases.getFinancialCreditCardsUseCase.execute([planOwnerId as string]),
+  });
+  const planCategories = useQuery<CategoryDTO[]>({
+    cacheKey: financeKeys.categories.raw("routine-plan", planOwnerId ?? "none"),
+    enabled: planEnabled,
+    fetch: async () =>
+      useCases.getFinancialCategoriesUseCase.execute([planOwnerId as string]),
+  });
   const [loaded, setLoaded] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -284,8 +322,10 @@ function useTaskFormViewModel() {
   // Spec 186: the API refused a quantity: the text sits under the rows of the block, not at the bottom of the form.
   const stockServerError =
     !!save.error && routineErrorCode(save.error) === "STOCK_QUANTITY_INVALID";
+  // Spec 188: a refused plan is said under the card and keeps the form.
+  const planRefused = !!save.error && isExpenseError(save.error);
   const formError: TranslationKeys | undefined =
-    error && !nameTaken && !stockServerError
+    error && !nameTaken && !stockServerError && !planRefused
       ? routineErrorKey(error)
       : undefined;
   const floating = isFromLastDone(form.state);
@@ -363,6 +403,23 @@ function useTaskFormViewModel() {
     today,
   });
 
+  const expensePlan = expensePlanView({
+    accounts: planAccounts.data,
+    cards: planCards.data,
+    categories: planCategories.data,
+    first: preview.first,
+    floating,
+    frequency: scheduled.frequency,
+    languageTag,
+    localeTag: languageTag,
+    ownerId: planOwnerId ?? "",
+    refusal: planRefused ? routineErrorKey(save.error) : undefined,
+    shown: !!routine && planShown(form.state),
+    state: form.state,
+    t,
+    triedSave: form.triedSave,
+  });
+
   function onAssignModeChange(mode: RoutineAssignmentMode) {
     form.onAssignModeChange(mode, prefillRotation());
   }
@@ -424,6 +481,7 @@ function useTaskFormViewModel() {
     detailLine: floating
       ? preview.hint
       : routineDetailLine(scheduled, today, context),
+    expensePlan,
     floating,
     formError,
     isEditing,
@@ -505,13 +563,14 @@ function nextDatesPreview(input: {
   state: TaskFormState;
   t: Translate;
   today: string;
-}): { hint: string; value: string } {
+}): { first: null | string; hint: string; value: string } {
   const { languageTag, scheduled, state, t, today } = input;
 
   if (!isFromLastDone(state)) {
     const dates = nextDueDates(scheduled, today, NEXT_DATES_COUNT);
 
     return {
+      first: dates[0] ?? null,
       hint: t("routines.task.preview.fixedHint"),
       value:
         dates.length > 0
@@ -538,10 +597,11 @@ function nextDatesPreview(input: {
   });
 
   if (open === null) {
-    return { hint, value: t("routines.task.nextNone") };
+    return { first: null, hint, value: t("routines.task.nextNone") };
   }
 
   return {
+    first: open,
     hint,
     value:
       open < today
@@ -557,7 +617,13 @@ function restoreForm(values: Record<string, unknown>): null | TaskFormState {
   return typeof values.name === "string" &&
     Array.isArray(values.weekdays) &&
     typeof values.scheduleMode === "string"
-    ? (values as unknown as TaskFormState)
+    ? ({
+        ...(values as unknown as TaskFormState),
+        // Spec 188: a draft saved before the card existed has no plan.
+        plan:
+          (values.plan as TaskFormState["plan"] | undefined) ??
+          defaultExpensePlanForm(),
+      } as TaskFormState)
     : null;
 }
 
@@ -569,6 +635,138 @@ function summaryFrequency(
   return isFromLastDone(state) && state.frequency === "weekdays"
     ? { interval: state.weeks * DAYS_PER_WEEK, kind: "INTERVAL", unit: "DAY" }
     : frequency;
+}
+
+const ENDED_KEYS: Record<ExpensePlanEndedReason, TranslationKeys> = {
+  OWNER_MOVED: "routines.expensePlan.ended.OWNER_MOVED",
+  PLAN_REMOVED: "routines.expensePlan.ended.PLAN_REMOVED",
+  ROUTINE_ARCHIVED: "routines.expensePlan.ended.ROUTINE_ARCHIVED",
+  SOURCE_ARCHIVED: "routines.expensePlan.ended.SOURCE_ARCHIVED",
+  TASK_ARCHIVED: "routines.expensePlan.ended.TASK_ARCHIVED",
+};
+
+interface ExpensePlanViewInput {
+  accounts?: AccountDTO[];
+  cards?: CreditCardDTO[];
+  categories?: CategoryDTO[];
+  first: null | string;
+  floating: boolean;
+  frequency: TaskFrequency;
+  languageTag: string;
+  localeTag: string;
+  ownerId: string;
+  refusal?: TranslationKeys;
+  shown: boolean;
+  state: TaskFormState;
+  t: Translate;
+  triedSave: boolean;
+}
+
+// Spec 188 FR 1: what the "Recurring expense" card shows: the options of the owner's accounts and cards, the expense categories,
+// the currency of the chosen source and the preview line "Next: Sep 12 . R$ 350,00 . then every 6 months".
+function expensePlanView(input: ExpensePlanViewInput) {
+  const { state, t } = input;
+  const form = state.plan;
+  const model =
+    form.on && input.accounts && input.categories
+      ? new NewTransactionUIModel({
+          accounts: input.accounts,
+          cards: input.cards ?? [],
+          categories: input.categories,
+          owners: [],
+        })
+      : undefined;
+  const sourceOptions = model
+    ? [
+        ...model
+          .accountOptions(
+            input.ownerId,
+            form.sourceKind === "ACCOUNT" ? form.sourceId : undefined,
+          )
+          .map((option) => ({
+            description: option.descriptionKey
+              ? t(option.descriptionKey)
+              : undefined,
+            label: option.label,
+            value: `ACCOUNT:${option.value}`,
+          })),
+        ...model
+          .cardOptions(
+            input.ownerId,
+            form.sourceKind === "CARD" ? form.sourceId : undefined,
+          )
+          .map((option) => ({
+            description: option.descriptionKey
+              ? t(option.descriptionKey)
+              : undefined,
+            label: option.label,
+            value: `CARD:${option.value}`,
+          })),
+      ]
+    : [];
+  const source =
+    form.sourceKind === "CARD"
+      ? input.cards?.find((card) => card.id === form.sourceId)
+      : input.accounts?.find((account) => account.id === form.sourceId);
+  const currency: CurrencyCode = source?.currency ?? DEFAULT_CURRENCY;
+  const { frequency } = input;
+  const rhythm =
+    frequency.kind === "INTERVAL"
+      ? rhythmText(frequency.interval, UNIT_KEYS[frequency.unit], t)
+      : "";
+  const preview =
+    form.on && form.valueCents > 0 && input.first && rhythm
+      ? [
+          t("routines.expensePlan.preview", {
+            date: formatFullDay(input.first, input.languageTag),
+            rhythm,
+            value: formatAmount(form.valueCents, input.localeTag, currency),
+          }),
+          ...(input.floating ? [t("routines.expensePlan.fromLastDone")] : []),
+        ].join(" · ")
+      : "";
+  const ended = form.ended;
+
+  return {
+    categoryNodes: model
+      ? toTreeNodes(
+          model.categoriesFor(input.ownerId, "EXPENSE", form.categoryId),
+        )
+      : [],
+    currency,
+    endedLastValue: ended
+      ? `${t("routines.expensePlan.value")}: ${formatAmount(
+          ended.value,
+          input.localeTag,
+          source?.currency ?? DEFAULT_CURRENCY,
+        )}`
+      : undefined,
+    endedReasonKey: ended?.endedReason
+      ? ENDED_KEYS[ended.endedReason]
+      : undefined,
+    errorKey: input.refusal,
+    form,
+    invalid: input.triedSave && form.on,
+    preview,
+    shown: input.shown,
+    sourceOptions,
+  };
+}
+
+// Spec 188: the refusals of the plan (`EXPENSE_*`) belong to the card, not to the bottom of the form.
+function isExpenseError(error: unknown): boolean {
+  return (routineErrorCode(error) ?? "").startsWith("EXPENSE_");
+}
+
+// "6 months", "1 month".
+function rhythmText(
+  interval: number,
+  unitKey: (typeof UNIT_KEYS)[keyof typeof UNIT_KEYS],
+  t: Translate,
+) {
+  const unit = t(pluralKey(unitKey, interval));
+
+  return interval === 1 ? unit : `${interval} ${unit}`;
 }
 
 const NEXT_DATES_COUNT = 3;

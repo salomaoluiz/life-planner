@@ -1912,6 +1912,7 @@ const financial = {
     },
     delete: "Delete transaction",
     deleteTitle: "Delete this transaction?",
+    editInRoutine: "Edit in the routine",
     editInTrip: "Edit in the trip",
     emptyMessage: "Add an income or expense for this month.",
     emptyTitle: "No transactions in {{month}}",
@@ -2097,6 +2098,7 @@ const financial = {
     },
     hasNote: "Has a note",
     invoicePayment: "Invoice payment",
+    managedByRoutine: 'Managed by the routine "{{routine}}"',
     monthPicker: {
       nextYear: "Next year",
       previousYear: "Previous year",
@@ -2122,6 +2124,8 @@ const financial = {
       all: "Everything",
       label: "Show transactions of",
     },
+    scopeManagedHint: "The rhythm and the value stay in the task.",
+    skipInRoutine: "Skip in the routine",
     summary: {
       projected: "Projected",
       result: "Result",

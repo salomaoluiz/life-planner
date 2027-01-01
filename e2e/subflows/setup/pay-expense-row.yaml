@@ -1,0 +1,8 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 188. Params: TOKEN, TRANSACTION_ID.
+- runScript:
+    file: ../../scripts/setup/pay-expense-row.js
+    env:
+      TOKEN: ${TOKEN}
+      TRANSACTION_ID: ${TRANSACTION_ID}

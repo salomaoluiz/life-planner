@@ -15,6 +15,7 @@ import {
   Text,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
 import StockLines from "@screens/Routine/components/StockLines";
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
@@ -202,6 +203,11 @@ function OccurrenceRow(props: OccurrenceRowProps) {
           mode={props.compact ? undefined : model.occurrence.stockMode}
           taskId={model.taskId}
           testIDs={ids}
+        />
+        <ExpensePlanChip
+          compact={props.compact}
+          plan={model.occurrence.expensePlan}
+          testID={ids.expensePlanChip(model.taskId, model.dueDate)}
         />
       </View>
       {props.compact ? null : badgeList}

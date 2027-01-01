@@ -68,6 +68,7 @@ describe("RoutineHomeModel", () => {
     expect(home.pending[0]).toEqual({
       anyMember: false,
       dueDate: "2026-12-24",
+      expensePlan: null,
       name: "Feed Mel",
       ownerUserId: "user-1",
       roomId: null,

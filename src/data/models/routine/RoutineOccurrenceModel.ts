@@ -14,6 +14,7 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { isValidWeight } from "@domain/services/routine/routineWeight";
 
+import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
 import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineStockModel from "./RoutineStockModel";
 import RoutineSwapModel from "./RoutineSwapModel";
@@ -112,6 +113,8 @@ class RoutineOccurrenceModel {
       // Spec 177 (additive fields): an older API sends no owner, so it falls back to the turn, then the single assignee.
       canRequest: data.canRequest === true,
       dueDate: String(data.dueDate),
+      // Spec 188: an older API sends none (no chip).
+      expensePlan: RoutineExpensePlanModel.toSummary(data.expensePlan),
       maintenance: data.maintenance === true,
       mark: data.mark ? RoutineOccurrenceModel.toMark(data.mark as Json) : null,
       // Spec 179: an older API sends no missed day, so nothing flips to MISSED.

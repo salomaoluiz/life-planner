@@ -53,6 +53,7 @@ export interface ITransactionDTO {
   recurrenceId?: string;
   routine?: RoutineRefEntity;
   routineId?: string;
+  routineManaged?: boolean;
   routineTask?: RoutineTaskRefEntity;
   routineTaskId?: string;
   split?: SplitRefEntity;
@@ -107,6 +108,7 @@ class TransactionDTO {
   recurrenceId?: string;
   routine?: RoutineRefEntity;
   routineId?: string;
+  routineManaged?: boolean;
   routineTask?: RoutineTaskRefEntity;
   routineTaskId?: string;
   split?: SplitRefEntity;
@@ -166,6 +168,7 @@ class TransactionDTO {
     this.financingId = params.financingId;
     this.routine = params.routine;
     this.routineId = params.routineId;
+    this.routineManaged = params.routineManaged;
     this.routineTask = params.routineTask;
     this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;
@@ -214,6 +217,7 @@ class TransactionDTO {
       recurrenceId: entity.recurrenceId,
       routine: entity.routine,
       routineId: entity.routineId,
+      routineManaged: entity.routineManaged,
       routineTask: entity.routineTask,
       routineTaskId: entity.routineTaskId,
       split: entity.split,

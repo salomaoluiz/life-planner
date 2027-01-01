@@ -96,6 +96,8 @@ interface ITransactionEntity {
   recurrenceId?: string;
   routine?: RoutineRefEntity;
   routineId?: string;
+  // Spec 188: the series of the row is driven by a routine task (series-wide edits go through the task).
+  routineManaged?: boolean;
   routineTask?: RoutineTaskRefEntity;
   routineTaskId?: string;
   // Spec 119: the row is a part of a split; `split` is its lookup (absent when the API did not send it).
@@ -147,6 +149,8 @@ class TransactionEntity {
   recurrenceId?: string;
   routine?: RoutineRefEntity;
   routineId?: string;
+  // Spec 188: the series of the row is driven by a routine task (series-wide edits go through the task).
+  routineManaged?: boolean;
   routineTask?: RoutineTaskRefEntity;
   routineTaskId?: string;
   split?: SplitRefEntity;
@@ -200,6 +204,7 @@ class TransactionEntity {
     this.financingId = params.financingId;
     this.routine = params.routine;
     this.routineId = params.routineId;
+    this.routineManaged = params.routineManaged;
     this.routineTask = params.routineTask;
     this.routineTaskId = params.routineTaskId;
     this.trip = params.trip;

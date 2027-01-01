@@ -41,6 +41,11 @@ onFlowComplete:
     visible:
       id: "investment.list.refresh-countdown"
     timeout: 60000
+# The notice and the countdown of the refresh push the row below the fold at 1024x625: scroll to it by id.
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "investment.list.row-${output.QUOTED_ASSET_ID}"
 - tapOn:
     id: "investment.list.row-${output.QUOTED_ASSET_ID}"
 - extendedWaitUntil:
