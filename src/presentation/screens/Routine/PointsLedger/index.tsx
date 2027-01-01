@@ -1,26 +1,14 @@
-import { View } from "react-native";
+import { AdaptiveLayout } from "@components";
 
-import { Screen } from "@components";
-import SectionHeader from "@screens/Routine/Layout/components/SectionHeader";
-import LedgerBlock from "@screens/Routine/Points/components/LedgerBlock";
-import useStyles from "@screens/Routine/Points/styles";
-import routineTestIds from "@screens/Routine/testIds";
+import { usePointsLedgerViewModel } from "./hooks";
+import { Compact, Wide } from "./views";
 
-import usePointsLedgerViewModel from "./hooks/usePointsLedgerViewModel";
-
-// Spec 189 FR 21: the statement screen of the phone (`/routines/points/ledger`).
+// Spec 189 FR 21: the statement screen (`/routines/points/ledger`). The phone keeps the compact view; web and tablet
+// the wide one.
 function PointsLedger() {
-  const { styles } = useStyles();
-  const { subtitle, ...ledger } = usePointsLedgerViewModel();
+  const vm = usePointsLedgerViewModel();
 
-  return (
-    <Screen scroll testID={routineTestIds.points.ledgerScreen}>
-      <View style={styles.screen}>
-        <SectionHeader section="points" subtitle={subtitle} />
-        <LedgerBlock compact {...ledger} />
-      </View>
-    </Screen>
-  );
+  return <AdaptiveLayout compact={Compact} vm={vm} wide={Wide} />;
 }
 
 export default PointsLedger;
