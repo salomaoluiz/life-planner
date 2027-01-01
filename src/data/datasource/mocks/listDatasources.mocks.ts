@@ -522,6 +522,7 @@ const datasourcesMocks: jest.MockedObjectDeep<Datasources> = {
     deleteAccount: jest.fn(),
     getUser: jest.fn(),
     getUserById: jest.fn(),
+    updateLanguage: jest.fn(),
   },
   versionDatasource: {
     getVersionInfo: jest.fn(),

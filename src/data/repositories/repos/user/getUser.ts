@@ -10,7 +10,8 @@ async function getUser(datasources: Datasources) {
 
   let userModel: undefined | UserModel;
 
-  if (cacheData) {
+  // A profile cached before fix 14 has no language: read it again from the API.
+  if (cacheData && cacheData.language !== undefined) {
     userModel = UserModel.fromJSON(cacheData);
   } else {
     userModel = await datasources.userDatasource.getUser();
@@ -23,6 +24,7 @@ async function getUser(datasources: Datasources) {
   return new UserProfileEntity({
     email: userModel.email,
     id: userModel.id,
+    language: userModel.language,
     name: userModel.name,
     photoUrl: userModel.avatarURL,
   });

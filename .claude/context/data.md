@@ -158,3 +158,7 @@ Owners (personal + families) come from the `families` of one `GET /v1/user/me`: 
 ## Purchase queue and event stream (spec 120)
 
 `createOfflineQueue(storageKey)` (`@infrastructure/offlineQueue`) builds one persistent FIFO per storage key: `offlineQueue` (117, stock movements) and `purchaseQueue` (shopping-mode writes). `@infrastructure/sse` `subscribeToEvents({ path, onMessage, onResync, onStatus })` streams `text/event-stream` over `XMLHttpRequest` (works on native and web), sends the token in `Authorization`, reconnects with backoff (1 s … 60 s, jitter) and `Last-Event-ID`, and does nothing where there is no `XMLHttpRequest` (tests). `api.put` and `api.delete` accept request headers like `post`.
+
+## Device configs live in storage, not in the cache (fix 14)
+
+`getConfigs`/`saveConfigs` use `asyncStorage` (`StorageKeys.string.DEVICE_CONFIGS`) because `cache.invalidateAll()` (logout, session expiry) clears the whole cache. Anything that must survive logout (language, theme) goes to `asyncStorage`; everything else stays in `cache`. `UserRepository.updateLanguage` -> `PATCH /v1/user/me`.

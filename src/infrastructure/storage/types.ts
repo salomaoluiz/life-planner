@@ -1,4 +1,5 @@
 enum StorageStringKeys {
+  DEVICE_CONFIGS = "@device_configs",
   DEVICE_ID = "@device_id",
   FALLBACK_LANGUAGE = "@fallback_language",
   FINANCE_INCLUDE_INBOX = "@finance_include_inbox",

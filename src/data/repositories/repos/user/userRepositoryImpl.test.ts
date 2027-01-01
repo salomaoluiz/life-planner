@@ -42,3 +42,13 @@ it("SHOULD call getOwners correctly", async () => {
   expect(spies.getOwners).toHaveBeenCalledWith(mocks.datasources);
   expect(owners).toEqual("getOwners response");
 });
+
+it("SHOULD call updateLanguage correctly", async () => {
+  const { updateLanguage } = setup();
+
+  const result = await updateLanguage("pt-BR");
+
+  expect(spies.updateLanguage).toHaveBeenCalledTimes(1);
+  expect(spies.updateLanguage).toHaveBeenCalledWith("pt-BR", mocks.datasources);
+  expect(result).toEqual("updateLanguage response");
+});

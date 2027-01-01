@@ -1,0 +1,42 @@
+url: ${E2E_WEB_URL}
+name: auth/language-kept-after-logout
+tags:
+  - auth
+  - config
+  - spec-fix-14
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Fix 14: the language chosen in Config stays after logout (login screen) and after the next login (home).
+# The language is only observable through text, so the assertions below match the Portuguese copy.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.EMAIL}
+      PASSWORD: ${output.PASSWORD}
+- runFlow: ../../subflows/account/open-settings.yaml
+- tapOn:
+    id: "language-picker"
+- tapOn:
+    id: "language-picker-option-pt-BR"
+- tapOn:
+    id: "settings.logout.button"
+- extendedWaitUntil:
+    visible:
+      id: "auth.login.welcome"
+      text: "Bem-vindo ao Life Planner"
+    timeout: 20000
+# Reopen the app (state kept): the Home still mounted behind Config shows its error screen after a logout.
+- launchApp
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.EMAIL}
+      PASSWORD: ${output.PASSWORD}
+- extendedWaitUntil:
+    visible:
+      text: "Finanças"
+    timeout: 20000

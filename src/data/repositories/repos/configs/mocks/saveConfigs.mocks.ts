@@ -1,6 +1,6 @@
 import ConfigsModel from "@data/models/configs/ConfigsModel";
 import { ThemeMode } from "@domain/entities/configs/ConfigsEntity";
-import cache from "@infrastructure/cache";
+import { asyncStorage } from "@infrastructure/storage";
 
 import saveConfigs, { Params } from "../saveConfigs";
 
@@ -17,11 +17,12 @@ const configModelMock = new ConfigsModel({
 // endregion mocks
 
 // region spies
-const setCacheSpy = jest.spyOn(cache, "set");
+const setStringSpy = jest.spyOn(asyncStorage, "setString");
 // endregion spies
 
 beforeEach(() => {
   jest.clearAllMocks();
+  setStringSpy.mockImplementation(() => undefined);
 });
 
 async function setup(props?: Partial<Params>) {
@@ -29,16 +30,12 @@ async function setup(props?: Partial<Params>) {
 }
 
 const spies = {
-  setCache: setCacheSpy,
+  setString: setStringSpy,
 };
 
 const mocks = {
   configsModel: configModelMock,
   defaultParams,
 };
-
-beforeEach(() => {
-  jest.clearAllMocks();
-});
 
 export { mocks, setup, spies };

@@ -7,6 +7,7 @@ import { Button } from "@components";
 import { clearSessionExpiredNotice } from "@infrastructure/api";
 import { resetFetcherData, useMutation } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
+import settingsTestIds from "@screens/Config/testIds";
 import unregisterThisDevice from "@screens/Notifications/hooks/unregisterThisDevice";
 
 function Logout() {
@@ -44,6 +45,7 @@ function Logout() {
       inline
       label={t("configurations.logout")}
       onPress={onPress}
+      testID={settingsTestIds.logoutButton}
       tone={"expense"}
     />
   );

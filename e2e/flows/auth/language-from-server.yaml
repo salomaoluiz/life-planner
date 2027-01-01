@@ -1,0 +1,30 @@
+url: ${E2E_WEB_URL}
+name: auth/language-from-server
+tags:
+  - auth
+  - config
+  - spec-fix-14
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Fix 14 FR 8: on a fresh device (state cleared) the language saved on the server wins after login.
+# The language is only observable through text, so the assertion below matches the Portuguese copy.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/set-user-language.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      LANGUAGE: pt-BR
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.EMAIL}
+      PASSWORD: ${output.PASSWORD}
+- extendedWaitUntil:
+    visible:
+      text: "Finanças"
+    timeout: 20000

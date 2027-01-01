@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.54.0] - 2026-12-31
+
+### Fixed
+
+- The language you choose is saved on your account and kept after logout and on every device (fix 14).
+- A fresh install opens in the device language (Portuguese or English) instead of always English (fix 14).
+- The theme is kept on the device after logout (fix 14).
+
 ## [5.53.0] - 2026-12-31
 
 ### Added

@@ -65,3 +65,28 @@ it("SHOULD NOT put the families in the cached profile json", () => {
 
   expect(model.toJSON()).not.toHaveProperty("families");
 });
+
+describe("language (fix 14)", () => {
+  const base = { email: "a@b.com", id: "1", name: "N" };
+
+  it.each(["en-US", "pt-BR"])("SHOULD read %s", (language) => {
+    expect(UserModel.fromJSON({ ...base, language }).language).toBe(language);
+  });
+
+  it("SHOULD map null and unknown values to null", () => {
+    expect(UserModel.fromJSON({ ...base, language: null }).language).toBeNull();
+    expect(
+      UserModel.fromJSON({ ...base, language: "fr-FR" }).language,
+    ).toBeNull();
+  });
+
+  it("SHOULD keep undefined WHEN the payload has no language key", () => {
+    expect(UserModel.fromJSON(base).language).toBeUndefined();
+  });
+
+  it("SHOULD keep the language in the cached json", () => {
+    expect(
+      UserModel.fromJSON({ ...base, language: "pt-BR" }).toJSON(),
+    ).toHaveProperty("language", "pt-BR");
+  });
+});
