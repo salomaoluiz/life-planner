@@ -10,8 +10,9 @@ import { PointsLedgerVM } from "../hooks";
 
 const SCREEN_MAX_WIDTH = 1120;
 
-// Web and tablet: the statement of the month in the centered column of the Points screen (the same block the wide
-// Points screen shows on its right column).
+// Web and tablet: the "Seu extrato" block of the artboard "Web · Pontos" (heading, month arrows, date | title and
+// detail | signed points rows in a card) on its own, in a readable 640 column. Deliberate deviations: the card radius is
+// the app token (18), not 16, and there is no artboard for the standalone route.
 function Wide({ vm }: AdaptiveViewProps<PointsLedgerVM>) {
   const { styles } = useStyles();
   const { subtitle, ...ledger } = vm;
@@ -24,7 +25,9 @@ function Wide({ vm }: AdaptiveViewProps<PointsLedgerVM>) {
     >
       <View style={styles.screen}>
         <SectionHeader section="points" subtitle={subtitle} />
-        <LedgerBlock compact={false} {...ledger} />
+        <View style={styles.ledgerColumn}>
+          <LedgerBlock compact={false} {...ledger} />
+        </View>
       </View>
     </Screen>
   );

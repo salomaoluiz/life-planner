@@ -32,6 +32,7 @@ function useStyles() {
         justifyContent: "space-between",
       },
       header: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+      ledgerColumn: { maxWidth: 640, width: "100%" },
       ledgerLine: {
         alignItems: "center",
         flexDirection: "row",
