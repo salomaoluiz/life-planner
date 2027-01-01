@@ -3,6 +3,12 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.54.2] - 2026-12-31
+
+### Fixed
+
+- The round check of a routine row is centered, with a circular hover and focus ring, on Today and Week (fix 17).
+
 ## [5.54.1] - 2026-12-31
 
 ### Fixed
