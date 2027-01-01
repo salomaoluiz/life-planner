@@ -52,7 +52,7 @@ function useStyles() {
         paddingVertical: spacing.xs,
       },
       rowText: { flex: 1 },
-      summary: { width: 340 },
+      summary: { flexGrow: 0, flexShrink: 0, minHeight: 0, width: 340 },
       summaryNote: {
         borderTopColor: colors.border,
         borderTopWidth: 1,

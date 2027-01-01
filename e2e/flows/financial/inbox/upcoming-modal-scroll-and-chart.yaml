@@ -51,6 +51,7 @@ onFlowComplete:
     text: ".*\\+12 (próximas|upcoming).*"
 - assertVisible:
     id: "financial.inbox.upcomingPanel-bars-[0-9]{4}-[0-9]{2}"
+- takeScreenshot: fix-16-inbox-summary
 - tapOn:
     id: "financial.inbox.upcomingButton"
 - extendedWaitUntil:
@@ -61,6 +62,7 @@ onFlowComplete:
     id: "financial.inbox.upcomingModal.summary-bars-[0-9]{4}-[0-9]{2}"
 - assertVisible:
     id: "financial.inbox.upcomingModal.summary-bars-[0-9]{4}-[0-9]{2}-accent"
+- takeScreenshot: fix-16-upcoming-modal
 - scrollUntilVisible:
     element:
       id: "financial.inbox.upcomingModal.month.[0-9]{4}-[0-9]{2}"

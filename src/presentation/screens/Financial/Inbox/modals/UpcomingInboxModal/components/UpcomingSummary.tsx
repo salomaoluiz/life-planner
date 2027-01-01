@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { AmountText, ColorDot, SurfaceBlock, Text } from "@components";
 import { formatAmount } from "@components/AmountText/formatAmount";
@@ -25,7 +25,7 @@ function UpcomingSummary({ model }: Props) {
   const filterText = text ?? (textKey ? t(textKey) : "");
 
   return (
-    <View style={styles.summary}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.summary}>
       <SurfaceBlock
         gap={14}
         testID={upcomingModalTestIds.summary}
@@ -91,7 +91,7 @@ function UpcomingSummary({ model }: Props) {
           />
         ) : null}
       </SurfaceBlock>
-    </View>
+    </ScrollView>
   );
 }
 

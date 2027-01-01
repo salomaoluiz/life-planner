@@ -59,7 +59,7 @@ describe("UpcomingInboxModal wide (spec 172 FR 11)", () => {
     expect(chipsRow.borderBottomWidth).toBe(1);
     expect(chipsRow.paddingHorizontal).toBeGreaterThan(0);
 
-    const scroll = screen.UNSAFE_getByType(ScrollView);
+    const scroll = screen.UNSAFE_getAllByType(ScrollView)[0];
     expect(StyleSheet.flatten(scroll.props.style)).toMatchObject({
       flex: 1,
       minHeight: 0,
