@@ -588,10 +588,12 @@ function useTransactionsViewModel() {
             ...(monthQuery.data?.items ?? []).filter(
               (item) => !item.isCardPurchase && isInMonth(item.date, month),
             ),
-            ...(isFutureMonth
-              ? (monthData?.projections.accountItems ?? [])
-              : []
-            ).filter((item) => isInMonth(item.date, month)),
+            // Spec 188 FR 7: the open occurrence of a routine-managed series is projected in any month, not only the future ones.
+            ...(monthData?.projections.accountItems ?? []).filter(
+              (item) =>
+                (isFutureMonth || !!item.dto.routineManaged) &&
+                isInMonth(item.date, month),
+            ),
           ],
     [
       monthQuery.data,
