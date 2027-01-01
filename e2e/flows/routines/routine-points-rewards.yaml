@@ -125,6 +125,10 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.points.rewards"
+# The heading can sit at the bottom edge of the viewport: one more swipe brings the rows under it in.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 40%
 - assertVisible: "E2E Movie night"
 # The member earns 20 and asks for a reward of 20 that the owner made through the API.
 - runFlow:
@@ -142,6 +146,9 @@ onFlowComplete:
       TOKEN: ${output.MEMBER_ACCESS}
       TASK_ID: ${output.TASK_MEMBER}
       DUE_DATE: ${output.DAY}
+# A fresh app state first: /e2e-login keeps the session that is already stored.
+- launchApp:
+    clearState: true
 - runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
@@ -176,6 +183,9 @@ onFlowComplete:
       ACTION: request
       FAMILY_ID: ${output.FAMILY}
 - evalScript: ${output.REQ = output.REQUEST_ID}
+# A fresh app state first: /e2e-login keeps the session that is already stored.
+- launchApp:
+    clearState: true
 - runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
@@ -193,6 +203,9 @@ onFlowComplete:
       id: "routines.points.request.${output.REQ}"
     timeout: 20000
 # The member's balance dropped by the reward and the statement shows it confirmed.
+# A fresh app state first: /e2e-login keeps the session that is already stored.
+- launchApp:
+    clearState: true
 - runFlow:
     file: ../../subflows/login-by-token.yaml
     env:
@@ -208,5 +221,9 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.points.ledger"
+# The statement heading can sit at the bottom edge of the viewport: one more swipe brings its rows in.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 30%
 - assertVisible: "Reward: E2E Coffee"
 - assertVisible: "confirmed.*"
