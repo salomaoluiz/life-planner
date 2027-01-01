@@ -10,6 +10,7 @@ import {
   Text,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
 import StockLines from "@screens/Routine/components/StockLines";
 import { RoutineOverdueVM } from "@screens/Routine/Overdue/hooks";
@@ -130,6 +131,11 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
               taskId={row.taskId}
               testIDs={ids}
             />
+            <ExpensePlanChip
+              compact
+              plan={model.occurrence.expensePlan}
+              testID={ids.expensePlanChip(row.taskId, row.dueDate)}
+            />
           </View>
           {row.readOnly ? null : (
             <View style={styles.actionsCompact}>
@@ -185,6 +191,10 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
             mode={model.occurrence.stockMode}
             taskId={row.taskId}
             testIDs={ids}
+          />
+          <ExpensePlanChip
+            plan={model.occurrence.expensePlan}
+            testID={ids.expensePlanChip(row.taskId, row.dueDate)}
           />
         </View>
         {row.readOnly ? null : (

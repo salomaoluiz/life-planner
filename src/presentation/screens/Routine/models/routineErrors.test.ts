@@ -115,3 +115,27 @@ it("SHOULD name the reason of a refused group AND ignore an unknown one (spec 18
   );
   expect(linkRefusalKey("NOPE")).toBeUndefined();
 });
+
+it.each([
+  "EXPENSE_SOURCE_NOT_ALLOWED",
+  "EXPENSE_CATEGORY_NOT_ALLOWED",
+  "EXPENSE_PLAN_REMOVE_FIRST",
+  "EXPENSE_PLAN_NOT_ALLOWED",
+])("SHOULD map the expense plan code %s to its message (spec 188)", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});
+
+it("SHOULD say why a plan is not allowed from the reason of the refusal (spec 188)", () => {
+  expect(
+    routineErrorKey(
+      new RoutineRefused("EXPENSE_PLAN_NOT_ALLOWED", {}, "WEEKDAYS"),
+    ),
+  ).toBe("routines.expensePlan.notAllowed.WEEKDAYS");
+  expect(
+    routineErrorKey(
+      new RoutineRefused("EXPENSE_PLAN_NOT_ALLOWED", {}, "SOMETHING"),
+    ),
+  ).toBe("routines.errors.EXPENSE_PLAN_NOT_ALLOWED");
+});

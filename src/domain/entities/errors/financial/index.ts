@@ -28,6 +28,7 @@ export { default as RecurrencePaidAfterEnd } from "./RecurrencePaidAfterEnd";
 export { default as RecurringFollowsDate } from "./RecurringFollowsDate";
 export { default as RecurringOwnerLocked } from "./RecurringOwnerLocked";
 export { default as RefundOverPurchase } from "./RefundOverPurchase";
+export { default as SeriesManagedByRoutine } from "./SeriesManagedByRoutine";
 export { default as SplitAdjustmentDuplicate } from "./SplitAdjustmentDuplicate";
 export { default as SplitCardExpenseOnly } from "./SplitCardExpenseOnly";
 export { default as SplitPartValueInvalid } from "./SplitPartValueInvalid";

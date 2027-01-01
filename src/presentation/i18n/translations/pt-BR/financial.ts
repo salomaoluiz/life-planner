@@ -1907,6 +1907,7 @@ const financial = {
     },
     delete: "Excluir transação",
     deleteTitle: "Excluir esta transação?",
+    editInRoutine: "Editar na rotina",
     editInTrip: "Editar na viagem",
     emptyMessage: "Adicione uma receita ou despesa para este mês.",
     emptyTitle: "Nenhuma transação em {{month}}",
@@ -2093,6 +2094,7 @@ const financial = {
     },
     hasNote: "Tem nota",
     invoicePayment: "Pagamento de fatura",
+    managedByRoutine: 'Conduzida pela rotina "{{routine}}"',
     monthPicker: {
       nextYear: "Próximo ano",
       previousYear: "Ano anterior",
@@ -2118,6 +2120,8 @@ const financial = {
       all: "Tudo",
       label: "Mostrar transações de",
     },
+    scopeManagedHint: "O ritmo e o valor ficam na tarefa.",
+    skipInRoutine: "Pular na rotina",
     summary: {
       projected: "Previsto",
       result: "Resultado",

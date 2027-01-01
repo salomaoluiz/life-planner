@@ -983,3 +983,67 @@ describe("stock links (spec 186)", () => {
     );
   });
 });
+
+describe("expense plan card (spec 188)", () => {
+  it("SHOULD show the card for a daily task AND hide it for a one-time task", () => {
+    const { result } = setup();
+
+    expect(result.current.expensePlan.shown).toBe(true);
+
+    act(() => result.current.onFrequencyChange("once"));
+
+    expect(result.current.expensePlan.shown).toBe(false);
+  });
+
+  it("SHOULD send the plan of the card with the task", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Pest control");
+      result.current.onPlanChange({
+        categoryId: "cat-1",
+        on: true,
+        sourceId: "acc-1",
+        valueCents: 35000,
+      });
+    });
+    act(() => result.current.onSave());
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        expensePlan: expect.objectContaining({
+          accountId: "acc-1",
+          categoryId: "cat-1",
+          value: 35000,
+        }),
+      }),
+    );
+  });
+
+  it("SHOULD not save a plan that is on without a value", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.onNameChange("Pest control");
+      result.current.onPlanChange({ on: true });
+    });
+    act(() => result.current.onSave());
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(result.current.expensePlan.invalid).toBe(true);
+  });
+
+  it("SHOULD say a refused plan under the card, not at the bottom of the form", () => {
+    const { result } = setup(
+      { routineId: "r-1" },
+      {
+        error: new RoutineRefused("EXPENSE_PLAN_NOT_ALLOWED", {}, "FREQUENCY"),
+      },
+    );
+
+    expect(result.current.formError).toBeUndefined();
+    expect(result.current.expensePlan.errorKey).toBe(
+      "routines.expensePlan.notAllowed.FREQUENCY",
+    );
+  });
+});

@@ -11,6 +11,7 @@ import {
   Text,
   Touchable,
 } from "@components";
+import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 import {
@@ -154,6 +155,14 @@ function WeekDaySection(props: WeekDaySectionProps) {
                         items={item.item.stockItems}
                         taskId={item.item.taskId}
                         testIDs={routineTestIds.week}
+                      />
+                      <ExpensePlanChip
+                        compact
+                        plan={item.item.expensePlan}
+                        testID={routineTestIds.week.expensePlanChip(
+                          item.item.taskId,
+                          item.item.dueDate,
+                        )}
                       />
                     </View>
                     <Badge

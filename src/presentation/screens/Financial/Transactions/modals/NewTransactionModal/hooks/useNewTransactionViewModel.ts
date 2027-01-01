@@ -1,5 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TextInput } from "react-native";
 
@@ -20,6 +20,7 @@ import { formatAmount } from "@components/AmountText/formatAmount";
 import {
   InboxItemNotOpen,
   RecurrenceHasPaidOccurrences,
+  SeriesManagedByRoutine,
 } from "@domain/entities/errors";
 import {
   CurrencyCode,
@@ -74,6 +75,7 @@ import {
   INBOX_SOURCE_REINVESTMENT,
 } from "@screens/Financial/utils/inboxSource";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import { decimalStringToCents } from "@utils/money";
 
 import { buildDescriptionSuggestions } from "../models/descriptionSuggestions";
@@ -1401,6 +1403,38 @@ function useNewTransactionViewModel() {
         }
       : undefined;
 
+  // Spec 188 FR 14-15: a series a routine task drives: only "Only this one" edits; the rest goes through the task. The open
+  // occurrence (the projected one) cannot be deleted here, only skipped in the routine.
+  const managedError =
+    mutationError instanceof SeriesManagedByRoutine ? mutationError : undefined;
+  const managedRoutineId = existing?.routineManaged
+    ? existing.routineId
+    : managedError?.routineId;
+  const managedTaskId = existing?.routineManaged
+    ? existing.routineTaskId
+    : managedError?.taskId;
+  const isManaged = !!managedRoutineId && !!managedTaskId;
+  const managedRoutine = useRoutineQuery(
+    isManaged && !existing?.routine ? managedRoutineId : undefined,
+  ).data?.item;
+  const managed = isManaged
+    ? {
+        isOpenOccurrence: isProjected,
+        onEditInRoutine: () =>
+          openModal("routines_task_form", {
+            id: managedTaskId,
+            routineId: managedRoutineId,
+          }),
+        onSkipInRoutine: () => {
+          closeModal();
+          router.push(
+            `/routines/today?date=${existing?.date.slice(0, 10)}&task=${managedTaskId}` as never,
+          );
+        },
+        routineName: existing?.routine?.name ?? managedRoutine?.name ?? "",
+      }
+    : undefined;
+
   return {
     accountError: errors.accountId,
     accountOptions: withWalletsFirst(
@@ -1464,6 +1498,7 @@ function useNewTransactionViewModel() {
     isSaveDisabled: cardHints.isInvoicePaid,
     isSaving,
     isSavingNext: isSaving && saveIntent.current === "next",
+    managed,
     mostUsedCategoryIds,
     notes: state?.notes ?? "",
     onAccountChange: (id: string) => {

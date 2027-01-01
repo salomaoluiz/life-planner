@@ -5,6 +5,7 @@ const base = {
   assigneeIds: ["u-1"],
   assignmentMode: "ASSIGNEES",
   endDate: null,
+  expensePlan: null,
   history: null,
   id: "t-1",
   lastDoneBefore: null,
@@ -356,5 +357,36 @@ describe("stock links (spec 186)", () => {
 
     expect(task.stockItems).toEqual([]);
     expect(task.stockMode).toBe("AUTO");
+  });
+});
+
+describe("expense plan (spec 188)", () => {
+  it("SHOULD read the plan of a task AND no plan as null", () => {
+    const frequency = { interval: 6, kind: "INTERVAL", unit: "MONTH" };
+    const withPlan = RoutineTaskModel.toTask({
+      ...base,
+      expensePlan: {
+        categoryId: "cat-1",
+        currency: "BRL",
+        description: "Pest control",
+        recurrenceId: "rec-1",
+        status: "ACTIVE",
+        value: 35000,
+      },
+      frequency,
+      time: { kind: "ANY" },
+    });
+    const without = RoutineTaskModel.toTask({
+      ...base,
+      frequency,
+      time: { kind: "ANY" },
+    });
+
+    expect(withPlan.expensePlan).toMatchObject({
+      recurrenceId: "rec-1",
+      status: "ACTIVE",
+      value: 35000,
+    });
+    expect(without.expensePlan).toBeNull();
   });
 });

@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 188. Params: TOKEN, TASK_ID, CATEGORY_ID, ACCOUNT_ID.
+- runScript:
+    file: ../../scripts/assert/assert-expense-plan-refused.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}
+      CATEGORY_ID: ${CATEGORY_ID}
+      ACCOUNT_ID: ${ACCOUNT_ID}

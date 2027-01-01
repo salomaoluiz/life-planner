@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.55.0] - 2027-01-01
+
+### Added
+
+- A routine task that repeats every N days, weeks, months or years can carry a "Recurring expense": value, category and account or card, with a preview of the next forecast (spec 188).
+- The planned value shows as a chip on the task rows of Today, Week, Overdue and the routine; marking the task done adds an unpaid expense and says so in the toast (spec 188).
+- Undoing a mark whose expense is already paid is refused with a dialog that opens the expense (spec 188).
+- In Finances, a series a routine task drives is edited only for "Only this one", with "Edit in the routine" and "Skip in the routine" (spec 188).
+
 ## [5.54.3] - 2026-12-31
 
 ### Fixed

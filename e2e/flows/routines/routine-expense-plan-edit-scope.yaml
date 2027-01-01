@@ -1,0 +1,76 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expense-plan-edit-scope
+tags:
+  - routines
+  - finance
+  - spec-188
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 188: the open occurrence of the series a task drives, opened in Finances, offers only "Only this one": the card says the series is
+# managed by the routine, "Edit in the routine" opens the task form and "Skip in the routine" is offered instead of Delete.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- evalScript: ${output.ACCOUNT = output.ACCOUNT_ID}
+- evalScript: ${output.CATEGORY = output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Pest control
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/setup/set-task-expense-plan.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      CATEGORY_ID: ${output.CATEGORY}
+      ACCOUNT_ID: ${output.ACCOUNT}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- runFlow: ../../subflows/financial/open-transactions.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.row-recurring-title"
+      text: "E2E Pest control"
+    timeout: 20000
+- tapOn:
+    id: "financial.transactions.row-recurring-title"
+    text: "E2E Pest control"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.managedByRoutine"
+    timeout: 20000
+- assertVisible:
+    id: "financial.transactions.editInRoutine"
+- assertVisible:
+    id: "financial.transactions.skipInRoutine"
+- assertNotVisible:
+    id: "financial.transaction-form.delete-button"
+- tapOn:
+    id: "financial.transactions.editInRoutine"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000

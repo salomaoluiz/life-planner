@@ -213,6 +213,13 @@ const routines = {
       "Esse dia está fora do alcance. Dá para ver 7 dias para trás e 7 para frente.",
     DONE_ON_INVALID:
       "O dia em que foi feita deve estar entre 7 dias atrás (ou a última vez feita) e hoje.",
+    EXPENSE_CATEGORY_NOT_ALLOWED:
+      "Essa categoria não pode ser usada neste plano. Escolha outra.",
+    EXPENSE_PLAN_NOT_ALLOWED: "Esta tarefa não pode ter despesa recorrente.",
+    EXPENSE_PLAN_REMOVE_FIRST:
+      "Desligue a despesa recorrente antes de mudar para uma repetição que não pode ter uma.",
+    EXPENSE_SOURCE_NOT_ALLOWED:
+      "Essa conta ou cartão não pode ser usado neste plano. Escolha outro.",
     FREQUENCY_INVALID: "Confira a frequência da tarefa.",
     generic: "Algo deu errado. Tente novamente.",
     ICON_NOT_FOUND: "Esse ícone não existe mais. Escolha outro.",
@@ -287,6 +294,43 @@ const routines = {
     WEEK_TARGET_REACHED: "A meta semanal desta tarefa já foi atingida.",
     WEIGHT_INVALID: "O peso precisa ser um número inteiro de 1 a 5.",
     WEIGHT_NOT_ALLOWED: "Uma tarefa pessoal não tem peso.",
+  },
+  expensePlan: {
+    category: "Categoria",
+    chip: "Despesa prevista {{value}}",
+    close: "Fechar",
+    description: "Descrição",
+    ended: {
+      badge: "Encerrado",
+      hint: "Nenhuma previsão nova será criada. As despesas já feitas, pagas ou não, continuam ligadas à rotina.",
+      OWNER_MOVED: "A rotina mudou de dono, então o plano foi encerrado.",
+      PLAN_REMOVED: "O plano foi removido.",
+      ROUTINE_ARCHIVED: "A rotina foi arquivada, então o plano foi encerrado.",
+      SOURCE_ARCHIVED: "A conta ou o cartão foi arquivado.",
+      TASK_ARCHIVED: "A tarefa foi arquivada, então o plano foi encerrado.",
+    },
+    fromLastDone: "contados da última vez em que você fez",
+    hint: "Aparece nas Finanças como previsão; vira despesa real (não paga) quando você marca a tarefa como feita.",
+    newPlan: "Definir novo plano",
+    noSource: "Cadastre antes uma conta ou um cartão nas Finanças.",
+    notAllowed: {
+      FREQUENCY:
+        "Só tarefas que se repetem a cada N dias, semanas, meses ou anos podem ter despesa recorrente.",
+      ROUTINE_ARCHIVED:
+        "Esta rotina está arquivada. Reative-a para mudar o plano.",
+      WEEKDAYS:
+        "Uma tarefa semanal só pode ter despesa recorrente com um único dia da semana.",
+    },
+    openExpense: "Abrir despesa",
+    preview: "Próxima: {{date}} · {{value}} · depois a cada {{rhythm}}",
+    recurring: "Recorrente",
+    source: "Conta ou cartão",
+    title: "Despesa recorrente",
+    toast: "Feita · despesa de {{value}} adicionada (não paga)",
+    undoPaid: "Essa despesa já foi paga. Abra-a para alterar.",
+    undoPaidTitle: "Não dá para desfazer",
+    value: "Valor",
+    warn: "Mudar valor, categoria ou conta vale para as próximas previsões. Despesas já feitas não mudam.",
   },
   expenses: {
     approx: "aprox.",

@@ -215,6 +215,13 @@ const routines = {
       "That day is out of range. You can see 7 days back and 7 days ahead.",
     DONE_ON_INVALID:
       "The day it was done must be between 7 days ago (or the last time it was done) and today.",
+    EXPENSE_CATEGORY_NOT_ALLOWED:
+      "That category can't be used for this plan. Pick another one.",
+    EXPENSE_PLAN_NOT_ALLOWED: "This task can't have a recurring expense.",
+    EXPENSE_PLAN_REMOVE_FIRST:
+      "Turn off the recurring expense before changing the repeat to one that can't carry it.",
+    EXPENSE_SOURCE_NOT_ALLOWED:
+      "That account or card can't be used for this plan. Pick another one.",
     FREQUENCY_INVALID: "Check the frequency of the task.",
     generic: "Something went wrong. Try again.",
     ICON_NOT_FOUND: "That icon doesn't exist anymore. Pick another one.",
@@ -285,6 +292,43 @@ const routines = {
     WEEK_TARGET_REACHED: "The weekly target of this task is already reached.",
     WEIGHT_INVALID: "The weight must be a whole number from 1 to 5.",
     WEIGHT_NOT_ALLOWED: "A personal task has no weight.",
+  },
+  expensePlan: {
+    category: "Category",
+    chip: "Planned expense {{value}}",
+    close: "Close",
+    description: "Description",
+    ended: {
+      badge: "Ended",
+      hint: "No new forecast will be created. Unpaid and paid expenses already made stay linked to the routine.",
+      OWNER_MOVED: "The routine changed owner, so the plan ended.",
+      PLAN_REMOVED: "The plan was removed.",
+      ROUTINE_ARCHIVED: "The routine was archived, so the plan ended.",
+      SOURCE_ARCHIVED: "The account or card was archived.",
+      TASK_ARCHIVED: "The task was archived, so the plan ended.",
+    },
+    fromLastDone: "counted from the last time done",
+    hint: "Shown in Finances as a forecast; it becomes a real (unpaid) expense when you mark the task done.",
+    newPlan: "Set a new plan",
+    noSource: "Add an account or card in Finances first.",
+    notAllowed: {
+      FREQUENCY:
+        "Only tasks that repeat every N days, weeks, months or years can have a recurring expense.",
+      ROUTINE_ARCHIVED:
+        "This routine is archived. Reactivate it to change the plan.",
+      WEEKDAYS:
+        "A weekly task can have a recurring expense only with a single weekday.",
+    },
+    openExpense: "Open expense",
+    preview: "Next: {{date}} · {{value}} · then every {{rhythm}}",
+    recurring: "Recurring",
+    source: "Account or card",
+    title: "Recurring expense",
+    toast: "Done · expense of {{value}} added (unpaid)",
+    undoPaid: "This expense was already paid. Open it to change it.",
+    undoPaidTitle: "Can't undo",
+    value: "Value",
+    warn: "Changing value, category or account applies to the next forecasts. Real expenses do not change.",
   },
   expenses: {
     approx: "approx.",

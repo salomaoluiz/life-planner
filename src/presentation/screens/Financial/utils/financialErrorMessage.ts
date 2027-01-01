@@ -32,6 +32,7 @@ import {
   RefundOverPurchase,
   ReinvestmentInvalidAccount,
   ReinvestmentInvalidCategory,
+  SeriesManagedByRoutine,
   SplitAdjustmentDuplicate,
   SplitCardExpenseOnly,
   SplitPartValueInvalid,
@@ -100,6 +101,11 @@ function getFinancialErrorMessageKey(
 
   if (error instanceof GoalRefused) {
     return GOAL_REFUSED_KEYS[error.reason];
+  }
+
+  // Spec 188 FR 14: a series-wide write on a series a routine task drives; the edit dialog shows where to change it.
+  if (error instanceof SeriesManagedByRoutine) {
+    return "financial.transactions.scopeManagedHint";
   }
 
   if (error instanceof InboxItemNotOpen) {

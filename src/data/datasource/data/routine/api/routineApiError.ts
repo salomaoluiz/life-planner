@@ -1,5 +1,6 @@
 import {
   ApiBusinessError,
+  RoutineExpenseRowPaid,
   RoutineRefused,
   RoutineStale,
 } from "@domain/entities/errors";
@@ -13,6 +14,10 @@ export const ROUTINE_ERROR_CODES = [
   "ASSIGNEE_NOT_MEMBER",
   "DATE_OUT_OF_RANGE",
   "DONE_ON_INVALID",
+  "EXPENSE_CATEGORY_NOT_ALLOWED",
+  "EXPENSE_PLAN_NOT_ALLOWED",
+  "EXPENSE_PLAN_REMOVE_FIRST",
+  "EXPENSE_SOURCE_NOT_ALLOWED",
   "FREQUENCY_INVALID",
   "ICON_NOT_FOUND",
   "LAST_DONE_INVALID",
@@ -84,6 +89,15 @@ function handleRoutineApiError(
   ) {
     const code = error.body?.code;
 
+    // Spec 188 FR 10: the undo of a mark whose expense is already paid; the mark stays.
+    if (
+      error.statusCode === 409 &&
+      code === "EXPENSE_ROW_PAID" &&
+      typeof error.body?.rowId === "string"
+    ) {
+      throw new RoutineExpenseRowPaid(error.body.rowId);
+    }
+
     // Spec 176 FR 10: a stale suggestion is not a form error. Spec 177 FR 12: a request that is no longer open (or
     // whose occurrence moved) is the same: the screen refetches.
     if (
@@ -111,10 +125,15 @@ function handleRoutineApiError(
 }
 
 // `details.reason` of the error body (a code such as `NOT_OWNER`), never free text.
+// Spec 188: `EXPENSE_PLAN_NOT_ALLOWED` carries it at the top level of the body.
 function reasonOf(body: Record<string, unknown>): string | undefined {
   const details = body.details as Record<string, unknown> | undefined;
 
-  return typeof details?.reason === "string" ? details.reason : undefined;
+  if (typeof details?.reason === "string") {
+    return details.reason;
+  }
+
+  return typeof body.reason === "string" ? body.reason : undefined;
 }
 
 // Spec 187: the groups a link was refused for (`items: [{ groupId, reason }]` of the error body).

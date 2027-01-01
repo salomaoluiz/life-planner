@@ -70,6 +70,7 @@ async function createTransaction(params: Params, datasources: Datasources) {
     recurrenceId: transaction.recurrenceId,
     routine: transaction.routine,
     routineId: transaction.routineId,
+    routineManaged: transaction.routineManaged,
     routineTask: transaction.routineTask,
     routineTaskId: transaction.routineTaskId,
     split: toSplitRefEntity(transaction.split),

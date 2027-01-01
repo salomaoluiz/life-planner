@@ -473,3 +473,31 @@ describe("routine link (spec 187)", () => {
     expect(again.routineTaskId).toBe("t-1");
   });
 });
+
+describe("routineManaged (spec 188)", () => {
+  const row = {
+    account: { id: "a-1", name: "Main" },
+    category: { id: "c-1", name: "Home" },
+    date: "2027-03-12",
+    description: "Pest control",
+    id: "tx-1",
+    owner: "USER",
+    ownerId: "u-1",
+    type: "EXPENSE",
+    value: 35000,
+  };
+
+  it("SHOULD keep the flag of a series a routine task drives, through the cache", () => {
+    const model = TransactionModel.fromJSON({ ...row, routineManaged: true });
+
+    expect(model.routineManaged).toBe(true);
+    expect(model.toJSON()).toMatchObject({ routineManaged: true });
+  });
+
+  it("SHOULD leave the flag out of an ordinary row", () => {
+    const model = TransactionModel.fromJSON(row);
+
+    expect(model.routineManaged).toBeUndefined();
+    expect(model.toJSON()).not.toHaveProperty("routineManaged");
+  });
+});

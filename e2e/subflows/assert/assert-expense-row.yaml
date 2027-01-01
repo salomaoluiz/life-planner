@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 188. Params: TOKEN, TRANSACTION_ID, EXPECT_PAID ("true" or "false"); optional EXPECT_VALUE (minor units) and EXPECT_ROUTINE_ID.
+- runScript:
+    file: ../../scripts/assert/assert-expense-row.js
+    env:
+      TOKEN: ${TOKEN}
+      TRANSACTION_ID: ${TRANSACTION_ID}
+      EXPECT_PAID: ${EXPECT_PAID}

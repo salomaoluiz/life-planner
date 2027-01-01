@@ -1,0 +1,132 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expense-plan-set
+tags:
+  - routines
+  - finance
+  - spec-188
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 188: the task form carries a "Recurring expense" card. The switch shows value, category and account; the value is typed
+# (35000 = 350.00), the category and the account are picked and the preview line shows. Saving stores an ACTIVE plan of 35000
+# (asserted through the API), the detail row shows the value chip and Finances lists the open occurrence of the series (the
+# description defaults to the task name) without any real row.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- evalScript: ${output.ACCOUNT = output.ACCOUNT_ID}
+- evalScript: ${output.CATEGORY = output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Pest control
+- evalScript: ${output.TASK = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.task.${output.TASK}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+# The card is in the right column below the fold.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.expensePlan.switch"
+- tapOn:
+    id: "routines.taskForm.expensePlan.switch"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.expensePlan.value"
+    timeout: 20000
+- tapOn:
+    id: "routines.taskForm.expensePlan.value"
+- eraseText
+- inputText: "35000"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 40%"
+- tapOn:
+    id: "routines.taskForm.expensePlan.category-field"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.expensePlan.category-picker-option-${output.CATEGORY}"
+    timeout: 20000
+- tapOn:
+    id: "routines.taskForm.expensePlan.category-picker-option-${output.CATEGORY}"
+- tapOn:
+    id: "routines.taskForm.expensePlan.source"
+- tapOn:
+    id: "routines.taskForm.expensePlan.source-option-ACCOUNT:${output.ACCOUNT}"
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.expensePlan.preview"
+- assertVisible:
+    id: "routines.taskForm.expensePlan.preview"
+- tapOn:
+    id: "routines.task.save"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.title"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expense-plan.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      TASK_ID: ${output.TASK}
+      EXPECT_STATUS: ACTIVE
+      EXPECT_VALUE: "35000"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.task.${output.TASK}.expensePlanChip"
+    timeout: 20000
+# No real row: the month total of the routine stays empty.
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "0"
+# Finances lists the open occurrence of the series, projected.
+- runFlow: ../../subflows/financial/open-transactions.yaml
+- runFlow: ../../subflows/financial/scroll-list-down.yaml
+- extendedWaitUntil:
+    visible:
+      id: "financial.transactions.row-recurring-title"
+      text: "E2E Pest control"
+    timeout: 20000

@@ -1,5 +1,6 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineExpenseModel from "@data/models/routine/RoutineExpenseModel";
+import RoutineExpensePlanModel from "@data/models/routine/RoutineExpensePlanModel";
 import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
 import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
 import RoutineMaintenanceModel from "@data/models/routine/RoutineMaintenanceModel";
@@ -591,6 +592,7 @@ export const routineApi: RoutineDatasource = {
     try {
       const data = await api.put<{
         consumption?: unknown;
+        expense?: unknown;
         item: Json;
         nextDueDate?: unknown;
         restored?: unknown;
@@ -600,6 +602,10 @@ export const routineApi: RoutineDatasource = {
         ...RoutineOccurrenceModel.toOccurrence(data.item),
         // Spec 186: always an array (empty when nothing was taken out); `restored` only when a revert ran.
         consumption: RoutineStockModel.toConsumption(data.consumption),
+        // Spec 188 FR 8: only when the mark created an unpaid expense.
+        ...(RoutineExpensePlanModel.toMarkExpense(data.expense)
+          ? { expense: RoutineExpensePlanModel.toMarkExpense(data.expense) }
+          : {}),
         nextDueDate:
           typeof data.nextDueDate === "string" ? data.nextDueDate : null,
         ...(data.restored === undefined

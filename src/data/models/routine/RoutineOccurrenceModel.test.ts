@@ -38,6 +38,7 @@ describe("toOccurrence", () => {
     expect(RoutineOccurrenceModel.toOccurrence(occurrence)).toEqual({
       ...occurrence,
       canRequest: false,
+      expensePlan: null,
       maintenance: false,
       mark: null,
       missedOn: null,
@@ -471,5 +472,19 @@ describe("room and maintenance fields (spec 185)", () => {
     expect(result.roomId).toBeNull();
     expect(result.maintenance).toBe(false);
     expect(result.mark?.note).toBeNull();
+  });
+});
+
+describe("expense plan chip (spec 188)", () => {
+  it("SHOULD read the chip of the occurrence AND no chip as null", () => {
+    expect(
+      RoutineOccurrenceModel.toOccurrence({
+        ...occurrence,
+        expensePlan: { currency: "BRL", status: "ACTIVE", value: 35000 },
+      }).expensePlan,
+    ).toEqual({ currency: "BRL", status: "ACTIVE", value: 35000 });
+    expect(
+      RoutineOccurrenceModel.toOccurrence(occurrence).expensePlan,
+    ).toBeNull();
   });
 });

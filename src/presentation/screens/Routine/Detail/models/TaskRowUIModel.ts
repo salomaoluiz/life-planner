@@ -2,6 +2,7 @@ import {
   RoutineRotationUnit,
   RoutineTask,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineExpensePlanSummary } from "@domain/entities/routine/RoutineExpensePlanEntities";
 import {
   RoutineStockLink,
   RoutineStockMode,
@@ -53,6 +54,8 @@ const RATE_GOOD = 80;
 // Spec 173 FR 23: name, "frequency · time", and who does it.
 class TaskRowUIModel {
   readonly assigneeMode: AssigneeMode;
+  // Spec 188: the chip of the plan the task drives (its value and status); null without a plan.
+  readonly expensePlan: null | RoutineExpensePlanSummary;
   // Spec 177 FR 23: rotation and single-assignee family tasks open the "Next 14 days" list.
   readonly hasTurns: boolean;
   readonly id: string;
@@ -80,6 +83,13 @@ class TaskRowUIModel {
     this.id = task.id;
     this.name = task.name;
     this.roomId = task.roomId;
+    this.expensePlan = task.expensePlan
+      ? {
+          currency: task.expensePlan.currency,
+          status: task.expensePlan.status,
+          value: task.expensePlan.value,
+        }
+      : null;
     this.stockItems = task.stockItems;
     this.stockMode = task.stockMode;
     this.today = context.today;

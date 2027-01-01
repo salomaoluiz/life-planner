@@ -7,6 +7,7 @@ import {
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
+  SeriesManagedByRoutine,
 } from "@domain/entities/errors";
 import { captureMessage } from "@infrastructure/monitoring";
 
@@ -27,6 +28,19 @@ function handleFinancialApiError(
   options: Options = {},
 ): never {
   if (error instanceof ApiBusinessError) {
+    // Spec 188 FR 14: a series-wide write on a series a routine task drives (`routineId` and `taskId` at the top of the body).
+    if (
+      error.statusCode === 422 &&
+      error.body?.code === "SERIES_MANAGED_BY_ROUTINE"
+    ) {
+      throw new SeriesManagedByRoutine(
+        typeof error.body.routineId === "string"
+          ? error.body.routineId
+          : undefined,
+        typeof error.body.taskId === "string" ? error.body.taskId : undefined,
+      );
+    }
+
     const mapped = mapStatus(
       error.statusCode,
       error.message,

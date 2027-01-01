@@ -8,6 +8,10 @@ export type RoutineErrorCode =
   | "CONSUMPTION_ITEM_NOT_LINKED"
   | "DATE_OUT_OF_RANGE"
   | "DONE_ON_INVALID"
+  | "EXPENSE_CATEGORY_NOT_ALLOWED"
+  | "EXPENSE_PLAN_NOT_ALLOWED"
+  | "EXPENSE_PLAN_REMOVE_FIRST"
+  | "EXPENSE_SOURCE_NOT_ALLOWED"
   | "FREQUENCY_INVALID"
   | "ICON_NOT_FOUND"
   | "LAST_DONE_INVALID"
@@ -72,6 +76,10 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   CONSUMPTION_ITEM_NOT_LINKED: "routines.errors.CONSUMPTION_ITEM_NOT_LINKED",
   DATE_OUT_OF_RANGE: "routines.errors.DATE_OUT_OF_RANGE",
   DONE_ON_INVALID: "routines.errors.DONE_ON_INVALID",
+  EXPENSE_CATEGORY_NOT_ALLOWED: "routines.errors.EXPENSE_CATEGORY_NOT_ALLOWED",
+  EXPENSE_PLAN_NOT_ALLOWED: "routines.errors.EXPENSE_PLAN_NOT_ALLOWED",
+  EXPENSE_PLAN_REMOVE_FIRST: "routines.errors.EXPENSE_PLAN_REMOVE_FIRST",
+  EXPENSE_SOURCE_NOT_ALLOWED: "routines.errors.EXPENSE_SOURCE_NOT_ALLOWED",
   FREQUENCY_INVALID: "routines.errors.FREQUENCY_INVALID",
   ICON_NOT_FOUND: "routines.errors.ICON_NOT_FOUND",
   LAST_DONE_INVALID: "routines.errors.LAST_DONE_INVALID",
@@ -132,6 +140,13 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   WEIGHT_NOT_ALLOWED: "routines.errors.WEIGHT_NOT_ALLOWED",
 };
 
+// Spec 188: why a plan is not allowed (`reason` of `EXPENSE_PLAN_NOT_ALLOWED`).
+const PLAN_NOT_ALLOWED = {
+  FREQUENCY: "routines.expensePlan.notAllowed.FREQUENCY",
+  ROUTINE_ARCHIVED: "routines.expensePlan.notAllowed.ROUTINE_ARCHIVED",
+  WEEKDAYS: "routines.expensePlan.notAllowed.WEEKDAYS",
+} as const satisfies Record<string, TranslationKeys>;
+
 const NOT_ALLOWED = {
   ALREADY_REQUESTED: "routines.swap.error.notAllowed.ALREADY_REQUESTED",
   ASSIGNMENT_MODE: "routines.swap.error.notAllowed.ASSIGNMENT_MODE",
@@ -178,6 +193,15 @@ export function routineErrorKey(error: unknown): TranslationKeys {
   // Spec 177 FR 2: a refused request says why (`details.reason`).
   if (code === "SWAP_NOT_ALLOWED" && reason && reason in NOT_ALLOWED) {
     return NOT_ALLOWED[reason as keyof typeof NOT_ALLOWED];
+  }
+
+  // Spec 188: a refused plan says why (`reason`).
+  if (
+    code === "EXPENSE_PLAN_NOT_ALLOWED" &&
+    reason &&
+    reason in PLAN_NOT_ALLOWED
+  ) {
+    return PLAN_NOT_ALLOWED[reason as keyof typeof PLAN_NOT_ALLOWED];
   }
 
   return code ? MESSAGES[code] : "routines.errors.generic";

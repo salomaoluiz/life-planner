@@ -37,6 +37,7 @@ import {
   RoutineExpensePage,
   UnlinkRoutineExpenseInput,
 } from "@domain/entities/routine/RoutineExpenseEntities";
+import { RoutineMarkExpense } from "@domain/entities/routine/RoutineExpensePlanEntities";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { RoutineMaintenance } from "@domain/entities/routine/RoutineMaintenanceEntities";
 import {
@@ -316,6 +317,8 @@ export interface SetMarkParams {
 // taken); `restored` is what undoing a done mark (DONE -> SKIPPED) put back, present only when a revert ran.
 export type SetMarkResult = RoutineOccurrence & {
   consumption: RoutineConsumption[];
+  // Spec 188 FR 8: the unpaid expense the DONE mark created (absent when none).
+  expense?: RoutineMarkExpense;
   nextDueDate: null | string;
   restored?: RoutineRestored[];
 };

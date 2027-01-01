@@ -70,6 +70,9 @@ const routineTestIds = {
     edit: "routines.detail.edit",
     empty: "routines.detail.empty",
     error: "routines.detail.error",
+    // Spec 188: the planned value chip of a task row.
+    expensePlanChip: (taskId: string) =>
+      `routines.detail.task.${taskId}.expensePlanChip`,
     loading: "routines.detail.loading",
     menu: "routines.detail.menu",
     menuAddTemplate: "routines.detail.menu-add-template",
@@ -125,6 +128,12 @@ const routineTestIds = {
   },
   // Spec 187: the Expenses tab of the routine detail. `scope` and `monthOption` take the enum value / `YYYY-MM`; the
   // wrappers (not the kit parts) carry the ids, the value texts keep `.value` ids.
+  // Spec 188: the dialog of an undo refused because the expense is paid (ids follow the spec text, `routines.expensePlan.*`).
+  expensePlan: {
+    undoPaid: "routines.expensePlan.undoPaid",
+    undoPaidClose: "routines.expensePlan.undoPaid.close",
+    undoPaidOpen: "routines.expensePlan.undoPaid.open",
+  },
   expenses: {
     changeTask: {
       cancel: "routines.expenses.changeTask.cancel",
@@ -429,6 +438,9 @@ const routineTestIds = {
     chips: "routines.overdue.chips",
     empty: "routines.overdue.empty",
     error: "routines.overdue.error",
+    // Spec 188: the planned value chip of a row.
+    expensePlanChip: (taskId: string, dueDate: string) =>
+      `routines.overdue.row.${taskId}.${dueDate}.expensePlanChip`,
     filter: "routines.overdue.filter.routines",
     filterOption: (routineId: string) => `routines.overdue.filter.${routineId}`,
     group: (key: string) => `routines.overdue.group.${key}`,
@@ -672,6 +684,17 @@ const routineTestIds = {
   taskForm: {
     assignMode: "routines.taskForm.assignMode",
     assignModeOption: (mode: string) => `routines.taskForm.assignMode.${mode}`,
+    // Spec 188: the "Recurring expense" card of the task form.
+    expensePlan: "routines.taskForm.expensePlan",
+    expensePlanCategory: "routines.taskForm.expensePlan.category",
+    expensePlanDescription: "routines.taskForm.expensePlan.description",
+    expensePlanEnded: "routines.taskForm.expensePlan.ended",
+    expensePlanError: "routines.taskForm.expensePlan.error",
+    expensePlanNewPlan: "routines.taskForm.expensePlan.newPlan",
+    expensePlanPreview: "routines.taskForm.expensePlan.preview",
+    expensePlanSource: "routines.taskForm.expensePlan.source",
+    expensePlanSwitch: "routines.taskForm.expensePlan.switch",
+    expensePlanValue: "routines.taskForm.expensePlan.value",
     fromLastDone: "routines.taskForm.fromLastDone",
     lastDoneBefore: "routines.taskForm.lastDoneBefore",
     load: "routines.taskForm.load",
@@ -780,6 +803,9 @@ const routineTestIds = {
     empty: "routines.today.empty",
     emptyDone: "routines.today.empty-done",
     error: "routines.today.error",
+    // Spec 188: the planned value chip of a row.
+    expensePlanChip: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.expensePlanChip`,
     group: (roomIdOrNone: string) => `routines.today.group.${roomIdOrNone}`,
     // Spec 185: the "By room" group of the Today segmented control, the room groups and their counters.
     groupByRoom: "routines.today.groupByRoom",
@@ -872,6 +898,9 @@ const routineTestIds = {
     emptyFiltered: "routines.week.empty-filtered",
     emptyLink: "routines.week.empty-action",
     error: "routines.week.error",
+    // Spec 188: the planned value chip of a row.
+    expensePlanChip: (taskId: string, dueDate: string) =>
+      `routines.week.row.${taskId}.${dueDate}.expensePlanChip`,
     filter: "routines.week.filter.routines",
     filterOption: (routineId: string) => `routines.week.filter.${routineId}`,
     goal: (taskId: string) => `routines.week.goal.${taskId}`,

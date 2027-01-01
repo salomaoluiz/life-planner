@@ -12,6 +12,8 @@ interface Props {
   currency: CurrencyCode;
   isAllConfirmOpen: boolean;
   isDeleting: boolean;
+  // Spec 188: a series a routine task drives deletes only "Only this one".
+  managed?: boolean;
   onAllCancel: () => void;
   onAllConfirm: () => void;
   onClose: () => void;
@@ -59,11 +61,18 @@ function RecurrenceDeleteSheet(props: Props) {
                 label: t("financial.recurrence.scope.onlyThis"),
                 value: "ONLY_THIS",
               },
-              {
-                label: t("financial.recurrence.scope.thisAndNext"),
-                value: "THIS_AND_NEXT",
-              },
-              { label: t("financial.recurrence.scope.all"), value: "ALL" },
+              ...(props.managed
+                ? []
+                : [
+                    {
+                      label: t("financial.recurrence.scope.thisAndNext"),
+                      value: "THIS_AND_NEXT",
+                    },
+                    {
+                      label: t("financial.recurrence.scope.all"),
+                      value: "ALL",
+                    },
+                  ]),
             ]}
             testID={transactionFormTestIds.recurrenceDeleteScope}
             value={props.scope}

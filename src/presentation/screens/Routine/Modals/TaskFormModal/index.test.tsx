@@ -22,6 +22,7 @@ function setup(overrides: Partial<TaskFormVM> = {}) {
       weekdays: false,
       weeks: false,
     },
+    expensePlan: { shown: false },
     floating: false,
     formError: undefined,
     isEditing: false,
@@ -246,6 +247,7 @@ it("SHOULD show the errors: a taken name, the form error AND the field errors af
   setup({
     errors: {
       dates: true,
+      expensePlan: false,
       interval: true,
       lastDone: false,
       name: true,

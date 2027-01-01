@@ -1,0 +1,115 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-expense-plan-undo
+tags:
+  - routines
+  - finance
+  - spec-188
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 188: undoing the mark deletes the unpaid row it made (the routine's expenses are empty again). After the mark is made again and
+# its row is paid (through the API), the undo is refused: the dialog "Can't undo" says so, the mark stays and "Open expense" opens the row.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/finance-basics.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      OWNER_ID: ${output.OWNER_USER_ID}
+- evalScript: ${output.ACCOUNT = output.ACCOUNT_ID}
+- evalScript: ${output.CATEGORY = output.EXPENSE_CATEGORY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House care
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Pest control
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/set-task-expense-plan.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      CATEGORY_ID: ${output.CATEGORY}
+      ACCOUNT_ID: ${output.ACCOUNT}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+- evalScript: ${output.ROW = output.EXPENSE_ROW_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.check.${output.TASK}.${output.DAY}"
+    timeout: 20000
+# Undo: the unpaid row goes with the mark.
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.toast"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/assert/assert-routine-expenses.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      EXPECTED_TOTAL: "0"
+      EXPECTED_COUNT: "0"
+# Mark again, pay the new row, then undo: refused.
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+- evalScript: ${output.PAID_ROW = output.EXPENSE_ROW_ID}
+- runFlow:
+    file: ../../subflows/setup/pay-expense-row.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.PAID_ROW}
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.check.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.check.${output.TASK}.${output.DAY}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.expensePlan.undoPaid"
+    timeout: 20000
+- tapOn:
+    id: "routines.expensePlan.undoPaid.open"
+- extendedWaitUntil:
+    visible:
+      id: "financial.transaction-form.sheet"
+    timeout: 20000
+# The mark stays and so does the row.
+- runFlow:
+    file: ../../subflows/assert/assert-expense-row.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TRANSACTION_ID: ${output.PAID_ROW}
+      EXPECT_PAID: "true"
+      EXPECT_VALUE: "35000"
