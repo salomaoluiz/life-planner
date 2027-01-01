@@ -51,6 +51,10 @@ const homeTestIds = {
   routinesName: (taskId: string) => `home.routines.name.${taskId}`,
   routinesNothingToday: "home.routines.nothingToday",
   routinesOverdue: "home.routines.overdue",
+  // Spec 189 FR 24: the goal line of a family, the reached state and the requests line of the Routines card.
+  routinesPointsChip: (taskId: string) => `home.routines.points.${taskId}`,
+  routinesPointsGoal: "home.routines.pointsGoal",
+  routinesPointsRequests: "home.routines.pointsRequests",
   routinesProgress: "home.routines.progress",
   routinesRequests: "home.routines.requests",
   routinesRow: (taskId: string) => `home.routines.row.${taskId}`,

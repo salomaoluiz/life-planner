@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Text, TintLink } from "@components";
+import { Badge, ProgressBar, Text, TintLink, Touchable } from "@components";
 import { RoutinesHomeSectionUIModel } from "@screens/Home/models/RoutinesHomeSectionUIModel";
 import homeTestIds from "@screens/Home/testIds";
 
@@ -10,6 +10,7 @@ export interface RoutineHomeLinesProps {
   // The group labels ("Week", "Needs you") exist only on the two-column web card.
   groupLabels?: { needsYou: string; week: string };
   onOverdue: () => void;
+  onPoints: (familyId?: string) => void;
   onRequests: () => void;
   onWeek: () => void;
   // The phone line says "Week: Gym"; the web line sits under the "Week" label and says "Gym".
@@ -23,9 +24,11 @@ function RoutineHomeLines(props: RoutineHomeLinesProps) {
   const { styles } = useStyles();
   const { groupLabels, phone, section } = props;
   const hasWeek = section.weekLines.length > 0;
+  const hasPoints =
+    section.points.goals.length > 0 || !!section.points.requests;
   const hasNeeds = !!section.needsYou.overdue || !!section.needsYou.requests;
 
-  if (!hasWeek && !hasNeeds) {
+  if (!hasWeek && !hasNeeds && !hasPoints) {
     return null;
   }
 
@@ -101,10 +104,60 @@ function RoutineHomeLines(props: RoutineHomeLinesProps) {
     </View>
   ) : null;
 
+  // Spec 189 FR 24 (artboard "Web · +pontos ao marcar"): the goal line with its small bar, or the reached state, and the
+  // requests to answer; each opens Points.
+  const points = hasPoints ? (
+    <View style={groupLabels ? styles.group : styles.lines}>
+      {section.points.goals.map((goal) =>
+        goal.reached ? (
+          <Touchable
+            accessibilityLabel={goal.reachedLabel}
+            accessibilityRole="link"
+            key={goal.familyId}
+            onPress={() => props.onPoints(goal.familyId)}
+            style={styles.pointsReached}
+            testID={homeTestIds.routinesPointsGoal}
+          >
+            <Text.Caption size={13} value={goal.reachedLabel} weight="800" />
+            <Badge label={goal.total} tone="income" />
+          </Touchable>
+        ) : (
+          <Touchable
+            accessibilityLabel={goal.label}
+            accessibilityRole="link"
+            key={goal.familyId}
+            onPress={() => props.onPoints(goal.familyId)}
+            style={styles.pointsGoal}
+            testID={homeTestIds.routinesPointsGoal}
+          >
+            <Text.Caption size={13} value={goal.label} weight="800" />
+            <ProgressBar
+              accessibilityLabel={goal.label}
+              progress={goal.ratio}
+              thin
+              tone="warning"
+            />
+          </Touchable>
+        ),
+      )}
+      {section.points.requests ? (
+        <TintLink
+          chevron
+          compact={phone}
+          label={section.points.requests}
+          onPress={() => props.onPoints()}
+          testID={homeTestIds.routinesPointsRequests}
+          tone="accent"
+        />
+      ) : null}
+    </View>
+  ) : null;
+
   return (
     <>
       {week}
       {needs}
+      {points}
     </>
   );
 }

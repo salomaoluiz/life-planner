@@ -8,8 +8,13 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
   return {
     acceptSwapRequest: async (id) => datasource.acceptSwapRequest(id),
     addTemplateTasks: async (params) => datasource.addTemplateTasks(params),
+    archiveReward: async (id) => datasource.archiveReward(id),
+    cancelRedemption: async (id) => datasource.cancelRedemption(id),
     cancelSwapRequest: async (id) => datasource.cancelSwapRequest(id),
     changeExpenseTask: async (params) => datasource.changeExpenseTask(params),
+    clearPointsGoal: async (familyId) => datasource.clearPointsGoal(familyId),
+    confirmRedemption: async (id) => datasource.confirmRedemption(id),
+    createReward: async (params) => datasource.createReward(params),
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineFromTemplate: async (params) =>
       datasource.createRoutineFromTemplate(params),
@@ -26,6 +31,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getExpenseCandidates: async (params) =>
       datasource.getExpenseCandidates(params),
     getExpenses: async (params) => datasource.getExpenses(params),
+    getPoints: async (familyId) => datasource.getPoints(familyId),
+    getPointsLedger: async (params) => datasource.getPointsLedger(params),
     getRoutine: async (id) => datasource.getRoutine(id),
     getRoutineHome: async (params) => datasource.getRoutineHome(params),
     getRoutineMaintenance: async (params) =>
@@ -49,17 +56,22 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getSwapRequests: async (params) => datasource.getSwapRequests(params),
     getTaskTurns: async (params) => datasource.getTaskTurns(params),
     linkExpenses: async (params) => datasource.linkExpenses(params),
+    refuseRedemption: async (params) => datasource.refuseRedemption(params),
     refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
     reorderRoutineRooms: async (params) =>
       datasource.reorderRoutineRooms(params),
+    requestRedemption: async (params) => datasource.requestRedemption(params),
     saveRoutineAsTemplate: async (params) =>
       datasource.saveRoutineAsTemplate(params),
     setMark: async (params) => datasource.setMark(params),
     setOccurrenceOwner: async (params) => datasource.setOccurrenceOwner(params),
+    setPointsEnabled: async (params) => datasource.setPointsEnabled(params),
+    setPointsGoal: async (params) => datasource.setPointsGoal(params),
     setRoutineNoticesMute: async (params) =>
       datasource.setRoutineNoticesMute(params),
     skipTaskMarksBatch: async (params) => datasource.skipTaskMarksBatch(params),
     unlinkExpense: async (params) => datasource.unlinkExpense(params),
+    updateReward: async (params) => datasource.updateReward(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineRoom: async (params) => datasource.updateRoutineRoom(params),
     updateRoutineTask: async (params) => datasource.updateRoutineTask(params),

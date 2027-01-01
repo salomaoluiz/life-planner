@@ -4,6 +4,7 @@ import routineTestIds from "@screens/Routine/testIds";
 export type RoutineSection =
   | "balance"
   | "maintenance"
+  | "points"
   | "routines"
   | "summary"
   | "today"
@@ -67,6 +68,15 @@ export const ROUTINE_SECTIONS: readonly RoutineSectionItem[] = [
     path: "/routines/summary",
     section: "summary",
     testID: routineTestIds.nav.railItemSummary,
+  },
+  // Spec 189 FR 22: points and rewards between adults, last; only for users with a family (as Split).
+  {
+    icon: "star-circle-outline",
+    labelKey: "routines.sections.points",
+    path: "/routines/points",
+    requiresFamily: true,
+    section: "points",
+    testID: routineTestIds.nav.railItemPoints,
   },
 ];
 

@@ -147,6 +147,8 @@ const notifications = {
         "Um push quando a tarefa com hora fica 1 hora sem marcação, e quando alguém da família não fez a vez dele 3 vezes seguidas.",
       ROUTINE_DAY:
         'Linhas de Rotinas no resumo diário: suas tarefas de hoje e as atrasadas, com "última chance hoje".',
+      ROUTINE_POINTS:
+        "Aviso urgente quando alguém pede uma recompensa, responde ao seu pedido ou a família bate a meta do mês",
       ROUTINE_REMINDER:
         'Tarefas com hora exata, na hora marcada. Para quem é a vez; em "vários", cada responsável; em "qualquer membro", todos. Várias no mesmo minuto viram um push só.',
       ROUTINE_REPORT: "Segunda e dia 1, no horário do resumo",
@@ -223,6 +225,7 @@ const notifications = {
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
     ROUTINE_ALERT: "Atrasos e vez não feita",
     ROUTINE_DAY: "Tarefas do dia",
+    ROUTINE_POINTS: "Pontos e recompensas",
     ROUTINE_REMINDER: "Lembrete na hora",
     ROUTINE_REPORT: "Relatório da semana e do mês",
     ROUTINE_SWAP: "Trocas",

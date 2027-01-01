@@ -30,6 +30,9 @@ describe("resolveActivityTarget", () => {
     ["ROUTINE_TEMPLATE", { path: "/routines/templates" }],
     ["ROUTINE_SWAP_REQUEST", { path: "/routines/today" }],
     ["ROUTINE_TURN_OVERRIDE", { path: "/routines/today" }],
+    ["ROUTINE_POINTS_SETTINGS", { path: "/routines/points" }],
+    ["ROUTINE_REWARD", { path: "/routines/points" }],
+    ["ROUTINE_REWARD_REDEMPTION", { path: "/routines/points" }],
     ["INSTALLMENT_PLAN", { path: "/financial/cards" }],
     ["INVOICE_PAYMENT", { path: "/financial/cards" }],
     [

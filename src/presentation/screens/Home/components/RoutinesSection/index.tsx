@@ -32,7 +32,9 @@ function CompactCard(props: {
   const hasLines =
     section.weekLines.length > 0 ||
     !!section.needsYou.overdue ||
-    !!section.needsYou.requests;
+    !!section.needsYou.requests ||
+    section.points.goals.length > 0 ||
+    !!section.points.requests;
 
   if (section.state === "NOTHING_TODAY") {
     return (
@@ -210,6 +212,7 @@ function RoutinesSection({ isSplitLayout, routines }: Props) {
             : undefined
         }
         onOverdue={routines.onRoutineOverdue}
+        onPoints={routines.onRoutinePoints}
         onRequests={routines.onRoutineRequests}
         onWeek={routines.onRoutineWeek}
         phone={!wide}

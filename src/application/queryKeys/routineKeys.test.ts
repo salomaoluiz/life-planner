@@ -155,3 +155,20 @@ it("SHOULD nest every month of a routine under its prefix AND under the feature 
     routineKeys.expenseCandidates("r-1", "", "a", "b").slice(0, 3),
   ).toEqual(routineKeys.expenseCandidatesOf("r-1"));
 });
+
+it("SHOULD nest the points of a family AND every ledger month under the points prefixes (spec 189)", () => {
+  expect(routineKeys.points("f-1")).toEqual(["routines", "points", "f-1"]);
+  expect(routineKeys.points("f-1").slice(0, 2)).toEqual(
+    routineKeys.pointsAll(),
+  );
+  expect(routineKeys.pointsLedger("f-1", "2026-12")).toEqual([
+    "routines",
+    "points-ledger",
+    "f-1",
+    "2026-12",
+  ]);
+  expect(routineKeys.pointsLedger("f-1", undefined)[3]).toBe("current");
+  expect(routineKeys.pointsLedger("f-1", "2026-12").slice(0, 2)).toEqual(
+    routineKeys.pointsLedgers(),
+  );
+});

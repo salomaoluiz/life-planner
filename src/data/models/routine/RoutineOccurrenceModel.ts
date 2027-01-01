@@ -69,6 +69,10 @@ class RoutineOccurrenceModel {
         incomingRequests: Number(summary.incomingRequests ?? 0),
         maintenanceOverdue: Number(summary.maintenanceOverdue ?? 0),
         myOverdue: Number(summary.myOverdue ?? 0),
+        // Spec 189 FR 22: absent when no family has points on.
+        ...(typeof summary.pointsRequestsToAnswer === "number"
+          ? { pointsRequestsToAnswer: summary.pointsRequestsToAnswer }
+          : {}),
         skipped: Number(summary.skipped ?? 0),
       },
       timeZone: typeof data.timeZone === "string" ? data.timeZone : undefined,
@@ -124,6 +128,8 @@ class RoutineOccurrenceModel {
         typeof data.ownerUserId === "string"
           ? data.ownerUserId
           : (turnUserId ?? (assigneeIds.length === 1 ? assigneeIds[0] : null)),
+      // Spec 189: absent unless the family has points on (the table of the task weight, or the stored points).
+      ...(typeof data.points === "number" ? { points: data.points } : {}),
       request: RoutineOccurrenceModel.toRequest(data.request),
       roomId: typeof data.roomId === "string" ? data.roomId : null,
       routineId: String(data.routineId),

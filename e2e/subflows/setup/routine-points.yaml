@@ -1,0 +1,9 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 189. Params: TOKEN (the acting user) and ACTION: enable (FAMILY_ID), reward (FAMILY_ID, NAME, POINTS; output
+# REWARD_ID), redeem (REWARD_ID; output REQUEST_ID) or request (FAMILY_ID; output REQUEST_ID of the first open one).
+- runScript:
+    file: ../../scripts/setup/routine-points.js
+    env:
+      TOKEN: ${TOKEN}
+      ACTION: ${ACTION}

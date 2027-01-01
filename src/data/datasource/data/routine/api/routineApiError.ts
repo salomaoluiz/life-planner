@@ -27,9 +27,16 @@ export const ROUTINE_ERROR_CODES = [
   "MARK_NOT_ALLOWED",
   "MARK_NOT_LATEST",
   "MESSAGE_TOO_LONG",
+  "NOT_ALLOWED_OWN_REQUEST",
+  "NOT_ENOUGH_POINTS",
   "NOTE_NOT_ALLOWED",
   "NOTE_TOO_LONG",
   "OWNER_NOT_MEMBER",
+  "POINTS_DISABLED",
+  "REDEMPTION_NOT_OPEN",
+  "REWARD_ARCHIVED",
+  "REWARD_LIMIT",
+  "REWARD_NAME_TAKEN",
   "ROOM_LIMIT",
   "ROOM_NAME_TAKEN",
   "ROOM_NOT_IN_OWNER",
@@ -85,7 +92,11 @@ function handleRoutineApiError(
 ): never {
   if (
     error instanceof ApiBusinessError &&
-    (error.statusCode === 422 || error.statusCode === 409)
+    (error.statusCode === 422 ||
+      error.statusCode === 409 ||
+      // Spec 189: the only 403 with a code of its own (answering your own reward request).
+      (error.statusCode === 403 &&
+        error.body?.code === "NOT_ALLOWED_OWN_REQUEST"))
   ) {
     const code = error.body?.code;
 
@@ -112,7 +123,7 @@ function handleRoutineApiError(
     if (typeof code === "string" && CODES.has(code)) {
       throw new RoutineRefused(
         code,
-        error.details,
+        { ...error.details, ...numericDetailsOf(error.body) },
         reasonOf(error.body),
         code === "ROUTINE_LINK_NOT_ALLOWED"
           ? refusedItemsOf(error.body)
@@ -122,6 +133,21 @@ function handleRoutineApiError(
   }
 
   return handleFinancialApiError(error, context, { fields });
+}
+
+// Spec 189: the numeric fields of `details` (`NOT_ENOUGH_POINTS` carries `available` there), never free text.
+function numericDetailsOf(
+  body: Record<string, unknown>,
+): Record<string, number> {
+  const details = body.details;
+
+  if (typeof details !== "object" || details === null) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(details).filter(([, value]) => typeof value === "number"),
+  ) as Record<string, number>;
 }
 
 // `details.reason` of the error body (a code such as `NOT_OWNER`), never free text.

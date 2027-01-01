@@ -63,7 +63,7 @@ beforeEach(() => {
   jest.mocked(useVisibleRoutineSections).mockReturnValue(ROUTINE_SECTIONS);
   jest
     .mocked(useRoutineBadges)
-    .mockReturnValue({ maintenance: 0, overdue: 0, today: 0 });
+    .mockReturnValue({ maintenance: 0, overdue: 0, points: 0, today: 0 });
 });
 
 function setup(activeIndex = 0, pathname = "/financial/transaction") {

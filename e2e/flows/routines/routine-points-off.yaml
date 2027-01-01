@@ -1,0 +1,99 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-points-off
+tags:
+  - routines
+  - spec-189
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 189: with points off the family task shows no points on Today and the Points section is the intro card; once the
+# family turns them on the family task shows "20 pts" and a personal task never does. The row ids use TODAY of the task
+# setup (the machine clock, as the swap flows do); nothing reads a date.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY}
+- evalScript: ${output.ROUTINE_FAMILY = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Mine
+- evalScript: ${output.ROUTINE_PERSONAL = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE_FAMILY}
+      NAME: E2E Family Task
+      WEIGHT: "3"
+- evalScript: ${output.TASK_FAMILY = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE_PERSONAL}
+      NAME: E2E Personal Task
+- evalScript: ${output.TASK_PERSONAL = output.TASK_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+# Off: no points on Today and the intro card on Points.
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_FAMILY}.${output.DAY}"
+    timeout: 20000
+- assertVisible:
+    id: "routines.today.row.${output.TASK_PERSONAL}.${output.DAY}"
+- assertNotVisible:
+    id: "routines.today.row.${output.TASK_FAMILY}.${output.DAY}.points"
+- openLink: ${E2E_WEB_URL}/routines/points
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.intro"
+    timeout: 20000
+- assertVisible:
+    id: "routines.points.enable"
+- assertNotVisible:
+    id: "routines.points.goal"
+# On: the family task shows its points, the personal one never does.
+- runFlow:
+    file: ../../subflows/setup/routine-points.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ACTION: enable
+      FAMILY_ID: ${output.FAMILY}
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_FAMILY}.${output.DAY}.points"
+    timeout: 20000
+- assertVisible: "20 pts"
+- assertNotVisible:
+    id: "routines.today.row.${output.TASK_PERSONAL}.${output.DAY}.points"

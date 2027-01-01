@@ -1,5 +1,6 @@
 import { TaskTime } from "./RoutineEntities";
 import { RoutineExpensePlanSummary } from "./RoutineExpensePlanEntities";
+import { RoutineHomePoints } from "./RoutinePointsEntities";
 import { RoutineRoomRef } from "./RoutineRoomEntities";
 import { RoutineStockHomeLink, RoutineStockMode } from "./RoutineStockEntities";
 
@@ -13,6 +14,8 @@ export interface RoutineHome {
   hasRoutines: boolean;
   pending: RoutineHomePending[];
   pendingTotal: number;
+  // Spec 189 FR 24: the goal lines and the requests to answer; absent when no family has points on.
+  points?: RoutineHomePoints;
   rooms: RoutineRoomRef[];
   routines: Record<string, RoutineHomeRoutine>;
   summary: RoutineHomeSummary;
@@ -29,6 +32,8 @@ export interface RoutineHomePending {
   expensePlan?: null | RoutineExpensePlanSummary;
   name: string;
   ownerUserId: null | string;
+  // Spec 189 FR 24: the "+N" value of the quick-mark row (family tasks with points on).
+  points?: number;
   roomId: null | string;
   routineId: string;
   // The state the server computed; the client recomputes it every minute.

@@ -199,7 +199,7 @@ describe("the Today item of the Routines rail (specs 177 and 179)", () => {
   it("SHOULD show the danger pill of the viewer's overdue, with the requests in the label", () => {
     jest
       .mocked(useRoutineBadges)
-      .mockReturnValue({ maintenance: 0, overdue: 3, today: 2 });
+      .mockReturnValue({ maintenance: 0, overdue: 3, points: 0, today: 2 });
     badge();
 
     expect(screen.getByTestId("routines.menu.today.badge")).toBeOnTheScreen();
@@ -212,7 +212,7 @@ describe("the Today item of the Routines rail (specs 177 and 179)", () => {
   it("SHOULD show only the overdue label WHEN there are no requests", () => {
     jest
       .mocked(useRoutineBadges)
-      .mockReturnValue({ maintenance: 0, overdue: 1, today: 0 });
+      .mockReturnValue({ maintenance: 0, overdue: 1, points: 0, today: 0 });
     badge();
 
     expect(
@@ -223,7 +223,7 @@ describe("the Today item of the Routines rail (specs 177 and 179)", () => {
   it("SHOULD keep the accent requests pill WHEN nothing is overdue", () => {
     jest
       .mocked(useRoutineBadges)
-      .mockReturnValue({ maintenance: 0, overdue: 0, today: 2 });
+      .mockReturnValue({ maintenance: 0, overdue: 0, points: 0, today: 2 });
     badge();
 
     expect(screen.getByTestId("routines.today.nav-badge")).toBeOnTheScreen();

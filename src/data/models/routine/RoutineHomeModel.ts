@@ -7,6 +7,7 @@ import {
 } from "@domain/entities/routine/RoutineHomeEntities";
 
 import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
+import RoutinePointsModel from "./RoutinePointsModel";
 import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineStockModel from "./RoutineStockModel";
 import RoutineTaskModel from "./RoutineTaskModel";
@@ -32,6 +33,10 @@ class RoutineHomeModel {
       hasRoutines: data.hasRoutines === true,
       pending,
       pendingTotal: Number(data.pendingTotal ?? pending.length),
+      // Spec 189 FR 24: absent when no readable family has points on.
+      ...(RoutinePointsModel.toHomePoints(data.points)
+        ? { points: RoutinePointsModel.toHomePoints(data.points) }
+        : {}),
       rooms: RoutineRoomModel.toRefs(data.rooms),
       routines: Object.fromEntries(
         Object.entries(routines).map(([id, value]) => [
@@ -66,6 +71,7 @@ class RoutineHomeModel {
       name: String(data.name ?? ""),
       ownerUserId:
         typeof data.ownerUserId === "string" ? data.ownerUserId : null,
+      ...(typeof data.points === "number" ? { points: data.points } : {}),
       roomId: typeof data.roomId === "string" ? data.roomId : null,
       routineId: String(data.routineId),
       state: data.state === "OVERDUE" ? "OVERDUE" : "PENDING",

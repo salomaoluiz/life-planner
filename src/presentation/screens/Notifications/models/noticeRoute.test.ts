@@ -92,3 +92,20 @@ it("SHOULD open Overdue on the person of a turn alert (spec 180)", () => {
     pathname: "/routines/overdue",
   });
 });
+
+it("SHOULD open Points on the family and the request, AND the ledger, of a points notice (spec 189)", () => {
+  expect(
+    resolveNoticeTarget("/routines/points?family=f-1&request=q-1"),
+  ).toEqual({
+    params: { family: "f-1", request: "q-1" },
+    pathname: "/routines/points",
+  });
+  expect(resolveNoticeTarget("/routines/points")).toEqual({
+    params: undefined,
+    pathname: "/routines/points",
+  });
+  expect(resolveNoticeTarget("/routines/points/ledger?family=f-1")).toEqual({
+    params: { family: "f-1" },
+    pathname: "/routines/points/ledger",
+  });
+});

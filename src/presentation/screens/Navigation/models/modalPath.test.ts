@@ -56,8 +56,8 @@ describe("splitModalPath", () => {
 });
 
 describe("isValidBase", () => {
-  it("SHOULD accept exactly the forty bases (Routines Maintenance joined in spec 185, Routines Templates joined in spec 184, Routines Summary joined in spec 183, Routines Overdue joined in spec 179, Routines Week joined in spec 178, Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
-    expect(VALID_BASES).toHaveLength(40);
+  it("SHOULD accept exactly the forty-one bases (Routines Points joined in spec 189, Routines Maintenance joined in spec 185, Routines Templates joined in spec 184, Routines Summary joined in spec 183, Routines Overdue joined in spec 179, Routines Week joined in spec 178, Routines Split joined in spec 176, Routines Today joined in spec 174, Routines joined in spec 173, Goals joined in spec 168, Financings joined in spec 167, Inbox and Integrations joined in spec 165, Trips and Compare joined in spec 143, the investments Matrix joined in spec 142, the investments Reviews joined in spec 141, the investments Allocation joined in spec 139, Data sources joined in spec 132, the Finance and Investments History joined in spec 127, the investments Overview joined in spec 110, Settings in spec 113, the stock Lists and Catalog in spec 118, Waste in spec 123)", () => {
+    expect(VALID_BASES).toHaveLength(41);
     VALID_BASES.forEach((base) => expect(isValidBase(base)).toBe(true));
     expect(isValidBase("")).toBe(true);
     expect(isValidBase("/stock/")).toBe(true);
@@ -209,12 +209,13 @@ describe("fallbackBase", () => {
   });
 });
 
-it("SHOULD have 107 unique modal names", () => {
+it("SHOULD have 111 unique modal names", () => {
   // Spec 179 added routines_skip_all, spec 180 routines_notices, spec 184 routines_new, routines_add_template,
   // routines_save_template and routines_template_edit, spec 185 routines_rooms and routines_mark_done,
-  // spec 186 routines_mark_stock, spec 187 routines_link_expenses.
-  expect(MODAL_NAMES).toHaveLength(107);
-  expect(new Set(MODAL_NAMES).size).toBe(107);
+  // spec 186 routines_mark_stock, spec 187 routines_link_expenses, spec 189 routines_points_goal, routines_points_settings,
+  // routines_redeem and routines_reward_form.
+  expect(MODAL_NAMES).toHaveLength(111);
+  expect(new Set(MODAL_NAMES).size).toBe(111);
 });
 
 describe("screenPath", () => {

@@ -139,3 +139,17 @@ it("SHOULD say why a plan is not allowed from the reason of the refusal (spec 18
     ),
   ).toBe("routines.errors.EXPENSE_PLAN_NOT_ALLOWED");
 });
+
+it.each([
+  "NOT_ALLOWED_OWN_REQUEST",
+  "NOT_ENOUGH_POINTS",
+  "POINTS_DISABLED",
+  "REDEMPTION_NOT_OPEN",
+  "REWARD_ARCHIVED",
+  "REWARD_LIMIT",
+  "REWARD_NAME_TAKEN",
+])("SHOULD map the points code %s to its message (spec 189)", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});

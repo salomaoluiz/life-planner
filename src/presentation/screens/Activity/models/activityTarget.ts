@@ -87,6 +87,11 @@ export function resolveActivityTarget(
     case "ROUTINE":
     case "ROUTINE_EXPENSE_LINKS":
       return { path: `/routines/detail/${id}` };
+    case "ROUTINE_POINTS_SETTINGS":
+    case "ROUTINE_REWARD":
+    case "ROUTINE_REWARD_REDEMPTION":
+      // Spec 189: the switch, the goal, a reward or a request opens the Points section.
+      return { path: "/routines/points" };
     case "ROUTINE_ROOM":
       // Spec 185: a room (created, renamed, deleted, reordered) opens the Maintenance screen.
       return { path: "/routines/maintenance" };

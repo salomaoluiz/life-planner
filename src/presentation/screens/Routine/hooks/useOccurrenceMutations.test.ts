@@ -532,3 +532,33 @@ describe("expense plan (spec 188)", () => {
     );
   });
 });
+
+it("SHOULD show the points toast with the value the server stored, after the answer (spec 189)", async () => {
+  jest
+    .mocked(useCases.setRoutineMarkUseCase.execute)
+    .mockResolvedValue({ consumption: [], points: 35 } as never);
+  const { result } = setup();
+
+  await act(async () =>
+    result.current.markDone({ ...occurrence("a"), points: 20 }),
+  );
+
+  expect(result.current.toast?.message).toContain(
+    "routines.points.toast.donePoints",
+  );
+  expect(result.current.toast?.message).toContain('"count":35');
+  expect(result.current.toast?.undo).toBeDefined();
+});
+
+it("SHOULD fall back to the plain toast WHEN the answer stored no points (spec 189)", async () => {
+  jest
+    .mocked(useCases.setRoutineMarkUseCase.execute)
+    .mockResolvedValue({ consumption: [] } as never);
+  const { result } = setup();
+
+  await act(async () =>
+    result.current.markDone({ ...occurrence("a"), points: 20 }),
+  );
+
+  expect(result.current.toast?.message).toContain("routines.today.toastDone");
+});

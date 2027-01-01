@@ -145,4 +145,47 @@ describe("buildRoutinesHomeSection", () => {
     expect(section?.state).toBe("ALL_DONE");
     expect(section?.needsYou.overdue).toContain("overdueLine_one");
   });
+
+  it("SHOULD build the goal lines (at most 2), the reached state AND the requests to answer (spec 189)", () => {
+    const section = build({
+      points: {
+        families: [
+          {
+            familyId: "f-1",
+            goal: {
+              earned: 1240,
+              points: 1500,
+              reached: false,
+              reward: "Dinner",
+            },
+          },
+          {
+            familyId: "f-2",
+            goal: { earned: 10, points: 10, reached: true, reward: "Trip" },
+          },
+          {
+            familyId: "f-3",
+            goal: { earned: 1, points: 5, reached: false, reward: "X" },
+          },
+          { familyId: "f-4" },
+        ],
+        requestsToAnswer: 2,
+      },
+    });
+
+    expect(section?.points.goals.map((goal) => goal.familyId)).toEqual([
+      "f-1",
+      "f-2",
+    ]);
+    expect(section?.points.goals[0].ratio).toBeCloseTo(0.8267, 3);
+    expect(section?.points.goals[0].reached).toBe(false);
+    expect(section?.points.goals[1].reached).toBe(true);
+    expect(section?.points.requests).toContain(
+      "routines.points.home.requests_other",
+    );
+  });
+
+  it("SHOULD have no points lines WHEN no family has points on", () => {
+    expect(build()?.points).toEqual({ goals: [], requests: null });
+  });
 });

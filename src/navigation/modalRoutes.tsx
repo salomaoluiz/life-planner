@@ -210,6 +210,18 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_person_report: lazyModal(
     async () => import("@screens/Routine/Modals/PersonReportModal"),
   ),
+  routines_points_goal: lazyModal(
+    async () => import("@screens/Routine/Modals/GoalModal"),
+  ),
+  routines_points_settings: lazyModal(
+    async () => import("@screens/Routine/Modals/PointsSettingsModal"),
+  ),
+  routines_redeem: lazyModal(
+    async () => import("@screens/Routine/Modals/RedeemModal"),
+  ),
+  routines_reward_form: lazyModal(
+    async () => import("@screens/Routine/Modals/RewardFormModal"),
+  ),
   routines_rooms: lazyModal(
     async () => import("@screens/Routine/Modals/RoomsModal"),
   ),

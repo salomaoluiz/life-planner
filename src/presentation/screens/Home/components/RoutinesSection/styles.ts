@@ -48,6 +48,14 @@ function useStyles() {
       mainPhone: { gap: spacing.sm },
       more: { justifyContent: "center", minHeight: 44 },
       nameTarget: { flex: 1, minWidth: 0 },
+      pointsGoal: { gap: 6, justifyContent: "center", minHeight: 44 },
+      pointsReached: {
+        alignItems: "center",
+        flexDirection: "row",
+        gap: spacing.xs + 2,
+        justifyContent: "space-between",
+        minHeight: 44,
+      },
       row: {
         alignItems: "center",
         flexDirection: "row",

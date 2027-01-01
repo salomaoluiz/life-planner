@@ -17,6 +17,7 @@ import {
 import { useTranslation } from "@presentation/i18n";
 import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
+import PointsChip from "@screens/Routine/components/PointsChip";
 import StockLines from "@screens/Routine/components/StockLines";
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
@@ -147,6 +148,12 @@ function OccurrenceRow(props: OccurrenceRowProps) {
           size={props.compact ? "compact" : "default"}
         />
       ) : null}
+      <PointsChip
+        compact={props.compact}
+        done={model.occurrence.mark?.status === "DONE"}
+        points={model.occurrence.points}
+        testID={ids.rowPoints(model.taskId, model.dueDate)}
+      />
       {model.note ? (
         <View
           accessibilityLabel={t("routines.today.noteIcon")}

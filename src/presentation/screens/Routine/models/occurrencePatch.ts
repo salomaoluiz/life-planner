@@ -83,6 +83,7 @@ export function applyMarkToDay(
       incomingRequests: day.summary.incomingRequests,
       maintenanceOverdue: day.summary.maintenanceOverdue,
       myOverdue: day.summary.myOverdue,
+      pointsRequestsToAnswer: day.summary.pointsRequestsToAnswer,
       skipped: skipped.length,
     },
     upcoming: day.upcoming.map(patch),

@@ -105,6 +105,22 @@ function maintenanceBadgeOf(
   };
 }
 
+// Spec 189 FR 22: the reward requests the viewer can answer (accent pill, hidden at 0).
+function pointsBadgeOf(
+  count: number,
+  t: Translate,
+): Pick<NavigationRailChild, "count" | "countLabel" | "countTestID"> {
+  if (count <= 0) {
+    return {};
+  }
+
+  return {
+    count,
+    countLabel: t("routines.nav.pointsBadge", { count }),
+    countTestID: routineTestIds.nav.menuPointsBadge,
+  };
+}
+
 // Spec 179 decision 10: the viewer's overdue (danger pill, with the requests in the label) wins; with none it keeps
 // the spec 177 requests pill.
 function todayBadgeOf(
@@ -177,6 +193,9 @@ function useAppTabBarViewModel({ navigation, state }: BottomTabBarProps) {
           : {}),
         ...(child.path === "/routines/maintenance"
           ? maintenanceBadgeOf(routineBadges.maintenance, t)
+          : {}),
+        ...(child.path === "/routines/points"
+          ? pointsBadgeOf(routineBadges.points, t)
           : {}),
         label: t(child.labelKey),
         path: child.path,

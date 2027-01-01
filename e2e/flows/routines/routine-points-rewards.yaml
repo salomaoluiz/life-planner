@@ -1,0 +1,212 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-points-rewards
+tags:
+  - routines
+  - spec-189
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 189: points and rewards between two adults. The owner turns points on from the intro card, marks a family task
+# (Medium = 20) and sees the points row and the toast, creates a reward through the sheet; the member earns 20 and asks
+# for a reward the owner made through the API (its id is known); the owner confirms it; the member's statement shows it
+# confirmed. The flow never reads a date: the row ids use TODAY of the task setup (the machine clock, as the swap flows
+# do) and the long page is reached with swipes that use explicit coordinates. Both users are named "E2E User": the flow
+# asserts ids and numbers, never names.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- evalScript: ${output.MEMBER_ACCESS = output.MEMBER_TOKEN}
+- evalScript: ${output.MEMBER_REFRESH = output.MEMBER_REFRESH_TOKEN}
+- evalScript: ${output.FAMILY = output.FAMILY_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Owner Task
+      WEIGHT: "3"
+- evalScript: ${output.TASK_OWNER = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Member Task
+      WEIGHT: "3"
+- evalScript: ${output.TASK_MEMBER = output.TASK_ID}
+# Off by default: the section shows the intro card, and nothing else.
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/points
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.intro"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.points.goal"
+- tapOn:
+    id: "routines.points.enable"
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.goal"
+    timeout: 20000
+- assertVisible:
+    id: "routines.points.member.${output.OWNER_USER_ID}"
+- assertVisible:
+    id: "routines.points.member.${output.MEMBER_ID}"
+# Marking a Medium family task shows its points before and the +20 toast after.
+- openLink: ${E2E_WEB_URL}/routines/today
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK_OWNER}.${output.DAY}.points"
+    timeout: 20000
+- assertVisible: "20 pts"
+- tapOn:
+    id: "routines.today.check.${output.TASK_OWNER}.${output.DAY}"
+- extendedWaitUntil:
+    visible: ".*\\+20 points.*"
+    timeout: 20000
+# A reward made through the sheet (the list shows it by its name).
+- openLink: ${E2E_WEB_URL}/routines/points
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.reward.new"
+    timeout: 20000
+- tapOn:
+    id: "routines.points.reward.new"
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.rewardModal.name"
+    timeout: 20000
+- tapOn:
+    id: "routines.points.rewardModal.name"
+- inputText: E2E Movie night
+- tapOn:
+    id: "routines.points.rewardModal.points"
+- inputText: "30"
+- tapOn:
+    id: "routines.points.rewardModal.save"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.points.rewardModal.screen"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.points.rewards"
+- assertVisible: "E2E Movie night"
+# The member earns 20 and asks for a reward of 20 that the owner made through the API.
+- runFlow:
+    file: ../../subflows/setup/routine-points.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ACTION: reward
+      FAMILY_ID: ${output.FAMILY}
+      NAME: E2E Coffee
+      POINTS: "20"
+- evalScript: ${output.REWARD = output.REWARD_ID}
+- runFlow:
+    file: ../../subflows/setup/mark-routine-task.yaml
+    env:
+      TOKEN: ${output.MEMBER_ACCESS}
+      TASK_ID: ${output.TASK_MEMBER}
+      DUE_DATE: ${output.DAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.MEMBER_ACCESS}
+      REFRESH_TOKEN: ${output.MEMBER_REFRESH}
+- openLink: ${E2E_WEB_URL}/routines/points
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.goal"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.points.reward.${output.REWARD}.redeem"
+- tapOn:
+    id: "routines.points.reward.${output.REWARD}.redeem"
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.redeemModal.confirm"
+    timeout: 20000
+- tapOn:
+    id: "routines.points.redeemModal.confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.points.redeemModal.screen"
+    timeout: 20000
+# Another member confirms it: the owner answers from the request card.
+- runFlow:
+    file: ../../subflows/setup/routine-points.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ACTION: request
+      FAMILY_ID: ${output.FAMILY}
+- evalScript: ${output.REQ = output.REQUEST_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/points?family=${output.FAMILY}&request=${output.REQ}
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.points.request.${output.REQ}.confirm"
+- tapOn:
+    id: "routines.points.request.${output.REQ}.confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.points.request.${output.REQ}"
+    timeout: 20000
+# The member's balance dropped by the reward and the statement shows it confirmed.
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.MEMBER_ACCESS}
+      REFRESH_TOKEN: ${output.MEMBER_REFRESH}
+- openLink: ${E2E_WEB_URL}/routines/points
+- extendedWaitUntil:
+    visible:
+      id: "routines.points.member.${output.MEMBER_ID}"
+    timeout: 20000
+- assertVisible: "0 points"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.points.ledger"
+- assertVisible: "Reward: E2E Coffee"
+- assertVisible: "confirmed.*"

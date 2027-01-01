@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "@presentation/i18n";
 import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
+import PointsChip from "@screens/Routine/components/PointsChip";
 import StockLines from "@screens/Routine/components/StockLines";
 import { RoutineOverdueVM } from "@screens/Routine/Overdue/hooks";
 import { OverdueRowUI } from "@screens/Routine/Overdue/models/RoutineOverdueUIModel";
@@ -136,6 +137,12 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
               plan={model.occurrence.expensePlan}
               testID={ids.expensePlanChip(row.taskId, row.dueDate)}
             />
+            <PointsChip
+              compact
+              done={false}
+              points={model.occurrence.points}
+              testID={ids.rowPoints(row.taskId, row.dueDate)}
+            />
           </View>
           {row.readOnly ? null : (
             <View style={styles.actionsCompact}>
@@ -195,6 +202,11 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
           <ExpensePlanChip
             plan={model.occurrence.expensePlan}
             testID={ids.expensePlanChip(row.taskId, row.dueDate)}
+          />
+          <PointsChip
+            done={false}
+            points={model.occurrence.points}
+            testID={ids.rowPoints(row.taskId, row.dueDate)}
           />
         </View>
         {row.readOnly ? null : (

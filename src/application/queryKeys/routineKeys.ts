@@ -76,6 +76,16 @@ export const routineKeys = {
     ownerId ?? "ALL",
     filter ?? "ALL",
   ],
+  // Spec 189: the points of one family (overview), its ledger by month, and every points read (a write invalidates all).
+  points: (familyId: string): Key => [ROOT, "points", familyId],
+  pointsAll: (): Key => [ROOT, "points"],
+  pointsLedger: (familyId: string, month: string | undefined): Key => [
+    ROOT,
+    "points-ledger",
+    familyId,
+    month ?? "current",
+  ],
+  pointsLedgers: (): Key => [ROOT, "points-ledger"],
   // Spec 183: the weekly / monthly report (`start` undefined = the current period, `ownerId` undefined = ALL).
   report: (
     period: string,

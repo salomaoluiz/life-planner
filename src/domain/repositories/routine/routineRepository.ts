@@ -41,6 +41,13 @@ import { RoutineMarkExpense } from "@domain/entities/routine/RoutineExpensePlanE
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { RoutineMaintenance } from "@domain/entities/routine/RoutineMaintenanceEntities";
 import {
+  RoutinePointsGoal,
+  RoutinePointsLedgerPage,
+  RoutinePointsOverview,
+  RoutineRedemption,
+  RoutineReward,
+} from "@domain/entities/routine/RoutinePointsEntities";
+import {
   CreateRoutineRoomInput,
   ReorderRoutineRoomsInput,
   RoutineRoom,
@@ -74,6 +81,14 @@ export interface AddTemplateTasksResult {
   // Spec 185 FR 25: the names of the rooms the batch created.
   roomsCreated: string[];
   skipped: string[];
+}
+
+// Spec 189 section 7.
+export interface CreateRewardParams {
+  description?: string;
+  familyId: string;
+  name: string;
+  points: number;
 }
 
 // Spec 184 FR 13: the routine and its ticked tasks in one request (`templateName` is for the activity history only).
@@ -117,6 +132,13 @@ export interface CreateSwapRequestParams {
 export interface DeleteMarkParams {
   dueDate: string;
   taskId: string;
+}
+
+export interface GetPointsLedgerParams {
+  cursor?: string;
+  familyId: string;
+  // YYYY-MM; the current month by default.
+  month?: string;
 }
 
 // Spec 174 FR 7: a day from today - 7 to today + 7 (the API default is today); `ownerId` narrows to one owner.
@@ -209,6 +231,22 @@ export interface GetTaskTurnsParams {
   to?: string;
 }
 
+export interface RefuseRedemptionParams {
+  id: string;
+  reason?: string;
+}
+
+export interface RequestRedemptionParams {
+  note?: string;
+  rewardId: string;
+}
+
+// `available` is what is left after the reservation.
+export interface RequestRedemptionResult {
+  available: number;
+  item: RoutineRedemption;
+}
+
 // Spec 173 section 7: the routines API is the only source (React Query caches the reads).
 export type RoutineRepository = {
   // Spec 177 FR 12: the acceptor gets the request and the overrides it wrote.
@@ -217,9 +255,15 @@ export type RoutineRepository = {
   addTemplateTasks(
     params: AddTemplateTasksParams,
   ): Promise<AddTemplateTasksResult>;
+  // Spec 189: points and rewards between adults (the 12 routes).
+  archiveReward(id: string): Promise<void>;
+  cancelRedemption(id: string): Promise<RoutineRedemption>;
   cancelSwapRequest(id: string): Promise<RoutineSwapRequest>;
   // Spec 187: answers how many rows were updated (a plan or series scope touches several).
   changeExpenseTask(params: ChangeRoutineExpenseTaskInput): Promise<number>;
+  clearPointsGoal(familyId: string): Promise<void>;
+  confirmRedemption(id: string): Promise<RoutineRedemption>;
+  createReward(params: CreateRewardParams): Promise<RoutineReward>;
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
   createRoutineFromTemplate(
     params: CreateRoutineFromTemplateParams,
@@ -242,6 +286,10 @@ export type RoutineRepository = {
   ): Promise<RoutineExpenseCandidatesPage>;
   // Spec 187: the finance rows linked to the routine in one month, with the summary on the first page.
   getExpenses(params: GetRoutineExpensesParams): Promise<RoutineExpensePage>;
+  getPoints(familyId: string): Promise<RoutinePointsOverview>;
+  getPointsLedger(
+    params: GetPointsLedgerParams,
+  ): Promise<RoutinePointsLedgerPage>;
   getRoutine(id: string): Promise<RoutineDetail>;
   // Spec 180: the modal data of one routine, and the settings preview of the day.
   getRoutineHome(params: GetRoutineHomeParams): Promise<RoutineHome>;
@@ -275,8 +323,12 @@ export type RoutineRepository = {
   linkExpenses(
     params: LinkRoutineExpensesInput,
   ): Promise<LinkRoutineExpensesResult>;
+  refuseRedemption(params: RefuseRedemptionParams): Promise<RoutineRedemption>;
   refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
   reorderRoutineRooms(params: ReorderRoutineRoomsInput): Promise<RoutineRoom[]>;
+  requestRedemption(
+    params: RequestRedemptionParams,
+  ): Promise<RequestRedemptionResult>;
   saveRoutineAsTemplate(
     params: SaveRoutineAsTemplateParams,
   ): Promise<RoutineTemplateItem>;
@@ -285,6 +337,10 @@ export type RoutineRepository = {
   setOccurrenceOwner(
     params: SetOccurrenceOwnerParams,
   ): Promise<null | RoutineTurnOverride>;
+  setPointsEnabled(
+    params: SetPointsEnabledParams,
+  ): Promise<RoutinePointsOverview>;
+  setPointsGoal(params: SetPointsGoalParams): Promise<RoutinePointsGoal>;
   // Spec 180 FR 17: mute or unmute the notices of one routine for the viewer.
   setRoutineNoticesMute(
     params: SetRoutineNoticesMuteParams,
@@ -293,6 +349,7 @@ export type RoutineRepository = {
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
   // Spec 187: the row stays in Finances without a routine.
   unlinkExpense(params: UnlinkRoutineExpenseInput): Promise<void>;
+  updateReward(params: UpdateRewardParams): Promise<RoutineReward>;
   updateRoutine(params: UpdateRoutineParams): Promise<UpdateRoutineResult>;
   updateRoutineRoom(params: UpdateRoutineRoomParams): Promise<RoutineRoom>;
   updateRoutineTask(params: UpdateRoutineTaskParams): Promise<RoutineTask>;
@@ -330,6 +387,17 @@ export interface SetOccurrenceOwnerParams {
   userId: string;
 }
 
+export interface SetPointsEnabledParams {
+  enabled: boolean;
+  familyId: string;
+}
+
+export interface SetPointsGoalParams {
+  familyId: string;
+  points: number;
+  reward: string;
+}
+
 // Spec 179: the overdue read (`ownerId` narrows to one owner).
 export interface SetRoutineNoticesMuteParams {
   muted: boolean;
@@ -339,6 +407,14 @@ export interface SetRoutineNoticesMuteParams {
 export interface SwapRequestResult {
   item: RoutineSwapRequest;
   overrides: RoutineTurnOverride[];
+}
+
+// `description: null` clears it.
+export interface UpdateRewardParams {
+  description?: null | string;
+  id: string;
+  name?: string;
+  points?: number;
 }
 
 // `archived` and a move (`ownerType` + `ownerId`) travel alone, as the API requires.

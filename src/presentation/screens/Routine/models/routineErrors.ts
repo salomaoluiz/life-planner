@@ -21,9 +21,16 @@ export type RoutineErrorCode =
   | "MARK_NOT_ALLOWED"
   | "MARK_NOT_LATEST"
   | "MESSAGE_TOO_LONG"
+  | "NOT_ALLOWED_OWN_REQUEST"
+  | "NOT_ENOUGH_POINTS"
   | "NOTE_NOT_ALLOWED"
   | "NOTE_TOO_LONG"
   | "OWNER_NOT_MEMBER"
+  | "POINTS_DISABLED"
+  | "REDEMPTION_NOT_OPEN"
+  | "REWARD_ARCHIVED"
+  | "REWARD_LIMIT"
+  | "REWARD_NAME_TAKEN"
   | "ROOM_LIMIT"
   | "ROOM_NAME_TAKEN"
   | "ROOM_NOT_IN_OWNER"
@@ -89,9 +96,16 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   MARK_NOT_ALLOWED: "routines.errors.MARK_NOT_ALLOWED",
   MARK_NOT_LATEST: "routines.errors.MARK_NOT_LATEST",
   MESSAGE_TOO_LONG: "routines.errors.MESSAGE_TOO_LONG",
+  NOT_ALLOWED_OWN_REQUEST: "routines.errors.NOT_ALLOWED_OWN_REQUEST",
+  NOT_ENOUGH_POINTS: "routines.errors.NOT_ENOUGH_POINTS",
   NOTE_NOT_ALLOWED: "routines.errors.NOTE_NOT_ALLOWED",
   NOTE_TOO_LONG: "routines.errors.NOTE_TOO_LONG",
   OWNER_NOT_MEMBER: "routines.errors.OWNER_NOT_MEMBER",
+  POINTS_DISABLED: "routines.errors.POINTS_DISABLED",
+  REDEMPTION_NOT_OPEN: "routines.errors.REDEMPTION_NOT_OPEN",
+  REWARD_ARCHIVED: "routines.errors.REWARD_ARCHIVED",
+  REWARD_LIMIT: "routines.errors.REWARD_LIMIT",
+  REWARD_NAME_TAKEN: "routines.errors.REWARD_NAME_TAKEN",
   ROOM_LIMIT: "routines.errors.ROOM_LIMIT",
   ROOM_NAME_TAKEN: "routines.errors.ROOM_NAME_TAKEN",
   ROOM_NOT_IN_OWNER: "routines.errors.ROOM_NOT_IN_OWNER",

@@ -17,6 +17,8 @@ export interface RoutineHomeRowUIModel {
   dueDate: string;
   name: string;
   overdue: boolean;
+  // Spec 189 FR 24: "N pts" on a pending row, the green "+N" on the ticked one; null without points.
+  points: null | { done: boolean; label: string };
   routineLine: string;
   // Spec 186 FR 17: the word of the worst linked item ("Out of stock" over "Low stock"); null = nothing to warn about.
   stock: null | { label: string; state: "LOW" | "OUT" };
@@ -55,6 +57,18 @@ export function buildRoutineHomeRow(
     dueDate: row.dueDate,
     name: row.name,
     overdue,
+    points:
+      row.points === undefined
+        ? null
+        : {
+            done: item.struck,
+            label: t(
+              item.struck
+                ? "routines.points.row.plus"
+                : "routines.points.row.pts",
+              { count: row.points },
+            ),
+          },
     routineLine:
       period && routineName
         ? t("home.routines.routineLine", { period, routine: routineName })

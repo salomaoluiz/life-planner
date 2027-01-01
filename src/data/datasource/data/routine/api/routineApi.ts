@@ -8,6 +8,7 @@ import RoutineModel from "@data/models/routine/RoutineModel";
 import RoutineNoticesModel from "@data/models/routine/RoutineNoticesModel";
 import RoutineOccurrenceModel from "@data/models/routine/RoutineOccurrenceModel";
 import RoutineOverdueModel from "@data/models/routine/RoutineOverdueModel";
+import RoutinePointsModel from "@data/models/routine/RoutinePointsModel";
 import RoutineReportModel from "@data/models/routine/RoutineReportModel";
 import RoutineRoomModel from "@data/models/routine/RoutineRoomModel";
 import RoutineStockModel from "@data/models/routine/RoutineStockModel";
@@ -78,6 +79,30 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async archiveReward(id) {
+    try {
+      await api.delete(`${BASE}/rewards/${id}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - archiveReward",
+        id,
+      });
+    }
+  },
+  async cancelRedemption(id) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/redemptions/${id}/cancel`,
+      );
+
+      return RoutinePointsModel.toRedemption(data.item);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - cancelRedemption",
+        id,
+      });
+    }
+  },
   async cancelSwapRequest(id) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -109,6 +134,43 @@ export const routineApi: RoutineDatasource = {
           rowId,
         },
         { taskId },
+      );
+    }
+  },
+  async clearPointsGoal(familyId) {
+    try {
+      await api.delete(`${BASE}/points/goal${query({ familyId })}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - clearPointsGoal",
+        familyId,
+      });
+    }
+  },
+  async confirmRedemption(id) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/redemptions/${id}/confirm`,
+      );
+
+      return RoutinePointsModel.toRedemption(data.item);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - confirmRedemption",
+        id,
+      });
+    }
+  },
+  async createReward(body) {
+    try {
+      const data = await api.post<{ item: Json }>(`${BASE}/rewards`, body);
+
+      return RoutinePointsModel.toReward(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - createReward" },
+        { ...body },
       );
     }
   },
@@ -292,6 +354,33 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - getExpenses",
         month,
         routineId,
+      });
+    }
+  },
+  async getPoints(familyId) {
+    try {
+      return RoutinePointsModel.toOverview(
+        await api.get<Json>(`${BASE}/points${query({ familyId })}`),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getPoints",
+        familyId,
+      });
+    }
+  },
+  async getPointsLedger({ cursor, familyId, month }) {
+    try {
+      return RoutinePointsModel.toLedger(
+        await api.get<Json>(
+          `${BASE}/points/ledger${query({ cursor, familyId, month })}`,
+        ),
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getPointsLedger",
+        familyId,
+        month,
       });
     }
   },
@@ -543,6 +632,21 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async refuseRedemption({ id, reason }) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/redemptions/${id}/refuse`,
+        reason === undefined ? {} : { reason },
+      );
+
+      return RoutinePointsModel.toRedemption(data.item);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - refuseRedemption",
+        id,
+      });
+    }
+  },
   async refuseSwapRequest(id) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -570,6 +674,24 @@ export const routineApi: RoutineDatasource = {
         { datasource: "RoutineDatasource - reorderRoutineRooms" },
         { ...body },
       );
+    }
+  },
+  async requestRedemption({ note, rewardId }) {
+    try {
+      const data = await api.post<{ available?: unknown; item: Json }>(
+        `${BASE}/rewards/${rewardId}/redemptions`,
+        note === undefined ? {} : { note },
+      );
+
+      return {
+        available: Number(data.available ?? 0),
+        item: RoutinePointsModel.toRedemption(data.item),
+      };
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - requestRedemption",
+        rewardId,
+      });
     }
   },
   async saveRoutineAsTemplate({ input, routineId }) {
@@ -640,6 +762,37 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async setPointsEnabled(body) {
+    try {
+      return RoutinePointsModel.toOverview(
+        await api.put<Json>(`${BASE}/points/settings`, body),
+      );
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - setPointsEnabled" },
+        { ...body },
+      );
+    }
+  },
+  async setPointsGoal(body) {
+    try {
+      const data = await api.put<{ goal: Json }>(`${BASE}/points/goal`, body);
+      const goal = RoutinePointsModel.toGoal(data.goal);
+
+      if (!goal) {
+        throw new Error("Routine points goal answered without a goal");
+      }
+
+      return goal;
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - setPointsGoal" },
+        { ...body },
+      );
+    }
+  },
   async setRoutineNoticesMute({ muted, routineId }) {
     try {
       return RoutineNoticesModel.toNotices(
@@ -689,6 +842,22 @@ export const routineApi: RoutineDatasource = {
         routineId,
         rowId,
       });
+    }
+  },
+  async updateReward({ id, ...body }) {
+    try {
+      const data = await api.patch<{ item: Json }>(
+        `${BASE}/rewards/${id}`,
+        body,
+      );
+
+      return RoutinePointsModel.toReward(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - updateReward", id },
+        { ...body },
+      );
     }
   },
   async updateRoutine({ id, ...body }) {

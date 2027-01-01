@@ -136,6 +136,8 @@ export interface RoutineDay {
     maintenanceOverdue: number;
     // Spec 179 FR 22: the viewer's own OVERDUE occurrences (owner is the viewer, or personal), today's late ones included.
     myOverdue: number;
+    // Spec 189 FR 22: the open redemption requests the viewer can answer (the "Points" menu badge); absent with points off.
+    pointsRequestsToAnswer?: number;
     skipped: number;
   };
   // The user's zone (additive to the spec contract); absent from an older API, then the device zone is used.
@@ -184,6 +186,8 @@ export interface RoutineOccurrence {
   override: null | RoutineOccurrenceOverride;
   // Spec 177 FR 1: who has it after the per-date overrides; null when nobody has it.
   ownerUserId: null | string;
+  // Spec 189 FR 9: the points the mark earns (unmarked) or earned (marked); only family tasks of a family with points on.
+  points?: number;
   // Spec 177 FR 20: the viewer's outgoing request on this occurrence (main side), when there is one.
   request: null | RoutineOccurrenceRequest;
   // Spec 185 FR 1: the room of the task, null = no room.
