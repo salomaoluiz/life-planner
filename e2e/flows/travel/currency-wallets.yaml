@@ -85,6 +85,10 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "travel.currency.wallet.create"
+# The scroll stops at the first visible pixel of the target: bring it fully above the fold before the tap.
+- swipe:
+    start: 45%, 70%
+    end: 45%, 50%
 - tapOn:
     id: "travel.currency.wallet.create"
 - extendedWaitUntil:

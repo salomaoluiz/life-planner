@@ -6,6 +6,7 @@
 //   E2E Trash  (daily, owner):  D6 done, D5 skipped, D4 missed, D3 done, D2 done, D1 done
 //   E2E Dishes (daily, member): D6..D3 missed, D2 and D1 done BY THE OWNER on the member's turn
 // For every period P (W0 = week of today, W1 = week before, M0 = month of today, M1 = month before) it outputs, as strings:
+// (MS and MP as well: the month the Month switch opens on and the one before it)
 //   EXP_<P>_START                       the Monday (week) or the 1st (month)
 //   EXP_<P>_OVERALL_RATE|DONE|MISSED|SKIPPED   the overview tiles (Summary counts closed units); "—" when nothing closed
 //   EXP_<P>_OWNER_DONE|SKIPPED|MISSED|RATE|COVERED   the owner card (done marks, own skipped/missed, rate on own turns,
@@ -49,7 +50,18 @@ function mondayOf(date) {
 function periods() {
   var monday = mondayOf(shifted(0));
   var first = new Date(now.getFullYear(), now.getMonth(), 1, 12);
+  // MS = the month the Month switch opens on (the month the week of today STARTS in, spec 183 FR 3: on the first days of a month
+  // it is the month before M0), MP = the month before MS.
+  var switched = new Date(monday.getFullYear(), monday.getMonth(), 1, 12);
   return {
+    MS: [
+      key(switched),
+      key(new Date(switched.getFullYear(), switched.getMonth() + 1, 0, 12)),
+    ],
+    MP: [
+      key(new Date(switched.getFullYear(), switched.getMonth() - 1, 1, 12)),
+      key(new Date(switched.getFullYear(), switched.getMonth(), 0, 12)),
+    ],
     W0: [key(monday), key(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6, 12))],
     W1: [
       key(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7, 12)),

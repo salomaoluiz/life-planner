@@ -137,22 +137,22 @@ onFlowComplete:
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.rate"
-      text: "${output.EXP_M0_OVERALL_RATE}"
+      text: "${output.EXP_MS_OVERALL_RATE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.done"
-      text: "${output.EXP_M0_OVERALL_DONE}"
+      text: "${output.EXP_MS_OVERALL_DONE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.missed"
-      text: "${output.EXP_M0_OVERALL_MISSED}"
+      text: "${output.EXP_MS_OVERALL_MISSED}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.skipped"
-      text: "${output.EXP_M0_OVERALL_SKIPPED}"
+      text: "${output.EXP_MS_OVERALL_SKIPPED}"
     timeout: 20000
 # One period back (the month before: the seed may be empty there, then the tiles read "—" and the empty note shows).
 - tapOn:
@@ -160,51 +160,52 @@ onFlowComplete:
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.rate"
-      text: "${output.EXP_M1_OVERALL_RATE}"
+      text: "${output.EXP_MP_OVERALL_RATE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.done"
-      text: "${output.EXP_M1_OVERALL_DONE}"
+      text: "${output.EXP_MP_OVERALL_DONE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.missed"
-      text: "${output.EXP_M1_OVERALL_MISSED}"
+      text: "${output.EXP_MP_OVERALL_MISSED}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.skipped"
-      text: "${output.EXP_M1_OVERALL_SKIPPED}"
+      text: "${output.EXP_MP_OVERALL_SKIPPED}"
     timeout: 20000
 - runFlow:
     when:
-      true: ${output.EXP_M1_EMPTY == "true"}
+      true: ${output.EXP_MP_EMPTY == "true"}
     commands:
       - assertVisible:
           id: "routines.summary.nothingClosed"
-# Forward again: the month of today; its next arrow is disabled, so a tap leaves the numbers as they are.
+# Forward again: the month the switch opened on; one more arrow reaches the month of today (the same month unless the week of today
+# started in the month before). Its next arrow is disabled, so a tap leaves the numbers as they are.
 - tapOn:
     id: "routines.summary.period.next"
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.rate"
-      text: "${output.EXP_M0_OVERALL_RATE}"
+      text: "${output.EXP_MS_OVERALL_RATE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.done"
-      text: "${output.EXP_M0_OVERALL_DONE}"
+      text: "${output.EXP_MS_OVERALL_DONE}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.missed"
-      text: "${output.EXP_M0_OVERALL_MISSED}"
+      text: "${output.EXP_MS_OVERALL_MISSED}"
     timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "routines.summary.overview.skipped"
-      text: "${output.EXP_M0_OVERALL_SKIPPED}"
+      text: "${output.EXP_MS_OVERALL_SKIPPED}"
     timeout: 20000
 - tapOn:
     id: "routines.summary.period.next"
