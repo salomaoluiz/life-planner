@@ -28,6 +28,7 @@ const defaultViewModel: FixedIncomeTitleVM = {
   liquidity: InvestmentFixedIncomeLiquidity.AT_MATURITY,
   liquidityDate: new Date(2026, 0, 15),
   maturity: new Date(2028, 0, 15),
+  minMaturity: new Date(2026, 10, 5),
   name: "CDB Banco Exemplo 2028",
   onAccountChange: jest.fn(),
   onAmountChange: jest.fn(),

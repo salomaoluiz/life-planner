@@ -16,6 +16,7 @@ export type CaptureException = (
 export type CaptureMessage = (
   message: string,
   extra?: Record<string, unknown>,
+  level?: "error" | "info" | "warning",
 ) => void;
 
 export interface ErrorBoundaryFallBackProps {

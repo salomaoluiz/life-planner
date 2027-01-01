@@ -18,6 +18,8 @@ const common = {
     yesterday: "Ontem",
   },
   errors: {
+    actionRefused:
+      "O servidor recusou esta ação. Revise os dados e tente de novo.",
     fieldInvalid: "Confira o campo: {{fields}}",
     fieldLabels: {
       accountId: "Conta",

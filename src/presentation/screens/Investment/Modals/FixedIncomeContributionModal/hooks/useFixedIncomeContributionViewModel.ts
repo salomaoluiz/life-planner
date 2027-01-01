@@ -7,6 +7,7 @@ import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useLocaleTag } from "@presentation/i18n";
 import useEligibleAccounts from "@screens/Investment/FixedIncome/hooks/useEligibleAccounts";
+import { fixedIncomeDateRange } from "@screens/Investment/FixedIncome/models/fixedIncome";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
 import { formatDay } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
@@ -25,7 +26,7 @@ function useFixedIncomeContributionViewModel() {
   const params = useLocalSearchParams<{ assetId: string }>();
   const accounts = useEligibleAccounts("contribution");
   const [amount, setAmount] = useState(0);
-  const [date, setDate] = useState(new Date());
+  const [pickedDate, setPickedDate] = useState<Date>();
   const [generate, setGenerate] = useState(true);
   const [pickedAccount, setPickedAccount] = useState<string>();
   const [submitted, setSubmitted] = useState(false);
@@ -50,6 +51,13 @@ function useFixedIncomeContributionViewModel() {
   }, [mutation.status]);
 
   const asset = detail.data;
+  // Fix 18 FR 7: a matured title takes contributions only up to its maturity, so the date starts there.
+  const range = fixedIncomeDateRange(
+    asset?.fixedIncome ?? null,
+    asset?.operations ?? [],
+    new Date(),
+  );
+  const date = pickedDate ?? range.maxContribution;
   const accountId = pickedAccount ?? accounts.accounts[0]?.id;
   const valid = amount > 0 && (!generate || !!accountId);
 
@@ -81,12 +89,15 @@ function useFixedIncomeContributionViewModel() {
     ),
     generate,
     isLoading: detail.isFetching && !asset,
+    isMatured: range.isMatured,
     isNotFound: !!detail.error && !asset,
     isSaving: mutation.isFetching,
+    maturityDate: asset?.fixedIncome?.maturityDate,
+    maxDate: range.maxContribution,
     onAccountChange: setPickedAccount,
     onAmountChange: setAmount,
     onClose: closeModal,
-    onDateChange: (value?: Date) => value && setDate(value),
+    onDateChange: (value?: Date) => value && setPickedDate(value),
     onGenerateChange: setGenerate,
     onSave,
   };

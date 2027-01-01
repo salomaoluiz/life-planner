@@ -227,7 +227,7 @@ function Wide({ vm }: AdaptiveViewProps<OperationModalVM>) {
                   <DateField
                     disabled={vm.readOnly}
                     label={t("investment.form.operation.date")}
-                    maxDate={new Date()}
+                    maxDate={vm.maxDate}
                     onChange={vm.onDateChange}
                     testID={ids.date}
                     value={vm.date}

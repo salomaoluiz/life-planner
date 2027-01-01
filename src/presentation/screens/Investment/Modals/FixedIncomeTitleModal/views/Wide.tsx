@@ -204,6 +204,7 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeTitleVM>) {
             ) : null}
             <DateField
               label={t("investment.fixedIncome.maturity")}
+              minDate={vm.minMaturity}
               onChange={vm.onMaturityChange}
               testID={ids.maturity}
               value={vm.maturity}
@@ -231,6 +232,8 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeTitleVM>) {
             {grace ? (
               <DateField
                 label={t("investment.fixedIncome.liquidityDate")}
+                maxDate={vm.maturity}
+                minDate={vm.date}
                 onChange={vm.onLiquidityDateChange}
                 testID={ids.liquidityDate}
                 value={vm.liquidityDate}

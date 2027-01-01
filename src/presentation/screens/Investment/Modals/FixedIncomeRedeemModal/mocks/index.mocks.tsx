@@ -22,6 +22,7 @@ const defaultViewModel: FixedIncomeRedeemVM = {
   isSaving: false,
   kind: InvestmentFixedIncomeRedemptionKind.PARTIAL,
   liquidityWarning: null,
+  minDate: new Date(2026, 0, 15),
   netCents: 600000,
   netError: false,
   onAccountChange: jest.fn(),

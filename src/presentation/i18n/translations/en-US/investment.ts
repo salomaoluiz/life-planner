@@ -423,6 +423,8 @@ const investment = {
       existing: "Adjustments",
       gross: "Gross on the statement",
       hint: "The difference is split between the lots in proportion to each one's gross, so the income tax stays per lot. It creates no finance entry.",
+      maturedNotice:
+        "This title matured on {{date}}. Adjustments only up to that date.",
       save: "Save adjustment",
       statement: "Statement",
       title: "Adjust by statement",
@@ -445,6 +447,8 @@ const investment = {
       amount: "Amount applied",
       date: "Contribution date",
       hint: "Each contribution is a lot with its own date: the income tax bracket and the IOF count from it.",
+      maturedNotice:
+        "This title matured on {{date}}. Contributions only up to that date.",
       save: "Save contribution",
       title: "New contribution",
     },
@@ -452,8 +456,42 @@ const investment = {
     effectiveRate: "Effective rate used",
     effectiveRateValue: "{{rate}}% p.a.",
     errors: {
+      adjustmentOutOfRange:
+        "The adjustment date must be between the first contribution ({{first}}) and the maturity ({{maturity}}).",
+      adjustmentOutOfRangeNoDate:
+        "The adjustment date must be between the first contribution and the maturity.",
+      contributionAfterMaturity:
+        "This title matured on {{date}}. The contribution must be dated on or before the maturity.",
+      contributionAfterMaturityNoDate:
+        "The contribution must be dated on or before the title's maturity.",
+      firstRateAfterFirst:
+        "The first rate must start on or before the first contribution ({{date}}).",
+      firstRateAfterFirstNoDate:
+        "The first rate must start on or before the first contribution.",
+      graceDateOutOfRange:
+        "The grace date must be between the first contribution ({{first}}) and the maturity ({{maturity}}).",
+      graceDateOutOfRangeNoDate:
+        "The grace date must be between the first contribution and the maturity.",
+      maturityBeforeFirst:
+        "The maturity must be after the first contribution ({{date}}).",
+      maturityBeforeFirstNoDate:
+        "The maturity must be after the first contribution.",
+      notCalculated: "This asset is not a calculated title.",
+      rateExists: "There is already a rate starting on {{date}}.",
+      rateExistsNoDate: "There is already a rate starting on this date.",
+      rateRequired: "The title needs at least one rate.",
+      redemptionBeforeFirst:
+        "The redemption cannot be dated before the first contribution ({{date}}).",
+      redemptionBeforeFirstNoDate:
+        "The redemption cannot be dated before the first contribution.",
       redemptionTooLarge:
         "This change makes the redemption of {{date}} larger than the title.",
+      termsRefused: {
+        brlOnly: "Calculated titles are in BRL only.",
+        contributionRequired:
+          "Add a contribution before calculating the title.",
+        notFixedIncome: "Only fixed income assets have a maturity and a rate.",
+      },
       useActions: "Use the fixed income actions for this title.",
     },
     estimateHint:

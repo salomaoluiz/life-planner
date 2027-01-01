@@ -7,11 +7,16 @@ import {
   InvestmentFixedIncome,
   InvestmentFixedIncomeRate,
 } from "@domain/entities/investment/InvestmentEntities";
+import {
+  makeFixedIncome as makeFixture,
+  makeOperation,
+} from "@screens/Investment/mocks/fixtures";
 
 import {
   chipsOf,
   defaultTaxExempt,
   emptyRateForm,
+  fixedIncomeDateRange,
   fractionToPercent,
   isRateFormValid,
   latestRate,
@@ -340,5 +345,57 @@ describe("previewEffectiveRate", () => {
         annualRate: "13.5",
       }),
     ).toBeCloseTo(13.5, 6);
+  });
+});
+
+describe("fixedIncomeDateRange (fix 18)", () => {
+  const operations = [
+    makeOperation({ date: "2026-10-20", id: "lot-2" }),
+    makeOperation({ date: "2026-01-15", id: "lot-1" }),
+  ];
+
+  it("SHOULD limit a running title to today AND start the minimums on the first buy", () => {
+    const range = fixedIncomeDateRange(
+      makeFixture({ maturityDate: "2028-05-15" }),
+      operations,
+      new Date(2026, 10, 4, 12),
+    );
+
+    expect(range.isMatured).toBe(false);
+    expect(range.maxContribution).toEqual(new Date(2026, 10, 4));
+    expect(range.firstContribution).toEqual(new Date(2026, 0, 15));
+    expect(range.minMaturity).toEqual(new Date(2026, 0, 16));
+    expect(range.maturityDate).toEqual(new Date(2028, 4, 15));
+  });
+
+  it("SHOULD limit a matured title to its maturity", () => {
+    const range = fixedIncomeDateRange(
+      makeFixture({ maturityDate: "2026-02-15" }),
+      operations,
+      new Date(2026, 10, 4, 23, 30),
+    );
+
+    expect(range.isMatured).toBe(true);
+    expect(range.maxContribution).toEqual(new Date(2026, 1, 15));
+  });
+
+  it("SHOULD NOT call the maturity day matured", () => {
+    const range = fixedIncomeDateRange(
+      makeFixture({ maturityDate: "2026-11-04" }),
+      operations,
+      new Date(2026, 10, 4, 9),
+    );
+
+    expect(range.isMatured).toBe(false);
+    expect(range.maxContribution).toEqual(new Date(2026, 10, 4));
+  });
+
+  it("SHOULD have no first contribution WHEN there is no buy AND no detail", () => {
+    const range = fixedIncomeDateRange(null, [], new Date(2026, 10, 4));
+
+    expect(range.firstContribution).toBeUndefined();
+    expect(range.minMaturity).toBeUndefined();
+    expect(range.maturityDate).toBeUndefined();
+    expect(range.isMatured).toBe(false);
   });
 });

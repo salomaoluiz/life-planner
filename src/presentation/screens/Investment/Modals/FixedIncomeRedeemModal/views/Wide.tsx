@@ -208,6 +208,7 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeRedeemVM>) {
                 <DateField
                   label={t("investment.fixedIncome.redeem.date")}
                   maxDate={new Date()}
+                  minDate={vm.minDate}
                   onChange={vm.onDateChange}
                   testID={ids.date}
                   value={vm.date}

@@ -1,4 +1,5 @@
 import {
+  ActionRefused,
   ApiBusinessError,
   CategoryHasPendingItems,
   GenericError,
@@ -54,7 +55,7 @@ it("SHOULD send the request WHEN only descendants change", async () => {
   expect(api.patch).toHaveBeenCalledTimes(1);
 });
 
-it("SHOULD map a 422 (descendant outside the subtree) to a generic error", async () => {
+it("SHOULD map a 422 (descendant outside the subtree) to ActionRefused (fix 18)", async () => {
   jest
     .mocked(api.patch)
     .mockRejectedValueOnce(
@@ -62,7 +63,7 @@ it("SHOULD map a 422 (descendant outside the subtree) to a generic error", async
     );
 
   await expect(updateCategoryAppearance(params)).rejects.toBeInstanceOf(
-    GenericError,
+    ActionRefused,
   );
 });
 

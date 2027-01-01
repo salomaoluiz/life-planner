@@ -1,7 +1,18 @@
 import {
   AccountArchived,
+  ActionRefused,
   FamilyArchived,
   FieldInvalid,
+  FixedIncomeAdjustmentOutOfRange,
+  FixedIncomeContributionAfterMaturity,
+  FixedIncomeFirstRateAfterFirst,
+  FixedIncomeGraceDateOutOfRange,
+  FixedIncomeMaturityBeforeFirst,
+  FixedIncomeNotCalculated,
+  FixedIncomeRateExists,
+  FixedIncomeRateRequired,
+  FixedIncomeRedemptionBeforeFirst,
+  FixedIncomeTermsRefused,
   GenericError,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
@@ -90,6 +101,95 @@ it("SHOULD carry the formatted date of the redemption that stopped fitting (spec
   expect(
     getInvestmentErrorMessage(new InvestmentRedemptionTooLarge({}))?.params,
   ).toEqual({ date: "" });
+});
+
+describe("calculated fixed income (fix 18)", () => {
+  function fmt(day: string) {
+    return `fmt:${day}`;
+  }
+  const base = "investment.fixedIncome.errors";
+
+  it.each([
+    [
+      new FixedIncomeContributionAfterMaturity("2026-02-15"),
+      `${base}.contributionAfterMaturity`,
+      { date: "fmt:2026-02-15" },
+    ],
+    [
+      new FixedIncomeAdjustmentOutOfRange("2026-01-15", "2026-02-15"),
+      `${base}.adjustmentOutOfRange`,
+      { first: "fmt:2026-01-15", maturity: "fmt:2026-02-15" },
+    ],
+    [
+      new FixedIncomeRedemptionBeforeFirst("2026-01-15"),
+      `${base}.redemptionBeforeFirst`,
+      { date: "fmt:2026-01-15" },
+    ],
+    [
+      new FixedIncomeMaturityBeforeFirst("2026-01-15"),
+      `${base}.maturityBeforeFirst`,
+      { date: "fmt:2026-01-15" },
+    ],
+    [
+      new FixedIncomeGraceDateOutOfRange("2026-01-15", "2026-02-15"),
+      `${base}.graceDateOutOfRange`,
+      { first: "fmt:2026-01-15", maturity: "fmt:2026-02-15" },
+    ],
+    [
+      new FixedIncomeFirstRateAfterFirst("2026-01-15"),
+      `${base}.firstRateAfterFirst`,
+      { date: "fmt:2026-01-15" },
+    ],
+    [
+      new FixedIncomeRateExists("2026-01-15"),
+      `${base}.rateExists`,
+      { date: "fmt:2026-01-15" },
+    ],
+  ])("SHOULD name the dates of %#", (error, key, params) => {
+    expect(getInvestmentErrorMessage(error, fmt)).toEqual({ key, params });
+  });
+
+  it.each([
+    [new FixedIncomeContributionAfterMaturity(), "contributionAfterMaturity"],
+    [
+      new FixedIncomeAdjustmentOutOfRange(null, "2026-02-15"),
+      "adjustmentOutOfRange",
+    ],
+    [new FixedIncomeRedemptionBeforeFirst(), "redemptionBeforeFirst"],
+    [new FixedIncomeMaturityBeforeFirst(), "maturityBeforeFirst"],
+    [new FixedIncomeGraceDateOutOfRange(), "graceDateOutOfRange"],
+    [new FixedIncomeFirstRateAfterFirst(), "firstRateAfterFirst"],
+    [new FixedIncomeRateExists(), "rateExists"],
+  ])(
+    "SHOULD use the NoDate copy WHEN a date is missing (%#)",
+    (error, name) => {
+      expect(getInvestmentErrorMessage(error, fmt)).toEqual({
+        key: `${base}.${name}NoDate`,
+      });
+    },
+  );
+
+  it.each([
+    [new FixedIncomeRateRequired(), `${base}.rateRequired`],
+    [new FixedIncomeNotCalculated(), `${base}.notCalculated`],
+    [
+      new FixedIncomeTermsRefused("NOT_FIXED_INCOME"),
+      `${base}.termsRefused.notFixedIncome`,
+    ],
+    [new FixedIncomeTermsRefused("BRL_ONLY"), `${base}.termsRefused.brlOnly`],
+    [
+      new FixedIncomeTermsRefused("CONTRIBUTION_REQUIRED"),
+      `${base}.termsRefused.contributionRequired`,
+    ],
+  ])("SHOULD map the dateless error %#", (error, key) => {
+    expect(getInvestmentErrorMessage(error)).toEqual({ key });
+  });
+
+  it("SHOULD show the neutral copy of an ActionRefused", () => {
+    expect(getInvestmentErrorMessage(new ActionRefused("x"))).toEqual({
+      key: "common.errors.actionRefused",
+    });
+  });
 });
 
 describe("conversions (spec 112)", () => {

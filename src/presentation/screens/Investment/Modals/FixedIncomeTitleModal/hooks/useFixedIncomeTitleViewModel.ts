@@ -96,6 +96,12 @@ function useFixedIncomeTitleViewModel() {
   const graceValid =
     liquidity !== InvestmentFixedIncomeLiquidity.GRACE_PERIOD ||
     (liquidityText >= dateText && liquidityText <= maturityText);
+  // Fix 18 FR 7: the maturity starts the day after the first contribution; the grace date sits between both.
+  const minMaturity = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + 1,
+  );
   const simulable = amount > 0 && rateValid && maturityValid;
 
   const key = useDebouncedValue(
@@ -209,6 +215,7 @@ function useFixedIncomeTitleViewModel() {
     liquidity,
     liquidityDate,
     maturity,
+    minMaturity,
     name,
     onAccountChange: (value: string) => edit({ accountId: value }),
     onAmountChange: (cents: number) => edit({ amount: cents }),

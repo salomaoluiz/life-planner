@@ -1,4 +1,5 @@
 import {
+  ActionRefused,
   ApiBusinessError,
   CategoryArchived,
   CategoryHasPendingItems,
@@ -108,7 +109,7 @@ it("SHOULD send status to archive or reactivate", async () => {
   expect(JSON.parse(JSON.stringify(body))).toEqual({ status: "ARCHIVED" });
 });
 
-it("SHOULD map the 422 archived messages to their errors AND wrap any other 422", async () => {
+it("SHOULD map the 422 archived messages to their errors AND turn any other 422 into ActionRefused", async () => {
   spies.patch.mockRejectedValueOnce(
     new ApiBusinessError("Parent category is archived", 422),
   );
@@ -122,7 +123,7 @@ it("SHOULD map the 422 archived messages to their errors AND wrap any other 422"
   spies.patch.mockRejectedValueOnce(
     new ApiBusinessError("System categories cannot be changed", 422),
   );
-  expect(await setupThrowable()).toBeInstanceOf(GenericError);
+  expect(await setupThrowable()).toBeInstanceOf(ActionRefused);
 });
 
 it("SHOULD wrap unknown errors in GenericError with the category id only", async () => {

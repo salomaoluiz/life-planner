@@ -37,7 +37,7 @@ function captureException(...params: Parameters<CaptureException>) {
 }
 
 function captureMessage(...params: Parameters<CaptureMessage>) {
-  sentryCaptureMessage(params[0], params[1]);
+  sentryCaptureMessage(...params);
 }
 
 function ErrorBoundary({ children, FallbackComponent }: ErrorBoundaryProps) {

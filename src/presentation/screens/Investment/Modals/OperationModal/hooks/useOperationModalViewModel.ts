@@ -25,6 +25,7 @@ import {
   parseGoalContext,
 } from "@screens/Financial/Goals/models/goalRecord";
 import invalidateInbox from "@screens/Financial/hooks/invalidateInbox";
+import { fixedIncomeDateRange } from "@screens/Investment/FixedIncome/models/fixedIncome";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
 import { formatDay } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
@@ -394,6 +395,13 @@ function useOperationModalViewModel() {
     closeModal();
   }
 
+  // Fix 18 FR 7: a calculated BUY cannot be dated after the maturity; every other operation stays limited to today.
+  const maxDate =
+    asset?.fixedIncome && operation?.type === InvestmentOperationType.BUY
+      ? fixedIncomeDateRange(asset.fixedIncome, asset.operations, new Date())
+          .maxContribution
+      : new Date();
+
   return {
     accountError: errors?.account,
     accountId: state?.accountId,
@@ -434,6 +442,7 @@ function useOperationModalViewModel() {
     isLoading: !state && !isNotFound,
     isNotFound,
     isSaving: createMutation.isFetching || updateMutation.isFetching,
+    maxDate,
     onAccountChange: (value: string) =>
       state && update({ ...state, accountId: value }),
     onAddFee: () => state && update(addFee(state)),

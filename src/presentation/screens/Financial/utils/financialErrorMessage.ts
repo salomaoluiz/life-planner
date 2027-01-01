@@ -1,6 +1,7 @@
 import {
   AccountArchived,
   AccountHasTransactions,
+  ActionRefused,
   ApiTokenLimit,
   ApiTokenOwnerArchived,
   CategoryArchived,
@@ -82,6 +83,11 @@ function getFinancialErrorMessageKey(
 ): TranslationKeys | undefined {
   if (!error) {
     return undefined;
+  }
+
+  // Fix 18: a refusal the app has no copy for stays in the form with a neutral text.
+  if (error instanceof ActionRefused) {
+    return "common.errors.actionRefused";
   }
 
   if (error instanceof FamilyArchived) {

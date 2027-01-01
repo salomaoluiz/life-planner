@@ -33,6 +33,15 @@ it("SHOULD call Sentry.captureMessage", () => {
   expect(captureMessageSpy).toHaveBeenCalledWith(message, { extra });
 });
 
+it("SHOULD pass the level to Sentry.captureMessage when given", () => {
+  sentryCaptureMessage("message", { extra: "extra" }, "warning");
+
+  expect(captureMessageSpy).toHaveBeenCalledWith("message", {
+    extra: { extra: "extra" },
+    level: "warning",
+  });
+});
+
 it("SHOULD NOT capture a BusinessError", () => {
   sentryCaptureException(new BusinessError());
 

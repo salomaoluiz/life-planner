@@ -9,7 +9,10 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import UseMutationFixture from "@infrastructure/fetcher/mocks/useMutation.fixture";
 import UseQueryFixture from "@infrastructure/fetcher/mocks/useQuery.fixture";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
-import { makeFixedIncomeDetail } from "@screens/Investment/mocks/fixtures";
+import {
+  makeFixedIncome,
+  makeFixedIncomeDetail,
+} from "@screens/Investment/mocks/fixtures";
 
 import useFixedIncomeAdjustViewModel from "./useFixedIncomeAdjustViewModel";
 
@@ -113,4 +116,27 @@ it("SHOULD expose the loading AND not found states", () => {
   detailQuery.reset().withError();
 
   expect(setup().result.current.isNotFound).toBe(true);
+});
+
+it("SHOULD limit the statement date between the first buy AND today WHEN the title is running (fix 18)", () => {
+  const { result } = setup();
+
+  expect(result.current.isMatured).toBe(false);
+  expect(result.current.minDate).toEqual(new Date(2026, 0, 15));
+  expect(result.current.maxDate).toEqual(new Date(2026, 10, 4));
+  expect(result.current.date).toEqual(new Date(2026, 10, 4));
+});
+
+it("SHOULD start on the maturity AND flag the matured notice WHEN the title matured (fix 18)", () => {
+  detailQuery.reset().withData(
+    makeFixedIncomeDetail({
+      fixedIncome: makeFixedIncome({ maturityDate: "2026-02-15" }),
+    }),
+  );
+  const { result } = setup();
+
+  expect(result.current.isMatured).toBe(true);
+  expect(result.current.maturityDate).toBe("2026-02-15");
+  expect(result.current.maxDate).toEqual(new Date(2026, 1, 15));
+  expect(result.current.dateText).toBe("2026-02-15");
 });
