@@ -142,6 +142,19 @@ it("SHOULD turn an unknown 422 without a code into ActionRefused with no code", 
   expect(error).toHaveProperty("apiCode", null);
 });
 
+it("SHOULD keep an unknown 422 of a GET generic AND unreported (fix 18)", () => {
+  const error = setupThrowable(
+    new ApiBusinessError("Some new rule", 422, {}, {}, "GET"),
+  );
+  const write = setupThrowable(
+    new ApiBusinessError("Some new rule", 422, {}, {}, "POST"),
+  );
+
+  expect(error).toBeInstanceOf(GenericError);
+  expect(write).toBeInstanceOf(ActionRefused);
+  expect(captureMessage).toHaveBeenCalledTimes(1);
+});
+
 it("SHOULD NOT report a mapped 422 or the archived family", () => {
   const mapped = setupThrowable(new ApiBusinessError("Rule", 422), {
     unprocessable: () => new mocks.TestConflict(),

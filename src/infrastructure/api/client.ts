@@ -79,6 +79,7 @@ function failure(method: Method, path: string, result: SendResult): Error {
     status,
     numericDetails(json),
     json ?? {},
+    method,
   );
 }
 

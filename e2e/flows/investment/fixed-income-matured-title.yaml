@@ -33,6 +33,14 @@ onFlowComplete:
       TOKEN: ${output.TOKEN}
       REFRESH_TOKEN: ${output.REFRESH_TOKEN}
 - runFlow: ../../subflows/investment/open-investments.yaml
+# The pending-maturity banner pushes the row below the fold: swipe with explicit coordinates, then tap it.
+- swipe:
+    start: 60%, 80%
+    end: 60%, 25%
+- extendedWaitUntil:
+    visible:
+      id: "investment.list.row-${output.ASSET_ID}"
+    timeout: 20000
 - tapOn:
     id: "investment.list.row-${output.ASSET_ID}"
 - extendedWaitUntil:

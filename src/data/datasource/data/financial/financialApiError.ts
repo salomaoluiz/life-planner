@@ -39,8 +39,9 @@ function handleFinancialApiError(
       throw mapped;
     }
 
-    // Fix 18 FR 9-10: an unknown 422 stays inside the form and is reported; never the generic boundary.
-    if (error.statusCode === 422) {
+    // Fix 18 FR 9-10: an unknown 422 of a write stays inside the form and is reported; never the generic boundary.
+    // A read (GET) has no form to keep it in (previews, closings, calendars can answer 422): it stays generic.
+    if (error.statusCode === 422 && error.method !== "GET") {
       throw refusedAction(error, context);
     }
   } else if (error instanceof BusinessError) {
