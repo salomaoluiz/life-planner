@@ -8,12 +8,14 @@ import {
   DateField,
   ErrorState,
   SelectField,
+  StatusBanner,
   SwitchRow,
   Text,
 } from "@components";
 import Skeleton from "@components/Skeleton";
 import { useKitTheme } from "@components/utils/useKitTheme";
-import { useTranslation } from "@presentation/i18n";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
+import { formatDay } from "@screens/Investment/models/format";
 import investmentTestIds from "@screens/Investment/testIds";
 
 import { FixedIncomeContributionVM } from "../hooks";
@@ -23,6 +25,7 @@ const ids = investmentTestIds.modal.contribution;
 // "Novo aporte": the small modal of the fixed income detail (spec 105 FR 30).
 function Wide({ vm }: AdaptiveViewProps<FixedIncomeContributionVM>) {
   const { t } = useTranslation();
+  const localeTag = useLocaleTag();
   const { spacing } = useKitTheme();
   const styles = StyleSheet.create({ body: { gap: spacing.md } });
 
@@ -43,6 +46,15 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeContributionVM>) {
 
     return (
       <View style={styles.body}>
+        {vm.isMatured && vm.maturityDate ? (
+          <StatusBanner
+            icon="alert-outline"
+            message={t("investment.fixedIncome.contribution.maturedNotice", {
+              date: formatDay(vm.maturityDate, localeTag),
+            })}
+            testID={ids.maturedNotice}
+          />
+        ) : null}
         <AmountInput
           currency="BRL"
           error={
@@ -57,7 +69,7 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeContributionVM>) {
         />
         <DateField
           label={t("investment.fixedIncome.contribution.date")}
-          maxDate={new Date()}
+          maxDate={vm.maxDate}
           onChange={vm.onDateChange}
           testID={ids.date}
           value={vm.date}

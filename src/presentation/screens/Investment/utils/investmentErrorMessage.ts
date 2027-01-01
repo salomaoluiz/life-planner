@@ -1,6 +1,16 @@
 import {
   FamilyArchived,
   FieldInvalid,
+  FixedIncomeAdjustmentOutOfRange,
+  FixedIncomeContributionAfterMaturity,
+  FixedIncomeFirstRateAfterFirst,
+  FixedIncomeGraceDateOutOfRange,
+  FixedIncomeMaturityBeforeFirst,
+  FixedIncomeNotCalculated,
+  FixedIncomeRateExists,
+  FixedIncomeRateRequired,
+  FixedIncomeRedemptionBeforeFirst,
+  FixedIncomeTermsRefused,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
   InvestmentArchivedDestination,
@@ -81,6 +91,102 @@ function fieldInvalidMessage(error: FieldInvalid): InvestmentErrorMessage {
       }
     : { key: "investment.errors.generic" };
 }
+
+const FIXED_INCOME_ERRORS = "investment.fixedIncome.errors";
+
+function datedKey(
+  base: string,
+  params: Record<string, null | string>,
+  formatDate: (day: string) => string,
+): InvestmentErrorMessage {
+  const formatted: Record<string, string> = {};
+
+  for (const [name, value] of Object.entries(params)) {
+    if (!value) {
+      return { key: `${FIXED_INCOME_ERRORS}.${base}NoDate` as TranslationKeys };
+    }
+    formatted[name] = formatDate(value);
+  }
+
+  return {
+    key: `${FIXED_INCOME_ERRORS}.${base}` as TranslationKeys,
+    params: formatted,
+  };
+}
+
+function fixedIncomeMessage(
+  error: unknown,
+  formatDate: (day: string) => string,
+): InvestmentErrorMessage | undefined {
+  if (error instanceof FixedIncomeContributionAfterMaturity) {
+    return datedKey(
+      "contributionAfterMaturity",
+      { date: error.maturityDate },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeAdjustmentOutOfRange) {
+    return datedKey(
+      "adjustmentOutOfRange",
+      { first: error.firstContribution, maturity: error.maturityDate },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeRedemptionBeforeFirst) {
+    return datedKey(
+      "redemptionBeforeFirst",
+      { date: error.firstContribution },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeMaturityBeforeFirst) {
+    return datedKey(
+      "maturityBeforeFirst",
+      { date: error.firstContribution },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeGraceDateOutOfRange) {
+    return datedKey(
+      "graceDateOutOfRange",
+      { first: error.firstContribution, maturity: error.maturityDate },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeFirstRateAfterFirst) {
+    return datedKey(
+      "firstRateAfterFirst",
+      { date: error.firstContribution },
+      formatDate,
+    );
+  }
+  if (error instanceof FixedIncomeRateExists) {
+    return datedKey("rateExists", { date: error.date }, formatDate);
+  }
+  if (error instanceof FixedIncomeRateRequired) {
+    return { key: "investment.fixedIncome.errors.rateRequired" };
+  }
+  if (error instanceof FixedIncomeNotCalculated) {
+    return { key: "investment.fixedIncome.errors.notCalculated" };
+  }
+  if (error instanceof FixedIncomeTermsRefused) {
+    return {
+      key: TERMS_REFUSED_KEYS[error.reason],
+    };
+  }
+
+  return undefined;
+}
+
+const TERMS_REFUSED_KEYS: Record<
+  FixedIncomeTermsRefused["reason"],
+  TranslationKeys
+> = {
+  BRL_ONLY: "investment.fixedIncome.errors.termsRefused.brlOnly",
+  CONTRIBUTION_REQUIRED:
+    "investment.fixedIncome.errors.termsRefused.contributionRequired",
+  NOT_FIXED_INCOME: "investment.fixedIncome.errors.termsRefused.notFixedIncome",
+};
 
 // The copy of an investment write failure (spec 102); a financial error falls back to its own message,
 // anything else is the generic one. `undefined` means no error.
@@ -163,6 +269,13 @@ function getInvestmentErrorMessage(
       key: "investment.fixedIncome.errors.redemptionTooLarge",
       params: { date: formatDate(error.date ?? "") },
     };
+  }
+
+  // Fix 18: the calculated fixed income rules name the dates when the API sent them (else the `NoDate` copy).
+  const fixedIncome = fixedIncomeMessage(error, formatDate);
+
+  if (fixedIncome) {
+    return fixedIncome;
   }
 
   // Spec 111: the copy names the ticker, which only the form knows, so the caller adds it as `ticker`.

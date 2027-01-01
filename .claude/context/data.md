@@ -133,6 +133,8 @@ Wiring: `repos/<module>/index.ts` exports a factory named exactly like the `Repo
 
 ## API datasource method (`datasource/data/<module>/<sub>/api/<method>.ts`)
 
+`handleFinancialApiError` turns an unmapped 422 into `ActionRefused` (fix 18) and reports it with `captureMessage` (warning, no request body); only other statuses stay `GenericError`.
+
 Reference: `financial/accounts/api/getAccounts.ts` — guard an empty owner list (no request), `api.get<...>(path + toOwnerQuery(ownerIds))` from `@infrastructure/api`, map with `Model.fromJSON`, and in `catch` return `handleFinancialApiError(error, { datasource, ...ids })` (ids only in the context). `<sub>/index.ts`: `import api from "./api"; export default function financialAccountDatasource() { return api; }`.
 
 ## Fetcher defaults and request sharing (spec 073)

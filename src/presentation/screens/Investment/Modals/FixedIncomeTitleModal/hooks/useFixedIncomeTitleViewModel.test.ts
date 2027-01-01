@@ -241,3 +241,11 @@ it("SHOULD invalidate AND close after saving, show the failure otherwise", () =>
     "investment.errors.archived",
   );
 });
+
+it("SHOULD start the maturity the day after the contribution date (fix 18)", () => {
+  const { result } = setup();
+
+  act(() => result.current.onDateChange(new Date(2026, 0, 31, 12)));
+
+  expect(result.current.minMaturity).toEqual(new Date(2026, 1, 1));
+});

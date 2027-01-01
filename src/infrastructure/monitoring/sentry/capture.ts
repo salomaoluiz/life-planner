@@ -16,7 +16,10 @@ function sentryCaptureException(...params: Parameters<CaptureException>) {
 }
 
 function sentryCaptureMessage(...params: Parameters<CaptureMessage>) {
-  Sentry.captureMessage(params[0], { extra: params[1] });
+  Sentry.captureMessage(
+    params[0],
+    params[2] ? { extra: params[1], level: params[2] } : { extra: params[1] },
+  );
 }
 
 export { sentryCaptureException, sentryCaptureMessage };

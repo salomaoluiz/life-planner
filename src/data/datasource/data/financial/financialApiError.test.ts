@@ -1,14 +1,23 @@
 import {
+  ActionRefused,
   ApiBusinessError,
   ConnectivityError,
+  FamilyArchived,
   FieldInvalid,
   FinancialNotFound,
   FinancialOwnerNotAllowed,
   GenericError,
   UserNotLoggedError,
 } from "@domain/entities/errors";
+import { captureMessage } from "@infrastructure/monitoring";
 
 import { mocks, setupThrowable } from "./mocks/financialApiError.mocks";
+
+jest.mock("@infrastructure/monitoring", () => ({ captureMessage: jest.fn() }));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 
 it("SHOULD map 400 to FieldInvalid naming the sent fields", () => {
   const error = setupThrowable(new ApiBusinessError("Validation Failed", 400), {
@@ -91,4 +100,78 @@ it("SHOULD wrap unknown errors in GenericError with the call context", () => {
     ...mocks.context,
     error: expect.any(Error),
   });
+});
+
+it("SHOULD turn an unknown 422 into ActionRefused AND report it once without the request body (fix 18)", () => {
+  const error = setupThrowable(
+    new ApiBusinessError(
+      "Some new rule",
+      422,
+      {},
+      { code: "NEW_RULE", path: "/api/v1/x" },
+    ),
+    { fields: { secret: "value-123" } },
+  );
+
+  expect(error).toBeInstanceOf(ActionRefused);
+  expect(error).toMatchObject({
+    apiCode: "NEW_RULE",
+    apiMessage: "Some new rule",
+  });
+  expect(captureMessage).toHaveBeenCalledTimes(1);
+  expect(captureMessage).toHaveBeenCalledWith(
+    expect.any(String),
+    {
+      apiCode: "NEW_RULE",
+      apiMessage: "Some new rule",
+      datasource: mocks.context.datasource,
+      path: "/api/v1/x",
+      status: 422,
+    },
+    "warning",
+  );
+  expect(
+    JSON.stringify((captureMessage as jest.Mock).mock.calls),
+  ).not.toContain("value-123");
+});
+
+it("SHOULD turn an unknown 422 without a code into ActionRefused with no code", () => {
+  const error = setupThrowable(new ApiBusinessError("Nope", 422));
+
+  expect(error).toBeInstanceOf(ActionRefused);
+  expect(error).toHaveProperty("apiCode", null);
+});
+
+it("SHOULD keep an unknown 422 of a GET generic AND unreported (fix 18)", () => {
+  const error = setupThrowable(
+    new ApiBusinessError("Some new rule", 422, {}, {}, "GET"),
+  );
+  const write = setupThrowable(
+    new ApiBusinessError("Some new rule", 422, {}, {}, "POST"),
+  );
+
+  expect(error).toBeInstanceOf(GenericError);
+  expect(write).toBeInstanceOf(ActionRefused);
+  expect(captureMessage).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD NOT report a mapped 422 or the archived family", () => {
+  const mapped = setupThrowable(new ApiBusinessError("Rule", 422), {
+    unprocessable: () => new mocks.TestConflict(),
+  });
+  const archived = setupThrowable(
+    new ApiBusinessError("Family is archived", 422),
+  );
+
+  expect(mapped).toBeInstanceOf(mocks.TestConflict);
+  expect(archived).toBeInstanceOf(FamilyArchived);
+  expect(captureMessage).not.toHaveBeenCalled();
+});
+
+it("SHOULD keep 500 and network failures generic AND unreported", () => {
+  expect(setupThrowable(new ApiBusinessError("boom", 500))).toBeInstanceOf(
+    GenericError,
+  );
+  expect(setupThrowable(new Error("network"))).toBeInstanceOf(GenericError);
+  expect(captureMessage).not.toHaveBeenCalled();
 });

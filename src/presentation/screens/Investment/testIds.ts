@@ -152,6 +152,7 @@ const investmentTestIds = {
       date: "investment.adjust-modal.date",
       difference: "investment.adjust-modal.difference",
       gross: "investment.adjust-modal.gross",
+      maturedNotice: "investment.adjust-modal.matured-notice",
       save: "investment.adjust-modal.save",
     },
     asset: {
@@ -175,6 +176,7 @@ const investmentTestIds = {
       amount: "investment.contribution-modal.amount",
       date: "investment.contribution-modal.date",
       generate: "investment.contribution-modal.generate",
+      maturedNotice: "investment.contribution-modal.matured-notice",
       save: "investment.contribution-modal.save",
     },
     conversion: {

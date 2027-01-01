@@ -8,6 +8,7 @@ import {
   Card,
   DateField,
   ErrorState,
+  StatusBanner,
   Text,
 } from "@components";
 import Skeleton from "@components/Skeleton";
@@ -56,13 +57,23 @@ function Wide({ vm }: AdaptiveViewProps<FixedIncomeAdjustVM>) {
 
     return (
       <View style={styles.body}>
+        {vm.isMatured && vm.maturityDate ? (
+          <StatusBanner
+            icon="alert-outline"
+            message={t("investment.fixedIncome.adjust.maturedNotice", {
+              date: formatDay(vm.maturityDate, localeTag),
+            })}
+            testID={ids.maturedNotice}
+          />
+        ) : null}
         <Text.Body
           tone="secondary"
           value={t("investment.fixedIncome.adjust.body")}
         />
         <DateField
           label={t("investment.fixedIncome.adjust.date")}
-          maxDate={new Date()}
+          maxDate={vm.maxDate}
+          minDate={vm.minDate}
           onChange={vm.onDateChange}
           testID={ids.date}
           value={vm.date}

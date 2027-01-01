@@ -6,6 +6,7 @@ import { useCases } from "@application/useCases";
 import { todayCalendarDate } from "@data/models/financial/calendarDate";
 import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useLocaleTag } from "@presentation/i18n";
+import { fixedIncomeDateRange } from "@screens/Investment/FixedIncome/models/fixedIncome";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
 import { formatDay } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
@@ -22,7 +23,7 @@ function useFixedIncomeAdjustViewModel() {
   const { closeModal } = useModalNavigation();
   const localeTag = useLocaleTag();
   const params = useLocalSearchParams<{ assetId: string }>();
-  const [date, setDate] = useState(new Date());
+  const [pickedDate, setPickedDate] = useState<Date>();
   const [gross, setGross] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
@@ -46,6 +47,13 @@ function useFixedIncomeAdjustViewModel() {
   }, [mutation.status]);
 
   const asset = detail.data;
+  // Fix 18 FR 7: the API refuses a statement date outside the first contribution and the maturity.
+  const range = fixedIncomeDateRange(
+    asset?.fixedIncome ?? null,
+    asset?.operations ?? [],
+    new Date(),
+  );
+  const date = pickedDate ?? range.maxContribution;
   const dateText = todayCalendarDate(date);
   // The app only knows the curve of today (the detail is computed on read); another date shows no comparison.
   const computed =
@@ -82,10 +90,14 @@ function useFixedIncomeAdjustViewModel() {
     gross,
     grossError: submitted && gross <= 0,
     isLoading: detail.isFetching && !asset,
+    isMatured: range.isMatured,
     isNotFound: !!detail.error && !asset,
     isSaving: mutation.isFetching,
+    maturityDate: asset?.fixedIncome?.maturityDate,
+    maxDate: range.maxContribution,
+    minDate: range.firstContribution,
     onClose: closeModal,
-    onDateChange: (value?: Date) => value && setDate(value),
+    onDateChange: (value?: Date) => value && setPickedDate(value),
     onGrossChange: setGross,
     onSave,
   };

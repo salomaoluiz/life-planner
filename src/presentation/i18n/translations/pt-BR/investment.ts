@@ -425,6 +425,8 @@ const investment = {
       existing: "Ajustes",
       gross: "Valor bruto no extrato",
       hint: "A diferença é distribuída entre os lotes na proporção do bruto de cada um, para o IR continuar por lote. Não gera lançamento no finance.",
+      maturedNotice:
+        "Este título venceu em {{date}}. Ajustes só até essa data.",
       save: "Salvar ajuste",
       statement: "Extrato",
       title: "Ajustar pelo extrato",
@@ -447,6 +449,8 @@ const investment = {
       amount: "Valor aplicado",
       date: "Data do aporte",
       hint: "Cada aporte é um lote com a própria data: a faixa do IR e o IOF contam a partir dela.",
+      maturedNotice:
+        "Este título venceu em {{date}}. Aportes só até essa data.",
       save: "Salvar aporte",
       title: "Novo aporte",
     },
@@ -454,8 +458,41 @@ const investment = {
     effectiveRate: "Taxa efetiva usada no cálculo",
     effectiveRateValue: "{{rate}}% a.a.",
     errors: {
+      adjustmentOutOfRange:
+        "A data do ajuste precisa ficar entre o primeiro aporte ({{first}}) e o vencimento ({{maturity}}).",
+      adjustmentOutOfRangeNoDate:
+        "A data do ajuste precisa ficar entre o primeiro aporte e o vencimento.",
+      contributionAfterMaturity:
+        "Este título venceu em {{date}}. O aporte precisa ter data até o vencimento.",
+      contributionAfterMaturityNoDate:
+        "O aporte precisa ter data até o vencimento do título.",
+      firstRateAfterFirst:
+        "A primeira taxa precisa começar até o primeiro aporte ({{date}}).",
+      firstRateAfterFirstNoDate:
+        "A primeira taxa precisa começar até o primeiro aporte.",
+      graceDateOutOfRange:
+        "A data de carência precisa ficar entre o primeiro aporte ({{first}}) e o vencimento ({{maturity}}).",
+      graceDateOutOfRangeNoDate:
+        "A data de carência precisa ficar entre o primeiro aporte e o vencimento.",
+      maturityBeforeFirst:
+        "O vencimento precisa ser depois do primeiro aporte ({{date}}).",
+      maturityBeforeFirstNoDate:
+        "O vencimento precisa ser depois do primeiro aporte.",
+      notCalculated: "Este ativo não é um título calculado.",
+      rateExists: "Já existe uma taxa começando em {{date}}.",
+      rateExistsNoDate: "Já existe uma taxa começando nesta data.",
+      rateRequired: "O título precisa de pelo menos uma taxa.",
+      redemptionBeforeFirst:
+        "O resgate não pode ter data antes do primeiro aporte ({{date}}).",
+      redemptionBeforeFirstNoDate:
+        "O resgate não pode ter data antes do primeiro aporte.",
       redemptionTooLarge:
         "Essa alteração faz o resgate de {{date}} ficar maior que o título.",
+      termsRefused: {
+        brlOnly: "Títulos calculados são só em reais.",
+        contributionRequired: "Adicione um aporte antes de calcular o título.",
+        notFixedIncome: "Só ativos de renda fixa têm vencimento e taxa.",
+      },
       useActions: "Use as ações de renda fixa para este título.",
     },
     estimateHint:

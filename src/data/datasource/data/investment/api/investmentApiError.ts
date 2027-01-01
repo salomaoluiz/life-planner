@@ -3,6 +3,16 @@ import {
   ApiBusinessError,
   BusinessError,
   FieldInvalid,
+  FixedIncomeAdjustmentOutOfRange,
+  FixedIncomeContributionAfterMaturity,
+  FixedIncomeFirstRateAfterFirst,
+  FixedIncomeGraceDateOutOfRange,
+  FixedIncomeMaturityBeforeFirst,
+  FixedIncomeNotCalculated,
+  FixedIncomeRateExists,
+  FixedIncomeRateRequired,
+  FixedIncomeRedemptionBeforeFirst,
+  FixedIncomeTermsRefused,
   InboxItemNotOpen,
   InvestmentAccountNotChangeable,
   InvestmentArchived,
@@ -42,9 +52,136 @@ const NEGATIVE_POSITION = /negative on (\d{4}-\d{2}-\d{2})/;
 const NO_POSITION = /no position on (\d{4}-\d{2}-\d{2})/;
 const FRACTION_BREAKS = /removes the fraction sold on (\d{4}-\d{2}-\d{2})/;
 
+const CONTRIBUTION_AFTER_MATURITY_MESSAGE =
+  "A contribution cannot be dated after the maturity";
+const ADJUSTMENT_OUT_OF_RANGE_MESSAGE =
+  "The adjustment date must be between the first contribution and the maturity";
+const REDEMPTION_BEFORE_FIRST_MESSAGE =
+  "A redemption cannot be dated before the first contribution";
+const MATURITY_BEFORE_FIRST_MESSAGE =
+  "The maturity must be after the first contribution";
+const GRACE_OUT_OF_RANGE_MESSAGE =
+  "The grace period date must be between the first contribution and the maturity";
+const FIRST_RATE_MESSAGE =
+  "The first rate must start on or before the first contribution";
+const RATE_REQUIRED_MESSAGE = "A calculated title needs at least one rate";
+const RATE_EXISTS_MESSAGE = "There is already a rate starting on this date";
+const NOT_CALCULATED_MESSAGE = "This asset is not a calculated title";
+const NOT_FIXED_INCOME_MESSAGE = "Only fixed income assets can have terms";
+const BRL_ONLY_MESSAGE = "Calculated titles are in BRL only";
+const NO_CONTRIBUTION_MESSAGE =
+  "Add a contribution before calculating this title";
+
 const CHAIN_LOCKED = /from (.+) on (\d{4}-\d{2}-\d{2}) first/;
 const CONVERTED_INTO = /converted into (.+)\. Delete the conversion/;
 const LATER_OPERATIONS = /^(.+) has operations after (\d{4}-\d{2}-\d{2})\./;
+
+function detailOf(error: ApiBusinessError, key: string): null | string {
+  const value = (error.body?.details as Record<string, unknown> | undefined)?.[
+    key
+  ];
+
+  return typeof value === "string" ? value : null;
+}
+
+function fixedIncomeByMessage(message: string): BusinessError | undefined {
+  const byMessage: [string, () => BusinessError][] = [
+    [
+      CONTRIBUTION_AFTER_MATURITY_MESSAGE,
+      () => new FixedIncomeContributionAfterMaturity(),
+    ],
+    [
+      ADJUSTMENT_OUT_OF_RANGE_MESSAGE,
+      () => new FixedIncomeAdjustmentOutOfRange(),
+    ],
+    [
+      REDEMPTION_BEFORE_FIRST_MESSAGE,
+      () => new FixedIncomeRedemptionBeforeFirst(),
+    ],
+    [MATURITY_BEFORE_FIRST_MESSAGE, () => new FixedIncomeMaturityBeforeFirst()],
+    [GRACE_OUT_OF_RANGE_MESSAGE, () => new FixedIncomeGraceDateOutOfRange()],
+    [FIRST_RATE_MESSAGE, () => new FixedIncomeFirstRateAfterFirst()],
+    [RATE_REQUIRED_MESSAGE, () => new FixedIncomeRateRequired()],
+    [NOT_CALCULATED_MESSAGE, () => new FixedIncomeNotCalculated()],
+    [
+      NOT_FIXED_INCOME_MESSAGE,
+      () => new FixedIncomeTermsRefused("NOT_FIXED_INCOME"),
+    ],
+    [BRL_ONLY_MESSAGE, () => new FixedIncomeTermsRefused("BRL_ONLY")],
+    [
+      NO_CONTRIBUTION_MESSAGE,
+      () => new FixedIncomeTermsRefused("CONTRIBUTION_REQUIRED"),
+    ],
+  ];
+
+  return byMessage.find(([text]) => message.includes(text))?.[1]();
+}
+
+// Fix 18: the code of a calculated fixed income refusal (422, or 409 RATE_EXISTS) to its error, dates from `details`.
+function fixedIncomeRefusal(
+  error: ApiBusinessError,
+): BusinessError | undefined {
+  const code = error.body?.code;
+
+  if (error.statusCode === 409) {
+    return code === "RATE_EXISTS"
+      ? new FixedIncomeRateExists(detailOf(error, "date"))
+      : undefined;
+  }
+  if (error.statusCode !== 422) {
+    return undefined;
+  }
+
+  switch (code) {
+    case "ADJUSTMENT_OUT_OF_RANGE":
+      return new FixedIncomeAdjustmentOutOfRange(
+        detailOf(error, "firstContribution"),
+        detailOf(error, "maturityDate"),
+      );
+    case "BRL_ONLY":
+    case "CONTRIBUTION_REQUIRED":
+    case "NOT_FIXED_INCOME":
+      return new FixedIncomeTermsRefused(code);
+    case "CONTRIBUTION_AFTER_MATURITY":
+      return new FixedIncomeContributionAfterMaturity(
+        detailOf(error, "maturityDate"),
+      );
+    case "FIRST_RATE_AFTER_FIRST_CONTRIBUTION":
+      return new FixedIncomeFirstRateAfterFirst(
+        detailOf(error, "firstContribution"),
+      );
+    case "GRACE_DATE_OUT_OF_RANGE":
+      return new FixedIncomeGraceDateOutOfRange(
+        detailOf(error, "firstContribution"),
+        detailOf(error, "maturityDate"),
+      );
+    case "MATURITY_BEFORE_FIRST_CONTRIBUTION":
+      return new FixedIncomeMaturityBeforeFirst(
+        detailOf(error, "firstContribution"),
+      );
+    case "NOT_CALCULATED_TITLE":
+      return new FixedIncomeNotCalculated();
+    case "RATE_REQUIRED":
+      return new FixedIncomeRateRequired();
+    case "REDEMPTION_BEFORE_FIRST_CONTRIBUTION":
+      return new FixedIncomeRedemptionBeforeFirst(
+        detailOf(error, "firstContribution"),
+      );
+    case "REDEMPTION_TOO_LARGE": {
+      const details = (error.body?.details ?? {}) as {
+        availableNet?: number;
+        date?: string;
+      };
+
+      return new InvestmentRedemptionTooLarge({
+        availableNet: details.availableNet,
+        date: details.date,
+      });
+    }
+    default:
+      return undefined;
+  }
+}
 
 function handleInvestmentApiError(
   error: unknown,
@@ -150,6 +287,12 @@ function handleInvestmentApiError(
     if (error.statusCode === 422 && code === "USE_CONVERSION_ROUTE") {
       throw new InvestmentUseConversionRoute();
     }
+    // Fix 18: the calculated fixed income rules answer a code; it wins over the generic `details` branches below.
+    const fixedIncome = fixedIncomeRefusal(error);
+
+    if (fixedIncome) {
+      throw fixedIncome;
+    }
     if (error.statusCode === 422 && error.body?.details) {
       const later = laterOperations(error);
 
@@ -182,14 +325,22 @@ function handleInvestmentApiError(
   }
 
   return handleFinancialApiError(error, context, {
-    conflict: () => new TickerExists(),
+    conflict: (_details, body) =>
+      isRateExists(body) ? new FixedIncomeRateExists() : new TickerExists(),
     fields,
     unprocessable: investmentUnprocessable,
   });
 }
 
 // The API answers the rule in the message (spec 102 section 7); an unknown 422 stays a generic error.
+// The fix 18 messages below are the fallback for an API that does not send the code yet (FR 5): remove them once
+// the back is deployed.
 function investmentUnprocessable(message: string): BusinessError | undefined {
+  const fixedIncome = fixedIncomeByMessage(message);
+
+  if (fixedIncome) {
+    return fixedIncome;
+  }
   const negative = NEGATIVE_POSITION.exec(message);
 
   if (negative) {
@@ -237,6 +388,14 @@ function investmentUnprocessable(message: string): BusinessError | undefined {
   }
 
   return undefined;
+}
+
+// A 409 of a duplicated rate date: by code, or by the message of an API without the code (FR 5).
+function isRateExists(body: Record<string, unknown>): boolean {
+  return (
+    body.code === "RATE_EXISTS" ||
+    String(body.message ?? "").includes(RATE_EXISTS_MESSAGE)
+  );
 }
 
 function laterOperations(error: ApiBusinessError) {

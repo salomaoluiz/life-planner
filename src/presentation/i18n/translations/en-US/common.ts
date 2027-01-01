@@ -18,6 +18,8 @@ const common = {
     yesterday: "Yesterday",
   },
   errors: {
+    actionRefused:
+      "The server refused this action. Check the data and try again.",
     fieldInvalid: "Check the field: {{fields}}",
     fieldLabels: {
       accountId: "Account",

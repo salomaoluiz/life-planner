@@ -48,3 +48,13 @@ it("SHOULD render the loading AND the not found states", () => {
   setup({ isNotFound: true });
   expect(hasText("investment.detail.notFound")).toBe(true);
 });
+
+it("SHOULD show the matured notice only WHEN the title matured (fix 18)", () => {
+  setup();
+
+  expect(screen.queryByTestId(ids.maturedNotice)).toBeNull();
+
+  setup({ isMatured: true });
+
+  expect(screen.getByTestId(ids.maturedNotice)).toBeOnTheScreen();
+});

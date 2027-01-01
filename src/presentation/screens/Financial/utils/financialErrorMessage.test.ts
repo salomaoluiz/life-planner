@@ -1,6 +1,7 @@
 import {
   AccountArchived,
   AccountHasTransactions,
+  ActionRefused,
   ApiTokenLimit,
   ApiTokenOwnerArchived,
   CategoryHasTransactions,
@@ -115,3 +116,9 @@ it.each([
     expect(getFinancialErrorMessageKey(new GoalRefused(reason))).toBe(key);
   },
 );
+
+it("SHOULD map ActionRefused to the neutral refused copy (fix 18)", () => {
+  expect(getFinancialErrorMessageKey(new ActionRefused("x", "NEW"))).toBe(
+    "common.errors.actionRefused",
+  );
+});

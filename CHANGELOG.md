@@ -3,6 +3,14 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.54.3] - 2026-12-31
+
+### Fixed
+
+- A matured calculated fixed income title takes contributions and statement adjustments up to its maturity: the date picker starts there and a notice says so, instead of opening the generic error screen (fix 18).
+- Refused fixed income actions (contribution after the maturity, adjustment or redemption out of range, terms, duplicate rate) show a specific text in the form, with the dates (fix 18).
+- Any refused action (422) the app has no text for stays in the form with a neutral message and is reported, instead of the generic error screen (fix 18).
+
 ## [5.54.2] - 2026-12-31
 
 ### Fixed

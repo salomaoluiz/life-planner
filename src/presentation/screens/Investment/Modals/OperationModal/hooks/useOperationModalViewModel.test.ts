@@ -23,6 +23,8 @@ import {
   makeAsset,
   makeDetail,
   makeEventOperation,
+  makeFixedIncome,
+  makeFixedIncomeDetail,
   makeOperation,
   owners,
 } from "@screens/Investment/mocks/fixtures";
@@ -650,5 +652,34 @@ describe("goal item (spec 168)", () => {
     });
 
     expect(setup().result.current.goalPanel).toBeUndefined();
+  });
+});
+
+describe("calculated fixed income BUY (fix 18)", () => {
+  it("SHOULD limit the date of a calculated BUY to the maturity WHEN it passed", () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 10, 4, 12));
+    detailQuery.reset().withData(
+      makeFixedIncomeDetail({
+        fixedIncome: makeFixedIncome({ maturityDate: "2026-02-15" }),
+      }),
+    );
+    spies.params.mockReturnValue({ assetId: "asset-fi", id: "lot-1" });
+
+    const { result } = setup();
+
+    expect(result.current.maxDate).toEqual(new Date(2026, 1, 15));
+    jest.useRealTimers();
+  });
+
+  it("SHOULD keep today as the limit of any other operation", () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 10, 4, 12));
+    spies.params.mockReturnValue({ assetId: "asset-1", id: "op-1" });
+
+    const { result } = setup();
+
+    expect(result.current.maxDate.toDateString()).toBe(
+      new Date(2026, 10, 4).toDateString(),
+    );
+    jest.useRealTimers();
   });
 });

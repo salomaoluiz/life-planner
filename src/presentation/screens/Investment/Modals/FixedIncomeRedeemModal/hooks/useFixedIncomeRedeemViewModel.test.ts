@@ -223,3 +223,9 @@ it("SHOULD expose the loading AND not found states", () => {
 
   expect(setup().result.current.isNotFound).toBe(true);
 });
+
+it("SHOULD not offer a redemption before the first contribution (fix 18)", () => {
+  const { result } = setup();
+
+  expect(result.current.minDate).toEqual(new Date(2026, 0, 15));
+});

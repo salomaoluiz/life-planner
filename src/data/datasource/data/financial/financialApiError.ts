@@ -1,4 +1,5 @@
 import {
+  ActionRefused,
   ApiBusinessError,
   BusinessError,
   FamilyArchived,
@@ -7,6 +8,7 @@ import {
   FinancialOwnerNotAllowed,
   GenericError,
 } from "@domain/entities/errors";
+import { captureMessage } from "@infrastructure/monitoring";
 
 const ARCHIVED_FAMILY_MESSAGE = "Family is archived";
 
@@ -35,6 +37,12 @@ function handleFinancialApiError(
 
     if (mapped) {
       throw mapped;
+    }
+
+    // Fix 18 FR 9-10: an unknown 422 of a write stays inside the form and is reported; never the generic boundary.
+    // A read (GET) has no form to keep it in (previews, closings, calendars can answer 422): it stays generic.
+    if (error.statusCode === 422 && error.method !== "GET") {
+      throw refusedAction(error, context);
     }
   } else if (error instanceof BusinessError) {
     throw error;
@@ -71,6 +79,31 @@ function mapStatus(
     default:
       return undefined;
   }
+}
+
+// The report carries where and why, never the request body or its values.
+function refusedAction(
+  error: ApiBusinessError,
+  context: Record<string, unknown>,
+): ActionRefused {
+  const code =
+    typeof error.body?.code === "string" ? error.body.code : undefined;
+  const path =
+    typeof error.body?.path === "string" ? error.body.path : undefined;
+
+  captureMessage(
+    "API refused an action with an unmapped 422",
+    {
+      apiCode: code,
+      apiMessage: error.message,
+      datasource: context.datasource,
+      path,
+      status: error.statusCode,
+    },
+    "warning",
+  );
+
+  return new ActionRefused(error.message, code);
 }
 
 // `details: [{ field }]` of a 400 → the top-level names of the refused fields (an empty path is a whole-body rule).

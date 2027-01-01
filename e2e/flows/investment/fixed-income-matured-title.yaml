@@ -1,0 +1,84 @@
+url: ${E2E_WEB_URL}
+name: investment/fixed-income-matured-title
+tags:
+  - investment
+  - spec-fix-18
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- runFlow:
+    file: ../../subflows/setup/create-account.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Broker
+      BALANCE_CENTS: "1000000"
+- evalScript: ${output.BROKER_ACCOUNT_ID = output.ACCOUNT_ID}
+# A title that already matured (2026-02-15): the contribution and the statement adjustment start on the maturity.
+- runFlow:
+    file: ../../subflows/setup/create-fixed-income-title.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      OWNER_ID: ${output.USER_ID}
+      NAME: E2E Matured CDB
+      DATE: "2026-01-15"
+      MATURITY_DATE: "2026-02-15"
+      AMOUNT_CENTS: "1000000"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.TOKEN}
+      REFRESH_TOKEN: ${output.REFRESH_TOKEN}
+- runFlow: ../../subflows/investment/open-investments.yaml
+# The pending-maturity banner pushes the row below the fold: swipe with explicit coordinates, then tap it.
+- swipe:
+    start: 60%, 80%
+    end: 60%, 25%
+- extendedWaitUntil:
+    visible:
+      id: "investment.list.row-${output.ASSET_ID}"
+    timeout: 20000
+- tapOn:
+    id: "investment.list.row-${output.ASSET_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "investment.detail.fi-card-net"
+    timeout: 20000
+# Aportar: the matured notice shows, the date is the maturity, saving closes the modal (no error screen).
+- tapOn:
+    id: "investment.detail.fi-action-contribute"
+- extendedWaitUntil:
+    visible:
+      id: "investment.contribution-modal.matured-notice"
+    timeout: 20000
+- tapOn:
+    id: "investment.contribution-modal.amount"
+- inputText: "5000"
+- tapOn:
+    id: "investment.contribution-modal.save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.detail.fi-card-applied"
+      text: ".*15[.,]000.*"
+    timeout: 20000
+# Ajustar pelo extrato: the notice shows and the statement on the maturity is accepted.
+- tapOn:
+    id: "investment.detail.fi-action-adjust"
+- extendedWaitUntil:
+    visible:
+      id: "investment.adjust-modal.matured-notice"
+    timeout: 20000
+- tapOn:
+    id: "investment.adjust-modal.gross"
+- inputText: "16000"
+- tapOn:
+    id: "investment.adjust-modal.save"
+- extendedWaitUntil:
+    visible:
+      id: "investment.detail.fi-card-applied"
+    timeout: 20000
+- assertNotVisible:
+    id: "investment.adjust-modal.matured-notice"

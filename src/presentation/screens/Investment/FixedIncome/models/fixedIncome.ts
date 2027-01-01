@@ -3,12 +3,14 @@ import {
   InvestmentFixedIncomeLiquidity,
   InvestmentFixedIncomeProduct,
   InvestmentFixedIncomeRateMode,
+  InvestmentOperationType,
   TAX_EXEMPT_PRODUCTS,
 } from "@domain/entities/investment/enums";
 import {
   InvestmentFixedIncome,
   InvestmentFixedIncomeRate,
   InvestmentMarketIndexes,
+  InvestmentOperation,
 } from "@domain/entities/investment/InvestmentEntities";
 import { FixedIncomeRateParams } from "@domain/repositories/investment";
 import { TranslationKeys } from "@presentation/i18n/types";
@@ -19,6 +21,18 @@ interface FixedIncomeChip {
   key: TranslationKeys;
   params: Record<string, string>;
   tone: "default" | "income" | "warning";
+}
+
+// Fix 18 FR 7: the dates the API accepts for a calculated title, from the detail the modal already loads.
+interface FixedIncomeDateRange {
+  firstContribution?: Date;
+  // The title matured before today: the modals say so and limit the date to the maturity.
+  isMatured: boolean;
+  maturityDate?: Date;
+  // A contribution or adjustment is refused after the maturity: min(today, maturity).
+  maxContribution: Date;
+  // The first day a new maturity can be: the day after the first contribution.
+  minMaturity?: Date;
 }
 
 // The warning of a redemption date (FR 23): only AT_MATURITY before maturity and GRACE_PERIOD before its date.
@@ -71,6 +85,12 @@ function chipsOf(
   return chips;
 }
 
+function dayToLocalDate(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+
+  return new Date(year, month - 1, date);
+}
+
 // Spec 105 FR 2: the switch is pre-filled by the product; the owner can change it.
 function defaultTaxExempt(product: InvestmentFixedIncomeProduct): boolean {
   return TAX_EXEMPT_PRODUCTS.includes(product);
@@ -80,6 +100,37 @@ function emptyRateForm(
   mode: InvestmentFixedIncomeRateMode = InvestmentFixedIncomeRateMode.CDI_PERCENT,
 ): RateFormState {
   return { annualRate: "", cdiPercent: "", mode, spread: "" };
+}
+
+function fixedIncomeDateRange(
+  fixedIncome: InvestmentFixedIncome | null,
+  operations: InvestmentOperation[],
+  today: Date,
+): FixedIncomeDateRange {
+  const todayStart = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const buys = operations
+    .filter((operation) => operation.type === InvestmentOperationType.BUY)
+    .map((operation) => operation.date)
+    .sort();
+  const first = buys[0] ? dayToLocalDate(buys[0]) : undefined;
+  const maturity = fixedIncome
+    ? dayToLocalDate(fixedIncome.maturityDate)
+    : undefined;
+  const isMatured = !!maturity && maturity.getTime() < todayStart.getTime();
+
+  return {
+    firstContribution: first,
+    isMatured,
+    maturityDate: maturity,
+    maxContribution: maturity && isMatured ? maturity : todayStart,
+    minMaturity: first
+      ? new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1)
+      : undefined,
+  };
 }
 
 // "0.225" -> "22,5": the rate of a lot as a percentage.
@@ -298,11 +349,17 @@ function toRateParams(
   };
 }
 
-export type { FixedIncomeChip, LiquidityWarning, RateFormState };
+export type {
+  FixedIncomeChip,
+  FixedIncomeDateRange,
+  LiquidityWarning,
+  RateFormState,
+};
 export {
   chipsOf,
   defaultTaxExempt,
   emptyRateForm,
+  fixedIncomeDateRange,
   fractionToPercent,
   isRateFormValid,
   latestRate,

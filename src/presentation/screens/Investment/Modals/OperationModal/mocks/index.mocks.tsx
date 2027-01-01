@@ -41,6 +41,7 @@ const defaultViewModel: OperationModalVM = {
   isLoading: false,
   isNotFound: false,
   isSaving: false,
+  maxDate: new Date(2026, 10, 4),
   onAccountChange: jest.fn(),
   onAddFee: jest.fn(),
   onClose: jest.fn(),

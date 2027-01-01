@@ -1,8 +1,8 @@
 import {
   AccountArchived,
+  ActionRefused,
   ApiBusinessError,
   FamilyArchived,
-  GenericError,
 } from "@domain/entities/errors";
 
 import handleFinancialApiError from "./financialApiError";
@@ -25,8 +25,8 @@ it("SHOULD map a 422 to the error the caller provides", () => {
   );
 });
 
-it("SHOULD fall back to GenericError WHEN the caller maps no 422", () => {
-  expect(run()).toBeInstanceOf(GenericError);
+it("SHOULD fall back to ActionRefused WHEN the caller maps no 422 (fix 18)", () => {
+  expect(run()).toBeInstanceOf(ActionRefused);
 });
 
 it("SHOULD map the archived family message of any write to FamilyArchived (spec 042)", () => {

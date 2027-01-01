@@ -14,7 +14,10 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import { useLocaleTag } from "@presentation/i18n";
 import useDebouncedValue from "@screens/Investment/FixedIncome/hooks/useDebouncedValue";
 import useEligibleAccounts from "@screens/Investment/FixedIncome/hooks/useEligibleAccounts";
-import { liquidityWarningOf } from "@screens/Investment/FixedIncome/models/fixedIncome";
+import {
+  fixedIncomeDateRange,
+  liquidityWarningOf,
+} from "@screens/Investment/FixedIncome/models/fixedIncome";
 import invalidateInvestments from "@screens/Investment/hooks/invalidateInvestments";
 import { formatDay } from "@screens/Investment/models/format";
 import getInvestmentErrorMessage from "@screens/Investment/utils/investmentErrorMessage";
@@ -80,6 +83,12 @@ function useFixedIncomeRedeemViewModel() {
   });
   const asset = detail.data;
   const fixedIncome = asset?.fixedIncome ?? null;
+  // Fix 18 FR 7: no redemption before the first contribution; after the maturity stays valid.
+  const range = fixedIncomeDateRange(
+    fixedIncome,
+    asset?.operations ?? [],
+    new Date(),
+  );
 
   const kind =
     edits.kind ??
@@ -169,6 +178,7 @@ function useFixedIncomeRedeemViewModel() {
     liquidityWarning: fixedIncome
       ? liquidityWarningOf(fixedIncome, dateText)
       : null,
+    minDate: range.firstContribution,
     netCents,
     netError: submitted && netCents <= 0,
     onAccountChange: (value: string) => edit({ accountId: value }),
