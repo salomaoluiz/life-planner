@@ -71,9 +71,19 @@ onFlowComplete:
     visible:
       id: "routines.taskForm.expensePlan.value"
     timeout: 20000
+# The fields appear under the fold of the right column: Maestro sees them in the window while the dialog still clips them, and a
+# tap there lands on the backdrop (it closes the dialog). Swipe first so each field is really inside the column.
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 30%"
 - tapOn:
     id: "routines.taskForm.expensePlan.value"
+# The tap puts the caret inside the formatted zero: clear it first, as every other amount flow does.
+- eraseText
 - inputText: "35000"
+- swipe:
+    start: "75%, 70%"
+    end: "75%, 30%"
 - runFlow:
     file: ../../subflows/routines/scroll-dialog-to.yaml
     env:
@@ -123,6 +133,8 @@ onFlowComplete:
       EXPECTED_TOTAL: "0"
       EXPECTED_COUNT: "0"
 # Finances lists the open occurrence of the series, projected.
+# open-transactions starts from Home: leave the routine detail first.
+- openLink: ${E2E_WEB_URL}/
 - runFlow: ../../subflows/financial/open-transactions.yaml
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
