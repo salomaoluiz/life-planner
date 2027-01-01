@@ -52,11 +52,11 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
-      id: "financial.transactions.row-recurring-title"
+      id: "financial.transactions.row-projected-title"
       text: "E2E Pest control"
     timeout: 20000
 - tapOn:
-    id: "financial.transactions.row-recurring-title"
+    id: "financial.transactions.row-projected-title"
     text: "E2E Pest control"
 - extendedWaitUntil:
     visible:

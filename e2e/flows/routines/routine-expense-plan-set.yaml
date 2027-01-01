@@ -73,11 +73,11 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "routines.taskForm.expensePlan.value"
-- eraseText
 - inputText: "35000"
-- swipe:
-    start: "75%, 70%"
-    end: "75%, 40%"
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.expensePlan.category-field"
 - tapOn:
     id: "routines.taskForm.expensePlan.category-field"
 - extendedWaitUntil:
@@ -112,7 +112,7 @@ onFlowComplete:
       EXPECT_VALUE: "35000"
 - extendedWaitUntil:
     visible:
-      id: "routines.detail.task.${output.TASK}.expensePlanChip"
+      id: "routines.detail.task.${output.TASK}.expensePlanChip-label"
     timeout: 20000
 # No real row: the month total of the routine stays empty.
 - runFlow:
@@ -127,6 +127,6 @@ onFlowComplete:
 - runFlow: ../../subflows/financial/scroll-list-down.yaml
 - extendedWaitUntil:
     visible:
-      id: "financial.transactions.row-recurring-title"
+      id: "financial.transactions.row-projected-title"
       text: "E2E Pest control"
     timeout: 20000

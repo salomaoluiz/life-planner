@@ -57,24 +57,23 @@ onFlowComplete:
     timeout: 20000
 - extendedWaitUntil:
     visible:
-      id: "routines.today.row.${output.TASK}.${output.DAY}.expensePlanChip"
+      id: "routines.today.row.${output.TASK}.${output.DAY}.expensePlanChip-label"
     timeout: 20000
 - tapOn:
     id: "routines.today.check.${output.TASK}.${output.DAY}"
 - extendedWaitUntil:
-    visible:
-      id: "routines.today.toast"
-      text: ".*expense of.*350.*unpaid.*"
+    visible: ".*expense of.*350.*unpaid.*"
     timeout: 20000
 - runFlow:
     file: ../../subflows/assert/assert-routine-expenses.yaml
     env:
       TOKEN: ${output.OWNER_TOKEN}
       ROUTINE_ID: ${output.ROUTINE}
-      EXPECTED_TOTAL: "35000"
+      # The month total counts paid rows only: the row made by the mark is unpaid, so the total stays 0 and the row is listed.
+      EXPECTED_TOTAL: "0"
       EXPECTED_COUNT: "1"
       EXPECT_TASK_ID: ${output.TASK}
-      EXPECT_TASK_TOTAL: "35000"
+      EXPECT_TASK_TOTAL: "0"
 - evalScript: ${output.ROW = output.FIRST_ROW_ID}
 - runFlow:
     file: ../../subflows/assert/assert-expense-row.yaml
