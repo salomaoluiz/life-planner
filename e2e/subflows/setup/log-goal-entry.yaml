@@ -1,0 +1,10 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 191. Params: TOKEN (the acting user), TASK_ID, AMOUNT; optional DAY_OFFSET (whole days from today, may be negative, 0 by
+# default). Output: ENTRY_DAY (YYYY-MM-DD).
+- runScript:
+    file: ../../scripts/setup/log-goal-entry.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}
+      AMOUNT: ${AMOUNT}

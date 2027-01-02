@@ -1,0 +1,88 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-goal-history
+tags:
+  - routines
+  - spec-191
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 191: the history of a habit. A daily goal task (3 glasses) that started 2 days ago has yesterday at 1 of 3 (partial) and
+# today at 3 of 3 (done), logged through the API. The history opens from its route: the calendar shows a cell for today, the
+# day detail says "3 of 3 glasses" with the "Day's entries" button that opens the entries dialog, and the 30 day chart is
+# drawn. Traps honored: dates come from the host clock (yesterday may be in the previous month, so only today's cell is
+# asserted); the history page is one long scroll, reached with explicit swipes (subflows/routines/scroll-to); cells carry an
+# a11y label, so their text is not asserted.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Health
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Water
+      START_OFFSET: "-2"
+      GOAL_AMOUNT: "3"
+      GOAL_UNIT: GLASSES
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/log-goal-entry.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      AMOUNT: "1"
+      DAY_OFFSET: "-1"
+- runFlow:
+    file: ../../subflows/setup/log-goal-entry.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      AMOUNT: "3"
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines/tasks/${output.TASK}/history
+- extendedWaitUntil:
+    visible:
+      id: "routines.history.calendar"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.day.${output.DAY}"
+- tapOn:
+    id: "routines.history.day.${output.DAY}"
+- extendedWaitUntil:
+    visible: "3 of 3 glasses"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.dayDetail.goalEntries"
+- tapOn:
+    id: "routines.history.dayDetail.goalEntries"
+- extendedWaitUntil:
+    visible:
+      id: "routines.goal.modal"
+    timeout: 20000
+- tapOn:
+    id: "routines.goal.modal-close"
+- runFlow:
+    file: ../../subflows/routines/scroll-to.yaml
+    env:
+      TARGET: "routines.history.goalChart"
+- assertVisible:
+    id: "routines.history.goalChart"

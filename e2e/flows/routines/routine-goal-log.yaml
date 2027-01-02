@@ -1,0 +1,89 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-goal-log
+tags:
+  - routines
+  - spec-191
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 191: a habit with a daily quantity goal on a personal routine ("E2E Water", 3 glasses). Today shows "0 of 3 glasses";
+# "+1" twice reads "2 of 3 glasses", "Undo" takes the last entry ("1 of 3"), "Other value" opens the entries dialog, whose
+# "+2" chip reaches the goal ("3 of 3 glasses · done", no mark tapped); deleting one entry in the dialog puts the day back in
+# progress. Traps honored: TODAY is the output of create-routine-task, never a literal date; the dialog is a fixed 960 px
+# two-column dialog whose entries sit in the right column, so no scrolling is needed; entry ids are unknown to the flow, so
+# they are tapped with a pattern; the progress is asserted as text (the row texts carry no a11y label).
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Health
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Water
+      GOAL_AMOUNT: "3"
+      GOAL_UNIT: GLASSES
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.goal.add"
+    timeout: 20000
+- assertVisible: "0 of 3 glasses"
+# "+1" twice: each tap is its own entry.
+- tapOn:
+    id: "routines.today.row.${output.TASK}.goal.add"
+- extendedWaitUntil:
+    visible: "1 of 3 glasses"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.row.${output.TASK}.goal.add"
+- extendedWaitUntil:
+    visible: "2 of 3 glasses"
+    timeout: 20000
+# "Undo" removes the last entry.
+- tapOn:
+    id: "routines.today.row.${output.TASK}.goal.undo"
+- extendedWaitUntil:
+    visible: "1 of 3 glasses"
+    timeout: 20000
+# "Other value": the dialog, and the "+2" chip (the second) reaches the goal without any mark tapped.
+- tapOn:
+    id: "routines.today.row.${output.TASK}.goal.other"
+- extendedWaitUntil:
+    visible:
+      id: "routines.goal.modal"
+    timeout: 20000
+- tapOn:
+    id: "routines.goal.modal.chip.1"
+- extendedWaitUntil:
+    visible:
+      id: "routines\\.goal\\.modal\\.entry\\..+\\.delete"
+    timeout: 20000
+- assertVisible: "3 of 3 glasses"
+# Deleting one entry of the dialog puts the day back in progress.
+- tapOn:
+    id: "routines\\.goal\\.modal\\.entry\\..+\\.delete"
+- tapOn:
+    id: "routines.goal.modal-close"
+- extendedWaitUntil:
+    notVisible: "3 of 3 glasses · done"
+    timeout: 20000
+- assertNotVisible: "3 of 3 glasses · done"

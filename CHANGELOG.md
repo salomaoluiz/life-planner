@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.58.0] - 2027-01-04
+
+### Added
+
+- Habits with a daily quantity goal: a task of a personal routine can count a goal per day in glasses, ml, pages, minutes, hours, km, steps, times or a unit of your own, with a button step (spec 191).
+- On Today, a habit shows "5 of 8 glasses" with a progress bar and the buttons "Undo", "Other value" and "+step"; reaching the goal marks the day done by itself, and a deleted entry takes the mark back (spec 191).
+- A quantity dialog (a sheet on the phone) with the last 7 days, quick chips and the entries of the day with "Delete"; the Week shows "3/8" on its chips and the Home card has a "+step" button that lingers with "Undo" for 4 seconds when it reaches the goal (spec 191).
+- The task history shows the quantity of each day (green at the goal, amber below it) and a 30 day bar chart with the goal line and the average; the reminder of an exact-time habit says "Read: 12 of 20 pages" and is skipped once the goal is met, and the daily summary has a "Habits" line (spec 191).
+
 ## [5.57.0] - 2027-01-03
 
 ### Added
