@@ -6,6 +6,12 @@ import {
   RoutineExpensePlan,
   RoutineExpensePlanSummary,
 } from "@domain/entities/routine/RoutineExpensePlanEntities";
+import {
+  RoutineGoalInput,
+  RoutineGoalSeries,
+  RoutineOccurrenceGoal,
+  RoutineTaskGoal,
+} from "@domain/entities/routine/RoutineGoalEntities";
 import { RoutineRoomRef } from "@domain/entities/routine/RoutineRoomEntities";
 import {
   RoutineConsumptionInput,
@@ -31,6 +37,8 @@ export interface CreateRoutineTaskInput {
   // Spec 188 FR 1: the expense plan the task drives (`null` removes it; absent keeps it).
   expensePlan?: ExpensePlanInput | null;
   frequency: TaskFrequency;
+  // Spec 191 FR 1: the daily quantity goal (personal routines, `INTERVAL` + `CALENDAR`); `null` removes it on update, absent = unchanged.
+  goal?: null | RoutineGoalInput;
   // Spec 185 FR 14: the day it was last done before using the app (counting from the last time done only); `null` clears.
   lastDoneBefore?: null | string;
   // Spec 185 FR 18: `true`/`false` is the owner's choice, `null` goes back to automatic; absent = unchanged.
@@ -182,6 +190,8 @@ export interface RoutineOccurrence {
   dueDate: string;
   // Spec 188 FR 13: the planned value chip; null without a plan (or an older API).
   expensePlan?: null | RoutineExpensePlanSummary;
+  // Spec 191 FR 16: the goal of the day and what was logged (goal tasks only).
+  goal?: RoutineOccurrenceGoal;
   // Spec 185 FR 18: the task is maintenance (day and week reads; false on the overdue read).
   maintenance: boolean;
   mark: null | RoutineTaskMark;
@@ -419,6 +429,8 @@ export interface RoutineTask {
   // Spec 188: the plan the task drives; null without one.
   expensePlan?: null | RoutineExpensePlan;
   frequency: TaskFrequency;
+  // Spec 191: the daily quantity goal; absent without one.
+  goal?: RoutineTaskGoal;
   // Spec 182: the streak and the 30 day rate (the detail read only; null otherwise and for ONCE).
   history: null | RoutineTaskHistorySummary;
   id: string;
@@ -678,6 +690,8 @@ export interface RoutineHistoryDay {
   daysEarly: number;
   // Spec 185 FR 19: how many days after the due date it was done (counting from the last time done); null = on time.
   daysLate: null | number;
+  // Spec 191 FR 19: the goal stored on the day and what was logged (goal tasks and days with entries only).
+  goal?: RoutineOccurrenceGoal;
   kind: "DUE" | "OFF_SCHEDULE";
   mark: null | RoutineHistoryMark;
   ownerUserId: null | string;
@@ -793,6 +807,8 @@ export type RoutineNoticeWhose = "ANY_MEMBER" | "MINE" | "PERSONAL" | "SEVERAL";
 export interface RoutineTaskHistory {
   countFrom: string;
   days: RoutineHistoryDay[];
+  // Spec 191 FR 19: the 30 day chart of a goal task (absent for a task that never had a goal).
+  goalSeries?: RoutineGoalSeries;
   month: string;
   people: Record<string, RoutineHistoryPerson>;
   range: { firstMonth: string; lastMonth: string };

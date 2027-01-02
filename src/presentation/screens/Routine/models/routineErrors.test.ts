@@ -153,3 +153,27 @@ it.each([
     `routines.errors.${code}`,
   );
 });
+
+it.each([
+  "GOAL_DATE_NOT_ALLOWED",
+  "GOAL_ENTRY_LIMIT",
+  "GOAL_ENTRY_NOT_FOUND",
+  "GOAL_FREQUENCY_NOT_ALLOWED",
+  "GOAL_INVALID",
+  "GOAL_NOT_SET",
+  "GOAL_PERSONAL_ONLY",
+  "GOAL_TASK_USE_ENTRIES",
+  "OCCURRENCE_SKIPPED",
+])("SHOULD map the spec 191 code %s to its message", (code) => {
+  expect(routineErrorKey(new RoutineRefused(code))).toBe(
+    `routines.errors.${code}`,
+  );
+});
+
+it("SHOULD say to remove the goals first when moving a routine with goal tasks (spec 191)", () => {
+  expect(
+    routineErrorKey(
+      new RoutineRefused("GOAL_PERSONAL_ONLY", { taskCount: 2 }, "MOVE"),
+    ),
+  ).toBe("routines.goal.moveBlocked");
+});

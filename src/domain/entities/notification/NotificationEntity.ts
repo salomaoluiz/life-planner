@@ -33,6 +33,7 @@ type NotificationType =
 type PushProvider = "EXPO" | "WEB_PUSH";
 // Spec 180: what a routine notice item is about (the back writes it in the snapshot).
 type RoutineNoticeEvent =
+  | "DAY_HABITS"
   | "DAY_OVERDUE"
   | "DAY_TODAY"
   | "LATE"
@@ -173,6 +174,8 @@ interface NotificationSnapshot {
   dueDay?: string;
   event?: "END" | "START";
   eventLocal?: string;
+  // Spec 191 FR 21: the progress of a goal task on a reminder or a late alert (`unit` is the API code, `unitLabel` the custom name).
+  goal?: { goal: number; total: number; unit: string; unitLabel?: string };
   // Spec 162: the rate alert says what is left of the plan and the rate that triggered it.
   labels?: string[];
   labelsLate?: number[];

@@ -56,6 +56,7 @@ export interface RoutinesHomeSectionUIModel {
 export function buildRoutinesHomeSection(input: {
   clock: RoutineClock;
   home: RoutineHome;
+  languageTag?: string;
   // The ticked rows that still linger (struck through) before leaving.
   struck: HomeRow["row"][];
   t: HomeTranslate;
@@ -120,7 +121,9 @@ export function buildRoutinesHomeSection(input: {
     ratio: summary.due > 0 ? Math.min(1, Math.max(0, closed / summary.due)) : 0,
     rows:
       state === "LIST"
-        ? rows.map((row) => buildRoutineHomeRow(row, home.routines, t))
+        ? rows.map((row) =>
+            buildRoutineHomeRow(row, home.routines, t, input.languageTag),
+          )
         : [],
     state,
     tomorrowLabel:

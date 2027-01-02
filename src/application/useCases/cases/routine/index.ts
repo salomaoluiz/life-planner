@@ -1,4 +1,5 @@
 export { default as acceptSwapRequestUseCase } from "./acceptSwapRequestUseCase";
+export { default as addRoutineGoalEntryUseCase } from "./addRoutineGoalEntryUseCase";
 export { default as addTemplateTasksUseCase } from "./addTemplateTasksUseCase";
 export { default as archiveRewardUseCase } from "./archiveRewardUseCase";
 export { default as archiveRoutineTaskUseCase } from "./archiveRoutineTaskUseCase";
@@ -15,7 +16,9 @@ export { default as createRoutineRoomUseCase } from "./createRoutineRoomUseCase"
 export { default as createRoutineTaskUseCase } from "./createRoutineTaskUseCase";
 export { default as createRoutineUseCase } from "./createRoutineUseCase";
 export { default as createSwapRequestUseCase } from "./createSwapRequestUseCase";
+export { default as deleteLastRoutineGoalEntryUseCase } from "./deleteLastRoutineGoalEntryUseCase";
 export { default as deleteOccurrenceCommentUseCase } from "./deleteOccurrenceCommentUseCase";
+export { default as deleteRoutineGoalEntryUseCase } from "./deleteRoutineGoalEntryUseCase";
 export { default as deleteRoutineMarkUseCase } from "./deleteRoutineMarkUseCase";
 export { default as deleteRoutineRoomUseCase } from "./deleteRoutineRoomUseCase";
 export { default as deleteRoutineTaskUseCase } from "./deleteRoutineTaskUseCase";
@@ -26,6 +29,7 @@ export { default as getRoutineBalanceUseCase } from "./getRoutineBalanceUseCase"
 export { default as getRoutineDayUseCase } from "./getRoutineDayUseCase";
 export { default as getRoutineExpenseCandidatesUseCase } from "./getRoutineExpenseCandidatesUseCase";
 export { default as getRoutineExpensesUseCase } from "./getRoutineExpensesUseCase";
+export { default as getRoutineGoalDayUseCase } from "./getRoutineGoalDayUseCase";
 export { default as getRoutineMaintenanceUseCase } from "./getRoutineMaintenanceUseCase";
 export { default as getRoutineNoticesTodayUseCase } from "./getRoutineNoticesTodayUseCase";
 export { default as getRoutineNoticesUseCase } from "./getRoutineNoticesUseCase";

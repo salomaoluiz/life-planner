@@ -46,6 +46,8 @@ const homeTestIds = {
   pendingPurchases: "home.stock.pendingPurchases",
   routinesAllDone: "home.routines.allDone",
   routinesCheck: (taskId: string) => `home.routines.check.${taskId}`,
+  // Spec 191: the "+step" of a habit row (and its undo while it lingers).
+  routinesGoalAdd: (taskId: string) => `home.routines.goal.add.${taskId}`,
   routinesLoading: "home.routines.loading",
   routinesMore: "home.routines.more",
   routinesName: (taskId: string) => `home.routines.name.${taskId}`,

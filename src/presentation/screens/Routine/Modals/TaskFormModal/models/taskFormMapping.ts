@@ -18,7 +18,15 @@ import {
   TaskFrequency,
   TaskTime,
 } from "@domain/entities/routine/RoutineEntities";
+import {
+  RoutineGoalInput,
+  RoutineGoalUnit,
+} from "@domain/entities/routine/RoutineGoalEntities";
 import { RoutineStockMode } from "@domain/entities/routine/RoutineStockEntities";
+import {
+  isGoalLabelValid,
+  parseGoalAmount,
+} from "@domain/services/routine/routineGoalAmount";
 import { emptyToNull } from "@domain/services/routine/routineInput";
 import { isMaintenance } from "@domain/services/routine/routineMaintenanceRule";
 import {
@@ -55,6 +63,8 @@ export interface TaskFormErrors {
   dates: boolean;
   // Spec 188: the recurring expense card is on without a value, a category or an account or card.
   expensePlan: boolean;
+  // Spec 191: the goal is on with an amount, a step or a unit name the API would refuse.
+  goal: boolean;
   interval: boolean;
   // Spec 185 FR 14: "Last time done on" after today or more than 10 years back.
   lastDone: boolean;
@@ -81,6 +91,14 @@ export interface TaskFormState {
   everyInterval: number;
   everyUnit: EveryUnit;
   frequency: FrequencyChoice;
+  // Spec 191: the quantity goal block (personal routines only). Amount and step are typed text (the locale's separator);
+  // `goalHad` = the task had a goal when the form opened (turning it off on an edit sends `goal: null`).
+  goalAmount: string;
+  goalHad: boolean;
+  goalOn: boolean;
+  goalStep: string;
+  goalUnit: RoutineGoalUnit;
+  goalUnitLabel: string;
   // Spec 185 FR 14: "" = not typed; only sent while the task counts from the last time done.
   lastDoneBefore: string;
   // Spec 185 FR 18: the owner's choice; `null` = automatic. `maintenanceTouched` = the choice changed in this form (an edit
@@ -139,6 +157,12 @@ export function defaultTaskForm(today: string): TaskFormState {
     everyInterval: 2,
     everyUnit: "DAY",
     frequency: "daily",
+    goalAmount: "",
+    goalHad: false,
+    goalOn: false,
+    goalStep: "1",
+    goalUnit: "GLASSES",
+    goalUnitLabel: "",
     lastDoneBefore: "",
     maintenance: null,
     maintenanceTouched: false,
@@ -198,6 +222,7 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
     ...defaultTaskForm(today),
     assigneeIds: task.assigneeIds,
     endDate: task.endDate ?? "",
+    ...goalFromTask(task),
     lastDoneBefore: task.lastDoneBefore ?? "",
     // Spec 185 FR 18: an automatic choice stays `null`, so the form shows the computed value and sends nothing.
     maintenance: task.maintenance.automatic ? null : task.maintenance.value,
@@ -221,6 +246,43 @@ export function fromTask(task: RoutineTask, today: string): TaskFormState {
   return form.weekdays.length === 0
     ? { ...form, weekdays: base.weekdays }
     : form;
+}
+
+// Spec 191 FR 1: a goal needs `INTERVAL` + `CALENDAR`; "X times a week", "Once" and "From the last time" are off.
+export function goalAllowsFrequency(frequency: FrequencyChoice): boolean {
+  return frequency !== "once" && frequency !== "timesPerWeek";
+}
+
+// "Other…" needs its name; the amount error the field shows inline ("Copos aceitam só inteiros").
+export function goalAmountError(
+  state: TaskFormState,
+  field: "goalAmount" | "goalStep",
+): "RANGE" | "SCALE" | null {
+  if (!state.goalOn || state[field].trim() === "") {
+    return null;
+  }
+
+  const parsed = parseGoalAmount(state[field], state.goalUnit);
+
+  return parsed.ok ? null : parsed.reason;
+}
+
+// Spec 191: what the goal block asks for, for the form and the API (`undefined` = nothing to send).
+export function goalInvalid(state: TaskFormState): boolean {
+  if (!state.goalOn) {
+    return false;
+  }
+
+  const amount = parseGoalAmount(state.goalAmount, state.goalUnit);
+  const step = parseGoalAmount(state.goalStep, state.goalUnit);
+
+  return (
+    !amount.ok ||
+    !step.ok ||
+    !isGoalLabelValid(state.goalUnit, state.goalUnitLabel) ||
+    !goalAllowsFrequency(state.frequency) ||
+    isFromLastDone(state)
+  );
 }
 
 export function isFromLastDone(state: TaskFormState): boolean {
@@ -260,6 +322,7 @@ export function taskFormErrors(
           (outOfRange(state.endDate) || state.endDate < state.startDate)),
     // A task that counts from the last time done has no start date to check (the API sets it).
     expensePlan: planShown(state) && expensePlanInvalid(state.plan),
+    goal: goalInvalid(state),
     interval:
       state.frequency === "every" &&
       (state.everyInterval < 1 || state.everyInterval > everyLimit),
@@ -346,6 +409,7 @@ export function toTaskInput(
     ...(state.maintenanceTouched ? { maintenance: state.maintenance } : {}),
     ...stockFields(state, existing),
     ...planFields(state),
+    ...(isFamily ? {} : goalFields(state)),
     time: toTaskTime(state),
     // Spec 176 FR 2: a personal task sends no weight (the API keeps 2 and refuses another value).
     ...(isFamily ? { weight: state.weight } : {}),
@@ -456,6 +520,54 @@ function applyTime(state: TaskFormState, time: TaskTime): TaskFormState {
   return time.kind === "PERIOD"
     ? { ...state, period: time.period, timeChoice: "period" }
     : { ...state, timeChoice: "any" };
+}
+
+// Spec 191 FR 1: the goal of the block; `null` removes it on an edit that switched it off, nothing otherwise.
+function goalFields(state: TaskFormState): { goal?: null | RoutineGoalInput } {
+  if (!state.goalOn) {
+    return state.goalHad ? { goal: null } : {};
+  }
+
+  const amount = parseGoalAmount(state.goalAmount, state.goalUnit);
+  const step = parseGoalAmount(state.goalStep, state.goalUnit);
+
+  if (!amount.ok || !step.ok) {
+    return {};
+  }
+
+  return {
+    goal: {
+      amount: amount.value,
+      step: step.value,
+      unit: state.goalUnit,
+      ...(state.goalUnit === "CUSTOM"
+        ? { unitLabel: state.goalUnitLabel.trim() }
+        : {}),
+    },
+  };
+}
+
+function goalFromTask(
+  task: RoutineTask,
+): Pick<
+  TaskFormState,
+  | "goalAmount"
+  | "goalHad"
+  | "goalOn"
+  | "goalStep"
+  | "goalUnit"
+  | "goalUnitLabel"
+> {
+  const { goal } = task;
+
+  return {
+    goalAmount: goal ? String(goal.amount) : "",
+    goalHad: goal !== undefined,
+    goalOn: goal !== undefined,
+    goalStep: goal ? String(goal.step) : "1",
+    goalUnit: goal?.unit ?? "GLASSES",
+    goalUnitLabel: goal?.unitLabel ?? "",
+  };
 }
 
 // Spec 185 FR 14: a day up to today and at most ten years back.

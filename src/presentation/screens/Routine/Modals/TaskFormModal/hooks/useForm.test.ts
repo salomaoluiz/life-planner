@@ -181,3 +181,45 @@ it("SHOULD drop the mode WHEN the frequency cannot count from the last time", ()
 
   expect(result.current.state.scheduleMode).toBe("CALENDAR");
 });
+
+it("SHOULD move a refused frequency to every day AND the calendar WHEN the goal turns on (spec 191)", () => {
+  const { result } = renderHook(() => useForm("2026-12-21"));
+
+  act(() => result.current.onFrequencyChange("timesPerWeek"));
+  act(() => result.current.onGoalToggle(true));
+
+  expect(result.current.state).toMatchObject({
+    frequency: "daily",
+    goalOn: true,
+    scheduleMode: "CALENDAR",
+  });
+});
+
+it("SHOULD be invalid with a goal on AND a whole unit with decimals (spec 191)", () => {
+  const { result } = renderHook(() => useForm("2026-12-21"));
+
+  act(() => {
+    result.current.onNameChange("Water");
+    result.current.onGoalToggle(true);
+    result.current.onGoalAmountChange("1.5");
+  });
+
+  expect(result.current.isValid).toBe(false);
+
+  act(() => result.current.onGoalAmountChange("8"));
+
+  expect(result.current.isValid).toBe(true);
+
+  act(() => {
+    result.current.onGoalUnitChange("CUSTOM");
+    result.current.onGoalUnitLabelChange("laps");
+    result.current.onGoalStepChange("2");
+  });
+
+  expect(result.current.state).toMatchObject({
+    goalStep: "2",
+    goalUnit: "CUSTOM",
+    goalUnitLabel: "laps",
+  });
+  expect(result.current.isValid).toBe(true);
+});

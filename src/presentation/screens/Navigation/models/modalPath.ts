@@ -56,6 +56,7 @@ export const MODAL_NAMES = [
   "investment_valuation",
   "routines_add_template",
   "routines_change_owner",
+  "routines_goal_entries",
   "routines_link_expenses",
   "routines_comments",
   "routines_mark_by",

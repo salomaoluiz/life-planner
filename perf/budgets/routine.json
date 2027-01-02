@@ -35,6 +35,15 @@
   "routine.comments.render.mount": {
     "maxCommits": 5
   },
+  "routine.goal-entries.mount.cold": {
+    "maxDepth": 2,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_goal_entries"
+  },
+  "routine.goal-entries.render.mount": {
+    "maxCommits": 5
+  },
   "routine.link-expenses.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

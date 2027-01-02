@@ -16,6 +16,7 @@ import { isValidWeight } from "@domain/services/routine/routineWeight";
 
 import RoutineCommentModel from "./RoutineCommentModel";
 import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
+import RoutineGoalModel from "./RoutineGoalModel";
 import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineStockModel from "./RoutineStockModel";
 import RoutineSwapModel from "./RoutineSwapModel";
@@ -124,6 +125,10 @@ class RoutineOccurrenceModel {
       dueDate: String(data.dueDate),
       // Spec 188: an older API sends none (no chip).
       expensePlan: RoutineExpensePlanModel.toSummary(data.expensePlan),
+      // Spec 191: absent for a task without a goal (or an older API).
+      ...(RoutineGoalModel.toOccurrenceGoal(data.goal)
+        ? { goal: RoutineGoalModel.toOccurrenceGoal(data.goal) }
+        : {}),
       maintenance: data.maintenance === true,
       mark: data.mark ? RoutineOccurrenceModel.toMark(data.mark as Json) : null,
       // Spec 179: an older API sends no missed day, so nothing flips to MISSED.

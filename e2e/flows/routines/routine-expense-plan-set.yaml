@@ -65,8 +65,18 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-dialog-to.yaml
     env:
       TARGET: "routines.taskForm.expensePlan.switch"
+# Spec 191: the goal card above pushes the switch under the sticky footer (Maestro still sees it, a tap lands on the footer):
+# swipe once more so its center is inside the column.
+- swipe:
+    start: "75%, 60%"
+    end: "75%, 40%"
 - tapOn:
     id: "routines.taskForm.expensePlan.switch"
+# Spec 191: the goal card above pushes the fields further down: scroll to the value field before asserting it.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.expensePlan.value"
 - extendedWaitUntil:
     visible:
       id: "routines.taskForm.expensePlan.value"

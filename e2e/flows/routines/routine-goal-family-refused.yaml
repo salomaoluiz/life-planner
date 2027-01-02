@@ -1,0 +1,105 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-goal-family-refused
+tags:
+  - routines
+  - spec-191
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 191: a family routine refuses the quantity goal. The task form of a family routine shows the "Quantity goal" switch
+# turned off with "Quantity goals are only for personal routines"; a personal routine's form turns it on and shows the
+# fields (goal per day, button step and the units). Traps honored: the dialog is a long scroll at 1024x625, the goal card is
+# reached with scroll-dialog-to; the family and the personal routine both belong to the same signed up user.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.FAMILY_ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E Mine
+- evalScript: ${output.PERSONAL_ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.FAMILY_ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.FAMILY_ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.new-task"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.goal.switch"
+- assertVisible:
+    id: "routines.taskForm.goal.switch"
+- assertVisible: "Quantity goals are only for personal routines"
+- assertNotVisible:
+    id: "routines.taskForm.goal.amount"
+# The personal routine: the switch is free and turns the fields on.
+- openLink: ${E2E_WEB_URL}/routines
+- extendedWaitUntil:
+    visible:
+      id: "routines.list.card.${output.PERSONAL_ROUTINE}"
+    timeout: 20000
+- tapOn:
+    id: "routines.list.card.${output.PERSONAL_ROUTINE}"
+- extendedWaitUntil:
+    visible:
+      id: "routines.detail.new-task"
+    timeout: 20000
+- tapOn:
+    id: "routines.detail.new-task"
+- extendedWaitUntil:
+    visible:
+      id: "routines.task.name"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.goal.switch"
+- tapOn:
+    id: "routines.taskForm.goal.switch"
+- extendedWaitUntil:
+    visible:
+      id: "routines.taskForm.goal.amount"
+    timeout: 20000
+- assertVisible:
+    id: "routines.taskForm.goal.step"

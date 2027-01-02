@@ -74,7 +74,7 @@ function Wide({ vm }: AdaptiveViewProps<MoveToFamilyVM>) {
         />
       ) : null}
       {vm.errorKey ? (
-        <Text.Caption tone="expense" value={t(vm.errorKey)} />
+        <Text.Caption tone="expense" value={t(vm.errorKey, vm.errorParams)} />
       ) : null}
     </BottomSheet>
   );

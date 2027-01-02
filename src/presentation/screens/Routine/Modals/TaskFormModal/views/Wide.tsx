@@ -27,6 +27,7 @@ import DateRangeFields from "../components/DateRangeFields";
 import ExpensePlanCard from "../components/ExpensePlanCard";
 import FloatingModeCard from "../components/FloatingModeCard";
 import FrequencyFields from "../components/FrequencyFields";
+import GoalFields from "../components/GoalFields";
 import MaintenanceCard from "../components/MaintenanceCard";
 import NextDatesPreview from "../components/NextDatesPreview";
 import RoomField from "../components/RoomField";
@@ -185,6 +186,28 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       taskName={state.name}
     />
   ) : null;
+  // Spec 191 FR 1: the "Quantity goal" card (right column of the web form, after "Time" on the phone).
+  const goalCard = (
+    <GoalFields
+      amount={state.goalAmount}
+      amountError={vm.goal.amountError}
+      changeHint={vm.goal.changeHint}
+      compact={compact}
+      labelError={vm.goal.labelError}
+      onAmountChange={vm.onGoalAmountChange}
+      onStepChange={vm.onGoalStepChange}
+      onToggle={vm.onGoalToggle}
+      onUnitChange={vm.onGoalUnitChange}
+      onUnitLabelChange={vm.onGoalUnitLabelChange}
+      personalOnly={vm.goal.personalOnly}
+      step={state.goalStep}
+      stepError={vm.goal.stepError}
+      unit={state.goalUnit}
+      unitChanged={vm.goal.unitChanged}
+      unitLabel={state.goalUnitLabel}
+      value={state.goalOn}
+    />
+  );
   const noteField = (
     <TextField
       counter={`${state.notes.length}/1000`}
@@ -293,9 +316,16 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
   const frequency = (
     <>
       <FrequencyKindButtons
+        disabledKinds={state.goalOn ? ["once", "timesPerWeek"] : []}
         onChange={vm.onFrequencyChange}
         value={state.frequency}
       />
+      {vm.goal.frequencyHint ? (
+        <Text.Caption
+          tone="secondary"
+          value={t("routines.goal.frequencyHint")}
+        />
+      ) : null}
       {vm.isEditing && vm.markCount > 0 ? (
         <Text.Caption
           testID={routineTestIds.taskForm.scheduleHint}
@@ -366,6 +396,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
     <View style={column}>
       {frequency}
       {scheduleCards}
+      {goalCard}
       {expensePlanCard}
       {stockBlock}
       <TaskSummaryBox detail={vm.detailLine} summary={vm.summaryLine} />
@@ -389,6 +420,7 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
       {loadBox}
       {loadNote}
       {timeField}
+      {goalCard}
       {noteField}
       {stockBlock}
     </View>

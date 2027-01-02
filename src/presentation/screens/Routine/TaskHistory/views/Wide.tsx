@@ -13,6 +13,7 @@ import TodayToast from "@screens/Routine/components/TodayToast";
 import routineTestIds from "@screens/Routine/testIds";
 
 import DoersCard from "../components/DoersCard";
+import GoalBarChart from "../components/GoalBarChart";
 import HistoryCalendar from "../components/HistoryCalendar";
 import HistoryDayDetail from "../components/HistoryDayDetail";
 import HistoryGate from "../components/HistoryGate";
@@ -104,6 +105,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineTaskHistoryVM>) {
           <View style={styles.body}>
             <View style={styles.calendarColumn}>
               <HistoryCalendar selected={vm.selectedDefault} vm={vm} />
+              {model?.goalChart ? <GoalBarChart {...model.goalChart} /> : null}
             </View>
             <View style={styles.side}>
               <HistoryDayDetail

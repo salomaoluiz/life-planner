@@ -434,3 +434,37 @@ describe("the corners of the week model", () => {
     ).toBe("routines.week.state.overdue");
   });
 });
+
+describe("goal chips (spec 191 FR 18)", () => {
+  const goal = { goal: 8, step: 1, total: 3, unit: "GLASSES" as const };
+
+  it("SHOULD say 3/8 today AND only the goal on a future day", () => {
+    const today = toChipUI(weekItem("w", "2026-12-23", { goal }), ctxOf());
+    const future = toChipUI(weekItem("w", "2026-12-26", { goal }), ctxOf());
+
+    expect(today.subLabel).toBe("3/8");
+    expect(future.subLabel).toBe("8");
+    expect(today.partial).toBe(false);
+  });
+
+  it("SHOULD mark a past day below the goal as partial", () => {
+    const past = toChipUI(weekItem("w", "2026-12-21", { goal }), ctxOf());
+    const empty = toChipUI(
+      weekItem("w", "2026-12-21", { goal: { ...goal, total: 0 } }),
+      ctxOf(),
+    );
+
+    expect(past.partial).toBe(true);
+    expect(empty.partial).toBe(false);
+  });
+
+  it("SHOULD name the primary action +step in the detail bar", () => {
+    const detail = toDetailUI(weekItem("w", "2026-12-23", { goal }), ctxOf());
+
+    expect(detail.actions[0]).toMatchObject({
+      label: "+1",
+      name: "goalAdd",
+      primary: true,
+    });
+  });
+});

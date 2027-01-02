@@ -12,9 +12,11 @@ import {
   invalidateFetcherData,
   updateCachedFetcherData,
 } from "@infrastructure/fetcher";
+import { uuidv4 } from "@infrastructure/uuid";
 import { useTranslation } from "@presentation/i18n";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useStockMarkResult from "@screens/Routine/hooks/useStockMarkResult";
+import { goalOnHome } from "@screens/Routine/models/goalPatch";
 import { routineErrorKey } from "@screens/Routine/models/routineErrors";
 
 import { applyMarkToHome, applyUndoToHome } from "../models/routineHomePatch";
@@ -186,6 +188,83 @@ function useRoutineHomeMarks() {
     }
   }
 
+  // Spec 191 FR 18: "+step" of a goal row. A step below the goal only moves the bar; the step that reaches the goal ticks the
+  // row like a mark (it lingers 4 s with "Undo", the counter rises) and the API marks the day in the same request.
+  async function goalAdd(row: RoutineHomePending) {
+    const { goal } = row;
+
+    if (!goal) {
+      return;
+    }
+
+    const key = homeRowKey(row);
+    const ticket = nextTicket(key);
+    const reaches =
+      goal.total < goal.goal &&
+      Math.round((goal.total + goal.step) * 100) >= Math.round(goal.goal * 100);
+    const snapshot = patch((home) =>
+      reaches
+        ? applyMarkToHome(home, row)
+        : goalOnHome(home, row, { delta: goal.step }),
+    );
+
+    if (reaches) {
+      setLingering((rows) => [
+        ...rows.filter((item) => homeRowKey(item) !== key),
+        row,
+      ]);
+      timers.current.set(
+        key,
+        setTimeout(() => dropLinger(key), HOME_MARK_LINGER_MS),
+      );
+      showToast(t("home.routines.doneToast", { task: row.name }), () => {
+        void goalUndo(row);
+      });
+    }
+
+    try {
+      await useCases.addRoutineGoalEntryUseCase.execute({
+        amount: goal.step,
+        clientId: uuidv4(),
+        dueDate: row.dueDate,
+        taskId: row.taskId,
+      });
+      void invalidateRoutines({ stock: true });
+    } catch (error) {
+      if (latest.current.get(key) === ticket) {
+        rollback(snapshot);
+        dropLinger(key);
+      }
+      showToast(t("routines.goal.notLogged"));
+      void invalidateFetcherData(routineKeys.homes());
+      void error;
+    }
+  }
+
+  // "Undo" of the step that reached the goal: the last entry goes and the API undoes its mark; the row comes back.
+  async function goalUndo(row: RoutineHomePending) {
+    const key = homeRowKey(row);
+    const ticket = nextTicket(key);
+    const snapshot = patch((home) => applyUndoToHome(home, row));
+
+    dropLinger(key);
+    setToast(null);
+
+    try {
+      await useCases.deleteLastRoutineGoalEntryUseCase.execute({
+        dueDate: row.dueDate,
+        taskId: row.taskId,
+      });
+      void invalidateRoutines({ stock: true });
+    } catch {
+      if (latest.current.get(key) === ticket) {
+        rollback(snapshot);
+      }
+      showToast(t("routines.goal.notLogged"));
+      void invalidateFetcherData(routineKeys.homes());
+    }
+  }
+
   async function toggle(row: RoutineHomePending) {
     const key = homeRowKey(row);
     const lingeringRow = lingering.find((item) => homeRowKey(item) === key);
@@ -195,6 +274,8 @@ function useRoutineHomeMarks() {
 
   return {
     dismissToast: () => setToast(null),
+    goalAdd,
+    goalUndo,
     lingering,
     toast,
     toggle,

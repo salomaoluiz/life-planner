@@ -233,6 +233,22 @@ function useRoutineTaskHistoryViewModel() {
         });
       }
     },
+    // Spec 191 FR 17: "Day's entries" of a goal day opens the entries modal on that day (7 days back).
+    onGoalEntries: (date: string, step: number) => {
+      if (!data) {
+        return;
+      }
+
+      openLater(() =>
+        openModal("routines_goal_entries", {
+          dueDate: date,
+          routineName: data.routine.name,
+          step: String(step),
+          taskId: data.task.id,
+          taskName: data.task.name,
+        }),
+      );
+    },
     // Spec 186 FR 8: a task that asks before taking out of the stock opens the ask modal instead of writing.
     onMarkDone: (date: string) => {
       if (

@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { useCases } from "@application/useCases";
+import { RoutineRefused } from "@domain/entities/errors";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { useMutation } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
@@ -57,6 +58,11 @@ function useMoveToFamilyViewModel() {
     // Spec 190 section 4: the comments written while the routine was personal become visible to the family.
     commentCount: detail?.commentCount ?? 0,
     errorKey: move.error ? routineErrorKey(move.error) : undefined,
+    // Spec 191 FR 13: "Remove the goal from {{n}} tasks before moving to the family".
+    errorParams:
+      move.error instanceof RoutineRefused
+        ? { n: move.error.details.taskCount ?? 0 }
+        : undefined,
     families: families.map((family) => ({ id: family.id, name: family.name })),
     // Spec 186 FR 24: the note "stock items are matched by name" shows only when a task takes items out of the stock.
     hasStockLinks:

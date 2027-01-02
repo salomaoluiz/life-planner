@@ -1,5 +1,6 @@
 import { TaskTime } from "./RoutineEntities";
 import { RoutineExpensePlanSummary } from "./RoutineExpensePlanEntities";
+import { RoutineOccurrenceGoal } from "./RoutineGoalEntities";
 import { RoutineHomePoints } from "./RoutinePointsEntities";
 import { RoutineRoomRef } from "./RoutineRoomEntities";
 import { RoutineStockHomeLink, RoutineStockMode } from "./RoutineStockEntities";
@@ -30,6 +31,8 @@ export interface RoutineHomePending {
   dueDate: string;
   // Spec 188: the planned value (the Home row does not draw it).
   expensePlan?: null | RoutineExpensePlanSummary;
+  // Spec 191 FR 18: the goal of the day and what was logged (goal tasks only).
+  goal?: RoutineOccurrenceGoal;
   name: string;
   ownerUserId: null | string;
   // Spec 189 FR 24: the "+N" value of the quick-mark row (family tasks with points on).

@@ -15,6 +15,7 @@ import {
   weekItemState,
   WeekRow,
 } from "@domain/services/routine/groupRoutineWeek";
+import { formatGoalAmount } from "@domain/services/routine/routineGoalAmount";
 import { RoutineClock } from "@domain/services/routine/routineOccurrence";
 import { addDays } from "@domain/services/routine/routineSchedule";
 import {
@@ -42,8 +43,10 @@ export interface WeekChipUI {
   item: RoutineWeekItem;
   key: string;
   label: string;
+  // Spec 191 FR 18: a past goal day below the goal (amber look).
+  partial?: boolean;
   state: OccurrenceChipState;
-  // Spec 179: "Missed" under the name of a missed chip.
+  // Spec 179: "Missed" under the name of a missed chip. Spec 191: "3/8" of a goal task ("8" on a future day).
   subLabel?: string;
 }
 
@@ -124,6 +127,9 @@ const ACTION_LABELS: Record<WeekAction, TranslationKeys> = {
   comments: "routines.comments.menu",
   done: "routines.week.action.done",
   doNow: "routines.week.action.doNow",
+  goalAdd: "routines.goal.log",
+  goalOther: "routines.goal.otherValue",
+  goalUndo: "routines.goal.undo",
   history: "routines.occurrenceMenu.history",
   markBy: "routines.menu.markBy",
   markNote: "routines.markDone.confirmNote",
@@ -197,8 +203,9 @@ export function toChipUI(
     item,
     key: itemKey(item),
     label: item.task.name,
+    ...(item.goal ? goalChip(item, ctx) : {}),
     state: state.toLowerCase() as OccurrenceChipState,
-    subLabel: missed ? stateLabel : undefined,
+    ...(item.goal ? {} : { subLabel: missed ? stateLabel : undefined }),
   };
 }
 
@@ -273,9 +280,12 @@ export function toDetailUI(
         return name === "history" ? ["comments", name] : [name];
       })
       .map((name) => ({
-        label: t(ACTION_LABELS[name]),
+        label:
+          name === "goalAdd" && item.goal
+            ? `+${formatGoalAmount(item.goal.step, ctx.languageTag)}`
+            : t(ACTION_LABELS[name]),
         name,
-        primary: name === "done" || name === "doNow",
+        primary: name === "done" || name === "doNow" || name === "goalAdd",
       })),
     badge: ui.swap ? { label: ui.swap.label, tone: ui.swap.tone } : null,
     key: itemKey(item),
@@ -379,6 +389,30 @@ export function weekToDay(week: RoutineWeek): RoutineDay {
     today: week.today,
     upcoming: [],
     weekGoals: [],
+  };
+}
+
+// Spec 191 FR 18: "3/8" on today and past days, only the goal ("8") on a future day; a past day below the goal is amber.
+function goalChip(
+  item: RoutineWeekItem,
+  ctx: WeekUIContext,
+): Pick<WeekChipUI, "partial" | "subLabel"> {
+  const goal = item.goal as NonNullable<RoutineWeekItem["goal"]>;
+  function amount(value: number): string {
+    return formatGoalAmount(value, ctx.languageTag);
+  }
+  const future = item.dueDate > ctx.clock.today;
+  const reached = goal.total >= goal.goal;
+
+  return {
+    partial:
+      item.dueDate < ctx.clock.today &&
+      !reached &&
+      goal.total > 0 &&
+      item.mark?.status !== "SKIPPED",
+    subLabel: future
+      ? amount(goal.goal)
+      : `${amount(goal.total)}/${amount(goal.goal)}`,
   };
 }
 

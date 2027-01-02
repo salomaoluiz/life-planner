@@ -113,6 +113,15 @@ it("SHOULD show the message of a refusal", () => {
   expect(result.current.errorKey).toBe("routines.errors.ROUTINE_NAME_TAKEN");
 });
 
+it("SHOULD say how many tasks carry a goal WHEN the move is refused (spec 191)", () => {
+  const { result } = setup({
+    error: new RoutineRefused("GOAL_PERSONAL_ONLY", { taskCount: 2 }, "MOVE"),
+  });
+
+  expect(result.current.errorKey).toBe("routines.goal.moveBlocked");
+  expect(result.current.errorParams).toEqual({ n: 2 });
+});
+
 it("SHOULD run the move through its use case", async () => {
   const { useCases } = jest.requireMock("@application/useCases");
 

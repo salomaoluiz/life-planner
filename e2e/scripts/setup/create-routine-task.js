@@ -16,6 +16,8 @@
 // is the one of the older flows. Output: also NEXT_DUE_DATE (the open date of a FROM_LAST_DONE task, "" otherwise).
 // Spec 186: STOCK_ITEMS (`itemId:quantity` pairs, comma separated, the quantity in the unit of the item, becomes `stockItems` with a 3-place decimal
 // string) and STOCK_MODE (AUTO, the default, or ASK, sent only with STOCK_ITEMS); without them the body is the one of the older flows.
+// Spec 191: GOAL_AMOUNT (a number) with GOAL_UNIT (GLASSES, ML, PAGES, MINUTES, HOURS, KM, STEPS, TIMES or CUSTOM), optional GOAL_STEP and GOAL_LABEL (the
+// name of a CUSTOM unit) add the daily quantity goal (`goal`) to the body; without them the body is the one of the older flows.
 // Never logs the token.
 function param(value, fallback) {
   return typeof value !== "undefined" && value !== "" ? value : fallback;
@@ -95,7 +97,9 @@ var maintenance = param(
 );
 var floating = scheduleMode === "FROM_LAST_DONE";
 if (lastDoneOffset !== "" && !floating) {
-  throw new Error("E2E setup: LAST_DONE_OFFSET needs SCHEDULE_MODE=FROM_LAST_DONE");
+  throw new Error(
+    "E2E setup: LAST_DONE_OFFSET needs SCHEDULE_MODE=FROM_LAST_DONE",
+  );
 }
 if (floating) {
   frequency = {
@@ -155,6 +159,33 @@ if (stockItems !== "") {
 
     return { itemId: parts[0], quantity: Number(parts[1]).toFixed(3) };
   });
+}
+var goalAmount = param(
+  typeof GOAL_AMOUNT === "undefined" ? undefined : GOAL_AMOUNT,
+  "",
+);
+if (goalAmount !== "") {
+  body.goal = {
+    amount: Number(goalAmount),
+    unit: param(
+      typeof GOAL_UNIT === "undefined" ? undefined : GOAL_UNIT,
+      "GLASSES",
+    ),
+  };
+  var goalStep = param(
+    typeof GOAL_STEP === "undefined" ? undefined : GOAL_STEP,
+    "",
+  );
+  var goalLabel = param(
+    typeof GOAL_LABEL === "undefined" ? undefined : GOAL_LABEL,
+    "",
+  );
+  if (goalStep !== "") {
+    body.goal.step = Number(goalStep);
+  }
+  if (goalLabel !== "") {
+    body.goal.unitLabel = goalLabel;
+  }
 }
 var response = http.post(
   E2E_API_URL + "/v1/routines/" + ROUTINE_ID + "/tasks",

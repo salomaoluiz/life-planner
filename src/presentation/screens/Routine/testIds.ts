@@ -222,6 +222,18 @@ const routineTestIds = {
   },
   // Spec 182: the task history screen (`/routines/tasks/:taskId/history`); the period chips sit in a wrapper view (the kit
   // ids are only prefixes) and the tile values carry the id on the text.
+  // Spec 191: the entries modal / sheet of a goal day (`routines_goal_entries`).
+  goal: {
+    modal: "routines.goal.modal",
+    modalAmount: "routines.goal.modal.amount",
+    modalChip: (index: number) => `routines.goal.modal.chip.${index}`,
+    modalDay: (date: string) => `routines.goal.modal.day.${date}`,
+    modalEntryDelete: (entryId: string) =>
+      `routines.goal.modal.entry.${entryId}.delete`,
+    modalError: "routines.goal.modal.error",
+    modalSubmit: "routines.goal.modal.submit",
+    modalTotal: "routines.goal.modal.total",
+  },
   history: {
     archived: "routines.history.archived",
     back: "routines.history.back",
@@ -238,6 +250,8 @@ const routineTestIds = {
     dayCommentsOpen: "routines.history.dayDetail.commentsOpen",
     dayDetail: "routines.history.dayDetail",
     dayEditNote: "routines.history.dayDetail.editNote",
+    // Spec 191: the entries of a goal day in the day detail.
+    dayGoalEntries: "routines.history.dayDetail.goalEntries",
     dayMarkDone: "routines.history.dayDetail.markDone",
     dayMarkNote: "routines.history.dayDetail.markNote",
     daySkip: "routines.history.dayDetail.skip",
@@ -247,6 +261,7 @@ const routineTestIds = {
     edit: "routines.history.edit",
     empty: "routines.history.empty",
     error: "routines.history.error",
+    goalChart: "routines.history.goalChart",
     // Spec 185: the late line and the note of a day of the history.
     late: (day: string) => `routines.history.late.${day}`,
     legend: "routines.history.legend",
@@ -813,6 +828,13 @@ const routineTestIds = {
     expensePlanSwitch: "routines.taskForm.expensePlan.switch",
     expensePlanValue: "routines.taskForm.expensePlan.value",
     fromLastDone: "routines.taskForm.fromLastDone",
+    // Spec 191: the quantity goal block of the task form.
+    goalAmount: "routines.taskForm.goal.amount",
+    goalChangeHint: "routines.taskForm.goal.changeHint",
+    goalStep: "routines.taskForm.goal.step",
+    goalSwitch: "routines.taskForm.goal.switch",
+    goalUnit: (unit: string) => `routines.taskForm.goal.unit.${unit}`,
+    goalUnitLabel: "routines.taskForm.goal.unitLabel",
     lastDoneBefore: "routines.taskForm.lastDoneBefore",
     load: "routines.taskForm.load",
     loadNote: "routines.taskForm.load.note",
@@ -923,6 +945,15 @@ const routineTestIds = {
     // Spec 188: the planned value chip of a row.
     expensePlanChip: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.expensePlanChip`,
+    // Spec 191: the habit row of a goal task.
+    goalAdd: (taskId: string) => `routines.today.row.${taskId}.goal.add`,
+    goalBar: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.goal.bar`,
+    goalOther: (taskId: string) => `routines.today.row.${taskId}.goal.other`,
+    goalProgress: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.goal.progress`,
+    goalRow: (taskId: string) => `routines.today.row.${taskId}.goal`,
+    goalUndo: (taskId: string) => `routines.today.row.${taskId}.goal.undo`,
     group: (roomIdOrNone: string) => `routines.today.group.${roomIdOrNone}`,
     // Spec 185: the "By room" group of the Today segmented control, the room groups and their counters.
     groupByRoom: "routines.today.groupByRoom",
@@ -936,6 +967,7 @@ const routineTestIds = {
     menuChange: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.menu.change`,
     menuComments: "routines.today.menu-comments",
+    menuGoalEntries: "routines.today.menu-goal-entries",
     menuMarkBy: "routines.today.menu-mark-by",
     menuOpenTask: "routines.today.menu-open-task",
     menuPass: (taskId: string, dueDate: string) =>

@@ -33,6 +33,7 @@ import {
   routineDay,
   routineDetail,
   routineExpenseCandidates,
+  routineGoalDay,
   routineHome,
   routinesPage,
   routineWeek,
@@ -164,6 +165,10 @@ function respond(method: Method, path: string): unknown {
     /^\/v1\/routines\/tasks\/[^/?]+\/occurrences\/[^/?]+\/comments/.test(path)
   ) {
     return routineComments;
+  }
+  // Spec 191: the entries of one goal day (before the routine detail, whose pattern stops at a `/`).
+  if (/^\/v1\/routines\/tasks\/[^/?]+\/goal-days\/[^/?]+/.test(path)) {
+    return routineGoalDay;
   }
   // Spec 174: one day of occurrences (before the routine detail, whose pattern would read `day` as an id).
   if (path.startsWith("/v1/routines/day")) {

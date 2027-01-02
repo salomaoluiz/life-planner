@@ -20,6 +20,9 @@ export interface OccurrenceMenuProps {
   onClose: () => void;
   // Spec 190 FR 16: the "Comments" item, always present once the screen wires it.
   onComments?: () => void;
+  // Spec 191 FR 7: "Day's entries" of a goal task (the entries modal); a goal task has no "Mark done" and no "Undo" of its own
+  // `DONE` (the entries move it).
+  onGoalEntries?: () => void;
   onMarkBy: () => void;
   // Spec 179: a first "Mark done" entry (the phone missed rows have no button for it).
   onMarkDone?: { label: string; onPress: () => void; testID: string };
@@ -50,6 +53,8 @@ interface MenuEntry {
 function OccurrenceMenu(props: OccurrenceMenuProps) {
   const { t } = useTranslation();
   const { marked, readOnly } = props.model;
+  const goal = props.model.goal !== undefined;
+  const autoDone = goal && props.model.occurrence.mark?.status === "DONE";
   const requestItems = swapMenuItems({
     isFamily: props.model.isFamily,
     meId: props.meId,
@@ -85,10 +90,20 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
   };
   // Spec 177 FR 20: the request items come first, in order, then the existing ones.
   const items: MenuEntry[] = [
-    ...(props.onMarkDone && !readOnly && !marked
+    ...(props.onGoalEntries && goal && !readOnly
+      ? [
+          {
+            key: "goalEntries",
+            label: t("routines.goal.dayEntries"),
+            onPress: props.onGoalEntries,
+            testID: ids.menuGoalEntries,
+          },
+        ]
+      : []),
+    ...(props.onMarkDone && !readOnly && !marked && !goal
       ? [{ key: "markDone", ...props.onMarkDone }]
       : []),
-    ...(props.onMarkDoneWithNote && !readOnly && !marked
+    ...(props.onMarkDoneWithNote && !readOnly && !marked && !goal
       ? [
           {
             key: "markNote",
@@ -109,7 +124,7 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
           },
         ]
       : []),
-    ...(!readOnly && !marked && props.model.isFamily
+    ...(!readOnly && !marked && props.model.isFamily && !goal
       ? [
           {
             key: "markBy",
@@ -145,7 +160,7 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
           },
         ]
       : []),
-    ...(!readOnly && marked
+    ...(!readOnly && marked && !autoDone
       ? [
           {
             key: "undo",

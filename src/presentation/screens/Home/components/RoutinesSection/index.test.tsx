@@ -23,6 +23,8 @@ function routinesOf(data: RoutinesHomeSectionUIModel | undefined, extra = {}) {
     isLoading: false,
     lastSeen: false,
     onRetry: jest.fn(),
+    onRoutineGoalAdd: jest.fn(),
+    onRoutineGoalUndo: jest.fn(),
     onRoutineOpen: jest.fn(),
     onRoutineOverdue: jest.fn(),
     onRoutinePoints: jest.fn(),
@@ -350,5 +352,49 @@ describe("RoutinesSection points lines (spec 189)", () => {
     setup(sectionOf(), true);
 
     expect(screen.queryByTestId(homeTestIds.routinesPointsGoal)).toBeNull();
+  });
+});
+
+describe("a goal row (spec 191)", () => {
+  function goalSection(struck: ReturnType<typeof homePending>[] = []) {
+    return sectionOf(
+      {
+        pending: [
+          homePending("w1", {
+            goal: { goal: 8, step: 1, total: 7, unit: "GLASSES" },
+            name: "Water",
+          }),
+        ],
+      },
+      struck,
+    );
+  }
+
+  it("SHOULD show the progress AND a +step button that logs, in place of the circle", () => {
+    const routines = setup(goalSection(), true);
+
+    expect(screen.queryByTestId(homeTestIds.routinesCheck("w1"))).toBeNull();
+
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesGoalAdd("w1")));
+
+    expect(routines.onRoutineGoalAdd).toHaveBeenCalledWith(
+      "w1",
+      expect.any(String),
+    );
+  });
+
+  it("SHOULD show Undo WHEN the row lingers after reaching the goal", () => {
+    const row = homePending("w1", {
+      goal: { goal: 8, step: 1, total: 7, unit: "GLASSES" },
+      name: "Water",
+    });
+    const routines = setup(goalSection([row]), true);
+
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesCheck("w1")));
+
+    expect(routines.onRoutineGoalUndo).toHaveBeenCalledWith(
+      "w1",
+      expect.any(String),
+    );
   });
 });

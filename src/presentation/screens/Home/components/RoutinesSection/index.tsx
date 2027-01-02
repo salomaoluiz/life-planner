@@ -128,6 +128,8 @@ function ListCard(props: {
           <RoutineHomeRow
             isSplitLayout={isSplitLayout}
             key={`${row.taskId}|${row.dueDate}`}
+            onGoalAdd={routines.onRoutineGoalAdd}
+            onGoalUndo={routines.onRoutineGoalUndo}
             onOpen={routines.onRoutineOpen}
             onToggle={routines.onRoutineToggle}
             row={row}

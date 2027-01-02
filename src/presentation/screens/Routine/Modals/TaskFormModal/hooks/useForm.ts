@@ -5,6 +5,7 @@ import {
   RoutineDayPeriod,
   RoutineRotationUnit,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineGoalUnit } from "@domain/entities/routine/RoutineGoalEntities";
 import { RoutineStockMode } from "@domain/entities/routine/RoutineStockEntities";
 import { FrequencyChoice } from "@screens/Routine/components/FrequencyKindButtons";
 
@@ -19,6 +20,7 @@ import {
   defaultTaskForm,
   EveryUnit,
   formatTimeInput,
+  goalAllowsFrequency,
   isTaskFormValid,
   taskFormErrors,
   TaskFormState,
@@ -51,6 +53,28 @@ function useForm(today: string) {
         ? current.scheduleMode
         : "CALENDAR",
     }));
+  }
+
+  // Spec 191 FR 1: turning the goal on moves a task that cannot carry it to "Every day" on the calendar (the kinds are off).
+  function onGoalToggle(goalOn: boolean) {
+    setState((current) =>
+      goalOn
+        ? {
+            ...current,
+            assignMode: "ASSIGNEES",
+            frequency: goalAllowsFrequency(current.frequency)
+              ? current.frequency
+              : "daily",
+            goalOn,
+            scheduleMode: "CALENDAR",
+          }
+        : { ...current, goalOn },
+    );
+  }
+
+  // A new unit can refuse the typed decimals: the fields keep the text and say so inline.
+  function onGoalUnitChange(goalUnit: RoutineGoalUnit) {
+    patch({ goalUnit });
   }
 
   function onRotationAdd(userId: string) {
@@ -108,6 +132,11 @@ function useForm(today: string) {
     onEveryIntervalChange: (everyInterval: number) => patch({ everyInterval }),
     onEveryUnitChange: (everyUnit: EveryUnit) => patch({ everyUnit }),
     onFrequencyChange,
+    onGoalAmountChange: (goalAmount: string) => patch({ goalAmount }),
+    onGoalStepChange: (goalStep: string) => patch({ goalStep }),
+    onGoalToggle,
+    onGoalUnitChange,
+    onGoalUnitLabelChange: (goalUnitLabel: string) => patch({ goalUnitLabel }),
     onLastDoneChange: (lastDoneBefore: string) => patch({ lastDoneBefore }),
     // Spec 185 FR 18: touching the switch stores the choice; "Back to automatic" stores `null`.
     onMaintenanceAutomatic: () =>

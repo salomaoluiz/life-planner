@@ -12,6 +12,7 @@ import {
 } from "@domain/services/routine/routineOccurrence";
 import { expiryLabel } from "@domain/services/routine/routineSwapExpiry";
 import { TranslationKeys } from "@presentation/i18n/types";
+import { goalRowUI, GoalRowUI } from "@screens/Routine/models/GoalUIModel";
 import {
   formatMonthDay,
   routineTimeLabel,
@@ -45,6 +46,8 @@ export interface OccurrenceUI {
   // "Mark X as done" on an open circle, "Undo X" on a marked one.
   checkLabel: string;
   dueDate: string;
+  // Spec 191 FR 16: the habit row of a task with a daily goal (absent for the other tasks).
+  goal?: GoalRowUI;
   // The occurrence has a family owner (so "Mark by…" makes sense).
   isFamily: boolean;
   key: string;
@@ -458,6 +461,28 @@ export function toOccurrenceUIModel(input: OccurrenceUIInput): OccurrenceUI {
       ? t("routines.today.undoMark", { name })
       : t("routines.today.markDone", { name }),
     dueDate: occurrence.dueDate,
+    ...(occurrence.goal
+      ? {
+          goal: goalRowUI({
+            dueDate: occurrence.dueDate,
+            goal: occurrence.goal,
+            languageTag: input.languageTag,
+            ...(occurrence.goal.lastLoggedAt
+              ? {
+                  lastAtTime: formatClockTime(
+                    occurrence.goal.lastLoggedAt,
+                    input.languageTag,
+                    input.timeZone,
+                  ),
+                }
+              : {}),
+            routineName: ref?.name ?? "",
+            skipped: mark?.status === "SKIPPED",
+            t,
+            today: clock.today,
+          }),
+        }
+      : {}),
     isFamily,
     key: `${input.keyPrefix ?? ""}${occurrence.taskId}.${occurrence.dueDate}`,
     maintenance: occurrence.maintenance,

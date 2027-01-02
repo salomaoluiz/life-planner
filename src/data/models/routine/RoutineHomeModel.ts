@@ -7,6 +7,7 @@ import {
 } from "@domain/entities/routine/RoutineHomeEntities";
 
 import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
+import RoutineGoalModel from "./RoutineGoalModel";
 import RoutinePointsModel from "./RoutinePointsModel";
 import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineStockModel from "./RoutineStockModel";
@@ -68,6 +69,9 @@ class RoutineHomeModel {
       anyMember: data.anyMember === true,
       dueDate: String(data.dueDate),
       expensePlan: RoutineExpensePlanModel.toSummary(data.expensePlan),
+      ...(RoutineGoalModel.toOccurrenceGoal(data.goal)
+        ? { goal: RoutineGoalModel.toOccurrenceGoal(data.goal) }
+        : {}),
       name: String(data.name ?? ""),
       ownerUserId:
         typeof data.ownerUserId === "string" ? data.ownerUserId : null,
