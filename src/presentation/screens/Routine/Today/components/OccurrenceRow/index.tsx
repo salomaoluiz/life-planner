@@ -23,6 +23,7 @@ import StockLines from "@screens/Routine/components/StockLines";
 import { OccurrenceUI } from "@screens/Routine/models/OccurrenceUIModel";
 import routineTestIds from "@screens/Routine/testIds";
 
+import HabitProgressRow from "../HabitProgressRow";
 import useStyles from "./styles";
 
 export interface OccurrenceRowProps {
@@ -40,6 +41,10 @@ export interface OccurrenceRowProps {
   onCheck: (model: OccurrenceUI) => void;
   // Spec 190 FR 16: opens the conversation of the occurrence (the badge and the "Comments" menu item).
   onComments?: (model: OccurrenceUI) => void;
+  // Spec 191 FR 7, 16: the habit row of a task with a goal: "+step", "Undo the last entry", "Other value" (the entries sheet).
+  onGoalAdd?: (model: OccurrenceUI) => void;
+  onGoalOther?: (model: OccurrenceUI) => void;
+  onGoalUndo?: (model: OccurrenceUI) => void;
   onMarkBy: (model: OccurrenceUI) => void;
   onMarkNote?: (model: OccurrenceUI) => void;
   onOpenTask: (model: OccurrenceUI) => void;
@@ -173,8 +178,19 @@ function OccurrenceRow(props: OccurrenceRowProps) {
     </View>
   );
 
-  const content = (
-    <View style={styles.root}>
+  // Spec 191 FR 16: a task with a goal draws the habit row (ring, progress, bar and buttons) in place of the circle and the name.
+  const habit =
+    model.goal && props.onGoalAdd && props.onGoalOther && props.onGoalUndo ? (
+      <HabitProgressRow
+        compact={props.compact}
+        model={model}
+        onAdd={props.onGoalAdd}
+        onOther={props.onGoalOther}
+        onUndo={props.onGoalUndo}
+      />
+    ) : null;
+  const main = habit ?? (
+    <>
       <RoundCheck
         accessibilityLabel={model.checkLabel}
         diameter={grouped ? GROUPED_CHECK : undefined}
@@ -221,6 +237,11 @@ function OccurrenceRow(props: OccurrenceRowProps) {
         />
       </View>
       {props.compact ? null : badgeList}
+    </>
+  );
+  const content = (
+    <View style={styles.root}>
+      {main}
       <OccurrenceCommentBadge
         comments={model.occurrence.comments}
         onPress={() => props.onComments?.(model)}
@@ -252,6 +273,9 @@ function OccurrenceRow(props: OccurrenceRowProps) {
         onClose={() => setMenuOpen(false)}
         onComments={
           props.onComments ? () => props.onComments?.(model) : undefined
+        }
+        onGoalEntries={
+          props.onGoalOther ? () => props.onGoalOther?.(model) : undefined
         }
         onMarkBy={() => props.onMarkBy(model)}
         onMarkDoneWithNote={

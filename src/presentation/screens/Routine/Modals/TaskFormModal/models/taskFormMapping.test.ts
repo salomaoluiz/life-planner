@@ -6,6 +6,7 @@ import {
   formatTimeInput,
   formFromFrequencyTime,
   fromTask,
+  goalAmountError,
   isTaskFormValid,
   planShown,
   taskFormErrors,
@@ -803,6 +804,94 @@ describe("expense plan (spec 188)", () => {
       on: true,
       touched: false,
       valueCents: 1000,
+    });
+  });
+});
+
+describe("quantity goal (spec 191)", () => {
+  function goalForm(values: Partial<TaskFormState> = {}): TaskFormState {
+    return {
+      ...defaultTaskForm("2026-12-21"),
+      goalAmount: "8",
+      goalOn: true,
+      name: "Water",
+      ...values,
+    };
+  }
+
+  it("SHOULD send the goal of a personal task AND nothing for a family one", () => {
+    expect(toTaskInput(goalForm(), false).goal).toEqual({
+      amount: 8,
+      step: 1,
+      unit: "GLASSES",
+    });
+    expect(toTaskInput(goalForm(), true).goal).toBeUndefined();
+  });
+
+  it("SHOULD read a decimal comma AND send the label only for a custom unit", () => {
+    expect(
+      toTaskInput(
+        goalForm({ goalAmount: "2,5", goalStep: "0,5", goalUnit: "KM" }),
+        false,
+      ).goal,
+    ).toEqual({ amount: 2.5, step: 0.5, unit: "KM" });
+    expect(
+      toTaskInput(
+        goalForm({ goalUnit: "CUSTOM", goalUnitLabel: " laps " }),
+        false,
+      ).goal,
+    ).toEqual({ amount: 8, step: 1, unit: "CUSTOM", unitLabel: "laps" });
+  });
+
+  it("SHOULD send goal null on an edit that switched it off AND nothing on a create", () => {
+    expect(
+      toTaskInput(goalForm({ goalHad: true, goalOn: false }), false).goal,
+    ).toBeNull();
+    expect(
+      toTaskInput(goalForm({ goalOn: false }), false).goal,
+    ).toBeUndefined();
+  });
+
+  it("SHOULD be invalid with decimals on a whole unit, a custom unit without a name OR a refused frequency", () => {
+    expect(taskFormErrors(goalForm({ goalAmount: "1.5" })).goal).toBe(true);
+    expect(taskFormErrors(goalForm({ goalUnit: "CUSTOM" })).goal).toBe(true);
+    expect(taskFormErrors(goalForm({ frequency: "once" })).goal).toBe(true);
+    expect(taskFormErrors(goalForm({ frequency: "timesPerWeek" })).goal).toBe(
+      true,
+    );
+    expect(taskFormErrors(goalForm()).goal).toBe(false);
+    expect(
+      taskFormErrors(goalForm({ goalAmount: "bad", goalOn: false })).goal,
+    ).toBe(false);
+  });
+
+  it("SHOULD say why an amount is refused", () => {
+    expect(goalAmountError(goalForm({ goalAmount: "1,5" }), "goalAmount")).toBe(
+      "SCALE",
+    );
+    expect(goalAmountError(goalForm({ goalAmount: "0" }), "goalAmount")).toBe(
+      "RANGE",
+    );
+    expect(goalAmountError(goalForm({ goalAmount: "" }), "goalAmount")).toBe(
+      null,
+    );
+  });
+
+  it("SHOULD read the goal of a stored task back into the form", () => {
+    const form = fromTask(
+      {
+        ...taskFixture(),
+        goal: { amount: 2.5, step: 0.5, unit: "KM" },
+      },
+      "2026-12-21",
+    );
+
+    expect(form).toMatchObject({
+      goalAmount: "2.5",
+      goalHad: true,
+      goalOn: true,
+      goalStep: "0.5",
+      goalUnit: "KM",
     });
   });
 });

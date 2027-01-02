@@ -18,6 +18,8 @@ export interface ChoiceTileGroupProps {
 }
 
 export interface ChoiceTileOption {
+  /** Spec 191: this tile is off (a kind the current choice cannot use); the group stays enabled */
+  disabled?: boolean;
   /** Without an icon the label is centered in the tile (spec 173) */
   icon?: string;
   label: string;
@@ -66,7 +68,7 @@ function ChoiceTileGroup(props: ChoiceTileGroupProps) {
             <Touchable
               accessibilityLabel={option.label}
               accessibilityRole={"radio"}
-              disabled={props.disabled}
+              disabled={props.disabled === true || option.disabled === true}
               key={option.value}
               onPress={() => props.onChange(option.value)}
               selected={selected}

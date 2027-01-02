@@ -189,6 +189,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_comments: lazyModal(
     async () => import("@screens/Routine/Modals/CommentsModal"),
   ),
+  routines_goal_entries: lazyModal(
+    async () => import("@screens/Routine/Modals/GoalEntryModal"),
+  ),
   routines_link_expenses: lazyModal(
     async () => import("@screens/Routine/Modals/LinkExpensesModal"),
   ),

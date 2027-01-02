@@ -13,6 +13,7 @@ import TodayToast from "@screens/Routine/components/TodayToast";
 import routineTestIds from "@screens/Routine/testIds";
 
 import DoersCard from "../components/DoersCard";
+import GoalBarChart from "../components/GoalBarChart";
 import HistoryCalendar from "../components/HistoryCalendar";
 import HistoryDayDetail from "../components/HistoryDayDetail";
 import HistoryGate from "../components/HistoryGate";
@@ -94,6 +95,9 @@ function Compact({ vm }: AdaptiveViewProps<RoutineTaskHistoryVM>) {
             </SurfaceBlock>
           )}
           <HistoryCalendar compact selected={vm.selected} vm={vm} />
+          {model?.goalChart ? (
+            <GoalBarChart compact {...model.goalChart} />
+          ) : null}
           <DoersCard compact vm={vm} />
           {model?.hasStats ? (
             <TintCard

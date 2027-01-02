@@ -7,9 +7,13 @@ import {
   RoutineSkipReason,
   RoutineTaskHistory,
 } from "@domain/entities/routine/RoutineEntities";
+import { RoutineGoalUnit } from "@domain/entities/routine/RoutineGoalEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+import { formatGoalAmount } from "@domain/services/routine/routineGoalAmount";
+import { addDays } from "@domain/services/routine/routineSchedule";
 import pluralKey from "@presentation/i18n/pluralKey";
 import { TranslationKeys } from "@presentation/i18n/types";
+import { goalProgressText } from "@screens/Routine/models/goalUnitText";
 import {
   formatMonthDay,
   formatWeekdayDay,
@@ -53,6 +57,8 @@ export interface HistoryDayDetailUI {
   doer: null | { initial: string; name: string };
   // Spec 185 FR 19, 22: the note of the mark and "Done 3 days late" / "On time" (a task that counts from the last time).
   extras: { key: "late" | "note"; text: string }[];
+  // Spec 191: the quantity of the day ("5 de 8 copos") and whether the entries can still be edited from here (7 days back).
+  goal: null | { canLog: boolean; step: number };
   // "in place of <name>", shown under the main line on the phone sheet and appended to it on the web card.
   inPlaceOf: null | string;
   kicker: string;
@@ -198,6 +204,21 @@ class RoutineTaskHistoryUIModel {
     return (
       this.history.stats !== null && this.history.stats.closedInLookback === 0
     );
+  }
+
+  // Spec 191 FR 19: the 30 day chart of a goal task and the unit it reads in (the goal of the task, else the last stored day).
+  get goalChart(): null | {
+    series: NonNullable<RoutineTaskHistory["goalSeries"]>;
+    unit: { unit: RoutineGoalUnit; unitLabel?: string };
+  } {
+    const series = this.history.goalSeries;
+    const unit =
+      this.history.task.goal ??
+      [...this.history.days].reverse().find((day) => day.goal)?.goal;
+
+    return series && unit
+      ? { series, unit: { unit: unit.unit, unitLabel: unit.unitLabel } }
+      : null;
   }
 
   get hasStats(): boolean {
@@ -465,8 +486,10 @@ class RoutineTaskHistoryUIModel {
 
   cell(date: string): HistoryCellUI {
     const entry = this.byDate.get(date);
-    const look = lookOf(entry);
-    const shortKey = shortKeyOf(look);
+    const goalCell =
+      entry?.goal && entry.kind === "DUE" ? this.goalCell(entry) : null;
+    const look = goalCell?.look ?? lookOf(entry);
+    const shortKey = goalCell ? null : shortKeyOf(look);
     const detail = entry ? this.dayDetail(date) : null;
     const comments = entry?.comments;
     // Spec 190 FR 13: the speech bubble of the cell is decorative, so the label says the comments.
@@ -490,7 +513,7 @@ class RoutineTaskHistoryUIModel {
       day: Number(date.slice(8, 10)),
       look,
       selectable: look !== "none",
-      short: shortKey ? this.ctx.t(shortKey) : "",
+      short: goalCell?.short ?? (shortKey ? this.ctx.t(shortKey) : ""),
     };
   }
 
@@ -617,15 +640,39 @@ class RoutineTaskHistoryUIModel {
 
     const allowed = (action: RoutineHistoryDay["actions"][number]) =>
       !this.readOnly && entry.actions.includes(action);
+    // Spec 191: a goal day is moved by its entries ("Mark done" and the undo of its own `DONE` answer GOAL_TASK_USE_ENTRIES).
+    const goal = entry.goal && entry.kind === "DUE" ? entry.goal : null;
+    const autoDone = goal !== null && mark?.status === "DONE";
+
+    if (goal) {
+      lines.unshift(
+        goalProgressText(t, this.ctx.languageTag, {
+          goal: goal.goal,
+          total: goal.total,
+          unit: goal.unit,
+          unitLabel: goal.unitLabel,
+        }),
+      );
+    }
 
     return {
       canEditNote: !this.readOnly && mark?.status === "DONE",
-      canMarkDone: allowed("MARK_DONE"),
+      canMarkDone: goal === null && allowed("MARK_DONE"),
       canSkip: allowed("SKIP"),
-      canUndo: allowed("UNDO"),
+      canUndo: !autoDone && allowed("UNDO"),
       dateLabel: this.dateLabel(date, true),
       doer,
       extras,
+      goal: goal
+        ? {
+            canLog:
+              !this.readOnly &&
+              date <= this.history.today &&
+              date >= addDays(this.history.today, -7) &&
+              mark?.status !== "SKIPPED",
+            step: goal.step,
+          }
+        : null,
       inPlaceOf,
       kicker: t("routines.history.day.kicker", {
         date: this.dateLabel(date, true),
@@ -650,6 +697,37 @@ class RoutineTaskHistoryUIModel {
     }
 
     return this.personName(doer.userId);
+  }
+
+  // Spec 191 FR 19: a goal day shows its total (green at the goal, amber below it on a past day, grey "P" skipped, grey "0"
+  // on a closed due day without entries); today and the days ahead keep their own look with the quantity when there is one.
+  private goalCell(entry: RoutineHistoryDay): {
+    look: DayCellLook;
+    short: string;
+  } {
+    const goal = entry.goal as NonNullable<RoutineHistoryDay["goal"]>;
+    const total = formatGoalAmount(goal.total, this.ctx.languageTag);
+    const reached = goal.total >= goal.goal || entry.state === "DONE";
+    const past = entry.date < this.history.today;
+
+    if (entry.state === "SKIPPED") {
+      return {
+        look: "skipped",
+        short: this.ctx.t("routines.goal.skippedLetter"),
+      };
+    }
+
+    if (reached) {
+      return { look: "done", short: total };
+    }
+
+    if (!past) {
+      return { look: "planned", short: goal.total > 0 ? total : "" };
+    }
+
+    return goal.total > 0
+      ? { look: "overdue", short: total }
+      : { look: "skipped", short: "0" };
   }
 
   private markedDate(markedAt: string): string {

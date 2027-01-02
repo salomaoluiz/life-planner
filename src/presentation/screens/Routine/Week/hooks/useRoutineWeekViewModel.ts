@@ -24,6 +24,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import usePrefetchAdjacentMonths from "@screens/Financial/Transactions/hooks/usePrefetchAdjacentMonths";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import useGoalEntryMutations from "@screens/Routine/hooks/useGoalEntryMutations";
 import useMinuteClock from "@screens/Routine/hooks/useMinuteClock";
 import useOccurrenceMutations from "@screens/Routine/hooks/useOccurrenceMutations";
 import useRequestMutations from "@screens/Routine/hooks/useRequestMutations";
@@ -93,6 +94,10 @@ function useRoutineWeekViewModel() {
   const week = data?.week ?? weekParam ?? currentMonday;
   const isCurrent = week === currentMonday;
   const mutations = useOccurrenceMutations({ clock, meId });
+  const goalMutations = useGoalEntryMutations({
+    notify: mutations.notify,
+    today,
+  });
   const requestMutations = useRequestMutations(mutations.notify);
   const canPrev = canShiftWeek(week, today, -1);
   const canNext = canShiftWeek(week, today, 1);
@@ -286,6 +291,26 @@ function useRoutineWeekViewModel() {
       comments: () => openLater(() => openModal("routines_comments", params)),
       done: () => void mutations.markDone(item),
       doNow: () => void mutations.markDone(item),
+      // Spec 191 FR 18: "+step" logs the step of the task, "Other value" opens the entries modal, "Undo" removes the last entry.
+      goalAdd: () => {
+        if (item.goal) {
+          void goalMutations.add({
+            amount: item.goal.step,
+            dueDate: item.dueDate,
+            taskId: item.taskId,
+          });
+        }
+      },
+      goalOther: () =>
+        openLater(() =>
+          openModal("routines_goal_entries", {
+            ...params,
+            routineName: data?.routines[item.routineId]?.name ?? "",
+            step: String(item.goal?.step ?? 1),
+            taskName: item.task.name,
+          }),
+        ),
+      goalUndo: () => void goalMutations.undoLast(item.taskId, item.dueDate),
       // Spec 182 FR 2: the menu has closed first, so the push waits one tick.
       history: () =>
         openLater(() =>

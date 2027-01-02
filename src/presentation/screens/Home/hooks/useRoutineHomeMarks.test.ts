@@ -19,6 +19,8 @@ jest.mock("@screens/Routine/hooks/invalidateRoutines", () => ({
 }));
 jest.mock("@application/useCases", () => ({
   useCases: {
+    addRoutineGoalEntryUseCase: { execute: jest.fn() },
+    deleteLastRoutineGoalEntryUseCase: { execute: jest.fn() },
     deleteRoutineMarkUseCase: { execute: jest.fn() },
     setRoutineMarkUseCase: { execute: jest.fn() },
   },
@@ -252,5 +254,89 @@ describe("useRoutineHomeMarks", () => {
     act(() => result.current.dismissToast());
 
     expect(result.current.toast).toBeNull();
+  });
+});
+
+describe("goal rows (spec 191)", () => {
+  const addEntry = jest.mocked(useCases.addRoutineGoalEntryUseCase.execute);
+  const deleteLast = jest.mocked(
+    useCases.deleteLastRoutineGoalEntryUseCase.execute,
+  );
+
+  function goalRow(total: number) {
+    return homePending("w", {
+      goal: { goal: 8, step: 1, total, unit: "GLASSES" },
+      name: "Water",
+    });
+  }
+
+  beforeEach(() => {
+    addEntry.mockResolvedValue(undefined as never);
+    deleteLast.mockResolvedValue(undefined as never);
+    cache = routineHome({ pending: [goalRow(5)] });
+  });
+
+  it("SHOULD only move the bar WHEN the step stays below the goal", async () => {
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.goalAdd(goalRow(5));
+    });
+
+    expect(addEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 1,
+        dueDate: "2026-12-24",
+        taskId: "w",
+      }),
+    );
+    expect(cache.pending[0].goal?.total).toBe(6);
+    expect(result.current.lingering).toHaveLength(0);
+  });
+
+  it("SHOULD tick the row AND linger it for 4 s WHEN the step reaches the goal", async () => {
+    cache = routineHome({ pending: [goalRow(7)] });
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.goalAdd(goalRow(7));
+    });
+
+    expect(cache.pending).toHaveLength(0);
+    expect(result.current.lingering).toHaveLength(1);
+    expect(result.current.toast?.undo).toBeDefined();
+
+    act(() => {
+      jest.advanceTimersByTime(4000);
+    });
+
+    expect(result.current.lingering).toHaveLength(0);
+  });
+
+  it("SHOULD remove the last entry AND bring the row back on Undo", async () => {
+    cache = routineHome({ pending: [] });
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.goalUndo(goalRow(7));
+    });
+
+    expect(deleteLast).toHaveBeenCalledWith({
+      dueDate: "2026-12-24",
+      taskId: "w",
+    });
+    expect(cache.pending).toHaveLength(1);
+  });
+
+  it("SHOULD roll the card back AND say it was not logged WHEN the write fails", async () => {
+    addEntry.mockRejectedValue(new Error("offline"));
+    const { result } = renderHook(() => useRoutineHomeMarks());
+
+    await act(async () => {
+      await result.current.goalAdd(goalRow(5));
+    });
+
+    expect(cache.pending[0].goal?.total).toBe(5);
+    expect(result.current.toast?.message).toBe("routines.goal.notLogged");
   });
 });

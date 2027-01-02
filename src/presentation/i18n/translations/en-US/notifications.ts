@@ -76,6 +76,8 @@ const notifications = {
       TURN: "MISSED TURN",
     },
     body: {
+      goalProgress: "{{task}}: {{total}} of {{goal}} {{unit}}",
+      habitsLine: "Habits: {{list}}",
       lastChance: "last chance today",
       late: "It was at {{time}}",
       summaryOverdue: "{{count}} overdue",

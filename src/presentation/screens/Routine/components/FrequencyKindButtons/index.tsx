@@ -10,12 +10,18 @@ export type FrequencyChoice =
   | "weekdays";
 
 export interface FrequencyKindButtonsProps {
+  // Spec 191: the kinds a quantity goal cannot use ("X times a week", "Once") while it is on.
+  disabledKinds?: FrequencyChoice[];
   onChange: (kind: FrequencyChoice) => void;
   value: FrequencyChoice;
 }
 
 // Spec 173 FR 27: Every day, Days of the week, Every..., X times a week, Once (a 3-column grid of radio tiles).
-function FrequencyKindButtons({ onChange, value }: FrequencyKindButtonsProps) {
+function FrequencyKindButtons({
+  disabledKinds = [],
+  onChange,
+  value,
+}: FrequencyKindButtonsProps) {
   const { t } = useTranslation();
   const ids = routineTestIds.task;
 
@@ -41,11 +47,13 @@ function FrequencyKindButtons({ onChange, value }: FrequencyKindButtonsProps) {
           value: "every",
         },
         {
+          disabled: disabledKinds.includes("timesPerWeek"),
           label: t("routines.task.frequency.timesPerWeek"),
           testID: ids.frequencyTimesPerWeek,
           value: "timesPerWeek",
         },
         {
+          disabled: disabledKinds.includes("once"),
           label: t("routines.task.frequency.once"),
           testID: ids.frequencyOnce,
           value: "once",

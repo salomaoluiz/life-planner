@@ -2,7 +2,13 @@ import {
   NotificationItemEntity,
   RoutineNoticeEvent,
 } from "@domain/entities/notification/NotificationEntity";
+import {
+  ROUTINE_GOAL_UNITS,
+  RoutineGoalUnit,
+} from "@domain/entities/routine/RoutineGoalEntities";
+import { formatGoalAmount } from "@domain/services/routine/routineGoalAmount";
 import { TranslationKeys } from "@presentation/i18n/types";
+import { goalUnitText } from "@screens/Routine/models/goalUnitText";
 
 import { NoticeRow } from "./NoticeUIModel";
 import { routineItemLabel } from "./routineNoticeLabel";
@@ -47,6 +53,7 @@ const ACTIONS: Record<RoutineCardKind, TranslationKeys> = {
 };
 
 const EVENT_KIND: Record<RoutineNoticeEvent, RoutineCardKind> = {
+  DAY_HABITS: "SUMMARY",
   DAY_OVERDUE: "SUMMARY",
   DAY_TODAY: "SUMMARY",
   LATE: "LATE",
@@ -96,6 +103,39 @@ function datesLabel(dates: string[], languageTag: string, t: Translate) {
   return labels.length > 1
     ? `${labels.slice(0, -1).join(", ")} ${t("notifications.routineNotice.and")} ${labels[labels.length - 1]}`
     : labels.join("");
+}
+
+// Spec 191 FR 21: "Read: 12 of 20 pages" on the reminder of a goal task that is not done yet.
+function goalProgress(
+  snapshot: NotificationItemEntity["snapshot"],
+  context: Context,
+): string | undefined {
+  const { goal } = snapshot;
+
+  if (!goal) {
+    return undefined;
+  }
+
+  const known = ROUTINE_GOAL_UNITS.includes(goal.unit as RoutineGoalUnit);
+
+  // An unknown unit (a newer API) reads as its custom name, or the line is left out.
+  if (!known && !goal.unitLabel) {
+    return undefined;
+  }
+
+  return context.t("notifications.routineNotice.body.goalProgress", {
+    goal: formatGoalAmount(goal.goal, context.languageTag),
+    task: snapshot.taskName ?? snapshot.description,
+    total: formatGoalAmount(goal.total, context.languageTag),
+    unit: goalUnitText(
+      context.t,
+      {
+        unit: known ? (goal.unit as RoutineGoalUnit) : "CUSTOM",
+        unitLabel: goal.unitLabel,
+      },
+      goal.goal,
+    ),
+  });
 }
 
 function joinList(labels: string[], more: number, t: Translate): string {
@@ -148,6 +188,7 @@ function reminderCard(context: Context, late: boolean) {
     ? snapshots.map((snapshot) => snapshot.taskName ?? snapshot.description)
     : [
         joinParts([
+          goalProgress(first, context),
           late
             ? t("notifications.routineNotice.body.late", {
                 time: first.timeOfDay ?? "",
@@ -232,6 +273,11 @@ function summaryLine(
       : label,
   );
   const names = joinList(labels, snapshot.more ?? 0, t);
+
+  // Spec 191 FR 21: the second line of the day, "Habits: Water 8 glasses, Read 20 pages +1" (the API wrote each label).
+  if (snapshot.routineEvent === "DAY_HABITS") {
+    return t("notifications.routineNotice.body.habitsLine", { list: names });
+  }
 
   if (snapshot.routineEvent === "DAY_OVERDUE") {
     return joinParts([

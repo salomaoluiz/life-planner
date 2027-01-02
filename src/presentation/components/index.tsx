@@ -171,6 +171,7 @@ export { default as Fab, FabProps } from "./Fab";
 export { default as FieldShell, FieldShellProps } from "./FieldShell";
 export { default as FilterButton, FilterButtonProps } from "./FilterButton";
 export { default as FormColumns, FormColumnsProps } from "./FormColumns";
+export { GoalBar, default as GoalBars, GoalBarsProps } from "./GoalBars";
 export { default as GroupBodyRow, GroupBodyRowProps } from "./GroupBodyRow";
 export { default as GroupHeader, GroupHeaderProps } from "./GroupHeader";
 export { default as GroupOption, GroupOptionProps } from "./GroupOption";
@@ -264,6 +265,7 @@ export {
   PendingItemsDialogProps,
   PendingItemsSection,
 } from "./PendingItemsDialog";
+export { default as PercentRing, PercentRingProps } from "./PercentRing";
 export { default as PersonBarRow, PersonBarRowProps } from "./PersonBarRow";
 export { default as Picker } from "./Picker";
 export { default as PickOption, PickOptionProps } from "./PickOption";

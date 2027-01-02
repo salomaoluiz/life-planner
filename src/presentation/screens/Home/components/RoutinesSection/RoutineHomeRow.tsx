@@ -2,7 +2,9 @@ import { View } from "react-native";
 
 import {
   Badge,
+  Button,
   Divider,
+  ProgressBar,
   RoundCheck,
   StockStateBadge,
   Text,
@@ -16,6 +18,8 @@ import useStyles from "./styles";
 
 interface Props {
   isSplitLayout: boolean;
+  onGoalAdd: (taskId: string, dueDate: string) => void;
+  onGoalUndo: (taskId: string, dueDate: string) => void;
   onOpen: (taskId: string) => void;
   onToggle: (taskId: string, dueDate: string) => void;
   row: RoutineHomeRowUIModel;
@@ -51,7 +55,14 @@ const GLYPH = 18;
 
 // Spec 181 FR 7: circle (44 px), routine dot, name, routine line, "Any member" badge and the time on the right.
 // On the phone the dot and the badge sit inside the second line.
-function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
+function RoutineHomeRow({
+  isSplitLayout,
+  onGoalAdd,
+  onGoalUndo,
+  onOpen,
+  onToggle,
+  row,
+}: Props) {
   const { styles } = useStyles();
   const dot = row.dotTint ? (
     <ColorDot
@@ -84,14 +95,16 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
     <View testID={homeTestIds.routinesRow(row.taskId)}>
       <Divider />
       <View style={[styles.row, isSplitLayout ? undefined : styles.rowPhone]}>
-        <RoundCheck
-          accessibilityLabel={row.checkLabel}
-          diameter={CHECK}
-          glyph={GLYPH}
-          onPress={() => onToggle(row.taskId, row.dueDate)}
-          state={row.struck ? "done" : "pending"}
-          testID={homeTestIds.routinesCheck(row.taskId)}
-        />
+        {row.goal ? null : (
+          <RoundCheck
+            accessibilityLabel={row.checkLabel}
+            diameter={CHECK}
+            glyph={GLYPH}
+            onPress={() => onToggle(row.taskId, row.dueDate)}
+            state={row.struck ? "done" : "pending"}
+            testID={homeTestIds.routinesCheck(row.taskId)}
+          />
+        )}
         {isSplitLayout ? dot : null}
         <Touchable
           accessibilityLabel={row.name}
@@ -109,6 +122,22 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
               value={row.name}
               weight="800"
             />
+            {row.goal ? (
+              <Text.Caption
+                size={12}
+                tone={row.goal.done ? "income" : "secondary"}
+                value={row.goal.progress}
+                weight="700"
+              />
+            ) : null}
+            {row.goal ? (
+              <ProgressBar
+                accessibilityLabel={row.goal.progress}
+                progress={row.goal.pct / 100}
+                thin
+                tone={row.goal.done ? "income" : "accent"}
+              />
+            ) : null}
             <View style={styles.line}>
               {isSplitLayout ? null : dot}
               <Text.Caption
@@ -125,12 +154,33 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
         {isSplitLayout ? badge : null}
         {isSplitLayout ? stock : null}
         {pointsChip}
-        <Text.Caption
-          size={13}
-          tone={row.overdue ? "warning" : "primary"}
-          value={row.timeLabel}
-          weight="800"
-        />
+        {row.goal ? (
+          <Button.Primary
+            accessibilityLabel={
+              row.goal.done ? row.goal.undoLabel : row.goal.addLabel
+            }
+            label={row.goal.done ? row.goal.undoLabel : row.goal.stepLabel}
+            onPress={() =>
+              row.goal?.done
+                ? onGoalUndo(row.taskId, row.dueDate)
+                : onGoalAdd(row.taskId, row.dueDate)
+            }
+            size="row"
+            strong
+            testID={
+              row.goal.done
+                ? homeTestIds.routinesCheck(row.taskId)
+                : homeTestIds.routinesGoalAdd(row.taskId)
+            }
+          />
+        ) : (
+          <Text.Caption
+            size={13}
+            tone={row.overdue ? "warning" : "primary"}
+            value={row.timeLabel}
+            weight="800"
+          />
+        )}
       </View>
     </View>
   );

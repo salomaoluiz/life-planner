@@ -5,7 +5,7 @@ import { routineKeys } from "@application/queryKeys/routineKeys";
 import { useCases } from "@application/useCases";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { useQuery } from "@infrastructure/fetcher";
-import { useTranslation } from "@presentation/i18n";
+import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import useMinuteClock from "@screens/Routine/hooks/useMinuteClock";
 
 import { buildRoutinesHomeSection } from "../models/RoutinesHomeSectionUIModel";
@@ -23,6 +23,7 @@ interface Params {
 function useRoutineHomeViewModel(params: Params) {
   const { enabled, ownerIds, ownersKey } = params;
   const { t } = useTranslation();
+  const languageTag = useLocaleTag();
   const query = useQuery<RoutineHome>({
     cacheKey: routineKeys.home(ownersKey),
     enabled,
@@ -50,7 +51,13 @@ function useRoutineHomeViewModel(params: Params) {
   }, [clock.today, today]);
 
   const section = home
-    ? buildRoutinesHomeSection({ clock, home, struck: marks.lingering, t })
+    ? buildRoutinesHomeSection({
+        clock,
+        home,
+        languageTag,
+        struck: marks.lingering,
+        t,
+      })
     : null;
 
   const hasSection = section !== null;
@@ -73,6 +80,25 @@ function useRoutineHomeViewModel(params: Params) {
     lastSeen: getRoutinesSeen(),
     onRetry: () => {
       void query.refetch();
+    },
+    // Spec 191 FR 18: "+step" of a goal row (the step that reaches the goal lingers 4 s with "Undo") and that "Undo".
+    onRoutineGoalAdd: (taskId: string, dueDate: string) => {
+      const row = home?.pending.find(
+        (item) => item.taskId === taskId && item.dueDate === dueDate,
+      );
+
+      if (row) {
+        void marks.goalAdd(row);
+      }
+    },
+    onRoutineGoalUndo: (taskId: string, dueDate: string) => {
+      const row = marks.lingering.find(
+        (item) => item.taskId === taskId && item.dueDate === dueDate,
+      );
+
+      if (row) {
+        void marks.goalUndo(row);
+      }
     },
     onRoutineOpen: (taskId: string) =>
       push(`/routines/today?date=${home?.today ?? clock.today}&task=${taskId}`),

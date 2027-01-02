@@ -537,3 +537,117 @@ describe("the gaps of the payload", () => {
     expect(model.dayDetail("2026-12-22")?.lines.join(" ")).toContain("22:42");
   });
 });
+
+describe("goal tasks (spec 191 FR 19)", () => {
+  function goalModel(
+    days: Parameters<typeof dayFixture>[1][],
+    dates: string[],
+    patch: Partial<ReturnType<typeof historyFixture>> = {},
+  ) {
+    return new RoutineTaskHistoryUIModel(
+      historyFixture({
+        days: dates.map((date, index) => dayFixture(date, days[index])),
+        ...patch,
+      }),
+      contextFixture(),
+    );
+  }
+
+  function goalOf(total: number) {
+    return { goal: { goal: 8, step: 1, total, unit: "GLASSES" as const } };
+  }
+
+  it("SHOULD show the total of the day: green at the goal, amber below it, grey 0 without entries, P when skipped", () => {
+    const model = goalModel(
+      [
+        { ...goalOf(8), state: "DONE" },
+        { ...goalOf(5), state: "OVERDUE" },
+        { ...goalOf(0), state: "MISSED" },
+        { ...goalOf(8), state: "SKIPPED" },
+      ],
+      ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"],
+    );
+
+    expect(model.cell("2026-12-20")).toMatchObject({
+      look: "done",
+      short: "8",
+    });
+    expect(model.cell("2026-12-21")).toMatchObject({
+      look: "overdue",
+      short: "5",
+    });
+    expect(model.cell("2026-12-22")).toMatchObject({
+      look: "skipped",
+      short: "0",
+    });
+    expect(model.cell("2026-12-23")).toMatchObject({
+      look: "skipped",
+      short: "S",
+    });
+  });
+
+  it("SHOULD keep today in progress with its quantity", () => {
+    const model = goalModel([{ ...goalOf(3) }], ["2026-12-24"]);
+
+    expect(model.cell("2026-12-24")).toMatchObject({
+      look: "planned",
+      short: "3",
+    });
+  });
+
+  it("SHOULD put the progress on the day detail AND allow the entries inside the 7 day window", () => {
+    const model = goalModel(
+      [
+        { ...goalOf(5), state: "OVERDUE" },
+        { ...goalOf(5), state: "OVERDUE" },
+      ],
+      ["2026-12-21", "2026-12-10"],
+    );
+    const near = model.dayDetail("2026-12-21");
+    const far = model.dayDetail("2026-12-10");
+
+    expect(near?.lines[0]).toBe("5 of 8 glasses");
+    expect(near?.goal).toEqual({ canLog: true, step: 1 });
+    expect(far?.goal?.canLog).toBe(false);
+  });
+
+  it("SHOULD NOT offer Mark done OR the undo of the own done mark on a goal day", () => {
+    const model = goalModel(
+      [
+        {
+          ...goalOf(8),
+          actions: ["MARK_DONE", "SKIP", "UNDO"],
+          mark: markFixture({ doneOn: "2026-12-21" }),
+          state: "DONE",
+        },
+      ],
+      ["2026-12-21"],
+    );
+    const detail = model.dayDetail("2026-12-21");
+
+    expect(detail?.canMarkDone).toBe(false);
+    expect(detail?.canUndo).toBe(false);
+    expect(detail?.canSkip).toBe(true);
+  });
+
+  it("SHOULD give the chart its series AND the unit of the last stored day", () => {
+    const series = {
+      average: 7.1,
+      currentGoal: 8,
+      days: [{ date: "2026-12-23", goal: 8, total: 6 }],
+    };
+    const model = goalModel(
+      [{ ...goalOf(6), state: "OVERDUE" }],
+      ["2026-12-23"],
+      {
+        goalSeries: series,
+      },
+    );
+
+    expect(model.goalChart).toEqual({
+      series,
+      unit: { unit: "GLASSES", unitLabel: undefined },
+    });
+    expect(modelFixture().goalChart).toBeNull();
+  });
+});

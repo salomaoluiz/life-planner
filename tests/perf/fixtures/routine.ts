@@ -213,11 +213,28 @@ const routineComments = {
   },
 };
 
+// Spec 191: the entries of one goal day (`GET /routines/tasks/:taskId/goal-days/:dueDate`).
+const routineGoalDay = {
+  allowedDates: ["2026-12-21", "2026-12-20"],
+  day: {
+    canLog: true,
+    dueDate: "2026-12-21",
+    entryCount: 1,
+    goal: 8,
+    state: "IN_PROGRESS",
+    taskId: "task-1",
+    total: 3,
+    unit: "GLASSES",
+  },
+  entries: [{ amount: 3, id: "entry-1", loggedAt: "2026-12-21T11:14:00.000Z" }],
+};
+
 export {
   routineComments,
   routineDay,
   routineDetail,
   routineExpenseCandidates,
+  routineGoalDay,
   routineHome,
   routineItem,
   routinesPage,

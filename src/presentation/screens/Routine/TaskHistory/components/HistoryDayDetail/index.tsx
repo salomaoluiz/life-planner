@@ -63,6 +63,17 @@ function HistoryDayDetail({
           },
         ]
       : []),
+    ...(detail.goal?.canLog
+      ? [
+          {
+            key: "goalEntries",
+            kind: "ink" as const,
+            label: t("routines.goal.dayEntries"),
+            onPress: () => vm.onGoalEntries(date, detail.goal?.step ?? 1),
+            testID: ids.dayGoalEntries,
+          },
+        ]
+      : []),
     ...(detail.canSkip
       ? [
           {

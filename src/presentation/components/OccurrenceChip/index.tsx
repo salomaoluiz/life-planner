@@ -18,6 +18,8 @@ export interface OccurrenceChipProps {
   /** The task name; two lines, then an ellipsis */
   label: string;
   onPress: () => void;
+  /** Spec 191: a past goal day below the goal, the amber look (its "3/8" is the `subLabel`) */
+  partial?: boolean;
   /** The 2 px accent ring of the occurrence whose detail is open */
   selected?: boolean;
   /** `done`/`skipped` have no border, `pending` a solid one, `overdue` the danger tint, `missed` (spec 179) a dashed one */
@@ -88,13 +90,17 @@ function OccurrenceChip(props: OccurrenceChipProps) {
     },
   }[props.state];
   function borderWidthOf(): number {
-    if (!look.border) {
+    if (!shown.border) {
       return 0;
     }
 
     return props.state === "missed" ? MISSED_BORDER_WIDTH : 1;
   }
-  const iconColor = props.state === "pending" ? colors.textSecondary : look.fg;
+  const partial = props.partial === true && props.state !== "done";
+  const shown = partial
+    ? { bg: colors.warningSoft, border: undefined, fg: colors.warning }
+    : look;
+  const iconColor = props.state === "pending" ? colors.textSecondary : shown.fg;
   const styles = StyleSheet.create({
     badge: { position: "absolute", right: BADGE_CORNER, top: BADGE_CORNER },
     ring: {
@@ -116,8 +122,8 @@ function OccurrenceChip(props: OccurrenceChipProps) {
     },
     root: {
       alignItems: "center",
-      backgroundColor: look.bg,
-      borderColor: look.border,
+      backgroundColor: shown.bg,
+      borderColor: shown.border,
       borderRadius: radius.sm,
       borderStyle: props.state === "missed" ? "dashed" : "solid",
       borderWidth: borderWidthOf(),
@@ -138,7 +144,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
 
   const name = (
     <Text.Caption
-      color={look.fg}
+      color={shown.fg}
       lineHeight={LINE_HEIGHT}
       numberOfLines={2}
       size={12}

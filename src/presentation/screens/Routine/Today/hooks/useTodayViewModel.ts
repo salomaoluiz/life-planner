@@ -25,6 +25,7 @@ import { TranslationKeys } from "@presentation/i18n/types";
 import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import { buildModalPath } from "@screens/Navigation/models/modalPath";
+import useGoalEntryMutations from "@screens/Routine/hooks/useGoalEntryMutations";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useMinuteClock from "@screens/Routine/hooks/useMinuteClock";
 import useOccurrenceMutations from "@screens/Routine/hooks/useOccurrenceMutations";
@@ -200,6 +201,10 @@ function useTodayViewModel() {
   const requestMutations = useRequestMutations(mutations.notify);
   const swapRequests = useSwapRequests();
   const today = day?.today ?? clock.today;
+  const goalMutations = useGoalEntryMutations({
+    notify: mutations.notify,
+    today,
+  });
   const current = day?.date ?? date ?? today;
   const isToday = current === today;
   const isFuture = current > today;
@@ -494,6 +499,31 @@ function useTodayViewModel() {
       if (occurrence) {
         void mutations.markDone(occurrence);
       }
+    },
+    // Spec 191 FR 7, 16: "+step" logs the step of the task, "Undo" removes the last entry of the day and "Other value" opens
+    // the entries modal (the menu has closed first).
+    onGoalAdd: (model: OccurrenceUI) => {
+      const goal = model.occurrence.goal;
+
+      if (goal) {
+        void goalMutations.add({
+          amount: goal.step,
+          dueDate: model.dueDate,
+          taskId: model.taskId,
+        });
+      }
+    },
+    onGoalOther: (model: OccurrenceUI) =>
+      openLater(() =>
+        openModal("routines_goal_entries", {
+          ...paramsOf(model),
+          routineName: day?.routines[model.occurrence.routineId]?.name ?? "",
+          step: String(model.occurrence.goal?.step ?? 1),
+          taskName: model.name,
+        }),
+      ),
+    onGoalUndo: (model: OccurrenceUI) => {
+      void goalMutations.undoLast(model.taskId, model.dueDate);
     },
     onGroupChange: (value: string) =>
       ui.setGroup(value === "PERSON" || value === "ROOM" ? value : "PERIOD"),

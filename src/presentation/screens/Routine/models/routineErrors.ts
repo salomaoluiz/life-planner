@@ -15,6 +15,14 @@ export type RoutineErrorCode =
   | "EXPENSE_PLAN_REMOVE_FIRST"
   | "EXPENSE_SOURCE_NOT_ALLOWED"
   | "FREQUENCY_INVALID"
+  | "GOAL_DATE_NOT_ALLOWED"
+  | "GOAL_ENTRY_LIMIT"
+  | "GOAL_ENTRY_NOT_FOUND"
+  | "GOAL_FREQUENCY_NOT_ALLOWED"
+  | "GOAL_INVALID"
+  | "GOAL_NOT_SET"
+  | "GOAL_PERSONAL_ONLY"
+  | "GOAL_TASK_USE_ENTRIES"
   | "ICON_NOT_FOUND"
   | "LAST_DONE_INVALID"
   | "MARK_DATE_NOT_DUE"
@@ -30,6 +38,7 @@ export type RoutineErrorCode =
   | "NOTE_NOT_ALLOWED"
   | "NOTE_TOO_LONG"
   | "OCCURRENCE_NOT_FOUND"
+  | "OCCURRENCE_SKIPPED"
   | "OWNER_NOT_MEMBER"
   | "POINTS_DISABLED"
   | "REDEMPTION_NOT_OPEN"
@@ -95,6 +104,14 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   EXPENSE_PLAN_REMOVE_FIRST: "routines.errors.EXPENSE_PLAN_REMOVE_FIRST",
   EXPENSE_SOURCE_NOT_ALLOWED: "routines.errors.EXPENSE_SOURCE_NOT_ALLOWED",
   FREQUENCY_INVALID: "routines.errors.FREQUENCY_INVALID",
+  GOAL_DATE_NOT_ALLOWED: "routines.errors.GOAL_DATE_NOT_ALLOWED",
+  GOAL_ENTRY_LIMIT: "routines.errors.GOAL_ENTRY_LIMIT",
+  GOAL_ENTRY_NOT_FOUND: "routines.errors.GOAL_ENTRY_NOT_FOUND",
+  GOAL_FREQUENCY_NOT_ALLOWED: "routines.errors.GOAL_FREQUENCY_NOT_ALLOWED",
+  GOAL_INVALID: "routines.errors.GOAL_INVALID",
+  GOAL_NOT_SET: "routines.errors.GOAL_NOT_SET",
+  GOAL_PERSONAL_ONLY: "routines.errors.GOAL_PERSONAL_ONLY",
+  GOAL_TASK_USE_ENTRIES: "routines.errors.GOAL_TASK_USE_ENTRIES",
   ICON_NOT_FOUND: "routines.errors.ICON_NOT_FOUND",
   LAST_DONE_INVALID: "routines.errors.LAST_DONE_INVALID",
   MARK_DATE_NOT_DUE: "routines.errors.MARK_DATE_NOT_DUE",
@@ -110,6 +127,7 @@ const MESSAGES: Record<RoutineErrorCode, TranslationKeys> = {
   NOTE_NOT_ALLOWED: "routines.errors.NOTE_NOT_ALLOWED",
   NOTE_TOO_LONG: "routines.errors.NOTE_TOO_LONG",
   OCCURRENCE_NOT_FOUND: "routines.errors.OCCURRENCE_NOT_FOUND",
+  OCCURRENCE_SKIPPED: "routines.errors.OCCURRENCE_SKIPPED",
   OWNER_NOT_MEMBER: "routines.errors.OWNER_NOT_MEMBER",
   POINTS_DISABLED: "routines.errors.POINTS_DISABLED",
   REDEMPTION_NOT_OPEN: "routines.errors.REDEMPTION_NOT_OPEN",
@@ -226,6 +244,11 @@ export function routineErrorKey(error: unknown): TranslationKeys {
     reason in PLAN_NOT_ALLOWED
   ) {
     return PLAN_NOT_ALLOWED[reason as keyof typeof PLAN_NOT_ALLOWED];
+  }
+
+  // Spec 191 FR 13: the move to a family is refused while tasks carry a goal (the modal adds the count).
+  if (code === "GOAL_PERSONAL_ONLY" && reason === "MOVE") {
+    return "routines.goal.moveBlocked";
   }
 
   return code ? MESSAGES[code] : "routines.errors.generic";

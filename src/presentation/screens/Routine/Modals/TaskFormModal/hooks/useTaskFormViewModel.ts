@@ -79,6 +79,7 @@ import {
   canCountFromLastDone,
   effectiveMaintenance,
   fromTask,
+  goalAmountError,
   isFromLastDone,
   planShown,
   TaskFormInput,
@@ -476,7 +477,8 @@ function useTaskFormViewModel() {
 
   return {
     ...form,
-    canCountFromLastDone: canCountFromLastDone(form.state),
+    canCountFromLastDone:
+      canCountFromLastDone(form.state) && !form.state.goalOn,
     // Spec 190 FR 23: the comments of the task, for the delete confirmation.
     commentCount: existing?.commentCount ?? 0,
     confirmDelete,
@@ -486,6 +488,24 @@ function useTaskFormViewModel() {
     expensePlan,
     floating,
     formError,
+    // Spec 191: the quantity goal block. A family routine has the switch off; an edit says the change applies from today and
+    // that past days keep the old unit when the unit changed.
+    goal: {
+      amountError: goalAmountError(form.state, "goalAmount"),
+      changeHint: isEditing && form.state.goalHad,
+      frequencyHint: form.state.goalOn,
+      labelError:
+        form.triedSave &&
+        form.state.goalOn &&
+        form.state.goalUnit === "CUSTOM" &&
+        form.state.goalUnitLabel.trim() === "",
+      personalOnly: isFamily,
+      stepError: goalAmountError(form.state, "goalStep"),
+      unitChanged:
+        isEditing &&
+        existing?.goal !== undefined &&
+        existing.goal.unit !== form.state.goalUnit,
+    },
     isEditing,
     isFamily,
     isLoading: isEditing && !existing && !loaded,

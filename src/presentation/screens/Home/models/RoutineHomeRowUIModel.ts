@@ -1,6 +1,9 @@
 import { RoutineHomeRoutine } from "@domain/entities/routine/RoutineHomeEntities";
+import { formatGoalAmount } from "@domain/services/routine/routineGoalAmount";
 import { HomeRow } from "@domain/services/routine/routineHomeRows";
 import { TranslationKeys } from "@presentation/i18n/types";
+import { goalPct } from "@screens/Routine/models/GoalUIModel";
+import { goalUnitText } from "@screens/Routine/models/goalUnitText";
 
 export type HomeTranslate = (
   key: TranslationKeys,
@@ -15,6 +18,15 @@ export interface RoutineHomeRowUIModel {
   // The routine color of the data (undefined = the kit accent).
   dotTint?: string;
   dueDate: string;
+  // Spec 191 FR 18: a goal row shows "5 de 8 copos", a thin bar and "+step" in place of the circle; null on the other rows.
+  goal: null | {
+    addLabel: string;
+    done: boolean;
+    pct: number;
+    progress: string;
+    stepLabel: string;
+    undoLabel: string;
+  };
   name: string;
   overdue: boolean;
   // Spec 189 FR 24: "N pts" on a pending row, the green "+N" on the ticked one; null without points.
@@ -37,6 +49,7 @@ export function buildRoutineHomeRow(
   item: HomeRow,
   routines: Record<string, RoutineHomeRoutine>,
   t: HomeTranslate,
+  languageTag = "en-US",
 ): RoutineHomeRowUIModel {
   const { row } = item;
   const routine = routines[row.routineId];
@@ -55,6 +68,7 @@ export function buildRoutineHomeRow(
     ),
     dotTint: routine?.color || undefined,
     dueDate: row.dueDate,
+    goal: row.goal ? goalOf(row.goal, item.struck, t, languageTag) : null,
     name: row.name,
     overdue,
     points:
@@ -77,6 +91,33 @@ export function buildRoutineHomeRow(
     struck: item.struck,
     taskId: row.taskId,
     timeLabel: timeLabelOf(row, overdue, t),
+  };
+}
+
+// Spec 191 FR 18: the progress of a goal row, "Undo" for the 4 s it lingers after reaching the goal.
+function goalOf(
+  goal: NonNullable<HomeRow["row"]["goal"]>,
+  struck: boolean,
+  t: HomeTranslate,
+  languageTag: string,
+): NonNullable<RoutineHomeRowUIModel["goal"]> {
+  const total = struck ? Math.max(goal.total, goal.goal) : goal.total;
+  const progress = t("routines.goal.progress", {
+    goal: formatGoalAmount(goal.goal, languageTag),
+    total: formatGoalAmount(total, languageTag),
+    unit: goalUnitText(t, goal, goal.goal),
+  });
+
+  return {
+    addLabel: t("routines.goal.addA11y", {
+      step: formatGoalAmount(goal.step, languageTag),
+      unit: goalUnitText(t, goal, goal.step),
+    }),
+    done: struck,
+    pct: goalPct(total, goal.goal),
+    progress: struck ? `${progress} ${t("routines.goal.done")}` : progress,
+    stepLabel: `+${formatGoalAmount(goal.step, languageTag)}`,
+    undoLabel: t("routines.goal.undo"),
   };
 }
 

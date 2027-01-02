@@ -336,3 +336,85 @@ describe("fallbacks and branches", () => {
     expect(() => card(empty)).toThrow();
   });
 });
+
+describe("goal tasks (spec 191)", () => {
+  it("SHOULD lead the body of a reminder with the progress of the goal", () => {
+    const result = card(
+      row([
+        {
+          snapshot: {
+            description: "Read",
+            goal: { goal: 20, total: 12, unit: "PAGES" },
+            routineEvent: "REMINDER",
+            routineName: "Studies",
+            taskName: "Read",
+            timeOfDay: "21:00",
+          },
+          type: "ROUTINE_REMINDER",
+        },
+      ]),
+    );
+
+    expect(result.body).toContain(
+      "notifications.routineNotice.body.goalProgress",
+    );
+    expect(result.body).toContain('"total":"12"');
+    expect(result.body).toContain('"goal":"20"');
+    expect(result.body).toContain("routines.goal.unit.PAGES_other");
+  });
+
+  it("SHOULD read a custom unit by its name AND leave out a unit it does not know", () => {
+    const custom = card(
+      row([
+        {
+          snapshot: {
+            description: "Laps",
+            goal: { goal: 3, total: 1, unit: "CUSTOM", unitLabel: "laps" },
+            routineEvent: "REMINDER",
+            taskName: "Laps",
+          },
+          type: "ROUTINE_REMINDER",
+        },
+      ]),
+    );
+    const unknown = card(
+      row([
+        {
+          snapshot: {
+            description: "Laps",
+            goal: { goal: 3, total: 1, unit: "FUTURE" },
+            routineEvent: "REMINDER",
+            taskName: "Laps",
+          },
+          type: "ROUTINE_REMINDER",
+        },
+      ]),
+    );
+
+    expect(custom.body).toContain("laps");
+    expect(unknown.body).not.toContain("goalProgress");
+  });
+
+  it("SHOULD add the habits line to the day summary", () => {
+    const result = card(
+      row([
+        {
+          snapshot: {
+            count: 2,
+            description: "Habits",
+            labels: ["Water 8 glasses", "Read 20 pages"],
+            more: 1,
+            routineEvent: "DAY_HABITS",
+          },
+          type: "ROUTINE_DAY",
+        },
+      ]),
+    );
+
+    expect(result.kind).toBe("SUMMARY");
+    expect(result.body).toContain(
+      "notifications.routineNotice.body.habitsLine",
+    );
+    expect(result.body).toContain("Water 8 glasses, Read 20 pages");
+  });
+});

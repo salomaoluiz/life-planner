@@ -77,6 +77,8 @@ const notifications = {
       TURN: "VEZ NÃO FEITA",
     },
     body: {
+      goalProgress: "{{task}}: {{total}} de {{goal}} {{unit}}",
+      habitsLine: "Hábitos: {{list}}",
       lastChance: "última chance hoje",
       late: "Era às {{time}}",
       summaryOverdue: "{{count}} atrasadas",
