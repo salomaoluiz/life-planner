@@ -9,6 +9,7 @@ import {
 } from "@domain/entities/routine/RoutineEntities";
 
 import RoutineCommentModel from "./RoutineCommentModel";
+import RoutineGoalModel from "./RoutineGoalModel";
 import RoutineOccurrenceModel from "./RoutineOccurrenceModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
@@ -52,6 +53,9 @@ class RoutineHistoryModel {
       date: data.date,
       daysEarly: Number(data.daysEarly ?? 0),
       daysLate: typeof data.daysLate === "number" ? data.daysLate : null,
+      ...(RoutineGoalModel.toOccurrenceGoal(data.goal)
+        ? { goal: RoutineGoalModel.toOccurrenceGoal(data.goal) }
+        : {}),
       kind: data.kind === "OFF_SCHEDULE" ? "OFF_SCHEDULE" : "DUE",
       mark: data.mark ? RoutineHistoryModel.toMark(data.mark as Json) : null,
       ownerUserId: text(data.ownerUserId),
@@ -74,6 +78,10 @@ class RoutineHistoryModel {
       days: ((data.days as Json[]) ?? [])
         .map((day) => RoutineHistoryModel.toDay(day))
         .filter((day): day is RoutineHistoryDay => day !== null),
+      // Spec 191: the 30 day chart of a goal task.
+      ...(RoutineGoalModel.toSeries(data.goalSeries)
+        ? { goalSeries: RoutineGoalModel.toSeries(data.goalSeries) }
+        : {}),
       month: String(data.month ?? ""),
       people: Object.fromEntries(
         Object.entries(people).map(([id, person]) => [

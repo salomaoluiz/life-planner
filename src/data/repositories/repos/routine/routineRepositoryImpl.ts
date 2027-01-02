@@ -7,6 +7,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
 
   return {
     acceptSwapRequest: async (id) => datasource.acceptSwapRequest(id),
+    addGoalEntry: async (params) => datasource.addGoalEntry(params),
     addTemplateTasks: async (params) => datasource.addTemplateTasks(params),
     archiveReward: async (id) => datasource.archiveReward(id),
     cancelRedemption: async (id) => datasource.cancelRedemption(id),
@@ -23,6 +24,9 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     createRoutineRoom: async (params) => datasource.createRoutineRoom(params),
     createRoutineTask: async (params) => datasource.createRoutineTask(params),
     createSwapRequest: async (params) => datasource.createSwapRequest(params),
+    deleteGoalEntry: async (id) => datasource.deleteGoalEntry(id),
+    deleteLastGoalEntry: async (params) =>
+      datasource.deleteLastGoalEntry(params),
     deleteMark: async (params) => datasource.deleteMark(params),
     deleteOccurrenceComment: async (id) =>
       datasource.deleteOccurrenceComment(id),
@@ -35,6 +39,7 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getExpenseCandidates: async (params) =>
       datasource.getExpenseCandidates(params),
     getExpenses: async (params) => datasource.getExpenses(params),
+    getGoalDay: async (params) => datasource.getGoalDay(params),
     getOccurrenceComments: async (params) =>
       datasource.getOccurrenceComments(params),
     getPoints: async (familyId) => datasource.getPoints(familyId),

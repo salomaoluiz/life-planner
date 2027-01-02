@@ -2070,3 +2070,140 @@ describe("occurrence comments (spec 190)", () => {
     ).rejects.toMatchObject({ routineCode: "NOT_COMMENT_AUTHOR" });
   });
 });
+
+describe("goal entries (spec 191)", () => {
+  const day = {
+    canLog: true,
+    dueDate: "2026-12-24",
+    entryCount: 1,
+    goal: 3,
+    state: "IN_PROGRESS",
+    taskId: "t-1",
+    total: 1,
+    unit: "GLASSES",
+  };
+
+  it("SHOULD post the entry with the amount AND the client id, and read the answer", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      day,
+      entry: { amount: 1, id: "e-1", loggedAt: "2026-12-24T10:00:00.000Z" },
+    });
+
+    const result = await routineApi.addGoalEntry({
+      amount: 1,
+      clientId: "c-1",
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/goal-days/2026-12-24/entries",
+      { amount: 1, clientId: "c-1" },
+    );
+    expect(result.entry.id).toBe("e-1");
+    expect(result.day.total).toBe(1);
+    expect(result.mark).toBeUndefined();
+  });
+
+  it("SHOULD read the mark AND the consumption of the entry that reached the goal", async () => {
+    jest.mocked(api.post).mockResolvedValue({
+      consumption: [],
+      day: { ...day, state: "DONE", total: 3 },
+      entry: { amount: 1, id: "e-1", loggedAt: "x" },
+      mark: {
+        consumption: [],
+        item: {
+          dueDate: "2026-12-24",
+          mark: { id: "m-1", status: "DONE" },
+          routineId: "r-1",
+          state: "DONE",
+          task: { name: "Water" },
+        },
+      },
+    });
+
+    const result = await routineApi.addGoalEntry({
+      amount: 1,
+      clientId: "c-1",
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+
+    expect(result.mark?.state).toBe("DONE");
+    expect(result.consumption).toEqual([]);
+  });
+
+  it("SHOULD delete the last entry AND one entry, reading undoneMark", async () => {
+    jest
+      .mocked(api.delete)
+      .mockResolvedValueOnce({ day, removedEntryId: "e-1", undoneMark: true })
+      .mockResolvedValueOnce({ day });
+
+    const last = await routineApi.deleteLastGoalEntry({
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+    const one = await routineApi.deleteGoalEntry("e-2");
+
+    expect(api.delete).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/tasks/t-1/goal-days/2026-12-24/entries/last",
+    );
+    expect(api.delete).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/goal-entries/e-2",
+    );
+    expect(last).toMatchObject({ removedEntryId: "e-1", undoneMark: true });
+    expect(one.undoneMark).toBe(false);
+  });
+
+  it("SHOULD read the goal day", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      allowedDates: ["2026-12-24"],
+      day,
+      entries: [],
+    });
+
+    const view = await routineApi.getGoalDay({
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/goal-days/2026-12-24",
+    );
+    expect(view.allowedDates).toEqual(["2026-12-24"]);
+  });
+
+  it("SHOULD map the goal codes to a RoutineRefused with reason AND taskCount", async () => {
+    jest.mocked(api.patch).mockRejectedValueOnce(
+      new ApiBusinessError(
+        "no",
+        422,
+        {},
+        {
+          code: "GOAL_PERSONAL_ONLY",
+          details: { reason: "MOVE", taskCount: 2 },
+        },
+      ),
+    );
+
+    await expect(
+      routineApi.updateRoutine({ id: "r-1", ownerId: "f-1" } as never),
+    ).rejects.toMatchObject({
+      details: { taskCount: 2 },
+      reason: "MOVE",
+      routineCode: "GOAL_PERSONAL_ONLY",
+    });
+
+    jest
+      .mocked(api.delete)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("no", 404, {}, { code: "GOAL_ENTRY_NOT_FOUND" }),
+      );
+
+    await expect(routineApi.deleteGoalEntry("e-1")).rejects.toMatchObject({
+      routineCode: "GOAL_ENTRY_NOT_FOUND",
+    });
+  });
+});

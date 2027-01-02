@@ -117,3 +117,52 @@ describe("routineWeekActions (FR 15-16)", () => {
     expect(result).not.toContain("pass");
   });
 });
+
+describe("goal tasks (spec 191 FR 18)", () => {
+  const goal = { goal: 8, step: 1, total: 3, unit: "GLASSES" as const };
+
+  it("SHOULD offer +step, Other value AND Undo instead of Mark done", () => {
+    expect(actions("2026-12-23", { goal }).actions).toEqual([
+      "goalAdd",
+      "goalOther",
+      "goalUndo",
+      "skip",
+      "change",
+      "pass",
+      "swap",
+      "markBy",
+      "open",
+      "history",
+    ]);
+  });
+
+  it("SHOULD leave Undo out WHEN nothing was logged", () => {
+    const result = actions("2026-12-23", {
+      goal: { ...goal, total: 0 },
+    }).actions;
+
+    expect(result).toContain("goalAdd");
+    expect(result).not.toContain("goalUndo");
+  });
+
+  it("SHOULD keep +step on an auto done day AND hide the undo of its own mark", () => {
+    const result = actions("2026-12-23", {
+      goal: { ...goal, total: 8 },
+      mark: weekMark(),
+    }).actions;
+
+    expect(result).toContain("goalAdd");
+    expect(result).not.toContain("undo");
+    expect(result).not.toContain("skip");
+  });
+
+  it("SHOULD offer only the undo of the skip WHEN the day was skipped", () => {
+    const result = actions("2026-12-23", {
+      goal,
+      mark: weekMark({ status: "SKIPPED" }),
+    }).actions;
+
+    expect(result).toContain("undo");
+    expect(result).not.toContain("goalAdd");
+  });
+});

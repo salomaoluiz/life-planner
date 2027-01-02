@@ -14,6 +14,10 @@ export type WeekAction =
   | "comments"
   | "done"
   | "doNow"
+  // Spec 191 FR 18: a goal task logs "+step", "Other value" (the entries modal) and "Undo" (the last entry) instead of "Mark done".
+  | "goalAdd"
+  | "goalOther"
+  | "goalUndo"
   | "history"
   | "markBy"
   // Spec 185 FR 22: "Mark done with a note" follows the mark entry; the screen adds it (this service lists the base actions).
@@ -65,7 +69,19 @@ export function routineWeekActions(input: WeekActionsInput): WeekActions {
   const marked = item.mark !== null;
   const actions: WeekAction[] = [];
 
-  if (marking && !marked) {
+  const goal = item.goal;
+
+  if (marking && goal && item.mark?.status !== "SKIPPED") {
+    actions.push("goalAdd", "goalOther");
+
+    if (goal.total > 0) {
+      actions.push("goalUndo");
+    }
+
+    if (!marked) {
+      actions.push("skip");
+    }
+  } else if (marking && !marked) {
     actions.push(item.dueDate > today ? "doNow" : "done", "skip");
   }
 
@@ -89,7 +105,8 @@ export function routineWeekActions(input: WeekActionsInput): WeekActions {
     actions.push("cancel");
   }
 
-  if (marking && marked) {
+  // Spec 191: the `DONE` of a goal task is the entries' to undo (the API answers GOAL_TASK_USE_ENTRIES).
+  if (marking && marked && !(goal && item.mark?.status === "DONE")) {
     actions.push("undo");
   }
 

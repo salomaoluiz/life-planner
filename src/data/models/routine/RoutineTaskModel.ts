@@ -18,6 +18,7 @@ import {
 } from "@domain/services/routine/routineWeight";
 
 import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
+import RoutineGoalModel from "./RoutineGoalModel";
 import RoutineStockModel from "./RoutineStockModel";
 
 type Json = Record<string, unknown>;
@@ -160,6 +161,10 @@ class RoutineTaskModel {
       endDate: typeof data.endDate === "string" ? data.endDate : null,
       expensePlan: RoutineExpensePlanModel.toPlan(data.expensePlan),
       frequency: RoutineTaskModel.toFrequency(data.frequency),
+      // Spec 191: absent without a goal.
+      ...(RoutineGoalModel.toTaskGoal(data.goal)
+        ? { goal: RoutineGoalModel.toTaskGoal(data.goal) }
+        : {}),
       history: RoutineTaskModel.toHistory(data.history),
       id: String(data.id),
       lastDoneBefore:

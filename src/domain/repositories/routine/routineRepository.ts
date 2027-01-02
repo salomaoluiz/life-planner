@@ -42,6 +42,11 @@ import {
   UnlinkRoutineExpenseInput,
 } from "@domain/entities/routine/RoutineExpenseEntities";
 import { RoutineMarkExpense } from "@domain/entities/routine/RoutineExpensePlanEntities";
+import {
+  RoutineGoalDay,
+  RoutineGoalDayView,
+  RoutineGoalEntry,
+} from "@domain/entities/routine/RoutineGoalEntities";
 import { RoutineHome } from "@domain/entities/routine/RoutineHomeEntities";
 import { RoutineMaintenance } from "@domain/entities/routine/RoutineMaintenanceEntities";
 import {
@@ -71,6 +76,21 @@ import {
   TemplateTaskInput,
 } from "@domain/entities/routine/RoutineTemplateEntities";
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
+
+// Spec 191: one goal day (task + date) and the entry it takes.
+export interface AddGoalEntryParams extends GoalDayParams {
+  amount: number;
+  // One per tap: a retry of the same tap carries the same id (the API answers the stored entry).
+  clientId: string;
+}
+
+export interface AddGoalEntryResult {
+  // What the API answered for the entry; `mark` is the answer of `PUT /marks` for the `DONE` this entry created.
+  consumption?: RoutineConsumption[];
+  day: RoutineGoalDay;
+  entry: RoutineGoalEntry;
+  mark?: SetMarkResult;
+}
 
 export interface AddTemplateTasksParams {
   // Spec 185: the language of the rooms the batch may seed.
@@ -141,6 +161,12 @@ export interface CreateSwapRequestParams {
   swapTaskId?: string;
   targetUserId: null | string;
   taskId: string;
+}
+
+export interface DeleteGoalEntryResult {
+  day: RoutineGoalDay;
+  // The `DONE` mark of the day went away with the entry.
+  undoneMark: boolean;
 }
 
 export interface DeleteMarkParams {
@@ -245,6 +271,11 @@ export interface GetTaskTurnsParams {
   to?: string;
 }
 
+export interface GoalDayParams {
+  dueDate: string;
+  taskId: string;
+}
+
 export interface MarkCommentsReadParams extends CommentOccurrenceParams {
   lastReadAt: string;
 }
@@ -269,6 +300,8 @@ export interface RequestRedemptionResult {
 export type RoutineRepository = {
   // Spec 177 FR 12: the acceptor gets the request and the overrides it wrote.
   acceptSwapRequest(id: string): Promise<SwapRequestResult>;
+  // Spec 191: the entries of a goal day (the API runs the auto mark in the same transaction).
+  addGoalEntry(params: AddGoalEntryParams): Promise<AddGoalEntryResult>;
   // Spec 184 FR 25: `skipped` lists the names that already existed (never created twice).
   addTemplateTasks(
     params: AddTemplateTasksParams,
@@ -295,6 +328,10 @@ export type RoutineRepository = {
   createSwapRequest(
     params: CreateSwapRequestParams,
   ): Promise<RoutineSwapRequest>;
+  deleteGoalEntry(id: string): Promise<DeleteGoalEntryResult>;
+  deleteLastGoalEntry(
+    params: GoalDayParams,
+  ): Promise<DeleteGoalEntryResult & { removedEntryId: string }>;
   deleteMark(params: DeleteMarkParams): Promise<void>;
   deleteOccurrenceComment(id: string): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
@@ -309,6 +346,7 @@ export type RoutineRepository = {
   ): Promise<RoutineExpenseCandidatesPage>;
   // Spec 187: the finance rows linked to the routine in one month, with the summary on the first page.
   getExpenses(params: GetRoutineExpensesParams): Promise<RoutineExpensePage>;
+  getGoalDay(params: GoalDayParams): Promise<RoutineGoalDayView>;
   getOccurrenceComments(
     params: CommentOccurrenceParams,
   ): Promise<RoutineCommentThread>;

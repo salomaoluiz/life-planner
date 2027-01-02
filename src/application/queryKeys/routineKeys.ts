@@ -53,6 +53,14 @@ export const routineKeys = {
   ],
   expensesAll: (): Key => [ROOT, "expenses"],
   expensesOf: (routineId: string): Key => [ROOT, "expenses", routineId],
+  // Spec 191: one goal day (task + date); the prefix is every goal day.
+  goalDay: (taskId: string, dueDate: string): Key => [
+    ROOT,
+    "goal-day",
+    taskId,
+    dueDate,
+  ],
+  goalDays: (): Key => [ROOT, "goal-day"],
   home: (ownersKey: string): Key => [ROOT, "home", ownersKey],
   homes: (): Key => [ROOT, "home"],
   list: (ownerId: string, archived: boolean): Key => [

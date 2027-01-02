@@ -2,6 +2,7 @@ import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
 import RoutineCommentModel from "@data/models/routine/RoutineCommentModel";
 import RoutineExpenseModel from "@data/models/routine/RoutineExpenseModel";
 import RoutineExpensePlanModel from "@data/models/routine/RoutineExpensePlanModel";
+import RoutineGoalModel from "@data/models/routine/RoutineGoalModel";
 import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
 import RoutineHomeModel from "@data/models/routine/RoutineHomeModel";
 import RoutineMaintenanceModel from "@data/models/routine/RoutineMaintenanceModel";
@@ -18,6 +19,7 @@ import RoutineTaskModel from "@data/models/routine/RoutineTaskModel";
 import RoutineTemplateModel from "@data/models/routine/RoutineTemplateModel";
 import RoutineWeekModel from "@data/models/routine/RoutineWeekModel";
 import { RoutineDatasource } from "@data/repositories/repos/routine/routineDatasource";
+import { SetMarkResult } from "@domain/repositories/routine";
 import {
   markWriteBody,
   taskWriteBody,
@@ -30,12 +32,42 @@ type Json = Record<string, unknown>;
 
 const BASE = "/v1/routines";
 
+interface MarkAnswer {
+  comment?: unknown;
+  consumption?: unknown;
+  expense?: unknown;
+  item: Json;
+  nextDueDate?: unknown;
+  restored?: unknown;
+}
+
 function query(values: Record<string, string | undefined>): string {
   const pairs = Object.entries(values)
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => `${key}=${encodeURIComponent(value as string)}`);
 
   return pairs.length > 0 ? `?${pairs.join("&")}` : "";
+}
+
+// The answer of `PUT /marks` (also the `mark` of a goal entry that reached the goal).
+function toMarkResult(data: MarkAnswer): SetMarkResult {
+  return {
+    ...RoutineOccurrenceModel.toOccurrence(data.item),
+    // Spec 190 FR 10: the comment written together with the mark.
+    ...(data.comment
+      ? { comment: RoutineCommentModel.toItem(data.comment as Json) }
+      : {}),
+    // Spec 186: always an array (empty when nothing was taken out); `restored` only when a revert ran.
+    consumption: RoutineStockModel.toConsumption(data.consumption),
+    // Spec 188 FR 8: only when the mark created an unpaid expense.
+    ...(RoutineExpensePlanModel.toMarkExpense(data.expense)
+      ? { expense: RoutineExpensePlanModel.toMarkExpense(data.expense) }
+      : {}),
+    nextDueDate: typeof data.nextDueDate === "string" ? data.nextDueDate : null,
+    ...(data.restored === undefined
+      ? {}
+      : { restored: RoutineStockModel.toRestored(data.restored) }),
+  };
 }
 
 // Spec 173 section 7. The `tasks/:taskId` routes are separate paths, so `tasks` is never read as a routine id.
@@ -55,6 +87,39 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - acceptSwapRequest",
         id,
       });
+    }
+  },
+  async addGoalEntry({ amount, clientId, dueDate, taskId }) {
+    try {
+      const data = await api.post<Json>(
+        `${BASE}/tasks/${taskId}/goal-days/${dueDate}/entries`,
+        { amount, clientId },
+      );
+      const day = RoutineGoalModel.toDay(data.day);
+      const entry = RoutineGoalModel.toEntry(data.entry);
+
+      if (!day || !entry) {
+        throw new Error("Malformed goal entry answer");
+      }
+
+      return {
+        ...(data.mark ? { mark: toMarkResult(data.mark as MarkAnswer) } : {}),
+        ...(Array.isArray(data.consumption)
+          ? { consumption: RoutineStockModel.toConsumption(data.consumption) }
+          : {}),
+        day,
+        entry,
+      };
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        {
+          datasource: "RoutineDatasource - addGoalEntry",
+          dueDate,
+          taskId,
+        },
+        { amount },
+      );
     }
   },
   async addTemplateTasks({ locale, routineId, tasks }) {
@@ -272,6 +337,47 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async deleteGoalEntry(id) {
+    try {
+      const data = await api.delete<Json>(`${BASE}/goal-entries/${id}`);
+      const day = RoutineGoalModel.toDay(data.day);
+
+      if (!day) {
+        throw new Error("Malformed goal entry answer");
+      }
+
+      return { day, undoneMark: data.undoneMark === true };
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteGoalEntry",
+        id,
+      });
+    }
+  },
+  async deleteLastGoalEntry({ dueDate, taskId }) {
+    try {
+      const data = await api.delete<Json>(
+        `${BASE}/tasks/${taskId}/goal-days/${dueDate}/entries/last`,
+      );
+      const day = RoutineGoalModel.toDay(data.day);
+
+      if (!day) {
+        throw new Error("Malformed goal entry answer");
+      }
+
+      return {
+        day,
+        removedEntryId: String(data.removedEntryId ?? ""),
+        undoneMark: data.undoneMark === true,
+      };
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteLastGoalEntry",
+        dueDate,
+        taskId,
+      });
+    }
+  },
   async deleteMark({ dueDate, taskId }) {
     try {
       await api.delete(`${BASE}/tasks/${taskId}/marks/${dueDate}`);
@@ -385,6 +491,25 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - getExpenses",
         month,
         routineId,
+      });
+    }
+  },
+  async getGoalDay({ dueDate, taskId }) {
+    try {
+      const view = RoutineGoalModel.toDayView(
+        await api.get<Json>(`${BASE}/tasks/${taskId}/goal-days/${dueDate}`),
+      );
+
+      if (!view) {
+        throw new Error("Malformed goal day answer");
+      }
+
+      return view;
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getGoalDay",
+        dueDate,
+        taskId,
       });
     }
   },
@@ -774,33 +899,12 @@ export const routineApi: RoutineDatasource = {
   },
   async setMark({ dueDate, input, taskId }) {
     try {
-      const data = await api.put<{
-        comment?: unknown;
-        consumption?: unknown;
-        expense?: unknown;
-        item: Json;
-        nextDueDate?: unknown;
-        restored?: unknown;
-      }>(`${BASE}/tasks/${taskId}/marks/${dueDate}`, markWriteBody(input));
-
-      return {
-        ...RoutineOccurrenceModel.toOccurrence(data.item),
-        // Spec 190 FR 10: the comment written together with the mark.
-        ...(data.comment
-          ? { comment: RoutineCommentModel.toItem(data.comment as Json) }
-          : {}),
-        // Spec 186: always an array (empty when nothing was taken out); `restored` only when a revert ran.
-        consumption: RoutineStockModel.toConsumption(data.consumption),
-        // Spec 188 FR 8: only when the mark created an unpaid expense.
-        ...(RoutineExpensePlanModel.toMarkExpense(data.expense)
-          ? { expense: RoutineExpensePlanModel.toMarkExpense(data.expense) }
-          : {}),
-        nextDueDate:
-          typeof data.nextDueDate === "string" ? data.nextDueDate : null,
-        ...(data.restored === undefined
-          ? {}
-          : { restored: RoutineStockModel.toRestored(data.restored) }),
-      };
+      return toMarkResult(
+        await api.put<MarkAnswer>(
+          `${BASE}/tasks/${taskId}/marks/${dueDate}`,
+          markWriteBody(input),
+        ),
+      );
     } catch (error) {
       return handleRoutineApiError(
         error,

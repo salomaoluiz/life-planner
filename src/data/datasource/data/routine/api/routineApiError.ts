@@ -21,6 +21,14 @@ export const ROUTINE_ERROR_CODES = [
   "EXPENSE_PLAN_REMOVE_FIRST",
   "EXPENSE_SOURCE_NOT_ALLOWED",
   "FREQUENCY_INVALID",
+  "GOAL_DATE_NOT_ALLOWED",
+  "GOAL_ENTRY_LIMIT",
+  "GOAL_ENTRY_NOT_FOUND",
+  "GOAL_FREQUENCY_NOT_ALLOWED",
+  "GOAL_INVALID",
+  "GOAL_NOT_SET",
+  "GOAL_PERSONAL_ONLY",
+  "GOAL_TASK_USE_ENTRIES",
   "ICON_NOT_FOUND",
   "LAST_DONE_INVALID",
   "MARK_DATE_NOT_DUE",
@@ -36,6 +44,7 @@ export const ROUTINE_ERROR_CODES = [
   "NOTE_NOT_ALLOWED",
   "NOTE_TOO_LONG",
   "OCCURRENCE_NOT_FOUND",
+  "OCCURRENCE_SKIPPED",
   "OWNER_NOT_MEMBER",
   "POINTS_DISABLED",
   "REDEMPTION_NOT_OPEN",
@@ -99,6 +108,9 @@ function handleRoutineApiError(
     error instanceof ApiBusinessError &&
     (error.statusCode === 422 ||
       error.statusCode === 409 ||
+      // Spec 191: an entry that is gone (deleted on another device) answers 404 with a code of its own.
+      (error.statusCode === 404 &&
+        error.body?.code === "GOAL_ENTRY_NOT_FOUND") ||
       // Spec 189 (answering your own reward request) and spec 190 (editing someone else's comment): the 403s with a
       // code of their own.
       (error.statusCode === 403 &&
