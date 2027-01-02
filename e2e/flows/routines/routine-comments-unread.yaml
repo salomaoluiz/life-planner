@@ -1,0 +1,94 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-comments-unread
+tags:
+  - routines
+  - spec-190
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 190: the owner comments through the API; the other member logs in (a fresh app state first: /e2e-login keeps the
+# session that is already stored), sees the badge on the row, opens the conversation (the comment carries the "new" chip
+# and the mark note is not there: nothing was marked), closes it and opens it again: the chip is gone, because opening
+# read it. The badge fill (filled when unread, outlined when read) is not an id: it is unit tested. Both users are named
+# "E2E User": the flow asserts ids and the chip.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ACCESS = output.MEMBER_TOKEN}
+- evalScript: ${output.MEMBER_REFRESH = output.MEMBER_REFRESH_TOKEN}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Walk
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/setup/comment-occurrence.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      TASK_ID: ${output.TASK}
+      DUE_DATE: ${output.DAY}
+      BODY: It rained, leave it for the afternoon
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.MEMBER_ACCESS}
+      REFRESH_TOKEN: ${output.MEMBER_REFRESH}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+    timeout: 20000
+- tapOn:
+    id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.modal"
+    timeout: 20000
+- assertVisible: ".*It rained.*"
+- assertVisible: "new"
+- assertNotVisible:
+    id: "routines.comments.markNote"
+- tapOn:
+    id: "routines.comments.modal-close"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+    timeout: 20000
+# Read now: the chip is gone on the next open.
+- tapOn:
+    id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+- extendedWaitUntil:
+    visible: ".*It rained.*"
+    timeout: 20000
+- assertNotVisible: "new"
