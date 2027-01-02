@@ -8,6 +8,7 @@ import {
   RoutineTaskHistory,
 } from "@domain/entities/routine/RoutineEntities";
 
+import RoutineCommentModel from "./RoutineCommentModel";
 import RoutineOccurrenceModel from "./RoutineOccurrenceModel";
 import RoutineTaskModel from "./RoutineTaskModel";
 
@@ -45,6 +46,9 @@ class RoutineHistoryModel {
             ACTIONS.includes(action as (typeof ACTIONS)[number]),
           )
         : [],
+      ...(RoutineCommentModel.toCounts(data.comments)
+        ? { comments: RoutineCommentModel.toCounts(data.comments) }
+        : {}),
       date: data.date,
       daysEarly: Number(data.daysEarly ?? 0),
       daysLate: typeof data.daysLate === "number" ? data.daysLate : null,

@@ -1951,3 +1951,122 @@ describe("points and rewards (spec 189)", () => {
     });
   });
 });
+
+describe("occurrence comments (spec 190)", () => {
+  const comment = {
+    author: { id: "u-1", name: "Ana" },
+    body: "hi",
+    canEdit: true,
+    createdAt: "2026-12-24T10:00:00Z",
+    id: "c-1",
+  };
+
+  it("SHOULD read the thread of an occurrence", async () => {
+    jest.mocked(api.get).mockResolvedValue({
+      items: [comment],
+      occurrence: { dueDate: "2026-12-24", state: "DONE", taskId: "t-1" },
+    });
+
+    const thread = await routineApi.getOccurrenceComments({
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/occurrences/2026-12-24/comments",
+    );
+    expect(thread.items[0].id).toBe("c-1");
+    expect(thread.occurrence.state).toBe("DONE");
+  });
+
+  it("SHOULD post, patch, delete AND mark read on the contract paths", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: comment });
+    jest.mocked(api.patch).mockResolvedValue({ item: comment });
+
+    await routineApi.createOccurrenceComment({
+      body: "hi",
+      dueDate: "2026-12-24",
+      taskId: "t-1",
+    });
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/occurrences/2026-12-24/comments",
+      { body: "hi" },
+    );
+
+    await routineApi.updateOccurrenceComment({ body: "yo", id: "c-1" });
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/comments/c-1", {
+      body: "yo",
+    });
+
+    await routineApi.deleteOccurrenceComment("c-1");
+    expect(api.delete).toHaveBeenCalledWith("/v1/routines/comments/c-1");
+
+    await routineApi.markOccurrenceCommentsRead({
+      dueDate: "2026-12-24",
+      lastReadAt: "2026-12-24T10:00:00Z",
+      taskId: "t-1",
+    });
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/occurrences/2026-12-24/comments/read",
+      { lastReadAt: "2026-12-24T10:00:00Z" },
+    );
+  });
+
+  it("SHOULD return the comment written with a mark", async () => {
+    jest.mocked(api.put).mockResolvedValue({
+      comment,
+      item: {
+        dueDate: "2026-12-24",
+        routineId: "r-1",
+        state: "SKIPPED",
+        taskId: "t-1",
+      },
+    });
+
+    const result = await routineApi.setMark({
+      dueDate: "2026-12-24",
+      input: { comment: { body: "hi" }, status: "SKIPPED" },
+      taskId: "t-1",
+    });
+
+    expect(api.put).toHaveBeenCalledWith(
+      "/v1/routines/tasks/t-1/marks/2026-12-24",
+      { comment: { body: "hi" }, status: "SKIPPED" },
+    );
+    expect(result.comment?.id).toBe("c-1");
+  });
+
+  it("SHOULD map the comment refusals to RoutineRefused with the reason", async () => {
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError(
+          "no",
+          422,
+          {},
+          { code: "COMMENT_INVALID", details: { reason: "TOO_LONG" } },
+        ),
+      );
+
+    await expect(
+      routineApi.createOccurrenceComment({
+        body: "x",
+        dueDate: "2026-12-24",
+        taskId: "t-1",
+      }),
+    ).rejects.toMatchObject({
+      reason: "TOO_LONG",
+      routineCode: "COMMENT_INVALID",
+    });
+
+    jest
+      .mocked(api.patch)
+      .mockRejectedValueOnce(
+        new ApiBusinessError("no", 403, {}, { code: "NOT_COMMENT_AUTHOR" }),
+      );
+
+    await expect(
+      routineApi.updateOccurrenceComment({ body: "x", id: "c-1" }),
+    ).rejects.toMatchObject({ routineCode: "NOT_COMMENT_AUTHOR" });
+  });
+});

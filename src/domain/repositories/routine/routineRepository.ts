@@ -1,4 +1,8 @@
 import {
+  RoutineCommentThread,
+  RoutineOccurrenceComment,
+} from "@domain/entities/routine/RoutineCommentEntities";
+import {
   CreateRoutineTaskInput,
   RoutineBalance,
   RoutineDay,
@@ -83,6 +87,17 @@ export interface AddTemplateTasksResult {
   skipped: string[];
 }
 
+// Spec 177 FR 7: `targetUserId: null` is "the whole family" (PASS), always sent; a SWAP adds the counterpart.
+// Spec 190: one occurrence (task + date).
+export interface CommentOccurrenceParams {
+  dueDate: string;
+  taskId: string;
+}
+
+export interface CreateCommentParams extends CommentOccurrenceParams {
+  body: string;
+}
+
 // Spec 189 section 7.
 export interface CreateRewardParams {
   description?: string;
@@ -118,7 +133,6 @@ export type CreateRoutineTaskParams = CreateRoutineTaskInput & {
   routineId: string;
 };
 
-// Spec 177 FR 7: `targetUserId: null` is "the whole family" (PASS), always sent; a SWAP adds the counterpart.
 export interface CreateSwapRequestParams {
   dueDate: string;
   kind: RoutineSwapKind;
@@ -231,6 +245,10 @@ export interface GetTaskTurnsParams {
   to?: string;
 }
 
+export interface MarkCommentsReadParams extends CommentOccurrenceParams {
+  lastReadAt: string;
+}
+
 export interface RefuseRedemptionParams {
   id: string;
   reason?: string;
@@ -263,6 +281,10 @@ export type RoutineRepository = {
   changeExpenseTask(params: ChangeRoutineExpenseTaskInput): Promise<number>;
   clearPointsGoal(familyId: string): Promise<void>;
   confirmRedemption(id: string): Promise<RoutineRedemption>;
+  // Spec 190: the comments of an occurrence.
+  createOccurrenceComment(
+    params: CreateCommentParams,
+  ): Promise<RoutineOccurrenceComment>;
   createReward(params: CreateRewardParams): Promise<RoutineReward>;
   createRoutine(params: CreateRoutineParams): Promise<RoutineSummary>;
   createRoutineFromTemplate(
@@ -274,6 +296,7 @@ export type RoutineRepository = {
     params: CreateSwapRequestParams,
   ): Promise<RoutineSwapRequest>;
   deleteMark(params: DeleteMarkParams): Promise<void>;
+  deleteOccurrenceComment(id: string): Promise<void>;
   deleteRoutine(id: string): Promise<void>;
   deleteRoutineRoom(id: string): Promise<void>;
   deleteRoutineTask(id: string): Promise<void>;
@@ -286,6 +309,9 @@ export type RoutineRepository = {
   ): Promise<RoutineExpenseCandidatesPage>;
   // Spec 187: the finance rows linked to the routine in one month, with the summary on the first page.
   getExpenses(params: GetRoutineExpensesParams): Promise<RoutineExpensePage>;
+  getOccurrenceComments(
+    params: CommentOccurrenceParams,
+  ): Promise<RoutineCommentThread>;
   getPoints(familyId: string): Promise<RoutinePointsOverview>;
   getPointsLedger(
     params: GetPointsLedgerParams,
@@ -323,6 +349,7 @@ export type RoutineRepository = {
   linkExpenses(
     params: LinkRoutineExpensesInput,
   ): Promise<LinkRoutineExpensesResult>;
+  markOccurrenceCommentsRead(params: MarkCommentsReadParams): Promise<void>;
   refuseRedemption(params: RefuseRedemptionParams): Promise<RoutineRedemption>;
   refuseSwapRequest(id: string): Promise<RoutineSwapRequest>;
   reorderRoutineRooms(params: ReorderRoutineRoomsInput): Promise<RoutineRoom[]>;
@@ -349,6 +376,9 @@ export type RoutineRepository = {
   skipTaskMarksBatch(params: SkipBatchInput): Promise<RoutineOccurrence[]>;
   // Spec 187: the row stays in Finances without a routine.
   unlinkExpense(params: UnlinkRoutineExpenseInput): Promise<void>;
+  updateOccurrenceComment(
+    params: WriteCommentParams,
+  ): Promise<RoutineOccurrenceComment>;
   updateReward(params: UpdateRewardParams): Promise<RoutineReward>;
   updateRoutine(params: UpdateRoutineParams): Promise<UpdateRoutineResult>;
   updateRoutineRoom(params: UpdateRoutineRoomParams): Promise<RoutineRoom>;
@@ -373,6 +403,8 @@ export interface SetMarkParams {
 // Spec 186 FR 18: `consumption` is what the mark took out of the stock (one entry per linked item, empty when nothing was
 // taken); `restored` is what undoing a done mark (DONE -> SKIPPED) put back, present only when a revert ran.
 export type SetMarkResult = RoutineOccurrence & {
+  // Spec 190 FR 10: the comment written together with the mark (absent when none).
+  comment?: RoutineOccurrenceComment;
   consumption: RoutineConsumption[];
   // Spec 188 FR 8: the unpaid expense the DONE mark created (absent when none).
   expense?: RoutineMarkExpense;
@@ -448,4 +480,9 @@ export interface UpdateRoutineTemplateParams {
   description?: null | string;
   id: string;
   name?: string;
+}
+
+export interface WriteCommentParams {
+  body: string;
+  id: string;
 }

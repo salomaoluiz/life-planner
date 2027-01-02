@@ -14,6 +14,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     changeExpenseTask: async (params) => datasource.changeExpenseTask(params),
     clearPointsGoal: async (familyId) => datasource.clearPointsGoal(familyId),
     confirmRedemption: async (id) => datasource.confirmRedemption(id),
+    createOccurrenceComment: async (params) =>
+      datasource.createOccurrenceComment(params),
     createReward: async (params) => datasource.createReward(params),
     createRoutine: async (params) => datasource.createRoutine(params),
     createRoutineFromTemplate: async (params) =>
@@ -22,6 +24,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     createRoutineTask: async (params) => datasource.createRoutineTask(params),
     createSwapRequest: async (params) => datasource.createSwapRequest(params),
     deleteMark: async (params) => datasource.deleteMark(params),
+    deleteOccurrenceComment: async (id) =>
+      datasource.deleteOccurrenceComment(id),
     deleteRoutine: async (id) => datasource.deleteRoutine(id),
     deleteRoutineRoom: async (id) => datasource.deleteRoutineRoom(id),
     deleteRoutineTask: async (id) => datasource.deleteRoutineTask(id),
@@ -31,6 +35,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getExpenseCandidates: async (params) =>
       datasource.getExpenseCandidates(params),
     getExpenses: async (params) => datasource.getExpenses(params),
+    getOccurrenceComments: async (params) =>
+      datasource.getOccurrenceComments(params),
     getPoints: async (familyId) => datasource.getPoints(familyId),
     getPointsLedger: async (params) => datasource.getPointsLedger(params),
     getRoutine: async (id) => datasource.getRoutine(id),
@@ -56,6 +62,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
     getSwapRequests: async (params) => datasource.getSwapRequests(params),
     getTaskTurns: async (params) => datasource.getTaskTurns(params),
     linkExpenses: async (params) => datasource.linkExpenses(params),
+    markOccurrenceCommentsRead: async (params) =>
+      datasource.markOccurrenceCommentsRead(params),
     refuseRedemption: async (params) => datasource.refuseRedemption(params),
     refuseSwapRequest: async (id) => datasource.refuseSwapRequest(id),
     reorderRoutineRooms: async (params) =>
@@ -71,6 +79,8 @@ function routineRepositoryImpl(datasources: Datasources): RoutineRepository {
       datasource.setRoutineNoticesMute(params),
     skipTaskMarksBatch: async (params) => datasource.skipTaskMarksBatch(params),
     unlinkExpense: async (params) => datasource.unlinkExpense(params),
+    updateOccurrenceComment: async (params) =>
+      datasource.updateOccurrenceComment(params),
     updateReward: async (params) => datasource.updateReward(params),
     updateRoutine: async (params) => datasource.updateRoutine(params),
     updateRoutineRoom: async (params) => datasource.updateRoutineRoom(params),

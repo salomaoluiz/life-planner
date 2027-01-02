@@ -1,5 +1,6 @@
 import { RecurrenceUnit } from "@domain/entities/financial/RecurrenceEntity";
 import { NotificationType } from "@domain/entities/notification/NotificationEntity";
+import { OccurrenceComments } from "@domain/entities/routine/RoutineCommentEntities";
 import {
   ExpensePlanInput,
   RoutineExpensePlan,
@@ -151,6 +152,8 @@ export type RoutineDayPeriod = "AFTERNOON" | "EVENING" | "MORNING";
 
 export interface RoutineDetail {
   archivedTasks: ArchivedRoutineTask[];
+  // Spec 190 FR 23: the comments of the routine, for the delete confirmation; 0 from an older API.
+  commentCount: number;
   item: RoutineSummary;
   // Spec 187 FR 20: the finance rows linked to the routine (the delete confirmation); 0 from an older API.
   linkedExpenseCount: number;
@@ -174,6 +177,8 @@ export type RoutineMarkStatus = "DONE" | "SKIPPED";
 export interface RoutineOccurrence {
   // Spec 177 FR 2: the viewer may ask for this occurrence to be taken or swapped (the API decides).
   canRequest: boolean;
+  // Spec 190 FR 12: the comments of the occurrence; absent when there are none.
+  comments?: OccurrenceComments;
   dueDate: string;
   // Spec 188 FR 13: the planned value chip; null without a plan (or an older API).
   expensePlan?: null | RoutineExpensePlanSummary;
@@ -408,6 +413,8 @@ export interface RoutineTask {
   archivedAt: null | string;
   assigneeIds: string[];
   assignmentMode: RoutineAssignmentMode;
+  // Spec 190 FR 23: the comments of the task, for the delete confirmation (the detail read only; 0 otherwise).
+  commentCount: number;
   endDate: null | string;
   // Spec 188: the plan the task drives; null without one.
   expensePlan?: null | RoutineExpensePlan;
@@ -559,6 +566,8 @@ export type RoutineWeekPersonKind = "FORMER_MEMBER" | "MEMBER" | "VIEWER";
 
 export type SetMarkInput =
   | {
+      // Spec 190 FR 10: the comment written together with the mark (the same transaction).
+      comment?: { body: string };
       // Spec 186 FR 9: what to take out of the stock (absent = the link quantities).
       consumption?: RoutineConsumptionInput[];
       doneById?: string;
@@ -569,6 +578,8 @@ export type SetMarkInput =
       status: "DONE";
     }
   | {
+      // Spec 190 FR 10: the comment written together with the skip (the same transaction).
+      comment?: { body: string };
       skipReason?: string;
       skipReasonKey?: RoutineSkipReason;
       status: "SKIPPED";
@@ -660,6 +671,8 @@ export type RoutineHistoryAction = "MARK_DONE" | "SKIP" | "UNDO";
 
 export interface RoutineHistoryDay {
   actions: RoutineHistoryAction[];
+  // Spec 190 FR 12: the comments of the day; absent when there are none.
+  comments?: OccurrenceComments;
   date: string;
   // Spec 182 FR 7: how many days before its due date the mark was made (0 = not ahead).
   daysEarly: number;

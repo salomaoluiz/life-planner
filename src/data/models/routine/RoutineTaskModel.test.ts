@@ -41,6 +41,7 @@ describe("toTask", () => {
       }),
     ).toEqual({
       ...base,
+      commentCount: 0,
       frequency: {
         interval: 1,
         kind: "INTERVAL",
@@ -389,4 +390,11 @@ describe("expense plan (spec 188)", () => {
     });
     expect(without.expensePlan).toBeNull();
   });
+});
+
+it("SHOULD read the comment count of a task (spec 190)", () => {
+  expect(
+    RoutineTaskModel.toTask({ ...base, commentCount: 27 } as never)
+      .commentCount,
+  ).toBe(27);
 });

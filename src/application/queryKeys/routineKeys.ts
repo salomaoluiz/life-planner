@@ -14,6 +14,14 @@ export const routineKeys = {
     week,
   ],
   balances: (): Key => [ROOT, "balance"],
+  // Spec 190: the conversation of one occurrence (task + date); the prefix is every conversation of a task.
+  comments: (taskId: string, dueDate: string): Key => [
+    ROOT,
+    "comments",
+    taskId,
+    dueDate,
+  ],
+  commentsOf: (taskId: string): Key => [ROOT, "comments", taskId],
   // Spec 174: the day read; `date` is undefined for "today" (the API default), `ownerId` for every owner.
   day: (date?: string, ownerId?: string): Key => [
     ROOT,

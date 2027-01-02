@@ -14,6 +14,7 @@ import {
 import { OwnerType } from "@domain/entities/user/OwnerEntity";
 import { isValidWeight } from "@domain/services/routine/routineWeight";
 
+import RoutineCommentModel from "./RoutineCommentModel";
 import RoutineExpensePlanModel from "./RoutineExpensePlanModel";
 import RoutineRoomModel from "./RoutineRoomModel";
 import RoutineStockModel from "./RoutineStockModel";
@@ -116,6 +117,10 @@ class RoutineOccurrenceModel {
     return {
       // Spec 177 (additive fields): an older API sends no owner, so it falls back to the turn, then the single assignee.
       canRequest: data.canRequest === true,
+      // Spec 190: absent when the occurrence has no comments (or an older API).
+      ...(RoutineCommentModel.toCounts(data.comments)
+        ? { comments: RoutineCommentModel.toCounts(data.comments) }
+        : {}),
       dueDate: String(data.dueDate),
       // Spec 188: an older API sends none (no chip).
       expensePlan: RoutineExpensePlanModel.toSummary(data.expensePlan),
