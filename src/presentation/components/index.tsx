@@ -94,6 +94,7 @@ export {
   ColumnChartProps,
   ColumnGroup,
 } from "./ColumnChart";
+export { default as CommentBadge, CommentBadgeProps } from "./CommentBadge";
 export {
   ComparisonCell,
   ComparisonColumn,
@@ -226,6 +227,7 @@ export {
   MaintenanceSectionProps,
 } from "./MaintenanceSection";
 export { default as MarkerBar, MarkerBarProps } from "./MarkerBar";
+export { default as MentionInput, MentionInputProps } from "./MentionInput";
 export { default as Menu, MenuProps } from "./Menu";
 export { default as MetricBlock, MetricBlockProps } from "./MetricBlock";
 export { default as ModeCard, ModeCardProps } from "./ModeCard";

@@ -50,8 +50,10 @@ function HistoryCalendar({ compact, selected, vm }: HistoryCalendarProps) {
           return (
             <DayCell
               accessibilityLabel={cell.accessibilityLabel}
+              commentsTestID={ids.dayComments(date)}
               compact={compact}
               day={cell.day}
+              hasComments={!!cell.comments}
               look={cell.look}
               onPress={cell.selectable ? () => vm.onSelect(date) : undefined}
               selected={selected === date}

@@ -309,3 +309,36 @@ describe("stock bodies (spec 186)", () => {
     expect(taskWriteBody({})).toEqual({});
   });
 });
+
+describe("normalizeMarkInput comment (spec 190)", () => {
+  it("SHOULD trim the comment AND keep it on a skip AND on a done mark", () => {
+    expect(
+      normalizeMarkInput({
+        comment: { body: "  Rain  " },
+        skipReasonKey: "NO_TIME",
+        status: "SKIPPED",
+      }),
+    ).toEqual({
+      comment: { body: "Rain" },
+      skipReasonKey: "NO_TIME",
+      status: "SKIPPED",
+    });
+    expect(
+      normalizeMarkInput({
+        comment: { body: "Thanks" },
+        doneById: "u-2",
+        status: "DONE",
+      }),
+    ).toEqual({
+      comment: { body: "Thanks" },
+      doneById: "u-2",
+      status: "DONE",
+    });
+  });
+
+  it("SHOULD drop an empty comment", () => {
+    expect(
+      normalizeMarkInput({ comment: { body: "   " }, status: "SKIPPED" }),
+    ).toEqual({ status: "SKIPPED" });
+  });
+});

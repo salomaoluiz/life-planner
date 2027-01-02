@@ -248,3 +248,37 @@ it("SHOULD NOT offer Mark done with a note WITHOUT the handler, on a marked row 
 
   expect(screen.queryByTestId("routines.occurrenceMenu.markNote")).toBeNull();
 });
+
+it("SHOULD offer Comments WHEN the screen wires it AND call it (spec 190)", () => {
+  const onComments = jest.fn();
+
+  render(
+    <OccurrenceMenu
+      anchor={<Text>anchor</Text>}
+      meId="u-1"
+      model={model()}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onClose={jest.fn()}
+      onComments={onComments}
+      onMarkBy={jest.fn()}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      today="2026-12-21"
+      visible
+    />,
+  );
+
+  fireEvent.press(screen.getByTestId("routines.today.menu-comments"));
+
+  expect(onComments).toHaveBeenCalledTimes(1);
+});
+
+it("SHOULD not list Comments WHEN the screen does not wire it (spec 190)", () => {
+  setup(model());
+
+  expect(screen.queryByTestId("routines.today.menu-comments")).toBeNull();
+});

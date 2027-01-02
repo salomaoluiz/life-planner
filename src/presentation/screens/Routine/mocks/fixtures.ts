@@ -28,6 +28,7 @@ export function taskFixture(overrides: Partial<RoutineTask> = {}): RoutineTask {
     archivedAt: null,
     assigneeIds: ["u-1"],
     assignmentMode: "ASSIGNEES",
+    commentCount: 0,
     endDate: null,
     frequency: {
       interval: 1,

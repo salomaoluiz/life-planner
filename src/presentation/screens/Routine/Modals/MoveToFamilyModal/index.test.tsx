@@ -7,6 +7,7 @@ jest.mock("./hooks");
 
 function setup(overrides: Partial<MoveToFamilyVM> = {}) {
   const vm = {
+    commentCount: 0,
     errorKey: undefined,
     families: [
       { id: "f-1", name: "Family One" },
@@ -57,4 +58,15 @@ it("SHOULD NOT show the stock note WHEN no task has links", () => {
   setup();
 
   expect(screen.queryByTestId("routines.move.stockNote")).toBeNull();
+});
+
+it("SHOULD say the personal comments become visible to the family only WHEN there are some (spec 190)", () => {
+  setup({ commentCount: 4 });
+
+  expect(screen.getByTestId("routines.move.commentsVisible")).toBeOnTheScreen();
+  screen.unmount();
+
+  setup({ commentCount: 0 });
+
+  expect(screen.queryByTestId("routines.move.commentsVisible")).toBeNull();
 });

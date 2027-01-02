@@ -1,4 +1,5 @@
 import { DayCellLook } from "@components";
+import { OccurrenceComments } from "@domain/entities/routine/RoutineCommentEntities";
 import {
   RoutineHistoryDay,
   RoutineHistoryDoer,
@@ -25,6 +26,8 @@ import {
 
 export interface HistoryCellUI {
   accessibilityLabel: string;
+  // Spec 190 FR 13: the comments of the day (the bubble of the cell).
+  comments?: OccurrenceComments;
   day: number;
   look: DayCellLook;
   selectable: boolean;
@@ -465,13 +468,25 @@ class RoutineTaskHistoryUIModel {
     const look = lookOf(entry);
     const shortKey = shortKeyOf(look);
     const detail = entry ? this.dayDetail(date) : null;
+    const comments = entry?.comments;
+    // Spec 190 FR 13: the speech bubble of the cell is decorative, so the label says the comments.
+    const said = comments
+      ? `, ${this.ctx.t("routines.comments.badgeA11y", {
+          count: comments.count,
+          unread: comments.unread
+            ? this.ctx.t("routines.comments.unreadA11y")
+            : "",
+        })}`
+      : "";
 
     return {
-      accessibilityLabel: detail
-        ? `${this.dateLabel(date)}, ${detail.doer ? [detail.lines[0], detail.inPlaceOf].filter(Boolean).join(" ") : detail.title}`
-        : this.ctx.t("routines.history.day.notDue", {
-            date: this.dateLabel(date),
-          }),
+      accessibilityLabel:
+        (detail
+          ? `${this.dateLabel(date)}, ${detail.doer ? [detail.lines[0], detail.inPlaceOf].filter(Boolean).join(" ") : detail.title}`
+          : this.ctx.t("routines.history.day.notDue", {
+              date: this.dateLabel(date),
+            })) + said,
+      comments,
       day: Number(date.slice(8, 10)),
       look,
       selectable: look !== "none",

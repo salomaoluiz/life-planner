@@ -213,6 +213,7 @@ function useRoutineTaskHistoryViewModel() {
     errorKey:
       query.error && !data ? ("routines.history.error" as const) : undefined,
     isLoading: query.isFetching && !data,
+    meId,
     model,
     onBack: () => {
       if (router.canGoBack()) {
@@ -266,6 +267,11 @@ function useRoutineTaskHistoryViewModel() {
       );
     },
     onNextMonth: () => model && change(model.nextMonth),
+    // Spec 190 FR 16: "Open comments" of the day detail (the sheet has closed first, so the push waits one tick).
+    onOpenComments: (date: string) =>
+      openLater(() =>
+        openModal("routines_comments", { dueDate: date, taskId }),
+      ),
     onPeriod: (key: RoutineHistoryPeriod) => setPeriod(key),
     onPrevMonth: () => model && change(model.prevMonth),
     onRetry: async () => query.refetch(),
@@ -289,6 +295,7 @@ function useRoutineTaskHistoryViewModel() {
     period,
     selected: selectedDate,
     selectedDefault: detailDate,
+    taskId: taskId ?? "",
     toast,
   };
 }

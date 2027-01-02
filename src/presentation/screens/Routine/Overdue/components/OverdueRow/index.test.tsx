@@ -143,3 +143,17 @@ it("SHOULD hide the actions of a read only row on the phone", () => {
     screen.queryByTestId("routines.overdue.item.a.2026-12-22.doNow"),
   ).toBeNull();
 });
+
+it("SHOULD show the comment badge of an overdue item AND open its conversation (spec 190)", () => {
+  const overdue = buildOverdue({ overdue: [overdueItem("a", "2026-12-22")] });
+  const { row, vm } = rowOf(overdue);
+
+  row.ui.occurrence.comments = { count: 2, unread: true };
+  render(<OverdueRow compact={false} row={row} vm={vm} />);
+
+  fireEvent.press(
+    screen.getByTestId("routines.overdue.item.a.2026-12-22.comments"),
+  );
+
+  expect(vm.onComments).toHaveBeenCalledWith(row.ui);
+});

@@ -6,10 +6,14 @@ import { useMutation } from "@infrastructure/fetcher";
 import { useTranslation } from "@presentation/i18n";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useMarkComment from "@screens/Routine/hooks/useMarkComment";
 import useOccurrenceParam from "@screens/Routine/hooks/useOccurrenceParam";
 import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import { formatShortDay } from "@screens/Routine/models/OccurrenceUIModel";
-import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+import {
+  routineErrorCode,
+  routineErrorKey,
+} from "@screens/Routine/models/routineErrors";
 
 export type MarkByVM = ReturnType<typeof useMarkByViewModel>;
 
@@ -23,6 +27,8 @@ function useMarkByViewModel() {
   const { isLoading, occurrence, ref } = useOccurrenceParam();
   const family = ref?.owner.type === OwnerType.FAMILY ? ref.owner : undefined;
   const { members } = useRoutineMembers(OwnerType.FAMILY, family?.id);
+  // Spec 190 FR 10: "Comment (optional)" becomes the first comment, written with the mark.
+  const comment = useMarkComment(family?.id);
   const [chosen, setChosen] = useState<string>();
   const me = members.find((member) => member.isSelf);
   const selected = chosen ?? me?.userId ?? "";
@@ -30,13 +36,18 @@ function useMarkByViewModel() {
   const mark = useMutation({
     cacheKey: [useCases.setRoutineMarkUseCase.uniqueName],
     fetch: async (params: {
+      comment?: string;
       doneById: string;
       dueDate: string;
       taskId: string;
     }) =>
       useCases.setRoutineMarkUseCase.execute({
         dueDate: params.dueDate,
-        input: { doneById: params.doneById, status: "DONE" },
+        input: {
+          ...(params.comment ? { comment: { body: params.comment } } : {}),
+          doneById: params.doneById,
+          status: "DONE",
+        },
         taskId: params.taskId,
       }),
   });
@@ -50,8 +61,18 @@ function useMarkByViewModel() {
 
   const person = members.find((member) => member.userId === selected);
 
+  const errorCode = mark.error ? routineErrorCode(mark.error) : undefined;
+  const commentRefused =
+    errorCode === "COMMENT_INVALID" ||
+    errorCode === "COMMENT_LIMIT" ||
+    errorCode === "MENTION_NOT_ALLOWED";
+
   return {
-    errorKey: mark.error ? routineErrorKey(mark.error) : undefined,
+    commentError:
+      commentRefused && mark.error ? routineErrorKey(mark.error) : undefined,
+    commentField: comment.field,
+    errorKey:
+      mark.error && !commentRefused ? routineErrorKey(mark.error) : undefined,
     hint:
       person && !person.isSelf
         ? t("routines.markBy.hint", { name: person.name })
@@ -67,8 +88,9 @@ function useMarkByViewModel() {
     onCancel: closeModal,
     onSelect: setChosen,
     onSubmit: () => {
-      if (occurrence && selected) {
+      if (occurrence && selected && !comment.invalid) {
         mark.mutate({
+          comment: comment.body,
           doneById: selected,
           dueDate: occurrence.dueDate,
           taskId: occurrence.taskId,

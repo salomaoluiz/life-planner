@@ -87,6 +87,13 @@ export function resolveActivityTarget(
     case "ROUTINE":
     case "ROUTINE_EXPENSE_LINKS":
       return { path: `/routines/detail/${id}` };
+    case "ROUTINE_OCCURRENCE_COMMENT":
+      // Spec 190 FR 24: a comment opens Today on the day of its occurrence (the snapshot carries names, not ids).
+      return {
+        path: source.bookingDate
+          ? `/routines/today?date=${source.bookingDate}`
+          : "/routines/today",
+      };
     case "ROUTINE_POINTS_SETTINGS":
     case "ROUTINE_REWARD":
     case "ROUTINE_REWARD_REDEMPTION":

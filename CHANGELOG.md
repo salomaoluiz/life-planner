@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.57.0] - 2027-01-03
+
+### Added
+
+- Comments on a routine occurrence: open "Comments" from the row menu or the badge to talk about a task on a given day, with an "@" mention of the family members, edit and delete of your own comments and the note of whoever marked it at the top (spec 190).
+- A comment badge on Today, Overdue, the Week chips and the task history calendar, filled when someone else wrote after you last looked; the mentioned people and the owner of the occurrence get a push (spec 190).
+- "Comment (optional)" in the Skip and "Mark by..." sheets: the text is saved with the mark as the first comment (spec 190).
+- The delete confirmations of a routine and a task say how many comments will be deleted, and moving a routine to a family says its comments become visible to it (spec 190).
+
 ## [5.56.0] - 2027-01-02
 
 ### Added

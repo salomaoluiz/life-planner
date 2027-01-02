@@ -66,8 +66,10 @@ export function markWriteBody(input: SetMarkInput): Record<string, unknown> {
 export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
   if (input.status === "DONE") {
     const note = normalizeNote(input.note);
+    const comment = commentOf(input.comment);
 
     return {
+      ...(comment ? { comment } : {}),
       ...(input.consumption === undefined
         ? {}
         : { consumption: input.consumption }),
@@ -84,7 +86,10 @@ export function normalizeMarkInput(input: SetMarkInput): null | SetMarkInput {
     return null;
   }
 
+  const comment = commentOf(input.comment);
+
   return {
+    ...(comment ? { comment } : {}),
     status: "SKIPPED",
     ...(input.skipReasonKey ? { skipReasonKey: input.skipReasonKey } : {}),
     ...(text === null ? {} : { skipReason: text }),
@@ -188,6 +193,15 @@ export function taskWriteBody<
       ? {}
       : { stockItems: stockItemsBody(body.stockItems) }),
   };
+}
+
+// Spec 190 FR 10: an empty comment is not sent; the text rules (length, lines) are the screen's and the API's.
+function commentOf(
+  comment: undefined | { body: string },
+): undefined | { body: string } {
+  const body = comment?.body.trim() ?? "";
+
+  return body === "" ? undefined : { body };
 }
 
 function normalizeNote(note?: null | string): null | string | undefined {

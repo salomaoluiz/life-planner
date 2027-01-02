@@ -1,10 +1,10 @@
 {
   "entry": {
-    "brotliBytes": 1078400,
-    "gzipBytes": 1421600
+    "brotliBytes": 1083500,
+    "gzipBytes": 1428200
   },
   "total": {
-    "brotliBytes": 1581100,
-    "gzipBytes": 2137400
+    "brotliBytes": 1589600,
+    "gzipBytes": 2148600
   }
 }

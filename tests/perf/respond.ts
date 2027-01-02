@@ -29,6 +29,7 @@ import {
   reinvestmentSettings,
 } from "./fixtures/investment";
 import {
+  routineComments,
   routineDay,
   routineDetail,
   routineExpenseCandidates,
@@ -157,6 +158,12 @@ function respond(method: Method, path: string): unknown {
   // Spec 110: the investments overview.
   if (path.startsWith("/v1/investments/dashboard")) {
     return investmentsDashboard;
+  }
+  // Spec 190: the conversation of an occurrence (before the routine detail, whose pattern stops at a `/`).
+  if (
+    /^\/v1\/routines\/tasks\/[^/?]+\/occurrences\/[^/?]+\/comments/.test(path)
+  ) {
+    return routineComments;
   }
   // Spec 174: one day of occurrences (before the routine detail, whose pattern would read `day` as an id).
   if (path.startsWith("/v1/routines/day")) {

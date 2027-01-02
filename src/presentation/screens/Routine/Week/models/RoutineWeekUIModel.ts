@@ -121,6 +121,7 @@ export const UNASSIGNED_ID = "unassigned";
 const ACTION_LABELS: Record<WeekAction, TranslationKeys> = {
   cancel: "routines.swap.menu.cancel",
   change: "routines.swap.menu.change",
+  comments: "routines.comments.menu",
   done: "routines.week.action.done",
   doNow: "routines.week.action.doNow",
   history: "routines.occurrenceMenu.history",
@@ -263,9 +264,14 @@ export function toDetailUI(
 
   return {
     actions: result.actions
-      .flatMap((name): WeekAction[] =>
-        name === "done" || name === "doNow" ? [name, "markNote"] : [name],
-      )
+      .flatMap((name): WeekAction[] => {
+        if (name === "done" || name === "doNow") {
+          return [name, "markNote"];
+        }
+
+        // Spec 190 FR 16: "Comments" goes before "View task history".
+        return name === "history" ? ["comments", name] : [name];
+      })
       .map((name) => ({
         label: t(ACTION_LABELS[name]),
         name,

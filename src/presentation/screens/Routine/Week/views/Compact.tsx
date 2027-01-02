@@ -134,6 +134,7 @@ function Compact({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
               <WeekDaySection
                 day={day}
                 key={day.date}
+                onComments={vm.onCommentsChip}
                 onLayout={(date, y) => {
                   offsets.current[date] = y;
                   scrollToSelected();

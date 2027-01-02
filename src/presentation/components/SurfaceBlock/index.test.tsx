@@ -148,6 +148,25 @@ it("SHOULD draw the dialog aside square with the grey fill, padding 22 AND a lef
   );
 });
 
+it("SHOULD draw the left dialog aside with a right line AND stretch WHEN fill (spec 190)", () => {
+  render(
+    <SurfaceBlock fill gap={16} testID="block" variant="dialogAsideStart">
+      <Text>x</Text>
+    </SurfaceBlock>,
+  );
+
+  expect(style()).toEqual(
+    expect.objectContaining({
+      backgroundColor: "#F8F9FB",
+      borderRadius: 0,
+      borderRightWidth: 1,
+      flex: 1,
+      paddingHorizontal: 28,
+      paddingVertical: 24,
+    }),
+  );
+});
+
 it("SHOULD draw the list card with a 1 px line, radius 18, no padding AND clipped rows (spec 187)", () => {
   render(
     <SurfaceBlock testID="block" variant="list">

@@ -11,11 +11,15 @@ import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
+import useMarkComment from "@screens/Routine/hooks/useMarkComment";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useOccurrenceParam from "@screens/Routine/hooks/useOccurrenceParam";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 import { formatShortDay } from "@screens/Routine/models/OccurrenceUIModel";
-import { routineErrorKey } from "@screens/Routine/models/routineErrors";
+import {
+  routineErrorCode,
+  routineErrorKey,
+} from "@screens/Routine/models/routineErrors";
 import {
   routineFrequencySummary,
   routineTimeLabel,
@@ -44,10 +48,13 @@ function useSkipViewModel() {
   const [text, setText] = useState("");
   const isFamily = ref?.owner.type === OwnerType.FAMILY;
   const members = useMembersByUser(isFamily && ref ? [ref.owner.id] : []);
+  // Spec 190 FR 10: "Comment (optional)" becomes the first comment, written with the skip.
+  const comment = useMarkComment(isFamily ? ref?.owner.id : undefined);
 
   const skip = useMutation({
     cacheKey: [useCases.setRoutineMarkUseCase.uniqueName],
     fetch: async (params: {
+      comment?: string;
       dueDate: string;
       skipReason?: string;
       skipReasonKey?: RoutineSkipReason;
@@ -56,6 +63,7 @@ function useSkipViewModel() {
       useCases.setRoutineMarkUseCase.execute({
         dueDate: params.dueDate,
         input: {
+          ...(params.comment ? { comment: { body: params.comment } } : {}),
           skipReason: params.skipReason,
           skipReasonKey: params.skipReasonKey,
           status: "SKIPPED",
@@ -96,10 +104,22 @@ function useSkipViewModel() {
     );
   }
 
+  // A refused comment (too long, too many lines, a mention that is not allowed) keeps the modal open with the message
+  // under the field: nothing was saved.
+  const errorCode = skip.error ? routineErrorCode(skip.error) : undefined;
+  const commentRefused =
+    errorCode === "COMMENT_INVALID" ||
+    errorCode === "COMMENT_LIMIT" ||
+    errorCode === "MENTION_NOT_ALLOWED";
+
   return {
     assigneesLine: assigneesLine(),
+    commentError:
+      commentRefused && skip.error ? routineErrorKey(skip.error) : undefined,
+    commentField: comment.field,
     counter: t("routines.skip.counter", { count: text.length }),
-    errorKey: skip.error ? routineErrorKey(skip.error) : undefined,
+    errorKey:
+      skip.error && !commentRefused ? routineErrorKey(skip.error) : undefined,
     frequencyLine: task
       ? t("routines.skip.frequency", {
           summary: routineFrequencySummary(
@@ -125,11 +145,12 @@ function useSkipViewModel() {
       setReasonKey(next as RoutineSkipReason | undefined);
     },
     onSubmit: () => {
-      if (!occurrence) {
+      if (!occurrence || comment.invalid) {
         return;
       }
 
       skip.mutate({
+        comment: comment.body,
         dueDate: occurrence.dueDate,
         skipReason: text,
         skipReasonKey: reasonKey,

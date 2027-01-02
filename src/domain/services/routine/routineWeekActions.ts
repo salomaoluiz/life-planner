@@ -10,6 +10,8 @@ import { swapMenuItems } from "./routineSwapRules";
 export type WeekAction =
   | "cancel"
   | "change"
+  // Spec 190 FR 16: "Comments"; the screen adds it (this service lists the base actions).
+  | "comments"
   | "done"
   | "doNow"
   | "history"

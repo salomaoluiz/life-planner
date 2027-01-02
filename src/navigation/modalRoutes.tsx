@@ -186,6 +186,9 @@ export const MODAL_ROUTES: Record<ModalName, ComponentType> = {
   routines_change_owner: lazyModal(
     async () => import("@screens/Routine/Modals/ChangeOwnerModal"),
   ),
+  routines_comments: lazyModal(
+    async () => import("@screens/Routine/Modals/CommentsModal"),
+  ),
   routines_link_expenses: lazyModal(
     async () => import("@screens/Routine/Modals/LinkExpensesModal"),
   ),

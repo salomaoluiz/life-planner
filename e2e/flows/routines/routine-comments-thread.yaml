@@ -1,0 +1,145 @@
+url: ${E2E_WEB_URL}
+name: routines/routine-comments-thread
+tags:
+  - routines
+  - spec-190
+onFlowComplete:
+  - runFlow: ../../subflows/cleanup/delete-e2e-users.yaml
+---
+# Spec 190: a family member opens the conversation of today's occurrence from the row menu (the empty state shows), writes a
+# comment mentioning the other member from the "@ Mention" list, sees the badge on the row, edits the comment ("(edited)")
+# and deletes it (the badge goes away). Traps honored: TODAY is the output of create-routine-task, never a literal date;
+# the modal is a fixed 1024x625 dialog whose right column holds the composer, so no scrolling is needed; the badge is a
+# plain button, its filled or outlined look is not an id (unit tested), so the flow asserts the ids and the texts; both
+# users are named "E2E User": ids carry the member id and the comment ids are matched with a pattern.
+- launchApp:
+    clearState: true
+- runFlow: ../../subflows/signup-via-api.yaml
+- evalScript: ${output.OWNER_TOKEN = output.TOKEN}
+- evalScript: ${output.OWNER_REFRESH_TOKEN = output.REFRESH_TOKEN}
+- evalScript: ${output.OWNER_USER_ID = output.USER_ID}
+- runScript:
+    file: ../../scripts/random-name.js
+    env:
+      PREFIX: E2E Family
+      KEY: FAMILY_NAME
+- runFlow:
+    file: ../../subflows/setup/create-family.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      NAME: ${output.FAMILY_NAME}
+- runFlow:
+    file: ../../subflows/setup/add-joined-member.yaml
+    env:
+      FAMILY_ID: ${output.FAMILY_ID}
+- evalScript: ${output.MEMBER_ID = output.MEMBER_USER_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      USER_ID: ${output.OWNER_USER_ID}
+      NAME: E2E House
+      OWNER: FAMILY
+      OWNER_ID: ${output.FAMILY_ID}
+- evalScript: ${output.ROUTINE = output.ROUTINE_ID}
+- runFlow:
+    file: ../../subflows/setup/create-routine-task.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      ROUTINE_ID: ${output.ROUTINE}
+      NAME: E2E Medicine
+- evalScript: ${output.TASK = output.TASK_ID}
+- evalScript: ${output.DAY = output.TODAY}
+- runFlow:
+    file: ../../subflows/login-by-token.yaml
+    env:
+      TOKEN: ${output.OWNER_TOKEN}
+      REFRESH_TOKEN: ${output.OWNER_REFRESH_TOKEN}
+- tapOn:
+    id: "tab-routines"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+# "Comments" is always in the menu: an empty conversation with the composer.
+- tapOn:
+    id: "routines.today.overflow.${output.TASK}.${output.DAY}"
+- tapOn:
+    id: "routines.today.menu-comments"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.modal"
+    timeout: 20000
+- assertVisible:
+    id: "routines.comments.empty"
+- tapOn:
+    id: "routines.comments.input"
+- inputText: "We ran out, "
+# "@ Mention" opens the members of the family (not the viewer): pick the other one.
+- tapOn:
+    id: "routines.comments.input.mention"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.input.option.${output.MEMBER_ID}"
+    timeout: 20000
+- tapOn:
+    id: "routines.comments.input.option.${output.MEMBER_ID}"
+- tapOn:
+    id: "routines.comments.input"
+- inputText: "can you buy more?"
+- tapOn:
+    id: "routines.comments.send"
+- extendedWaitUntil:
+    visible: ".*We ran out.*"
+    timeout: 20000
+- assertNotVisible:
+    id: "routines.comments.empty"
+# Edit the own comment.
+- tapOn:
+    id: "routines\\.comments\\.item\\..+\\.edit"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.editInput"
+    timeout: 20000
+- tapOn:
+    id: "routines.comments.editInput"
+- inputText: " today"
+- tapOn:
+    id: "routines.comments.editSave"
+- extendedWaitUntil:
+    visible: ".*\\(edited\\).*"
+    timeout: 20000
+# Close: the row carries the badge now.
+- tapOn:
+    id: "routines.comments.modal-close"
+- extendedWaitUntil:
+    visible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+    timeout: 20000
+# Reopen from the badge and delete the comment (asked first).
+- tapOn:
+    id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.modal"
+    timeout: 20000
+- tapOn:
+    id: "routines\\.comments\\.item\\..+\\.delete"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.deleteDialog-confirm"
+    timeout: 20000
+- tapOn:
+    id: "routines.comments.deleteDialog-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "routines.comments.empty"
+    timeout: 20000
+- tapOn:
+    id: "routines.comments.modal-close"
+- extendedWaitUntil:
+    notVisible:
+      id: "routines.today.row.${output.TASK}.${output.DAY}.comments"
+    timeout: 20000

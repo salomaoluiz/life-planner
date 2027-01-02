@@ -11,6 +11,27 @@ import {
 } from "./mocks/history.mocks";
 
 jest.mock("./hooks");
+jest.mock("@screens/Routine/hooks/useOccurrenceComments", () => ({
+  __esModule: true,
+  default: () => ({
+    data: {
+      items: [
+        {
+          author: { id: "u-2", name: "Sam" },
+          body: "Lost the leash",
+          canEdit: false,
+          createdAt: "2026-12-22T20:10:00.000Z",
+          id: "c-1",
+          mentions: [],
+          unread: false,
+        },
+      ],
+      members: [],
+      names: {},
+      occurrence: {},
+    },
+  }),
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -357,5 +378,57 @@ describe("the branches of both views", () => {
     expect(
       screen.getByTestId("routines.history.onceStatus").props.children,
     ).toBe("");
+  });
+});
+
+describe("comments (spec 190)", () => {
+  function withComments() {
+    const base = historyVm();
+    const date = base.selectedDefault as string;
+
+    return historyVm(
+      {},
+      {
+        days: base.model!.history.days.map((day) =>
+          day.date === date
+            ? { ...day, comments: { count: 4, unread: true } }
+            : day,
+        ),
+      },
+    );
+  }
+
+  it("SHOULD mark a day with comments, list them AND open the conversation", () => {
+    const vm = withComments();
+
+    setup("expanded", vm);
+
+    expect(
+      screen.getByTestId(`routines.history.day.${vm.selectedDefault}.comments`),
+    ).toBeTruthy();
+    expect(
+      screen.getByTestId("routines.history.dayDetail.comment.c-1"),
+    ).toBeTruthy();
+
+    fireEvent.press(
+      screen.getByTestId("routines.history.dayDetail.commentsAll"),
+    );
+    fireEvent.press(
+      screen.getByTestId("routines.history.dayDetail.commentsOpen"),
+    );
+
+    expect(vm.onOpenComments).toHaveBeenCalledTimes(2);
+    expect(vm.onOpenComments).toHaveBeenCalledWith(vm.selectedDefault);
+  });
+
+  it("SHOULD offer Open comments on a day without any AND no See all", () => {
+    setup("expanded");
+
+    expect(
+      screen.getByTestId("routines.history.dayDetail.commentsOpen"),
+    ).toBeTruthy();
+    expect(
+      screen.queryByTestId("routines.history.dayDetail.commentsAll"),
+    ).toBeNull();
   });
 });

@@ -477,6 +477,8 @@ function useTaskFormViewModel() {
   return {
     ...form,
     canCountFromLastDone: canCountFromLastDone(form.state),
+    // Spec 190 FR 23: the comments of the task, for the delete confirmation.
+    commentCount: existing?.commentCount ?? 0,
     confirmDelete,
     detailLine: floating
       ? preview.hint

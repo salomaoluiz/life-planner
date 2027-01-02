@@ -8,6 +8,7 @@ import {
   ChipGroup,
   FormColumns,
   IconTile,
+  MentionInput,
   Text,
   TextField,
   useDensity,
@@ -88,6 +89,20 @@ function Wide({ vm }: AdaptiveViewProps<SkipVM>) {
       />
     </View>
   );
+  // Spec 190 FR 10 (artboard "Pular com comentário"): "Comment (optional)" under the reason, the last field of the phone sheet.
+  const comment = (
+    <MentionInput
+      {...vm.commentField}
+      error={vm.commentError ? t(vm.commentError) : undefined}
+      testID={ids.comment}
+    />
+  );
+  const reasonsAndComment = (
+    <View style={column}>
+      {reasons}
+      {comment}
+    </View>
+  );
   // Left: the task, the occurrence box and the hint. Right: the reason. On the phone one stacked column.
   const left = (
     <View style={column}>
@@ -102,6 +117,7 @@ function Wide({ vm }: AdaptiveViewProps<SkipVM>) {
       {task}
       {reasons}
       {hint}
+      {comment}
     </View>
   );
 
@@ -112,7 +128,11 @@ function Wide({ vm }: AdaptiveViewProps<SkipVM>) {
 
     return (
       <View style={column}>
-        {compact ? stacked : <FormColumns left={left} right={reasons} />}
+        {compact ? (
+          stacked
+        ) : (
+          <FormColumns left={left} right={reasonsAndComment} />
+        )}
         {vm.errorKey ? (
           <Text.Caption
             testID={ids.error}

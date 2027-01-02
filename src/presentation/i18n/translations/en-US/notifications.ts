@@ -144,6 +144,8 @@ const notifications = {
     routineHint: {
       ROUTINE_ALERT:
         "One push when a timed task is 1 hour without a mark, and when someone in the family missed their turn 3 times in a row.",
+      ROUTINE_COMMENT:
+        "Urgent notice when someone mentions you or comments on a task that is yours",
       ROUTINE_DAY:
         'Routine lines in the daily summary: your tasks today and the overdue ones, with "last chance today".',
       ROUTINE_POINTS:
@@ -223,6 +225,7 @@ const notifications = {
     INVESTMENT_REVIEW_DUE: "Investment reviews",
     MARKET_DATA_SOURCE: "Market data sources",
     ROUTINE_ALERT: "Overdue and missed turns",
+    ROUTINE_COMMENT: "Comments",
     ROUTINE_DAY: "Today's tasks",
     ROUTINE_POINTS: "Points and rewards",
     ROUTINE_REMINDER: "On-time reminder",

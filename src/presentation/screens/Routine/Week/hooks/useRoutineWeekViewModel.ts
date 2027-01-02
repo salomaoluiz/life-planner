@@ -282,6 +282,8 @@ function useRoutineWeekViewModel() {
             taskId: item.taskId,
           }),
         ),
+      // Spec 190 FR 16: the conversation of the occurrence.
+      comments: () => openLater(() => openModal("routines_comments", params)),
       done: () => void mutations.markDone(item),
       doNow: () => void mutations.markDone(item),
       // Spec 182 FR 2: the menu has closed first, so the push waits one tick.
@@ -362,6 +364,8 @@ function useRoutineWeekViewModel() {
     onAction,
     onClearFilter: () => ui.setRoutineIds([]),
     onCloseDetail: () => setSelectedKey(undefined),
+    // Spec 190 FR 13: the counter of a chip opens the conversation directly.
+    onCommentsChip: (chip: WeekChipUI) => onAction("comments", chip.item),
     onCurrent: () => goTo(currentMonday),
     onEmptyLink: () => router.push("/routines" as never),
     onNext: () => goTo(shiftWeek(week, 1)),

@@ -71,6 +71,7 @@ describe("preferencesFromJSON", () => {
       INVESTMENT_REVIEW_DUE: true,
       MARKET_DATA_SOURCE: true,
       ROUTINE_ALERT: true,
+      ROUTINE_COMMENT: true,
       ROUTINE_DAY: true,
       ROUTINE_POINTS: true,
       ROUTINE_REMINDER: true,

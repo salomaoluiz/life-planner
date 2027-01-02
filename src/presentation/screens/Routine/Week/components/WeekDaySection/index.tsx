@@ -12,6 +12,7 @@ import {
   Touchable,
 } from "@components";
 import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
+import OccurrenceCommentBadge from "@screens/Routine/components/OccurrenceCommentBadge";
 import StockLines from "@screens/Routine/components/StockLines";
 import routineTestIds from "@screens/Routine/testIds";
 import {
@@ -22,6 +23,7 @@ import useStyles from "@screens/Routine/Week/styles";
 
 export interface WeekDaySectionProps {
   day: WeekDaySectionUI;
+  onComments?: (chip: WeekChipUI) => void;
   onLayout: (date: string, y: number) => void;
   onSelect: (chip: WeekChipUI) => void;
   selectedKey?: string;
@@ -165,6 +167,14 @@ function WeekDaySection(props: WeekDaySectionProps) {
                         )}
                       />
                     </View>
+                    <OccurrenceCommentBadge
+                      comments={item.item.comments}
+                      onPress={() => props.onComments?.(item)}
+                      testID={routineTestIds.week.chipComments(
+                        item.item.taskId,
+                        item.item.dueDate,
+                      )}
+                    />
                     <Badge
                       label={item.tag.label}
                       size="compact"

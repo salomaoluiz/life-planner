@@ -53,6 +53,30 @@ const routineTestIds = {
     submit: "routines.changeOwner.submit",
     summary: "routines.changeOwner.summary",
   },
+  // Spec 190: the comments modal (`routines_comments`) and the badges that open it. `input` is the MentionInput: its button is
+  // `input.mention` and its options `input.option.<userId>`.
+  comments: {
+    delete: (commentId: string) => `routines.comments.item.${commentId}.delete`,
+    // The ConfirmDialog of "Delete comment?": its buttons are `<id>-confirm` and `<id>-cancel`.
+    deleteDialog: "routines.comments.deleteDialog",
+    edit: (commentId: string) => `routines.comments.item.${commentId}.edit`,
+    editInput: "routines.comments.editInput",
+    editSave: "routines.comments.editSave",
+    empty: "routines.comments.empty",
+    error: "routines.comments.error",
+    history: "routines.comments.history",
+    input: "routines.comments.input",
+    item: (commentId: string) => `routines.comments.item.${commentId}`,
+    itemRetry: (commentId: string) =>
+      `routines.comments.item.${commentId}.retry`,
+    markNote: "routines.comments.markNote",
+    modal: "routines.comments.modal",
+    offline: "routines.comments.offline",
+    pushHint: "routines.comments.pushHint",
+    readOnly: "routines.comments.readOnly",
+    retry: "routines.comments.retry",
+    send: "routines.comments.send",
+  },
   detail: {
     // Spec 179: the turn alert of a task on the routine detail.
     alert: (taskId: string) => `routines.detail.task.${taskId}.alert`,
@@ -64,6 +88,7 @@ const routineTestIds = {
     back: "routines.detail.back",
     banner: "routines.detail.banner",
     deleteArchive: "routines.detail.delete-archive",
+    deleteComments: "routines.detail.delete-comments",
     deleteConfirm: "routines.detail.delete-confirm",
     // Spec 187: the line "N expenses will stay in Finances without a routine" of the delete confirmation.
     deleteLinkedExpenses: "routines.detail.delete-linked-expenses",
@@ -206,6 +231,11 @@ const routineTestIds = {
     covered: "routines.history.covered",
     day: (date: string) => `routines.history.day.${date}`,
     dayClose: "routines.history.dayDetail.close",
+    dayComment: (commentId: string) =>
+      `routines.history.dayDetail.comment.${commentId}`,
+    dayComments: (date: string) => `routines.history.day.${date}.comments`,
+    dayCommentsAll: "routines.history.dayDetail.commentsAll",
+    dayCommentsOpen: "routines.history.dayDetail.commentsOpen",
     dayDetail: "routines.history.dayDetail",
     dayEditNote: "routines.history.dayDetail.editNote",
     dayMarkDone: "routines.history.dayDetail.markDone",
@@ -333,6 +363,7 @@ const routineTestIds = {
   },
   markBy: {
     cancel: "routines.markBy.cancel",
+    comment: "routines.markBy.comment",
     error: "routines.markBy.error",
     option: (userId: string) => `routines.markBy.option.${userId}`,
     screen: "routines.markBy.screen",
@@ -363,6 +394,7 @@ const routineTestIds = {
     },
   },
   move: {
+    commentsVisible: "routines.move.commentsVisible",
     confirm: "routines.move.confirm",
     family: (id: string) => `routines.move.family.${id}`,
     sheet: "routines.move.sheet",
@@ -449,6 +481,8 @@ const routineTestIds = {
     group: (key: string) => `routines.overdue.group.${key}`,
     item: (taskId: string, dueDate: string) =>
       `routines.overdue.item.${taskId}.${dueDate}`,
+    itemComments: (taskId: string, dueDate: string) =>
+      `routines.overdue.item.${taskId}.${dueDate}.comments`,
     itemDoNow: (taskId: string, dueDate: string) =>
       `routines.overdue.item.${taskId}.${dueDate}.doNow`,
     itemMenu: (taskId: string, dueDate: string) =>
@@ -456,6 +490,8 @@ const routineTestIds = {
     itemSkip: (taskId: string, dueDate: string) =>
       `routines.overdue.item.${taskId}.${dueDate}.skip`,
     loading: "routines.overdue.loading",
+    missedComments: (taskId: string, dueDate: string) =>
+      `routines.overdue.missed.${taskId}.${dueDate}.comments`,
     missedItem: (taskId: string, dueDate: string) =>
       `routines.overdue.missed.${taskId}.${dueDate}`,
     missedMarkDone: (taskId: string, dueDate: string) =>
@@ -650,6 +686,7 @@ const routineTestIds = {
     cancel: "routines.skip.cancel",
     chip: (key: string) => `routines.skip.chip.${key}`,
     chips: "routines.skip.chips",
+    comment: "routines.skip.comment",
     counter: "routines.skip.counter",
     error: "routines.skip.error",
     screen: "routines.skip.screen",
@@ -729,6 +766,7 @@ const routineTestIds = {
     assignee: (userId: string) => `routines.task.assignee.${userId}`,
     cancel: "routines.task.cancel",
     delete: "routines.task.delete",
+    deleteComments: "routines.task.delete-comments",
     deleteConfirm: "routines.task.delete-confirm",
     // Spec 187: the line "N expenses stay on the routine without a task" of the delete confirmation.
     deleteLinkedExpenses: "routines.task.delete-linked-expenses",
@@ -897,6 +935,7 @@ const routineTestIds = {
       `routines.today.row.${taskId}.${dueDate}.menu.cancel`,
     menuChange: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.menu.change`,
+    menuComments: "routines.today.menu-comments",
     menuMarkBy: "routines.today.menu-mark-by",
     menuOpenTask: "routines.today.menu-open-task",
     menuPass: (taskId: string, dueDate: string) =>
@@ -930,6 +969,8 @@ const routineTestIds = {
       `routines.today.row.${taskId}.${dueDate}`,
     rowBadge: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.swap`,
+    rowComments: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.comments`,
     // Spec 185 FR 22: the note icon of a done row.
     rowNote: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.note`,
@@ -968,6 +1009,8 @@ const routineTestIds = {
     cell: (row: string, date: string) => `routines.week.cell.${row}.${date}`,
     cellMore: (row: string, date: string) =>
       `routines.week.cell.${row}.${date}.more`,
+    chipComments: (taskId: string, date: string) =>
+      `routines.week.chip.${taskId}.${date}.comments`,
     current: "routines.week.current",
     day: (date: string) => `routines.week.day.${date}`,
     days: "routines.week.days",

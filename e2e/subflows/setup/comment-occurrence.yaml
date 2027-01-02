@@ -1,0 +1,11 @@
+url: ${E2E_WEB_URL}
+---
+# Spec 190. Params: TOKEN (the acting user), TASK_ID, DUE_DATE, BODY (may carry @{userId} tokens in a family routine).
+# Output: COMMENT_ID.
+- runScript:
+    file: ../../scripts/setup/comment-occurrence.js
+    env:
+      TOKEN: ${TOKEN}
+      TASK_ID: ${TASK_ID}
+      DUE_DATE: ${DUE_DATE}
+      BODY: ${BODY}

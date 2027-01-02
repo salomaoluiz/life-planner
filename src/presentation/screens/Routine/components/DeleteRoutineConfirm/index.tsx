@@ -7,6 +7,8 @@ import pluralKey from "@presentation/i18n/pluralKey";
 import routineTestIds from "@screens/Routine/testIds";
 
 export interface DeleteRoutineConfirmProps {
+  // Spec 190 FR 23: the comments of the routine; "N marks and M comments will be deleted" when there are some.
+  comments?: number;
   // The tasks the routine holds (active and archived): the number the message gives.
   count: number;
   // `inline`: the red box of the wide detail; `dialog`: a confirm dialog (compact detail, archived list).
@@ -39,6 +41,18 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
           name: props.name,
         })
       : t("routines.delete.message", { count: props.count, name: props.name });
+  const comments = props.comments ?? 0;
+  const commentsLine =
+    comments > 0 ? (
+      <Text.Caption
+        testID={ids.deleteComments}
+        tone="secondary"
+        value={t("routines.delete.counts", {
+          comments,
+          marks: props.marks ?? 0,
+        })}
+      />
+    ) : null;
   const linked = props.linkedExpenses ?? 0;
   const linkedLine =
     linked > 0 ? (
@@ -83,6 +97,7 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
       <Callout tone="expense">
         <Text.BodyStrong value={title} />
         <Text.Caption tone="secondary" value={message} />
+        {commentsLine}
         {linkedLine}
         <View
           style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}
@@ -106,6 +121,7 @@ function DeleteRoutineConfirm(props: DeleteRoutineConfirmProps) {
       visible
     >
       <Text.Body value={message} />
+      {commentsLine}
       {linkedLine}
     </BottomSheet>
   );

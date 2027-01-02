@@ -3,7 +3,10 @@ url: ${E2E_WEB_URL}
 # Spec 182. Params: TARGET (an element id). The history page is one long scroll at 1024x625 and Maestro web only finds
 # elements inside the viewport; `scrollUntilVisible` does not move it, so swipe with explicit coordinates, first
 # down the page (up to 12 swipes: the travel page is long, a trip with weather and every section is over 4 screens) and, when
-# the target is above, back up.
+# the target is above, back up. Optional NUDGE="true": Maestro counts an element as visible when any part of it is in the
+# viewport, so a target at the bottom edge (its center below the 625px viewport) is "visible" yet a tap on its center
+# lands outside the page (spec 190: the Mark done tap at y=634 of 625 did nothing); the nudge then scrolls 15% more, and
+# back when that hid a target that sat at the top edge.
 - repeat:
     while:
       notVisible:
@@ -24,3 +27,21 @@ url: ${E2E_WEB_URL}
           end: 45%, 70%
 - assertVisible:
     id: ${TARGET}
+- runFlow:
+    when:
+      true: ${typeof NUDGE !== "undefined" && NUDGE == "true"}
+    commands:
+      - swipe:
+          start: 45%, 55%
+          end: 45%, 40%
+      - repeat:
+          while:
+            notVisible:
+              id: ${TARGET}
+          times: 2
+          commands:
+            - swipe:
+                start: 45%, 40%
+                end: 45%, 55%
+      - assertVisible:
+          id: ${TARGET}

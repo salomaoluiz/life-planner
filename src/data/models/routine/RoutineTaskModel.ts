@@ -155,8 +155,9 @@ class RoutineTaskModel {
         data.assignmentMode,
         rotation,
       ),
-      endDate: typeof data.endDate === "string" ? data.endDate : null,
       // Spec 188: an older API sends none (no plan).
+      commentCount: Number(data.commentCount ?? 0),
+      endDate: typeof data.endDate === "string" ? data.endDate : null,
       expensePlan: RoutineExpensePlanModel.toPlan(data.expensePlan),
       frequency: RoutineTaskModel.toFrequency(data.frequency),
       history: RoutineTaskModel.toHistory(data.history),

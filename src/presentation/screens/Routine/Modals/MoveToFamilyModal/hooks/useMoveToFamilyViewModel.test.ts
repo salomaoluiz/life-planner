@@ -63,6 +63,28 @@ it("SHOULD list the active families AND select the first one", () => {
   ]);
   expect(result.current.selected).toBe("f-1");
   expect(result.current.routineName).toBe("Workout");
+  expect(result.current.commentCount).toBe(0);
+});
+
+it("SHOULD give the comment count of the routine to the confirmation (spec 190)", () => {
+  jest.mocked(useRoutineQuery).mockReturnValue({
+    data: {
+      commentCount: 4,
+      item: routineFixture({ name: "Workout" }),
+      tasks: [],
+    },
+  } as never);
+  jest.mocked(useOwners).mockReturnValue({ data: ownersFixture } as never);
+  jest.mocked(useMutation).mockReturnValue({
+    error: null,
+    isFetching: false,
+    mutate,
+    status: "idle",
+  } as never);
+
+  const { result } = renderHook(() => useMoveToFamilyViewModel());
+
+  expect(result.current.commentCount).toBe(4);
 });
 
 it("SHOULD move the routine to the chosen family", () => {

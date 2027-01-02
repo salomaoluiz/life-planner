@@ -5,6 +5,7 @@ import {
   Button,
   Icon,
   ListItem,
+  MentionInput,
   Text,
 } from "@components";
 import Skeleton from "@components/Skeleton";
@@ -73,6 +74,13 @@ function Wide({ vm }: AdaptiveViewProps<MarkByVM>) {
         ))
       )}
       {vm.hint ? <Text.Caption tone="secondary" value={vm.hint} /> : null}
+      {vm.isLoading || vm.members.length === 0 ? null : (
+        <MentionInput
+          {...vm.commentField}
+          error={vm.commentError ? t(vm.commentError) : undefined}
+          testID={ids.comment}
+        />
+      )}
       {vm.errorKey ? (
         <Text.Caption
           testID={ids.error}

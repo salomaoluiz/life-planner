@@ -79,6 +79,7 @@ it("SHOULD hint who it will read as WHEN another member is chosen AND mark by th
   act(() => result.current.onSubmit());
 
   expect(mutate).toHaveBeenCalledWith({
+    comment: undefined,
     doneById: "u-2",
     dueDate: "2026-12-21",
     taskId: "t-1",
@@ -155,4 +156,41 @@ it("SHOULD not read the members of a personal routine", () => {
     undefined,
   );
   expect(result.current.subtitle).toContain("routines.markBy.subtitle");
+});
+
+it("SHOULD write the optional comment with the mark AND keep the modal open on its refusal (spec 190)", async () => {
+  const { result } = setup({
+    error: new RoutineRefused("MENTION_NOT_ALLOWED"),
+  });
+
+  expect(result.current.commentError).toBe(
+    "routines.errors.MENTION_NOT_ALLOWED",
+  );
+  expect(result.current.errorKey).toBeUndefined();
+
+  act(() => result.current.commentField.onChange("Thanks @{u-2}"));
+  act(() => result.current.onSubmit());
+
+  expect(mutate).toHaveBeenLastCalledWith(
+    expect.objectContaining({ comment: "Thanks @{u-2}" }),
+  );
+
+  const fetch = jest.mocked(useMutation).mock.calls[0][0].fetch;
+
+  await fetch({
+    comment: "Thanks",
+    doneById: "u-2",
+    dueDate: "2026-12-21",
+    taskId: "t-1",
+  });
+
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      input: {
+        comment: { body: "Thanks" },
+        doneById: "u-2",
+        status: "DONE",
+      },
+    }),
+  );
 });

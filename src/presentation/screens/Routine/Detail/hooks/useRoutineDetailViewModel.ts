@@ -287,6 +287,8 @@ function useRoutineDetailViewModel() {
     canMove: writable && !isFamily && families.length > 0,
     // Spec 184 decision 16: any routine that is not archived can be saved as a template (a read-only one writes nothing to the routine).
     canSaveTemplate: !!routine && !isArchived,
+    // Spec 190 FR 23: the comments of the routine, for the delete confirmation.
+    commentTotal: detail?.commentCount ?? 0,
     confirm,
     errorKey:
       query.error && !query.data

@@ -58,6 +58,22 @@ describe("resolveActivityTarget", () => {
     });
   });
 
+  it("SHOULD open Today on the day of a comment (spec 190)", () => {
+    expect(
+      resolveActivityTarget({
+        bookingDate: "2026-12-24",
+        entityId: "c",
+        entityType: "ROUTINE_OCCURRENCE_COMMENT",
+      }),
+    ).toEqual({ path: "/routines/today?date=2026-12-24" });
+    expect(
+      resolveActivityTarget({
+        entityId: "c",
+        entityType: "ROUTINE_OCCURRENCE_COMMENT",
+      }),
+    ).toEqual({ path: "/routines/today" });
+  });
+
   it("SHOULD open the asset of the groups of an asset (spec 142) AND nothing without it", () => {
     expect(
       resolveActivityTarget({

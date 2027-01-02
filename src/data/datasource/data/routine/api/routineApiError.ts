@@ -12,6 +12,8 @@ export const ROUTINE_ERROR_CODES = [
   "ASSIGNEE_DUPLICATED",
   "ASSIGNEE_NOT_ALLOWED",
   "ASSIGNEE_NOT_MEMBER",
+  "COMMENT_INVALID",
+  "COMMENT_LIMIT",
   "DATE_OUT_OF_RANGE",
   "DONE_ON_INVALID",
   "EXPENSE_CATEGORY_NOT_ALLOWED",
@@ -26,11 +28,14 @@ export const ROUTINE_ERROR_CODES = [
   "MARK_DONE_BY_INVALID",
   "MARK_NOT_ALLOWED",
   "MARK_NOT_LATEST",
+  "MENTION_NOT_ALLOWED",
   "MESSAGE_TOO_LONG",
   "NOT_ALLOWED_OWN_REQUEST",
+  "NOT_COMMENT_AUTHOR",
   "NOT_ENOUGH_POINTS",
   "NOTE_NOT_ALLOWED",
   "NOTE_TOO_LONG",
+  "OCCURRENCE_NOT_FOUND",
   "OWNER_NOT_MEMBER",
   "POINTS_DISABLED",
   "REDEMPTION_NOT_OPEN",
@@ -94,9 +99,11 @@ function handleRoutineApiError(
     error instanceof ApiBusinessError &&
     (error.statusCode === 422 ||
       error.statusCode === 409 ||
-      // Spec 189: the only 403 with a code of its own (answering your own reward request).
+      // Spec 189 (answering your own reward request) and spec 190 (editing someone else's comment): the 403s with a
+      // code of their own.
       (error.statusCode === 403 &&
-        error.body?.code === "NOT_ALLOWED_OWN_REQUEST"))
+        (error.body?.code === "NOT_ALLOWED_OWN_REQUEST" ||
+          error.body?.code === "NOT_COMMENT_AUTHOR")))
   ) {
     const code = error.body?.code;
 

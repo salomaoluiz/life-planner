@@ -1,4 +1,5 @@
 import RoutineBalanceModel from "@data/models/routine/RoutineBalanceModel";
+import RoutineCommentModel from "@data/models/routine/RoutineCommentModel";
 import RoutineExpenseModel from "@data/models/routine/RoutineExpenseModel";
 import RoutineExpensePlanModel from "@data/models/routine/RoutineExpensePlanModel";
 import RoutineHistoryModel from "@data/models/routine/RoutineHistoryModel";
@@ -161,6 +162,26 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async createOccurrenceComment({ body, dueDate, taskId }) {
+    try {
+      const data = await api.post<{ item: Json }>(
+        `${BASE}/tasks/${taskId}/occurrences/${dueDate}/comments`,
+        { body },
+      );
+
+      return RoutineCommentModel.toItem(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        {
+          datasource: "RoutineDatasource - createOccurrenceComment",
+          dueDate,
+          taskId,
+        },
+        { body },
+      );
+    }
+  },
   async createReward(body) {
     try {
       const data = await api.post<{ item: Json }>(`${BASE}/rewards`, body);
@@ -262,6 +283,16 @@ export const routineApi: RoutineDatasource = {
       });
     }
   },
+  async deleteOccurrenceComment(id) {
+    try {
+      await api.delete(`${BASE}/comments/${id}`);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - deleteOccurrenceComment",
+        id,
+      });
+    }
+  },
   async deleteRoutine(id) {
     try {
       await api.delete(`${BASE}/${id}`);
@@ -354,6 +385,21 @@ export const routineApi: RoutineDatasource = {
         datasource: "RoutineDatasource - getExpenses",
         month,
         routineId,
+      });
+    }
+  },
+  async getOccurrenceComments({ dueDate, taskId }) {
+    try {
+      const data = await api.get<Json>(
+        `${BASE}/tasks/${taskId}/occurrences/${dueDate}/comments`,
+      );
+
+      return RoutineCommentModel.toThread(data);
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - getOccurrenceComments",
+        dueDate,
+        taskId,
       });
     }
   },
@@ -632,6 +678,22 @@ export const routineApi: RoutineDatasource = {
       );
     }
   },
+  async markOccurrenceCommentsRead({ dueDate, lastReadAt, taskId }) {
+    try {
+      await api.put(
+        `${BASE}/tasks/${taskId}/occurrences/${dueDate}/comments/read`,
+        {
+          lastReadAt,
+        },
+      );
+    } catch (error) {
+      return handleRoutineApiError(error, {
+        datasource: "RoutineDatasource - markOccurrenceCommentsRead",
+        dueDate,
+        taskId,
+      });
+    }
+  },
   async refuseRedemption({ id, reason }) {
     try {
       const data = await api.post<{ item: Json }>(
@@ -713,6 +775,7 @@ export const routineApi: RoutineDatasource = {
   async setMark({ dueDate, input, taskId }) {
     try {
       const data = await api.put<{
+        comment?: unknown;
         consumption?: unknown;
         expense?: unknown;
         item: Json;
@@ -722,6 +785,10 @@ export const routineApi: RoutineDatasource = {
 
       return {
         ...RoutineOccurrenceModel.toOccurrence(data.item),
+        // Spec 190 FR 10: the comment written together with the mark.
+        ...(data.comment
+          ? { comment: RoutineCommentModel.toItem(data.comment as Json) }
+          : {}),
         // Spec 186: always an array (empty when nothing was taken out); `restored` only when a revert ran.
         consumption: RoutineStockModel.toConsumption(data.consumption),
         // Spec 188 FR 8: only when the mark created an unpaid expense.
@@ -842,6 +909,21 @@ export const routineApi: RoutineDatasource = {
         routineId,
         rowId,
       });
+    }
+  },
+  async updateOccurrenceComment({ body, id }) {
+    try {
+      const data = await api.patch<{ item: Json }>(`${BASE}/comments/${id}`, {
+        body,
+      });
+
+      return RoutineCommentModel.toItem(data.item);
+    } catch (error) {
+      return handleRoutineApiError(
+        error,
+        { datasource: "RoutineDatasource - updateOccurrenceComment", id },
+        { body },
+      );
     }
   },
   async updateReward({ id, ...body }) {

@@ -190,7 +190,31 @@ const routineExpenseCandidates = {
   ],
 };
 
+// Spec 190: the conversation of one occurrence (`GET /routines/tasks/:taskId/occurrences/:dueDate/comments`).
+const routineComments = {
+  items: [
+    {
+      author: { id: "8a6e0804-2bd0-4672-b79d-d97027f9071a", name: "Ana" },
+      body: "The medicine ran out.",
+      canEdit: true,
+      createdAt: "2026-12-21T11:14:00.000Z",
+      id: "comment-1",
+    },
+  ],
+  members: [{ id: "8a6e0804-2bd0-4672-b79d-d97027f9071a", name: "Ana" }],
+  occurrence: {
+    dueDate: "2026-12-21",
+    ownerType: "FAMILY",
+    readOnly: false,
+    routineName: "House",
+    state: "PENDING",
+    taskId: "task-1",
+    taskName: "Take out the trash",
+  },
+};
+
 export {
+  routineComments,
   routineDay,
   routineDetail,
   routineExpenseCandidates,

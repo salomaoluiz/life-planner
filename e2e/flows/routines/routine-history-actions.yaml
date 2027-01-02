@@ -97,6 +97,7 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.history.dayDetail.markDone"
+      NUDGE: "true"
 - tapOn:
     id: "routines.history.dayDetail.markDone"
 - runFlow:

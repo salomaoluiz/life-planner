@@ -24,6 +24,7 @@ class RoutineModel {
       archivedTasks: ((data.archivedTasks as Json[]) ?? []).map((item) =>
         RoutineTaskModel.toArchived(item),
       ),
+      commentCount: Number((data.item as Json).commentCount ?? 0),
       item: RoutineModel.toSummary(data.item as Json),
       linkedExpenseCount: Number((data.item as Json).linkedExpenseCount ?? 0),
       markCount: Number((data.item as Json).markCount ?? 0),
