@@ -379,10 +379,13 @@ const routineTestIds = {
     // Spec 185: the "Maintenance" rail item and its danger pill.
     menuMaintenanceBadge: "routines.menu.maintenance.badge",
     // Spec 179: the danger pill of the "Today" rail item (the viewer's own overdue).
+    // Spec 189 FR 22: the pill of the "Points" rail item (the requests the viewer can answer).
+    menuPointsBadge: "routines.menu.points.badge",
     menuTodayBadge: "routines.menu.today.badge",
     railItem: "navigation-rail-routines-routines",
     railItemBalance: "navigation-rail-routines-balance",
     railItemMaintenance: "navigation-rail-routines-maintenance",
+    railItemPoints: "navigation-rail-routines-points",
     railItemSummary: "navigation-rail-routines-summary",
     railItemToday: "navigation-rail-routines-today",
     railItemWeek: "navigation-rail-routines-week",
@@ -465,6 +468,9 @@ const routineTestIds = {
     owner: (id: string) => `routines.overdue.owner.${id}`,
     ownerAll: "routines.overdue.owner-all",
     owners: "routines.overdue.owners",
+    // Spec 189 FR 23: "N pts" of a late family task.
+    rowPoints: (taskId: string, dueDate: string) =>
+      `routines.overdue.row.${taskId}.${dueDate}.points`,
     rule: "routines.overdue.rule",
     screen: "routines.overdue.screen",
     // Spec 186: the stock chip and badge of a link and the mode label of a task (`stockChip` is the chip, its text is
@@ -500,6 +506,79 @@ const routineTestIds = {
   },
   // Spec 184: the review step of "New routine"; the owner chips sit in a wrapper view (the kit ids are only prefixes) and the
   // task rows carry the name on `<id>-name` and the weight on `<id>-weight`.
+  // Spec 189: the Points section (`/routines/points`), its ledger screen and its four modals (the spec writes `routine.points.*`,
+  // the module convention is `routines.points.*`); the chips are a wrapper view.
+  points: {
+    balances: "routines.points.balances",
+    enable: "routines.points.enable",
+    error: "routines.points.error",
+    families: "routines.points.families",
+    family: (familyId: string) => `routines.points.family.${familyId}`,
+    goal: "routines.points.goal",
+    goalEdit: "routines.points.goal.edit",
+    goalModal: {
+      cancel: "routines.points.goalModal.cancel",
+      error: "routines.points.goalModal.error",
+      points: "routines.points.goalModal.points",
+      remove: "routines.points.goalModal.remove",
+      reward: "routines.points.goalModal.reward",
+      save: "routines.points.goalModal.save",
+      screen: "routines.points.goalModal.screen",
+    },
+    intro: "routines.points.intro",
+    ledger: "routines.points.ledger",
+    ledgerEmpty: "routines.points.ledger.empty",
+    ledgerLink: "routines.points.ledger.link",
+    ledgerMonth: "routines.points.ledger.month",
+    ledgerMonthNext: "routines.points.ledger.month.next",
+    ledgerMonthPrev: "routines.points.ledger.month.prev",
+    ledgerMore: "routines.points.ledger.more",
+    ledgerScreen: "routines.points.ledger.screen",
+    loading: "routines.points.loading",
+    member: (userId: string) => `routines.points.member.${userId}`,
+    readOnly: "routines.points.readOnly",
+    redeemModal: {
+      cancel: "routines.points.redeemModal.cancel",
+      confirm: "routines.points.redeemModal.confirm",
+      error: "routines.points.redeemModal.error",
+      note: "routines.points.redeemModal.note",
+      screen: "routines.points.redeemModal.screen",
+    },
+    request: (requestId: string) => `routines.points.request.${requestId}`,
+    requestCancel: (requestId: string) =>
+      `routines.points.request.${requestId}.cancel`,
+    requestConfirm: (requestId: string) =>
+      `routines.points.request.${requestId}.confirm`,
+    requestRefuse: (requestId: string) =>
+      `routines.points.request.${requestId}.refuse`,
+    requests: "routines.points.requests",
+    requestsEmpty: "routines.points.requests.empty",
+    reward: (rewardId: string) => `routines.points.reward.${rewardId}`,
+    rewardEdit: (rewardId: string) => `routines.points.reward.${rewardId}.edit`,
+    rewardModal: {
+      archive: "routines.points.rewardModal.archive",
+      cancel: "routines.points.rewardModal.cancel",
+      description: "routines.points.rewardModal.description",
+      error: "routines.points.rewardModal.error",
+      name: "routines.points.rewardModal.name",
+      points: "routines.points.rewardModal.points",
+      save: "routines.points.rewardModal.save",
+      screen: "routines.points.rewardModal.screen",
+    },
+    rewardNew: "routines.points.reward.new",
+    rewardRedeem: (rewardId: string) =>
+      `routines.points.reward.${rewardId}.redeem`,
+    rewards: "routines.points.rewards",
+    screen: "routines.points.screen",
+    settings: "routines.points.settings",
+    settingsModal: {
+      close: "routines.points.settingsModal.close",
+      error: "routines.points.settingsModal.error",
+      screen: "routines.points.settingsModal.screen",
+    },
+    settingsSwitch: (familyId: string) =>
+      `routines.points.settings.switch.${familyId}`,
+  },
   review: {
     adjust: (index: number) => `routines.review.adjust.${index}`,
     adjustPanel: (index: number) => `routines.review.adjustPanel.${index}`,
@@ -854,6 +933,9 @@ const routineTestIds = {
     // Spec 185 FR 22: the note icon of a done row.
     rowNote: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.note`,
+    // Spec 189 FR 23: "N pts" before the mark, the green "+N" after it (family tasks with points on).
+    rowPoints: (taskId: string, dueDate: string) =>
+      `routines.today.row.${taskId}.${dueDate}.points`,
     rowRequest: (taskId: string, dueDate: string) =>
       `routines.today.row.${taskId}.${dueDate}.request`,
     screen: "routines.today.screen",

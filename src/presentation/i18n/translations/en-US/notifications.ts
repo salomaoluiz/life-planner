@@ -146,6 +146,8 @@ const notifications = {
         "One push when a timed task is 1 hour without a mark, and when someone in the family missed their turn 3 times in a row.",
       ROUTINE_DAY:
         'Routine lines in the daily summary: your tasks today and the overdue ones, with "last chance today".',
+      ROUTINE_POINTS:
+        "Urgent notice when someone asks for a reward, answers your request, or the family reaches its monthly goal",
       ROUTINE_REMINDER:
         "Tasks with an exact time, at that time. For whose turn it is; with several people, each of them; for any member, everyone. Several at the same minute become one push.",
       ROUTINE_REPORT: "Monday and day 1, at the summary time",
@@ -222,6 +224,7 @@ const notifications = {
     MARKET_DATA_SOURCE: "Market data sources",
     ROUTINE_ALERT: "Overdue and missed turns",
     ROUTINE_DAY: "Today's tasks",
+    ROUTINE_POINTS: "Points and rewards",
     ROUTINE_REMINDER: "On-time reminder",
     ROUTINE_REPORT: "Weekly and monthly report",
     ROUTINE_SWAP: "Swaps",

@@ -56,6 +56,7 @@ it("SHOULD show Split with one family, an archived one included", () => {
     "maintenance",
     "balance",
     "summary",
+    "points",
   ]);
   expect(sections([personal, { ...family, archived: true }])).toEqual([
     "today",
@@ -64,6 +65,7 @@ it("SHOULD show Split with one family, an archived one included", () => {
     "maintenance",
     "balance",
     "summary",
+    "points",
   ]);
 });
 

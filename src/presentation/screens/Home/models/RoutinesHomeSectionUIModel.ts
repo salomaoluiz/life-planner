@@ -15,6 +15,19 @@ import {
   RoutineHomeRowUIModel,
 } from "./RoutineHomeRowUIModel";
 
+// Spec 189 FR 24: one goal line per family with a goal (at most 2) and the requests the viewer can answer.
+export interface RoutineHomeGoalLineUIModel {
+  familyId: string;
+  label: string;
+  // 0..1 for the bar.
+  ratio: number;
+  reached: boolean;
+  // "Goal reached: <reward>" (only when reached).
+  reachedLabel: string;
+  // "1,240 of 1,500" (the chip of the reached state).
+  total: string;
+}
+
 export interface RoutineHomeWeekLineUIModel {
   // "2 of 3"
   count: string;
@@ -30,6 +43,7 @@ export interface RoutinesHomeSectionUIModel {
   allDoneCount: string;
   moreLabel: null | string;
   needsYou: { overdue: null | string; requests: null | string };
+  points: { goals: RoutineHomeGoalLineUIModel[]; requests: null | string };
   progressLabel: string;
   ratio: number;
   rows: RoutineHomeRowUIModel[];
@@ -98,6 +112,7 @@ export function buildRoutinesHomeSection(input: {
             )
           : null,
     },
+    points: pointsOf(home, t),
     progressLabel: t("home.routines.progress", {
       done: summary.done,
       due: summary.due,
@@ -118,6 +133,60 @@ export function buildRoutinesHomeSection(input: {
         ? t(pluralKey("home.routines.weekMore", weekExtra), {
             count: weekExtra,
           })
+        : null,
+  };
+}
+
+const HOME_GOAL_LINES = 2;
+
+function pointsOf(
+  home: RoutineHome,
+  t: HomeTranslate,
+): RoutinesHomeSectionUIModel["points"] {
+  const points = home.points;
+
+  if (!points) {
+    return { goals: [], requests: null };
+  }
+
+  const goals = points.families
+    .filter((family) => family.goal)
+    .slice(0, HOME_GOAL_LINES)
+    .map((family) => {
+      const goal = family.goal as NonNullable<typeof family.goal>;
+
+      return {
+        familyId: family.familyId,
+        label: t("routines.points.home.goal", {
+          earned: goal.earned,
+          points: goal.points,
+          reward: goal.reward,
+        }),
+        ratio:
+          goal.points > 0
+            ? Math.min(1, Math.max(0, goal.earned / goal.points))
+            : 0,
+        reached: goal.reached,
+        reachedLabel: t("routines.points.home.reached", {
+          reward: goal.reward,
+        }),
+        total: t("routines.points.goal.progress", {
+          earned: goal.earned,
+          points: goal.points,
+        }),
+      };
+    });
+
+  return {
+    goals,
+    requests:
+      points.requestsToAnswer > 0
+        ? t(
+            pluralKey("routines.points.home.requests", points.requestsToAnswer),
+            {
+              count: points.requestsToAnswer,
+            },
+          )
         : null,
   };
 }

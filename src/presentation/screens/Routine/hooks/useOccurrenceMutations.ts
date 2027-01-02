@@ -332,7 +332,17 @@ function useOccurrenceMutations(input: {
       : ({ status: "DONE" } as const);
     const linked = occurrence.stockItems.length > 0;
 
-    function doneText() {
+    // Spec 189 FR 23: a family task with points on says "+N points" (the stored value the answer carries).
+    const pointsRow = occurrence.points !== undefined;
+
+    function doneText(points?: number) {
+      if (points !== undefined) {
+        return t("routines.points.toast.donePoints", {
+          count: points,
+          name: occurrence.task.name,
+        });
+      }
+
       return t(
         doneToast === "overdue"
           ? "routines.overdue.doneToast"
@@ -348,13 +358,14 @@ function useOccurrenceMutations(input: {
       optimisticMark(occurrence, doneById ?? meId),
       async () => useCases.setRoutineMarkUseCase.execute({ ...target, input }),
       () => {
-        if (!linked) {
+        // The points toast waits for the answer: it says what the server stored.
+        if (!linked && !pointsRow) {
           showToast(doneText(), () => {
             void undo(occurrence);
           });
         }
       },
-      linked || hasPlan(occurrence)
+      linked || hasPlan(occurrence) || pointsRow
         ? (result) => {
             const consumption = result.consumption;
             const stockToast = stockResult.toast(consumption);
@@ -374,7 +385,9 @@ function useOccurrenceMutations(input: {
             }
 
             showToast(
-              result.expense ? expenseToast(result.expense) : doneText(),
+              result.expense
+                ? expenseToast(result.expense)
+                : doneText(result.points),
               () => {
                 void undo(occurrence);
               },

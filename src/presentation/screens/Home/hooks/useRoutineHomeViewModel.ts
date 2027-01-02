@@ -77,6 +77,10 @@ function useRoutineHomeViewModel(params: Params) {
     onRoutineOpen: (taskId: string) =>
       push(`/routines/today?date=${home?.today ?? clock.today}&task=${taskId}`),
     onRoutineOverdue: () => push("/routines/overdue"),
+    onRoutinePoints: (familyId?: string) =>
+      push(
+        familyId ? `/routines/points?family=${familyId}` : "/routines/points",
+      ),
     onRoutineRequests: () => push("/routines/today"),
     onRoutinesSeeAll: () => push("/routines/today"),
     onRoutineToggle: (taskId: string, dueDate: string) => {

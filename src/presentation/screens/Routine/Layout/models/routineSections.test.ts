@@ -4,7 +4,7 @@ import {
   ROUTINE_SECTIONS,
 } from "./routineSections";
 
-it("SHOULD list Today, Week, Routines, Split, then Summary (specs 174, 176, 178 and 183)", () => {
+it("SHOULD list Today, Week, Routines, Split, Summary, then Points (specs 174, 176, 178, 183 and 189)", () => {
   expect(
     ROUTINE_SECTIONS.map((item) => [item.section, item.path, item.testID]),
   ).toEqual([
@@ -18,15 +18,16 @@ it("SHOULD list Today, Week, Routines, Split, then Summary (specs 174, 176, 178 
     ],
     ["balance", "/routines/balance", "navigation-rail-routines-balance"],
     ["summary", "/routines/summary", "navigation-rail-routines-summary"],
+    ["points", "/routines/points", "navigation-rail-routines-points"],
   ]);
 });
 
-it("SHOULD ask for a family only on Split (spec 176)", () => {
+it("SHOULD ask for a family only on Split and Points (specs 176 and 189)", () => {
   expect(
     ROUTINE_SECTIONS.filter((item) => item.requiresFamily).map(
       (item) => item.section,
     ),
-  ).toEqual(["balance"]);
+  ).toEqual(["balance", "points"]);
 });
 
 it("SHOULD read Today at /routines/today", () => {
@@ -75,4 +76,10 @@ it("SHOULD keep Today highlighted at /routines/overdue, which is not a section (
 
 it("SHOULD keep the history of a task in the Routines section, never Today (spec 182)", () => {
   expect(getRoutineSection("/routines/tasks/task-1/history")).toBe("routines");
+});
+
+it("SHOULD read Points at /routines/points AND its statement, never as a routine id (spec 189)", () => {
+  expect(getRoutineSection("/routines/points")).toBe("points");
+  expect(getRoutineSection("/routines/points/ledger")).toBe("points");
+  expect(getRoutineSectionPath("points")).toBe("/routines/points");
 });

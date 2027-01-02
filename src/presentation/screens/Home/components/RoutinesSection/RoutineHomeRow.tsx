@@ -21,6 +21,29 @@ interface Props {
   row: RoutineHomeRowUIModel;
 }
 
+// Spec 189 FR 24: "N pts" on a pending row, the green "+N" chip on the ticked one.
+function PointsTag(props: {
+  points: NonNullable<RoutineHomeRowUIModel["points"]>;
+  taskId: string;
+}) {
+  return props.points.done ? (
+    <Badge
+      label={props.points.label}
+      testID={homeTestIds.routinesPointsChip(props.taskId)}
+      tone="income"
+      variant="soft"
+    />
+  ) : (
+    <Text.Caption
+      size={12}
+      testID={homeTestIds.routinesPointsChip(props.taskId)}
+      tone="secondary"
+      value={props.points.label}
+      weight="800"
+    />
+  );
+}
+
 const DOT_WEB = 10;
 const DOT_PHONE = 8;
 const CHECK = 44;
@@ -51,6 +74,10 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
       state={row.stock.state}
       testID={homeTestIds.routinesStock(row.taskId)}
     />
+  ) : null;
+
+  const pointsChip = row.points ? (
+    <PointsTag points={row.points} taskId={row.taskId} />
   ) : null;
 
   return (
@@ -97,6 +124,7 @@ function RoutineHomeRow({ isSplitLayout, onOpen, onToggle, row }: Props) {
         </Touchable>
         {isSplitLayout ? badge : null}
         {isSplitLayout ? stock : null}
+        {pointsChip}
         <Text.Caption
           size={13}
           tone={row.overdue ? "warning" : "primary"}

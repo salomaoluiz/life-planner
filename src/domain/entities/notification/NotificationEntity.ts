@@ -16,6 +16,7 @@ type NotificationType =
   | "MARKET_DATA_SOURCE"
   | "ROUTINE_ALERT"
   | "ROUTINE_DAY"
+  | "ROUTINE_POINTS"
   | "ROUTINE_REMINDER"
   | "ROUTINE_REPORT"
   | "ROUTINE_SWAP"
@@ -53,6 +54,7 @@ const NOTIFICATION_TYPES: NotificationType[] = [
   "TRAVEL_FX_ALERT",
   "TRAVEL_CLOSING",
   "ROUTINE_SWAP",
+  "ROUTINE_POINTS",
   "ROUTINE_REMINDER",
   "ROUTINE_DAY",
   "ROUTINE_ALERT",
@@ -73,6 +75,7 @@ const TRAVEL_TYPES: NotificationType[] = [
 // Spec 177 and 180: the types of the "Routines" card of the settings, in the order of the API group.
 const ROUTINE_TYPES: NotificationType[] = [
   "ROUTINE_SWAP",
+  "ROUTINE_POINTS",
   "ROUTINE_REMINDER",
   "ROUTINE_DAY",
   "ROUTINE_ALERT",

@@ -1759,3 +1759,195 @@ describe("expense plan (spec 188)", () => {
     expect(error).toHaveProperty("rowId", "row-1");
   });
 });
+
+describe("points and rewards (spec 189)", () => {
+  const redemption = {
+    createdAt: "c",
+    id: "q-1",
+    points: 50,
+    requestedBy: { id: "u-1", name: "Ana" },
+    rewardName: "Movie",
+    status: "REQUESTED",
+  };
+
+  it("SHOULD read the points of a family AND a month of the ledger with its cursor", async () => {
+    jest
+      .mocked(api.get)
+      .mockResolvedValueOnce({
+        enabled: false,
+        familyId: "f-1",
+        readOnly: false,
+      })
+      .mockResolvedValueOnce({ items: [], nextCursor: "c-2" });
+
+    const overview = await routineApi.getPoints("f-1");
+    const page = await routineApi.getPointsLedger({
+      cursor: "a b",
+      familyId: "f-1",
+      month: "2026-12",
+    });
+
+    expect(api.get).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/points?familyId=f-1",
+    );
+    expect(api.get).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/points/ledger?cursor=a%20b&familyId=f-1&month=2026-12",
+    );
+    expect(overview.enabled).toBe(false);
+    expect(page.nextCursor).toBe("c-2");
+  });
+
+  it("SHOULD turn the switch AND set the goal, then clear it", async () => {
+    jest
+      .mocked(api.put)
+      .mockResolvedValueOnce({ enabled: true, familyId: "f-1" })
+      .mockResolvedValueOnce({
+        goal: { earned: 0, points: 1500, reached: false, reward: "Dinner" },
+      });
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await routineApi.setPointsEnabled({ enabled: true, familyId: "f-1" });
+    const goal = await routineApi.setPointsGoal({
+      familyId: "f-1",
+      points: 1500,
+      reward: "Dinner",
+    });
+    await routineApi.clearPointsGoal("f-1");
+
+    expect(api.put).toHaveBeenNthCalledWith(1, "/v1/routines/points/settings", {
+      enabled: true,
+      familyId: "f-1",
+    });
+    expect(api.put).toHaveBeenNthCalledWith(2, "/v1/routines/points/goal", {
+      familyId: "f-1",
+      points: 1500,
+      reward: "Dinner",
+    });
+    expect(api.delete).toHaveBeenCalledWith(
+      "/v1/routines/points/goal?familyId=f-1",
+    );
+    expect(goal.points).toBe(1500);
+  });
+
+  it("SHOULD create, edit AND archive a reward", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ item: { id: "w-1", name: "Movie", points: 30 } });
+    jest
+      .mocked(api.patch)
+      .mockResolvedValue({ item: { id: "w-1", name: "Film", points: 30 } });
+    jest.mocked(api.delete).mockResolvedValue(undefined);
+
+    await routineApi.createReward({
+      familyId: "f-1",
+      name: "Movie",
+      points: 30,
+    });
+    const edited = await routineApi.updateReward({
+      description: null,
+      id: "w-1",
+      name: "Film",
+    });
+    await routineApi.archiveReward("w-1");
+
+    expect(api.post).toHaveBeenCalledWith("/v1/routines/rewards", {
+      familyId: "f-1",
+      name: "Movie",
+      points: 30,
+    });
+    expect(api.patch).toHaveBeenCalledWith("/v1/routines/rewards/w-1", {
+      description: null,
+      name: "Film",
+    });
+    expect(api.delete).toHaveBeenCalledWith("/v1/routines/rewards/w-1");
+    expect(edited.name).toBe("Film");
+  });
+
+  it("SHOULD ask for a reward with a note AND read what stays available", async () => {
+    jest
+      .mocked(api.post)
+      .mockResolvedValue({ available: 100, item: redemption });
+
+    const result = await routineApi.requestRedemption({
+      note: "Friday",
+      rewardId: "w-1",
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/routines/rewards/w-1/redemptions",
+      {
+        note: "Friday",
+      },
+    );
+    expect(result.available).toBe(100);
+    expect(result.item.id).toBe("q-1");
+  });
+
+  it("SHOULD confirm, refuse with a reason AND cancel a request", async () => {
+    jest.mocked(api.post).mockResolvedValue({ item: redemption });
+
+    await routineApi.confirmRedemption("q-1");
+    await routineApi.refuseRedemption({ id: "q-1", reason: "Not today" });
+    await routineApi.refuseRedemption({ id: "q-1" });
+    await routineApi.cancelRedemption("q-1");
+
+    expect(api.post).toHaveBeenNthCalledWith(
+      1,
+      "/v1/routines/redemptions/q-1/confirm",
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      2,
+      "/v1/routines/redemptions/q-1/refuse",
+      {
+        reason: "Not today",
+      },
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      3,
+      "/v1/routines/redemptions/q-1/refuse",
+      {},
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      4,
+      "/v1/routines/redemptions/q-1/cancel",
+    );
+  });
+
+  it("SHOULD keep the available amount of NOT_ENOUGH_POINTS AND map the own-request 403", async () => {
+    jest.mocked(api.post).mockRejectedValueOnce(
+      new ApiBusinessError(
+        "refused",
+        422,
+        {},
+        {
+          code: "NOT_ENOUGH_POINTS",
+          details: { available: 220, reason: "x" },
+        },
+      ),
+    );
+
+    await expect(
+      routineApi.requestRedemption({ rewardId: "w-1" }),
+    ).rejects.toMatchObject({
+      details: { available: 220 },
+      routineCode: "NOT_ENOUGH_POINTS",
+    });
+
+    jest
+      .mocked(api.post)
+      .mockRejectedValueOnce(
+        new ApiBusinessError(
+          "no",
+          403,
+          {},
+          { code: "NOT_ALLOWED_OWN_REQUEST" },
+        ),
+      );
+
+    await expect(routineApi.confirmRedemption("q-1")).rejects.toMatchObject({
+      routineCode: "NOT_ALLOWED_OWN_REQUEST",
+    });
+  });
+});

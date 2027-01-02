@@ -98,4 +98,32 @@ describe("buildRoutineHomeRow", () => {
       ]),
     ).toEqual({ label: "routines.stock.badge.out", state: "OUT" });
   });
+
+  it("SHOULD show N pts on a pending row, +N on a ticked one AND nothing without points (spec 189)", () => {
+    const pending = buildRoutineHomeRow(
+      { row: homePending("a", { points: 20 }), struck: false },
+      routines,
+      fakeT,
+    );
+    const ticked = buildRoutineHomeRow(
+      { row: homePending("a", { points: 20 }), struck: true },
+      routines,
+      fakeT,
+    );
+    const none = buildRoutineHomeRow(
+      { row: homePending("a"), struck: false },
+      routines,
+      fakeT,
+    );
+
+    expect(pending.points).toEqual({
+      done: false,
+      label: 'routines.points.row.pts {"count":20}',
+    });
+    expect(ticked.points).toEqual({
+      done: true,
+      label: 'routines.points.row.plus {"count":20}',
+    });
+    expect(none.points).toBeNull();
+  });
 });

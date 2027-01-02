@@ -116,6 +116,60 @@
   "routine.person-report.render.mount": {
     "maxCommits": 4
   },
+  "routine.points-goal.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_points_goal"
+  },
+  "routine.points-goal.render.mount": {
+    "maxCommits": 5
+  },
+  "routine.points-ledger.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/points/ledger.tsx"
+  },
+  "routine.points-ledger.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.points-settings.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "modal": "routines_points_settings"
+  },
+  "routine.points-settings.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.points.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 3,
+    "route": "app/(app)/(tabs)/routines/points.tsx"
+  },
+  "routine.points.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.redeem.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_redeem"
+  },
+  "routine.redeem.render.mount": {
+    "maxCommits": 4
+  },
+  "routine.reward-form.mount.cold": {
+    "maxDepth": 1,
+    "maxDuplicates": 0,
+    "maxRequests": 2,
+    "modal": "routines_reward_form"
+  },
+  "routine.reward-form.render.mount": {
+    "maxCommits": 5
+  },
   "routine.rooms.mount.cold": {
     "maxDepth": 1,
     "maxDuplicates": 0,

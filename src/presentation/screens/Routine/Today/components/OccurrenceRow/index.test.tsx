@@ -380,3 +380,43 @@ it("SHOULD show no value chip WHEN the task has no plan (spec 188)", () => {
     screen.queryByTestId("routines.today.row.t-1.2026-12-21.expensePlanChip"),
   ).toBeNull();
 });
+
+it("SHOULD show N pts before the mark AND the +N chip after a done mark (spec 189)", () => {
+  setup(
+    model({
+      occurrence: { points: 20, stockItems: [], stockMode: "AUTO" } as never,
+    }),
+  );
+
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.points"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText('routines.points.row.pts {"count":20}'),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD show the +N chip WHEN the mark is done AND nothing without points (spec 189)", () => {
+  setup(
+    model({
+      occurrence: {
+        mark: { status: "DONE" },
+        points: 35,
+        stockItems: [],
+        stockMode: "AUTO",
+      } as never,
+    }),
+  );
+
+  expect(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.points"),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD draw no points for a task without them (spec 189)", () => {
+  setup(model());
+
+  expect(
+    screen.queryByTestId("routines.today.row.t-1.2026-12-21.points"),
+  ).toBeNull();
+});

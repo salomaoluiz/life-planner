@@ -25,6 +25,7 @@ function routinesOf(data: RoutinesHomeSectionUIModel | undefined, extra = {}) {
     onRetry: jest.fn(),
     onRoutineOpen: jest.fn(),
     onRoutineOverdue: jest.fn(),
+    onRoutinePoints: jest.fn(),
     onRoutineRequests: jest.fn(),
     onRoutinesSeeAll: jest.fn(),
     onRoutineToggle: jest.fn(),
@@ -287,5 +288,67 @@ describe("RoutinesSection loading (spec 181)", () => {
     setup(undefined, false, { isLoading: true, lastSeen: false });
 
     expect(screen.queryByTestId(homeTestIds.routinesLoading)).toBeNull();
+  });
+});
+
+describe("RoutinesSection points lines (spec 189)", () => {
+  const points = {
+    points: {
+      families: [
+        {
+          familyId: "f-1",
+          goal: {
+            earned: 1240,
+            points: 1500,
+            reached: false,
+            reward: "Dinner",
+          },
+        },
+      ],
+      requestsToAnswer: 1,
+    },
+  };
+
+  it("SHOULD draw the goal line AND the requests line, each opening Points", () => {
+    const routines = setup(sectionOf(points), true);
+
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesPointsGoal));
+    fireEvent.press(screen.getByTestId(homeTestIds.routinesPointsRequests));
+
+    expect(routines.onRoutinePoints).toHaveBeenNthCalledWith(1, "f-1");
+    expect(routines.onRoutinePoints).toHaveBeenNthCalledWith(2);
+  });
+
+  it("SHOULD draw the reached state WHEN the goal was reached", () => {
+    setup(
+      sectionOf({
+        points: {
+          families: [
+            {
+              familyId: "f-1",
+              goal: {
+                earned: 1500,
+                points: 1500,
+                reached: true,
+                reward: "Dinner",
+              },
+            },
+          ],
+          requestsToAnswer: 0,
+        },
+      }),
+      false,
+    );
+
+    expect(
+      screen.getByTestId(homeTestIds.routinesPointsGoal),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId(homeTestIds.routinesPointsRequests)).toBeNull();
+  });
+
+  it("SHOULD draw no points line WHEN no family has points on", () => {
+    setup(sectionOf(), true);
+
+    expect(screen.queryByTestId(homeTestIds.routinesPointsGoal)).toBeNull();
   });
 });

@@ -62,6 +62,7 @@ it("SHOULD give the Finances, Investments, Stock Trips AND Routines items their 
     "navigation-rail-routines-maintenance",
     "navigation-rail-routines-balance",
     "navigation-rail-routines-summary",
+    "navigation-rail-routines-points",
   ]);
   expect(withChildren[1].children?.map((child) => child.testID)).toEqual([
     "navigation-rail-investment-overview",

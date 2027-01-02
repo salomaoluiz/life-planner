@@ -72,6 +72,7 @@ describe("preferencesFromJSON", () => {
       MARKET_DATA_SOURCE: true,
       ROUTINE_ALERT: true,
       ROUTINE_DAY: true,
+      ROUTINE_POINTS: true,
       ROUTINE_REMINDER: true,
       ROUTINE_REPORT: false,
       ROUTINE_SWAP: true,

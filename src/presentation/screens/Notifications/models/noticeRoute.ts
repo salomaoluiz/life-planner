@@ -11,6 +11,8 @@ const INVOICE = /^\/credit-cards\/([^/]+)\/invoices\/(\d{4}-\d{2})$/;
 const OCCURRENCE = /^\/finance\/recurrences\//;
 const ROUTINE_TODAY = /^\/routines\/today(?:\?(.*))?$/;
 const ROUTINE_OVERDUE = /^\/routines\/overdue(?:\?(.*))?$/;
+// Spec 189: the points notices open the section (`family`, `request`) or the ledger (`family`).
+const ROUTINE_POINTS = /^\/routines\/points(\/ledger)?(?:\?(.*))?$/;
 const DATA_SOURCES = "/investments/data-sources";
 const TRAVEL_TRIP = /^\/travel\/trip\/([^/?]+)(\/[a-z]+)?(?:\?(.*))?$/;
 
@@ -82,6 +84,17 @@ export function resolveNoticeTarget(route: string): NoticeTarget {
     return {
       params: Object.keys(params).length > 0 ? params : undefined,
       pathname: "/routines/overdue",
+    };
+  }
+
+  const points = ROUTINE_POINTS.exec(route);
+
+  if (points) {
+    const params = Object.fromEntries(new URLSearchParams(points[2] ?? ""));
+
+    return {
+      params: Object.keys(params).length > 0 ? params : undefined,
+      pathname: points[1] ? "/routines/points/ledger" : "/routines/points",
     };
   }
 

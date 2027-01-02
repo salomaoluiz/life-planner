@@ -3,6 +3,15 @@
 All notable changes to this project are documented here, newest first.
 Format: [Keep a Changelog](https://keepachangelog.com).
 
+## [5.56.0] - 2027-01-02
+
+### Added
+
+- A new "Points" section in Routines: each family can turn on points and rewards; while on, every family task done earns points by its weight (5, 10, 20, 35 or 50), with a "+N" chip on Today after the mark and "N pts" on the rows of Today and Overdue (spec 189).
+- Balances of every member (you first, then alphabetical, never a ranking), the monthly family goal with its bar, the rewards of the family, reward requests that another member confirms or refuses, and your own statement by month (spec 189).
+- New sheets: redeem a reward, new or edit reward, family goal and points settings; the Home card shows the family goal line, the reached state and the requests to answer (spec 189).
+- A new "Points and rewards" notification type (on by default) for requests, answers and the goal reached, with a badge on the Points menu item for the requests you can answer (spec 189).
+
 ## [5.55.0] - 2027-01-01
 
 ### Added
