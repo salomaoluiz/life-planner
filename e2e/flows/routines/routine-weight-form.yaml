@@ -105,10 +105,11 @@ onFlowComplete:
 - tapOn:
     id: "routines.taskForm.weight.4"
 # The load box follows: 4 x 7 days = 28 points a week.
-# Spec 186: the "Consumes from stock" block above the load box grew the right column: one more planned swipe.
-- swipe:
-    start: 75%, 70%
-    end: 75%, 45%
+# Spec 186/191: the stock block and the quantity-goal card above the load box grew the right column: scroll to the box.
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.load.points"
 - assertVisible:
     id: "routines.taskForm.load.points"
     text: ".*28.*"
@@ -135,10 +136,11 @@ onFlowComplete:
 - swipe:
     start: 50%, 70%
     end: 50%, 30%
-# Spec 186: one more planned swipe for the stock block.
-- swipe:
-    start: 75%, 70%
-    end: 75%, 45%
+# Spec 186/191: scroll to the load box (the stock block and the goal card push it down).
+- runFlow:
+    file: ../../subflows/routines/scroll-dialog-to.yaml
+    env:
+      TARGET: "routines.taskForm.load.points"
 - assertVisible:
     id: "routines.taskForm.load.points"
     text: ".*28.*"
