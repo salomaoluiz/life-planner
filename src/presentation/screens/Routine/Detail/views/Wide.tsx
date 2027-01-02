@@ -352,6 +352,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
   function renderInlineDelete() {
     return routine && !compact && vm.confirm === "delete" ? (
       <DeleteRoutineConfirm
+        comments={vm.commentTotal}
         count={vm.taskTotal}
         layout="inline"
         linkedExpenses={vm.linkedExpenseCount}
@@ -482,6 +483,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineDetailVM>) {
       ) : null}
       {routine && compact && vm.confirm === "delete" ? (
         <DeleteRoutineConfirm
+          comments={vm.commentTotal}
           count={vm.taskTotal}
           layout="dialog"
           linkedExpenses={vm.linkedExpenseCount}

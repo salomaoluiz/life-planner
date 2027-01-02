@@ -16,6 +16,8 @@ export interface DayDetailAction {
 
 export interface DayDetailPanelProps {
   actions: DayDetailAction[];
+  /** Spec 190: what goes under the buttons (the comments of the day) */
+  children?: React.ReactNode;
   /** The person who did it: the avatar of the info card on the sheet */
   doer?: null | { initial: string; name: string };
   /** Spec 185: quiet lines after the others (the note of the mark, "Done 3 days late" / "On time"), each with its own id */
@@ -169,6 +171,7 @@ function DayDetailPanel(props: DayDetailPanelProps) {
             ) : null}
           </View>
         ) : null}
+        {props.children}
       </View>
     );
   }
@@ -246,6 +249,7 @@ function DayDetailPanel(props: DayDetailPanelProps) {
           weight="600"
         />
       ) : null}
+      {props.children}
     </View>
   );
 }

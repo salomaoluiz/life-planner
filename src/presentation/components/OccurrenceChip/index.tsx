@@ -10,6 +10,9 @@ import toRgba from "@presentation/theme/constants/utils/rgba";
 export interface OccurrenceChipProps {
   /** Task, state, person and date (the grid is read by screen readers cell by cell) */
   accessibilityLabel: string;
+  /** Spec 190 (artboard "Semana · chip com selo"): the comment counter in the top-right corner, a sibling of the chip so the
+   * two presses never nest; the chip keeps its 48 px minimum and leaves room for it */
+  badge?: React.ReactNode;
   /** Spec 185: the room color of the 6 px dot before the name (the room name is in the accessibility label); none = no dot */
   dotColor?: string;
   /** The task name; two lines, then an ellipsis */
@@ -52,6 +55,8 @@ const GAP = 7;
 const ROOM_DOT = 6;
 const ROOM_DOT_GAP = 6;
 const RING = 2;
+const BADGE_CORNER = 6;
+const BADGE_ROOM = 26;
 const MISSED_BORDER_WIDTH = 1.5;
 // The dashed border is the secondary text color at half strength (the artboard grey on the page grey).
 const MISSED_BORDER_OPACITY = 0.5;
@@ -91,6 +96,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
   }
   const iconColor = props.state === "pending" ? colors.textSecondary : look.fg;
   const styles = StyleSheet.create({
+    badge: { position: "absolute", right: BADGE_CORNER, top: BADGE_CORNER },
     ring: {
       borderColor: colors.accent,
       borderRadius: radius.sm + RING,
@@ -119,6 +125,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
       gap: GAP,
       minHeight: MIN_HEIGHT,
       paddingHorizontal: PADDING_HORIZONTAL,
+      paddingRight: props.badge ? BADGE_ROOM : PADDING_HORIZONTAL,
       paddingVertical: PADDING_VERTICAL,
       width: "100%",
     },
@@ -126,6 +133,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
     text: { flex: 1, minWidth: 0 },
     title: { flex: 1, flexDirection: "row", gap: ROOM_DOT_GAP, minWidth: 0 },
     titleText: { flex: 1, minWidth: 0 },
+    wrap: { width: "100%" },
   });
 
   const name = (
@@ -139,7 +147,7 @@ function OccurrenceChip(props: OccurrenceChipProps) {
     />
   );
 
-  return (
+  const chip = (
     <Touchable
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="button"
@@ -188,6 +196,17 @@ function OccurrenceChip(props: OccurrenceChipProps) {
         />
       ) : null}
     </Touchable>
+  );
+
+  if (!props.badge) {
+    return chip;
+  }
+
+  return (
+    <View style={styles.wrap}>
+      {chip}
+      <View style={styles.badge}>{props.badge}</View>
+    </View>
   );
 }
 

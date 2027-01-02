@@ -6,6 +6,7 @@ import {
   cellVisible,
 } from "@domain/services/routine/groupRoutineWeek";
 import { useTranslation } from "@presentation/i18n";
+import OccurrenceCommentBadge from "@screens/Routine/components/OccurrenceCommentBadge";
 import routineTestIds from "@screens/Routine/testIds";
 import { WeekChipUI } from "@screens/Routine/Week/models/RoutineWeekUIModel";
 import useStyles from "@screens/Routine/Week/styles";
@@ -14,6 +15,8 @@ export interface WeekCellProps {
   chips: WeekChipUI[];
   date: string;
   expanded: boolean;
+  // Spec 190 FR 13: the counter in the chip corner opens the conversation.
+  onComments?: (chip: WeekChipUI) => void;
   onSelect: (chip: WeekChipUI) => void;
   onToggle: (key: string) => void;
   rowId: string;
@@ -42,6 +45,16 @@ function WeekCell(props: WeekCellProps) {
       {visible.map((chip) => (
         <OccurrenceChip
           accessibilityLabel={chip.accessibilityLabel}
+          badge={
+            chip.item.comments ? (
+              <OccurrenceCommentBadge
+                comments={chip.item.comments}
+                onPress={() => props.onComments?.(chip)}
+                size="chip"
+                testID={ids.chipComments(chip.item.taskId, chip.item.dueDate)}
+              />
+            ) : undefined
+          }
           dotColor={chip.dotColor}
           key={chip.key}
           label={chip.label}

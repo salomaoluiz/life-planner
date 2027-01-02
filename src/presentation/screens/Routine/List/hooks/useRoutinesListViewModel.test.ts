@@ -278,7 +278,7 @@ it("SHOULD offer the five group tiles ONLY WHEN the user reads no routine at all
 it("SHOULD reactivate through the use case mutation AND ask before a delete, with the marks of the routine", async () => {
   jest
     .mocked(useCases.getRoutineUseCase.execute)
-    .mockResolvedValue({ markCount: 12 } as never);
+    .mockResolvedValue({ commentCount: 27, markCount: 12 } as never);
   const { result } = setup();
 
   result.current.onReactivate("r-p");
@@ -287,6 +287,7 @@ it("SHOULD reactivate through the use case mutation AND ask before a delete, wit
   await act(async () => result.current.onDeletePress("r-p"));
   expect(useCases.getRoutineUseCase.execute).toHaveBeenCalledWith("r-p");
   expect(result.current.deleting).toMatchObject({
+    comments: 27,
     marks: 12,
     routine: { id: "r-p" },
   });

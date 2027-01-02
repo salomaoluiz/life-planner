@@ -188,12 +188,14 @@ export function historyVm(
       : null,
     errorKey: undefined,
     isLoading: false,
+    meId: ME,
     model,
     onBack: jest.fn(),
     onCloseDay: jest.fn(),
     onEdit: jest.fn(),
     onMarkDone: jest.fn(),
     onNextMonth: jest.fn(),
+    onOpenComments: jest.fn(),
     onPeriod: jest.fn(),
     onPrevMonth: jest.fn(),
     onRetry: jest.fn(),
@@ -203,6 +205,7 @@ export function historyVm(
     period: "30D",
     selected: null,
     selectedDefault: model.newestClosedDate,
+    taskId: "t-1",
     ...patch,
   } as RoutineTaskHistoryVM;
 }

@@ -7,6 +7,21 @@ jest.mock("./hooks");
 
 function setup(overrides: Partial<MarkByVM> = {}) {
   const vm = {
+    commentError: undefined,
+    commentField: {
+      counterLabel: (count: number) => `${count} / 500`,
+      formerLabel: "Former member",
+      helper: "Becomes the first comment",
+      label: "Comment (optional)",
+      maxLength: 500,
+      meId: "u-1",
+      members: [{ id: "u-2", name: "Marina" }],
+      mentionLabel: "@ Mention",
+      names: {},
+      onChange: jest.fn(),
+      placeholder: "Write",
+      value: "",
+    },
     errorKey: undefined,
     hint: "Done by Marina · marked by you",
     isLoading: false,
@@ -59,4 +74,13 @@ it("SHOULD show a skeleton WHILE the members load AND a refusal message", () => 
   expect(
     screen.getByText("routines.errors.MARK_DONE_BY_INVALID"),
   ).toBeOnTheScreen();
+});
+
+it("SHOULD show the optional comment field AND its refusal under it (spec 190)", () => {
+  const vm = setup({ commentError: "routines.errors.COMMENT_INVALID" });
+
+  fireEvent.changeText(screen.getByTestId("routines.markBy.comment"), "Thanks");
+
+  expect(vm.commentField.onChange).toHaveBeenCalledWith("Thanks");
+  expect(screen.getByText("routines.errors.COMMENT_INVALID")).toBeOnTheScreen();
 });

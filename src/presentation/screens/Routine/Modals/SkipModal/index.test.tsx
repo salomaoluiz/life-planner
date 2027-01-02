@@ -12,6 +12,24 @@ function setBreakpoint(value: "compact" | "expanded" | "medium") {
 function setup(overrides: Partial<SkipVM> = {}) {
   const vm = {
     assigneesLine: "Assignees: You and Marina (any of them)",
+    commentError: undefined,
+    commentField: {
+      counterLabel: (count: number) => `${count} / 500`,
+      formerLabel: "Former member",
+      helper: "Becomes the first comment",
+      label: "Comment (optional)",
+      maxLength: 500,
+      meId: "u-1",
+      members: [
+        { id: "u-1", name: "Ana" },
+        { id: "u-2", name: "Marina" },
+      ],
+      mentionLabel: "@ Mention",
+      names: {},
+      onChange: jest.fn(),
+      placeholder: "Write",
+      value: "",
+    },
     counter: "43 / 200",
     errorKey: undefined,
     frequencyLine: "Frequency: every day",
@@ -102,4 +120,15 @@ it("SHOULD leave out the routine, the assignees, the frequency AND the chip WHEN
   expect(screen.queryByText("Dog care · Family")).toBeNull();
   expect(screen.queryByText("Frequency: every day")).toBeNull();
   expect(screen.queryByText(/Assignees/)).toBeNull();
+});
+
+it("SHOULD show the optional comment with the mention button AND its refusal, on the phone as the last field (spec 190)", () => {
+  setBreakpoint("compact");
+  const vm = setup({ commentError: "routines.errors.COMMENT_INVALID" });
+
+  fireEvent.changeText(screen.getByTestId("routines.skip.comment"), "Rain");
+
+  expect(vm.commentField.onChange).toHaveBeenCalledWith("Rain");
+  expect(screen.getByTestId("routines.skip.comment.mention")).toBeOnTheScreen();
+  expect(screen.getByText("routines.errors.COMMENT_INVALID")).toBeOnTheScreen();
 });

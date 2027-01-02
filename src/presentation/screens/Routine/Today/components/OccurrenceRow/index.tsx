@@ -16,6 +16,7 @@ import {
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
+import OccurrenceCommentBadge from "@screens/Routine/components/OccurrenceCommentBadge";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
 import PointsChip from "@screens/Routine/components/PointsChip";
 import StockLines from "@screens/Routine/components/StockLines";
@@ -37,6 +38,8 @@ export interface OccurrenceRowProps {
   onCancelRequest: (model: OccurrenceUI) => void;
   onChange: (model: OccurrenceUI) => void;
   onCheck: (model: OccurrenceUI) => void;
+  // Spec 190 FR 16: opens the conversation of the occurrence (the badge and the "Comments" menu item).
+  onComments?: (model: OccurrenceUI) => void;
   onMarkBy: (model: OccurrenceUI) => void;
   onMarkNote?: (model: OccurrenceUI) => void;
   onOpenTask: (model: OccurrenceUI) => void;
@@ -218,6 +221,11 @@ function OccurrenceRow(props: OccurrenceRowProps) {
         />
       </View>
       {props.compact ? null : badgeList}
+      <OccurrenceCommentBadge
+        comments={model.occurrence.comments}
+        onPress={() => props.onComments?.(model)}
+        testID={ids.rowComments(model.taskId, model.dueDate)}
+      />
       {model.assignees.length > 0 ? (
         <AvatarStack
           accessibilityLabel={model.assignees
@@ -242,6 +250,9 @@ function OccurrenceRow(props: OccurrenceRowProps) {
         onCancelRequest={() => props.onCancelRequest(model)}
         onChange={() => props.onChange(model)}
         onClose={() => setMenuOpen(false)}
+        onComments={
+          props.onComments ? () => props.onComments?.(model) : undefined
+        }
         onMarkBy={() => props.onMarkBy(model)}
         onMarkDoneWithNote={
           props.onMarkNote ? () => props.onMarkNote?.(model) : undefined

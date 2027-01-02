@@ -135,6 +135,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
       "swap",
       "markBy",
       "open",
+      "comments",
       "history",
     ]);
     expect(detail.actions[0]).toMatchObject({
@@ -177,6 +178,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
 
     expect(detail.actions.map((action) => action.name)).toEqual([
       "open",
+      "comments",
       "history",
     ]);
     expect(detail.stateLabel).toBe("routines.week.state.missedOutOfWindow");
@@ -196,6 +198,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
       "skip",
       "markBy",
       "open",
+      "comments",
       "history",
     ]);
     expect(detail.stateLabel).toBe("routines.week.state.missedDetail");
@@ -244,6 +247,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
     expect(detail.actions.map((action) => action.name)).toEqual([
       "undo",
       "open",
+      "comments",
       "history",
     ]);
   });
@@ -263,7 +267,7 @@ describe("toDetailUI (FR 9, 15-16)", () => {
       toDetailUI(week.items[0], ctxOf(week)).actions.map(
         (action) => action.name,
       ),
-    ).toEqual(["open", "history"]);
+    ).toEqual(["open", "comments", "history"]);
   });
 });
 

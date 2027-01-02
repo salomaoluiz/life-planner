@@ -13,6 +13,7 @@ import {
   Touchable,
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import OccurrenceCommentBadge from "@screens/Routine/components/OccurrenceCommentBadge";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
 import { RoutineOverdueVM } from "@screens/Routine/Overdue/hooks";
 import { OverdueMissedUI } from "@screens/Routine/Overdue/models/RoutineOverdueUIModel";
@@ -78,6 +79,7 @@ function MissedRow(props: {
           onCancelRequest={noop}
           onChange={noop}
           onClose={() => setMenuOpen(false)}
+          onComments={() => vm.onComments(first.ui)}
           onMarkBy={() => vm.onMarkBy(first.ui)}
           onMarkDone={{
             label: t("routines.overdue.markDone"),
@@ -148,6 +150,13 @@ function MissedRow(props: {
             weight="600"
           />
         </View>
+        {group.many ? null : (
+          <OccurrenceCommentBadge
+            comments={first.ui.occurrence.comments}
+            onPress={() => vm.onComments(first.ui)}
+            testID={ids.missedComments(first.taskId, first.dueDate)}
+          />
+        )}
         {actions()}
       </View>
     </>

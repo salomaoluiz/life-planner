@@ -1,5 +1,6 @@
 import { DayDetailPanel, DaySheet, SurfaceBlock } from "@components";
 import { useTranslation } from "@presentation/i18n";
+import HistoryDayComments from "@screens/Routine/TaskHistory/components/HistoryDayComments";
 import { RoutineTaskHistoryVM } from "@screens/Routine/TaskHistory/hooks";
 import { HistoryDayDetailUI } from "@screens/Routine/TaskHistory/models/RoutineTaskHistoryUIModel";
 import routineTestIds from "@screens/Routine/testIds";
@@ -112,7 +113,18 @@ function HistoryDayDetail({
       title={detail.title}
       titleTone={detail.titleTone}
       variant={variant}
-    />
+    >
+      <HistoryDayComments
+        count={
+          vm.model?.history.days.find((day) => day.date === date)?.comments
+            ?.count ?? 0
+        }
+        date={date}
+        meId={vm.meId ?? ""}
+        onOpen={vm.onOpenComments}
+        taskId={vm.taskId}
+      />
+    </DayDetailPanel>
   );
 
   if (sheet) {

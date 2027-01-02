@@ -64,6 +64,15 @@ function Wide({ vm }: AdaptiveViewProps<MoveToFamilyVM>) {
           weight="600"
         />
       ) : null}
+      {vm.commentCount > 0 ? (
+        <Text.Caption
+          size={12}
+          testID={ids.commentsVisible}
+          tone="secondary"
+          value={t("routines.move.commentsVisible", { n: vm.commentCount })}
+          weight="600"
+        />
+      ) : null}
       {vm.errorKey ? (
         <Text.Caption tone="expense" value={t(vm.errorKey)} />
       ) : null}

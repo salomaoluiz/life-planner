@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "@infrastructure/fetcher";
 import invalidateRoutines from "@screens/Routine/hooks/invalidateRoutines";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useOccurrenceParam from "@screens/Routine/hooks/useOccurrenceParam";
+import useRoutineMembers from "@screens/Routine/hooks/useRoutineMembers";
 import useRoutineQuery from "@screens/Routine/hooks/useRoutineQuery";
 
 import useSkipViewModel from "./useSkipViewModel";
@@ -16,6 +17,7 @@ import useSkipViewModel from "./useSkipViewModel";
 jest.mock("@infrastructure/fetcher");
 jest.mock("@screens/Routine/hooks/invalidateRoutines");
 jest.mock("@screens/Routine/hooks/useMembersByUser");
+jest.mock("@screens/Routine/hooks/useRoutineMembers");
 jest.mock("@screens/Routine/hooks/useOccurrenceParam");
 jest.mock("@screens/Routine/hooks/useRoutineQuery");
 jest.mock("@application/useCases", () => ({
@@ -71,6 +73,13 @@ function setup(
       ],
     },
   } as never);
+  jest.mocked(useRoutineMembers).mockReturnValue({
+    isLoading: false,
+    members: [
+      { isSelf: true, name: "Ana", userId: "u-1" },
+      { isSelf: false, name: "Marina", userId: "u-2" },
+    ],
+  });
   jest.mocked(useMembersByUser).mockReturnValue(
     new Map([
       ["u-1", { name: "Ana" }],
@@ -132,11 +141,61 @@ it("SHOULD skip with the chip AND the text of the occurrence", () => {
   act(() => result.current.onSubmit());
 
   expect(mutate).toHaveBeenCalledWith({
+    comment: undefined,
     dueDate: "2026-12-21",
     skipReason: "Rain",
     skipReasonKey: "NOT_NEEDED",
     taskId: "t-1",
   });
+});
+
+it("SHOULD send the comment with the skip AND none WHEN it is empty (spec 190)", () => {
+  const { result } = setup();
+
+  act(() => result.current.commentField.onChange("  Too rainy, @{u-2}  "));
+  act(() => result.current.onSubmit());
+
+  expect(mutate).toHaveBeenLastCalledWith(
+    expect.objectContaining({ comment: "Too rainy, @{u-2}" }),
+  );
+  expect(result.current.commentField.members).toHaveLength(2);
+
+  act(() => result.current.commentField.onChange("   "));
+  act(() => result.current.onSubmit());
+
+  expect(mutate).toHaveBeenLastCalledWith(
+    expect.objectContaining({ comment: undefined }),
+  );
+});
+
+it("SHOULD not send WHEN the comment has more than 10 lines (spec 190)", () => {
+  const { result } = setup();
+
+  act(() => result.current.commentField.onChange("a\n".repeat(11)));
+  act(() => result.current.onSubmit());
+
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it("SHOULD keep the modal open with the comment refusal under the field (spec 190)", () => {
+  const { result } = setup({ error: new RoutineRefused("COMMENT_INVALID") });
+
+  expect(result.current.commentError).toBe("routines.errors.COMMENT_INVALID");
+  expect(result.current.errorKey).toBeUndefined();
+});
+
+it("SHOULD have no mention list on a personal routine (spec 190)", () => {
+  const { result } = setup(
+    {},
+    {
+      ref: {
+        ...familyRef,
+        owner: { id: "u-1", name: "", type: OwnerType.USER },
+      },
+    },
+  );
+
+  expect(result.current.commentField.members).toBeUndefined();
 });
 
 it("SHOULD refresh AND close WHEN the skip is saved", () => {
@@ -173,6 +232,18 @@ it("SHOULD send the mark as a skip through the use case", async () => {
     },
     taskId: "t-1",
   });
+
+  await fetch({
+    comment: "Rain",
+    dueDate: "2026-12-21",
+    taskId: "t-1",
+  } as never);
+
+  expect(useCases.setRoutineMarkUseCase.execute).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      input: expect.objectContaining({ comment: { body: "Rain" } }),
+    }),
+  );
 });
 
 function withAssignees(assigneeIds: string[]) {

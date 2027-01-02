@@ -15,6 +15,7 @@ import { refetchStaleFetcherData, useQuery } from "@infrastructure/fetcher";
 import useOwners from "@presentation/hooks/useOwners";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
+import { localToday } from "@screens/Routine/models/dates";
 
 import useTodayViewModel from "./useTodayViewModel";
 
@@ -848,6 +849,7 @@ describe("the task param (spec 180)", () => {
       taskId: "a",
     });
     expect(router.setParams).toHaveBeenCalledWith({
+      comments: undefined,
       date: undefined,
       request: undefined,
       task: undefined,
@@ -866,5 +868,71 @@ describe("the task param (spec 180)", () => {
       .mockReturnValue({ date: "2026-12-22" } as never);
 
     expect(setup().result.current.focus).toBeNull();
+  });
+
+  it("SHOULD open the conversation once WHEN the push link says comments=1 (spec 190)", () => {
+    jest.useFakeTimers();
+    const today = localToday();
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      comments: "1",
+      date: today,
+      task: "a",
+    } as never);
+
+    setup();
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_comments",
+      { date: today, dueDate: today, taskId: "a" },
+    );
+    expect(router.setParams).toHaveBeenCalledWith(
+      expect.objectContaining({ comments: undefined }),
+    );
+  });
+
+  it("SHOULD open the task history with the conversation WHEN the date is outside the day read (spec 190)", () => {
+    jest.useFakeTimers();
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      comments: "1",
+      date: "2020-01-05",
+      task: "a",
+    } as never);
+
+    setup();
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(router.push).toHaveBeenCalledWith("/routines/tasks/a/history");
+    expect(router.push).toHaveBeenCalledWith({
+      params: { dueDate: "2020-01-05", taskId: "a" },
+      pathname: "/routines/tasks/a/history/routines_comments",
+    });
+    expect(modalNavigation.openModal).not.toHaveBeenCalledWith(
+      "routines_comments",
+      expect.anything(),
+    );
+  });
+
+  it("SHOULD open the comments from the badge AND the menu item (spec 190)", () => {
+    jest.useFakeTimers();
+    const { result } = setup();
+
+    act(() => {
+      result.current.onComments({
+        dueDate: "2026-12-22",
+        occurrence: { routineId: "r-1" },
+        taskId: "a",
+      } as never);
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(modalNavigation.openModal).toHaveBeenCalledWith(
+      "routines_comments",
+      expect.objectContaining({ dueDate: "2026-12-22", taskId: "a" }),
+    );
   });
 });

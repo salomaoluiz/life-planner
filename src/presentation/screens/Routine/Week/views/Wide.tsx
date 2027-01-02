@@ -131,6 +131,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutineWeekVM>) {
                         chips={row.cells[day.date] ?? []}
                         date={day.date}
                         expanded={vm.expanded.includes(`${row.id}|${day.date}`)}
+                        onComments={vm.onCommentsChip}
                         onSelect={vm.onSelectChip}
                         onToggle={vm.onToggleCell}
                         rowId={row.id}

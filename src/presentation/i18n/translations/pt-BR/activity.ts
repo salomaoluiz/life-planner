@@ -50,6 +50,7 @@ const activity = {
     RECURRENCE: "a série",
     ROUTINE: "a rotina",
     ROUTINE_EXPENSE_LINKS: "os gastos ligados de",
+    ROUTINE_OCCURRENCE_COMMENT: "o comentário em",
     ROUTINE_POINTS_SETTINGS: "a configuração de pontos",
     ROUTINE_REWARD: "a recompensa",
     ROUTINE_REWARD_REDEMPTION: "o pedido de resgate",

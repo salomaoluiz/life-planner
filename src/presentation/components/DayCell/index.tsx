@@ -11,10 +11,14 @@ export type { DayCellLook } from "./looks";
 
 export interface DayCellProps {
   accessibilityLabel: string;
+  /** Spec 190 (artboard "Histórico da tarefa · detalhe do dia"): a small speech bubble in the corner of a day with comments;
+   * `commentsTestID` is its id (the bubble is decorative, the accessible label says it) */
+  commentsTestID?: string;
   /** The phone cell: 46 px high, radius 10, a centred column (regular: 72 px, radius 12, number on top, label below) */
   compact?: boolean;
   /** The day of the month */
   day: number;
+  hasComments?: boolean;
   look: DayCellLook;
   /** Without it (or with `none`) the cell is not a button */
   onPress?: () => void;
@@ -70,6 +74,7 @@ function DayCell(props: DayCellProps) {
       justifyContent: props.compact ? "center" : "space-between",
       padding: PADDING,
     },
+    comments: { position: "absolute", right: 4, top: 4 },
     dot: {
       backgroundColor: colors.textSecondary,
       borderRadius: dot / 2,
@@ -116,6 +121,15 @@ function DayCell(props: DayCellProps) {
           ) : null}
         </View>
       )}
+      {props.hasComments ? (
+        <View
+          pointerEvents="none"
+          style={styles.comments}
+          testID={props.commentsTestID}
+        >
+          <Icon color={look.foreground} name="comment-outline" size={11} />
+        </View>
+      ) : null}
       {ring ? <View pointerEvents="none" style={styles.ring} /> : null}
     </>
   );

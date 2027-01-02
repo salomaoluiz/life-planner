@@ -526,14 +526,23 @@ function Wide({ vm }: AdaptiveViewProps<TaskFormVM>) {
               />
             ) : undefined
           }
-          message={
+          message={[
             vm.markCount > 0
               ? t("routines.delete.taskMessageWithMarks", {
                   marks: vm.markCount,
                   name: state.name,
                 })
-              : t("routines.task.deleteMessage")
-          }
+              : t("routines.task.deleteMessage"),
+            // Spec 190 FR 23: "N marks and M comments will be deleted."
+            ...(vm.commentCount > 0
+              ? [
+                  t("routines.delete.counts", {
+                    comments: vm.commentCount,
+                    marks: vm.markCount,
+                  }),
+                ]
+              : []),
+          ].join(" ")}
           onCancel={vm.onDeleteCancel}
           onConfirm={vm.onDeleteConfirm}
           testID={ids.deleteConfirm}

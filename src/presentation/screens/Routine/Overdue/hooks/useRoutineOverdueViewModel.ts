@@ -273,6 +273,9 @@ function useRoutineOverdueViewModel() {
           taskId: model.taskId,
         }),
       ),
+    // Spec 190 FR 16: the badge and the "Comments" item open the conversation of the occurrence.
+    onComments: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_comments", paramsOf(model))),
     onDoNow: (row: OverdueRowUI) => {
       void mutations.markDone(row.ui.occurrence);
     },

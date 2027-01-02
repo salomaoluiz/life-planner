@@ -84,6 +84,7 @@ export function overdueVm(
     },
     onBack: jest.fn(),
     onChangeOwner: jest.fn(),
+    onComments: jest.fn(),
     onDoNow: jest.fn(),
     onMarkBy: jest.fn(),
     onMarkDoneMissed: jest.fn(),

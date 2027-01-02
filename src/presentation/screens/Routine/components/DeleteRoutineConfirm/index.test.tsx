@@ -104,3 +104,20 @@ it("SHOULD show no line WHEN no expense is linked (spec 187)", () => {
     screen.queryByTestId("routines.detail.delete-linked-expenses"),
   ).toBeNull();
 });
+
+it("SHOULD say how many marks AND comments go WHEN the routine has comments (spec 190)", () => {
+  setup({ comments: 27, marks: 142 });
+
+  expect(
+    screen.getByTestId("routines.detail.delete-comments"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText(/routines.delete.counts.*"comments":27.*"marks":142/),
+  ).toBeOnTheScreen();
+});
+
+it("SHOULD add no comments line WHEN there are none (spec 190)", () => {
+  setup({ comments: 0, marks: 3 });
+
+  expect(screen.queryByTestId("routines.detail.delete-comments")).toBeNull();
+});

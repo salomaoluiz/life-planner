@@ -420,3 +420,48 @@ it("SHOULD draw no points for a task without them (spec 189)", () => {
     screen.queryByTestId("routines.today.row.t-1.2026-12-21.points"),
   ).toBeNull();
 });
+
+it("SHOW the comment badge only WHEN the occurrence has comments AND open them on press (spec 190)", () => {
+  const onComments = jest.fn();
+  const value = model({
+    occurrence: {
+      comments: { count: 3, unread: true },
+      stockItems: [],
+      stockMode: "AUTO",
+    } as never,
+  });
+
+  render(
+    <OccurrenceRow
+      compact={false}
+      meId="u-1"
+      model={value}
+      onCancelRequest={jest.fn()}
+      onChange={jest.fn()}
+      onCheck={jest.fn()}
+      onComments={onComments}
+      onMarkBy={jest.fn()}
+      onOpenTask={jest.fn()}
+      onPass={jest.fn()}
+      onSkip={jest.fn()}
+      onSwap={jest.fn()}
+      onUndo={jest.fn()}
+      onViewHistory={jest.fn()}
+      today="2026-12-21"
+    />,
+  );
+
+  fireEvent.press(
+    screen.getByTestId("routines.today.row.t-1.2026-12-21.comments"),
+  );
+
+  expect(onComments).toHaveBeenCalledWith(value);
+});
+
+it("SHOULD draw no comment badge WHEN the occurrence has none (spec 190)", () => {
+  setup(model());
+
+  expect(
+    screen.queryByTestId("routines.today.row.t-1.2026-12-21.comments"),
+  ).toBeNull();
+});

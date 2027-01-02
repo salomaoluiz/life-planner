@@ -24,13 +24,14 @@ import { useLocaleTag, useTranslation } from "@presentation/i18n";
 import { TranslationKeys } from "@presentation/i18n/types";
 import { ALL_OWNERS } from "@screens/Financial/models/ownerOptions";
 import useModalNavigation from "@screens/Navigation/hooks/useModalNavigation";
+import { buildModalPath } from "@screens/Navigation/models/modalPath";
 import useMembersByUser from "@screens/Routine/hooks/useMembersByUser";
 import useMinuteClock from "@screens/Routine/hooks/useMinuteClock";
 import useOccurrenceMutations from "@screens/Routine/hooks/useOccurrenceMutations";
 import useRequestMutations from "@screens/Routine/hooks/useRequestMutations";
 import useRoutineDay from "@screens/Routine/hooks/useRoutineDay";
 import useSwapRequests from "@screens/Routine/hooks/useSwapRequests";
-import { addDays } from "@screens/Routine/models/dates";
+import { addDays, localToday } from "@screens/Routine/models/dates";
 import {
   formatShortDay,
   OccurrenceUI,
@@ -103,6 +104,13 @@ function dateLabel(day: string, languageTag: string): string {
     .replace(/\./g, "");
 }
 
+// Spec 174 FR 7-9: the day read reaches 7 days back and 7 ahead of today.
+function isOutsideDayRange(date: string, today: string): boolean {
+  return (
+    date < addDays(today, -WINDOW_DAYS) || date > addDays(today, WINDOW_DAYS)
+  );
+}
+
 // Spec 174 FR 7-9, 18-26, 30-31: the Today screen. The day comes from one read (today by default, 7 back, 7 ahead);
 // the grouping, "Only mine" and the owner chips are views over it; marks are optimistic.
 function useTodayViewModel() {
@@ -120,6 +128,7 @@ function useTodayViewModel() {
   const [nextOpen, setNextOpen] = useState(false);
   // Spec 177: a notice opens `/routines/today?date=<dueDate>&request=<id>`: the day is selected, then the params go.
   const params = useLocalSearchParams<{
+    comments?: string;
     date?: string;
     request?: string;
     task?: string;
@@ -131,15 +140,47 @@ function useTodayViewModel() {
 
   useEffect(() => {
     if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
-      setDate(params.date);
-      if (params.task) {
-        setFocus({ dueDate: params.date, taskId: params.task });
+      const dueDate = params.date;
+      const taskId = params.task;
+      // Spec 190 FR 19: a comment push opens `?date=&task=&comments=1`: the conversation opens once, and a date the day read
+      // does not reach opens the task history at that day instead of Today.
+      const comments = params.comments === "1" && !!taskId;
+      const outside = comments && isOutsideDayRange(dueDate, localToday());
+
+      if (!outside) {
+        setDate(dueDate);
+      }
+      if (taskId && !outside) {
+        setFocus({ dueDate, taskId });
       }
       router.setParams({
+        comments: undefined,
         date: undefined,
         request: undefined,
         task: undefined,
       });
+
+      if (comments && taskId) {
+        const history = `/routines/tasks/${taskId}/history`;
+
+        setTimeout(() => {
+          if (outside) {
+            router.push(history as never);
+            setTimeout(
+              () =>
+                router.push({
+                  params: { dueDate, taskId },
+                  pathname: buildModalPath(history, "routines_comments"),
+                } as never),
+              0,
+            );
+
+            return;
+          }
+
+          openModal("routines_comments", { date: dueDate, dueDate, taskId });
+        }, 0);
+      }
     }
   }, [params.date]);
 
@@ -444,6 +485,9 @@ function useTodayViewModel() {
         ? mutations.undo(model.occurrence)
         : mutations.markDone(model.occurrence));
     },
+    // Spec 190 FR 16: the badge and the "Comments" item open the conversation of the occurrence.
+    onComments: (model: OccurrenceUI) =>
+      openLater(() => openModal("routines_comments", paramsOf(model))),
     onDoNow: (item: NextDayItem) => {
       const occurrence = nextOccurrences.get(`${item.taskId}|${item.dueDate}`);
 

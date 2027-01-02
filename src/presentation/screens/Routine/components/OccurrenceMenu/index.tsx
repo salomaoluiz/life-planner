@@ -18,6 +18,8 @@ export interface OccurrenceMenuProps {
   onCancelRequest: () => void;
   onChange: () => void;
   onClose: () => void;
+  // Spec 190 FR 16: the "Comments" item, always present once the screen wires it.
+  onComments?: () => void;
   onMarkBy: () => void;
   // Spec 179: a first "Mark done" entry (the phone missed rows have no button for it).
   onMarkDone?: { label: string; onPress: () => void; testID: string };
@@ -123,6 +125,16 @@ function OccurrenceMenu(props: OccurrenceMenuProps) {
       onPress: props.onOpenTask,
       testID: ids.menuOpenTask,
     },
+    ...(props.onComments
+      ? [
+          {
+            key: "comments",
+            label: t("routines.comments.menu"),
+            onPress: props.onComments,
+            testID: ids.menuComments,
+          },
+        ]
+      : []),
     ...(props.onViewHistory
       ? [
           {

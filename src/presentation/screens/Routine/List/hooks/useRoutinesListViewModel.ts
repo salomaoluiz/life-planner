@@ -58,6 +58,7 @@ function useRoutinesListViewModel() {
   }>();
   const [loadingMore, setLoadingMore] = useState(false);
   const [deleting, setDeleting] = useState<{
+    comments: number;
     marks: number;
     routine: RoutineSummary;
   }>();
@@ -283,7 +284,11 @@ function useRoutinesListViewModel() {
       try {
         const detail = await useCases.getRoutineUseCase.execute(id);
 
-        setDeleting({ marks: detail.markCount, routine });
+        setDeleting({
+          comments: detail.commentCount,
+          marks: detail.markCount,
+          routine,
+        });
       } catch (error) {
         setActionError(routineErrorKey(error));
       } finally {

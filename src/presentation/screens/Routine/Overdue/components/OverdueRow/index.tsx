@@ -11,6 +11,7 @@ import {
 } from "@components";
 import { useTranslation } from "@presentation/i18n";
 import ExpensePlanChip from "@screens/Routine/components/ExpensePlanChip";
+import OccurrenceCommentBadge from "@screens/Routine/components/OccurrenceCommentBadge";
 import OccurrenceMenu from "@screens/Routine/components/OccurrenceMenu";
 import PointsChip from "@screens/Routine/components/PointsChip";
 import StockLines from "@screens/Routine/components/StockLines";
@@ -60,6 +61,7 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
       onCancelRequest={noop}
       onChange={() => vm.onChangeOwner(model)}
       onClose={() => setMenuOpen(false)}
+      onComments={() => vm.onComments(model)}
       onMarkBy={() => vm.onMarkBy(model)}
       onMarkDoneWithNote={() => vm.onMarkNote(model)}
       onOpenTask={() => vm.onOpenTask(model)}
@@ -70,6 +72,13 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
       onViewHistory={() => vm.onViewHistory(model)}
       today={vm.today}
       visible={menuOpen}
+    />
+  );
+  const comments = (
+    <OccurrenceCommentBadge
+      comments={model.occurrence.comments}
+      onPress={() => vm.onComments(model)}
+      testID={ids.itemComments(row.taskId, row.dueDate)}
     />
   );
   const skip = (
@@ -144,6 +153,7 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
               testID={ids.rowPoints(row.taskId, row.dueDate)}
             />
           </View>
+          {comments}
           {row.readOnly ? null : (
             <View style={styles.actionsCompact}>
               {doNow}
@@ -209,6 +219,7 @@ function OverdueRow({ compact, row, vm }: OverdueRowProps) {
             testID={ids.rowPoints(row.taskId, row.dueDate)}
           />
         </View>
+        {comments}
         {row.readOnly ? null : (
           <View style={styles.actions}>
             {skip}

@@ -145,6 +145,8 @@ const notifications = {
     routineHint: {
       ROUTINE_ALERT:
         "Um push quando a tarefa com hora fica 1 hora sem marcação, e quando alguém da família não fez a vez dele 3 vezes seguidas.",
+      ROUTINE_COMMENT:
+        "Aviso urgente quando alguém menciona você ou comenta numa tarefa sua",
       ROUTINE_DAY:
         'Linhas de Rotinas no resumo diário: suas tarefas de hoje e as atrasadas, com "última chance hoje".',
       ROUTINE_POINTS:
@@ -224,6 +226,7 @@ const notifications = {
     INVESTMENT_REVIEW_DUE: "Revisões de investimentos",
     MARKET_DATA_SOURCE: "Fontes de dados de mercado",
     ROUTINE_ALERT: "Atrasos e vez não feita",
+    ROUTINE_COMMENT: "Comentários",
     ROUTINE_DAY: "Tarefas do dia",
     ROUTINE_POINTS: "Pontos e recompensas",
     ROUTINE_REMINDER: "Lembrete na hora",

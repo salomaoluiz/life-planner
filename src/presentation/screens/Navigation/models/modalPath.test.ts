@@ -213,9 +213,9 @@ it("SHOULD have 111 unique modal names", () => {
   // Spec 179 added routines_skip_all, spec 180 routines_notices, spec 184 routines_new, routines_add_template,
   // routines_save_template and routines_template_edit, spec 185 routines_rooms and routines_mark_done,
   // spec 186 routines_mark_stock, spec 187 routines_link_expenses, spec 189 routines_points_goal, routines_points_settings,
-  // routines_redeem and routines_reward_form.
-  expect(MODAL_NAMES).toHaveLength(111);
-  expect(new Set(MODAL_NAMES).size).toBe(111);
+  // routines_redeem and routines_reward_form, spec 190 routines_comments.
+  expect(MODAL_NAMES).toHaveLength(112);
+  expect(new Set(MODAL_NAMES).size).toBe(112);
 });
 
 describe("screenPath", () => {

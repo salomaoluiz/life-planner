@@ -164,6 +164,7 @@ it("SHOULD load more, show an action error AND confirm a delete", () => {
     actionError: "routines.errors.ROUTINE_NAME_TAKEN",
     canLoadMore: true,
     deleting: {
+      comments: 0,
       marks: 12,
       routine: routineFixture({ name: "House", taskCount: 2 }),
     },

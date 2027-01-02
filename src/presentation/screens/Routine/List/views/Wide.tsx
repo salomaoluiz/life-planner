@@ -208,6 +208,7 @@ function Wide({ vm }: AdaptiveViewProps<RoutinesListVM>) {
       ) : null}
       {vm.deleting ? (
         <DeleteRoutineConfirm
+          comments={vm.deleting.comments}
           count={vm.deleting.routine.taskCount}
           layout="dialog"
           loading={vm.isMutating}

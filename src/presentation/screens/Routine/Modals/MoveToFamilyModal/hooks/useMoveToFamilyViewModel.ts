@@ -54,6 +54,8 @@ function useMoveToFamilyViewModel() {
   }, [move.status]);
 
   return {
+    // Spec 190 section 4: the comments written while the routine was personal become visible to the family.
+    commentCount: detail?.commentCount ?? 0,
     errorKey: move.error ? routineErrorKey(move.error) : undefined,
     families: families.map((family) => ({ id: family.id, name: family.name })),
     // Spec 186 FR 24: the note "stock items are matched by name" shows only when a task takes items out of the stock.

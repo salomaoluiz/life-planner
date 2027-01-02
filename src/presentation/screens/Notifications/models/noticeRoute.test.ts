@@ -82,6 +82,15 @@ it("SHOULD open Today on the date AND the task of a routine reminder (spec 180)"
   });
 });
 
+it("SHOULD open Today on the date, the task AND the conversation of a comment notice (spec 190)", () => {
+  expect(
+    resolveNoticeTarget("/routines/today?date=2026-12-25&task=t-1&comments=1"),
+  ).toEqual({
+    params: { comments: "1", date: "2026-12-25", task: "t-1" },
+    pathname: "/routines/today",
+  });
+});
+
 it("SHOULD open Overdue on the person of a turn alert (spec 180)", () => {
   expect(resolveNoticeTarget("/routines/overdue?person=u-2")).toEqual({
     params: { person: "u-2" },
