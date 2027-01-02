@@ -10,7 +10,7 @@ onFlowComplete:
 # today at 3 of 3 (done), logged through the API. The history opens from its route: the calendar shows a cell for today, the
 # day detail says "3 of 3 glasses" with the "Day's entries" button that opens the entries dialog, and the 30 day chart is
 # drawn. Traps honored: dates come from the host clock (yesterday may be in the previous month, so only today's cell is
-# asserted); the history page is one long scroll, reached with explicit swipes (subflows/routines/scroll-to); cells carry an
+# asserted); the history page is one long scroll, reached with explicit swipes (subflows/routines/scroll-to, with NUDGE for the calendar cell at the bottom edge, and the day detail is scrolled into view before its text is asserted); cells carry an
 # a11y label, so their text is not asserted.
 - launchApp:
     clearState: true
@@ -63,15 +63,16 @@ onFlowComplete:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.history.day.${output.DAY}"
+      NUDGE: "true"
 - tapOn:
     id: "routines.history.day.${output.DAY}"
-- extendedWaitUntil:
-    visible: "3 of 3 glasses"
-    timeout: 20000
 - runFlow:
     file: ../../subflows/routines/scroll-to.yaml
     env:
       TARGET: "routines.history.dayDetail.goalEntries"
+- extendedWaitUntil:
+    visible: "3 of 3 glasses"
+    timeout: 20000
 - tapOn:
     id: "routines.history.dayDetail.goalEntries"
 - extendedWaitUntil:
